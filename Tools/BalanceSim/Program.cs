@@ -26,8 +26,67 @@ namespace RachaBrasil.BalanceSim
             if (args.Length > 0 && args[0] == "floor") { Floor(); return 0; }
             if (args.Length > 0 && args[0] == "scen") { Scenarios(); return 0; }
             if (args.Length > 0 && args[0] == "catalog") { Catalog(); return 0; }
+            if (args.Length > 0 && args[0] == "career") { Career(); return 0; }
             StockTable();
             return 0;
+        }
+
+        /// <summary>
+        /// Carreira: para cada prova, o tempo do adversário (reação + pista, com a habilidade dele) e o
+        /// tempo de um jogador razoável (habilidade 0,8) com os carros e preparos esperados no degrau.
+        /// </summary>
+        private static void Career()
+        {
+            var events = RachaBrasil.Career.CareerEvents.Create(db);
+            foreach (var e in events)
+            {
+                TrackData track = db.GetTrack(e.trackId);
+                Console.WriteLine();
+                Console.WriteLine("[" + e.tier + (e.isBoss ? "*" : " ") + "] " + e.name + " — " + track.displayName + " " + e.distance.ToLabel() +
+                                  " — " + RachaBrasil.Career.BuildPresets.ToLabel(e.eventClass) + " — inscrição " + e.entryFee + " prêmio " + e.prize +
+                                  (e.maxBet > 0 ? " aposta até " + e.maxBet : ""));
+                foreach (var r in e.rivals)
+                {
+                    CarData car = db.GetCar(r.carId);
+                    CarBuild build = RachaBrasil.Career.BuildPresets.Create(db, car, r.prep, e.eventClass, track);
+                    Console.WriteLine("    rival  " + CareerLine(build, track, e.distance, r.skill) + "  " + r.name + " (" +
+                                      RachaBrasil.Career.BuildPresets.ToLabel(r.prep) + ", " + car.Drivetrain.ToLabel() + ")");
+                }
+
+                var preps = new List<RachaBrasil.Career.CarPrep>();
+                switch (e.tier)
+                {
+                    case 1: preps.Add(RachaBrasil.Career.CarPrep.Original); preps.Add(RachaBrasil.Career.CarPrep.Mexido); break;
+                    case 2: preps.Add(RachaBrasil.Career.CarPrep.Mexido); preps.Add(RachaBrasil.Career.CarPrep.AspiradoForte); break;
+                    case 3: preps.Add(RachaBrasil.Career.CarPrep.TurboDeRua); break;
+                    case 4: preps.Add(RachaBrasil.Career.CarPrep.TurboDeRua); preps.Add(RachaBrasil.Career.CarPrep.TurboForte); break;
+                    default: preps.Add(RachaBrasil.Career.CarPrep.TurboForte); preps.Add(RachaBrasil.Career.CarPrep.Bolido); break;
+                }
+
+                foreach (CarData car in db.cars)
+                {
+                    if (car.careerTier > e.tier) continue;
+                    if (track.enforcesCategories && car.Drivetrain == DrivetrainType.AWD) continue;
+                    string line = "    voce   ";
+                    foreach (var prep in preps)
+                    {
+                        CarBuild build = RachaBrasil.Career.BuildPresets.Create(db, car, prep, e.eventClass, track);
+                        line += CareerLine(build, track, e.distance, 0.8f) + " " + RachaBrasil.Career.BuildPresets.ToLabel(prep) + "   ";
+                    }
+
+                    Console.WriteLine(line + car.displayName + " (" + car.Drivetrain.ToLabel() + ")");
+                }
+            }
+        }
+
+        private static string CareerLine(CarBuild build, TrackData track, RaceDistance distance, float skill)
+        {
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
+            DriverProfile driver = DriverProfile.FromSkill(skill);
+            RunResult run = CarPhysicsCalculator.SimulateRun(spec, distance, driver, RunOptions.Prediction());
+            BreakdownReport risk = CarPhysicsCalculator.EstimateBreakdown(run.state);
+            float total = run.finished ? driver.reactionTimeSec + run.timeFromLaunch : -1f;
+            return total.ToString("F2") + "s (" + spec.dynoPeakPowerCv.ToString("F0") + "cv, quebra " + (risk.totalRisk * 100f).ToString("F0") + "%)";
         }
 
         /// <summary>Imprime o catálogo em tabelas Markdown (usado para manter docs/ARQUITETURA.md em dia).</summary>

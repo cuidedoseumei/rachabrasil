@@ -1,0 +1,599 @@
+using System;
+using RachaBrasil.Career;
+using RachaBrasil.Data;
+using RachaBrasil.Garage;
+using RachaBrasil.Network;
+using RachaBrasil.Physics;
+using RachaBrasil.Race;
+using RachaBrasil.Save;
+using UnityEngine;
+
+namespace RachaBrasil.Game
+{
+    /// <summary>
+    /// Corrida Rápida: escolhe o carro (do modo livre), a pista, a distância e o adversário e larga.
+    /// Aqui nada custa e nada gasta: é o lugar de testar acerto e treinar largada.
+    /// </summary>
+    public sealed class QuickRaceScreen : GameScreen
+    {
+        private static readonly CarPrep[] Preps =
+        {
+            CarPrep.Original, CarPrep.Mexido, CarPrep.AspiradoForte, CarPrep.TurboDeRua, CarPrep.TurboForte, CarPrep.Bolido
+        };
+
+        private PerformanceSummary summary;
+        private string blockedReason;
+        private bool stale = true;
+
+        private SavedQuickRace Choice
+        {
+            get { return App.Data.quickRace; }
+        }
+
+        public override void OnShow()
+        {
+            SavedQuickRace choice = Choice;
+            if (Database.GetCar(choice.carId) == null) choice.carId = Database.cars[0].id;
+            if (Database.GetCar(choice.opponentCarId) == null) choice.opponentCarId = Database.cars[0].id;
+            if (Database.GetTrack(choice.trackId) == null) choice.trackId = Database.tracks[0].id;
+            choice.distance = Mathf.Clamp(choice.distance, 0, 1);
+            choice.opponentPrep = Mathf.Clamp(choice.opponentPrep, 0, Preps.Length - 1);
+            stale = true;
+        }
+
+        private void Changed()
+        {
+            stale = true;
+            App.MarkDirty();
+        }
+
+        /// <summary>Classe do adversário para ele caber na categoria em que o jogador vai correr.</summary>
+        public static EventClass ClassFor(TrackData track, CarBuild player)
+        {
+            if (track == null || !track.enforcesCategories || !CategoryRules.HasOfficialCategory(player)) return EventClass.Livre;
+            RaceCategory category = CategoryRules.Classify(player);
+            if (!CategoryRules.IsTurboCategory(category)) return EventClass.Aspirado;
+            return CategoryRules.AllowsSlick(category) ? EventClass.TurboSlick : EventClass.TurboRadial;
+        }
+
+        private RaceSetup BuildSetup()
+        {
+            SavedQuickRace choice = Choice;
+            TrackData track = Database.GetTrack(choice.trackId);
+            var distance = (RaceDistance)choice.distance;
+            if (!track.Supports(distance)) distance = track.supports201 ? RaceDistance.M201 : RaceDistance.M402;
+
+            CarBuild player = App.GetSandboxCar(choice.carId);
+            CarBuild opponent = null;
+            if (!choice.solo)
+            {
+                CarData opponentCar = Database.GetCar(choice.opponentCarId);
+                opponent = BuildPresets.Create(Database, opponentCar, Preps[choice.opponentPrep], ClassFor(track, player), track);
+            }
+
+            RaceSetup setup = RaceSetup.Create(track, distance, player, opponent, DriverProfile.FromSkill(choice.opponentSkill), App.NextSeed());
+            setup.mode = GameMode.CorridaRapida;
+            setup.playerName = "Você";
+            setup.opponentName = SkillName(choice.opponentSkill);
+            App.ApplyRaceSettings(setup);
+            return setup;
+        }
+
+        private void Refresh()
+        {
+            if (!stale) return;
+            stale = false;
+            SavedQuickRace choice = Choice;
+            TrackData track = Database.GetTrack(choice.trackId);
+            if (!track.Supports((RaceDistance)choice.distance)) choice.distance = track.supports201 ? 0 : 1;
+
+            CarBuild player = App.GetSandboxCar(choice.carId);
+            summary = CarPhysicsCalculator.Evaluate(player, track, (RaceDistance)choice.distance, CategoryRules.Classify(player));
+
+            RaceSetup setup = BuildSetup();
+            if (!setup.Validate(out blockedReason)) return;
+            blockedReason = null;
+            if (!choice.solo && track.enforcesCategories && setup.opponentBuild.car.Drivetrain == DrivetrainType.AWD)
+                blockedReason = "O adversário é de tração integral: só corre nas pistas No Prep. Troque o carro dele ou a pista.";
+        }
+
+        public override void Draw()
+        {
+            Refresh();
+            App.Header("CORRIDA RÁPIDA", "Sem dinheiro e sem desgaste: é só correr");
+            Rect area = ContentArea;
+            float half = (area.width - 16f) * 0.5f;
+            DrawPlayer(new Rect(area.x, area.y, half, area.height));
+            DrawRace(new Rect(area.x + half + 16f, area.y, half, area.height));
+        }
+
+        private void DrawPlayer(Rect rect)
+        {
+            SavedQuickRace choice = Choice;
+            CarBuild build = App.GetSandboxCar(choice.carId);
+            Rect inner = Ui.Panel(rect, "SEU CARRO");
+            float y = inner.y - 4f;
+            float w = inner.width;
+
+            int step = Ui.Stepper(new Rect(inner.x, y, w, 42f), build.car.displayName + " (" + build.car.year + ")", true, 17);
+            if (step != 0)
+            {
+                choice.carId = NextCar(choice.carId, step);
+                Changed();
+                return;
+            }
+
+            y += 50f;
+            float previewHeight = Mathf.Clamp(rect.height - 420f, 90f, 170f);
+            Ui.Box(new Rect(inner.x, y, w, previewHeight), UiTheme.PanelDark);
+            UiWidgets.DrawCar(Ui, new Rect(inner.x + 30f, y + 14f, w - 60f, previewHeight - 28f), build.car, build.TireType == TireType.Slick);
+            y += previewHeight + 8f;
+
+            Ui.Label(new Rect(inner.x, y, w, 22f), UiWidgets.SpecLine(build, summary), 15, UiTheme.Text);
+            y += 24f;
+            string setupLine = (build.HasTurbo ? "Turbo " + Num(build.tune.boostBar, 2) + " bar" : "Aspirado") + " · Pneu " +
+                               build.TireType.ToLabel() + " · " + FuelDatabase.Get(build.fuel).displayName;
+            Ui.Label(new Rect(inner.x, y, w, 20f), setupLine, 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+            y += 22f;
+            RunResult run = summary.predictedRun;
+            Ui.Label(new Rect(inner.x, y, w, 20f),
+                "Previsão nesta pista: " + (run.finished ? Num(run.elapsedTime, 3) + " s a " + Num(run.trapSpeedKmh, 0) + " km/h" : "não completa") +
+                " · risco de quebra " + UiWidgets.Percent(summary.breakdown.totalRisk), 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+            y += 30f;
+
+            Ui.Label(new Rect(inner.x, y, w, 18f), "PREPARAÇÃO PRONTA (troca as peças e o acerto)", 11, UiTheme.Yellow);
+            y += 22f;
+            float buttonWidth = (w - 12f) / 3f;
+            for (int i = 0; i < Preps.Length; i++)
+            {
+                var button = new Rect(inner.x + (i % 3) * (buttonWidth + 6f), y + (i / 3) * 44f, buttonWidth, 38f);
+                if (Ui.Button(button, Preps[i].ToLabel().ToUpper(), ButtonKind.Normal, true, 12))
+                {
+                    BuildPresets.Apply(Database, build, Preps[i]);
+                    BuildPresets.TuneLaunch(build, Database.GetTrack(choice.trackId));
+                    Changed();
+                    App.Toast(build.car.displayName + ": " + Preps[i].ToLabel() + ".", UiTheme.Text);
+                }
+            }
+
+            float by = rect.yMax - 62f;
+            float halfWidth = (w - 10f) * 0.5f;
+            if (Ui.Button(new Rect(inner.x, by, halfWidth, 50f), "OFICINA LIVRE", ButtonKind.Normal))
+                App.Push(new WorkshopScreen(build, null, "OFICINA LIVRE"));
+            if (Ui.Button(new Rect(inner.x + halfWidth + 10f, by, halfWidth, 50f), "DINAMÔMETRO", ButtonKind.Normal))
+                App.Push(new DynoScreen(build, Database.GetTrack(choice.trackId), "Modo livre"));
+        }
+
+        private void DrawRace(Rect rect)
+        {
+            SavedQuickRace choice = Choice;
+            TrackData track = Database.GetTrack(choice.trackId);
+            Rect inner = Ui.Panel(rect, "A CORRIDA");
+            float y = inner.y - 4f;
+            float w = inner.width;
+
+            Ui.Label(new Rect(inner.x, y, w, 18f), "PISTA", 11, UiTheme.Yellow);
+            y += 20f;
+            int step = Ui.Stepper(new Rect(inner.x, y, w - 100f, 42f), track.displayName, true, 16);
+            if (step != 0)
+            {
+                int index = Database.tracks.IndexOf(track);
+                choice.trackId = Database.tracks[(index + step + Database.tracks.Count) % Database.tracks.Count].id;
+                Changed();
+                return;
+            }
+
+            bool both = track.supports201 && track.supports402;
+            if (Ui.Button(new Rect(inner.xMax - 94f, y, 94f, 42f), ((RaceDistance)choice.distance).ToLabel(), ButtonKind.Normal, both, 15))
+            {
+                choice.distance = choice.distance == 0 ? 1 : 0;
+                Changed();
+            }
+
+            y += 46f;
+            Ui.Label(new Rect(inner.x, y, w, 18f), UiWidgets.TrackLine(track), 12, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+            y += 18f;
+            CarBuild player = App.GetSandboxCar(choice.carId);
+            string rule = track.enforcesCategories
+                ? (CategoryRules.HasOfficialCategory(player) ? "Pista oficial · sua categoria: " + CategoryRules.Classify(player).ToLabel() : "Pista oficial · exige categoria")
+                : "No Prep · categoria livre, largada na lanterna, vale o acordo da puxada";
+            Ui.Label(new Rect(inner.x, y, w, 18f), rule, 12, UiTheme.Blue, TextAnchor.MiddleLeft, false);
+            y += 30f;
+
+            Ui.Label(new Rect(inner.x, y, w, 18f), "ADVERSÁRIO", 11, UiTheme.Yellow);
+            y += 22f;
+            bool solo = Ui.Toggle(new Rect(inner.x, y, w, 44f), "Puxada solo (treino, sem adversário)", choice.solo);
+            if (solo != choice.solo)
+            {
+                choice.solo = solo;
+                Changed();
+            }
+
+            y += 50f;
+            CarData opponentCar = Database.GetCar(choice.opponentCarId);
+            step = Ui.Stepper(new Rect(inner.x, y, w, 40f), opponentCar.displayName, !choice.solo, 15);
+            if (step != 0)
+            {
+                choice.opponentCarId = NextCar(choice.opponentCarId, step);
+                Changed();
+            }
+
+            y += 46f;
+            step = Ui.Stepper(new Rect(inner.x, y, w, 40f), "Preparação: " + Preps[choice.opponentPrep].ToLabel(), !choice.solo, 15);
+            if (step != 0)
+            {
+                choice.opponentPrep = (choice.opponentPrep + step + Preps.Length) % Preps.Length;
+                Changed();
+            }
+
+            y += 50f;
+            Ui.Label(new Rect(inner.x, y, w * 0.6f, 22f), "Piloto: " + SkillName(choice.opponentSkill), 14,
+                choice.solo ? UiTheme.TextFaint : UiTheme.Text);
+            y += 26f;
+            float skill = Ui.Slider(new Rect(inner.x + 4f, y, w - 8f, 22f), choice.opponentSkill, 0f, 1f, 0.05f, !choice.solo);
+            if (Mathf.Abs(skill - choice.opponentSkill) > 0.001f)
+            {
+                choice.opponentSkill = skill;
+                App.MarkDirty();
+            }
+
+            // ---- largar
+            var go = new Rect(inner.x, rect.yMax - 72f, w, 60f);
+            if (blockedReason != null)
+            {
+                float height = Ui.TextHeight(blockedReason, 13, w, false);
+                Ui.Label(new Rect(inner.x, go.y - height - 8f, w, height), blockedReason, 13, UiTheme.Orange, TextAnchor.UpperLeft, false);
+            }
+
+            if (Ui.Button(go, blockedReason == null ? "LARGAR" : "NÃO PODE LARGAR", ButtonKind.Primary, blockedReason == null, 24))
+                Go();
+        }
+
+        public override void OnConfirm()
+        {
+            Refresh();
+            if (blockedReason == null) Go();
+        }
+
+        private void Go()
+        {
+            App.SaveNow();
+            App.Push(RaceScreen.ForQuickRace(BuildSetup));
+        }
+
+        private string NextCar(string carId, int step)
+        {
+            int index = Database.cars.FindIndex(c => c != null && c.id == carId);
+            return Database.cars[(index + step + Database.cars.Count) % Database.cars.Count].id;
+        }
+
+        private static string SkillName(float skill)
+        {
+            if (skill < 0.25f) return "Novato";
+            if (skill < 0.5f) return "Piloto de fim de semana";
+            if (skill < 0.75f) return "Piloto experiente";
+            return skill < 0.95f ? "Profissional" : "Lenda da pista";
+        }
+    }
+
+    /// <summary>
+    /// A corrida em si, vista pelos menus: liga os componentes da pista (controles, controlador,
+    /// câmeras e painel), cuida da pausa e, quando a corrida acaba, fecha a conta conforme o modo
+    /// (Carreira paga e desgasta; Corrida Rápida só mostra; Multiplayer registra o desafio).
+    /// </summary>
+    public sealed class RaceScreen : GameScreen
+    {
+        private enum Kind
+        {
+            Quick,
+            Career,
+            Challenge
+        }
+
+        private Kind kind;
+        private Func<RaceSetup> setupFactory;
+        private CareerRace careerRace;
+        private GhostChallenge challenge;
+
+        private RaceOutcome outcome;
+        private bool resultHandled;
+        private bool paused;
+        private string startError;
+        private string resultNote;
+        private Color resultNoteColor = Color.white;
+        private int raceNumber;
+
+        private RaceScreen()
+        {
+        }
+
+        /// <param name="setupFactory">Monta a corrida; é chamado de novo a cada "de novo" (semente nova).</param>
+        public static RaceScreen ForQuickRace(Func<RaceSetup> setupFactory)
+        {
+            return new RaceScreen { kind = Kind.Quick, setupFactory = setupFactory };
+        }
+
+        /// <summary>Corrida da carreira já inscrita (inscrição e combustível pagos).</summary>
+        public static RaceScreen ForCareer(CareerRace race)
+        {
+            return new RaceScreen { kind = Kind.Career, careerRace = race };
+        }
+
+        /// <summary>Desafio do multiplayer assíncrono contra um fantasma.</summary>
+        public static RaceScreen ForChallenge(GhostChallenge challenge, Func<RaceSetup> setupFactory)
+        {
+            return new RaceScreen { kind = Kind.Challenge, challenge = challenge, setupFactory = setupFactory };
+        }
+
+        public override bool ShowsWorld
+        {
+            get { return startError == null; }
+        }
+
+        private DragRaceSession Session
+        {
+            get { return App.Race.Session; }
+        }
+
+        private bool Finished
+        {
+            get { return Session != null && Session.IsFinished; }
+        }
+
+        // =====================================================================
+        //  CICLO
+        // =====================================================================
+
+        public override void OnShow()
+        {
+            App.SetRaceComponentsActive(true);
+            App.Cameras.SetMode(Settings.startCamera == 1 ? CameraViewMode.Traseira : CameraViewMode.Lateral);
+            StartRace();
+        }
+
+        public override void OnHide()
+        {
+            App.Race.StopRace();
+            App.SetRaceComponentsActive(false);
+        }
+
+        private void StartRace()
+        {
+            raceNumber++;
+            outcome = null;
+            resultHandled = false;
+            resultNote = null;
+            paused = false;
+            startError = null;
+
+            RaceSetup setup = kind == Kind.Career ? careerRace.setup : setupFactory();
+            if (!App.Race.StartRace(setup)) startError = App.Race.LastError ?? "Não foi possível começar a corrida.";
+        }
+
+        public override void Update(float deltaTime)
+        {
+            if (startError != null) return;
+
+            bool finished = Finished;
+            App.RaceInput.drivingButtonsActive = !finished && !paused;
+            App.RaceInput.resultButtonsActive = false;
+            App.Race.Paused = paused && !finished;
+
+            if (finished && !resultHandled) HandleResult();
+            if (kind != Kind.Career && !paused && App.RaceInput.Frame.restart) StartRace();
+        }
+
+        private void HandleResult()
+        {
+            resultHandled = true;
+            paused = false;
+            DragRaceSession session = Session;
+            RaceResult result = session.Result;
+
+            switch (kind)
+            {
+                case Kind.Career:
+                    outcome = App.Career.CompleteRace(careerRace, result);
+                    App.KeepPlayerGhost(session);
+                    App.SaveNow();
+                    break;
+
+                case Kind.Challenge:
+                    GhostRun mine = App.KeepPlayerGhost(session);
+                    resultNote = "Enviando o resultado...";
+                    resultNoteColor = UiTheme.TextDim;
+                    int sentFrom = raceNumber;
+                    App.Network.SubmitChallengeResult(challenge, mine, result.playerWon, result.marginSec, reply =>
+                    {
+                        // A resposta de uma corrida antiga não pode escrever por cima da atual.
+                        if (sentFrom == raceNumber) OnChallengeSubmitted(reply);
+                    });
+                    App.MarkDirty();
+                    break;
+
+                default:
+                    if (App.KeepPlayerGhost(session) != null)
+                    {
+                        resultNote = "Puxada guardada: se for a sua melhor nesta pista, vira o seu fantasma no Multiplayer.";
+                        resultNoteColor = UiTheme.TextDim;
+                    }
+
+                    break;
+            }
+        }
+
+        private void OnChallengeSubmitted(NetworkResult<ChallengeOutcome> reply)
+        {
+            if (!reply.ok)
+            {
+                resultNote = "Resultado não registrado: " + reply.error;
+                resultNoteColor = UiTheme.Orange;
+                return;
+            }
+
+            ChallengeOutcome value = reply.value;
+            if (challenge.isOwnGhost)
+                resultNote = value.won ? "Você bateu o seu próprio fantasma." : "O seu fantasma ainda é mais rápido.";
+            else
+                resultNote = (value.won ? "Desafio vencido! " : "Desafio perdido. ") + "Placar: " + value.totalWins + " V · " + value.totalLosses + " D";
+            resultNoteColor = value.won ? UiTheme.Green : UiTheme.Red;
+            App.MarkDirty();
+        }
+
+        // =====================================================================
+        //  TECLAS
+        // =====================================================================
+
+        public override void OnBack()
+        {
+            if (startError != null) App.Back();
+            else if (Finished) Leave();
+            else paused = !paused;
+        }
+
+        public override void OnConfirm()
+        {
+            if (startError != null) App.Back();
+            else if (Finished && resultHandled) PrimaryAction();
+        }
+
+        private void PrimaryAction()
+        {
+            if (kind == Kind.Career) Leave();
+            else StartRace();
+        }
+
+        private void Leave()
+        {
+            if (kind == Kind.Career && outcome != null) App.Replace(new PostRaceScreen(careerRace, outcome));
+            else App.Back();
+        }
+
+        /// <summary>Largar a corrida no meio. Na carreira ela continua sem piloto e vale o resultado.</summary>
+        private void GiveUp()
+        {
+            paused = false;
+            if (kind != Kind.Career)
+            {
+                App.Back();
+                return;
+            }
+
+            App.Race.Paused = false;
+            App.Race.SkipToResult();
+        }
+
+        // =====================================================================
+        //  DESENHO
+        // =====================================================================
+
+        public override void Draw()
+        {
+            if (startError != null)
+            {
+                DrawStartError();
+                return;
+            }
+
+            DragRaceSession session = Session;
+            if (session == null) return;
+
+            if (session.IsFinished)
+            {
+                if (resultHandled) DrawResultButtons();
+                return;
+            }
+
+            if (paused)
+            {
+                DrawPause();
+                return;
+            }
+
+            // Botão de pausa: abaixo das barras da esquerda, fora do caminho dos pedais.
+            var pause = new Rect(Ui.Safe.x + 12f, 146f, 86f, 34f);
+            Ui.Box(pause, new Color(0f, 0f, 0f, 0.5f));
+            Ui.Shadowed(pause, "II  PAUSA", 13, Ui.Hover(pause) ? UiTheme.Yellow : UiTheme.Text, TextAnchor.MiddleCenter);
+            if (Ui.Clicked(pause)) paused = true;
+        }
+
+        private void DrawStartError()
+        {
+            App.Header("CORRIDA");
+            Rect area = ContentArea;
+            float width = Mathf.Min(area.width, 720f);
+            var panel = new Rect(area.x + (area.width - width) * 0.5f, area.y + 60f, width, 260f);
+            Rect inner = Ui.Panel(panel, "O CARRO NÃO PODE ENTRAR");
+            Ui.Label(new Rect(inner.x, inner.y, inner.width, 120f), startError, 17, UiTheme.Text, TextAnchor.UpperLeft, false);
+            if (Ui.Button(new Rect(inner.xMax - 220f, panel.yMax - 66f, 220f, 50f), "VOLTAR", ButtonKind.Primary))
+                App.Back();
+        }
+
+        private void DrawPause()
+        {
+            Ui.Box(new Rect(0f, 0f, Ui.Width, Ui.Height), new Color(0f, 0f, 0f, 0.66f));
+            float width = Mathf.Min(Ui.Width - 40f, 460f);
+            bool career = kind == Kind.Career;
+            float height = career ? 262f : 318f;
+            var panel = new Rect((Ui.Width - width) * 0.5f, (Ui.Height - height) * 0.5f, width, height);
+            Rect inner = Ui.Panel(panel, "PAUSA");
+            float y = inner.y;
+
+            if (Ui.Button(new Rect(inner.x, y, inner.width, 54f), "CONTINUAR", ButtonKind.Primary)) paused = false;
+            y += 62f;
+
+            if (!career)
+            {
+                if (Ui.Button(new Rect(inner.x, y, inner.width, 48f), "COMEÇAR DE NOVO", ButtonKind.Normal)) StartRace();
+                y += 56f;
+            }
+
+            bool auto = Ui.Toggle(new Rect(inner.x, y, inner.width, 46f), "Câmbio automático (próxima corrida)", Settings.autoShift);
+            if (auto != Settings.autoShift)
+            {
+                Settings.autoShift = auto;
+                App.MarkDirty();
+            }
+
+            y += 54f;
+            if (Ui.Button(new Rect(inner.x, y, inner.width, 48f), career ? "DESISTIR DA CORRIDA" : "SAIR DA CORRIDA", ButtonKind.Danger))
+            {
+                if (career)
+                {
+                    App.Confirm("Desistir?",
+                        "A inscrição e o combustível já foram pagos e não voltam. O carro fica sem piloto e a corrida termina como " +
+                        "estiver: se o adversário chegar, é derrota" + (careerRace.bet.amount > 0 ? " e a aposta vai junto." : "."),
+                        "DESISTIR", GiveUp, ButtonKind.Danger);
+                }
+                else
+                {
+                    GiveUp();
+                }
+            }
+        }
+
+        private void DrawResultButtons()
+        {
+            // O painel de resultado (RaceHud) vai de y=96 a y=566, com 800 de largura.
+            float cx = Ui.Width * 0.5f;
+            const float y = 582f;
+
+            if (resultNote != null)
+            {
+                Ui.Box(new Rect(cx - 400f, y + 62f, 800f, 30f), new Color(0f, 0f, 0f, 0.7f));
+                Ui.Label(new Rect(cx - 390f, y + 62f, 780f, 30f), resultNote, 14, resultNoteColor, TextAnchor.MiddleCenter);
+            }
+
+            if (kind == Kind.Career)
+            {
+                if (Ui.Button(new Rect(cx - 180f, y, 360f, 56f), "CONTINUAR", ButtonKind.Primary, true, 20)) Leave();
+                return;
+            }
+
+            if (Ui.Button(new Rect(cx - 310f, y, 300f, 56f), "DE NOVO", ButtonKind.Primary, true, 20)) StartRace();
+            if (Ui.Button(new Rect(cx + 10f, y, 300f, 56f), kind == Kind.Challenge ? "VOLTAR AOS DESAFIOS" : "TROCAR CARRO OU PISTA",
+                    ButtonKind.Normal, true, 16))
+                Leave();
+        }
+    }
+}

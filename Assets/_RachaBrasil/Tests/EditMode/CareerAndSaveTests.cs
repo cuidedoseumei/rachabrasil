@@ -1,0 +1,685 @@
+using System.Collections.Generic;
+using System.IO;
+using NUnit.Framework;
+using RachaBrasil.Career;
+using RachaBrasil.Data;
+using RachaBrasil.Garage;
+using RachaBrasil.Network;
+using RachaBrasil.Physics;
+using RachaBrasil.Race;
+using RachaBrasil.Save;
+using RachaBrasil.Tuning;
+
+namespace RachaBrasil.Tests
+{
+    /// <summary>
+    /// Testes da Etapa 3: oficina (TuningManager), carreira (CareerManager), save e multiplayer
+    /// por fantasma. Como nos outros, cada teste é uma garantia de design.
+    /// </summary>
+    [TestFixture]
+    public class CareerAndSaveTests
+    {
+        private static GameDatabase Db
+        {
+            get { return TestGarage.Database; }
+        }
+
+        private static PlayerProfile ProfileWith(string carId, int money)
+        {
+            PlayerProfile profile = CareerManager.CreateNewProfile("Teste");
+            CarBuild build = CarBuild.CreateStock(Db.GetCar(carId), Db);
+            profile.garage.Add(build);
+            profile.activeCarInstanceId = build.instanceId;
+            profile.money = money;
+            return profile;
+        }
+
+        private static TuningManager Workshop(PlayerProfile profile)
+        {
+            return new TuningManager(Db, profile.ActiveCar, profile, TestGarage.Velopark, RaceDistance.M201);
+        }
+
+        /// <summary>Piloto de teste: burnout na zona, alinha, larga com a reação pedida, troca no ponto e freia.</summary>
+        private static RaceResult Drive(DragRaceSession session, float reaction = 0.12f, bool launch = true)
+        {
+            DriverProfile ideal = DriverProfile.Ideal();
+            for (int i = 0; i < 120 * 240 && !session.IsFinished; i++)
+            {
+                RaceLane lane = session.Player;
+                var cmd = new PlayerCommand { twoStep = true };
+                switch (lane.stage)
+                {
+                    case LaneStage.Burnout:
+                        float target = (lane.spec.tireOptTempMin + lane.spec.tireOptTempMax) * 0.5f;
+                        cmd.throttle = lane.tireTemp01 < target ? 1f : 0f;
+                        cmd.advance = lane.tireTemp01 >= target;
+                        break;
+                    case LaneStage.PreStaged:
+                        cmd.clutchHeld = true;
+                        break;
+                    case LaneStage.Staged:
+                        bool release = launch && session.Tree.IsGreen && session.Tree.TimeSinceGreen >= reaction;
+                        cmd.clutchHeld = !release;
+                        cmd.throttle = 1f;
+                        break;
+                    case LaneStage.Running:
+                        if (lane.state.finished || lane.state.broken)
+                        {
+                            cmd.brake = 1f;
+                            cmd.parachute = true;
+                            break;
+                        }
+
+                        DriverInput auto = CarPhysicsCalculator.ComputeAutoInput(lane.spec, lane.state, ideal, 0f);
+                        cmd.throttle = auto.throttle;
+                        cmd.shiftUp = auto.shiftUp;
+                        break;
+                }
+
+                session.Tick(cmd);
+            }
+
+            Assert.IsTrue(session.IsFinished, "A corrida não terminou (fase " + session.Phase + ")");
+            return session.Result;
+        }
+
+        // ============================================================== oficina
+
+        [Test]
+        public void Workshop_BuyingAPart_ChargesThePrice_AndStoresTheOldOne()
+        {
+            PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 10000);
+            TuningManager workshop = Workshop(profile);
+            PartData cam = Db.GetPart("cabecote_comando_bravo");
+            PartData stockHead = profile.ActiveCar.GetPart(PartSlot.Cabecote);
+            int price = cam.GetPrice(profile.ActiveCar.car);
+
+            string reason;
+            Assert.IsTrue(workshop.BuyOrInstall(cam, out reason), reason);
+
+            Assert.AreEqual(10000 - price, profile.money);
+            Assert.AreSame(cam, profile.ActiveCar.GetPart(PartSlot.Cabecote));
+            Assert.IsNotNull(profile.FindStored(profile.ActiveCar.instanceId, stockHead), "A peça original deveria ficar guardada");
+        }
+
+        [Test]
+        public void Workshop_PuttingAStoredPartBack_IsFree_AndKeepsItsCondition()
+        {
+            PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 20000);
+            TuningManager workshop = Workshop(profile);
+            CarBuild car = profile.ActiveCar;
+            PartData radial = Db.GetPart("pneu_radial");
+            PartData slick = Db.GetPart("pneu_slick");
+
+            string reason;
+            Assert.IsTrue(workshop.BuyOrInstall(radial, out reason), reason);
+            car.SetCondition(PartSlot.Pneus, 0.6f);
+            Assert.IsTrue(workshop.BuyOrInstall(slick, out reason), reason);
+            int moneyBefore = profile.money;
+
+            Assert.IsTrue(workshop.BuyOrInstall(radial, out reason), reason);
+
+            Assert.AreEqual(moneyBefore, profile.money, "Remontar peça guardada não custa nada");
+            Assert.AreEqual(0.6f, car.GetCondition(PartSlot.Pneus), 1e-4f, "A peça volta com o desgaste que tinha");
+            Assert.IsNotNull(profile.FindStored(car.instanceId, slick), "O slick foi para o estoque");
+        }
+
+        [Test]
+        public void Workshop_WithoutMoney_RefusesAndChangesNothing()
+        {
+            PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 500);
+            TuningManager workshop = Workshop(profile);
+            PartData turbo = Db.GetPart("turbina_media");
+
+            string reason;
+            Assert.IsFalse(workshop.BuyOrInstall(turbo, out reason));
+
+            StringAssert.Contains("Faltam", reason);
+            Assert.AreEqual(500, profile.money);
+            Assert.IsFalse(profile.ActiveCar.HasTurbo);
+        }
+
+        [Test]
+        public void Workshop_FreeMode_CostsNothing()
+        {
+            CarBuild car = CarBuild.CreateStock(Db.GetCar("golzera_quadrado_ap"), Db);
+            var workshop = new TuningManager(Db, car, null, TestGarage.Velopark, RaceDistance.M201);
+
+            string reason;
+            Assert.IsTrue(workshop.IsSandbox);
+            Assert.IsTrue(workshop.BuyOrInstall(Db.GetPart("turbina_grande_roletada"), out reason), reason);
+            foreach (PartOffer offer in workshop.GetOffers(PartSlot.Miolo))
+                Assert.AreEqual(0, offer.price, offer.part.displayName);
+        }
+
+        [Test]
+        public void Workshop_Preview_ShowsTheGain_WithoutTouchingTheCar()
+        {
+            PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 0);
+            TuningManager workshop = Workshop(profile);
+            PartData head = Db.GetPart("cabecote_trabalhado");
+
+            BuildComparison comparison = workshop.Preview(head);
+
+            Assert.Greater(comparison.PowerDeltaCv, 5f, "Cabeçote trabalhado deveria dar potência");
+            Assert.Less(comparison.TimeDeltaSec, 0f, "E baixar o tempo");
+            Assert.AreNotSame(head, profile.ActiveCar.GetPart(PartSlot.Cabecote), "A prévia não monta a peça");
+        }
+
+        [Test]
+        public void Workshop_Methanol_NeedsProgrammableInjection()
+        {
+            PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 50000);
+            TuningManager workshop = Workshop(profile);
+
+            string reason;
+            Assert.IsFalse(workshop.SetFuel(FuelType.Metanol, out reason));
+            StringAssert.Contains("injeção programável", reason);
+
+            Assert.IsTrue(workshop.BuyOrInstall(Db.GetPart("injecao_programavel"), out reason), reason);
+            Assert.IsTrue(workshop.SetFuel(FuelType.Metanol, out reason), reason);
+            Assert.AreEqual(FuelType.Metanol, profile.ActiveCar.fuel);
+        }
+
+        [Test]
+        public void Workshop_Repair_CostsMoney_EvenForFactoryParts()
+        {
+            PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 20000);
+            TuningManager workshop = Workshop(profile);
+            CarBuild car = profile.ActiveCar;
+            car.SetCondition(PartSlot.Miolo, 0f);
+            int cost = workshop.GetRepairCost(PartSlot.Miolo);
+
+            Assert.Greater(cost, 500, "Refazer o motor original não pode ser de graça");
+            Assert.IsTrue(car.HasBrokenPart);
+
+            string reason;
+            Assert.IsTrue(workshop.Repair(PartSlot.Miolo, out reason), reason);
+            Assert.AreEqual(20000 - cost, profile.money);
+            Assert.IsFalse(car.HasBrokenPart);
+        }
+
+        [Test]
+        public void Workshop_Tune_IsLimitedByTheParts()
+        {
+            PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 100000);
+            TuningManager workshop = Workshop(profile);
+            CarBuild car = profile.ActiveCar;
+
+            workshop.SetTiming(8f);
+            Assert.AreEqual(0f, car.tune.ignitionTimingDeg, "Sem injeção programável não se mexe no ponto");
+            Assert.IsFalse(workshop.Limits.canEditBoost);
+
+            string reason;
+            workshop.BuyOrInstall(Db.GetPart("injecao_programavel"), out reason);
+            workshop.BuyOrInstall(Db.GetPart("turbina_pequena"), out reason);
+            workshop.SetTiming(8f);
+            workshop.SetBoost(9f);
+
+            Assert.AreEqual(8f, car.tune.ignitionTimingDeg, 1e-4f);
+            Assert.AreEqual(workshop.Limits.boostMax, car.tune.boostBar, 1e-4f, "A pressão para no máximo da turbina");
+            Assert.IsTrue(workshop.AutoTuneLaunch());
+        }
+
+        // ============================================================= carreira
+
+        [Test]
+        public void NewCareer_AffordsAnOldNationalCar_AndNothingElse()
+        {
+            PlayerProfile profile = CareerManager.CreateNewProfile("Teste");
+            var career = new CareerManager(Db, profile);
+
+            string reason;
+            Assert.AreEqual(1, career.CurrentTier);
+            Assert.IsFalse(career.CanBuyCar(Db.GetCar("opalao_4100"), out reason), "Opala é do degrau 3");
+            Assert.IsFalse(career.CanBuyCar(Db.GetCar("golzera_quadrado_ap"), out reason), "Gol é do degrau 2");
+
+            CarBuild car = career.BuyCar(Db.GetCar("uninho_bota"), out reason);
+            Assert.IsNotNull(car, reason);
+            Assert.AreEqual(EconomyRules.StartingMoney - 12000, profile.money);
+            Assert.AreSame(car, profile.ActiveCar);
+
+            Assert.IsFalse(career.SellCar(car, out reason), "Não pode vender o único carro");
+        }
+
+        [Test]
+        public void SellingACar_PaysForTheCarAndItsUpgrades()
+        {
+            PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 60000);
+            var career = new CareerManager(Db, profile);
+            CarBuild first = profile.ActiveCar;
+            int stockValue = career.GetSaleValue(first);
+
+            string reason;
+            Workshop(profile).BuyOrInstall(Db.GetPart("turbina_media"), out reason);
+            Assert.Greater(career.GetSaleValue(first), stockValue, "Peça de preparação entra no valor de venda");
+            Assert.Less(stockValue, first.car.priceBRL, "Usado vale menos que o de tabela");
+
+            profile.garage.Add(CarBuild.CreateStock(Db.GetCar("uninho_bota"), Db));
+            int money = profile.money;
+            int value = career.GetSaleValue(first);
+            Assert.IsTrue(career.SellCar(first, out reason), reason);
+            Assert.AreEqual(money + value, profile.money);
+            Assert.AreEqual(1, profile.garage.Count);
+            Assert.AreEqual(0, profile.storedParts.Count, "As peças guardadas do carro vão junto");
+            Assert.IsNotNull(profile.ActiveCar);
+        }
+
+        [Test]
+        public void EventCategory_ComesFromTheEventClassAndTheDrivetrain()
+        {
+            var career = new CareerManager(Db, ProfileWith("uninho_bota", 5000));
+            CareerEvent aspirated = career.GetEvent("t1_ecpa");
+            CarBuild front = CarBuild.CreateStock(Db.GetCar("uninho_bota"), Db);
+            CarBuild rear = CarBuild.CreateStock(Db.GetCar("chevettao_tubarao"), Db);
+
+            Assert.AreEqual(RaceCategory.DA, CareerManager.ResolveCategory(aspirated, front));
+            Assert.AreEqual(RaceCategory.TA, CareerManager.ResolveCategory(aspirated, rear));
+            Assert.AreEqual(DrivetrainType.FWD, Db.GetCar(career.PickRival(aspirated, front).carId).Drivetrain);
+            Assert.AreEqual(DrivetrainType.RWD, Db.GetCar(career.PickRival(aspirated, rear).carId).Drivetrain);
+        }
+
+        [Test]
+        public void AllWheelDrive_OnlyEntersNoPrepEvents()
+        {
+            PlayerProfile profile = ProfileWith("lancerao_evo", 500000);
+            var career = new CareerManager(Db, profile);
+            profile.GetProgress("t1_desafio", true).wins = 1;
+            profile.GetProgress("t2_desafio", true).wins = 1;
+            profile.GetProgress("t3_desafio", true).wins = 1;
+
+            string reason;
+            Assert.IsFalse(career.CanEnter(career.GetEvent("t4_curitiba"), profile.ActiveCar, out reason));
+            StringAssert.Contains("No Prep", reason);
+            Assert.IsTrue(career.CanEnter(career.GetEvent("t4_reta"), profile.ActiveCar, out reason), reason);
+        }
+
+        [Test]
+        public void EnteringAnEvent_ChargesEntryAndFuel()
+        {
+            PlayerProfile profile = ProfileWith("uninho_bota", 3000);
+            var career = new CareerManager(Db, profile);
+            CareerEvent careerEvent = career.GetEvent("t1_ecpa");
+
+            string reason;
+            CareerRace race = career.EnterEvent(careerEvent, new BetTerms(), 11, false, out reason);
+
+            Assert.IsNotNull(race, reason);
+            Assert.AreEqual(3000 - careerEvent.entryFee - EconomyRules.FuelCost(FuelType.GasolinaPremium), profile.money);
+            Assert.AreEqual(GameMode.Carreira, race.setup.mode);
+            Assert.AreEqual(RaceCategory.DA, race.setup.category);
+            Assert.IsTrue(race.setup.AppliesWear);
+
+            profile.money = 10;
+            Assert.IsNull(career.EnterEvent(careerEvent, new BetTerms(), 12, false, out reason));
+            StringAssert.Contains("Faltam", reason);
+        }
+
+        [Test]
+        public void WinningARace_PaysThePrize_WearsTheCar_AndRecordsTheTime()
+        {
+            PlayerProfile profile = ProfileWith("uninho_bota", 3000);
+            var career = new CareerManager(Db, profile);
+            CareerEvent careerEvent = career.GetEvent("t1_reta");
+
+            string reason;
+            CareerRace race = career.EnterEvent(careerEvent, new BetTerms(), 21, true, out reason);
+            Assert.IsNotNull(race, reason);
+            int afterEntry = profile.money;
+            RaceResult result = Drive(new DragRaceSession(race.setup));
+            Assert.IsTrue(result.playerWon, result.headline);
+
+            RaceOutcome outcome = career.CompleteRace(race, result);
+
+            Assert.IsTrue(outcome.won);
+            Assert.IsTrue(outcome.firstWin);
+            Assert.AreEqual(careerEvent.prize, outcome.prize);
+            Assert.AreEqual(afterEntry + careerEvent.prize, profile.money);
+            Assert.Less(profile.ActiveCar.GetCondition(PartSlot.Pneus), 1f, "A puxada gasta pneu na carreira");
+            Assert.IsTrue(outcome.newBestTime);
+            Assert.IsNotNull(profile.GetBestTime("reta_011", RaceDistance.M201));
+            Assert.AreEqual(1, profile.stats.wins);
+            Assert.Less(career.GetPrize(careerEvent), careerEvent.prize, "Revanche paga menos");
+        }
+
+        [Test]
+        public void BossWin_UnlocksTheNextTier_AndItsCars()
+        {
+            PlayerProfile profile = ProfileWith("uninho_bota", 50000);
+            var career = new CareerManager(Db, profile);
+            CareerEvent boss = career.GetEvent("t1_desafio");
+
+            string reason;
+            Assert.IsFalse(career.IsEventUnlocked(boss, out reason), "O desafio só abre depois de 2 vitórias no degrau");
+            profile.GetProgress("t1_reta", true).wins = 1;
+            profile.GetProgress("t1_ecpa", true).wins = 1;
+            Assert.IsTrue(career.IsEventUnlocked(boss, out reason), reason);
+            Assert.IsFalse(career.IsEventUnlocked(career.GetEvent("t2_reta"), out reason));
+            Assert.IsFalse(career.IsCarUnlocked(Db.GetCar("golzera_quadrado_ap")));
+
+            profile.GetProgress(boss.id, true).wins = 1;
+
+            Assert.AreEqual(2, career.CurrentTier);
+            Assert.IsTrue(career.IsEventUnlocked(career.GetEvent("t2_reta"), out reason), reason);
+            Assert.IsTrue(career.IsCarUnlocked(Db.GetCar("golzera_quadrado_ap")));
+            Assert.IsFalse(career.IsCarUnlocked(Db.GetCar("opalao_4100")));
+        }
+
+        [Test]
+        public void NoPrepBet_PaysByTheDeal_AndGivesTheHeadStart()
+        {
+            PlayerProfile profile = ProfileWith("uninho_bota", 5000);
+            var career = new CareerManager(Db, profile);
+            CareerEvent street = career.GetEvent("t1_reta");
+
+            string reason;
+            CareerRace race = career.EnterEvent(street, new BetTerms { amount = 99999, deal = PullDeal.DarLuz }, 31, true, out reason);
+            Assert.IsNotNull(race, reason);
+            Assert.AreEqual(street.maxBet, race.bet.amount, "A aposta respeita o teto do evento");
+            Assert.AreEqual(EconomyRules.DealHeadStartM, race.setup.opponentHeadStartM, 1e-4f);
+            int before = profile.money;
+
+            RaceResult result = Drive(new DragRaceSession(race.setup));
+            RaceOutcome outcome = career.CompleteRace(race, result);
+
+            if (outcome.won)
+                Assert.AreEqual(before + outcome.prize + (int)(street.maxBet * EconomyRules.DealGavePayout), profile.money);
+            else
+                Assert.AreEqual(before - street.maxBet, profile.money);
+
+            // Em pista oficial não existe aposta nem luz.
+            CareerRace official = career.EnterEvent(career.GetEvent("t1_ecpa"),
+                new BetTerms { amount = 500, deal = PullDeal.PedirLuz }, 32, true, out reason);
+            Assert.IsNotNull(official, reason);
+            Assert.AreEqual(0, official.bet.amount);
+            Assert.AreEqual(0f, official.setup.playerHeadStartM);
+        }
+
+        [Test]
+        public void BrokeAndBroken_ThePlayerIsNeverStuck()
+        {
+            PlayerProfile profile = ProfileWith("uninho_bota", 20);
+            var career = new CareerManager(Db, profile);
+            CarBuild car = profile.ActiveCar;
+            car.SetCondition(PartSlot.Miolo, 0f);
+
+            string reason;
+            Assert.IsFalse(career.CanEnter(career.GetEvent("t1_reta"), car, out reason));
+            Assert.IsTrue(career.CanAskHelp(car));
+            Assert.IsTrue(career.AskHelp(car));
+            Assert.IsFalse(car.HasBrokenPart);
+            Assert.Less(car.GetCondition(PartSlot.Miolo), 0.5f, "Conserto fiado não deixa o motor novo");
+
+            Assert.IsTrue(career.CanDoOddJob);
+            Assert.AreEqual(EconomyRules.OddJobPay, career.DoOddJob());
+            Assert.IsTrue(career.CanEnter(career.GetEvent("t1_reta"), car, out reason), reason);
+
+            profile.money = 5000;
+            Assert.IsFalse(career.CanDoOddJob, "Bico é só para quem está sem dinheiro");
+        }
+
+        [Test]
+        public void EveryCareerEvent_HasRivalsThatFitItsRules()
+        {
+            var career = new CareerManager(Db, CareerManager.CreateNewProfile("Teste"));
+            Assert.AreEqual(CareerEvents.MaxTier * 4, career.Events.Count);
+
+            foreach (CareerEvent careerEvent in career.Events)
+            {
+                TrackData track = Db.GetTrack(careerEvent.trackId);
+                Assert.IsNotNull(track, careerEvent.id);
+                Assert.IsTrue(track.Supports(careerEvent.distance), careerEvent.id);
+                Assert.Greater(careerEvent.prize, careerEvent.entryFee, careerEvent.id);
+                Assert.AreEqual(careerEvent.eventClass == EventClass.Livre, track.isNoPrep, careerEvent.id + ": classe x pista");
+
+                foreach (RivalSpec rival in careerEvent.rivals)
+                {
+                    CarData car = Db.GetCar(rival.carId);
+                    Assert.IsNotNull(car, careerEvent.id + ": " + rival.carId);
+                    CarBuild build = BuildPresets.Create(Db, car, rival.prep, careerEvent.eventClass, track);
+                    RaceCategory category = CareerManager.ResolveCategory(careerEvent, build);
+
+                    string reason;
+                    Assert.IsTrue(CategoryRules.CanEnter(build, track, careerEvent.distance, category, out reason),
+                        careerEvent.id + " / " + rival.name + ": " + reason);
+
+                    VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
+                    RunResult run = CarPhysicsCalculator.SimulateRun(spec, careerEvent.distance,
+                        DriverProfile.FromSkill(rival.skill), RunOptions.Prediction());
+                    Assert.IsTrue(run.finished, careerEvent.id + " / " + rival.name);
+                    Assert.Less(CarPhysicsCalculator.EstimateBreakdown(run.state).totalRisk, 0.15f,
+                        careerEvent.id + " / " + rival.name + ": adversário que quebra demais vira vitória de graça");
+                }
+            }
+        }
+
+        // ================================================================= save
+
+        private static PlayerProfile BusyProfile()
+        {
+            PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 80000);
+            TuningManager workshop = Workshop(profile);
+            string reason;
+            workshop.BuyOrInstall(Db.GetPart("injecao_programavel"), out reason);
+            workshop.BuyOrInstall(Db.GetPart("turbina_media"), out reason);
+            workshop.BuyOrInstall(Db.GetPart("cambio_forjado"), out reason);
+            workshop.SetFuel(FuelType.Etanol, out reason);
+            workshop.SetBoost(1.3f);
+            workshop.SetTiming(2f);
+            workshop.SetGearRatio(0, 3.1f);
+            profile.ActiveCar.SetCondition(PartSlot.Turbina, 0.42f);
+            profile.garage.Add(CarBuild.CreateStock(Db.GetCar("fusqueta_1600"), Db));
+            profile.GetProgress("t1_reta", true).wins = 3;
+            profile.RegisterTime("velopark", RaceDistance.M201, "golzera_quadrado_ap", 9.87f, 131f, 0.11f);
+            profile.stats.races = 12;
+            return profile;
+        }
+
+        [Test]
+        public void Save_RoundTrip_KeepsEverythingThatMatters()
+        {
+            PlayerProfile original = BusyProfile();
+            var data = new SaveData { career = SaveMapper.ToSaved(original) };
+            data.settings.autoShift = true;
+
+            SaveData loaded = SaveSystem.FromJson(SaveSystem.ToJson(data));
+            Assert.IsNotNull(loaded);
+            PlayerProfile profile = SaveMapper.ToProfile(loaded.career, Db);
+
+            Assert.IsNotNull(profile);
+            Assert.AreEqual(original.money, profile.money);
+            Assert.AreEqual(2, profile.garage.Count);
+            Assert.IsTrue(loaded.settings.autoShift);
+
+            CarBuild before = original.ActiveCar;
+            CarBuild after = profile.ActiveCar;
+            Assert.AreEqual(before.instanceId, after.instanceId);
+            Assert.AreEqual("turbina_media", after.GetPart(PartSlot.Turbina).id);
+            Assert.AreEqual(0.42f, after.GetCondition(PartSlot.Turbina), 1e-4f);
+            Assert.AreEqual(FuelType.Etanol, after.fuel);
+            Assert.AreEqual(1.3f, after.tune.boostBar, 1e-4f);
+            Assert.AreEqual(2f, after.tune.ignitionTimingDeg, 1e-4f);
+            Assert.AreEqual(3.1f, after.tune.gearRatios[0], 1e-4f);
+            Assert.AreEqual(original.storedParts.Count, profile.storedParts.Count);
+            Assert.AreEqual(3, profile.GetWins("t1_reta"));
+            Assert.AreEqual(9.87f, profile.GetBestTime("velopark", RaceDistance.M201).elapsedTime, 1e-4f);
+            Assert.AreEqual(12, profile.stats.races);
+
+            // O carro salvo anda igual ao original.
+            float etBefore = TestGarage.Run(before, TestGarage.Velopark, RaceDistance.M201).elapsedTime;
+            float etAfter = TestGarage.Run(after, TestGarage.Velopark, RaceDistance.M201).elapsedTime;
+            Assert.AreEqual(etBefore, etAfter, 1e-3f);
+        }
+
+        [Test]
+        public void Save_WithIdsThatNoLongerExist_StillLoads()
+        {
+            SavedCareer saved = SaveMapper.ToSaved(BusyProfile());
+            saved.cars[1].carId = "carro_que_saiu_do_jogo";
+            saved.cars[0].parts.Find(p => p.slot == (int)PartSlot.Turbina).partId = "turbina_que_saiu_do_jogo";
+            var warnings = new List<string>();
+
+            PlayerProfile profile = SaveMapper.ToProfile(saved, Db, warnings);
+
+            Assert.IsNotNull(profile);
+            Assert.AreEqual(1, profile.garage.Count, "O carro desconhecido some; o resto fica");
+            Assert.IsFalse(profile.ActiveCar.HasTurbo, "Peça desconhecida volta para a original (aspirado)");
+            Assert.AreEqual(2, warnings.Count);
+        }
+
+        [Test]
+        public void Save_NewCareerNotStarted_LoadsAsNoCareer()
+        {
+            SaveData loaded = SaveSystem.FromJson(SaveSystem.ToJson(new SaveData()));
+            Assert.IsNotNull(loaded);
+            Assert.IsNull(SaveMapper.ToProfile(loaded.career, Db));
+        }
+
+        [Test]
+        public void SaveSystem_WritesToDisk_AndRecoversFromACorruptedFile()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "racha_brasil_teste_" + System.Guid.NewGuid().ToString("N"));
+            try
+            {
+                var system = new SaveSystem(directory);
+                Assert.IsFalse(system.Exists);
+                Assert.IsNull(system.Load());
+
+                var data = new SaveData { career = SaveMapper.ToSaved(BusyProfile()) };
+                Assert.IsTrue(system.Save(data), system.LastError);
+                data.career.money = 123456;
+                Assert.IsTrue(system.Save(data), system.LastError);
+                Assert.AreEqual(123456, system.Load().career.money);
+
+                // O aparelho desligou no meio da gravação: o arquivo principal ficou cortado.
+                File.WriteAllText(system.FilePath, "{\"version\":1,\"career\":{\"mon");
+                SaveData recovered = system.Load();
+
+                Assert.IsNotNull(recovered, "Deveria ler a cópia de segurança");
+                Assert.IsTrue(system.LoadedFromBackup);
+                Assert.AreEqual(80000 - 6500 - 7500 - 8000, recovered.career.money, "A cópia é o save anterior");
+
+                system.Delete();
+                Assert.IsFalse(system.Exists);
+            }
+            finally
+            {
+                if (Directory.Exists(directory)) Directory.Delete(directory, true);
+            }
+        }
+
+        [Test]
+        public void Save_FromANewerGame_IsRefused()
+        {
+            var data = new SaveData { version = SaveData.CurrentVersion + 1 };
+            string json = SaveSystem.ToJson(data);
+            Assert.IsNull(SaveSystem.FromJson(json), "Save de versão mais nova não pode ser lido (e sobrescrito) por um jogo antigo");
+        }
+
+        // =========================================================== multiplayer
+
+        [Test]
+        public void Ghost_RepeatsExactlyTheRecordedRun()
+        {
+            TrackData track = TestGarage.Velopark;
+            CarBuild car = TestGarage.GolzeraTurbo(1.0f, true);
+            var solo = new DragRaceSession(RaceSetup.Create(track, RaceDistance.M201, car, null, null, 5));
+            RaceResult recorded = Drive(solo, 0.15f);
+            GhostRun ghost = GhostRun.FromLane(solo, 0, "eu", "Eu");
+
+            Assert.IsNotNull(ghost);
+            Assert.IsTrue(ghost.IsUsable);
+            Assert.AreEqual(recorded.Player.elapsedTime, ghost.elapsedTime, 1e-4f);
+
+            // Viaja pelo JSON, como viajaria pela rede ou pelo save.
+            ghost = UnityEngine.JsonUtility.FromJson<GhostRun>(UnityEngine.JsonUtility.ToJson(ghost));
+            Assert.IsTrue(ghost.IsUsable);
+
+            // Outro carro, outra semente: o fantasma faz o mesmo tempo de pista e a mesma reação.
+            CarBuild challenger = CarBuild.CreateStock(Db.GetCar("uninho_bota"), Db);
+            RaceSetup setup = RaceSetup.Create(track, RaceDistance.M201, challenger, ghost.BuildCar(Db), null, 99);
+            setup.opponentGhost = ghost.trace;
+            setup.opponentName = ghost.ownerName;
+            var race = new DragRaceSession(setup);
+            RaceResult result = Drive(race, 0.10f);
+
+            LaneResult replay = result.Opponent;
+            Assert.IsTrue(replay.finished);
+            Assert.AreEqual(recorded.Player.elapsedTime, replay.elapsedTime, 0.002f);
+            Assert.AreEqual(recorded.Player.trapSpeedKmh, replay.trapSpeedKmh, 0.05f);
+            Assert.AreEqual(recorded.Player.reactionTime, replay.reactionTime, 0.02f);
+            Assert.IsFalse(result.playerWon, "Uno original não ganha de Gol turbo");
+        }
+
+        [Test]
+        public void OfflineService_OffersBeatableGhosts_AndAnswersLater()
+        {
+            var service = new OfflineRaceService(Db, new List<GhostRun>(), new SavedOnline());
+            List<GhostChallenge> challenges = null;
+
+            service.FetchChallenges("velopark", RaceDistance.M201, r => challenges = r.value);
+            Assert.IsNull(challenges, "A resposta nunca chega dentro da própria chamada");
+            for (int i = 0; i < 60 && challenges == null; i++) service.Tick(1f / 60f);
+
+            Assert.IsNotNull(challenges);
+            Assert.GreaterOrEqual(challenges.Count, 4);
+            float previous = float.MaxValue;
+            foreach (GhostChallenge challenge in challenges)
+            {
+                Assert.IsTrue(challenge.ghost.IsUsable, challenge.title);
+                Assert.IsTrue(challenge.ghost.isBot);
+                Assert.IsNotNull(challenge.ghost.BuildCar(Db), challenge.title);
+                Assert.LessOrEqual(challenge.ghost.totalTime, previous, "Do mais lento ao mais rápido");
+                previous = challenge.ghost.totalTime;
+            }
+
+            // Mesmo pedido, mesmos fantasmas (o serviço é determinístico).
+            var again = new OfflineRaceService(Db, new List<GhostRun>(), new SavedOnline());
+            List<GhostChallenge> second = null;
+            again.FetchChallenges("velopark", RaceDistance.M201, r => second = r.value);
+            for (int i = 0; i < 60 && second == null; i++) again.Tick(1f / 60f);
+            Assert.AreEqual(challenges[0].ghost.elapsedTime, second[0].ghost.elapsedTime, 1e-5f);
+
+            bool failed = false;
+            service.FindMatch(new MatchRequest(), r => failed = !r.ok);
+            for (int i = 0; i < 60; i++) service.Tick(1f / 60f);
+            Assert.IsTrue(failed, "Tempo real não existe offline");
+            Assert.IsFalse(service.SupportsRealtime);
+        }
+
+        [Test]
+        public void OfflineService_KeepsThePlayersBestGhost_AndTheScore()
+        {
+            var ghosts = new List<GhostRun>();
+            var score = new SavedOnline();
+            var service = new OfflineRaceService(Db, ghosts, score);
+            TrackData track = TestGarage.Velopark;
+
+            var slow = new DragRaceSession(RaceSetup.Create(track, RaceDistance.M201,
+                CarBuild.CreateStock(Db.GetCar("uninho_bota"), Db), null, null, 3));
+            Drive(slow, 0.2f);
+            var fast = new DragRaceSession(RaceSetup.Create(track, RaceDistance.M201, TestGarage.GolzeraTurbo(1.0f, true), null, null, 4));
+            Drive(fast, 0.2f);
+            GhostRun slowGhost = GhostRun.FromLane(slow, 0, "eu", "Eu");
+            GhostRun fastGhost = GhostRun.FromLane(fast, 0, "eu", "Eu");
+
+            service.UploadGhost(slowGhost, null);
+            service.UploadGhost(fastGhost, null);
+            service.UploadGhost(slowGhost, null);
+
+            Assert.AreEqual(1, ghosts.Count, "Um fantasma por pista e distância");
+            Assert.AreSame(fastGhost, ghosts[0], "Fica o melhor tempo");
+
+            List<GhostChallenge> challenges = null;
+            service.FetchChallenges("velopark", RaceDistance.M201, r => challenges = r.value);
+            for (int i = 0; i < 60 && challenges == null; i++) service.Tick(1f / 60f);
+            Assert.IsTrue(challenges[0].isOwnGhost);
+
+            ChallengeOutcome outcome = null;
+            service.SubmitChallengeResult(challenges[1], fastGhost, true, -0.3f, r => outcome = r.value);
+            for (int i = 0; i < 60 && outcome == null; i++) service.Tick(1f / 60f);
+            Assert.AreEqual(1, score.wins);
+            Assert.Contains(challenges[1].id, score.beatenChallengeIds);
+        }
+    }
+}

@@ -1,0 +1,159 @@
+using RachaBrasil.Data;
+using RachaBrasil.Garage;
+using RachaBrasil.Physics;
+using UnityEngine;
+
+namespace RachaBrasil.Game
+{
+    /// <summary>Peças de tela que várias telas repetem: o carro de perfil, linhas de ficha técnica, avisos.</summary>
+    public static class UiWidgets
+    {
+        /// <summary>
+        /// Desenha o carro de perfil (a mesma arte da visão lateral da corrida) encaixado no
+        /// retângulo, com as rodas no lugar e apoiado na base.
+        /// </summary>
+        public static void DrawCar(Ui ui, Rect rect, CarData car, bool slick = false)
+        {
+            if (car == null) return;
+            CarSideArt art = PlaceholderArt.CreateCarSide(car, slick);
+            if (art == null || art.body == null) return;
+
+            Bounds bounds = art.body.bounds;
+            float width = Mathf.Max(0.1f, bounds.size.x);
+            float height = Mathf.Max(0.1f, bounds.size.y);
+            float scale = Mathf.Min(rect.width / width, rect.height / height);
+
+            // O pivô do sprite fica no meio do carro, na altura do chão.
+            float pivotX = rect.x + rect.width * 0.5f - bounds.center.x * scale;
+            float groundY = rect.yMax + bounds.min.y * scale;
+
+            ui.Box(new Rect(pivotX + bounds.min.x * scale + 6f, groundY - 4f, width * scale - 12f, 7f), new Color(0f, 0f, 0f, 0.4f));
+            ui.Sprite(new Rect(pivotX + bounds.min.x * scale, groundY - bounds.max.y * scale, width * scale, height * scale), art.body);
+
+            if (art.wheel != null)
+            {
+                Vector3 wheelSize = art.wheel.bounds.size;
+                DrawWheel(ui, art.wheel, pivotX + art.rearAxle.x * scale, groundY - art.rearAxle.y * scale, wheelSize.x * scale, wheelSize.y * scale);
+                DrawWheel(ui, art.wheel, pivotX + art.frontAxle.x * scale, groundY - art.frontAxle.y * scale, wheelSize.x * scale, wheelSize.y * scale);
+            }
+        }
+
+        private static void DrawWheel(Ui ui, Sprite wheel, float cx, float cy, float width, float height)
+        {
+            ui.Sprite(new Rect(cx - width * 0.5f, cy - height * 0.5f, width, height), wheel);
+        }
+
+        /// <summary>"Rótulo ........ valor" numa linha.</summary>
+        public static void Stat(Ui ui, Rect rect, string label, string value, Color valueColor, int size = 15)
+        {
+            ui.Label(new Rect(rect.x, rect.y, rect.width * 0.55f, rect.height), label, size - 1, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+            ui.Label(new Rect(rect.x + rect.width * 0.40f, rect.y, rect.width * 0.60f, rect.height), value, size, valueColor, TextAnchor.MiddleRight);
+        }
+
+        public static void Stat(Ui ui, Rect rect, string label, string value)
+        {
+            Stat(ui, rect, label, value, UiTheme.Text);
+        }
+
+        public static Color SeverityColor(WarningSeverity severity)
+        {
+            switch (severity)
+            {
+                case WarningSeverity.Critico: return UiTheme.Red;
+                case WarningSeverity.Atencao: return UiTheme.Yellow;
+                default: return UiTheme.Blue;
+            }
+        }
+
+        /// <summary>Cor do risco de quebra por puxada.</summary>
+        public static Color RiskColor(float risk)
+        {
+            if (risk < 0.03f) return UiTheme.Green;
+            return risk < 0.15f ? UiTheme.Yellow : UiTheme.Red;
+        }
+
+        public static string Percent(float value01)
+        {
+            float percent = value01 * 100f;
+            if (percent > 0f && percent < 1f) return "<1%";
+            return Mathf.RoundToInt(percent) + "%";
+        }
+
+        /// <summary>Uma linha da ficha: "150 cv · 20,1 kgfm · 890 kg · Dianteira".</summary>
+        public static string SpecLine(CarBuild build, PerformanceSummary summary)
+        {
+            if (build == null || summary == null) return "";
+            return Mathf.RoundToInt(summary.dyno.peakPowerCv) + " cv · " +
+                   RaceHud.Seconds(summary.dyno.peakTorqueKgfm, 1) + " kgfm · " +
+                   Mathf.RoundToInt(summary.spec.massKg) + " kg · Tração " + build.car.Drivetrain.ToLabel().ToLower();
+        }
+
+        /// <summary>Ficha de catálogo (carro original): potência, torque, peso e tração de fábrica.</summary>
+        /// <param name="compact">Versão curta, para listas ("integral · turbo").</param>
+        public static string FactoryLine(CarData car, bool compact = false)
+        {
+            string numbers = Mathf.RoundToInt(car.engine.nominalPowerCv) + " cv · " +
+                             RaceHud.Seconds(car.engine.nominalTorqueKgfm, 1) + " kgfm · " +
+                             Mathf.RoundToInt(car.chassis.curbWeightKg) + " kg · ";
+            if (compact)
+                return numbers + car.Drivetrain.ToLabel().ToLower() + (car.engine.factoryTurbo ? " · turbo" : "");
+            return numbers + "Tração " + car.Drivetrain.ToLabel().ToLower() + (car.engine.factoryTurbo ? " · Turbo de fábrica" : "");
+        }
+
+        /// <summary>Barras de condição das 7 peças, uma por linha. Devolve a altura usada.</summary>
+        public static float ConditionBars(Ui ui, Rect rect, CarBuild build, float rowHeight = 22f)
+        {
+            float y = rect.y;
+            for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
+            {
+                var slot = (PartSlot)i;
+                float condition = build.GetCondition(slot);
+                ui.Label(new Rect(rect.x, y, rect.width * 0.46f, rowHeight), ShortSlot(slot), 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                var bar = new Rect(rect.x + rect.width * 0.46f, y + rowHeight * 0.5f - 5f, rect.width * 0.38f, 10f);
+                ui.Bar(bar, condition, UiTheme.Health(condition));
+                if (condition <= 0f)
+                {
+                    // "QUEBRADO" não cabe na coluna do número: vai por cima da barra vazia.
+                    ui.Label(new Rect(bar.x, y, rect.xMax - bar.x, rowHeight), "QUEBRADO", 12, UiTheme.Red, TextAnchor.MiddleRight);
+                }
+                else
+                {
+                    ui.Label(new Rect(bar.xMax + 4f, y, rect.xMax - bar.xMax - 4f, rowHeight),
+                        Mathf.RoundToInt(condition * 100f) + "%", 12, UiTheme.Text, TextAnchor.MiddleRight);
+                }
+                y += rowHeight;
+            }
+
+            return y - rect.y;
+        }
+
+        public static string ShortSlot(PartSlot slot)
+        {
+            switch (slot)
+            {
+                case PartSlot.Miolo: return "Motor (miolo)";
+                case PartSlot.Cabecote: return "Cabeçote";
+                case PartSlot.Turbina: return "Turbina";
+                case PartSlot.Injecao: return "Injeção";
+                case PartSlot.Cambio: return "Câmbio";
+                case PartSlot.Suspensao: return "Suspensão";
+                default: return "Pneus";
+            }
+        }
+
+        public static string TrackLine(TrackData track)
+        {
+            if (track == null) return "";
+            string prep;
+            switch (track.prepLevel)
+            {
+                case TrackPrepLevel.VHT: prep = "pista com VHT"; break;
+                case TrackPrepLevel.Alto: prep = "pista bem preparada"; break;
+                case TrackPrepLevel.Medio: prep = "pista de preparo médio"; break;
+                default: prep = "asfalto sem preparo"; break;
+            }
+
+            return track.location + " · " + prep + " · " + Mathf.RoundToInt(track.altitudeM) + " m de altitude";
+        }
+    }
+}

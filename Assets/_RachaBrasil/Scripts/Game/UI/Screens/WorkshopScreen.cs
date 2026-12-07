@@ -1,0 +1,674 @@
+using System.Collections.Generic;
+using RachaBrasil.Career;
+using RachaBrasil.Data;
+using RachaBrasil.Garage;
+using RachaBrasil.Physics;
+using RachaBrasil.Tuning;
+using UnityEngine;
+
+namespace RachaBrasil.Game
+{
+    /// <summary>
+    /// A oficina. Quatro abas sobre o mesmo carro:
+    ///
+    ///   PEÇAS ........ Nível 1 (hardware): miolo, cabeçote, turbina, injeção, câmbio, suspensão, pneus
+    ///   ACERTO ....... Nível 2 (tune): pressão, corte, two-step, ponto, calibragem, relações
+    ///   COMBUSTÍVEL .. gasolina, etanol, metanol, nitrometano
+    ///   REPAROS ...... condição de cada peça e o conserto
+    ///
+    /// À direita fica sempre o resumo do carro como está: potência, previsão de tempo na pista de
+    /// referência, risco de quebra e os avisos de "peça errada". Toda a regra é do
+    /// <see cref="TuningManager"/>; com perfil a oficina cobra (Carreira), sem perfil é o modo livre.
+    /// </summary>
+    public sealed class WorkshopScreen : GameScreen
+    {
+        private static readonly string[] TabNames = { "PEÇAS", "ACERTO", "COMBUSTÍVEL", "REPAROS" };
+
+        private readonly CarBuild build;
+        private readonly PlayerProfile profile;
+        private readonly string title;
+
+        private TuningManager workshop;
+        private int tab;
+        private PartSlot slot = PartSlot.Miolo;
+        private float partsScroll;
+        private float tuneScroll;
+        private float fuelScroll;
+        private float repairScroll;
+        private float warningScroll;
+
+        private List<PartOffer> offers;
+        private readonly Dictionary<PartData, BuildComparison> partPreviews = new Dictionary<PartData, BuildComparison>();
+        private BuildComparison removeTurboPreview;
+        private BuildComparison[] fuelPreviews;
+        private bool stale = true;
+
+        /// <param name="profile">Perfil da carreira (a oficina cobra) ou nulo para o modo livre.</param>
+        public WorkshopScreen(CarBuild build, PlayerProfile profile, string title)
+        {
+            this.build = build;
+            this.profile = profile;
+            this.title = title;
+        }
+
+        public override void OnShow()
+        {
+            if (workshop == null)
+            {
+                TrackData track;
+                RaceDistance distance = RaceDistance.M201;
+                if (profile != null && Career != null)
+                {
+                    List<CareerEvent> events = Career.GetEvents(Career.CurrentTier);
+                    track = events.Count > 0 ? Database.GetTrack(events[0].trackId) : Database.tracks[0];
+                }
+                else
+                {
+                    track = Database.GetTrack(App.Data.quickRace.trackId) ?? Database.tracks[0];
+                    distance = (RaceDistance)Mathf.Clamp(App.Data.quickRace.distance, 0, 1);
+                }
+
+                workshop = new TuningManager(Database, build, profile, track, distance);
+                workshop.Changed += OnChanged;
+            }
+
+            stale = true;
+        }
+
+        private void OnChanged()
+        {
+            stale = true;
+            App.MarkDirty();
+        }
+
+        private void RefreshCaches()
+        {
+            if (!stale) return;
+            stale = false;
+            offers = null;
+            partPreviews.Clear();
+            removeTurboPreview = null;
+            fuelPreviews = null;
+        }
+
+        // =====================================================================
+        //  TELA
+        // =====================================================================
+
+        public override void Draw()
+        {
+            RefreshCaches();
+            string subtitle = build.car.displayName + (workshop.IsSandbox ? " · modo livre: tudo de graça e nada gasta" : "");
+            App.Header(title, subtitle, !workshop.IsSandbox);
+            Rect area = ContentArea;
+
+            float summaryWidth = Mathf.Min(372f, area.width * 0.36f);
+            var left = new Rect(area.x, area.y, area.width - summaryWidth - 14f, area.height);
+            var right = new Rect(left.xMax + 14f, area.y, summaryWidth, area.height);
+
+            tab = Ui.Tabs(new Rect(left.x, left.y, left.width, 42f), TabNames, tab);
+            var body = new Rect(left.x, left.y + 52f, left.width, left.height - 52f);
+            switch (tab)
+            {
+                case 0: DrawParts(body); break;
+                case 1: DrawTune(body); break;
+                case 2: DrawFuel(body); break;
+                default: DrawRepairs(body); break;
+            }
+
+            DrawSummary(right);
+        }
+
+        // =====================================================================
+        //  RESUMO (lado direito)
+        // =====================================================================
+
+        private void DrawSummary(Rect rect)
+        {
+            PerformanceSummary summary = workshop.Summary;
+            Rect inner = Ui.Panel(rect, build.car.displayName.ToUpper());
+            float y = inner.y - 6f;
+            float w = inner.width;
+
+            Ui.Box(new Rect(inner.x, y, w, 78f), UiTheme.PanelDark);
+            UiWidgets.DrawCar(Ui, new Rect(inner.x + 40f, y + 8f, w - 80f, 62f), build.car, build.TireType == TireType.Slick);
+            y += 84f;
+
+            DynoResult dyno = summary.dyno;
+            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Potência",
+                Mathf.RoundToInt(dyno.peakPowerCv) + " cv a " + Mathf.RoundToInt(dyno.peakPowerRpm / 50f) * 50 + " rpm", UiTheme.Text, 14);
+            y += 21f;
+            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Torque",
+                Num(dyno.peakTorqueKgfm, 1) + " kgfm a " + Mathf.RoundToInt(dyno.peakTorqueRpm / 50f) * 50 + " rpm", UiTheme.Text, 14);
+            y += 21f;
+            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Peso / tração",
+                Mathf.RoundToInt(summary.spec.massKg) + " kg · " + build.car.Drivetrain.ToLabel(), UiTheme.Text, 14);
+            y += 21f;
+            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Categoria",
+                CategoryRules.HasOfficialCategory(build) ? CategoryRules.Classify(build).ToString() : "Só No Prep", UiTheme.Blue, 14);
+            y += 27f;
+
+            // ---- pista de referência
+            TrackData track = workshop.ReferenceTrack;
+            Ui.Label(new Rect(inner.x, y, w, 18f), "PISTA DE REFERÊNCIA", 11, UiTheme.Yellow);
+            y += 20f;
+            int step = Ui.Stepper(new Rect(inner.x, y, w - 86f, 32f), track.displayName, true, 13);
+            if (step != 0)
+            {
+                int index = Database.tracks.IndexOf(track);
+                TrackData next = Database.tracks[(index + step + Database.tracks.Count) % Database.tracks.Count];
+                workshop.SetReference(next, workshop.ReferenceDistance);
+            }
+
+            bool both = track.supports201 && track.supports402;
+            if (Ui.Button(new Rect(inner.xMax - 80f, y, 80f, 32f), workshop.ReferenceDistance.ToLabel(), ButtonKind.Normal, both, 13))
+                workshop.SetReference(track, workshop.ReferenceDistance == RaceDistance.M201 ? RaceDistance.M402 : RaceDistance.M201);
+            y += 38f;
+
+            RunResult run = summary.predictedRun;
+            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Tempo previsto",
+                run.finished ? Num(run.elapsedTime, 3) + " s" : "não completa", run.finished ? UiTheme.Text : UiTheme.Red, 15);
+            y += 21f;
+            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "60 pés / final",
+                run.finished ? Num(run.time60ft, 3) + " s · " + Num(run.trapSpeedKmh, 0) + " km/h" : "—", UiTheme.Text, 14);
+            y += 25f;
+
+            // ---- risco
+            float risk = summary.breakdown.totalRisk;
+            Color riskColor = UiWidgets.RiskColor(risk);
+            Ui.Label(new Rect(inner.x, y, w * 0.6f, 20f), "Risco de quebra por puxada", 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+            Ui.Label(new Rect(inner.x, y, w, 20f), UiWidgets.Percent(risk), 15, riskColor, TextAnchor.MiddleRight);
+            y += 22f;
+            Ui.Bar(new Rect(inner.x, y, w, 8f), Mathf.Sqrt(Mathf.Clamp01(risk)), riskColor);
+            y += 12f;
+            if (risk >= 0.03f && summary.breakdown.mostLikelyFailure != FailureType.None)
+            {
+                Ui.Label(new Rect(inner.x, y, w, 18f), "Mais provável: " + summary.breakdown.mostLikelyFailure.ToLabel(), 12, riskColor,
+                    TextAnchor.MiddleLeft, false);
+                y += 18f;
+            }
+
+            y += 6f;
+
+            // ---- avisos
+            float buttonY = rect.yMax - 58f;
+            var warningsView = new Rect(inner.x, y, w, buttonY - y - 8f);
+            List<BuildWarning> warnings = summary.warnings;
+            if (warningsView.height > 30f)
+            {
+                float total = 0f;
+                for (int i = 0; i < warnings.Count; i++) total += Ui.TextHeight(warnings[i].message, 12, w - 26f, false) + 14f;
+                if (warnings.Count == 0) total = 30f;
+
+                Ui.BeginScroll(warningsView, ref warningScroll, total);
+                float wy = 0f;
+                if (warnings.Count == 0)
+                    Ui.Label(new Rect(0f, 0f, w, 26f), "Nenhum aviso: o conjunto está coerente.", 12, UiTheme.Green, TextAnchor.MiddleLeft, false);
+                for (int i = 0; i < warnings.Count; i++)
+                {
+                    float height = Ui.TextHeight(warnings[i].message, 12, w - 26f, false) + 8f;
+                    Color color = UiWidgets.SeverityColor(warnings[i].severity);
+                    Ui.Box(new Rect(0f, wy, w - 8f, height), UiTheme.PanelDark);
+                    Ui.Box(new Rect(0f, wy, 4f, height), color);
+                    Ui.Label(new Rect(10f, wy + 4f, w - 26f, height - 8f), warnings[i].message, 12, color, TextAnchor.UpperLeft, false);
+                    wy += height + 6f;
+                }
+
+                Ui.EndScroll();
+            }
+
+            if (Ui.Button(new Rect(inner.x, buttonY, w, 46f), "DINAMÔMETRO", ButtonKind.Primary))
+                App.Push(new DynoScreen(build, workshop.ReferenceTrack, workshop.IsSandbox ? "Modo livre" : "Carreira"));
+        }
+
+        // =====================================================================
+        //  ABA 1 · PEÇAS
+        // =====================================================================
+
+        private void DrawParts(Rect rect)
+        {
+            // ---- os sete lugares do carro
+            const float chipHeight = 46f;
+            float chipWidth = (rect.width - 6f * (GameEnumExtensions.PartSlotCount - 1)) / GameEnumExtensions.PartSlotCount;
+            for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
+            {
+                var chipSlot = (PartSlot)i;
+                var chip = new Rect(rect.x + i * (chipWidth + 6f), rect.y, chipWidth, chipHeight);
+                if (Ui.Button(chip, ChipName(chipSlot), chipSlot == slot ? ButtonKind.Selected : ButtonKind.Normal, true, chip.width < 90f ? 11 : 13))
+                {
+                    slot = chipSlot;
+                    offers = null;
+                    partPreviews.Clear();
+                    partsScroll = 0f;
+                }
+
+                float condition = build.GetCondition(chipSlot);
+                if (build.GetInstalled(chipSlot) != null && condition < 0.999f)
+                    Ui.Box(new Rect(chip.x + 6f, chip.yMax - 8f, (chip.width - 12f) * Mathf.Clamp01(condition), 3f), UiTheme.Health(condition));
+            }
+
+            if (offers == null) offers = workshop.GetOffers(slot);
+
+            var view = new Rect(rect.x, rect.y + chipHeight + 10f, rect.width, rect.height - chipHeight - 10f);
+            const float rowHeight = 104f;
+            bool removable = slot == PartSlot.Turbina && build.HasTurbo;
+            int rows = offers.Count + (removable ? 1 : 0);
+
+            Ui.BeginScroll(view, ref partsScroll, rows * (rowHeight + 8f));
+            float y = 0f;
+            float width = view.width - 12f;
+            if (removable)
+            {
+                DrawRemoveTurbo(new Rect(0f, y, width, rowHeight));
+                y += rowHeight + 8f;
+            }
+
+            for (int i = 0; i < offers.Count; i++)
+            {
+                DrawOffer(new Rect(0f, y, width, rowHeight), offers[i]);
+                y += rowHeight + 8f;
+                if (offers == null) break; // uma compra refez a lista
+            }
+
+            Ui.EndScroll();
+        }
+
+        private static string ChipName(PartSlot partSlot)
+        {
+            switch (partSlot)
+            {
+                case PartSlot.Miolo: return "MIOLO";
+                case PartSlot.Cabecote: return "CABEÇOTE";
+                case PartSlot.Turbina: return "TURBINA";
+                case PartSlot.Injecao: return "INJEÇÃO";
+                case PartSlot.Cambio: return "CÂMBIO";
+                case PartSlot.Suspensao: return "SUSPENSÃO";
+                default: return "PNEUS";
+            }
+        }
+
+        private void DrawOffer(Rect rect, PartOffer offer)
+        {
+            PartData part = offer.part;
+            Ui.Box(rect, offer.installed ? UiTheme.PanelLight : UiTheme.Panel);
+            Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), offer.installed ? UiTheme.Green : (offer.stored ? UiTheme.Blue : UiTheme.Line));
+
+            float x = rect.x + 18f;
+            float width = rect.width - 250f;
+            Ui.Label(new Rect(x, rect.y + 8f, width, 24f), part.displayName, part.displayName.Length > 30 && width < 380f ? 14 : 17, offer.canInstall || offer.installed ? UiTheme.Text : UiTheme.TextFaint);
+            Ui.Label(new Rect(x, rect.y + 32f, width, 38f), part.description, 12, UiTheme.TextDim, TextAnchor.UpperLeft, false);
+
+            if (offer.installed)
+            {
+                Ui.Label(new Rect(x, rect.y + 76f, width, 20f),
+                    "Montada · condição " + Mathf.RoundToInt(build.GetCondition(part.slot) * 100f) + "%", 13, UiTheme.Green);
+            }
+            else if (offer.canInstall)
+            {
+                Ui.Label(new Rect(x, rect.y + 76f, width, 20f), DeltaText(GetPreview(part)), 13, UiTheme.Yellow);
+            }
+            else
+            {
+                Ui.Label(new Rect(x, rect.y + 76f, width, 20f), offer.blockedReason, 12, UiTheme.Orange, TextAnchor.MiddleLeft, false);
+            }
+
+            // ---- lado direito: preço e ação
+            float bx = rect.xMax - 220f;
+            if (offer.installed)
+            {
+                Ui.Label(new Rect(bx, rect.y + 28f, 208f, 44f), "NO CARRO", 16, UiTheme.Green, TextAnchor.MiddleCenter);
+                return;
+            }
+
+            bool affordable = offer.price <= workshop.Money;
+            string priceText = offer.stored
+                ? "Guardada · " + Mathf.RoundToInt(offer.storedCondition * 100f) + "%"
+                : (offer.price > 0 ? Money(offer.price) : (workshop.IsSandbox ? "Livre" : "Original do carro"));
+            Ui.Label(new Rect(bx, rect.y + 8f, 208f, 24f), priceText, 16,
+                offer.stored ? UiTheme.Blue : (affordable ? UiTheme.Green : UiTheme.Red), TextAnchor.MiddleRight);
+
+            if (offer.canInstall && !affordable)
+                Ui.Label(new Rect(bx, rect.y + 30f, 208f, 18f), offer.blockedReason, 12, UiTheme.Red, TextAnchor.MiddleRight, false);
+
+            string action = offer.stored || offer.price <= 0 ? "MONTAR" : "COMPRAR";
+            int saleValue = offer.stored ? workshop.GetStoredSaleValue(part) : 0;
+            float buttonWidth = saleValue > 0 ? 112f : 208f;
+            if (Ui.Button(new Rect(rect.xMax - 12f - buttonWidth, rect.y + 52f, buttonWidth, 42f), action, ButtonKind.Primary,
+                    offer.canInstall && affordable, 15))
+                Install(part);
+
+            if (saleValue > 0 && Ui.Button(new Rect(bx, rect.y + 52f, 90f, 42f), "VENDER", ButtonKind.Quiet, true, 13))
+            {
+                PartData chosen = part;
+                App.Confirm("Vender " + part.displayName + "?", "A peça guardada vale " + Money(saleValue) + " usada.", "VENDER",
+                    () => SellStored(chosen), ButtonKind.Danger);
+            }
+        }
+
+        private void DrawRemoveTurbo(Rect rect)
+        {
+            Ui.Box(rect, UiTheme.Panel);
+            Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), UiTheme.Line);
+            float x = rect.x + 18f;
+            float width = rect.width - 250f;
+            Ui.Label(new Rect(x, rect.y + 8f, width, 24f), "Aspirado (sem turbina)", 17, UiTheme.Text);
+            Ui.Label(new Rect(x, rect.y + 32f, width, 38f),
+                "Tira a turbina e volta o motor para aspirado. Abre as categorias DA/TA; a turbina fica guardada.", 12,
+                UiTheme.TextDim, TextAnchor.UpperLeft, false);
+            if (removeTurboPreview == null) removeTurboPreview = workshop.PreviewRemoveTurbo();
+            Ui.Label(new Rect(x, rect.y + 76f, width, 20f), DeltaText(removeTurboPreview), 13, UiTheme.Yellow);
+
+            if (Ui.Button(new Rect(rect.xMax - 220f, rect.y + 52f, 208f, 42f), "TIRAR A TURBINA", ButtonKind.Normal, true, 15))
+            {
+                string reason;
+                if (workshop.RemoveTurbo(out reason)) App.Toast("Turbina desmontada: o carro voltou a ser aspirado.", UiTheme.Text);
+                else App.Toast(reason, UiTheme.Red);
+            }
+        }
+
+        private BuildComparison GetPreview(PartData part)
+        {
+            BuildComparison comparison;
+            if (!partPreviews.TryGetValue(part, out comparison))
+            {
+                comparison = workshop.Preview(part);
+                partPreviews[part] = comparison;
+            }
+
+            return comparison;
+        }
+
+        /// <summary>"+35 cv · +4,2 kgfm · −0,412 s · risco +2%"</summary>
+        private static string DeltaText(BuildComparison comparison)
+        {
+            if (comparison == null) return "";
+            string text = Signed(comparison.PowerDeltaCv, 0, " cv") + " · " + Signed(comparison.TorqueDeltaKgfm, 1, " kgfm");
+            bool before = comparison.before.predictedRun.finished;
+            bool after = comparison.after.predictedRun.finished;
+            if (before && after) text += " · " + Signed(comparison.TimeDeltaSec, 3, " s");
+            else if (!after) text += " · não completa a pista";
+
+            float risk = comparison.RiskDelta * 100f;
+            if (Mathf.Abs(risk) >= 0.5f) text += " · risco " + Signed(risk, 0, "%");
+            return text;
+        }
+
+        private void Install(PartData part)
+        {
+            string reason;
+            bool bought = profile != null && profile.FindStored(build.instanceId, part) == null && part.basePriceBRL > 0;
+            if (workshop.BuyOrInstall(part, out reason))
+                App.Toast(part.displayName + (bought ? " comprada e montada." : " montada."), UiTheme.Green);
+            else
+                App.Toast(reason, UiTheme.Red);
+        }
+
+        private void SellStored(PartData part)
+        {
+            string reason;
+            int value = workshop.GetStoredSaleValue(part);
+            if (workshop.SellStored(part, out reason)) App.Toast("Vendida por " + Money(value) + ".", UiTheme.Green);
+            else App.Toast(reason, UiTheme.Red);
+        }
+
+        // =====================================================================
+        //  ABA 2 · ACERTO
+        // =====================================================================
+
+        private void DrawTune(Rect rect)
+        {
+            TuneLimits limits = workshop.Limits;
+            TuneSetup tune = build.tune;
+            PerformanceSummary summary = workshop.Summary;
+            int gears = tune.gearRatios != null ? tune.gearRatios.Length : 0;
+            const float rowHeight = 58f;
+            float contentHeight = (6 + gears) * rowHeight + 74f;
+
+            Ui.BeginScroll(rect, ref tuneScroll, contentHeight);
+            float y = 0f;
+            float width = rect.width - 12f;
+            float value;
+
+            string boostWhy = !build.HasTurbo ? "Carro aspirado: não há pressão para regular." : "Precisa de injeção programável para regular a pressão.";
+            if (TuneRow(new Rect(0f, y, width, rowHeight), "Pressão do turbo", Num(tune.boostBar, 2) + " bar",
+                    "A turbina montada vai até " + Num(limits.boostMax, 2) + " bar", tune.boostBar, limits.boostMin, limits.boostMax, 0.05f,
+                    limits.canEditBoost, boostWhy, out value))
+                workshop.SetBoost(value);
+            y += rowHeight;
+
+            bool unsafeRpm = tune.revLimitRpm > limits.safeRpm + 1f;
+            if (TuneRow(new Rect(0f, y, width, rowHeight), "Corte de giro", Mathf.RoundToInt(tune.revLimitRpm) + " rpm",
+                    unsafeRpm ? "ACIMA do giro seguro (" + Mathf.RoundToInt(limits.safeRpm) + " rpm): válvula pode flutuar"
+                        : "Seguro até " + Mathf.RoundToInt(limits.safeRpm) + " rpm com este cabeçote e miolo",
+                    tune.revLimitRpm, limits.revLimitMin, limits.revLimitMax, 100f, limits.revLimitMax > limits.revLimitMin + 1f,
+                    "Corte fixo de fábrica.", out value, unsafeRpm))
+                workshop.SetRevLimit(value);
+            y += rowHeight;
+
+            if (TuneRow(new Rect(0f, y, width, rowHeight), "Two-step (giro de largada)", Mathf.RoundToInt(tune.twoStepRpm) + " rpm",
+                    "Segura o giro na largada com o pé embaixo e enche a turbina", tune.twoStepRpm, limits.twoStepMin, limits.twoStepMax, 100f,
+                    limits.hasTwoStep, "Precisa de injeção programável.", out value))
+                workshop.SetTwoStep(value);
+            y += rowHeight;
+
+            if (TuneRow(new Rect(0f, y, width, rowHeight), "Ponto de ignição", Signed(tune.ignitionTimingDeg, 1, "°"),
+                    "Adiantar dá potência e chama detonação; atrasar protege o motor", tune.ignitionTimingDeg, limits.timingMin,
+                    limits.timingMax, 0.5f, limits.canEditTiming, "Precisa de injeção programável.", out value))
+                workshop.SetTiming(value);
+            y += rowHeight;
+
+            if (TuneRow(new Rect(0f, y, width, rowHeight), "Pressão dos pneus", Num(tune.tirePressurePsi, 1) + " psi",
+                    "Este pneu trabalha melhor perto de " + Num(summary.spec.optimalTirePressurePsi, 0) + " psi", tune.tirePressurePsi,
+                    limits.pressureMin, limits.pressureMax, 0.5f, true, null, out value))
+                workshop.SetTirePressure(value);
+            y += rowHeight;
+
+            const string ratioWhy = "Relações fixas: precisa de um câmbio que aceite engrenagens sob medida.";
+            if (TuneRow(new Rect(0f, y, width, rowHeight), "Diferencial", Num(tune.finalDrive, 2) + ":1",
+                    "Mais curto (número maior) arranca mais forte e acaba o giro mais cedo", tune.finalDrive, TuningRules.FinalDriveMin,
+                    TuningRules.FinalDriveMax, 0.01f, limits.canEditRatios, ratioWhy, out value))
+                workshop.SetFinalDrive(value);
+            y += rowHeight;
+
+            for (int i = 0; i < gears; i++)
+            {
+                if (TuneRow(new Rect(0f, y, width, rowHeight), (i + 1) + "ª marcha", Num(tune.gearRatios[i], 2) + ":1", null,
+                        tune.gearRatios[i], TuningRules.GearRatioMin, TuningRules.GearRatioMax, 0.01f, limits.canEditRatios, ratioWhy, out value))
+                    workshop.SetGearRatio(i, value);
+                y += rowHeight;
+            }
+
+            y += 12f;
+            float half = (width - 10f) * 0.5f;
+            if (Ui.Button(new Rect(0f, y, half, 48f), "ACERTAR A LARGADA SOZINHO", ButtonKind.Success, true, 15))
+            {
+                if (workshop.AutoTuneLaunch())
+                    App.Toast("Two-step regulado em " + Mathf.RoundToInt(build.tune.twoStepRpm) + " rpm para " +
+                              workshop.ReferenceTrack.displayName + ".", UiTheme.Green);
+                else
+                    App.Toast("Sem two-step: nesta pista, largue perto de " +
+                              Mathf.RoundToInt(workshop.RecommendedLaunchRpm() / 100f) * 100 + " rpm.", UiTheme.Yellow, 4f);
+            }
+
+            if (Ui.Button(new Rect(half + 10f, y, half, 48f), "VOLTAR AO ACERTO DE FÁBRICA", ButtonKind.Normal, true, 15))
+            {
+                workshop.ResetTune();
+                App.Toast("Acerto restaurado.", UiTheme.Text);
+            }
+
+            Ui.EndScroll();
+        }
+
+        /// <summary>
+        /// Uma linha de acerto: nome, valor, [−] barra [+]. Devolve verdadeiro se o jogador mexeu.
+        /// </summary>
+        private bool TuneRow(Rect rect, string label, string valueText, string hint, float current, float min, float max, float step,
+            bool enabled, string disabledReason, out float value, bool danger = false)
+        {
+            value = current;
+            Ui.Box(new Rect(rect.x, rect.y, rect.width, rect.height - 6f), UiTheme.Panel);
+            float labelWidth = Mathf.Min(300f, rect.width * 0.36f);
+            Ui.Label(new Rect(rect.x + 14f, rect.y + 5f, labelWidth, 24f), label, 15, enabled ? UiTheme.Text : UiTheme.TextFaint);
+            string note = enabled ? hint : disabledReason;
+            if (note != null)
+                Ui.Label(new Rect(rect.x + 14f, rect.y + 28f, rect.width - 28f, 18f), note, 11,
+                    enabled ? (danger ? UiTheme.Red : UiTheme.TextFaint) : UiTheme.Orange, TextAnchor.MiddleLeft, false);
+
+            float controlsX = rect.x + 14f + labelWidth;
+            float valueWidth = 104f;
+            float controlsWidth = rect.xMax - controlsX - valueWidth - 14f;
+            float rowY = rect.y + 4f;
+            const float buttonSize = 28f;
+
+            bool changed = false;
+            if (Ui.RepeatButton(new Rect(controlsX, rowY, buttonSize + 6f, buttonSize), "−", enabled))
+            {
+                value = Mathf.Max(min, current - step);
+                changed = true;
+            }
+
+            if (Ui.RepeatButton(new Rect(controlsX + controlsWidth - buttonSize - 6f, rowY, buttonSize + 6f, buttonSize), "+", enabled))
+            {
+                value = Mathf.Min(max, current + step);
+                changed = true;
+            }
+
+            var sliderRect = new Rect(controlsX + buttonSize + 16f, rowY + 4f, controlsWidth - (buttonSize + 16f) * 2f, buttonSize - 8f);
+            float slid = Ui.Slider(sliderRect, current, min, Mathf.Max(max, min + 0.0001f), step, enabled);
+            if (!changed && enabled && Mathf.Abs(slid - current) > step * 0.25f)
+            {
+                value = slid;
+                changed = true;
+            }
+
+            Ui.Label(new Rect(rect.xMax - valueWidth - 8f, rowY, valueWidth, buttonSize), enabled ? valueText : "—", 16,
+                danger ? UiTheme.Red : UiTheme.Text, TextAnchor.MiddleRight);
+            return changed && enabled;
+        }
+
+        // =====================================================================
+        //  ABA 3 · COMBUSTÍVEL
+        // =====================================================================
+
+        private void DrawFuel(Rect rect)
+        {
+            int count = FuelDatabase.Count;
+            if (fuelPreviews == null) fuelPreviews = new BuildComparison[count];
+            const float rowHeight = 118f;
+
+            Ui.BeginScroll(rect, ref fuelScroll, count * (rowHeight + 8f));
+            float width = rect.width - 12f;
+            for (int i = 0; i < count; i++)
+            {
+                FuelProperties fuel = FuelDatabase.GetByIndex(i);
+                var row = new Rect(0f, i * (rowHeight + 8f), width, rowHeight);
+                bool current = build.fuel == fuel.type;
+                string reason;
+                bool usable = workshop.CanUseFuel(fuel.type, out reason);
+
+                Ui.Box(row, current ? UiTheme.PanelLight : UiTheme.Panel);
+                Ui.Box(new Rect(row.x, row.y, 5f, row.height), current ? UiTheme.Green : UiTheme.Line);
+                float x = row.x + 18f;
+                float textWidth = row.width - 250f;
+                Ui.Label(new Rect(x, row.y + 8f, textWidth, 24f), fuel.displayName, 18, usable ? UiTheme.Text : UiTheme.TextFaint);
+                Ui.Label(new Rect(x, row.y + 32f, textWidth, 36f), fuel.description, 12, UiTheme.TextDim, TextAnchor.UpperLeft, false);
+                Ui.Label(new Rect(x, row.y + 70f, textWidth, 18f),
+                    "Potência ×" + Num(fuel.powerMultiplier, 2) + " · Desgaste ×" + Num(fuel.wearMultiplier, 1) + " · " +
+                    Money(fuel.costPerRunBRL) + " por puxada" + (workshop.IsSandbox ? " (na carreira)" : ""), 12, UiTheme.TextDim,
+                    TextAnchor.MiddleLeft, false);
+
+                if (current)
+                {
+                    Ui.Label(new Rect(x, row.y + 92f, textWidth, 18f), "No tanque", 13, UiTheme.Green);
+                }
+                else if (usable)
+                {
+                    if (fuelPreviews[i] == null) fuelPreviews[i] = workshop.Preview(fuel.type);
+                    Ui.Label(new Rect(x, row.y + 92f, textWidth, 18f), DeltaText(fuelPreviews[i]), 13, UiTheme.Yellow);
+                }
+                else
+                {
+                    Ui.Label(new Rect(x, row.y + 92f, textWidth, 18f), reason, 12, UiTheme.Orange, TextAnchor.MiddleLeft, false);
+                }
+
+                if (current)
+                {
+                    Ui.Label(new Rect(row.xMax - 220f, row.y + 36f, 208f, 44f), "EM USO", 16, UiTheme.Green, TextAnchor.MiddleCenter);
+                }
+                else if (Ui.Button(new Rect(row.xMax - 220f, row.y + 36f, 208f, 44f), "ABASTECER", ButtonKind.Primary, usable, 15))
+                {
+                    if (workshop.SetFuel(fuel.type, out reason)) App.Toast("Tanque com " + fuel.displayName + ".", UiTheme.Green);
+                    else App.Toast(reason, UiTheme.Red);
+                }
+            }
+
+            Ui.EndScroll();
+        }
+
+        // =====================================================================
+        //  ABA 4 · REPAROS
+        // =====================================================================
+
+        private void DrawRepairs(Rect rect)
+        {
+            const float rowHeight = 62f;
+            float listHeight = rect.height - 70f;
+            var view = new Rect(rect.x, rect.y, rect.width, listHeight);
+
+            Ui.BeginScroll(view, ref repairScroll, GameEnumExtensions.PartSlotCount * (rowHeight + 6f));
+            float width = view.width - 12f;
+            float y = 0f;
+            for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
+            {
+                var partSlot = (PartSlot)i;
+                PartData part = build.GetPart(partSlot);
+                var row = new Rect(0f, y, width, rowHeight);
+                y += rowHeight + 6f;
+                Ui.Box(row, UiTheme.Panel);
+
+                Ui.Label(new Rect(row.x + 14f, row.y + 6f, 250f, 24f), UiWidgets.ShortSlot(partSlot), 16, UiTheme.Text);
+                Ui.Label(new Rect(row.x + 14f, row.y + 32f, 320f, 20f), part != null ? part.displayName : "Não tem (motor aspirado)", 12,
+                    UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                if (part == null) continue;
+
+                float condition = build.GetCondition(partSlot);
+                var bar = new Rect(row.x + Mathf.Min(340f, row.width * 0.40f), row.y + 26f, row.width * 0.24f, 12f);
+                Ui.Bar(bar, condition, UiTheme.Health(condition));
+                Ui.Label(new Rect(bar.xMax + 10f, row.y + 16f, 110f, 30f), condition <= 0f ? "QUEBRADO" : Mathf.RoundToInt(condition * 100f) + "%",
+                    15, condition <= 0f ? UiTheme.Red : UiTheme.Text);
+
+                int cost = workshop.GetRepairCost(partSlot);
+                bool needs = condition < 0.999f;
+                string label = !needs ? "INTEIRO" : (cost > 0 ? "REPARAR " + Money(cost) : "REPARAR");
+                if (Ui.Button(new Rect(row.xMax - 212f, row.y + 9f, 200f, 44f), label, condition <= 0f ? ButtonKind.Primary : ButtonKind.Normal,
+                        needs && cost <= workshop.Money, 14))
+                {
+                    string reason;
+                    if (workshop.Repair(partSlot, out reason)) App.Toast(UiWidgets.ShortSlot(partSlot) + " como novo.", UiTheme.Green);
+                    else App.Toast(reason, UiTheme.Red);
+                }
+            }
+
+            Ui.EndScroll();
+
+            int total = workshop.GetTotalRepairCost();
+            bool anything = false;
+            for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
+                if (build.GetInstalled((PartSlot)i) != null && build.GetCondition((PartSlot)i) < 0.999f) anything = true;
+
+            float by = rect.yMax - 56f;
+            Ui.Label(new Rect(rect.x, by, rect.width - 330f, 50f),
+                workshop.IsSandbox
+                    ? "No modo livre as peças não gastam e nada quebra de verdade."
+                    : "Cada puxada gasta as peças; exagero no acerto gasta mais. Peça com 0% está quebrada e o carro não corre.", 12,
+                UiTheme.TextFaint, TextAnchor.MiddleLeft, false);
+            if (Ui.Button(new Rect(rect.xMax - 320f, by, 320f, 50f), anything ? "REVISÃO COMPLETA" + (total > 0 ? " · " + Money(total) : "") : "CARRO INTEIRO",
+                    ButtonKind.Primary, anything && total <= workshop.Money, 16))
+            {
+                string reason;
+                if (workshop.RepairAll(out reason)) App.Toast("Revisão feita: carro zerado.", UiTheme.Green);
+                else App.Toast(reason, UiTheme.Red);
+            }
+        }
+    }
+}

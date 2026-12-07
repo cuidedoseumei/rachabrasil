@@ -1,0 +1,584 @@
+using System;
+using System.Collections.Generic;
+using RachaBrasil.Career;
+using RachaBrasil.Data;
+using RachaBrasil.Garage;
+using RachaBrasil.Network;
+using RachaBrasil.Physics;
+using RachaBrasil.Race;
+using RachaBrasil.Save;
+using UnityEngine;
+
+namespace RachaBrasil.Game
+{
+    /// <summary>
+    /// A raiz do jogo. Um único objeto na cena com este componente monta tudo por código: carrega o
+    /// catálogo e o save, cria o serviço de multiplayer, os componentes da corrida (controles,
+    /// controlador, câmeras e painel) e a pilha de telas dos menus.
+    ///
+    /// Use o menu "Racha Brasil > Criar Cena do Jogo" para gerar a cena, ou coloque este componente
+    /// num GameObject vazio e aperte Play.
+    /// </summary>
+    [DefaultExecutionOrder(-80)]
+    public sealed class GameApp : MonoBehaviour
+    {
+        private sealed class Dialog
+        {
+            public string title;
+            public string message;
+            public string[] labels;
+            public ButtonKind[] kinds;
+            public Action[] actions;
+        }
+
+        private const float AutosaveDelaySec = 0.75f;
+        private const float HeaderHeight = 60f;
+
+        private readonly List<GameScreen> stack = new List<GameScreen>();
+        private readonly List<Action> navigation = new List<Action>();
+        private readonly Dictionary<string, CarBuild> sandboxCars = new Dictionary<string, CarBuild>();
+        private readonly Dictionary<string, DynoResult> pinnedDynos = new Dictionary<string, DynoResult>();
+
+        private Dialog dialog;
+        private string toastText;
+        private Color toastColor;
+        private float toastUntil;
+        private bool dirty;
+        private float dirtySince;
+        private int raceCounter;
+        private bool headerShown;
+        private bool headerHasBack;
+        private bool headerHasMoney;
+
+        public GameDatabase Database { get; private set; }
+        public SaveSystem Saves { get; private set; }
+        public SaveData Data { get; private set; }
+
+        /// <summary>A carreira em andamento, ou nulo se o jogador ainda não começou uma.</summary>
+        public PlayerProfile Profile { get; private set; }
+        public CareerManager Career { get; private set; }
+
+        /// <summary>O multiplayer. Hoje é o serviço local; um backend de verdade entra aqui.</summary>
+        public INetworkRaceService Network { get; private set; }
+
+        public Ui Ui { get; private set; }
+        public UiPointer Pointer { get; private set; }
+        public RaceInput RaceInput { get; private set; }
+        public DragRaceManager Race { get; private set; }
+        public CameraManager Cameras { get; private set; }
+        public RaceHud Hud { get; private set; }
+
+        /// <summary>Avisos da leitura do save (itens que não existem mais, cópia de segurança usada...).</summary>
+        public List<string> LoadWarnings { get; private set; }
+
+        public GameScreen Top
+        {
+            get { return stack.Count > 0 ? stack[stack.Count - 1] : null; }
+        }
+
+        public bool HasDialog
+        {
+            get { return dialog != null; }
+        }
+
+        // =====================================================================
+        //  MONTAGEM
+        // =====================================================================
+
+        private void Awake()
+        {
+            Application.targetFrameRate = 60;
+            Database = GameDatabase.LoadOrCreateDefault();
+            Saves = new SaveSystem(Application.persistentDataPath);
+            LoadWarnings = new List<string>();
+
+            Ui = new Ui();
+            Pointer = gameObject.AddComponent<UiPointer>();
+
+            RaceInput = gameObject.AddComponent<RaceInput>();
+            RaceInput.mouseRevealsTouchButtons = false;
+            Race = gameObject.AddComponent<DragRaceManager>();
+            Race.Input = RaceInput;
+
+            var cameraObject = new GameObject("Câmeras");
+            cameraObject.transform.SetParent(transform, false);
+            Cameras = cameraObject.AddComponent<CameraManager>();
+            Cameras.Bind(Race, RaceInput);
+            if (!SceneHasAudioListener()) cameraObject.AddComponent<AudioListener>();
+
+            Hud = gameObject.AddComponent<RaceHud>();
+            Hud.Bind(Race, RaceInput, Cameras);
+            Hud.demoControls = false;
+            Hud.resultHint = null;
+            Hud.footerHint = null;
+
+            LoadGame();
+            SetRaceComponentsActive(false);
+
+            Push(new MainMenuScreen());
+            FlushNavigation();
+        }
+
+        private static bool SceneHasAudioListener()
+        {
+            GameObject[] roots = UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects();
+            for (int i = 0; i < roots.Length; i++)
+                if (roots[i].GetComponentInChildren<AudioListener>(true) != null) return true;
+            return false;
+        }
+
+        private void LoadGame()
+        {
+            LoadWarnings.Clear();
+            Data = Saves.Load();
+            if (Data == null)
+            {
+                if (Saves.Exists) LoadWarnings.Add("O save não pôde ser lido (" + Saves.LastError + "). Começando do zero.");
+                Data = new SaveData();
+            }
+            else if (Saves.LoadedFromBackup)
+            {
+                LoadWarnings.Add("O save principal estava danificado: foi usada a cópia de segurança.");
+            }
+
+            Profile = SaveMapper.ToProfile(Data.career, Database, LoadWarnings);
+            Career = Profile != null ? new CareerManager(Database, Profile) : null;
+
+            sandboxCars.Clear();
+            pinnedDynos.Clear();
+            for (int i = 0; i < Data.sandboxCars.Count; i++)
+            {
+                CarBuild build = SaveMapper.ToBuild(Data.sandboxCars[i], Database, LoadWarnings);
+                if (build != null) sandboxCars[build.car.id] = build;
+            }
+
+            // Fantasma de carro que saiu do jogo não serve mais.
+            Data.ghosts.RemoveAll(g => g == null || !g.IsUsable || g.BuildCar(Database) == null);
+
+            Network = new OfflineRaceService(Database, Data.ghosts, Data.online);
+            Network.SignIn(Profile != null ? Profile.playerName : "Você", result => { });
+            ApplySettings();
+        }
+
+        /// <summary>Passa as opções para os componentes da corrida.</summary>
+        public void ApplySettings()
+        {
+            GameSettings settings = Data.settings;
+            RaceInput.alwaysShowTouchButtons = settings.alwaysShowTouchButtons;
+            Hud.showLaunchHint = settings.launchHint;
+        }
+
+        /// <summary>Liga os controles e o painel da corrida (ficam desligados nos menus).</summary>
+        public void SetRaceComponentsActive(bool active)
+        {
+            RaceInput.enabled = active;
+            Hud.enabled = active;
+        }
+
+        // =====================================================================
+        //  NAVEGAÇÃO
+        // =====================================================================
+
+        /// <summary>Abre uma tela por cima da atual.</summary>
+        public void Push(GameScreen screen)
+        {
+            navigation.Add(() => DoPush(screen));
+        }
+
+        /// <summary>Fecha a tela atual e volta para a de baixo.</summary>
+        public void Back()
+        {
+            navigation.Add(DoPop);
+        }
+
+        /// <summary>Troca a tela atual por outra (o "voltar" da nova pula a antiga).</summary>
+        public void Replace(GameScreen screen)
+        {
+            navigation.Add(() =>
+            {
+                DoPop();
+                DoPush(screen);
+            });
+        }
+
+        /// <summary>Volta para o menu principal.</summary>
+        public void GoHome()
+        {
+            navigation.Add(() =>
+            {
+                while (stack.Count > 1) DoPop();
+            });
+        }
+
+        private void DoPush(GameScreen screen)
+        {
+            if (screen == null) return;
+            GameScreen top = Top;
+            if (top != null) top.OnHide();
+            screen.App = this;
+            stack.Add(screen);
+            screen.OnShow();
+        }
+
+        private void DoPop()
+        {
+            if (stack.Count <= 1) return;
+            GameScreen top = Top;
+            top.OnHide();
+            stack.RemoveAt(stack.Count - 1);
+            Top.OnShow();
+        }
+
+        private void FlushNavigation()
+        {
+            // As ações podem pedir mais navegação; o limite evita laço infinito por engano.
+            for (int guard = 0; guard < 16 && navigation.Count > 0; guard++)
+            {
+                Action[] pending = navigation.ToArray();
+                navigation.Clear();
+                for (int i = 0; i < pending.Length; i++) pending[i]();
+            }
+        }
+
+        // =====================================================================
+        //  QUADRO
+        // =====================================================================
+
+        private void Update()
+        {
+            FlushNavigation();
+
+            float deltaTime = Time.unscaledDeltaTime;
+            if (Network != null) Network.Tick(deltaTime);
+
+            GameScreen top = Top;
+            if (top != null)
+            {
+                if (Pointer.Back)
+                {
+                    if (dialog != null) dialog = null;
+                    else top.OnBack();
+                }
+                else if (Pointer.Confirm && dialog == null)
+                {
+                    top.OnConfirm();
+                }
+
+                top.Update(deltaTime);
+            }
+
+            if (dirty && Time.unscaledTime - dirtySince >= AutosaveDelaySec) SaveNow();
+        }
+
+        private void OnGUI()
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            GUI.depth = -10; // por cima do painel da corrida
+
+            Ui.Begin(Pointer);
+            headerShown = false;
+            GameScreen top = Top;
+            if (top != null)
+            {
+                if (!top.ShowsWorld) DrawBackground();
+                Ui.Enabled = dialog == null;
+                top.Draw();
+                Ui.Enabled = true;
+            }
+
+            DrawToast();
+            if (dialog != null) DrawDialog();
+            Ui.End();
+        }
+
+        private void DrawBackground()
+        {
+            Ui.Box(new Rect(0f, 0f, Ui.Width, Ui.Height), UiTheme.Background);
+            // Faixa quadriculada de linha de chegada no pé da tela.
+            const float cell = 12f;
+            int columns = Mathf.CeilToInt(Ui.Width / cell);
+            for (int i = 0; i < columns; i++)
+            {
+                bool odd = (i & 1) == 1;
+                Ui.Box(new Rect(i * cell, Ui.Height - cell, cell, cell), odd ? new Color(1f, 1f, 1f, 0.07f) : new Color(0f, 0f, 0f, 0.25f));
+            }
+        }
+
+        // =====================================================================
+        //  CABEÇALHO, AVISOS E DIÁLOGOS
+        // =====================================================================
+
+        /// <summary>Área útil abaixo do cabeçalho.</summary>
+        public Rect ContentArea
+        {
+            get
+            {
+                Rect safe = Ui.Safe;
+                float width = Mathf.Min(safe.width - 32f, 1360f);
+                float x = safe.x + (safe.width - width) * 0.5f;
+                float top = Mathf.Max(safe.y, 0f) + HeaderHeight + 14f;
+                return new Rect(x, top, width, Ui.Height - top - 22f);
+            }
+        }
+
+        /// <summary>Barra do alto: voltar, título e (na carreira) o dinheiro.</summary>
+        public void Header(string title, string subtitle = null, bool showMoney = false, bool showBack = true)
+        {
+            headerShown = true;
+            headerHasBack = showBack;
+            headerHasMoney = showMoney && Profile != null;
+            Rect safe = Ui.Safe;
+            float top = Mathf.Max(safe.y, 0f);
+            Ui.Box(new Rect(0f, 0f, Ui.Width, top + HeaderHeight), UiTheme.PanelDark);
+            Ui.Box(new Rect(0f, top + HeaderHeight - 3f, Ui.Width, 3f), UiTheme.Yellow);
+
+            Rect area = ContentArea;
+            float x = area.x;
+            if (showBack)
+            {
+                if (Ui.Button(new Rect(x, top + 10f, 118f, 38f), "< VOLTAR", ButtonKind.Quiet, true, 15))
+                {
+                    GameScreen screen = Top;
+                    if (screen != null) screen.OnBack();
+                }
+
+                x += 134f;
+            }
+
+            Ui.Label(new Rect(x, top + 6f, area.xMax - x - 260f, subtitle != null ? 30f : 46f), title, 24, UiTheme.Text);
+            if (subtitle != null)
+                Ui.Label(new Rect(x, top + 33f, area.xMax - x - 260f, 20f), subtitle, 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+
+            if (showMoney && Profile != null)
+            {
+                Ui.Label(new Rect(area.xMax - 260f, top + 4f, 260f, 20f), "DINHEIRO", 11, UiTheme.TextDim, TextAnchor.MiddleRight);
+                Ui.Label(new Rect(area.xMax - 260f, top + 20f, 260f, 34f), EconomyRules.Money(Profile.money), 24,
+                    UiTheme.Green, TextAnchor.MiddleRight);
+            }
+        }
+
+        /// <summary>Mensagem curta no pé da tela, some sozinha.</summary>
+        public void Toast(string text, Color color, float seconds = 2.6f)
+        {
+            toastText = text;
+            toastColor = color;
+            toastUntil = Time.unscaledTime + seconds;
+        }
+
+        public void Toast(string text)
+        {
+            Toast(text, UiTheme.Text);
+        }
+
+        private void DrawToast()
+        {
+            if (toastText == null || Time.unscaledTime >= toastUntil) return;
+
+            Rect rect;
+            if (headerShown)
+            {
+                // Nos menus o aviso ocupa o lugar do título por um instante: os botões de ação ficam
+                // no pé da tela e não podem ser tapados.
+                Rect area = ContentArea;
+                float left = area.x + (headerHasBack ? 134f : 0f);
+                rect = new Rect(left, Mathf.Max(Ui.Safe.y, 0f) + 5f, area.xMax - left - (headerHasMoney ? 270f : 0f), 48f);
+            }
+            else
+            {
+                GameScreen top = Top;
+                bool overWorld = top != null && top.ShowsWorld;
+                float width = Mathf.Min(Ui.Safe.width - 60f, 640f);
+                float height = Mathf.Max(44f, Ui.TextHeight(toastText, 17, width - 40f) + 20f);
+                float y = overWorld ? Mathf.Max(Ui.Safe.y, 0f) + 104f : Ui.Height - height - 34f;
+                rect = new Rect(Ui.Safe.x + (Ui.Safe.width - width) * 0.5f, y, width, height);
+            }
+
+            Ui.Box(rect, new Color(0.02f, 0.02f, 0.03f, headerShown ? 1f : 0.94f));
+            Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), toastColor);
+            Ui.Label(new Rect(rect.x + 20f, rect.y, rect.width - 40f, rect.height), toastText, 17, toastColor, TextAnchor.MiddleCenter);
+        }
+
+        /// <summary>Pergunta com dois botões. Só o "sim" faz alguma coisa.</summary>
+        public void Confirm(string title, string message, string yesLabel, Action onYes,
+            ButtonKind yesKind = ButtonKind.Primary, string noLabel = "CANCELAR")
+        {
+            dialog = new Dialog
+            {
+                title = title,
+                message = message,
+                labels = new[] { noLabel, yesLabel },
+                kinds = new[] { ButtonKind.Normal, yesKind },
+                actions = new[] { null, onYes }
+            };
+        }
+
+        /// <summary>Aviso com um botão só.</summary>
+        public void Alert(string title, string message)
+        {
+            dialog = new Dialog
+            {
+                title = title,
+                message = message,
+                labels = new[] { "OK" },
+                kinds = new[] { ButtonKind.Primary },
+                actions = new Action[] { null }
+            };
+        }
+
+        private void DrawDialog()
+        {
+            Dialog current = dialog;
+            Ui.Box(new Rect(0f, 0f, Ui.Width, Ui.Height), new Color(0f, 0f, 0f, 0.72f));
+
+            float width = Mathf.Min(Ui.Width - 40f, 620f);
+            float textHeight = Ui.TextHeight(current.message, 17, width - 48f, false);
+            float height = 64f + textHeight + 90f;
+            var rect = new Rect((Ui.Width - width) * 0.5f, (Ui.Height - height) * 0.5f, width, height);
+            Ui.Box(rect, UiTheme.Panel);
+            Ui.Box(new Rect(rect.x, rect.y, rect.width, 4f), UiTheme.Yellow);
+            Ui.Label(new Rect(rect.x + 24f, rect.y + 14f, rect.width - 48f, 34f), current.title, 22, UiTheme.Yellow);
+            Ui.Label(new Rect(rect.x + 24f, rect.y + 60f, rect.width - 48f, textHeight), current.message, 17, UiTheme.Text,
+                TextAnchor.UpperLeft, false);
+
+            int count = current.labels.Length;
+            float buttonWidth = Mathf.Min(240f, (rect.width - 48f - (count - 1) * 12f) / count);
+            float x = rect.xMax - 24f - count * buttonWidth - (count - 1) * 12f;
+            for (int i = 0; i < count; i++)
+            {
+                var button = new Rect(x + i * (buttonWidth + 12f), rect.yMax - 66f, buttonWidth, 46f);
+                if (Ui.Button(button, current.labels[i], current.kinds[i]))
+                {
+                    dialog = null;
+                    Action action = current.actions[i];
+                    if (action != null) action();
+                }
+            }
+        }
+
+        // =====================================================================
+        //  SAVE
+        // =====================================================================
+
+        /// <summary>Marca que algo mudou; o jogo grava sozinho logo em seguida.</summary>
+        public void MarkDirty()
+        {
+            if (dirty) return;
+            dirty = true;
+            dirtySince = Time.unscaledTime;
+        }
+
+        public void SaveNow()
+        {
+            dirty = false;
+            Data.career = Profile != null ? SaveMapper.ToSaved(Profile) : new SavedCareer();
+            Data.sandboxCars.Clear();
+            foreach (CarBuild build in sandboxCars.Values) Data.sandboxCars.Add(SaveMapper.ToSaved(build));
+            if (!Saves.Save(Data)) Debug.LogWarning("[Racha Brasil] Não foi possível gravar o save: " + Saves.LastError);
+        }
+
+        public void StartNewCareer(string playerName)
+        {
+            Profile = CareerManager.CreateNewProfile(playerName);
+            Career = new CareerManager(Database, Profile);
+            Network.SignIn(Profile.playerName, result => { });
+            SaveNow();
+        }
+
+        /// <summary>Apaga o save e volta o jogo ao estado de recém-instalado.</summary>
+        public void DeleteAllData()
+        {
+            Saves.Delete();
+            dirty = false;
+            LoadGame();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused && dirty && Data != null) SaveNow();
+        }
+
+        private void OnApplicationQuit()
+        {
+            if (dirty && Data != null) SaveNow();
+        }
+
+        private void OnDestroy()
+        {
+            if (Ui != null) Ui.Dispose();
+        }
+
+        // =====================================================================
+        //  CARROS DO MODO LIVRE
+        // =====================================================================
+
+        /// <summary>
+        /// O carro do modo livre (Corrida Rápida, Dinamômetro, Multiplayer) para esse modelo. Cada
+        /// modelo guarda a sua preparação no save; na primeira vez vem original de fábrica.
+        /// </summary>
+        public CarBuild GetSandboxCar(string carId)
+        {
+            CarData car = Database.GetCar(carId);
+            if (car == null) car = Database.cars[0];
+
+            CarBuild build;
+            if (!sandboxCars.TryGetValue(car.id, out build) || build == null)
+            {
+                build = CarBuild.CreateStock(car, Database);
+                sandboxCars[car.id] = build;
+            }
+
+            return build;
+        }
+
+        /// <summary>Curva de dinamômetro fixada para comparar (por carro).</summary>
+        public DynoResult GetPinnedDyno(CarBuild build)
+        {
+            DynoResult dyno;
+            return build != null && pinnedDynos.TryGetValue(build.instanceId, out dyno) ? dyno : null;
+        }
+
+        public void SetPinnedDyno(CarBuild build, DynoResult dyno)
+        {
+            if (build == null) return;
+            if (dyno == null) pinnedDynos.Remove(build.instanceId);
+            else pinnedDynos[build.instanceId] = dyno;
+        }
+
+        // =====================================================================
+        //  CORRIDA
+        // =====================================================================
+
+        /// <summary>Semente nova para cada largada.</summary>
+        public int NextSeed()
+        {
+            raceCounter++;
+            return unchecked(Environment.TickCount * 31 + raceCounter * 7919);
+        }
+
+        /// <summary>Opções do jogador que valem para qualquer corrida.</summary>
+        public void ApplyRaceSettings(RaceSetup setup)
+        {
+            setup.autoShift = Data.settings.autoShift;
+            if (Data.settings.proTree && setup.treeMode == TreeMode.Completo) setup.treeMode = TreeMode.Pro;
+        }
+
+        /// <summary>
+        /// Guarda a puxada do jogador como fantasma (o serviço só fica com a melhor de cada pista e
+        /// distância). É o que os outros jogadores enfrentam no multiplayer assíncrono.
+        /// </summary>
+        public GhostRun KeepPlayerGhost(DragRaceSession session)
+        {
+            if (session == null || session.Result == null) return null;
+            LaneResult mine = session.Result.Player;
+            if (!mine.finished || mine.foul != LaneFoul.None) return null;
+
+            OnlinePlayer player = Network.LocalPlayer;
+            GhostRun ghost = GhostRun.FromLane(session, 0, player != null ? player.id : "local",
+                player != null ? player.displayName : "Você");
+            if (ghost == null || !ghost.IsUsable) return null;
+            Network.UploadGhost(ghost, result => { });
+            MarkDirty();
+            return ghost;
+        }
+    }
+}

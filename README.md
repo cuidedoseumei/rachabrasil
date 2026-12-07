@@ -12,7 +12,11 @@ paraquedas, preparação de motor e peça que quebra quando o acerto está errad
 |-------|----------|--------|
 | **1** | Arquitetura, modelos de dados (carros, peças, pistas, combustíveis, categorias) e motor de física/penalidades | **Entregue** |
 | **2** | Controlador da corrida (`DragRaceManager`), pinheirinho, burnout, câmeras lateral/traseira (`CameraManager`), cena de demonstração jogável | **Entregue** |
-| 3 | UI, oficina (`TuningManager`), dinamômetro, carreira, save e a aba Multiplayer (`INetworkRaceService`) | A fazer |
+| **3** | Menus, oficina (`TuningManager`), dinamômetro, carreira, save e a aba Multiplayer (`INetworkRaceService`) | **Entregue** |
+
+As três etapas foram compiladas e testadas fora do editor (veja "Testando e balanceando sem abrir o
+Unity" e a seção 15 de `docs/ARQUITETURA.md`). **Ainda não foram abertas no Unity 6.6**: a primeira
+abertura no editor é a conferência que falta.
 
 A documentação completa (pastas, scripts, fórmulas e números de balanceamento) está em
 [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
@@ -37,13 +41,55 @@ Não crie um projeto novo dentro da pasta do repositório: os scripts do jogo fi
    `Assets/_RachaBrasil/Data/` e `Assets/_RachaBrasil/Resources/GameDatabase`.
 3. Menu **Racha Brasil > Validar Banco de Dados**: o Console mostra `Banco de dados OK`.
 4. Menu **Racha Brasil > Relatório de Balanceamento (Console)**: lista potência e tempos dos 17 carros.
-5. **Window > General > Test Runner > EditMode > Run All**: os 67 testes ficam verdes
-   (45 da Etapa 1 + 22 da corrida).
+5. **Window > General > Test Runner > EditMode > Run All**: os 93 testes ficam verdes
+   (45 da Etapa 1, 22 da corrida e 26 de oficina, carreira, save e multiplayer).
 
 Sem gerar os assets o jogo também funciona: `GameDatabase.LoadOrCreateDefault()` monta o catálogo
 inicial em memória.
 
-## Jogando a Etapa 2 (cena de demonstração)
+## Jogando o jogo completo (Etapa 3)
+
+1. Menu **Racha Brasil > Criar Cena do Jogo**. Ele cria e abre `Assets/_RachaBrasil/Scenes/Jogo.unity`
+   com um único objeto, `Racha Brasil` (componente `GameApp`), e a coloca como primeira cena do build.
+2. Aperte **Play**. Abre o menu principal; menus, pista, carros e HUD são montados por código.
+
+| Menu principal | Garagem da carreira |
+|---|---|
+| ![Menu](docs/previa/5_menu.png) | ![Carreira](docs/previa/6_carreira.png) |
+| **Provas (aposta e acordo na No Prep)** | **Oficina: peças** |
+| ![Provas](docs/previa/7_provas.png) | ![Oficina](docs/previa/8_oficina_pecas.png) |
+| **Oficina: acerto** | **Dinamômetro** |
+| ![Acerto](docs/previa/9_oficina_acerto.png) | ![Dinamômetro](docs/previa/10_dinamometro.png) |
+| **Corrida Rápida** | **Multiplayer** |
+| ![Corrida Rápida](docs/previa/11_corrida_rapida.png) | ![Multiplayer](docs/previa/12_multiplayer.png) |
+
+| Modo | O que é |
+|------|---------|
+| **Carreira** | Começa com R$ 14.000: compre um nacional antigo, corra, ganhe prêmio, conserte o que gastou e suba seis degraus até os importados. Tudo custa e tudo gasta. |
+| **Corrida Rápida** | Qualquer carro, pista, distância e adversário, com seis preparações prontas ou a oficina livre. Nada custa, nada gasta. |
+| **Dinamômetro** | Oficina livre + curva de potência (cv) e torque (kgfm). Dá para fixar uma curva e comparar depois de mexer no carro. |
+| **Multiplayer** | Desafios contra fantasmas e ranking, rodando num serviço local de exemplo atrás de `INetworkRaceService`. O tempo real tem o contrato pronto e responde "sem conexão". |
+| **Opções** | Câmbio automático, dica do giro de largada, pinheirinho Pro, câmera inicial, botões de toque no computador, apagar o save. |
+
+Nos menus: clique ou toque; listas rolam com a rodinha ou arrastando; `Esc` (o botão de voltar do
+Android) volta uma tela e, na corrida, pausa; `Enter` confirma o botão principal.
+
+O progresso é gravado sozinho em `racha_brasil_save.json`, na pasta `Application.persistentDataPath`
+(a tela de Opções mostra o caminho completo).
+
+O que conferir no editor:
+
+- Carreira nova: escolher o apelido, comprar um carro na concessionária e ver o dinheiro cair.
+- Oficina: cada peça mostra a diferença de cv, kgfm, tempo e risco **antes** da compra; montar turbina
+  grande em motor 1.0 ou subir a pressão com miolo original faz aparecerem os avisos e o risco.
+- Dinamômetro: "Fixar como referência", trocar uma peça e ver as duas curvas.
+- Provas: em pista oficial o carro precisa caber na categoria; na Reta 011 dá para apostar e combinar
+  a puxada (igual, pedir luz, dar luz).
+- Depois da corrida: prêmio, inscrição, combustível, desgaste e peça quebrada no "caixa da corrida".
+- Fechar o Play e abrir de novo: dinheiro, carros, acerto e opções voltam como estavam.
+- No celular (ou no Device Simulator): os botões ficam dentro da área segura, fora do entalhe.
+
+## Jogando só a corrida (cena de demonstração da Etapa 2)
 
 1. Menu **Racha Brasil > Criar Cena de Corrida (Demo)**. Ele cria e abre
    `Assets/_RachaBrasil/Scenes/CorridaDemo.unity` com um único objeto, `Corrida (Demo)`.
@@ -99,8 +145,9 @@ dotnet run --project Tools/BalanceSim
 ```
 
 `BalanceSim` aceita os comandos `scen` (cenários de peças erradas, combustíveis, pistas), `stockwarn`
-(avisos da oficina para os carros originais), `floor` (pé no fundo x dosando) e `trace <id_do_carro>`
-(telemetria passo a passo). Exemplo: `dotnet run --project Tools/BalanceSim -- trace opalao_4100`.
+(avisos da oficina para os carros originais), `floor` (pé no fundo x dosando), `trace <id_do_carro>`
+(telemetria passo a passo), `catalog` (tabela de carros e peças) e `career` (eventos, adversários,
+prêmios e custo por puxada da carreira). Exemplo: `dotnet run --project Tools/BalanceSim -- trace opalao_4100`.
 
 ## Exemplo de uso do motor de física
 

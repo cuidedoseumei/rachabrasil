@@ -24,6 +24,8 @@ namespace RachaBrasil.Race
     public sealed class DragRaceSession
     {
         private readonly System.Random random;
+        private readonly GhostRecorder[] recorders = new GhostRecorder[2];
+        private readonly GhostTrace[] ghosts = new GhostTrace[2];
         private float greenClock = -1f;
         private bool anyRedLight;
 
@@ -33,6 +35,20 @@ namespace RachaBrasil.Race
         /// <summary>Índice 0 = jogador; índice 1 = adversário (se houver).</summary>
         public RaceLane[] Lanes { get; private set; }
         public RaceResult Result { get; private set; }
+        /// <summary>
+        /// Gravação da puxada do jogador (o "fantasma"), disponível quando a corrida termina.
+        /// Nula se o jogador não chegou a largar.
+        /// </summary>
+        public GhostTrace PlayerGhost
+        {
+            get { return ghosts[0]; }
+        }
+
+        /// <summary>Gravação da pista pedida (a IA também é gravada: é assim que nascem os fantasmas de exemplo).</summary>
+        public GhostTrace GetGhost(int lane)
+        {
+            return lane >= 0 && lane < ghosts.Length ? ghosts[lane] : null;
+        }
 
         /// <summary>Tempo desde o início da corrida (s).</summary>
         public float Clock { get; private set; }
@@ -82,16 +98,20 @@ namespace RachaBrasil.Race
             bool allowDeal = !setup.track.enforcesCategories;
             Lanes = new RaceLane[setup.IsSolo ? 1 : 2];
             Lanes[0] = CreateLane(0, true, setup.playerName, setup.playerBuild, null,
-                allowDeal ? setup.playerHeadStartM : 0f);
+                allowDeal ? setup.playerHeadStartM : 0f, null);
             if (!setup.IsSolo)
             {
-                DriverProfile driver = setup.opponentDriver ?? DriverProfile.FromSkill(0.5f);
+                GhostTrace ghost = setup.opponentGhost != null && setup.opponentGhost.IsValid ? setup.opponentGhost : null;
+                DriverProfile driver = ghost != null
+                    ? DriverProfile.Ideal()
+                    : (setup.opponentDriver ?? DriverProfile.FromSkill(0.5f));
                 Lanes[1] = CreateLane(1, false, setup.opponentName, setup.opponentBuild, driver,
-                    allowDeal ? setup.opponentHeadStartM : 0f);
+                    allowDeal && ghost == null ? setup.opponentHeadStartM : 0f, ghost);
             }
         }
 
-        private RaceLane CreateLane(int index, bool isPlayer, string name, CarBuild build, DriverProfile driver, float headStart)
+        private RaceLane CreateLane(int index, bool isPlayer, string name, CarBuild build, DriverProfile driver,
+            float headStart, GhostTrace ghost)
         {
             var lane = new RaceLane
             {
@@ -100,6 +120,7 @@ namespace RachaBrasil.Race
                 driverName = name,
                 build = build,
                 driver = driver,
+                ghost = ghost,
                 spec = CarPhysicsCalculator.BuildSpec(build, Setup.track),
                 headStartM = Mathf.Clamp(headStart, 0f, RaceDistanceM * 0.5f)
             };
@@ -113,6 +134,8 @@ namespace RachaBrasil.Race
                 // Piloto fraco erra mais o ponto do burnout (para os dois lados).
                 float error = (1f - Mathf.Clamp01(driver.throttleControl)) * 1.6f * zoneHalf * Signed();
                 lane.aiBurnoutTarget = Mathf.Clamp(zoneMid + zoneHalf * 0.35f + error, 0.08f, 0.98f);
+                // O fantasma repete o burnout que fez na puxada gravada.
+                if (ghost != null) lane.aiBurnoutTarget = Mathf.Clamp(ghost.tireTempAtLaunch, 0.08f, 0.98f);
                 lane.aiStageDelay = 0.5f + 1.0f * (float)random.NextDouble();
 
                 // A IA "acerta" o próprio giro de largada.
@@ -342,6 +365,8 @@ namespace RachaBrasil.Race
                 // De vez em quando a IA também queima (só onde existe luz vermelha).
                 if (RedLightDisqualifies && random.NextDouble() < RaceConstants.AiRedLightChance)
                     reaction = -(0.01f + 0.08f * (float)random.NextDouble());
+                // O fantasma larga com a reação que teve na gravação, boa ou ruim.
+                if (lane.ghost != null) reaction = lane.ghost.reactionTime;
                 lane.aiReaction = reaction;
                 lane.aiLaunchClock = scheduledGreen + reaction;
             }
@@ -358,6 +383,7 @@ namespace RachaBrasil.Race
             lane.state.tireTemp01 = lane.tireTemp01;
             lane.state.burnoutOverheatSec = lane.burnoutOverheatSec;
             lane.stage = LaneStage.Running;
+            if (Setup.recordGhost && lane.ghost == null) recorders[lane.index] = new GhostRecorder();
             Raise(RaceEventType.Launched, lane.index);
 
             if (lane.reactionTime >= 0f) return;
@@ -377,7 +403,7 @@ namespace RachaBrasil.Race
             for (int i = 0; i < Lanes.Length; i++)
             {
                 RaceLane other = Lanes[i];
-                if (other == lane || other.isPlayer || other.launched) continue;
+                if (other == lane || other.isPlayer || other.launched || other.ghost != null) continue;
                 other.aiLaunchClock = Mathf.Min(other.aiLaunchClock, Clock + Mathf.Abs(other.aiReaction));
             }
         }
@@ -417,7 +443,11 @@ namespace RachaBrasil.Race
             }
 
             lane.lastInput = input;
-            CarPhysicsCalculator.Step(s, st, input, dt);
+            if (lane.ghost != null)
+                lane.ghost.Apply(st, Clock - lane.launchClock);
+            else
+                CarPhysicsCalculator.Step(s, st, input, dt);
+            if (recorders[lane.index] != null) recorders[lane.index].Record(st);
 
             if (st.gear != gearBefore) Raise(RaceEventType.Shifted, lane.index, st.gear);
             if (st.parachuteDeployed && !hadChute) Raise(RaceEventType.ParachuteOpened, lane.index);
@@ -455,6 +485,13 @@ namespace RachaBrasil.Race
                 return;
             }
 
+            // A gravação do fantasma acabou: ele já está parado.
+            if (lane.ghost != null && lane.ghost.IsOver(Clock - lane.launchClock))
+            {
+                Stop(lane);
+                return;
+            }
+
             // Largou e ficou pelo caminho (tirou o pé, por exemplo).
             if (!st.finished && !st.broken && st.time >= PhysicsConstants.MaxRunTimeSec)
             {
@@ -465,6 +502,8 @@ namespace RachaBrasil.Race
 
         private void Stop(RaceLane lane)
         {
+            if (recorders[lane.index] != null && lane.launched && ghosts[lane.index] == null)
+                ghosts[lane.index] = recorders[lane.index].Build(lane.state, lane.reactionTime, lane.tireTempAtLaunch);
             lane.stopped = true;
             lane.stage = LaneStage.Done;
             Raise(RaceEventType.Stopped, lane.index);

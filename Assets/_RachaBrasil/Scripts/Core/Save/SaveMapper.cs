@@ -1,0 +1,183 @@
+using System.Collections.Generic;
+using RachaBrasil.Career;
+using RachaBrasil.Data;
+using RachaBrasil.Garage;
+
+namespace RachaBrasil.Save
+{
+    /// <summary>
+    /// Converte os objetos do jogo (que apontam para ScriptableObjects) para o formato do save
+    /// (só IDs e números) e de volta. Ler um save nunca falha por causa de um ID que deixou de
+    /// existir: o carro some da garagem e a peça volta para a original, e isso é anotado em
+    /// <c>warnings</c>.
+    /// </summary>
+    public static class SaveMapper
+    {
+        // ------------------------------------------------------------------ carro
+
+        public static SavedCar ToSaved(CarBuild build)
+        {
+            var saved = new SavedCar
+            {
+                instanceId = build.instanceId,
+                carId = build.car.id,
+                fuel = (int)build.fuel,
+                boostBar = build.tune.boostBar,
+                revLimitRpm = build.tune.revLimitRpm,
+                twoStepRpm = build.tune.twoStepRpm,
+                ignitionTimingDeg = build.tune.ignitionTimingDeg,
+                gearRatios = build.tune.gearRatios != null ? (float[])build.tune.gearRatios.Clone() : null,
+                finalDrive = build.tune.finalDrive,
+                tirePressurePsi = build.tune.tirePressurePsi
+            };
+
+            for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
+            {
+                InstalledPart installed = build.GetInstalled((PartSlot)i);
+                if (installed == null) continue;
+                saved.parts.Add(new SavedPart { slot = i, partId = installed.part.id, condition = installed.condition });
+            }
+
+            return saved;
+        }
+
+        /// <summary>Remonta o carro a partir do save. Retorna null se o modelo não existe mais.</summary>
+        public static CarBuild ToBuild(SavedCar saved, GameDatabase database, List<string> warnings = null)
+        {
+            if (saved == null) return null;
+            CarData car = database.GetCar(saved.carId);
+            if (car == null)
+            {
+                Warn(warnings, "Carro desconhecido no save: " + saved.carId);
+                return null;
+            }
+
+            CarBuild build = CarBuild.CreateStock(car, database);
+            if (!string.IsNullOrEmpty(saved.instanceId)) build.instanceId = saved.instanceId;
+
+            bool hasTurbo = false;
+            if (saved.parts != null)
+            {
+                for (int i = 0; i < saved.parts.Count; i++)
+                {
+                    SavedPart savedPart = saved.parts[i];
+                    PartData part = database.GetPart(savedPart.partId);
+                    if (part == null || (int)part.slot != savedPart.slot)
+                    {
+                        Warn(warnings, "Peça desconhecida no save (" + savedPart.partId + "): voltou para a original.");
+                        continue;
+                    }
+
+                    if (part.slot == PartSlot.Turbina) hasTurbo = true;
+                    build.Install(part, savedPart.condition);
+                }
+            }
+
+            // Carro turbo de fábrica que o jogador deixou aspirado.
+            if (!hasTurbo && build.HasTurbo) build.RemoveTurbo();
+
+            build.fuel = System.Enum.IsDefined(typeof(FuelType), saved.fuel) ? (FuelType)saved.fuel : FuelType.GasolinaPremium;
+            TuneSetup tune = build.tune;
+            tune.boostBar = saved.boostBar;
+            if (saved.revLimitRpm > 0f) tune.revLimitRpm = saved.revLimitRpm;
+            if (saved.twoStepRpm > 0f) tune.twoStepRpm = saved.twoStepRpm;
+            tune.ignitionTimingDeg = saved.ignitionTimingDeg;
+            if (saved.gearRatios != null && saved.gearRatios.Length == car.GearCount)
+                tune.gearRatios = (float[])saved.gearRatios.Clone();
+            if (saved.finalDrive > 0f) tune.finalDrive = saved.finalDrive;
+            if (saved.tirePressurePsi > 0f) tune.tirePressurePsi = saved.tirePressurePsi;
+            TuningRules.ClampTune(build);
+            return build;
+        }
+
+        // --------------------------------------------------------------- carreira
+
+        public static SavedCareer ToSaved(PlayerProfile profile)
+        {
+            var saved = new SavedCareer();
+            if (profile == null) return saved;
+
+            saved.started = true;
+            saved.playerName = profile.playerName;
+            saved.money = profile.money;
+            saved.activeCarInstanceId = profile.activeCarInstanceId;
+            saved.stats = profile.stats;
+            saved.helpCount = profile.helpCount;
+            saved.oddJobs = profile.oddJobs;
+            saved.events.AddRange(profile.events);
+            saved.bestTimes.AddRange(profile.bestTimes);
+            for (int i = 0; i < profile.garage.Count; i++)
+                saved.cars.Add(ToSaved(profile.garage[i]));
+            for (int i = 0; i < profile.storedParts.Count; i++)
+            {
+                StoredPart stored = profile.storedParts[i];
+                saved.storedParts.Add(new SavedStoredPart
+                {
+                    carInstanceId = stored.carInstanceId,
+                    partId = stored.part.id,
+                    condition = stored.condition
+                });
+            }
+
+            return saved;
+        }
+
+        /// <summary>Remonta a carreira. Retorna null se o save não tem carreira começada.</summary>
+        public static PlayerProfile ToProfile(SavedCareer saved, GameDatabase database, List<string> warnings = null)
+        {
+            if (saved == null || !saved.started) return null;
+
+            var profile = new PlayerProfile
+            {
+                playerName = string.IsNullOrEmpty(saved.playerName) ? "Piloto" : saved.playerName,
+                money = saved.money < 0 ? 0 : saved.money,
+                activeCarInstanceId = saved.activeCarInstanceId,
+                stats = saved.stats ?? new CareerStats(),
+                helpCount = saved.helpCount,
+                oddJobs = saved.oddJobs
+            };
+
+            if (saved.cars != null)
+            {
+                for (int i = 0; i < saved.cars.Count; i++)
+                {
+                    CarBuild build = ToBuild(saved.cars[i], database, warnings);
+                    if (build != null) profile.garage.Add(build);
+                }
+            }
+
+            if (saved.storedParts != null)
+            {
+                for (int i = 0; i < saved.storedParts.Count; i++)
+                {
+                    SavedStoredPart stored = saved.storedParts[i];
+                    PartData part = database.GetPart(stored.partId);
+                    if (part == null || profile.FindCar(stored.carInstanceId) == null) continue;
+                    profile.Store(stored.carInstanceId, part, stored.condition);
+                }
+            }
+
+            if (saved.events != null)
+            {
+                for (int i = 0; i < saved.events.Count; i++)
+                    if (saved.events[i] != null && !string.IsNullOrEmpty(saved.events[i].eventId))
+                        profile.events.Add(saved.events[i]);
+            }
+
+            if (saved.bestTimes != null)
+            {
+                for (int i = 0; i < saved.bestTimes.Count; i++)
+                    if (saved.bestTimes[i] != null && database.GetTrack(saved.bestTimes[i].trackId) != null)
+                        profile.bestTimes.Add(saved.bestTimes[i]);
+            }
+
+            if (profile.ActiveCar != null) profile.activeCarInstanceId = profile.ActiveCar.instanceId;
+            return profile;
+        }
+
+        private static void Warn(List<string> warnings, string message)
+        {
+            if (warnings != null) warnings.Add(message);
+        }
+    }
+}

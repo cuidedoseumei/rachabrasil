@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RachaBrasil.Career;
 using RachaBrasil.Data;
 using RachaBrasil.Garage;
 using RachaBrasil.Physics;
@@ -12,7 +13,7 @@ namespace RachaBrasil.Game
     {
         /// <summary>Como saiu da concessionária.</summary>
         Original = 0,
-        /// <summary>Turbina média, injeção programável, miolo forjado, radial largo, etanol.</summary>
+        /// <summary>Turbina média, injeção programável, câmbio reforçado, radial, etanol.</summary>
         TurboDeRua = 1,
         /// <summary>Tudo de competição: turbina grande, slick, metanol. Pede paraquedas.</summary>
         Bolido = 2
@@ -24,8 +25,8 @@ namespace RachaBrasil.Game
     /// distância pelo teclado. Coloque este componente num GameObject vazio e aperte Play — ou use
     /// o menu "Racha Brasil > Criar Cena de Corrida (Demo)".
     ///
-    /// É um andaime: os menus de verdade, a garagem e a carreira (Etapa 3) vão montar o
-    /// <see cref="RaceSetup"/> no lugar deste script e chamar <see cref="DragRaceManager.StartRace"/>.
+    /// É um andaime para testar só a corrida. O jogo completo (menus, garagem, carreira) é o
+    /// <see cref="GameApp"/>, que monta o <see cref="RaceSetup"/> pelas telas.
     ///
     ///   R de novo · B carro · G preparação · V adversário · N pista · M 201/402 m
     ///   K câmbio automático · O puxada solo · C câmera
@@ -201,49 +202,17 @@ namespace RachaBrasil.Game
 
         private CarBuild BuildCar(CarData car, TrackData track)
         {
-            CarBuild build = CarBuild.CreateStock(car, database);
+            // As preparações prontas são as mesmas do jogo completo (BuildPresets); o two-step já sai
+            // regulado no giro em que o carro larga melhor nesta pista.
+            CarPrep prep;
             switch (preset)
             {
-                case DemoPreset.TurboDeRua:
-                    Install(build, "injecao_programavel", "turbina_media", "miolo_forjado", "cambio_forjado",
-                        "suspensao_rosca", "pneu_radial_largo");
-                    build.fuel = FuelType.Etanol;
-                    build.tune.boostBar = 1.2f;
-                    build.tune.twoStepRpm = 4500f;
-                    break;
-                case DemoPreset.Bolido:
-                    Install(build, "miolo_forjado_pro", "cabecote_competicao", "injecao_programavel_pro",
-                        "turbina_grande_roletada", "cambio_engate_rapido", "suspensao_drag", "pneu_slick");
-                    build.fuel = FuelType.Metanol;
-                    build.tune.boostBar = 2.4f;
-                    build.tune.revLimitRpm = TuningRules.GetSafeRpm(build);
-                    build.tune.twoStepRpm = 4800f;
-                    break;
+                case DemoPreset.TurboDeRua: prep = CarPrep.TurboDeRua; break;
+                case DemoPreset.Bolido: prep = CarPrep.Bolido; break;
+                default: prep = CarPrep.Original; break;
             }
 
-            TuningRules.ClampTune(build);
-
-            // Acerto de demonstração: regula o two-step no giro em que o carro sai melhor nesta pista.
-            // No jogo completo (Etapa 3) quem regula isso é o jogador, na oficina.
-            if (TuningRules.HasTwoStep(build))
-            {
-                DriverProfile flatOut = DriverProfile.Ideal();
-                flatOut.throttleControl = 0f;
-                VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
-                build.tune.twoStepRpm = CarPhysicsCalculator.FindBestLaunchRpm(spec, flatOut);
-                TuningRules.ClampTune(build);
-            }
-
-            return build;
-        }
-
-        private void Install(CarBuild build, params string[] partIds)
-        {
-            for (int i = 0; i < partIds.Length; i++)
-            {
-                PartData part = database.GetPart(partIds[i]);
-                if (part != null) build.Install(part);
-            }
+            return BuildPresets.Create(database, car, prep, EventClass.Livre, track);
         }
 
         private static string PresetLabel(DemoPreset value)

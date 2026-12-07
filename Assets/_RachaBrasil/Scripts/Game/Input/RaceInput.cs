@@ -55,8 +55,25 @@ namespace RachaBrasil.Game
         /// <summary>Converte para um retângulo de IMGUI (origem em cima) numa tela virtual.</summary>
         public static Rect ToGui(Rect normalized, float width, float height)
         {
-            return new Rect(normalized.x * width, (1f - normalized.y - normalized.height) * height,
-                normalized.width * width, normalized.height * height);
+            return ToGui(normalized, new Rect(0f, 0f, width, height));
+        }
+
+        /// <summary>
+        /// Converte para um retângulo de IMGUI dentro de uma área (a área segura da tela, já em
+        /// coordenadas de IMGUI), para os botões não caírem embaixo do entalhe do celular.
+        /// </summary>
+        public static Rect ToGui(Rect normalized, Rect area)
+        {
+            return new Rect(area.x + normalized.x * area.width, area.y + (1f - normalized.y - normalized.height) * area.height,
+                normalized.width * area.width, normalized.height * area.height);
+        }
+
+        /// <summary>Área segura da tela em pixels (origem embaixo); a tela inteira se o aparelho não informar.</summary>
+        public static Rect SafeArea()
+        {
+            Rect safe = Screen.safeArea;
+            if (safe.width < 1f || safe.height < 1f) safe = new Rect(0f, 0f, Mathf.Max(1, Screen.width), Mathf.Max(1, Screen.height));
+            return safe;
         }
     }
 
@@ -86,6 +103,10 @@ namespace RachaBrasil.Game
         [Tooltip("Mostrar os botões de toque mesmo no computador.")]
         public bool alwaysShowTouchButtons;
 
+        [Tooltip("O mouse conta como um dedo e faz os botões de toque aparecerem (bom para testar no editor). " +
+                 "O jogo completo desliga isto: lá o mouse é dos menus, a não ser que a opção de botões de toque esteja ligada.")]
+        public bool mouseRevealsTouchButtons = true;
+
         /// <summary>Os pedais e botões de pilotagem valem (durante a corrida).</summary>
         [HideInInspector] public bool drivingButtonsActive = true;
         /// <summary>Os botões do painel de resultado valem (corrida terminada).</summary>
@@ -97,6 +118,11 @@ namespace RachaBrasil.Game
         private int pointerCount;
         private bool twoStepOn = true;
         private bool pointerEverUsed;
+
+        private bool MouseCounts
+        {
+            get { return mouseRevealsTouchButtons || alwaysShowTouchButtons; }
+        }
 
         /// <summary>Comandos do quadro atual. Atualizado antes de todos os outros scripts.</summary>
         public RaceInputFrame Frame { get; private set; }
@@ -131,9 +157,9 @@ namespace RachaBrasil.Game
 
         private static bool Contains(Rect normalized, Vector2 screenPosition)
         {
-            float width = Mathf.Max(1, Screen.width);
-            float height = Mathf.Max(1, Screen.height);
-            return normalized.Contains(new Vector2(screenPosition.x / width, screenPosition.y / height));
+            // Os botões são medidos dentro da área segura (igual ao desenho no RaceHud).
+            Rect safe = RaceTouchLayout.SafeArea();
+            return normalized.Contains(new Vector2((screenPosition.x - safe.x) / safe.width, (screenPosition.y - safe.y) / safe.height));
         }
 
         private void Update()
@@ -188,6 +214,13 @@ namespace RachaBrasil.Game
             frame.brake = brake;
             frame.twoStep = twoStepOn;
             Frame = frame;
+        }
+
+        private void OnDisable()
+        {
+            // Desligado (nos menus), nenhum comando fica "preso" do último quadro.
+            Frame = default(RaceInputFrame);
+            pointerCount = 0;
         }
 
         private void AddPointer(Vector2 position, bool began)
@@ -264,7 +297,7 @@ namespace RachaBrasil.Game
             }
 
             Mouse mouse = Mouse.current;
-            if (pointerCount == 0 && mouse != null && mouse.leftButton.isPressed)
+            if (pointerCount == 0 && MouseCounts && mouse != null && mouse.leftButton.isPressed)
                 AddPointer(mouse.position.ReadValue(), mouse.leftButton.wasPressedThisFrame);
         }
 
@@ -322,7 +355,7 @@ namespace RachaBrasil.Game
             }
 
             // O mouse só conta quando não há dedo na tela (o Unity simula o mouse com o toque).
-            if (pointerCount == 0 && Input.GetMouseButton(0))
+            if (pointerCount == 0 && MouseCounts && Input.GetMouseButton(0))
                 AddPointer(Input.mousePosition, Input.GetMouseButtonDown(0));
         }
 

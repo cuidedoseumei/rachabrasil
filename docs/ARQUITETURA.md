@@ -1,8 +1,8 @@
-# Racha Brasil — Arquitetura (Etapas 1 e 2)
+# Racha Brasil — Arquitetura (Etapas 1 a 3)
 
 Este documento descreve a organização do projeto Unity, os modelos de dados, o motor de física e
-penalidades (Etapa 1) e a corrida com suas câmeras (Etapa 2). O que está marcado com *(Etapa 3)* ainda
-não existe: é o lugar reservado para o que vem depois.
+penalidades (Etapa 1), a corrida com suas câmeras (Etapa 2) e o jogo em volta dela: menus, oficina,
+dinamômetro, carreira, save e multiplayer (Etapa 3, seções 8 a 12).
 
 ## 1. Princípios
 
@@ -30,26 +30,28 @@ rachabrasil/
 │  │  │  ├─ Garage/                    o carro do jogador: peças, acerto, desgaste
 │  │  │  ├─ Physics/                   motor de física e penalidades
 │  │  │  ├─ Race/                      as regras da corrida: fases, pinheirinho, IA, resultado
-│  │  │  ├─ Tuning/                    (Etapa 3) TuningManager (compra, instalação, acerto)
-│  │  │  ├─ Career/                    (Etapa 3) CareerManager, EconomyRules, eventos
-│  │  │  ├─ Save/                      (Etapa 3) SaveData, SaveSystem (JSON por IDs)
-│  │  │  └─ Network/                   (Etapa 3) INetworkRaceService, GhostRun, serviço offline de exemplo
+│  │  │  ├─ Tuning/                    TuningManager (oficina: compra, instalação, acerto, conserto)
+│  │  │  ├─ Career/                    PlayerProfile, CareerManager, CareerEvents, EconomyRules, BuildPresets
+│  │  │  ├─ Save/                      SaveData, SaveMapper, SaveSystem (JSON por IDs)
+│  │  │  └─ Network/                   INetworkRaceService, GhostRun, OfflineRaceService (serviço local de exemplo)
 │  │  ├─ Game/                         RachaBrasil.Game.asmdef → Core (+ Input System, se instalado)
+│  │  │  ├─ App/                       GameApp (raiz do jogo e pilha de telas), GameScreen
 │  │  │  ├─ Race/                      DragRaceManager, RaceDemoBootstrap
 │  │  │  ├─ Cameras/                   CameraManager, SideViewRig, RearViewRig (pseudo-3D), fumaça, pinheirinho
-│  │  │  ├─ Input/                     RaceInput (toque + teclado)
-│  │  │  ├─ UI/                        RaceHud (HUD da corrida; o resto da UI é da Etapa 3)
+│  │  │  ├─ Input/                     RaceInput (pilotagem: toque + teclado), UiPointer (ponteiro dos menus)
+│  │  │  ├─ UI/                        Ui (caixa de ferramentas dos menus), UiWidgets, RaceHud
+│  │  │  │  └─ Screens/                as telas: menu, carreira, oficina, dinamômetro, corrida, multiplayer
 │  │  │  └─ Art/                       PixelCanvas, PlaceholderArt (pixel art provisória por código)
 │  │  └─ Editor/                       RachaBrasil.Editor.asmdef (só no editor)
 │  ├─ Data/                            assets gerados: Cars/, Parts/, Tracks/
 │  ├─ Resources/                       GameDatabase.asset (gerado)
-│  ├─ Scenes/                          CorridaDemo.unity (gerada pelo menu Racha Brasil)
+│  ├─ Scenes/                          Jogo.unity e CorridaDemo.unity (geradas pelo menu Racha Brasil)
 │  ├─ Art/  Audio/  Prefabs/           (arte e som definitivos)
 │  └─ Tests/EditMode/                  RachaBrasil.Tests.EditMode.asmdef
 ├─ Tools/
 │  ├─ BalanceSim/                      simulador de balanceamento no terminal
 │  └─ CoreTests/                       roda os testes EditMode com `dotnet test`
-└─ docs/ARQUITETURA.md
+└─ docs/                               ARQUITETURA.md e previa/ (capturas das telas)
 ```
 
 `Tools/` fica fora de `Assets/`, então o Unity ignora. Os dois projetos compilam os **mesmos arquivos**
@@ -99,7 +101,7 @@ CarBuild + TrackData ──BuildSpec──▶ VehicleSpec ──ComputeDyno─�
                                         │
         tempo real (Etapa 2)            ├─ CreateRunState ─▶ Step(spec, state, input, dt) a cada 1/120 s
         IA / previsão / fantasma        ├─ SimulateRun(spec, distância, piloto, opções) ─▶ RunResult
-        oficina (Etapa 3)               ├─ EstimateBreakdown ─▶ chance de quebra por causa
+        oficina                         ├─ EstimateBreakdown ─▶ chance de quebra por causa
         fim da puxada (carreira)        └─ ComputeWear(spec, run) ─▶ CarBuild.ApplyWear(...)
 
 CarBuild + TrackData + distância ──Evaluate──▶ PerformanceSummary (dyno + previsão + riscos + avisos)
@@ -112,11 +114,11 @@ Quem usa isso:
   temperatura do pneu na largada entra no atrito. O adversário usa `ComputeAutoInput`.
 - **`CameraManager` (Etapa 2, seção 7)** só lê o estado: posição, velocidade, patinação (fumaça),
   aceleração e `frontLifting` (squat/empinada), `parachuteDeployed`, giro, pressão e marcha.
-- **`TuningManager` e Dinamômetro (Etapa 3)** trabalham sobre um `CarBuild.Clone()`, chamam `Evaluate` e
-  mostram `dyno`, `predictedRun`, `breakdown` e `warnings` antes de o jogador gastar dinheiro.
-- **`INetworkRaceService` (Etapa 3)** troca `CarBuild` (IDs + acerto), semente e a lista de entradas;
-  quem recebe refaz a puxada com `Step`. Para validar entre aparelhos diferentes use tolerância no
-  tempo (ponto flutuante não é idêntico bit a bit entre processadores).
+- **`TuningManager` e Dinamômetro (seções 9 e 10)** trabalham sobre um `CarBuild.Clone()`, chamam
+  `Evaluate` e mostram `dyno`, `predictedRun`, `breakdown` e `warnings` antes de o jogador gastar dinheiro.
+- **`INetworkRaceService` (seção 12)**: no assíncrono troca um `GhostRun` (o carro por IDs + a
+  telemetria gravada da puxada), que o outro aparelho só reproduz; no tempo real troca a semente e os
+  `PlayerCommand` de cada passo, e cada lado anda a mesma `DragRaceSession`.
 
 ### 3.4 Corrida — `Scripts/Core/Race` (namespace `RachaBrasil.Race`)
 
@@ -127,34 +129,79 @@ As regras da corrida, sem cena e sem MonoBehaviour (seção 6).
 | `RaceTypes.cs` | `RacePhase`, `TreeMode`, `LaneStage`, `LaneFoul`, `RaceEvent`, `PlayerCommand` (o que o jogador aperta em um passo), `RaceSetup` (tudo que define a corrida, com `Validate`), `LaneResult`, `RaceResult`, `RaceConstants` (números do ritual). |
 | `ChristmasTree.cs` | O pinheirinho: luzes de Pre-Stage/Stage por pista, âmbares, verde e vermelho; contagem Completa, Pro e largada na Lanterna. |
 | `RaceLane.cs` | Um carro na corrida: montagem, `VehicleSpec`, `RunState`, etapa do ritual, temperatura do pneu e as leituras para a tela (posição, giro, marcha, fumaça, luz de troca). |
-| `DragRaceSession.cs` | A máquina de estados: `Tick(PlayerCommand)` anda um passo fixo; `PhaseChanged` e `EventRaised` avisam a tela; IA do adversário; faltas; vencedor; `Result`. |
+| `DragRaceSession.cs` | A máquina de estados: `Tick(PlayerCommand)` anda um passo fixo; `PhaseChanged` e `EventRaised` avisam a tela; IA do adversário; faltas; vencedor; `Result`. Grava a telemetria de cada raia (`GetGhost`) e aceita um fantasma no lugar do adversário (`RaceSetup.opponentGhost`). |
+| `GhostTrace.cs` | `GhostTrace` (a puxada gravada a 20 amostras por segundo, em inteiros: distância, velocidade, giro, marcha, pressão, patinação) e `GhostRecorder`. Reproduzir é só interpolar as amostras. |
 
-### 3.5 Camada Unity — `Scripts/Game` (namespace `RachaBrasil.Game`)
+### 3.5 Oficina — `Scripts/Core/Tuning` (namespace `RachaBrasil.Tuning`)
+
+| Arquivo | Responsabilidade |
+|---------|------------------|
+| `TuningManager.cs` | Uma sessão de oficina sobre um `CarBuild`. Com `PlayerProfile` é a carreira (cobra, guarda a peça tirada, vende usada, conserta); sem perfil é o modo livre (tudo de graça, nada gasta). `GetOffers(slot)` lista as peças com preço e motivo de bloqueio; `Preview(peça ou combustível)` devolve um `BuildComparison` (cv, kgfm, tempo e risco antes/depois) sem mexer no carro; `Set*` são o acerto (Nível 2), sempre dentro de `Limits`; `AutoTuneLaunch` acerta two-step e calibragem; `Repair`/`RepairAll`; `Summary` é o `PerformanceSummary` do carro na pista de referência; o evento `Changed` avisa a tela. |
+
+### 3.6 Carreira — `Scripts/Core/Career` (namespace `RachaBrasil.Career`)
+
+| Arquivo | Responsabilidade |
+|---------|------------------|
+| `PlayerProfile.cs` | O estado da carreira: dinheiro, garagem (`CarBuild`), carro ativo, peças guardadas, progresso por evento, recordes e estatísticas. |
+| `EconomyRules.cs` | Todos os números de dinheiro em um lugar: dinheiro inicial, revenda de carro e peça, prêmio de revanche, bico, conserto fiado e o "acordo da puxada". |
+| `CareerEvents.cs` | Os 24 eventos em 6 degraus (seção 11) e os nomes dos degraus. |
+| `BuildPresets.cs` | Monta carros preparados de exemplo (`CarPrep`: original, mexido, aspirado forte, turbo de rua, turbo forte, bólido) respeitando a classe do evento (`EventClass`). É de onde saem os adversários, os pilotos da casa do multiplayer e as preparações prontas da Corrida Rápida. |
+| `CareerManager.cs` | As regras: `EnterEvent` (confere degrau, dinheiro, peças inteiras e categoria; cobra inscrição, combustível e aposta; devolve a `CareerRace` com o `RaceSetup`), `CompleteRace` (prêmio, aposta, desgaste, quebra, recorde, degrau novo; devolve o `RaceOutcome` que a tela mostra), compra e venda de carro, bico e conserto fiado. |
+
+### 3.7 Save — `Scripts/Core/Save` (namespace `RachaBrasil.Save`)
+
+| Arquivo | Responsabilidade |
+|---------|------------------|
+| `SaveData.cs` | O formato do arquivo: só campos públicos, listas e tipos simples (o que o `JsonUtility` grava). Carros e peças entram **por ID**, nunca por referência a asset. |
+| `SaveMapper.cs` | Converte `PlayerProfile`/`CarBuild` para o formato salvo e de volta. Item que saiu do catálogo é pulado com um aviso, sem perder o resto do save. |
+| `SaveSystem.cs` | Lê e grava o arquivo (seção 11.4): escrita em arquivo temporário, cópia de segurança `.bak`, versão do formato e o ponto de conversão de saves antigos (`Upgrade`). |
+
+### 3.8 Multiplayer — `Scripts/Core/Network` (namespace `RachaBrasil.Network`)
+
+| Arquivo | Responsabilidade |
+|---------|------------------|
+| `INetworkRaceService.cs` | O contrato do multiplayer (seção 12): entrar, buscar desafios, publicar fantasma, informar resultado, ranking e as chamadas do tempo real. Tudo responde por callback com `NetworkResult<T>`. |
+| `NetworkTypes.cs` | `OnlinePlayer`, `GhostRun` (dono, pista, distância, categoria, carro por IDs, telemetria e tempos), `GhostChallenge`, `ChallengeOutcome`, `LeaderboardEntry`, `MatchRequest`, `MatchInfo`, `RealtimeMessage`. |
+| `OfflineRaceService.cs` | Implementação local de exemplo: guarda o melhor fantasma do jogador por pista e distância, gera "pilotos da casa" simulando carros do `BuildPresets`, mantém o placar e responde com um pequeno atraso para a tela exercitar o fluxo assíncrono. O tempo real responde "sem conexão". |
+
+### 3.9 Camada Unity — `Scripts/Game` (namespace `RachaBrasil.Game`)
 
 Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são criados por código.
 
 | Arquivo | Responsabilidade |
 |---------|------------------|
 | `Race/DragRaceManager.cs` | MonoBehaviour que possui a `DragRaceSession`: acumula o tempo do quadro, anda em passos fixos, entrega os comandos do `RaceInput`, repassa os eventos (`RaceStarted`, `PhaseChanged`, `RaceEventRaised`, `RaceFinished`) e interpola a posição para o desenho. |
-| `Race/RaceDemoBootstrap.cs` | Monta uma Corrida Rápida jogável sem menus (carro, preparação, adversário, pista) e os atalhos de teste. A Etapa 3 troca este script pelo fluxo de menus. |
-| `Input/RaceInput.cs` | Teclado e toque em uma leitura só (`RaceInputFrame`). Funciona com o Input System novo ou com o Input Manager antigo, conforme o projeto. `RaceTouchLayout` define as áreas dos botões. |
+| `App/GameApp.cs` | A raiz do jogo completo (seção 8): carrega catálogo e save, cria o serviço de multiplayer e os componentes da corrida, mantém a pilha de telas, o cabeçalho, os avisos, os diálogos e o salvamento automático. |
+| `App/GameScreen.cs` | Classe base das telas (`OnShow`, `OnHide`, `Update`, `Draw`, `OnBack`, `OnConfirm`). |
+| `Race/RaceDemoBootstrap.cs` | A demonstração da Etapa 2: uma Corrida Rápida jogável sem menus, com atalhos de teclado. Continua útil para testar só a corrida. |
+| `Input/RaceInput.cs` | Pilotagem: teclado e toque em uma leitura só (`RaceInputFrame`). Funciona com o Input System novo ou com o Input Manager antigo, conforme o projeto. `RaceTouchLayout` define as áreas dos botões, medidas dentro da área segura da tela. |
+| `Input/UiPointer.cs` | O ponteiro dos menus: primeiro toque ou mouse, rodinha, Voltar (Esc, o botão de voltar do Android) e Confirmar (Enter), nos dois sistemas de entrada. |
+| `UI/Ui.cs` | Caixa de ferramentas dos menus em modo imediato (seção 8.2): botão, chave, seletor, controle deslizante, abas, área com rolagem, painéis e texto. `UiTheme` tem as cores. |
+| `UI/UiWidgets.cs` | Pedaços repetidos entre telas: desenho do carro, linha de ficha técnica, barras de condição das peças. |
+| `UI/Screens/MenuScreens.cs` | `MainMenuScreen`, `NewCareerScreen`, `SettingsScreen`. |
+| `UI/Screens/CareerScreens.cs` | `CareerHubScreen` (garagem), `DealershipScreen`, `GarageScreen`, `EventsScreen`, `PostRaceScreen`. |
+| `UI/Screens/WorkshopScreen.cs` | A oficina: peças, acerto, combustível e reparos, com o resumo do carro ao lado. Serve à carreira e ao modo livre. |
+| `UI/Screens/DynoScreen.cs` | O dinamômetro (seção 10). |
+| `UI/Screens/RaceScreens.cs` | `QuickRaceScreen` (montar a Corrida Rápida) e `RaceScreen` (a corrida em si para carreira, corrida rápida e desafio: pausa, resultado e o que acontece depois). |
+| `UI/Screens/MultiplayerScreen.cs` | A aba Multiplayer: desafios, ranking e tempo real. |
 | `Cameras/CameraManager.cs` | Alterna as duas câmeras em tempo real, calcula os efeitos comuns (giro das rodas, squat, empinada, tremor, chama, fumaça) e desenha só a câmera ativa. |
 | `Cameras/SideViewRig.cs` | Câmera lateral: os dois carros lado a lado, paralaxe, fumaça, pinheirinho, placas, linha de chegada. |
 | `Cameras/RearViewRig.cs` + `RearRoadRenderer.cs` | Câmera traseira pseudo-3D: a pista é desenhada pixel a pixel em perspectiva e os sprites são projetados sobre ela. |
 | `Cameras/RaceVisuals.cs` | `LaneVisual` (estado visual de um carro), `SmokeSystem`, `TreeView` (o pinheirinho na cena). |
 | `Cameras/TrackLayout.cs` | Medidas da pista em metros (raias, muro, pinheirinho, caixa d'água do burnout). |
-| `UI/RaceHud.cs` | HUD da corrida: instrução da fase, barra do pneu, conta-giros com luz de troca, turbo, pinheirinho, botões de toque, avisos e painel de resultado. |
+| `UI/RaceHud.cs` | HUD da corrida: instrução da fase, barra do pneu, conta-giros com luz de troca, turbo, pinheirinho, botões de toque, avisos e painel de resultado. Respeita a área segura (entalhe). |
 | `Art/PixelCanvas.cs`, `Art/PlaceholderArt.cs` | Desenho de pixel art por código (carros por tipo de carroceria e cor, rodas, pista, arquibancada, fumaça, paraquedas). Cada `CarData` aceita sprites prontos que substituem o provisório. |
 
-### 3.6 Editor e testes
+### 3.10 Editor e testes
 
 | Arquivo | Responsabilidade |
 |---------|------------------|
 | `Scripts/Editor/DatabaseGenerator.cs` | Menu **Racha Brasil**: gerar os assets do catálogo, validar o banco, relatório de balanceamento no Console. Regerar mantém os GUIDs. |
-| `Scripts/Editor/RaceSceneBuilder.cs` | Menu **Racha Brasil > Criar Cena de Corrida (Demo)**: cria a cena jogável da Etapa 2. |
+| `Scripts/Editor/RaceSceneBuilder.cs` | Menu **Racha Brasil > Criar Cena do Jogo** (cria `Jogo.unity` com o `GameApp` e a coloca como primeira cena do build) e **Criar Cena de Corrida (Demo)** (a cena da Etapa 2). |
 | `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 34 testes do motor de física: uma garantia de design por teste. |
 | `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
 | `Tests/EditMode/DragRaceSessionTests.cs` | 22 testes da corrida: fases, pinheirinho, queimada, No Prep, paraquedas, área de escape, desgaste, determinismo. |
+| `Tests/EditMode/CareerAndSaveTests.cs` | 26 testes da Etapa 3: oficina (8), carreira (10), save (5), fantasma e multiplayer (3). |
 | `Tests/EditMode/TestGarage.cs` | Atalhos para montar carros nos testes. |
 
 ## 4. Modelos de dados e regras
@@ -521,7 +568,224 @@ Convenção de mundo: 1 unidade = 1 metro. A posição de um carro é a do bico;
   custo é baixo, mas é o primeiro lugar a medir em celular antigo; a altura da textura é uma constante
   (`RearViewRig.ViewHeight`).
 
-## 8. Números de referência (carros originais, 402 m)
+## 8. Jogo completo: `GameApp`, telas e interface (Etapa 3)
+
+### 8.1 Um objeto só na cena
+
+A cena `Jogo.unity` tem um GameObject com `GameApp`. No `Awake` ele:
+
+1. carrega o catálogo (`GameDatabase.LoadOrCreateDefault`) e o save (`SaveSystem`);
+2. cria o serviço de multiplayer (`OfflineRaceService`, atrás de `INetworkRaceService`);
+3. cria os componentes da corrida da Etapa 2 (`RaceInput`, `DragRaceManager`, `CameraManager`,
+   `RaceHud`), que ficam desligados enquanto o jogador está nos menus;
+4. abre o `MainMenuScreen`.
+
+As telas são classes comuns (`GameScreen`), não MonoBehaviours nem cenas. O `GameApp` guarda uma pilha:
+`Push` abre uma tela por cima, `Back` fecha, `Replace` troca, `GoHome` volta ao menu. A navegação pedida
+durante um quadro só acontece no começo do quadro seguinte, então uma tela nunca é trocada no meio do
+próprio desenho. Só a tela do topo é atualizada e desenhada.
+
+```
+MainMenuScreen
+├─ NewCareerScreen ─▶ CareerHubScreen ─┬─ EventsScreen ─▶ RaceScreen ─▶ PostRaceScreen
+│   (ou direto, se já há carreira)     ├─ WorkshopScreen ─▶ DynoScreen
+│                                      ├─ DynoScreen
+│                                      ├─ GarageScreen ─▶ WorkshopScreen
+│                                      └─ DealershipScreen
+├─ QuickRaceScreen ─┬─ RaceScreen
+│                   └─ WorkshopScreen (modo livre) ─▶ DynoScreen
+├─ WorkshopScreen (modo livre) + DynoScreen        ◀─ botão "Dinamômetro" do menu
+├─ MultiplayerScreen ─┬─ RaceScreen (contra fantasma)
+│                     └─ WorkshopScreen (modo livre)
+└─ SettingsScreen
+```
+
+O `GameApp` também oferece o que toda tela usa: `Header` (voltar, título, dinheiro), `Toast` (aviso
+curto que ocupa o lugar do título por um instante, para não tapar os botões do pé da tela), `Confirm` e
+`Alert` (diálogos), `MarkDirty` (grava sozinho 0,75 s depois) e `SaveNow`.
+
+### 8.2 Como a interface é desenhada
+
+A interface é em **modo imediato**, feita em cima do IMGUI do Unity, mas só como "pincel": o jogo usa
+`GUI.DrawTexture`, `GUI.Label` e `GUI.BeginGroup` no evento de pintura e **não usa os eventos de
+entrada do IMGUI**. O motivo: com o Input System novo ativo, o IMGUI não recebe cliques no jogo
+compilado. Então:
+
+- `UiPointer` lê o mouse ou o primeiro toque direto do dispositivo (nos dois sistemas de entrada);
+- `Ui` faz o teste de clique: um botão dispara quando o ponteiro é **solto** dentro dele, tendo sido
+  apertado dentro dele e sem ter arrastado. O clique é gasto pelo primeiro controle que o recebe;
+- listas rolam com a rodinha ou arrastando com o dedo (arrastar não conta como clique);
+- com um diálogo aberto, a tela de baixo é desenhada com `Ui.Enabled = false` e não reage.
+
+Tudo é medido numa tela virtual de **720 de altura**; a largura acompanha a proporção do aparelho
+(1280 em 16:9, 960 em 4:3, mais de 1500 em celulares compridos). As telas se ajustam à largura e à área
+segura (`Screen.safeArea`), inclusive o HUD e os botões de toque da corrida.
+
+Para criar uma tela: herde de `GameScreen`, desenhe em `Draw()` com `Ui` e abra com `App.Push(...)`.
+
+```csharp
+public sealed class ExemploScreen : GameScreen
+{
+    public override void Draw()
+    {
+        App.Header("EXEMPLO");
+        Rect area = ContentArea;
+        if (Ui.Button(new Rect(area.x, area.y, 240f, 50f), "DIZER OI", ButtonKind.Primary))
+            App.Toast("Oi!");
+    }
+}
+```
+
+Trocar essa interface por uGUI ou UI Toolkit quando houver arte definitiva não mexe em regra nenhuma:
+as telas só chamam `CareerManager`, `TuningManager`, `SaveSystem` e `INetworkRaceService`.
+
+### 8.3 Modos de jogo
+
+| Modo | Tela | Dinheiro e desgaste |
+|------|------|---------------------|
+| Carreira | `CareerHubScreen` e as que saem dela | Tudo custa e tudo gasta (seção 11). |
+| Corrida Rápida | `QuickRaceScreen` | Nada custa, nada gasta. Qualquer carro, pista e adversário; seis preparações prontas ou a oficina livre. O resultado mostra o desgaste "que teria na carreira". |
+| Dinamômetro | `WorkshopScreen` (livre) + `DynoScreen` | Nada custa. Cada modelo guarda a sua preparação do modo livre no save. |
+| Multiplayer | `MultiplayerScreen` | Nada custa. Usa os carros do modo livre (seção 12). |
+
+Regras que valem em qualquer modo: categoria obrigatória nas pistas oficiais, livre na No Prep; tração
+integral só entra na No Prep; queimar a largada desclassifica na pista oficial e, na No Prep, vale o
+acordo da puxada. As opções (câmbio automático, dica do giro de largada, pinheirinho Pro, câmera
+inicial, botões de toque no computador) ficam em `SettingsScreen` e no save.
+
+## 9. Oficina (`TuningManager` e `WorkshopScreen`)
+
+| Aba | O que faz |
+|-----|-----------|
+| **Peças** (Nível 1) | Sete slots: miolo, cabeçote, turbina, injeção, câmbio, suspensão, pneus. Cada oferta mostra o preço e, antes de comprar, a diferença que ela faz **neste carro**: cv, kgfm, tempo na pista de referência e risco. Comprar monta na hora; a peça que sai fica guardada e pode ser remontada de graça ou vendida usada. "Tirar a turbina" devolve o carro às categorias de aspirado. |
+| **Acerto** (Nível 2) | Pressão do turbo, corte de giro, two-step, ponto de ignição, pressão dos pneus, diferencial e cada marcha. Cada controle só aparece ativo se o carro tem a peça que o permite (injeção programável para pressão, ponto e two-step; câmbio que aceite engrenagens sob medida para as relações). "Acertar a largada sozinho" procura two-step e calibragem. |
+| **Combustível** | Gasolina, álcool, metanol e nitrometano, com o ganho previsto e o custo por puxada. Metanol e nitrometano exigem injeção programável. |
+| **Reparos** | Condição de cada peça e o preço do conserto; "Revisão completa" conserta tudo. |
+
+O painel da direita mostra o carro como ele está: potência, torque, peso, categoria, tempo previsto na
+pista de referência (dá para trocar a pista e a distância), risco de quebra por puxada e os avisos do
+motor de física (seção 5.6) em linguagem de oficina. É aí que a "peça errada" aparece antes da pista:
+turbina grande em motor 1.0, pressão acima do miolo, slick em suspensão original, câmbio original com
+torque demais.
+
+Regras de dinheiro: peça usada vende por 50% do preço vezes a condição; o conserto custa conforme o
+preço da peça e o quanto ela gastou; no modo livre tudo é de graça.
+
+## 10. Dinamômetro (`DynoScreen`)
+
+`CarPhysicsCalculator.ComputeDyno(spec, 100)` devolve a curva de giro em giro. A tela anima a puxada
+(2,4 s) e desenha num `Texture2D`: potência no motor (cv), potência na roda, torque (kgfm), o giro em
+que a turbina enche e os picos. Ao lado: potência e torque máximos com os giros, pressão máxima, corte,
+peso/potência e a previsão de 201 m e 402 m na pista de referência.
+
+"Fixar como referência" guarda a curva atual; depois de mexer no carro na oficina, a curva fixada
+aparece por baixo da nova, com a diferença em cv e kgfm. Medir não gasta peça nem dinheiro, na carreira
+ou no modo livre.
+
+## 11. Carreira e save
+
+### 11.1 Economia (`EconomyRules`)
+
+| Regra | Valor |
+|-------|-------|
+| Dinheiro inicial | R$ 14.000 (um nacional antigo do degrau 1 custa de R$ 6.500 a R$ 12.000) |
+| Revenda de carro | 60% do preço de tabela, menos o estado das peças, mais as peças montadas como usadas |
+| Revenda de peça | 50% do preço × condição |
+| Revanche de evento já vencido | 40% do prêmio |
+| Bico na oficina | R$ 400, só com menos de R$ 800 no bolso |
+| Conserto fiado | De graça quando o carro está quebrado e o dinheiro não paga o conserto; a peça volta com 36% |
+
+Cada puxada cobra a inscrição da pista e o combustível, e depois aplica o desgaste e a quebra calculados
+pelo motor de física (seções 4.6 e 5.5). Carro com peça quebrada não se inscreve.
+
+**Acordo da puxada (só No Prep):** dá para apostar por fora até o teto do evento, em três acordos:
+igual (paga 1,0×), pedir luz (você larga 5 m na frente e a aposta paga 0,5×) ou dar luz (o adversário
+larga 5 m na frente e paga 1,8×). Queimar a largada na No Prep não desclassifica: vale quem chega.
+
+### 11.2 Degraus e eventos (`CareerEvents`)
+
+Seis degraus, quatro eventos cada: três provas e um desafio. O desafio abre com duas provas vencidas no
+degrau, e vencê-lo libera o degrau seguinte, com pistas, adversários e carros novos na concessionária.
+
+| Degrau | Classe das provas oficiais | Pistas |
+|--------|----------------------------|--------|
+| 1 · Rua | Aspirados (DA/TA) | Reta 011, ECPA Piracicaba, Londrina |
+| 2 · Aspirados Mexidos | Aspirados (DA/TA) | Reta 011, Interlagos, Curitiba, Velopark |
+| 3 · Turbo de Rua | Turbo Radial (DTR/TTR) | Aeroporto, ECPA Piracicaba, Interlagos, Velopark |
+| 4 · Turbo Forte | Turbo Radial e Turbo Slick | Reta 011, Curitiba, Londrina, Aeroporto |
+| 5 · Bólidos | Turbo Slick (DTS/TTS) | Aeroporto, Velopark, Interlagos, Curitiba |
+| 6 · Lendas | Turbo Slick e livre | Reta 011, Aeroporto, Velopark |
+
+As provas de No Prep (Reta 011 e Aeroporto Abandonado) são sempre de classe livre: entra qualquer carro
+inteiro, inclusive tração integral. O adversário de cada evento é montado por `BuildPresets` na classe
+do evento, e a tela mostra em que casa de tempo ele anda.
+
+### 11.3 Fluxo de uma corrida da carreira
+
+```
+EventsScreen ── CareerManager.EnterEvent ──▶ cobra inscrição + combustível + aposta, grava o save
+     │                                        devolve CareerRace (RaceSetup pronto)
+     ▼
+RaceScreen ── DragRaceManager ──▶ corrida da Etapa 2 (desistir = o carro fica sem piloto até o fim)
+     │
+     ▼ RaceResult
+CareerManager.CompleteRace ──▶ prêmio, aposta, desgaste, quebra, recorde, degrau ──▶ RaceOutcome
+     │                          grava o save
+     ▼
+PostRaceScreen (caixa da corrida e o que a puxada gastou)
+```
+
+A inscrição é cobrada e gravada **antes** da largada: fechar o jogo no meio da corrida não devolve o
+dinheiro.
+
+### 11.4 Save (`SaveSystem`)
+
+- Um arquivo JSON, `racha_brasil_save.json`, em `Application.persistentDataPath`
+  (no Windows: `%USERPROFILE%\AppData\LocalLow\<empresa>\<produto>`; no Android e no iOS, a pasta de
+  dados do aplicativo). A tela de Opções mostra o caminho.
+- Conteúdo (`SaveData`): versão do formato, carreira (dinheiro, carros com peças, acerto e condição,
+  peças guardadas, progresso dos eventos, recordes, estatísticas), carros do modo livre, opções, a
+  última Corrida Rápida, os fantasmas do jogador e o placar do multiplayer.
+- Carros, peças e pistas são gravados por **ID**. Se um item sair do catálogo numa atualização, ele é
+  pulado com um aviso no menu e o resto do save continua valendo. Por isso um ID publicado nunca muda.
+- Gravação segura: escreve num arquivo temporário, copia o save anterior para `.bak` e só então troca.
+  Se o arquivo principal estiver ilegível, o jogo abre a cópia e avisa.
+- O jogo grava sozinho: logo depois de qualquer mudança (0,75 s), ao entrar e ao terminar uma corrida,
+  ao comprar ou vender carro, quando o aplicativo vai para segundo plano e ao fechar.
+- `SaveData.version` e `SaveSystem.Upgrade` são o lugar de converter saves antigos quando o formato
+  mudar. Save de uma versão mais nova que o jogo é recusado para não ser estragado.
+
+## 12. Multiplayer (`INetworkRaceService`)
+
+A aba Multiplayer já funciona de ponta a ponta contra um serviço **local de exemplo**
+(`OfflineRaceService`). Ligar um servidor de verdade é escrever outra classe com a mesma interface e
+trocar uma linha em `GameApp.LoadGame`.
+
+### 12.1 Assíncrono (fantasmas e tempos)
+
+1. `FetchChallenges(pista, distância)` devolve a lista de `GhostChallenge` (o seu melhor tempo e os de
+   outros pilotos; no serviço local, "pilotos da casa" gerados por simulação).
+2. O jogador escolhe um e corre: o `GhostRun` do desafio entra em `RaceSetup.opponentGhost` e a raia do
+   adversário reproduz a telemetria gravada, com a mesma reação de largada do dono.
+3. `SubmitChallengeResult` informa o resultado e `UploadGhost` publica a puxada do jogador. O serviço
+   guarda a melhor de cada pista e distância ("do verde à chegada" = reação + rolagem + pista).
+4. `FetchLeaderboard` devolve o ranking da pista.
+
+Um `GhostRun` tem o dono, a pista, a distância, a categoria, o carro (IDs das peças e acerto, para
+desenhar e conferir a categoria) e o `GhostTrace`. Um fantasma de 402 m ocupa poucos kB em JSON. Num
+servidor de verdade, a conferência anti-trapaça é refazer a puxada com `CarPhysicsCalculator` a partir
+do carro informado e comparar o tempo com uma tolerância (ponto flutuante não é idêntico bit a bit
+entre processadores); `GhostRun.rulesVersion` identifica a versão das regras de física.
+
+### 12.2 Tempo real
+
+O contrato está pronto: `FindMatch(MatchRequest)` devolve um `MatchInfo` (adversário, pista, semente e
+o carro dele), `SendInput(tick, PlayerCommand)` envia o comando de cada passo de 1/120 s,
+`MessageReceived` entrega os do adversário e `LeaveMatch` encerra. Como a `DragRaceSession` é
+determinística, os dois aparelhos andam a mesma corrida trocando só os comandos (lockstep) ou cada um
+anda a sua raia e recebe a do outro. O serviço local responde que não há conexão, e a tela mostra isso.
+
+## 13. Números de referência (carros originais, 402 m)
 
 Velopark, piloto ideal (larga no giro certo, dosa o acelerador e troca no ponto).
 
@@ -549,7 +813,7 @@ Bólidos de exemplo (Velopark): Golzera AP dianteira slick a metanol, 690 cv —
 207 km/h; Opalão traseira slick a metanol, 957 cv — 5,19 s a 220 km/h; Godzilla a etanol, 1273 cv —
 8,82 s nos 402 m a 253 km/h (paraquedas obrigatório).
 
-## 9. Como adicionar conteúdo
+## 14. Como adicionar conteúdo
 
 - **Carro novo:** `Create > Racha Brasil > Carro`, preencha a ficha, adicione na lista `cars` do
   `GameDatabase` e rode **Racha Brasil > Validar Banco de Dados** (confere se o dinamômetro bate com
@@ -558,10 +822,15 @@ Bólidos de exemplo (Velopark): Golzera AP dianteira slick a metanol, 690 cv —
 - **Pista nova:** `Create > Racha Brasil > Pista`.
 - **Arte de um carro:** preencha `sideSprite`, `wheelSprite` e `rearSprite` no `CarData`. Sem eles o
   jogo desenha o carro a partir de `bodyStyle` e `paintColor`.
+- **Evento da carreira:** uma linha em `CareerEvents.cs` (degrau, pista, distância, classe, prêmio).
+- **Tela nova:** herde de `GameScreen` (seção 8.2).
+- **Campo novo no save:** acrescente o campo público em `SaveData.cs` com um valor padrão; saves
+  antigos abrem com o padrão. Mudança que quebra o formato pede um passo em `SaveSystem.Upgrade`.
+- **Servidor de multiplayer:** implemente `INetworkRaceService` e troque a criação em `GameApp.LoadGame`.
 - **Rebalancear:** altere `PhysicsConstants.cs` ou os assets, rode `dotnet test Tools/CoreTests` e
-  `dotnet run --project Tools/BalanceSim -- scen`.
+  `dotnet run --project Tools/BalanceSim -- scen` (física) ou `-- career` (economia e adversários).
 
-## 10. Limites conhecidos
+## 15. Limites conhecidos
 
 - O código foi compilado e testado **fora do Unity**. O núcleo roda em .NET 8 com um stub mínimo de
   `UnityEngine`. A camada `Game` e os scripts de editor foram compilados contra as DLLs reais de
@@ -569,8 +838,19 @@ Bólidos de exemplo (Velopark): Golzera AP dianteira slick a metanol, 690 cv —
   executado em um simulador de `UnityEngine` feito para isso, com corridas roteirizadas nas duas
   câmeras. **Nada disso substitui abrir no Unity 6.6**: a conferência no editor segue o roteiro do
   `README.md`.
-- O ramo do Input System novo de `RaceInput` foi compilado contra um stub da API do pacote, não
-  contra o pacote real.
+- As telas da Etapa 3 passaram pelo mesmo simulador com um roteiro que clica nos botões pelo rótulo:
+  carreira nova, compra de carro, oficina (peças, acerto, combustível, conserto), dinamômetro, corridas
+  de carreira com vitória, derrota e largada queimada, carro quebrado e socorro, Corrida Rápida,
+  desafio contra fantasma, opções, fechar e reabrir com o save, apagar o save. O roteiro roda em
+  quatro formatos de tela (16:9, 4:3, 5:3 e celular comprido com entalhe) e acusa texto que não cabe
+  na caixa. As capturas de `docs/previa` saem daí.
+- No simulador o `JsonUtility` é imitado com `System.Text.Json`. Os tipos do save foram conferidos
+  para usar só o que o `JsonUtility` grava (classes `[Serializable]`, campos públicos, listas e
+  vetores simples), mas a gravação de verdade só roda no Unity.
+- O ramo do Input System novo de `RaceInput` e de `UiPointer` foi compilado contra um stub da API do
+  pacote, não contra o pacote real.
 - A arte é provisória (desenhada por código) e não há som.
-- O HUD da corrida usa IMGUI por ser o único que não depende de prefab; a Etapa 3 refaz a interface.
+- A interface usa o IMGUI como pincel (seção 8.2) por não depender de prefab nem de arte. A fonte é a
+  padrão do Unity. Não há campo de texto: o apelido do piloto é escolhido numa lista.
+- O multiplayer roda contra o serviço local de exemplo: não há servidor, conta nem anti-trapaça.
 - Os tempos dos carros originais são plausíveis, não uma reprodução de testes de revista.

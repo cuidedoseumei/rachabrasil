@@ -18,6 +18,8 @@ namespace RachaBrasil.Race
         public RunState state;
         /// <summary>Perfil do piloto automático (só adversário).</summary>
         public DriverProfile driver;
+        /// <summary>Gravação que esta pista reproduz no lugar da IA (adversário do PvP assíncrono).</summary>
+        public GhostTrace ghost;
 
         public LaneStage stage = LaneStage.Burnout;
         /// <summary>Metros de vantagem combinados (No Prep).</summary>

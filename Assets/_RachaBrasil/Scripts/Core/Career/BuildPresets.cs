@@ -1,0 +1,172 @@
+using RachaBrasil.Data;
+using RachaBrasil.Garage;
+using RachaBrasil.Physics;
+using UnityEngine;
+
+namespace RachaBrasil.Career
+{
+    /// <summary>Níveis de preparação prontos: os adversários da carreira e os atalhos da Corrida Rápida.</summary>
+    public enum CarPrep
+    {
+        Original = 0,
+        /// <summary>Aspirado leve: comando, suspensão de rosca e radial.</summary>
+        Mexido = 1,
+        /// <summary>Aspirado no limite: cabeçote trabalhado, injeção programável, álcool.</summary>
+        AspiradoForte = 2,
+        /// <summary>Turbo com pressão baixa, miolo e câmbio forjados e radial.</summary>
+        TurboDeRua = 3,
+        /// <summary>Turbo com pressão alta, cabeçote e câmbio preparados.</summary>
+        TurboForte = 4,
+        /// <summary>Tudo no máximo: slick, metanol, turbina grande.</summary>
+        Bolido = 5
+    }
+
+    /// <summary>Classe de um evento. A categoria oficial (DA, TA, DTR...) sai dela mais a tração do carro.</summary>
+    public enum EventClass
+    {
+        /// <summary>No Prep: entra qualquer carro inteiro.</summary>
+        Livre = 0,
+        Aspirado = 1,
+        TurboRadial = 2,
+        TurboSlick = 3
+    }
+
+    /// <summary>Monta carros preparados a partir do carro de fábrica.</summary>
+    public static class BuildPresets
+    {
+        public static string ToLabel(this CarPrep prep)
+        {
+            switch (prep)
+            {
+                case CarPrep.Mexido: return "Mexido";
+                case CarPrep.AspiradoForte: return "Aspirado forte";
+                case CarPrep.TurboDeRua: return "Turbo de rua";
+                case CarPrep.TurboForte: return "Turbo forte";
+                case CarPrep.Bolido: return "Bólido";
+                default: return "Original";
+            }
+        }
+
+        public static string ToLabel(this EventClass eventClass)
+        {
+            switch (eventClass)
+            {
+                case EventClass.Aspirado: return "Aspirados (DA/TA)";
+                case EventClass.TurboRadial: return "Turbo Radial (DTR/TTR)";
+                case EventClass.TurboSlick: return "Turbo Slick (DTS/TTS)";
+                default: return "Livre (No Prep)";
+            }
+        }
+
+        /// <summary>
+        /// Carro novo com a preparação pedida. Se <paramref name="eventClass"/> for uma classe
+        /// oficial, a preparação é ajustada para caber na regra (sem turbo em Aspirado, sem slick
+        /// em Turbo Radial). Com <paramref name="track"/>, o two-step já sai regulado para a pista.
+        /// </summary>
+        public static CarBuild Create(GameDatabase database, CarData car, CarPrep prep,
+            EventClass eventClass = EventClass.Livre, TrackData track = null)
+        {
+            CarBuild build = CarBuild.CreateStock(car, database);
+            Apply(database, build, prep, eventClass);
+            TuneLaunch(build, track);
+            return build;
+        }
+
+        /// <summary>Aplica a preparação sobre um carro existente (troca as peças e o acerto).</summary>
+        public static void Apply(GameDatabase database, CarBuild build, CarPrep prep, EventClass eventClass = EventClass.Livre)
+        {
+            CarData car = build.car;
+            bool factoryTurbo = car.engine.factoryTurbo;
+
+            // Volta para o original antes de montar o pacote.
+            for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
+            {
+                var slot = (PartSlot)i;
+                PartData stock = database.GetStockPart(slot, car);
+                if (stock != null) build.Install(stock);
+                else if (slot == PartSlot.Turbina) build.RemoveTurbo();
+            }
+
+            build.fuel = FuelType.GasolinaPremium;
+            build.tune = TuneSetup.CreateDefault(car, build.GetPart(PartSlot.Pneus));
+
+            if (eventClass == EventClass.Aspirado && prep > CarPrep.AspiradoForte) prep = CarPrep.AspiradoForte;
+            if ((eventClass == EventClass.TurboRadial || eventClass == EventClass.TurboSlick) &&
+                prep < CarPrep.TurboDeRua && !factoryTurbo)
+                prep = CarPrep.TurboDeRua;
+
+            float liters = car.engine.DisplacementLiters;
+            float boost = 0f;
+            float timing = 0f;
+
+            switch (prep)
+            {
+                case CarPrep.Mexido:
+                    Install(database, build, "cabecote_comando_bravo", "suspensao_rosca", "pneu_radial");
+                    break;
+
+                case CarPrep.AspiradoForte:
+                    Install(database, build, "cabecote_trabalhado", "injecao_programavel", "cambio_forjado",
+                        "suspensao_rosca", "pneu_radial_largo");
+                    build.fuel = FuelType.Etanol;
+                    timing = 3f;
+                    break;
+
+                case CarPrep.TurboDeRua:
+                    Install(database, build, "injecao_programavel", "miolo_forjado", "cambio_forjado",
+                        "suspensao_rosca", "pneu_radial_largo");
+                    if (!factoryTurbo) Install(database, build, liters < 1.2f ? "turbina_pequena" : "turbina_media");
+                    build.fuel = FuelType.Etanol;
+                    boost = factoryTurbo ? car.engine.factoryBoostBar + 0.3f : 1.0f;
+                    break;
+
+                case CarPrep.TurboForte:
+                    Install(database, build, "injecao_programavel_pro", "miolo_forjado", "cabecote_trabalhado",
+                        "cambio_forjado", "suspensao_rosca", "pneu_radial_largo");
+                    if (!factoryTurbo) Install(database, build, liters < 1.2f ? "turbina_pequena" : "turbina_media");
+                    build.fuel = FuelType.Etanol;
+                    boost = factoryTurbo ? car.engine.factoryBoostBar + 0.6f : 1.7f;
+                    timing = 2f;
+                    break;
+
+                case CarPrep.Bolido:
+                    Install(database, build, "miolo_forjado_pro", "cabecote_competicao", "injecao_programavel_pro",
+                        "cambio_engate_rapido", "suspensao_drag", "pneu_slick");
+                    Install(database, build, liters < 1.5f ? "turbina_media" : "turbina_grande_roletada");
+                    build.fuel = FuelType.Metanol;
+                    boost = 2.4f;
+                    timing = 2f;
+                    break;
+            }
+
+            // Turbo Radial não aceita slick.
+            if (eventClass == EventClass.TurboRadial && build.TireType == TireType.Slick)
+                Install(database, build, "pneu_radial_largo");
+
+            if (boost > 0f) build.tune.boostBar = boost;
+            build.tune.ignitionTimingDeg = timing;
+            if (prep >= CarPrep.AspiradoForte) build.tune.revLimitRpm = TuningRules.GetSafeRpm(build);
+            TuningRules.ClampTune(build);
+        }
+
+        /// <summary>Regula o two-step no giro em que o carro sai melhor na pista (se tiver two-step).</summary>
+        public static void TuneLaunch(CarBuild build, TrackData track)
+        {
+            if (track == null || !TuningRules.HasTwoStep(build)) return;
+            DriverProfile flatOut = DriverProfile.Ideal();
+            flatOut.throttleControl = 0f;
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
+            build.tune.twoStepRpm = Mathf.Round(CarPhysicsCalculator.FindBestLaunchRpm(spec, flatOut) / 50f) * 50f;
+            TuningRules.ClampTune(build);
+        }
+
+        private static void Install(GameDatabase database, CarBuild build, params string[] partIds)
+        {
+            for (int i = 0; i < partIds.Length; i++)
+            {
+                PartData part = database.GetPart(partIds[i]);
+                if (part != null) build.Install(part);
+            }
+        }
+    }
+}

@@ -105,7 +105,7 @@ namespace RachaBrasil.Physics
                 if (turbo != null && !turbo.isFactoryMatchedTurbo && (injection == null || !injection.hasBoostControl))
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.TurbinaSemInjecao, WarningSeverity.Atencao,
-                        "Sem controle eletrônico a pressão fica presa na mola da válvula (" + F1(s.targetBoostBar) +
+                        "Sem controle eletrônico a pressão fica presa na mola da válvula (" + F2(s.targetBoostBar) +
                         " bar). Instale uma injeção programável para ajustar a pressão."));
                 }
 
@@ -114,8 +114,8 @@ namespace RachaBrasil.Physics
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.PressaoAcimaDoMotor,
                         risk.overBoostRisk > 0.10f ? WarningSeverity.Critico : WarningSeverity.Atencao,
-                        "Pressão de " + F1(s.targetBoostBar) + " bar acima do que o motor aguenta com este miolo (" +
-                        F1(s.safeBoostBar) + " bar). Chance de queimar a junta: " + Pct(risk.overBoostRisk) + " por puxada."));
+                        "Pressão de " + F2(s.targetBoostBar) + " bar acima do que o motor aguenta com este miolo (" +
+                        F2(s.safeBoostBar) + " bar). Chance de queimar a junta: " + Pct(risk.overBoostRisk) + " por puxada."));
                 }
             }
 

@@ -10,8 +10,9 @@ namespace RachaBrasil.Game
     /// burnout com a Zona Ideal, conta-giros de LEDs com shift light, marcha, velocidade, pressão
     /// de turbo, instruções de cada fase, avisos de freio/paraquedas e o resultado.
     ///
-    /// É provisório de propósito: a interface de verdade (uGUI, com arte) é da Etapa 3. Este HUD só
-    /// desenha — todos os botões de toque são lidos pelo <see cref="RaceInput"/>.
+    /// Este HUD só desenha — os botões de toque são lidos pelo <see cref="RaceInput"/>. No jogo
+    /// completo os menus em volta da corrida (pausa, continuar, de novo) são da <see cref="RaceScreen"/>;
+    /// na cena de demonstração valem os atalhos do <see cref="RaceDemoBootstrap"/>.
     /// </summary>
     public sealed class RaceHud : MonoBehaviour
     {
@@ -27,10 +28,17 @@ namespace RachaBrasil.Game
         [HideInInspector] public string idleMessage;
         /// <summary>Linha de atalhos no pé da tela durante a corrida.</summary>
         [HideInInspector] public string footerHint;
+        /// <summary>Botões de toque da cena de demonstração no painel de resultado (de novo, trocar carro/pista).</summary>
+        [HideInInspector] public bool demoControls = true;
+        /// <summary>Mostrar a dica do giro ideal de largada.</summary>
+        [HideInInspector] public bool showLaunchHint = true;
 
         private GUIStyle labelStyle;
         private Texture2D pixel;
         private float virtualWidth;
+        private Rect safeGui;
+        private float safeLeft;
+        private float safeRight;
         private string toast;
         private float toastUntil;
         private Color toastColor = Color.white;
@@ -77,7 +85,9 @@ namespace RachaBrasil.Game
                 DriverProfile flatOut = DriverProfile.Ideal();
                 flatOut.throttleControl = 0f;
                 bool twoStep = player.spec.hasTwoStep && (input == null || input.TwoStepOn);
-                launchHintRpm = twoStep ? 0f : CarPhysicsCalculator.FindBestLaunchRpm(player.spec, flatOut, player.tireTemp01);
+                launchHintRpm = twoStep || !showLaunchHint
+                    ? 0f
+                    : CarPhysicsCalculator.FindBestLaunchRpm(player.spec, flatOut, player.tireTemp01);
             }
 
             switch (raceEvent.type)
@@ -121,8 +131,13 @@ namespace RachaBrasil.Game
             if (Event.current.type != EventType.Repaint) return;
             EnsureStyles();
 
-            float scale = Screen.height / VirtualHeight;
+            float scale = Mathf.Max(0.01f, Screen.height / VirtualHeight);
             virtualWidth = Screen.width / scale;
+            // Área segura (entalhe, cantos arredondados): empurra os painéis das pontas e os botões.
+            Rect safe = RaceTouchLayout.SafeArea();
+            safeGui = new Rect(safe.x / scale, (Screen.height - safe.yMax) / scale, safe.width / scale, safe.height / scale);
+            safeLeft = Mathf.Max(0f, safeGui.x);
+            safeRight = Mathf.Max(0f, virtualWidth - safeGui.xMax);
             Matrix4x4 previous = GUI.matrix;
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
 
@@ -168,15 +183,15 @@ namespace RachaBrasil.Game
         {
             RaceSetup setup = session.Setup;
             string category = setup.track.enforcesCategories ? setup.category.ToLabel() : "No Prep — categoria livre";
-            Box(new Rect(12f, 10f, 330f, 62f), new Color(0f, 0f, 0f, 0.55f));
-            Text(new Rect(22f, 12f, 320f, 26f), setup.track.displayName + " · " + setup.distance.ToLabel(), 18, Color.white, TextAnchor.MiddleLeft);
-            Text(new Rect(22f, 38f, 320f, 20f), category, 13, new Color(0.85f, 0.85f, 0.85f), TextAnchor.MiddleLeft);
-            Text(new Rect(22f, 54f, 320f, 16f), setup.playerBuild.car.displayName +
+            Box(new Rect(safeLeft + 12f, 10f, 330f, 62f), new Color(0f, 0f, 0f, 0.55f));
+            Text(new Rect(safeLeft + 22f, 12f, 320f, 26f), setup.track.displayName + " · " + setup.distance.ToLabel(), 18, Color.white, TextAnchor.MiddleLeft);
+            Text(new Rect(safeLeft + 22f, 38f, 320f, 20f), category, 13, new Color(0.85f, 0.85f, 0.85f), TextAnchor.MiddleLeft);
+            Text(new Rect(safeLeft + 22f, 54f, 320f, 16f), setup.playerBuild.car.displayName +
                 (setup.IsSolo ? "  (solo)" : "  ×  " + setup.opponentBuild.car.displayName), 12, new Color(0.75f, 0.85f, 1f), TextAnchor.MiddleLeft);
 
             string cameraName = cameras != null && cameras.Mode == CameraViewMode.Traseira ? "TRASEIRA" : "LATERAL";
             if (input == null || !input.TouchUiVisible)
-                Text(new Rect(virtualWidth - 232f, 12f, 220f, 22f), "Câmera: " + cameraName + "  [C]", 14, Color.white, TextAnchor.MiddleRight);
+                Text(new Rect(virtualWidth - safeRight - 232f, 12f, 220f, 22f), "Câmera: " + cameraName + "  [C]", 14, Color.white, TextAnchor.MiddleRight);
         }
 
         /// <summary>Tira no alto com a posição dos dois carros até a linha de chegada.</summary>
@@ -206,7 +221,7 @@ namespace RachaBrasil.Game
 
             // Fica no canto superior direito, fora do caminho dos carros nas duas câmeras.
             ChristmasTree tree = session.Tree;
-            float cx = virtualWidth - 74f;
+            float cx = virtualWidth - safeRight - 74f;
             const float top = 112f;
 
             if (tree.Mode == TreeMode.Lanterna)
@@ -265,7 +280,7 @@ namespace RachaBrasil.Game
                 case RacePhase.Tree:
                     title = session.Tree.Mode == TreeMode.Lanterna ? "FASE 2 · LANTERNA" : "FASE 2 · PINHEIRINHO";
                     line = touch
-                        ? "Suba o giro no ACELERADOR com o FREIO segurado — SOLTE o freio no verde!"
+                        ? "Segure FREIO + ACELERADOR e SOLTE o freio no verde!"
                         : "Suba o giro com [W], segurando [ESPAÇO] — SOLTE o espaço no verde!";
                     break;
                 case RacePhase.Running:
@@ -370,8 +385,8 @@ namespace RachaBrasil.Game
 
             RaceLane player = session.Player;
             VehicleSpec spec = player.spec;
-            var bar = new Rect(22f, 108f, 310f, 20f);
-            Box(new Rect(12f, 80f, 330f, 58f), new Color(0f, 0f, 0f, 0.6f));
+            var bar = new Rect(safeLeft + 22f, 108f, 310f, 20f);
+            Box(new Rect(safeLeft + 12f, 80f, 330f, 58f), new Color(0f, 0f, 0f, 0.6f));
 
             Box(bar, new Color(0.18f, 0.32f, 0.6f));
             float zoneStart = bar.x + bar.width * spec.tireOptTempMin;
@@ -420,8 +435,8 @@ namespace RachaBrasil.Game
                 Text(new Rect(cx - 400f, 186f, 800f, 40f), "ABRA O PARAQUEDAS!  [P]", 30, new Color(1f, 0.85f, 0.2f), TextAnchor.MiddleCenter);
 
             // Quanto resta de área de escape.
-            var bar = new Rect(22f, 108f, 310f, 14f);
-            Box(new Rect(12f, 80f, 330f, 52f), new Color(0f, 0f, 0f, 0.6f));
+            var bar = new Rect(safeLeft + 22f, 108f, 310f, 14f);
+            Box(new Rect(safeLeft + 12f, 80f, 330f, 52f), new Color(0f, 0f, 0f, 0.6f));
             Box(bar, new Color(0.16f, 0.16f, 0.18f));
             float fraction = Mathf.Clamp01(remaining / Mathf.Max(1f, session.ShutdownLengthM));
             Box(new Rect(bar.x, bar.y, bar.width * fraction, bar.height), fraction > 0.3f ? new Color(0.3f, 0.85f, 0.4f) : new Color(1f, 0.3f, 0.2f));
@@ -452,7 +467,7 @@ namespace RachaBrasil.Game
 
         private void TouchButton(Rect normalized, string label, bool highlighted)
         {
-            Rect rect = RaceTouchLayout.ToGui(normalized, virtualWidth, VirtualHeight);
+            Rect rect = RaceTouchLayout.ToGui(normalized, safeGui);
             Box(rect, highlighted ? new Color(1f, 0.8f, 0.2f, 0.55f) : new Color(1f, 1f, 1f, 0.18f));
             Box(new Rect(rect.x, rect.y, rect.width, 3f), new Color(1f, 1f, 1f, 0.55f));
             Text(rect, label, 18, Color.white, TextAnchor.MiddleCenter);
@@ -494,7 +509,7 @@ namespace RachaBrasil.Game
             Row("Tempo de pista (" + session.Setup.distance.ToLabel() + ")", LapTime(mine.elapsedTime),
                 theirs != null ? LapTime(theirs.elapsedTime) : null, labelX, mineX, theirsX, ref y);
             Row("Velocidade final", Speed(mine), theirs != null ? Speed(theirs) : null, labelX, mineX, theirsX, ref y);
-            Row("Reação + pista", LapTime(mine.totalTime), theirs != null ? LapTime(theirs.totalTime) : null, labelX, mineX, theirsX, ref y);
+            Row("Do verde à chegada", LapTime(mine.totalTime), theirs != null ? LapTime(theirs.totalTime) : null, labelX, mineX, theirsX, ref y);
             Row("Pneu na largada", TireNote(session.Player, mine), null, labelX, mineX, theirsX, ref y);
             Row("Situação", Status(mine), theirs != null ? Status(theirs) : null, labelX, mineX, theirsX, ref y);
 
@@ -505,7 +520,7 @@ namespace RachaBrasil.Game
 
             Text(new Rect(panel.x, panel.yMax - 40f, panel.width, 30f), resultHint, 14, new Color(0.85f, 0.85f, 0.85f), TextAnchor.MiddleCenter);
 
-            if (input != null && input.TouchUiVisible)
+            if (demoControls && input != null && input.TouchUiVisible)
             {
                 TouchButton(RaceTouchLayout.Restart, "DE NOVO", false);
                 TouchButton(RaceTouchLayout.NextCar, "TROCAR\nCARRO", false);

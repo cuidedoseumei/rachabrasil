@@ -34,6 +34,35 @@ namespace UnityEngine
         }
     }
 
+    /// <summary>Faz o papel do JsonUtility do Unity (campos públicos, sem propriedades) com System.Text.Json.</summary>
+    public static class JsonUtility
+    {
+        private static readonly System.Text.Json.JsonSerializerOptions Options = new System.Text.Json.JsonSerializerOptions
+        {
+            IncludeFields = true,
+            IgnoreReadOnlyProperties = true,
+            NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals
+        };
+
+        public static string ToJson(object value, bool prettyPrint = false)
+        {
+            return System.Text.Json.JsonSerializer.Serialize(value, value.GetType(), Options);
+        }
+
+        public static T FromJson<T>(string json)
+        {
+            try
+            {
+                return System.Text.Json.JsonSerializer.Deserialize<T>(json, Options);
+            }
+            catch (System.Text.Json.JsonException exception)
+            {
+                // O JsonUtility de verdade lança ArgumentException para JSON inválido.
+                throw new ArgumentException("JSON parse error: " + exception.Message);
+            }
+        }
+    }
+
     public static class Resources
     {
         public static T Load<T>(string path) where T : Object

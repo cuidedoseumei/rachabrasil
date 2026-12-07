@@ -1,0 +1,119 @@
+using System;
+using System.Collections.Generic;
+using RachaBrasil.Career;
+using RachaBrasil.Network;
+
+namespace RachaBrasil.Save
+{
+    // Tudo aqui é gravado em JSON pelo JsonUtility do Unity: só campos públicos, listas e tipos
+    // simples (sem dicionário, sem herança). Carros, peças e pistas entram só pelo ID.
+
+    /// <summary>Peça montada em um carro salvo.</summary>
+    [Serializable]
+    public sealed class SavedPart
+    {
+        public int slot;
+        public string partId;
+        public float condition = 1f;
+    }
+
+    /// <summary>Um carro com suas peças, combustível e acerto.</summary>
+    [Serializable]
+    public sealed class SavedCar
+    {
+        public string instanceId;
+        public string carId;
+        public int fuel;
+        public float boostBar;
+        public float revLimitRpm;
+        public float twoStepRpm;
+        public float ignitionTimingDeg;
+        public float[] gearRatios;
+        public float finalDrive;
+        public float tirePressurePsi;
+        public List<SavedPart> parts = new List<SavedPart>();
+    }
+
+    /// <summary>Peça desmontada e guardada.</summary>
+    [Serializable]
+    public sealed class SavedStoredPart
+    {
+        public string carInstanceId;
+        public string partId;
+        public float condition = 1f;
+    }
+
+    /// <summary>A carreira do jogador.</summary>
+    [Serializable]
+    public sealed class SavedCareer
+    {
+        /// <summary>Falso = ainda não começou uma carreira.</summary>
+        public bool started;
+        public string playerName = "Piloto";
+        public int money;
+        public string activeCarInstanceId;
+        public List<SavedCar> cars = new List<SavedCar>();
+        public List<SavedStoredPart> storedParts = new List<SavedStoredPart>();
+        public List<EventProgress> events = new List<EventProgress>();
+        public List<BestTime> bestTimes = new List<BestTime>();
+        public CareerStats stats = new CareerStats();
+        public int helpCount;
+        public int oddJobs;
+    }
+
+    /// <summary>Opções do jogador.</summary>
+    [Serializable]
+    public sealed class GameSettings
+    {
+        /// <summary>Câmbio automático: o jogo troca as marchas no ponto.</summary>
+        public bool autoShift;
+        /// <summary>0 = lateral, 1 = traseira.</summary>
+        public int startCamera;
+        /// <summary>Mostrar os botões de toque também no computador.</summary>
+        public bool alwaysShowTouchButtons;
+        /// <summary>Pinheirinho Pro (os três âmbares juntos) nas pistas oficiais da Corrida Rápida.</summary>
+        public bool proTree;
+        /// <summary>Mostrar o giro recomendado de largada no painel.</summary>
+        public bool launchHint = true;
+    }
+
+    /// <summary>Últimas escolhas da Corrida Rápida, para a tela abrir como o jogador deixou.</summary>
+    [Serializable]
+    public sealed class SavedQuickRace
+    {
+        public string carId = "golzera_quadrado_ap";
+        public string opponentCarId = "chevettao_tubarao";
+        public int opponentPrep = 1;
+        public float opponentSkill = 0.5f;
+        public bool solo;
+        public string trackId = "velopark";
+        public int distance;
+    }
+
+    /// <summary>Placar do multiplayer local.</summary>
+    [Serializable]
+    public sealed class SavedOnline
+    {
+        public int wins;
+        public int losses;
+        public List<string> beatenChallengeIds = new List<string>();
+    }
+
+    /// <summary>O arquivo de save inteiro.</summary>
+    [Serializable]
+    public sealed class SaveData
+    {
+        public const int CurrentVersion = 1;
+
+        public int version = CurrentVersion;
+        public string savedAtUtc;
+        public SavedCareer career = new SavedCareer();
+        /// <summary>Carros do modo livre (Corrida Rápida e Dinamômetro): um acerto por modelo.</summary>
+        public List<SavedCar> sandboxCars = new List<SavedCar>();
+        public GameSettings settings = new GameSettings();
+        public SavedQuickRace quickRace = new SavedQuickRace();
+        /// <summary>Fantasmas do próprio jogador: o melhor tempo de cada pista e distância.</summary>
+        public List<GhostRun> ghosts = new List<GhostRun>();
+        public SavedOnline online = new SavedOnline();
+    }
+}

@@ -179,11 +179,36 @@ namespace RachaBrasil.Data
             return Mathf.RoundToInt(basePriceBRL * mult / 10f) * 10;
         }
 
+        /// <summary>
+        /// Quanto a peça vale para reparo e revenda. Peça de loja vale o preço; a original de
+        /// fábrica não tem preço de loja, então vale uma fração do preço do carro.
+        /// </summary>
+        public int GetReferenceValue(CarData car)
+        {
+            if (basePriceBRL > 0 || car == null) return GetPrice(car);
+            return Mathf.RoundToInt(car.priceBRL * StockValueShare(slot) / 10f) * 10;
+        }
+
+        /// <summary>Fração do preço do carro que cada conjunto original representa.</summary>
+        public static float StockValueShare(PartSlot slot)
+        {
+            switch (slot)
+            {
+                case PartSlot.Miolo: return 0.16f;
+                case PartSlot.Cabecote: return 0.09f;
+                case PartSlot.Turbina: return 0.10f;
+                case PartSlot.Injecao: return 0.05f;
+                case PartSlot.Cambio: return 0.09f;
+                case PartSlot.Suspensao: return 0.04f;
+                default: return 0.03f;
+            }
+        }
+
         /// <summary>Custo para reparar a peça de <paramref name="condition"/> (0..1) até 100%.</summary>
         public int GetRepairCost(CarData car, float condition)
         {
             float missing = 1f - Mathf.Clamp01(condition);
-            return Mathf.RoundToInt(GetPrice(car) * repairCostFactor * missing);
+            return Mathf.RoundToInt(GetReferenceValue(car) * repairCostFactor * missing);
         }
     }
 }

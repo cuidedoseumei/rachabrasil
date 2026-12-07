@@ -1,0 +1,498 @@
+using System;
+using System.Collections.Generic;
+using RachaBrasil.Career;
+using RachaBrasil.Data;
+using RachaBrasil.Garage;
+using RachaBrasil.Physics;
+using UnityEngine;
+
+namespace RachaBrasil.Tuning
+{
+    /// <summary>Uma peça na vitrine da oficina, do ponto de vista do carro em que se está mexendo.</summary>
+    public sealed class PartOffer
+    {
+        public PartData part;
+        public bool installed;
+        /// <summary>O jogador já tem a peça guardada para este carro (montar é de graça).</summary>
+        public bool stored;
+        public float storedCondition;
+        public int price;
+        public bool canInstall;
+        /// <summary>Por que não dá para montar ou comprar (null se dá).</summary>
+        public string blockedReason;
+    }
+
+    /// <summary>Antes e depois de uma mudança: o que a oficina mostra antes de o jogador gastar.</summary>
+    public sealed class BuildComparison
+    {
+        public PerformanceSummary before;
+        public PerformanceSummary after;
+
+        public float PowerDeltaCv
+        {
+            get { return after.dyno.peakPowerCv - before.dyno.peakPowerCv; }
+        }
+
+        public float TorqueDeltaKgfm
+        {
+            get { return after.dyno.peakTorqueKgfm - before.dyno.peakTorqueKgfm; }
+        }
+
+        /// <summary>Diferença de tempo previsto (s). Negativo = mais rápido.</summary>
+        public float TimeDeltaSec
+        {
+            get
+            {
+                if (!before.predictedRun.finished || !after.predictedRun.finished) return 0f;
+                return after.predictedRun.elapsedTime - before.predictedRun.elapsedTime;
+            }
+        }
+
+        public float RiskDelta
+        {
+            get { return after.breakdown.totalRisk - before.breakdown.totalRisk; }
+        }
+    }
+
+    /// <summary>
+    /// A oficina. Trabalha sobre um carro e responde a tudo que a tela precisa: o que dá para
+    /// comprar, quanto custa, o que muda (potência, tempo, risco de quebra) e os avisos do mecânico.
+    ///
+    ///   Nível 1 (peças) ...... <see cref="GetOffers"/>, <see cref="Preview(PartData)"/>, <see cref="BuyOrInstall"/>
+    ///   Nível 2 (acerto) ..... <see cref="Limits"/> e os métodos Set*
+    ///   Combustível .......... <see cref="SetFuel"/>
+    ///   Reparo ............... <see cref="Repair"/>, <see cref="RepairAll"/>
+    ///
+    /// Com um <see cref="PlayerProfile"/> a oficina cobra, guarda a peça desmontada e exige dinheiro
+    /// (Carreira). Sem perfil é o modo livre da Corrida Rápida e do Dinamômetro: tudo de graça.
+    /// </summary>
+    public sealed class TuningManager
+    {
+        private readonly GameDatabase database;
+        private readonly PlayerProfile profile;
+        private PerformanceSummary cached;
+        private TrackData referenceTrack;
+        private RaceDistance referenceDistance = RaceDistance.M201;
+
+        public CarBuild Build { get; private set; }
+
+        /// <summary>Modo livre: sem dinheiro, sem desgaste.</summary>
+        public bool IsSandbox
+        {
+            get { return profile == null; }
+        }
+
+        public int Money
+        {
+            get { return profile != null ? profile.money : int.MaxValue; }
+        }
+
+        /// <summary>Disparado depois de qualquer mudança no carro ou na referência de pista.</summary>
+        public event Action Changed;
+
+        public TuningManager(GameDatabase database, CarBuild build, PlayerProfile profile, TrackData referenceTrack,
+            RaceDistance referenceDistance)
+        {
+            if (database == null) throw new ArgumentNullException("database");
+            if (build == null) throw new ArgumentNullException("build");
+            this.database = database;
+            this.profile = profile;
+            Build = build;
+            this.referenceTrack = referenceTrack ?? (database.tracks.Count > 0 ? database.tracks[0] : null);
+            this.referenceDistance = this.referenceTrack != null && !this.referenceTrack.Supports(referenceDistance)
+                ? RaceDistance.M201
+                : referenceDistance;
+        }
+
+        // =====================================================================
+        //  PISTA DE REFERÊNCIA E RESUMO
+        // =====================================================================
+
+        /// <summary>Pista usada para a previsão de tempo e os avisos (aderência, altitude, área de escape).</summary>
+        public TrackData ReferenceTrack
+        {
+            get { return referenceTrack; }
+        }
+
+        public RaceDistance ReferenceDistance
+        {
+            get { return referenceDistance; }
+        }
+
+        public void SetReference(TrackData track, RaceDistance distance)
+        {
+            if (track == null) return;
+            if (!track.Supports(distance)) distance = track.supports201 ? RaceDistance.M201 : RaceDistance.M402;
+            referenceTrack = track;
+            referenceDistance = distance;
+            Invalidate();
+        }
+
+        /// <summary>Dinamômetro, previsão, riscos e avisos do carro como está. Recalculado só quando algo muda.</summary>
+        public PerformanceSummary Summary
+        {
+            get
+            {
+                if (cached == null) cached = Evaluate(Build);
+                return cached;
+            }
+        }
+
+        public TuneLimits Limits
+        {
+            get { return TuningRules.GetLimits(Build); }
+        }
+
+        private PerformanceSummary Evaluate(CarBuild build)
+        {
+            return CarPhysicsCalculator.Evaluate(build, referenceTrack, referenceDistance, CategoryRules.Classify(build));
+        }
+
+        private void Invalidate()
+        {
+            cached = null;
+            Action handler = Changed;
+            if (handler != null) handler();
+        }
+
+        // =====================================================================
+        //  NÍVEL 1 · PEÇAS
+        // =====================================================================
+
+        /// <summary>Opções de um slot, da original à mais preparada.</summary>
+        public List<PartOffer> GetOffers(PartSlot slot)
+        {
+            var offers = new List<PartOffer>();
+            List<PartData> parts = database.GetParts(slot);
+            PartData current = Build.GetPart(slot);
+            for (int i = 0; i < parts.Count; i++)
+            {
+                PartData part = parts[i];
+                var offer = new PartOffer
+                {
+                    part = part,
+                    installed = part == current,
+                    price = part.GetPrice(Build.car)
+                };
+
+                string reason;
+                offer.canInstall = Build.CanInstall(part, out reason);
+                offer.blockedReason = reason;
+
+                StoredPart stored = profile != null ? profile.FindStored(Build.instanceId, part) : null;
+                if (stored != null)
+                {
+                    offer.stored = true;
+                    offer.storedCondition = stored.condition;
+                    offer.price = 0;
+                }
+                else if (IsSandbox || part.basePriceBRL <= 0)
+                {
+                    // Modo livre, ou a peça original que veio com o carro.
+                    offer.price = 0;
+                }
+
+                if (offer.canInstall && !offer.installed && offer.price > Money)
+                    offer.blockedReason = "Faltam " + EconomyRules.Money(offer.price - Money) + ".";
+                offers.Add(offer);
+            }
+
+            return offers;
+        }
+
+        /// <summary>"E se eu montar esta peça?" — não altera o carro.</summary>
+        public BuildComparison Preview(PartData part)
+        {
+            CarBuild copy = Build.Clone();
+            copy.Install(part);
+            return new BuildComparison { before = Summary, after = Evaluate(copy) };
+        }
+
+        /// <summary>"E se eu tirar a turbina?"</summary>
+        public BuildComparison PreviewRemoveTurbo()
+        {
+            CarBuild copy = Build.Clone();
+            copy.RemoveTurbo();
+            return new BuildComparison { before = Summary, after = Evaluate(copy) };
+        }
+
+        /// <summary>"E se eu trocar o combustível?"</summary>
+        public BuildComparison Preview(FuelType fuel)
+        {
+            CarBuild copy = Build.Clone();
+            copy.fuel = fuel;
+            return new BuildComparison { before = Summary, after = Evaluate(copy) };
+        }
+
+        /// <summary>
+        /// Monta a peça: de graça se estiver guardada (ou no modo livre), comprando se não estiver.
+        /// A peça que sai vai para o estoque do carro.
+        /// </summary>
+        public bool BuyOrInstall(PartData part, out string reason)
+        {
+            if (!Build.CanInstall(part, out reason)) return false;
+            if (Build.GetPart(part.slot) == part)
+            {
+                reason = "Esta peça já está montada.";
+                return false;
+            }
+
+            float condition = 1f;
+            StoredPart stored = profile != null ? profile.FindStored(Build.instanceId, part) : null;
+            if (stored != null)
+            {
+                condition = stored.condition;
+                profile.storedParts.Remove(stored);
+            }
+            else if (profile != null && part.basePriceBRL > 0)
+            {
+                int price = part.GetPrice(Build.car);
+                if (profile.money < price)
+                {
+                    reason = "Faltam " + EconomyRules.Money(price - profile.money) + ".";
+                    return false;
+                }
+
+                profile.money -= price;
+                profile.stats.moneySpent += price;
+            }
+
+            StoreCurrent(part.slot);
+            Build.Install(part, condition);
+            Invalidate();
+            return true;
+        }
+
+        public bool CanRemoveTurbo(out string reason)
+        {
+            reason = null;
+            if (!Build.HasTurbo)
+            {
+                reason = "O carro já é aspirado.";
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>Desmonta a turbina e guarda (o carro volta a ser aspirado).</summary>
+        public bool RemoveTurbo(out string reason)
+        {
+            if (!CanRemoveTurbo(out reason)) return false;
+            StoreCurrent(PartSlot.Turbina);
+            Build.RemoveTurbo();
+            Invalidate();
+            return true;
+        }
+
+        private void StoreCurrent(PartSlot slot)
+        {
+            InstalledPart current = Build.GetInstalled(slot);
+            if (current == null || profile == null) return;
+            profile.Store(Build.instanceId, current.part, current.condition);
+        }
+
+        /// <summary>Vende uma peça guardada deste carro.</summary>
+        public bool SellStored(PartData part, out string reason)
+        {
+            reason = null;
+            StoredPart stored = profile != null ? profile.FindStored(Build.instanceId, part) : null;
+            if (stored == null)
+            {
+                reason = "Peça não está guardada.";
+                return false;
+            }
+
+            int value = EconomyRules.PartResale(part, Build.car, stored.condition);
+            if (value <= 0)
+            {
+                reason = "Peça original não tem valor de revenda.";
+                return false;
+            }
+
+            profile.storedParts.Remove(stored);
+            profile.money += value;
+            profile.stats.moneyEarned += value;
+            Invalidate();
+            return true;
+        }
+
+        public int GetStoredSaleValue(PartData part)
+        {
+            StoredPart stored = profile != null ? profile.FindStored(Build.instanceId, part) : null;
+            return stored != null ? EconomyRules.PartResale(part, Build.car, stored.condition) : 0;
+        }
+
+        // =====================================================================
+        //  COMBUSTÍVEL
+        // =====================================================================
+
+        public bool CanUseFuel(FuelType fuel, out string reason)
+        {
+            reason = null;
+            FuelProperties properties = FuelDatabase.Get(fuel);
+            PartData injection = Build.GetPart(PartSlot.Injecao);
+            if (properties.requiresProgrammableInjection && (injection == null || !injection.isProgrammable))
+            {
+                reason = properties.displayName + " exige injeção programável.";
+                return false;
+            }
+
+            return true;
+        }
+
+        public bool SetFuel(FuelType fuel, out string reason)
+        {
+            if (!CanUseFuel(fuel, out reason)) return false;
+            if (Build.fuel == fuel) return true;
+            Build.fuel = fuel;
+            Invalidate();
+            return true;
+        }
+
+        // =====================================================================
+        //  NÍVEL 2 · ACERTO
+        // =====================================================================
+
+        public void SetBoost(float bar)
+        {
+            Build.tune.boostBar = bar;
+            ApplyTune();
+        }
+
+        public void SetRevLimit(float rpm)
+        {
+            Build.tune.revLimitRpm = rpm;
+            ApplyTune();
+        }
+
+        public void SetTwoStep(float rpm)
+        {
+            Build.tune.twoStepRpm = rpm;
+            ApplyTune();
+        }
+
+        public void SetTiming(float degrees)
+        {
+            Build.tune.ignitionTimingDeg = degrees;
+            ApplyTune();
+        }
+
+        public void SetTirePressure(float psi)
+        {
+            Build.tune.tirePressurePsi = psi;
+            ApplyTune();
+        }
+
+        public void SetFinalDrive(float ratio)
+        {
+            Build.tune.finalDrive = ratio;
+            ApplyTune();
+        }
+
+        public void SetGearRatio(int gearIndex, float ratio)
+        {
+            float[] ratios = Build.tune.gearRatios;
+            if (ratios == null || gearIndex < 0 || gearIndex >= ratios.Length) return;
+            ratios[gearIndex] = ratio;
+            ApplyTune();
+        }
+
+        /// <summary>Volta o acerto para o de fábrica das peças montadas.</summary>
+        public void ResetTune()
+        {
+            float boost = Build.tune.boostBar;
+            Build.tune = TuneSetup.CreateDefault(Build.car, Build.GetPart(PartSlot.Pneus));
+            PartData turbo = Build.GetPart(PartSlot.Turbina);
+            if (turbo != null)
+                Build.tune.boostBar = turbo.isFactoryMatchedTurbo ? Build.car.engine.factoryBoostBar : Mathf.Min(boost, turbo.wastegateSpringBar);
+            ApplyTune();
+        }
+
+        /// <summary>Regula o two-step no giro em que o carro larga melhor na pista de referência.</summary>
+        public bool AutoTuneLaunch()
+        {
+            if (!TuningRules.HasTwoStep(Build)) return false;
+            BuildPresets.TuneLaunch(Build, referenceTrack);
+            Invalidate();
+            return true;
+        }
+
+        /// <summary>Giro de largada recomendado para quem não tem two-step (largada "no pé").</summary>
+        public float RecommendedLaunchRpm()
+        {
+            DriverProfile flatOut = DriverProfile.Ideal();
+            flatOut.throttleControl = 0f;
+            return CarPhysicsCalculator.FindBestLaunchRpm(Summary.spec, flatOut);
+        }
+
+        private void ApplyTune()
+        {
+            TuningRules.ClampTune(Build);
+            Invalidate();
+        }
+
+        // =====================================================================
+        //  REPARO
+        // =====================================================================
+
+        public int GetRepairCost(PartSlot slot)
+        {
+            return IsSandbox ? 0 : Build.GetRepairCost(slot);
+        }
+
+        public int GetTotalRepairCost()
+        {
+            return IsSandbox ? 0 : Build.GetTotalRepairCost();
+        }
+
+        public bool Repair(PartSlot slot, out string reason)
+        {
+            reason = null;
+            if (Build.GetInstalled(slot) == null || Build.GetCondition(slot) >= 1f)
+            {
+                reason = "Não há o que reparar.";
+                return false;
+            }
+
+            if (!Pay(GetRepairCost(slot), out reason)) return false;
+            Build.Repair(slot);
+            Invalidate();
+            return true;
+        }
+
+        public bool RepairAll(out string reason)
+        {
+            reason = null;
+            int cost = GetTotalRepairCost();
+            bool anything = false;
+            for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
+                if (Build.GetInstalled((PartSlot)i) != null && Build.GetCondition((PartSlot)i) < 1f) anything = true;
+            if (!anything)
+            {
+                reason = "O carro está inteiro.";
+                return false;
+            }
+
+            if (!Pay(cost, out reason)) return false;
+            Build.RepairAll();
+            Invalidate();
+            return true;
+        }
+
+        private bool Pay(int amount, out string reason)
+        {
+            reason = null;
+            if (profile == null || amount <= 0) return true;
+            if (profile.money < amount)
+            {
+                reason = "Faltam " + EconomyRules.Money(amount - profile.money) + ".";
+                return false;
+            }
+
+            profile.money -= amount;
+            profile.stats.moneySpent += amount;
+            return true;
+        }
+    }
+}

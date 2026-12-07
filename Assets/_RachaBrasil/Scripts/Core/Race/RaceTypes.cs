@@ -133,6 +133,13 @@ namespace RachaBrasil.Race
         public CarBuild opponentBuild;
         public DriverProfile opponentDriver;
         public string opponentName = "Adversário";
+        /// <summary>
+        /// Fantasma: se preenchido, o adversário repete esta gravação em vez de ser pilotado pela IA
+        /// (PvP assíncrono). Precisa ter sido gravado na mesma pista e distância.
+        /// </summary>
+        public GhostTrace opponentGhost;
+        /// <summary>Gravar a puxada do jogador (fica em <c>DragRaceSession.PlayerGhost</c>).</summary>
+        public bool recordGhost = true;
 
         /// <summary>Semente da corrida: quebra, atraso do pinheirinho e reações da IA.</summary>
         public int seed = 1;
