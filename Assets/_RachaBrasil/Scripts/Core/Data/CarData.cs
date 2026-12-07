@@ -160,6 +160,22 @@ namespace RachaBrasil.Data
         [Tooltip("Degrau da carreira em que o carro é liberado (1 = inicial).")]
         public int careerTier = 1;
 
+        [Header("Visual")]
+        [Tooltip("Silhueta usada pela arte provisória enquanto não houver sprite final.")]
+        public CarBodyStyle bodyStyle = CarBodyStyle.Hatch;
+
+        [Tooltip("Cor da pintura de fábrica.")]
+        public Color paintColor = new Color(0.8f, 0.1f, 0.1f, 1f);
+
+        [Tooltip("Sprite final da visão lateral (frente para a direita, sem rodas). Vazio = arte provisória.")]
+        public Sprite sideSprite;
+
+        [Tooltip("Sprite final da roda (visão lateral). Vazio = arte provisória.")]
+        public Sprite wheelSprite;
+
+        [Tooltip("Sprite final da visão traseira. Vazio = arte provisória.")]
+        public Sprite rearSprite;
+
         [Header("Ficha técnica")]
         public EngineSpec engine = new EngineSpec();
         public GearboxSpec gearbox = new GearboxSpec();

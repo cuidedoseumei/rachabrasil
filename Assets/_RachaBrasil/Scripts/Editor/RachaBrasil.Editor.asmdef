@@ -2,7 +2,8 @@
     "name": "RachaBrasil.Editor",
     "rootNamespace": "RachaBrasil.EditorTools",
     "references": [
-        "RachaBrasil.Core"
+        "RachaBrasil.Core",
+        "RachaBrasil.Game"
     ],
     "includePlatforms": [
         "Editor"

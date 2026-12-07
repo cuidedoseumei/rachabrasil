@@ -143,7 +143,37 @@ namespace RachaBrasil.Data
                 Gearbox(3.70f, 0.15f, 85f, 4.056f, 2.301f, 1.595f, 1.248f, 1.001f, 0.796f),
                 Chassis(DrivetrainType.AWD, 1750f, 0.54f, 2.78f, 0.49f, 0.27f, 2.30f, 0.708f, 285f, 325f, 1.20f)));
 
+            // Aparência provisória: silhueta e cor de fábrica.
+            Look(cars, "fusqueta_1600", CarBodyStyle.Besouro, 0.93f, 0.90f, 0.78f);
+            Look(cars, "chevettao_tubarao", CarBodyStyle.Seda, 0.85f, 0.55f, 0.10f);
+            Look(cars, "opalao_4100", CarBodyStyle.Fastback, 0.10f, 0.10f, 0.12f);
+            Look(cars, "mavericao_v8", CarBodyStyle.Fastback, 0.90f, 0.75f, 0.05f);
+            Look(cars, "dodjao_charger", CarBodyStyle.Fastback, 0.55f, 0.08f, 0.10f);
+            Look(cars, "golzera_quadrado_ap", CarBodyStyle.Hatch, 0.80f, 0.10f, 0.10f);
+            Look(cars, "voyageira_gl", CarBodyStyle.Seda, 0.60f, 0.62f, 0.65f);
+            Look(cars, "uninho_bota", CarBodyStyle.Hatch, 0.95f, 0.95f, 0.95f);
+            Look(cars, "kadettao_gsi", CarBodyStyle.Hatch, 0.15f, 0.20f, 0.60f);
+            Look(cars, "civiczao_vti", CarBodyStyle.Hatch, 0.10f, 0.45f, 0.30f);
+            Look(cars, "golzera_g4", CarBodyStyle.Hatch, 0.70f, 0.72f, 0.75f);
+            Look(cars, "corsinha_wind", CarBodyStyle.Hatch, 0.20f, 0.55f, 0.80f);
+            Look(cars, "lancerao_evo", CarBodyStyle.Seda, 0.92f, 0.92f, 0.95f);
+            Look(cars, "beeme_m_tres", CarBodyStyle.Seda, 0.15f, 0.55f, 0.35f);
+            Look(cars, "audizao_rs_tres", CarBodyStyle.Hatch, 0.45f, 0.47f, 0.50f);
+            Look(cars, "porschao_nove_onze_turbo", CarBodyStyle.Esportivo, 0.95f, 0.80f, 0.10f);
+            Look(cars, "godzilla_gt_erre", CarBodyStyle.Esportivo, 0.35f, 0.38f, 0.42f);
+
             return cars;
+        }
+
+        private static void Look(List<CarData> cars, string id, CarBodyStyle style, float r, float g, float b)
+        {
+            for (int i = 0; i < cars.Count; i++)
+            {
+                if (cars[i].id != id) continue;
+                cars[i].bodyStyle = style;
+                cars[i].paintColor = new Color(r, g, b, 1f);
+                return;
+            }
         }
 
         private static CarData Car(string id, string displayName, int year, CarEra era, int price, int tier,

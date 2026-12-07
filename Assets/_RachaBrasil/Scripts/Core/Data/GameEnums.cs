@@ -18,6 +18,16 @@ namespace RachaBrasil.Data
         Anos2000Atuais = 2
     }
 
+    /// <summary>Silhueta do carro, usada pela arte provisória (pixel art gerada em código).</summary>
+    public enum CarBodyStyle
+    {
+        Hatch = 0,
+        Seda = 1,
+        Fastback = 2,
+        Besouro = 3,
+        Esportivo = 4
+    }
+
     /// <summary>Slots de peças (Nível 1 - Hardware) de um carro.</summary>
     public enum PartSlot
     {

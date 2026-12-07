@@ -1,8 +1,8 @@
-# Racha Brasil — Arquitetura (Etapa 1)
+# Racha Brasil — Arquitetura (Etapas 1 e 2)
 
-Este documento descreve a organização do projeto Unity, os modelos de dados e o motor de física e
-penalidades. O que está marcado com *(Etapa 2)* ou *(Etapa 3)* ainda não existe: é o lugar reservado
-para o que vem depois.
+Este documento descreve a organização do projeto Unity, os modelos de dados, o motor de física e
+penalidades (Etapa 1) e a corrida com suas câmeras (Etapa 2). O que está marcado com *(Etapa 3)* ainda
+não existe: é o lugar reservado para o que vem depois.
 
 ## 1. Princípios
 
@@ -29,21 +29,22 @@ rachabrasil/
 │  │  │  ├─ Data/                      modelos de dados e regras fixas
 │  │  │  ├─ Garage/                    o carro do jogador: peças, acerto, desgaste
 │  │  │  ├─ Physics/                   motor de física e penalidades
-│  │  │  ├─ Race/                      (Etapa 2) DragRaceManager, ChristmasTree, BurnoutController, AiDriver
+│  │  │  ├─ Race/                      as regras da corrida: fases, pinheirinho, IA, resultado
 │  │  │  ├─ Tuning/                    (Etapa 3) TuningManager (compra, instalação, acerto)
 │  │  │  ├─ Career/                    (Etapa 3) CareerManager, EconomyRules, eventos
 │  │  │  ├─ Save/                      (Etapa 3) SaveData, SaveSystem (JSON por IDs)
 │  │  │  └─ Network/                   (Etapa 3) INetworkRaceService, GhostRun, serviço offline de exemplo
-│  │  ├─ Presentation/                 (Etapa 2) RachaBrasil.Presentation.asmdef → Core
-│  │  │  ├─ Cameras/                   CameraManager, SideViewRig, RearViewRig (pseudo-3D)
-│  │  │  ├─ Vehicles/                  CarView2D (squat, empinada, fumaça, paraquedas)
+│  │  ├─ Game/                         RachaBrasil.Game.asmdef → Core (+ Input System, se instalado)
+│  │  │  ├─ Race/                      DragRaceManager, RaceDemoBootstrap
+│  │  │  ├─ Cameras/                   CameraManager, SideViewRig, RearViewRig (pseudo-3D), fumaça, pinheirinho
 │  │  │  ├─ Input/                     RaceInput (toque + teclado)
-│  │  │  └─ Audio/
-│  │  ├─ UI/                           (Etapa 3) HUD, oficina, dinamômetro, carreira, aba Multiplayer
+│  │  │  ├─ UI/                        RaceHud (HUD da corrida; o resto da UI é da Etapa 3)
+│  │  │  └─ Art/                       PixelCanvas, PlaceholderArt (pixel art provisória por código)
 │  │  └─ Editor/                       RachaBrasil.Editor.asmdef (só no editor)
 │  ├─ Data/                            assets gerados: Cars/, Parts/, Tracks/
 │  ├─ Resources/                       GameDatabase.asset (gerado)
-│  ├─ Art/  Audio/  Prefabs/  Scenes/  (Etapas 2 e 3)
+│  ├─ Scenes/                          CorridaDemo.unity (gerada pelo menu Racha Brasil)
+│  ├─ Art/  Audio/  Prefabs/           (arte e som definitivos)
 │  └─ Tests/EditMode/                  RachaBrasil.Tests.EditMode.asmdef
 ├─ Tools/
 │  ├─ BalanceSim/                      simulador de balanceamento no terminal
@@ -104,26 +105,56 @@ CarBuild + TrackData ──BuildSpec──▶ VehicleSpec ──ComputeDyno─�
 CarBuild + TrackData + distância ──Evaluate──▶ PerformanceSummary (dyno + previsão + riscos + avisos)
 ```
 
-Como cada etapa futura usa isso:
+Quem usa isso:
 
-- **`DragRaceManager` (Etapa 2)** mantém um `RunState` por pista e chama `Step` em `FixedUpdate` com o
-  `DriverInput` do jogador (acelerador, freio, two-step, soltar, trocar marcha, paraquedas). O burnout
-  usa `UpdateBurnoutTemp`; o resultado vai em `RunOptions.tireTemp01`. O adversário usa `ComputeAutoInput`.
-- **`CameraManager` (Etapa 2)** só lê o `RunState`: `distanceM`, `speedMs`, `slip` (fumaça),
-  `weightTransfer` e `frontLifting` (squat/empinada), `parachuteDeployed`, `rpm`, `boostBar`, `gear`.
+- **`DragRaceSession` (Etapa 2, seção 6)** mantém um `RunState` por pista e chama `Step` a cada 1/120 s
+  com o `DriverInput` montado a partir dos comandos do jogador. O burnout usa `UpdateBurnoutTemp`; a
+  temperatura do pneu na largada entra no atrito. O adversário usa `ComputeAutoInput`.
+- **`CameraManager` (Etapa 2, seção 7)** só lê o estado: posição, velocidade, patinação (fumaça),
+  aceleração e `frontLifting` (squat/empinada), `parachuteDeployed`, giro, pressão e marcha.
 - **`TuningManager` e Dinamômetro (Etapa 3)** trabalham sobre um `CarBuild.Clone()`, chamam `Evaluate` e
   mostram `dyno`, `predictedRun`, `breakdown` e `warnings` antes de o jogador gastar dinheiro.
 - **`INetworkRaceService` (Etapa 3)** troca `CarBuild` (IDs + acerto), semente e a lista de entradas;
   quem recebe refaz a puxada com `Step`. Para validar entre aparelhos diferentes use tolerância no
   tempo (ponto flutuante não é idêntico bit a bit entre processadores).
 
-### 3.4 Editor e testes
+### 3.4 Corrida — `Scripts/Core/Race` (namespace `RachaBrasil.Race`)
+
+As regras da corrida, sem cena e sem MonoBehaviour (seção 6).
+
+| Arquivo | Responsabilidade |
+|---------|------------------|
+| `RaceTypes.cs` | `RacePhase`, `TreeMode`, `LaneStage`, `LaneFoul`, `RaceEvent`, `PlayerCommand` (o que o jogador aperta em um passo), `RaceSetup` (tudo que define a corrida, com `Validate`), `LaneResult`, `RaceResult`, `RaceConstants` (números do ritual). |
+| `ChristmasTree.cs` | O pinheirinho: luzes de Pre-Stage/Stage por pista, âmbares, verde e vermelho; contagem Completa, Pro e largada na Lanterna. |
+| `RaceLane.cs` | Um carro na corrida: montagem, `VehicleSpec`, `RunState`, etapa do ritual, temperatura do pneu e as leituras para a tela (posição, giro, marcha, fumaça, luz de troca). |
+| `DragRaceSession.cs` | A máquina de estados: `Tick(PlayerCommand)` anda um passo fixo; `PhaseChanged` e `EventRaised` avisam a tela; IA do adversário; faltas; vencedor; `Result`. |
+
+### 3.5 Camada Unity — `Scripts/Game` (namespace `RachaBrasil.Game`)
+
+Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são criados por código.
+
+| Arquivo | Responsabilidade |
+|---------|------------------|
+| `Race/DragRaceManager.cs` | MonoBehaviour que possui a `DragRaceSession`: acumula o tempo do quadro, anda em passos fixos, entrega os comandos do `RaceInput`, repassa os eventos (`RaceStarted`, `PhaseChanged`, `RaceEventRaised`, `RaceFinished`) e interpola a posição para o desenho. |
+| `Race/RaceDemoBootstrap.cs` | Monta uma Corrida Rápida jogável sem menus (carro, preparação, adversário, pista) e os atalhos de teste. A Etapa 3 troca este script pelo fluxo de menus. |
+| `Input/RaceInput.cs` | Teclado e toque em uma leitura só (`RaceInputFrame`). Funciona com o Input System novo ou com o Input Manager antigo, conforme o projeto. `RaceTouchLayout` define as áreas dos botões. |
+| `Cameras/CameraManager.cs` | Alterna as duas câmeras em tempo real, calcula os efeitos comuns (giro das rodas, squat, empinada, tremor, chama, fumaça) e desenha só a câmera ativa. |
+| `Cameras/SideViewRig.cs` | Câmera lateral: os dois carros lado a lado, paralaxe, fumaça, pinheirinho, placas, linha de chegada. |
+| `Cameras/RearViewRig.cs` + `RearRoadRenderer.cs` | Câmera traseira pseudo-3D: a pista é desenhada pixel a pixel em perspectiva e os sprites são projetados sobre ela. |
+| `Cameras/RaceVisuals.cs` | `LaneVisual` (estado visual de um carro), `SmokeSystem`, `TreeView` (o pinheirinho na cena). |
+| `Cameras/TrackLayout.cs` | Medidas da pista em metros (raias, muro, pinheirinho, caixa d'água do burnout). |
+| `UI/RaceHud.cs` | HUD da corrida: instrução da fase, barra do pneu, conta-giros com luz de troca, turbo, pinheirinho, botões de toque, avisos e painel de resultado. |
+| `Art/PixelCanvas.cs`, `Art/PlaceholderArt.cs` | Desenho de pixel art por código (carros por tipo de carroceria e cor, rodas, pista, arquibancada, fumaça, paraquedas). Cada `CarData` aceita sprites prontos que substituem o provisório. |
+
+### 3.6 Editor e testes
 
 | Arquivo | Responsabilidade |
 |---------|------------------|
 | `Scripts/Editor/DatabaseGenerator.cs` | Menu **Racha Brasil**: gerar os assets do catálogo, validar o banco, relatório de balanceamento no Console. Regerar mantém os GUIDs. |
+| `Scripts/Editor/RaceSceneBuilder.cs` | Menu **Racha Brasil > Criar Cena de Corrida (Demo)**: cria a cena jogável da Etapa 2. |
 | `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 34 testes do motor de física: uma garantia de design por teste. |
 | `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
+| `Tests/EditMode/DragRaceSessionTests.cs` | 22 testes da corrida: fases, pinheirinho, queimada, No Prep, paraquedas, área de escape, desgaste, determinismo. |
 | `Tests/EditMode/TestGarage.cs` | Atalhos para montar carros nos testes. |
 
 ## 4. Modelos de dados e regras
@@ -399,7 +430,98 @@ Depois da linha, `Step` continua simulando com freio e paraquedas (Cx × área =
 `IsParachuteRequired` obriga o paraquedas quando a velocidade final passa do limite da pista ou quando,
 só no freio, o carro não para em 85% da área de escape.
 
-## 6. Números de referência (carros originais, 402 m)
+## 6. A corrida (Etapa 2)
+
+### 6.1 Quem faz o quê
+
+```
+RaceInput ──RaceInputFrame──▶ DragRaceManager ──PlayerCommand, 120 vezes por segundo──▶ DragRaceSession
+ (teclado/toque)               (MonoBehaviour)                                          (regras, núcleo)
+                                     │ eventos                                               │ estado
+                                     ▼                                                       ▼
+                         RaceHud (avisos, resultado)              CameraManager ─▶ SideViewRig | RearViewRig
+```
+
+`DragRaceManager` não decide nada: junta o tempo do quadro, chama `Tick` quantas vezes couberem
+(no máximo 16 por quadro, para um engasgo não virar câmera lenta infinita) e guarda os pulsos
+(trocar, paraquedas, alinhar) até o próximo passo, para nenhum toque se perder. Como as regras estão
+no núcleo, a mesma corrida roda no terminal e nos testes, e pode ser refeita a partir da semente.
+
+### 6.2 As quatro fases
+
+| Fase | `RacePhase` | O que acontece |
+|------|-------------|----------------|
+| 1 | `Burnout` | Carro na caixa d'água (12 m antes da linha). Acelerar esquenta o pneu; parado ele esfria. A barra tem a **Zona Ideal** do composto. Termina quando o jogador manda alinhar, ou sozinho em 15 s. |
+| 2 | `Staging` → `Tree` | O carro rola sozinho até o **Pre-Stage**. Segurar o freio/embreagem avança até o **Stage**. Com os dois alinhados o pinheirinho arma, espera um tempo sorteado e conta. **Soltar** o freio/embreagem é largar. |
+| 3 | `Running` | Acelerador e troca de marcha (manual ou automática). Conta-giros, luz de troca, turbo. |
+| 4 | `Shutdown` | Depois da linha: freio e paraquedas até parar dentro da área de escape. |
+
+Detalhes que valem a pena saber:
+
+- **Burnout.** Abaixo da Zona Ideal o pneu larga com menos atrito (slick frio perde muito, pneu de rua
+  quase nada). Acima, perde atrito e gasta mais pneu. O pneu esfria devagar enquanto o carro espera
+  alinhado, então demorar no Stage tem custo.
+- **Pedal antes da largada.** Alinhado, o botão de acelerar é progressivo: segurar sobe o pedal em
+  cerca de 2 s e soltar desce. É o que permite escolher o giro de largada com um botão digital.
+  Depois da largada o pedal é imediato. Largar com o giro no corte faz patinar; o painel sugere o
+  giro (`FindBestLaunchRpm`) quando o carro não tem two-step.
+- **Two-step.** Com injeção programável, o two-step segura o giro no valor do acerto com o pé no
+  fundo e enche a turbina parado.
+- **Tipos de largada (`TreeMode`).** Completo: três âmbares, um a cada 0,5 s, e o verde. Pro: os três
+  âmbares juntos e o verde 0,4 s depois. Lanterna (No Prep): sem contagem, a luz acende entre 1,0 e
+  3,5 s depois de os dois alinharem.
+- **Reação.** Tempo do verde até o jogador soltar. Negativo = saiu antes do verde.
+- **Adversário.** Usa o mesmo motor de física com um `DriverProfile` (habilidade de 0 a 1): reação,
+  giro de largada, controle de patinação e ponto de troca. Em pista oficial ele queima a largada em
+  4% das vezes.
+
+### 6.3 Faltas e vencedor
+
+| Regra | Pista oficial | No Prep |
+|-------|---------------|---------|
+| Queimar a largada | desclassifica na hora | **vale o acordo da puxada**: a corrida segue |
+| Não completar (quebrou, não largou, parou no meio) | perde para quem completou | igual |
+| Paraquedas obrigatório e não aberto | desclassifica | fica registrado, não muda o vencedor |
+| Passar do fim da área de escape acima de 30 km/h | desclassifica | fica registrado, não muda o vencedor |
+| Dois carros válidos | ganha quem cruza a linha primeiro (reação + tempo de pista) | igual |
+
+- O "acordo da puxada" também pode dar metros de vantagem a um dos lados
+  (`RaceSetup.playerHeadStartM` / `opponentHeadStartM`); só vale em pista sem categoria.
+- Passar da área de escape é acidente em qualquer pista: tira 25% da suspensão e 15% dos pneus
+  (aplicado só na carreira).
+- O paraquedas é obrigatório quando a velocidade final passa do limite da pista ou quando só o freio
+  não para o carro em 85% da área de escape (`IsParachuteRequired`, seção 5.7).
+- Quem não larga em 12 s depois do verde perde a puxada.
+- `RaceSetup.Validate` recusa a corrida antes de começar (categoria, peça quebrada, distância que a
+  pista não tem) e devolve o motivo em pt-BR.
+- `RaceResult` traz, por carro: reação, 60 pés, parcial dos 201 m, tempo de pista, velocidade final,
+  falta, temperatura do pneu na largada e o `WearReport`. Só a carreira aplica o desgaste
+  (`RaceSetup.AppliesWear`); Corrida Rápida e Dinamômetro não gastam nada.
+
+## 7. Câmeras (Etapa 2)
+
+Convenção de mundo: 1 unidade = 1 metro. A posição de um carro é a do bico; a raia do jogador fica
+2 m para um lado do eixo da pista e a do adversário 2 m para o outro.
+
+| | Lateral (`SideViewRig`) | Traseira (`RearViewRig`) |
+|---|---|---|
+| Projeção | ortográfica 2D, 24 pixels por metro | pseudo-3D desenhado em uma textura de 180 linhas e ampliado sem filtro |
+| Mostra | os dois carros lado a lado, pinheirinho, placas de 100/201/402 m, chegada | o carro do jogador por trás, a pista em perspectiva, o adversário ao lado |
+| Fundo | céu, prédios e arquibancada em paralaxe (camadas com velocidades diferentes) | muros, arquibancada ou árvores e o horizonte, com neblina de dia e farol à noite |
+| Efeitos | rodas girando, squat/empinada em torno do eixo traseiro, fumaça do burnout, chama na troca, paraquedas | escala dinâmica (o campo de visão abre com aceleração e velocidade), carroceria que afunda a traseira, tremor, paraquedas abrindo |
+| Enquadramento | abre o zoom para caber os dois carros; quando a diferença passa de ~20 m segue só o jogador | segue 3,4 m atrás e 1,15 m acima do carro do jogador |
+
+- `CameraManager.Toggle()` (tecla `C`, botão CAM) troca na hora, em qualquer fase. As duas montagens
+  existem ao mesmo tempo, em lugares separados do mundo; trocar é ligar uma câmera e desligar a outra,
+  e só a ativa é atualizada.
+- Os efeitos comuns são calculados uma vez em `LaneVisual` e as duas câmeras desenham o mesmo estado,
+  então a troca não tem salto.
+- Pistas No Prep são noturnas e sem arquibancada; as oficiais são de dia.
+- A traseira é desenhada por software (um raio por pixel contra chão, muro e fundo). Em 180 linhas o
+  custo é baixo, mas é o primeiro lugar a medir em celular antigo; a altura da textura é uma constante
+  (`RearViewRig.ViewHeight`).
+
+## 8. Números de referência (carros originais, 402 m)
 
 Velopark, piloto ideal (larga no giro certo, dosa o acelerador e troca no ponto).
 
@@ -427,19 +549,28 @@ Bólidos de exemplo (Velopark): Golzera AP dianteira slick a metanol, 690 cv —
 207 km/h; Opalão traseira slick a metanol, 957 cv — 5,19 s a 220 km/h; Godzilla a etanol, 1273 cv —
 8,82 s nos 402 m a 253 km/h (paraquedas obrigatório).
 
-## 7. Como adicionar conteúdo
+## 9. Como adicionar conteúdo
 
 - **Carro novo:** `Create > Racha Brasil > Carro`, preencha a ficha, adicione na lista `cars` do
   `GameDatabase` e rode **Racha Brasil > Validar Banco de Dados** (confere se o dinamômetro bate com
   a ficha). O ID nunca muda depois de publicado: o save depende dele.
 - **Peça nova:** `Create > Racha Brasil > Peça`, escolha o slot e preencha só o bloco daquele slot.
 - **Pista nova:** `Create > Racha Brasil > Pista`.
+- **Arte de um carro:** preencha `sideSprite`, `wheelSprite` e `rearSprite` no `CarData`. Sem eles o
+  jogo desenha o carro a partir de `bodyStyle` e `paintColor`.
 - **Rebalancear:** altere `PhysicsConstants.cs` ou os assets, rode `dotnet test Tools/CoreTests` e
   `dotnet run --project Tools/BalanceSim -- scen`.
 
-## 8. Limites conhecidos desta etapa
+## 10. Limites conhecidos
 
-- O código foi compilado e testado **fora do Unity** (.NET 8 com stubs de `UnityEngine`). A conferência
-  dentro do editor (Unity 6.6) segue o roteiro do `README.md`. O script de editor (`DatabaseGenerator.cs`) foi verificado só quanto à compilação
-  contra stubs da API do editor.
+- O código foi compilado e testado **fora do Unity**. O núcleo roda em .NET 8 com um stub mínimo de
+  `UnityEngine`. A camada `Game` e os scripts de editor foram compilados contra as DLLs reais de
+  `UnityEngine`/`UnityEditor` (versão 2021, a disponível fora do editor) e o código de cena foi
+  executado em um simulador de `UnityEngine` feito para isso, com corridas roteirizadas nas duas
+  câmeras. **Nada disso substitui abrir no Unity 6.6**: a conferência no editor segue o roteiro do
+  `README.md`.
+- O ramo do Input System novo de `RaceInput` foi compilado contra um stub da API do pacote, não
+  contra o pacote real.
+- A arte é provisória (desenhada por código) e não há som.
+- O HUD da corrida usa IMGUI por ser o único que não depende de prefab; a Etapa 3 refaz a interface.
 - Os tempos dos carros originais são plausíveis, não uma reprodução de testes de revista.

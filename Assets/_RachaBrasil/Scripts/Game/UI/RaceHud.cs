@@ -1,0 +1,642 @@
+using RachaBrasil.Data;
+using RachaBrasil.Physics;
+using RachaBrasil.Race;
+using UnityEngine;
+
+namespace RachaBrasil.Game
+{
+    /// <summary>
+    /// Painel provisório da corrida, desenhado com IMGUI: pinheirinho, barra de temperatura do
+    /// burnout com a Zona Ideal, conta-giros de LEDs com shift light, marcha, velocidade, pressão
+    /// de turbo, instruções de cada fase, avisos de freio/paraquedas e o resultado.
+    ///
+    /// É provisório de propósito: a interface de verdade (uGUI, com arte) é da Etapa 3. Este HUD só
+    /// desenha — todos os botões de toque são lidos pelo <see cref="RaceInput"/>.
+    /// </summary>
+    public sealed class RaceHud : MonoBehaviour
+    {
+        private const float VirtualHeight = 720f;
+
+        [SerializeField] private DragRaceManager raceManager;
+        [SerializeField] private RaceInput input;
+        [SerializeField] private CameraManager cameras;
+
+        /// <summary>Texto de rodapé do painel de resultado (atalhos da cena de demonstração).</summary>
+        [HideInInspector] public string resultHint = "[R] De novo";
+        /// <summary>Mensagem grande no meio da tela quando não há corrida (ex.: carro fora da categoria).</summary>
+        [HideInInspector] public string idleMessage;
+        /// <summary>Linha de atalhos no pé da tela durante a corrida.</summary>
+        [HideInInspector] public string footerHint;
+
+        private GUIStyle labelStyle;
+        private Texture2D pixel;
+        private float virtualWidth;
+        private string toast;
+        private float toastUntil;
+        private Color toastColor = Color.white;
+        private DragRaceManager boundManager;
+        private float launchHintRpm;
+
+        public void Bind(DragRaceManager manager, RaceInput raceInput, CameraManager cameraManager)
+        {
+            Unbind();
+            raceManager = manager;
+            input = raceInput;
+            cameras = cameraManager;
+            boundManager = manager;
+            if (boundManager != null) boundManager.RaceEventRaised += OnRaceEvent;
+        }
+
+        private void OnEnable()
+        {
+            if (raceManager != null && boundManager == null) Bind(raceManager, input, cameras);
+        }
+
+        private void OnDisable()
+        {
+            Unbind();
+        }
+
+        private void Unbind()
+        {
+            if (boundManager != null) boundManager.RaceEventRaised -= OnRaceEvent;
+            boundManager = null;
+        }
+
+        private void OnRaceEvent(RaceEvent raceEvent)
+        {
+            DragRaceSession session = raceManager != null ? raceManager.Session : null;
+            if (session == null) return;
+            bool mine = raceEvent.lane == 0;
+
+            if (mine && raceEvent.type == RaceEventType.BurnoutEnded)
+            {
+                // Giro ideal de largada com o pneu na temperatura em que saiu do burnout
+                // (pé embaixo depois de soltar, que é como se pilota no teclado).
+                RaceLane player = session.Player;
+                DriverProfile flatOut = DriverProfile.Ideal();
+                flatOut.throttleControl = 0f;
+                bool twoStep = player.spec.hasTwoStep && (input == null || input.TwoStepOn);
+                launchHintRpm = twoStep ? 0f : CarPhysicsCalculator.FindBestLaunchRpm(player.spec, flatOut, player.tireTemp01);
+            }
+
+            switch (raceEvent.type)
+            {
+                case RaceEventType.RedLight:
+                    if (session.RedLightDisqualifies)
+                        Toast(mine ? "QUEIMOU A LARGADA!" : "O ADVERSÁRIO QUEIMOU!", mine ? Color.red : Color.green, 2.5f);
+                    else if (mine)
+                        Toast("Saiu antes da lanterna — vale o acordo da puxada", Color.yellow, 2.5f);
+                    break;
+                case RaceEventType.Launched:
+                    if (mine && !session.Player.redLight)
+                        Toast("Reação " + Seconds(session.Player.reactionTime, 3) + " s", Color.white, 1.6f);
+                    break;
+                case RaceEventType.Broke:
+                    if (mine) Toast("QUEBROU: " + ((FailureType)raceEvent.value).ToLabel(), Color.red, 3f);
+                    else Toast("O adversário quebrou!", Color.green, 2.5f);
+                    break;
+                case RaceEventType.Overran:
+                    if (mine) Toast("PASSOU DA ÁREA DE ESCAPE!", Color.red, 3f);
+                    break;
+                case RaceEventType.ParachuteOpened:
+                    if (mine) Toast("Paraquedas aberto", Color.white, 1.5f);
+                    break;
+            }
+        }
+
+        private void Toast(string text, Color color, float seconds)
+        {
+            toast = text;
+            toastColor = color;
+            toastUntil = Time.unscaledTime + seconds;
+        }
+
+        // =====================================================================
+        //  DESENHO
+        // =====================================================================
+
+        private void OnGUI()
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            EnsureStyles();
+
+            float scale = Screen.height / VirtualHeight;
+            virtualWidth = Screen.width / scale;
+            Matrix4x4 previous = GUI.matrix;
+            GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
+
+            DragRaceSession session = raceManager != null ? raceManager.Session : null;
+            if (session == null)
+            {
+                if (!string.IsNullOrEmpty(idleMessage))
+                {
+                    Box(new Rect(virtualWidth * 0.5f - 420f, 250f, 840f, 190f), new Color(0f, 0f, 0f, 0.78f));
+                    Text(new Rect(virtualWidth * 0.5f - 400f, 262f, 800f, 110f), idleMessage, 24, Color.white, TextAnchor.MiddleCenter);
+                    Text(new Rect(virtualWidth * 0.5f - 400f, 380f, 800f, 50f), resultHint, 16, new Color(0.8f, 0.8f, 0.8f), TextAnchor.MiddleCenter);
+                }
+            }
+            else
+            {
+                DrawHeader(session);
+                DrawProgress(session);
+                if (session.IsFinished)
+                {
+                    DrawResult(session);
+                }
+                else
+                {
+                    DrawTree(session);
+                    DrawInstruction(session);
+                    DrawDashboard(session);
+                    DrawTireBar(session);
+                    DrawShutdown(session);
+                    DrawTouchButtons(session);
+                    if (!string.IsNullOrEmpty(footerHint) && (input == null || !input.TouchUiVisible))
+                        Text(new Rect(0f, VirtualHeight - 24f, virtualWidth, 22f), footerHint, 13,
+                            new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter);
+                }
+
+                if (toast != null && Time.unscaledTime < toastUntil)
+                    Text(new Rect(0f, 232f, virtualWidth, 50f), toast, 34, toastColor, TextAnchor.MiddleCenter);
+            }
+
+            GUI.matrix = previous;
+        }
+
+        private void DrawHeader(DragRaceSession session)
+        {
+            RaceSetup setup = session.Setup;
+            string category = setup.track.enforcesCategories ? setup.category.ToLabel() : "No Prep — categoria livre";
+            Box(new Rect(12f, 10f, 330f, 62f), new Color(0f, 0f, 0f, 0.55f));
+            Text(new Rect(22f, 12f, 320f, 26f), setup.track.displayName + " · " + setup.distance.ToLabel(), 18, Color.white, TextAnchor.MiddleLeft);
+            Text(new Rect(22f, 38f, 320f, 20f), category, 13, new Color(0.85f, 0.85f, 0.85f), TextAnchor.MiddleLeft);
+            Text(new Rect(22f, 54f, 320f, 16f), setup.playerBuild.car.displayName +
+                (setup.IsSolo ? "  (solo)" : "  ×  " + setup.opponentBuild.car.displayName), 12, new Color(0.75f, 0.85f, 1f), TextAnchor.MiddleLeft);
+
+            string cameraName = cameras != null && cameras.Mode == CameraViewMode.Traseira ? "TRASEIRA" : "LATERAL";
+            if (input == null || !input.TouchUiVisible)
+                Text(new Rect(virtualWidth - 232f, 12f, 220f, 22f), "Câmera: " + cameraName + "  [C]", 14, Color.white, TextAnchor.MiddleRight);
+        }
+
+        /// <summary>Tira no alto com a posição dos dois carros até a linha de chegada.</summary>
+        private void DrawProgress(DragRaceSession session)
+        {
+            float x0 = virtualWidth * 0.5f - 250f;
+            const float width = 500f;
+            const float y = 16f;
+            Box(new Rect(x0 - 8f, y - 6f, width + 16f, 24f), new Color(0f, 0f, 0f, 0.55f));
+            Box(new Rect(x0, y + 5f, width, 2f), new Color(1f, 1f, 1f, 0.5f));
+            Box(new Rect(x0 + width - 3f, y - 2f, 3f, 16f), Color.white);
+
+            for (int i = session.Lanes.Length - 1; i >= 0; i--)
+            {
+                RaceLane lane = session.Lanes[i];
+                float t = Mathf.Clamp01(lane.TrackPositionM / session.RaceDistanceM);
+                Color color = i == 0 ? new Color(0.25f, 0.7f, 1f) : new Color(1f, 0.35f, 0.3f);
+                Box(new Rect(x0 + t * (width - 10f), y + (i == 0 ? 6f : -2f), 10f, 8f), color);
+            }
+        }
+
+        private void DrawTree(DragRaceSession session)
+        {
+            bool show = session.Phase == RacePhase.Staging || session.Phase == RacePhase.Tree ||
+                        (session.Phase == RacePhase.Running && session.PhaseClock < 1.2f);
+            if (!show) return;
+
+            // Fica no canto superior direito, fora do caminho dos carros nas duas câmeras.
+            ChristmasTree tree = session.Tree;
+            float cx = virtualWidth - 74f;
+            const float top = 112f;
+
+            if (tree.Mode == TreeMode.Lanterna)
+            {
+                Box(new Rect(cx - 60f, top, 120f, 96f), new Color(0f, 0f, 0f, 0.72f));
+                Bulb(cx, top + 40f, 26f, tree.Green ? new Color(1f, 1f, 0.75f) : new Color(0.18f, 0.18f, 0.2f));
+                Text(new Rect(cx - 60f, top + 70f, 120f, 22f), tree.Green ? "VAI!" : "LANTERNA", 15, Color.white, TextAnchor.MiddleCenter);
+                return;
+            }
+
+            Box(new Rect(cx - 52f, top, 104f, 148f), new Color(0f, 0f, 0f, 0.78f));
+            var off = new Color(0.18f, 0.18f, 0.2f);
+            var beam = new Color(1f, 0.9f, 0.45f);
+            var amber = new Color(1f, 0.66f, 0.08f);
+            for (int i = 0; i < 2; i++)
+            {
+                float x = cx + (i == 0 ? -22f : 22f);
+                Bulb(x, top + 22f, 6f, tree.PreStage[i] ? beam : off);
+                Bulb(x, top + 38f, 6f, tree.Stage[i] ? beam : off);
+                Bulb(x, top + 58f, 9f, tree.Amber1 ? amber : off);
+                Bulb(x, top + 79f, 9f, tree.Amber2 ? amber : off);
+                Bulb(x, top + 100f, 9f, tree.Amber3 ? amber : off);
+                Bulb(x, top + 121f, 9f, tree.Green && !tree.Red[i] ? new Color(0.25f, 1f, 0.35f) : off);
+                Bulb(x, top + 139f, 6f, tree.Red[i] ? new Color(1f, 0.2f, 0.16f) : off);
+            }
+
+            Text(new Rect(cx - 52f, top + 1f, 52f, 14f), "VOCÊ", 10, Color.white, TextAnchor.MiddleCenter);
+            if (!session.Setup.IsSolo)
+                Text(new Rect(cx, top + 1f, 52f, 14f), "ADV", 10, Color.white, TextAnchor.MiddleCenter);
+        }
+
+        private void DrawInstruction(DragRaceSession session)
+        {
+            RaceLane player = session.Player;
+            string title;
+            string line;
+            bool touch = input != null && input.TouchUiVisible;
+
+            switch (session.Phase)
+            {
+                case RacePhase.Burnout:
+                    title = "FASE 1 · BURNOUT";
+                    line = touch
+                        ? "Segure o ACELERADOR até a Zona Ideal e toque em ALINHAR"
+                        : "Segure [W] até a Zona Ideal e aperte [ENTER] para alinhar";
+                    break;
+                case RacePhase.Staging:
+                    title = "FASE 2 · ALINHAMENTO";
+                    if (player.stage == LaneStage.RollingToLine) line = "Indo para a linha de largada...";
+                    else if (player.stage == LaneStage.PreStaged)
+                        line = touch ? "PRE-STAGE: segure o FREIO para entrar no Stage" : "PRE-STAGE: segure [ESPAÇO] para entrar no Stage";
+                    else if (launchHintRpm > 0f)
+                        line = "Alinhado! Suba o giro para perto de " + Mathf.RoundToInt(launchHintRpm / 100f) * 100 + " rpm";
+                    else line = session.Setup.IsSolo ? "Alinhado! Segure firme..." : "Alinhado! Esperando o adversário...";
+                    break;
+                case RacePhase.Tree:
+                    title = session.Tree.Mode == TreeMode.Lanterna ? "FASE 2 · LANTERNA" : "FASE 2 · PINHEIRINHO";
+                    line = touch
+                        ? "Suba o giro no ACELERADOR com o FREIO segurado — SOLTE o freio no verde!"
+                        : "Suba o giro com [W], segurando [ESPAÇO] — SOLTE o espaço no verde!";
+                    break;
+                case RacePhase.Running:
+                    title = "FASE 3 · PUXADA";
+                    line = session.Setup.autoShift
+                        ? "Pé embaixo! (câmbio automático)"
+                        : (touch ? "Troque de marcha quando a luz acender" : "Troque de marcha com [E] quando a luz acender");
+                    break;
+                default:
+                    title = "FASE 4 · FRENAGEM";
+                    line = player.stage == LaneStage.Done
+                        ? (touch ? "Aguardando o adversário... toque em PULAR" : "Aguardando o adversário... [ENTER] pula")
+                        : (touch ? "Freie antes do fim da área de escape" : "Freie com [ESPAÇO] antes do fim da área de escape");
+                    break;
+            }
+
+            float x = virtualWidth * 0.5f - 290f;
+            const float y = 40f;
+            Box(new Rect(x, y, 580f, 54f), new Color(0f, 0f, 0f, 0.5f));
+            Text(new Rect(x, y + 2f, 580f, 24f), title, 17, new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleCenter);
+            Text(new Rect(x, y + 26f, 580f, 24f), line, 15, Color.white, TextAnchor.MiddleCenter);
+        }
+
+        private void DrawDashboard(DragRaceSession session)
+        {
+            RaceLane player = session.Player;
+            VehicleSpec spec = player.spec;
+            float cx = virtualWidth * 0.5f;
+            var panel = new Rect(cx - 250f, VirtualHeight - 148f, 500f, 118f);
+            Box(panel, new Color(0f, 0f, 0f, 0.72f));
+
+            // Conta-giros de LEDs: verde, amarelo e vermelho; a shift light pisca tudo.
+            const int leds = 16;
+            bool shiftLight = player.ShiftLight;
+            bool limiter = player.state != null && player.state.onLimiter;
+            bool blink = Mathf.FloorToInt(Time.unscaledTime * 14f) % 2 == 0;
+            float progress = player.stage == LaneStage.Burnout
+                ? Mathf.InverseLerp(spec.idleRpm, spec.revLimitRpm, player.Rpm)
+                : player.ShiftProgress;
+            int lit = Mathf.RoundToInt(progress * leds);
+            for (int i = 0; i < leds; i++)
+            {
+                Color color;
+                if (shiftLight || limiter) color = blink ? new Color(0.35f, 0.75f, 1f) : new Color(0.1f, 0.2f, 0.3f);
+                else if (i >= lit) color = new Color(0.16f, 0.16f, 0.18f);
+                else if (i < leds * 0.55f) color = new Color(0.25f, 0.95f, 0.3f);
+                else if (i < leds * 0.82f) color = new Color(1f, 0.85f, 0.15f);
+                else color = new Color(1f, 0.22f, 0.16f);
+                Box(new Rect(panel.x + 14f + i * 29.6f, panel.y + 10f, 25f, 16f), color);
+            }
+
+            // Marcha.
+            Box(new Rect(panel.x + 14f, panel.y + 36f, 70f, 72f), new Color(0.1f, 0.1f, 0.12f, 1f));
+            string gear = player.stage == LaneStage.Burnout ? "B" : player.Gear.ToString();
+            Text(new Rect(panel.x + 14f, panel.y + 34f, 70f, 72f), gear, 52,
+                shiftLight ? new Color(0.35f, 0.8f, 1f) : Color.white, TextAnchor.MiddleCenter);
+
+            Text(new Rect(panel.x + 98f, panel.y + 34f, 190f, 34f), Mathf.RoundToInt(player.Rpm / 10f) * 10 + " rpm", 26, Color.white, TextAnchor.MiddleLeft);
+            Text(new Rect(panel.x + 98f, panel.y + 70f, 190f, 34f), Mathf.RoundToInt(player.SpeedMs * 3.6f) + " km/h", 26, Color.white, TextAnchor.MiddleLeft);
+
+            float right = panel.x + 300f;
+            if (spec.hasTurbo)
+            {
+                Text(new Rect(right, panel.y + 36f, 190f, 22f), "Turbo " + Seconds(Mathf.Max(0f, player.BoostBar), 2) + " bar", 16,
+                    new Color(0.6f, 0.9f, 1f), TextAnchor.MiddleLeft);
+                float maxBoost = Mathf.Max(0.3f, spec.targetBoostBar);
+                Box(new Rect(right, panel.y + 60f, 186f, 8f), new Color(0.16f, 0.16f, 0.18f));
+                Box(new Rect(right, panel.y + 60f, 186f * Mathf.Clamp01(player.BoostBar / maxBoost), 8f), new Color(0.35f, 0.8f, 1f));
+            }
+
+            if (spec.hasTwoStep)
+            {
+                bool on = input == null || input.TwoStepOn;
+                bool active = player.state != null && player.state.twoStepActive;
+                Text(new Rect(right, panel.y + 72f, 190f, 20f), "2-step " + (on ? "LIGADO" : "desligado") + "  [T]", 14,
+                    active ? new Color(1f, 0.6f, 0.15f) : (on ? Color.white : new Color(0.6f, 0.6f, 0.6f)), TextAnchor.MiddleLeft);
+            }
+
+            if (player.launched && player.state != null)
+            {
+                float elapsed = player.state.finished ? player.state.finishTime : player.state.ElapsedTime;
+                Text(new Rect(right, panel.y + 92f, 190f, 22f), "Tempo " + Seconds(Mathf.Max(0f, elapsed), 3) + " s", 16, Color.white, TextAnchor.MiddleLeft);
+            }
+            else if (launchHintRpm > 0f && player.stage != LaneStage.Burnout)
+            {
+                // Dica do mecânico: o giro em que este carro, com este pneu, sai melhor.
+                bool close = Mathf.Abs(player.Rpm - launchHintRpm) < 350f;
+                Text(new Rect(right, panel.y + 92f, 190f, 22f), "Largar a ~" + Mathf.RoundToInt(launchHintRpm / 100f) * 100 + " rpm", 15,
+                    close ? new Color(0.4f, 1f, 0.5f) : new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleLeft);
+            }
+
+            if (shiftLight && session.Phase == RacePhase.Running && !session.Setup.autoShift && blink)
+                Text(new Rect(cx - 150f, panel.y - 54f, 300f, 46f), "TROCA!", 40, new Color(0.35f, 0.8f, 1f), TextAnchor.MiddleCenter);
+            if (player.state != null && player.state.wheelSpinning && session.Phase == RacePhase.Running)
+                Text(new Rect(cx - 250f, 100f, 500f, 26f), "PATINANDO — alivia o pé!", 20, new Color(1f, 0.8f, 0.2f), TextAnchor.MiddleCenter);
+        }
+
+        /// <summary>Barra de temperatura dos pneus, com a Zona Ideal em verde.</summary>
+        private void DrawTireBar(DragRaceSession session)
+        {
+            if (session.Phase != RacePhase.Burnout && session.Phase != RacePhase.Staging && session.Phase != RacePhase.Tree) return;
+
+            RaceLane player = session.Player;
+            VehicleSpec spec = player.spec;
+            var bar = new Rect(22f, 108f, 310f, 20f);
+            Box(new Rect(12f, 80f, 330f, 58f), new Color(0f, 0f, 0f, 0.6f));
+
+            Box(bar, new Color(0.18f, 0.32f, 0.6f));
+            float zoneStart = bar.x + bar.width * spec.tireOptTempMin;
+            float zoneEnd = bar.x + bar.width * spec.tireOptTempMax;
+            Box(new Rect(zoneStart, bar.y, zoneEnd - zoneStart, bar.height), new Color(0.2f, 0.8f, 0.3f));
+            Box(new Rect(zoneEnd, bar.y, bar.xMax - zoneEnd, bar.height), new Color(0.85f, 0.2f, 0.15f));
+
+            float marker = bar.x + bar.width * Mathf.Clamp01(player.tireTemp01);
+            Box(new Rect(marker - 3f, bar.y - 5f, 6f, bar.height + 10f), Color.white);
+            Box(new Rect(marker - 1f, bar.y - 5f, 2f, bar.height + 10f), Color.black);
+
+            string status;
+            Color color;
+            if (player.tireTemp01 < spec.tireOptTempMin)
+            {
+                status = "PNEU FRIO — vai patinar";
+                color = new Color(0.6f, 0.8f, 1f);
+            }
+            else if (player.tireTemp01 <= spec.tireOptTempMax)
+            {
+                status = "ZONA IDEAL";
+                color = new Color(0.4f, 1f, 0.5f);
+            }
+            else
+            {
+                status = "PASSOU DO PONTO — gastando pneu";
+                color = new Color(1f, 0.45f, 0.35f);
+            }
+
+            Text(new Rect(bar.x, bar.y - 25f, bar.width, 20f), "PNEUS · " + status, 13, color, TextAnchor.MiddleLeft);
+        }
+
+        private void DrawShutdown(DragRaceSession session)
+        {
+            if (session.Phase != RacePhase.Shutdown) return;
+            RaceLane player = session.Player;
+            if (player.state == null || player.stage == LaneStage.Done) return;
+
+            float cx = virtualWidth * 0.5f;
+            bool blink = Mathf.FloorToInt(Time.unscaledTime * 6f) % 2 == 0;
+            float past = player.state.distanceM - player.state.targetDistanceM;
+            float remaining = Mathf.Max(0f, session.ShutdownLengthM - past);
+
+            Text(new Rect(cx - 300f, 130f, 600f, 54f), "FREIE!", 46, blink ? Color.white : new Color(1f, 0.3f, 0.2f), TextAnchor.MiddleCenter);
+            if (player.parachuteRequired && !player.state.parachuteDeployed && blink)
+                Text(new Rect(cx - 400f, 186f, 800f, 40f), "ABRA O PARAQUEDAS!  [P]", 30, new Color(1f, 0.85f, 0.2f), TextAnchor.MiddleCenter);
+
+            // Quanto resta de área de escape.
+            var bar = new Rect(22f, 108f, 310f, 14f);
+            Box(new Rect(12f, 80f, 330f, 52f), new Color(0f, 0f, 0f, 0.6f));
+            Box(bar, new Color(0.16f, 0.16f, 0.18f));
+            float fraction = Mathf.Clamp01(remaining / Mathf.Max(1f, session.ShutdownLengthM));
+            Box(new Rect(bar.x, bar.y, bar.width * fraction, bar.height), fraction > 0.3f ? new Color(0.3f, 0.85f, 0.4f) : new Color(1f, 0.3f, 0.2f));
+            Text(new Rect(bar.x, bar.y - 25f, bar.width, 20f), "ÁREA DE ESCAPE · " + Mathf.RoundToInt(remaining) + " m", 13, Color.white, TextAnchor.MiddleLeft);
+        }
+
+        private void DrawTouchButtons(DragRaceSession session)
+        {
+            if (input == null || !input.TouchUiVisible) return;
+
+            RacePhase phase = session.Phase;
+            TouchButton(RaceTouchLayout.Camera, "CAM", false);
+            if (session.Player.spec.hasTwoStep)
+                TouchButton(RaceTouchLayout.TwoStep, input.TwoStepOn ? "2-STEP\nON" : "2-STEP\nOFF", input.TwoStepOn);
+
+            if (phase != RacePhase.Shutdown)
+                TouchButton(RaceTouchLayout.Throttle, "ACELERA", input.IsHeld(RaceTouchLayout.Throttle));
+            if (phase != RacePhase.Burnout)
+                TouchButton(RaceTouchLayout.Brake, phase == RacePhase.Staging || phase == RacePhase.Tree ? "FREIO\n(solte para largar)" : "FREIO",
+                    input.IsHeld(RaceTouchLayout.Brake));
+            if (phase == RacePhase.Running && !session.Setup.autoShift)
+                TouchButton(RaceTouchLayout.Shift, "TROCA", session.Player.ShiftLight);
+
+            if (phase == RacePhase.Burnout) TouchButton(RaceTouchLayout.Action, "ALINHAR", session.Player.TireInIdealZone);
+            else if (phase == RacePhase.Shutdown && session.Player.stage == LaneStage.Done) TouchButton(RaceTouchLayout.Action, "PULAR", false);
+            else if (phase == RacePhase.Running || phase == RacePhase.Shutdown) TouchButton(RaceTouchLayout.Action, "PARA-\nQUEDAS", session.Player.parachuteRequired);
+        }
+
+        private void TouchButton(Rect normalized, string label, bool highlighted)
+        {
+            Rect rect = RaceTouchLayout.ToGui(normalized, virtualWidth, VirtualHeight);
+            Box(rect, highlighted ? new Color(1f, 0.8f, 0.2f, 0.55f) : new Color(1f, 1f, 1f, 0.18f));
+            Box(new Rect(rect.x, rect.y, rect.width, 3f), new Color(1f, 1f, 1f, 0.55f));
+            Text(rect, label, 18, Color.white, TextAnchor.MiddleCenter);
+        }
+
+        // ---------------------------------------------------------------- resultado
+
+        private void DrawResult(DragRaceSession session)
+        {
+            RaceResult result = session.Result;
+            if (result == null) return;
+
+            float cx = virtualWidth * 0.5f;
+            var panel = new Rect(cx - 400f, 96f, 800f, 470f);
+            Box(panel, new Color(0f, 0f, 0f, 0.86f));
+            Box(new Rect(panel.x, panel.y, panel.width, 4f), result.playerWon ? new Color(0.3f, 1f, 0.45f) : new Color(1f, 0.35f, 0.3f));
+
+            Color headlineColor = result.playerWon ? new Color(0.4f, 1f, 0.5f) : (session.Setup.IsSolo ? Color.white : new Color(1f, 0.45f, 0.4f));
+            Text(new Rect(panel.x, panel.y + 14f, panel.width, 50f), result.headline, 30, headlineColor, TextAnchor.MiddleCenter);
+
+            LaneResult mine = result.Player;
+            LaneResult theirs = result.Opponent;
+            float labelX = panel.x + 40f;
+            float mineX = panel.x + 330f;
+            float theirsX = panel.x + 560f;
+            float y = panel.y + 78f;
+
+            Text(new Rect(mineX, y, 220f, 24f), mine.driverName, 17, new Color(0.45f, 0.8f, 1f), TextAnchor.MiddleLeft);
+            if (theirs != null) Text(new Rect(theirsX, y, 220f, 24f), theirs.driverName, 17, new Color(1f, 0.5f, 0.45f), TextAnchor.MiddleLeft);
+            y += 24f;
+            Text(new Rect(mineX, y, 220f, 20f), mine.carName, 13, new Color(0.8f, 0.8f, 0.8f), TextAnchor.MiddleLeft);
+            if (theirs != null) Text(new Rect(theirsX, y, 220f, 20f), theirs.carName, 13, new Color(0.8f, 0.8f, 0.8f), TextAnchor.MiddleLeft);
+            y += 30f;
+
+            Row("Reação", Reaction(mine), theirs != null ? Reaction(theirs) : null, labelX, mineX, theirsX, ref y);
+            Row("60 pés", LapTime(mine.time60ft), theirs != null ? LapTime(theirs.time60ft) : null, labelX, mineX, theirsX, ref y);
+            if (session.Setup.distance == RaceDistance.M402)
+                Row("Parcial 201 m", LapTime(mine.time201), theirs != null ? LapTime(theirs.time201) : null, labelX, mineX, theirsX, ref y);
+            Row("Tempo de pista (" + session.Setup.distance.ToLabel() + ")", LapTime(mine.elapsedTime),
+                theirs != null ? LapTime(theirs.elapsedTime) : null, labelX, mineX, theirsX, ref y);
+            Row("Velocidade final", Speed(mine), theirs != null ? Speed(theirs) : null, labelX, mineX, theirsX, ref y);
+            Row("Reação + pista", LapTime(mine.totalTime), theirs != null ? LapTime(theirs.totalTime) : null, labelX, mineX, theirsX, ref y);
+            Row("Pneu na largada", TireNote(session.Player, mine), null, labelX, mineX, theirsX, ref y);
+            Row("Situação", Status(mine), theirs != null ? Status(theirs) : null, labelX, mineX, theirsX, ref y);
+
+            y += 6f;
+            string wearLine = WearSummary(session, mine);
+            if (wearLine != null)
+                Text(new Rect(labelX, y, panel.width - 80f, 44f), wearLine, 13, new Color(1f, 0.8f, 0.5f), TextAnchor.UpperLeft);
+
+            Text(new Rect(panel.x, panel.yMax - 40f, panel.width, 30f), resultHint, 14, new Color(0.85f, 0.85f, 0.85f), TextAnchor.MiddleCenter);
+
+            if (input != null && input.TouchUiVisible)
+            {
+                TouchButton(RaceTouchLayout.Restart, "DE NOVO", false);
+                TouchButton(RaceTouchLayout.NextCar, "TROCAR\nCARRO", false);
+                TouchButton(RaceTouchLayout.NextTrack, "TROCAR\nPISTA", false);
+                TouchButton(RaceTouchLayout.Camera, "CAM", false);
+            }
+        }
+
+        private void Row(string label, string mine, string theirs, float labelX, float mineX, float theirsX, ref float y)
+        {
+            Text(new Rect(labelX, y, 280f, 26f), label, 16, new Color(0.8f, 0.8f, 0.8f), TextAnchor.MiddleLeft);
+            Text(new Rect(mineX, y, 220f, 26f), mine, 18, Color.white, TextAnchor.MiddleLeft);
+            if (theirs != null) Text(new Rect(theirsX, y, 220f, 26f), theirs, 18, Color.white, TextAnchor.MiddleLeft);
+            y += 30f;
+        }
+
+        private static string Reaction(LaneResult lane)
+        {
+            if (!lane.launched) return "—";
+            return Seconds(lane.reactionTime, 3) + " s" + (lane.redLight ? "  (queimou)" : "");
+        }
+
+        private static string LapTime(float seconds)
+        {
+            return seconds < 0f ? "—" : Seconds(seconds, 3) + " s";
+        }
+
+        private static string Speed(LaneResult lane)
+        {
+            return lane.finished ? Seconds(lane.trapSpeedKmh, 1) + " km/h" : "—";
+        }
+
+        private static string Status(LaneResult lane)
+        {
+            if (lane.foul != LaneFoul.None) return DragRaceSession.DescribeFoul(lane.foul);
+            return lane.finished ? "Completou" : "—";
+        }
+
+        private static string TireNote(RaceLane lane, LaneResult result)
+        {
+            float temp = result.tireTempAtLaunch;
+            if (temp < lane.spec.tireOptTempMin) return "Frio (" + Mathf.RoundToInt(temp * 100f) + "%)";
+            if (temp <= lane.spec.tireOptTempMax) return "Zona Ideal (" + Mathf.RoundToInt(temp * 100f) + "%)";
+            return "Passou do ponto (" + Mathf.RoundToInt(temp * 100f) + "%)";
+        }
+
+        /// <summary>O que a puxada gastou do carro (as três peças que mais sofreram).</summary>
+        private static string WearSummary(DragRaceSession session, LaneResult mine)
+        {
+            if (mine.wear == null) return null;
+            string prefix = session.Setup.AppliesWear ? "Desgaste da puxada: " : "Desgaste que teria na carreira: ";
+            var used = new bool[mine.wear.wearBySlot.Length];
+            string text = "";
+            for (int pick = 0; pick < 3; pick++)
+            {
+                int best = -1;
+                for (int i = 0; i < mine.wear.wearBySlot.Length; i++)
+                    if (!used[i] && mine.wear.wearBySlot[i] > 0.0005f && (best < 0 || mine.wear.wearBySlot[i] > mine.wear.wearBySlot[best]))
+                        best = i;
+                if (best < 0) break;
+                used[best] = true;
+                if (text.Length > 0) text += " · ";
+                text += ((PartSlot)best).ToLabel() + " −" + Seconds(mine.wear.wearBySlot[best] * 100f, 1) + "%";
+            }
+
+            return text.Length == 0 ? null : prefix + text;
+        }
+
+        // =====================================================================
+        //  PRIMITIVAS
+        // =====================================================================
+
+        /// <summary>Número com vírgula decimal, do jeito que se escreve no Brasil.</summary>
+        public static string Seconds(float value, int decimals)
+        {
+            string format = decimals <= 1 ? "0.0" : (decimals == 2 ? "0.00" : "0.000");
+            return value.ToString(format, System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
+        }
+
+        private void EnsureStyles()
+        {
+            if (pixel == null)
+            {
+                pixel = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+                pixel.SetPixel(0, 0, Color.white);
+                pixel.Apply();
+                pixel.hideFlags = HideFlags.HideAndDontSave;
+            }
+
+            if (labelStyle == null)
+            {
+                labelStyle = new GUIStyle(GUI.skin.label);
+                labelStyle.fontStyle = FontStyle.Bold;
+                labelStyle.wordWrap = true;
+                labelStyle.richText = false;
+            }
+        }
+
+        private void Box(Rect rect, Color color)
+        {
+            if (rect.width <= 0f || rect.height <= 0f) return;
+            Color previous = GUI.color;
+            GUI.color = color;
+            GUI.DrawTexture(rect, pixel);
+            GUI.color = previous;
+        }
+
+        private void Bulb(float cx, float cy, float radius, Color color)
+        {
+            // "Círculo" em três retângulos: combina com o resto do painel em pixel.
+            Box(new Rect(cx - radius, cy - radius * 0.5f, radius * 2f, radius), color);
+            Box(new Rect(cx - radius * 0.5f, cy - radius, radius, radius * 2f), color);
+            Box(new Rect(cx - radius * 0.8f, cy - radius * 0.8f, radius * 1.6f, radius * 1.6f), color);
+        }
+
+        private void Text(Rect rect, string text, int size, Color color, TextAnchor anchor)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            labelStyle.fontSize = size;
+            labelStyle.alignment = anchor;
+            Color previous = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, color.a * 0.85f);
+            GUI.Label(new Rect(rect.x + 1.5f, rect.y + 1.5f, rect.width, rect.height), text, labelStyle);
+            GUI.color = color;
+            GUI.Label(rect, text, labelStyle);
+            GUI.color = previous;
+        }
+
+        private void OnDestroy()
+        {
+            if (pixel != null) Destroy(pixel);
+        }
+    }
+}

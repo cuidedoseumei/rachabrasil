@@ -1,0 +1,295 @@
+using RachaBrasil.Data;
+using RachaBrasil.Garage;
+using RachaBrasil.Physics;
+
+namespace RachaBrasil.Race
+{
+    /// <summary>As fases de uma puxada, na ordem em que acontecem.</summary>
+    public enum RacePhase
+    {
+        /// <summary>Fase 1: aquecer os pneus até a Zona Ideal.</summary>
+        Burnout = 0,
+        /// <summary>Fase 2a: alinhar (Pre-Stage e Stage).</summary>
+        Staging = 1,
+        /// <summary>Fase 2b: pinheirinho correndo, segurando no freio/embreagem.</summary>
+        Tree = 2,
+        /// <summary>Fase 3: puxada e trocas de marcha.</summary>
+        Running = 3,
+        /// <summary>Fase 4: frenagem e paraquedas depois da linha de chegada.</summary>
+        Shutdown = 4,
+        Finished = 5
+    }
+
+    /// <summary>Tipo de largada.</summary>
+    public enum TreeMode
+    {
+        /// <summary>Pinheirinho completo: três âmbares, um a cada 0,5 s, e o verde.</summary>
+        Completo = 0,
+        /// <summary>Pro tree: os três âmbares juntos e o verde 0,4 s depois.</summary>
+        Pro = 1,
+        /// <summary>No Prep: largada na lanterna, sem contagem. A luz acende de surpresa.</summary>
+        Lanterna = 2
+    }
+
+    /// <summary>Onde o carro de uma pista está no ritual da largada.</summary>
+    public enum LaneStage
+    {
+        Burnout = 0,
+        RollingToLine = 1,
+        PreStaged = 2,
+        Staged = 3,
+        Running = 4,
+        Done = 5
+    }
+
+    /// <summary>O que tirou o piloto da disputa (ou invalidou a puxada).</summary>
+    public enum LaneFoul
+    {
+        None = 0,
+        /// <summary>Saiu antes do verde em pista oficial.</summary>
+        Queimou = 1,
+        /// <summary>Quebrou motor ou câmbio antes da chegada (DNF).</summary>
+        Quebrou = 2,
+        /// <summary>Não largou depois do verde.</summary>
+        NaoLargou = 3,
+        /// <summary>Largou e não chegou (parou no meio da pista).</summary>
+        NaoCompletou = 4,
+        /// <summary>O paraquedas era obrigatório e não foi aberto.</summary>
+        SemParaquedas = 5,
+        /// <summary>Não parou dentro da área de escape.</summary>
+        PassouDaAreaDeEscape = 6
+    }
+
+    public enum RaceEventType
+    {
+        BurnoutEnded = 0,
+        PreStaged = 1,
+        Staged = 2,
+        TreeActivated = 3,
+        Green = 4,
+        Launched = 5,
+        RedLight = 6,
+        Shifted = 7,
+        CrossedFinish = 8,
+        Broke = 9,
+        ParachuteOpened = 10,
+        Stopped = 11,
+        Overran = 12
+    }
+
+    /// <summary>Acontecimento da corrida, para áudio, câmeras e HUD reagirem.</summary>
+    public struct RaceEvent
+    {
+        public RaceEventType type;
+        /// <summary>Índice da pista (0 = jogador, 1 = adversário). -1 = evento geral.</summary>
+        public int lane;
+        /// <summary>Valor do evento (ex.: marcha engatada).</summary>
+        public int value;
+
+        public RaceEvent(RaceEventType type, int lane, int value = 0)
+        {
+            this.type = type;
+            this.lane = lane;
+            this.value = value;
+        }
+    }
+
+    /// <summary>
+    /// Comandos do jogador em um passo da corrida. Vêm do teclado/toque (<c>RaceInput</c>) e valem
+    /// para todas as fases: cada fase lê só o que interessa.
+    /// </summary>
+    public struct PlayerCommand
+    {
+        /// <summary>Acelerador, 0..1.</summary>
+        public float throttle;
+        /// <summary>Freio, 0..1 (fase 4).</summary>
+        public float brake;
+        /// <summary>
+        /// Segurando o freio/embreagem. Alinhado: segura o carro no Stage; SOLTAR é largar.
+        /// </summary>
+        public bool clutchHeld;
+        /// <summary>Two-step ligado (só tem efeito se o carro tiver).</summary>
+        public bool twoStep;
+        /// <summary>Pulso: subir marcha.</summary>
+        public bool shiftUp;
+        /// <summary>Pulso: abrir o paraquedas.</summary>
+        public bool parachute;
+        /// <summary>Pulso: terminar o burnout e ir alinhar.</summary>
+        public bool advance;
+    }
+
+    /// <summary>Tudo que define uma corrida antes de ela começar.</summary>
+    public sealed class RaceSetup
+    {
+        public TrackData track;
+        public RaceDistance distance = RaceDistance.M201;
+        public RaceCategory category = RaceCategory.Livre;
+        public GameMode mode = GameMode.CorridaRapida;
+
+        public CarBuild playerBuild;
+        public string playerName = "Você";
+
+        /// <summary>Carro do adversário. Nulo = puxada solo (treino / tomada de tempo).</summary>
+        public CarBuild opponentBuild;
+        public DriverProfile opponentDriver;
+        public string opponentName = "Adversário";
+
+        /// <summary>Semente da corrida: quebra, atraso do pinheirinho e reações da IA.</summary>
+        public int seed = 1;
+        public TreeMode treeMode = TreeMode.Completo;
+        /// <summary>Câmbio automático (opção das configurações).</summary>
+        public bool autoShift;
+
+        /// <summary>
+        /// "Acordo da puxada" (No Prep): metros de vantagem na largada para cada lado.
+        /// Só vale em pista sem categoria; em pista oficial é ignorado.
+        /// </summary>
+        public float playerHeadStartM;
+        public float opponentHeadStartM;
+
+        /// <summary>Só a carreira gasta peça. Corrida Rápida e Dinamômetro não mexem no carro.</summary>
+        public bool AppliesWear
+        {
+            get { return mode == GameMode.Carreira; }
+        }
+
+        public bool IsSolo
+        {
+            get { return opponentBuild == null; }
+        }
+
+        /// <summary>Monta a corrida com o tipo de largada padrão da pista (lanterna em No Prep).</summary>
+        public static RaceSetup Create(TrackData track, RaceDistance distance, CarBuild player,
+            CarBuild opponent, DriverProfile opponentDriver, int seed)
+        {
+            return new RaceSetup
+            {
+                track = track,
+                distance = distance,
+                category = track.enforcesCategories ? CategoryRules.Classify(player) : RaceCategory.Livre,
+                playerBuild = player,
+                opponentBuild = opponent,
+                opponentDriver = opponentDriver,
+                seed = seed,
+                treeMode = track.isNoPrep ? TreeMode.Lanterna : TreeMode.Completo
+            };
+        }
+
+        /// <summary>A corrida pode acontecer? Confere distância, peças inteiras e categoria do jogador.</summary>
+        public bool Validate(out string reason)
+        {
+            reason = null;
+            if (track == null)
+            {
+                reason = "Nenhuma pista escolhida.";
+                return false;
+            }
+
+            if (playerBuild == null || playerBuild.car == null)
+            {
+                reason = "Nenhum carro escolhido.";
+                return false;
+            }
+
+            RaceCategory entered = CategoryRules.ResolveCategory(track, category);
+            return CategoryRules.CanEnter(playerBuild, track, distance, entered, out reason);
+        }
+    }
+
+    /// <summary>Resultado de um dos carros.</summary>
+    public sealed class LaneResult
+    {
+        public int lane;
+        public bool isPlayer;
+        public string driverName;
+        public string carName;
+
+        public bool launched;
+        /// <summary>Tempo de reação: do verde até soltar. Negativo = saiu antes do verde.</summary>
+        public float reactionTime;
+        public bool redLight;
+
+        /// <summary>Cruzou a linha sem quebrar.</summary>
+        public bool finished;
+        /// <summary>Tempo de pista (ET). -1 se não completou.</summary>
+        public float elapsedTime = -1f;
+        public float time60ft = -1f;
+        public float time201 = -1f;
+        public float trapSpeedKmh;
+        /// <summary>Reação + tempo da saída até a linha: é o que decide a corrida.</summary>
+        public float totalTime = -1f;
+
+        public FailureType failure;
+        public float failureDistanceM;
+        public LaneFoul foul;
+        public bool parachuteRequired;
+        public bool parachuteDeployed;
+        public bool overran;
+        public float tireTempAtLaunch;
+
+        /// <summary>Desgaste da puxada (já com o dano de sair da pista). A carreira aplica no carro.</summary>
+        public WearReport wear;
+        public RunResult run;
+    }
+
+    /// <summary>Resultado da corrida.</summary>
+    public sealed class RaceResult
+    {
+        public LaneResult[] lanes;
+        /// <summary>Pista vencedora. -1 = sem vencedor.</summary>
+        public int winnerLane = -1;
+        public bool playerWon;
+        /// <summary>Diferença na linha de chegada (s). 0 quando a vitória não foi no tempo.</summary>
+        public float marginSec;
+        /// <summary>Manchete em pt-BR ("Vitória por 0,152 s", "Queimou a largada"...).</summary>
+        public string headline;
+
+        public LaneResult Player
+        {
+            get { return lanes[0]; }
+        }
+
+        public LaneResult Opponent
+        {
+            get { return lanes.Length > 1 ? lanes[1] : null; }
+        }
+    }
+
+    /// <summary>Números do ritual da corrida (o que não é física do carro).</summary>
+    public static class RaceConstants
+    {
+        /// <summary>Posição do carro no burnout, em metros a partir da linha de largada.</summary>
+        public const float BurnoutBoxM = -12f;
+        public const float PreStageM = -0.45f;
+        public const float RollSpeedMs = 3.5f;
+        public const float StageCreepSpeedMs = 0.9f;
+
+        public const float BurnoutStartTemp = 0.05f;
+        /// <summary>O burnout termina sozinho depois deste tempo.</summary>
+        public const float BurnoutMaxSec = 15f;
+        /// <summary>Pneu esfriando depois do burnout (fração da temperatura por segundo).</summary>
+        public const float StagingCoolRate = 0.012f;
+
+        /// <summary>Tempo com os dois carros alinhados antes de o pinheirinho armar.</summary>
+        public const float ArmedHoldSec = 0.35f;
+        public const float TreeDelayMinSec = 0.6f;
+        public const float TreeDelayMaxSec = 1.4f;
+        public const float FlashlightDelayMinSec = 1.0f;
+        public const float FlashlightDelayMaxSec = 3.5f;
+        public const float FullTreeIntervalSec = 0.5f;
+        public const float ProTreeDelaySec = 0.4f;
+
+        public const float AiReactionJitterSec = 0.05f;
+        /// <summary>Chance de a IA queimar a largada em pista oficial.</summary>
+        public const float AiRedLightChance = 0.04f;
+        public const float AiChuteDelaySec = 0.35f;
+
+        /// <summary>Quem não larga neste tempo depois do verde perde a puxada.</summary>
+        public const float NoLaunchTimeoutSec = 12f;
+        public const float StoppedSpeedMs = 0.5f;
+        /// <summary>Chegar ao fim da área de escape acima disto é acidente (≈ 30 km/h).</summary>
+        public const float OverrunSpeedMs = 8f;
+        public const float OverrunSuspensionDamage = 0.25f;
+        public const float OverrunTireDamage = 0.15f;
+    }
+}

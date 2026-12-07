@@ -408,13 +408,22 @@ namespace RachaBrasil.Physics
             RunAuto(s, st, driver, launchRpm, st.targetDistanceM);
             s.twoStepRpm = tunedTwoStep;
 
+            return CreateRunResult(st, distance, driver.reactionTimeSec);
+        }
+
+        /// <summary>
+        /// Monta o <see cref="RunResult"/> a partir do estado final de uma puxada — simulada ou
+        /// pilotada em tempo real pelo <c>DragRaceSession</c>.
+        /// </summary>
+        public static RunResult CreateRunResult(RunState st, RaceDistance distance, float reactionTimeSec)
+        {
             var result = new RunResult
             {
                 distance = distance,
                 finished = st.finished && !st.broken,
                 failure = st.failure,
                 failureDistanceM = st.failureDistanceM,
-                reactionTimeSec = driver.reactionTimeSec,
+                reactionTimeSec = reactionTimeSec,
                 launchRpm = st.launchRpm,
                 time60ft = st.time60ft,
                 time201 = st.time201,

@@ -143,7 +143,12 @@ namespace RachaBrasil.Data
 
             if (category == RaceCategory.Livre)
             {
-                reason = "Pista oficial: escolha uma das categorias (DA, TA, DTR, TTR, DTS ou TTS).";
+                if (build.car.Drivetrain == DrivetrainType.AWD)
+                    reason = "Tração integral não tem categoria nas pistas oficiais: só corre nas pistas No Prep.";
+                else if (!HasOfficialCategory(build))
+                    reason = "Este carro não se enquadra em nenhuma categoria oficial: só corre nas pistas No Prep.";
+                else
+                    reason = "Pista oficial: escolha uma das categorias (DA, TA, DTR, TTR, DTS ou TTS).";
                 return false;
             }
 

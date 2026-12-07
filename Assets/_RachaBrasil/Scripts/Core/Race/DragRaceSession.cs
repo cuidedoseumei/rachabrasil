@@ -1,0 +1,710 @@
+using System;
+using RachaBrasil.Data;
+using RachaBrasil.Garage;
+using RachaBrasil.Physics;
+using UnityEngine;
+
+namespace RachaBrasil.Race
+{
+    /// <summary>
+    /// A corrida inteira, do burnout à parada, sem depender de cena: é uma máquina de estados que
+    /// anda em passo fixo (<see cref="PhysicsConstants.FixedDt"/>). O <c>DragRaceManager</c>
+    /// só entrega os comandos do jogador a cada passo e avisa a tela do que aconteceu.
+    ///
+    /// Fases (vistas pelo jogador):
+    ///   1. Burnout   — segurar o acelerador até a Zona Ideal de temperatura.
+    ///   2. Staging   — o carro rola até o Pre-Stage; segurar o freio/embreagem acende o Stage.
+    ///      Tree      — com os dois alinhados o pinheirinho arma; SOLTAR o freio/embreagem larga.
+    ///   3. Running   — acelerador e trocas de marcha.
+    ///   4. Shutdown  — freio e paraquedas depois da linha.
+    ///
+    /// Cada carro percorre o ritual no seu ritmo (<see cref="LaneStage"/>); a fase da corrida
+    /// acompanha o carro do jogador.
+    /// </summary>
+    public sealed class DragRaceSession
+    {
+        private readonly System.Random random;
+        private float greenClock = -1f;
+        private bool anyRedLight;
+
+        public RaceSetup Setup { get; private set; }
+        public RacePhase Phase { get; private set; }
+        public ChristmasTree Tree { get; private set; }
+        /// <summary>Índice 0 = jogador; índice 1 = adversário (se houver).</summary>
+        public RaceLane[] Lanes { get; private set; }
+        public RaceResult Result { get; private set; }
+
+        /// <summary>Tempo desde o início da corrida (s).</summary>
+        public float Clock { get; private set; }
+        /// <summary>Tempo dentro da fase atual (s).</summary>
+        public float PhaseClock { get; private set; }
+
+        public float RaceDistanceM { get; private set; }
+        public float ShutdownLengthM { get; private set; }
+        /// <summary>Queimar a largada desclassifica (pista oficial). Em No Prep vale o acordo da puxada.</summary>
+        public bool RedLightDisqualifies { get; private set; }
+        /// <summary>Faltas depois da chegada (paraquedas, área de escape) desclassificam (pista oficial).</summary>
+        public bool ShutdownRulesEnforced { get; private set; }
+
+        public event Action<RacePhase> PhaseChanged;
+        public event Action<RaceEvent> EventRaised;
+
+        public RaceLane Player
+        {
+            get { return Lanes[0]; }
+        }
+
+        public RaceLane Opponent
+        {
+            get { return Lanes.Length > 1 ? Lanes[1] : null; }
+        }
+
+        public bool IsFinished
+        {
+            get { return Phase == RacePhase.Finished; }
+        }
+
+        public DragRaceSession(RaceSetup setup)
+        {
+            if (setup == null) throw new ArgumentNullException("setup");
+            if (setup.track == null) throw new ArgumentException("RaceSetup sem pista.");
+            if (setup.playerBuild == null) throw new ArgumentException("RaceSetup sem carro do jogador.");
+
+            Setup = setup;
+            random = new System.Random(setup.seed * 7919 + 104729);
+            Tree = new ChristmasTree(setup.treeMode);
+            RaceDistanceM = setup.distance.Meters();
+            ShutdownLengthM = setup.track.GetShutdownLengthM(setup.distance);
+            RedLightDisqualifies = setup.track.redLightDisqualifies && setup.treeMode != TreeMode.Lanterna;
+            ShutdownRulesEnforced = setup.track.enforcesCategories;
+            Phase = RacePhase.Burnout;
+
+            bool allowDeal = !setup.track.enforcesCategories;
+            Lanes = new RaceLane[setup.IsSolo ? 1 : 2];
+            Lanes[0] = CreateLane(0, true, setup.playerName, setup.playerBuild, null,
+                allowDeal ? setup.playerHeadStartM : 0f);
+            if (!setup.IsSolo)
+            {
+                DriverProfile driver = setup.opponentDriver ?? DriverProfile.FromSkill(0.5f);
+                Lanes[1] = CreateLane(1, false, setup.opponentName, setup.opponentBuild, driver,
+                    allowDeal ? setup.opponentHeadStartM : 0f);
+            }
+        }
+
+        private RaceLane CreateLane(int index, bool isPlayer, string name, CarBuild build, DriverProfile driver, float headStart)
+        {
+            var lane = new RaceLane
+            {
+                index = index,
+                isPlayer = isPlayer,
+                driverName = name,
+                build = build,
+                driver = driver,
+                spec = CarPhysicsCalculator.BuildSpec(build, Setup.track),
+                headStartM = Mathf.Clamp(headStart, 0f, RaceDistanceM * 0.5f)
+            };
+            lane.burnoutRpm = lane.spec.idleRpm;
+
+            if (!isPlayer)
+            {
+                VehicleSpec s = lane.spec;
+                float zoneMid = (s.tireOptTempMin + s.tireOptTempMax) * 0.5f;
+                float zoneHalf = (s.tireOptTempMax - s.tireOptTempMin) * 0.5f;
+                // Piloto fraco erra mais o ponto do burnout (para os dois lados).
+                float error = (1f - Mathf.Clamp01(driver.throttleControl)) * 1.6f * zoneHalf * Signed();
+                lane.aiBurnoutTarget = Mathf.Clamp(zoneMid + zoneHalf * 0.35f + error, 0.08f, 0.98f);
+                lane.aiStageDelay = 0.5f + 1.0f * (float)random.NextDouble();
+
+                // A IA "acerta" o próprio giro de largada.
+                float launchRpm = driver.launchRpm;
+                if (launchRpm <= 0f)
+                    launchRpm = s.hasTwoStep && !driver.optimizeLaunch
+                        ? s.twoStepRpm
+                        : CarPhysicsCalculator.FindBestLaunchRpm(s, driver, lane.aiBurnoutTarget);
+                lane.aiLaunchRpm = launchRpm;
+                if (s.hasTwoStep) s.twoStepRpm = Mathf.Clamp(launchRpm, s.idleRpm + 600f, s.revLimitRpm - 200f);
+            }
+
+            return lane;
+        }
+
+        // =====================================================================
+        //  PASSO
+        // =====================================================================
+
+        /// <summary>Avança a corrida um passo fixo com os comandos do jogador.</summary>
+        public void Tick(PlayerCommand command)
+        {
+            if (Phase == RacePhase.Finished) return;
+
+            float dt = PhysicsConstants.FixedDt;
+            Clock += dt;
+            PhaseClock += dt;
+
+            if (Tree.Tick(dt))
+            {
+                greenClock = Clock;
+                Raise(RaceEventType.Green, -1);
+            }
+
+            for (int i = 0; i < Lanes.Length; i++)
+                UpdateLane(Lanes[i], command, dt);
+
+            TryActivateTree();
+            UpdatePhase();
+        }
+
+        /// <summary>
+        /// Roda o resto da corrida de uma vez, com o jogador sem tocar em nada além do freio.
+        /// Serve para pular a espera quando o jogador já parou e o adversário ainda está na pista.
+        /// </summary>
+        public void RunToEnd(int maxSteps = 120 * 180)
+        {
+            var idle = new PlayerCommand { brake = 1f, parachute = true };
+            for (int i = 0; i < maxSteps && Phase != RacePhase.Finished; i++)
+                Tick(idle);
+        }
+
+        private void UpdateLane(RaceLane lane, PlayerCommand command, float dt)
+        {
+            switch (lane.stage)
+            {
+                case LaneStage.Burnout:
+                    UpdateBurnout(lane, command, dt);
+                    break;
+                case LaneStage.RollingToLine:
+                    UpdateRolling(lane, dt);
+                    break;
+                case LaneStage.PreStaged:
+                    UpdatePreStaged(lane, command, dt);
+                    break;
+                case LaneStage.Staged:
+                    UpdateStaged(lane, command, dt);
+                    break;
+                case LaneStage.Running:
+                    UpdateRunning(lane, command, dt);
+                    break;
+            }
+        }
+
+        // ------------------------------------------------------------ fase 1
+
+        private void UpdateBurnout(RaceLane lane, PlayerCommand command, float dt)
+        {
+            VehicleSpec s = lane.spec;
+            float throttle = lane.isPlayer
+                ? Mathf.Clamp01(command.throttle)
+                : (lane.tireTemp01 < lane.aiBurnoutTarget ? 1f : 0f);
+
+            lane.burnoutTime += dt;
+            lane.burnoutThrottle = throttle;
+            lane.tireTemp01 = CarPhysicsCalculator.UpdateBurnoutTemp(s, lane.tireTemp01, throttle, dt,
+                ref lane.burnoutOverheatSec);
+
+            float targetRpm = Mathf.Lerp(s.idleRpm, s.revLimitRpm * 0.92f, throttle);
+            lane.burnoutRpm = Mathf.MoveTowards(lane.burnoutRpm, targetRpm,
+                PhysicsConstants.FreeRevRateRpmPerSec * 0.7f * dt);
+
+            bool done = lane.isPlayer
+                ? command.advance || lane.burnoutTime >= RaceConstants.BurnoutMaxSec
+                : lane.tireTemp01 >= lane.aiBurnoutTarget && lane.burnoutTime >= 1.0f;
+            if (!done) return;
+
+            lane.burnoutThrottle = 0f;
+            int seed = unchecked(Setup.seed * 31 + lane.index * 7919 + 17);
+            lane.state = CarPhysicsCalculator.CreateRunState(s, Setup.distance, RunOptions.Race(seed, lane.tireTemp01));
+            lane.state.rpm = lane.burnoutRpm;
+            lane.state.targetDistanceM = RaceDistanceM - lane.headStartM;
+            lane.stage = LaneStage.RollingToLine;
+            Raise(RaceEventType.BurnoutEnded, lane.index);
+        }
+
+        // ------------------------------------------------------------ fase 2
+
+        private void UpdateRolling(RaceLane lane, float dt)
+        {
+            Cool(lane, dt);
+            StepStaged(lane, new DriverInput(), dt);
+            lane.stagingX = Mathf.MoveTowards(lane.stagingX, RaceConstants.PreStageM, RaceConstants.RollSpeedMs * dt);
+            if (lane.stagingX < RaceConstants.PreStageM) return;
+
+            lane.stage = LaneStage.PreStaged;
+            lane.stageTimer = 0f;
+            Tree.SetBeams(lane.index, true, false);
+            Raise(RaceEventType.PreStaged, lane.index);
+        }
+
+        private void UpdatePreStaged(RaceLane lane, PlayerCommand command, float dt)
+        {
+            Cool(lane, dt);
+            lane.stageTimer += dt;
+
+            var input = new DriverInput();
+            bool wantsStage;
+            if (lane.isPlayer)
+            {
+                input.throttle = command.throttle;
+                input.twoStep = command.twoStep;
+                wantsStage = command.clutchHeld;
+            }
+            else
+            {
+                // Cortesia de pista: a IA só entra no Stage depois que o jogador saiu do burnout.
+                wantsStage = lane.stageTimer >= lane.aiStageDelay && Player.stage != LaneStage.Burnout;
+            }
+
+            StepStaged(lane, input, dt);
+            if (!wantsStage) return;
+
+            lane.stagingX = Mathf.MoveTowards(lane.stagingX, 0f, RaceConstants.StageCreepSpeedMs * dt);
+            if (lane.stagingX < 0f) return;
+
+            lane.stage = LaneStage.Staged;
+            lane.armedTime = 0f;
+            Tree.SetBeams(lane.index, true, true);
+            Raise(RaceEventType.Staged, lane.index);
+        }
+
+        private void UpdateStaged(RaceLane lane, PlayerCommand command, float dt)
+        {
+            Cool(lane, dt);
+
+            DriverInput input;
+            bool armed;
+            bool launchNow = false;
+            if (lane.isPlayer)
+            {
+                input = new DriverInput { throttle = command.throttle, twoStep = command.twoStep };
+                armed = command.clutchHeld;
+                // Depois que o pinheirinho armou, soltar o freio/embreagem É largar.
+                if (Tree.IsActive) launchNow = !command.clutchHeld;
+            }
+            else
+            {
+                // A IA sobe o giro (e enche a turbina no two-step) assim que alinha.
+                input = CarPhysicsCalculator.ComputeAutoInput(lane.spec, lane.state, lane.driver, lane.aiLaunchRpm);
+                input.launch = false;
+                armed = true;
+                if (Tree.IsActive) launchNow = Clock >= lane.aiLaunchClock;
+            }
+
+            lane.armedTime = armed ? lane.armedTime + dt : 0f;
+
+            if (launchNow)
+            {
+                Launch(lane);
+                input.launch = true;
+            }
+            else if (Tree.IsGreen && Clock - greenClock >= RaceConstants.NoLaunchTimeoutSec)
+            {
+                lane.neverLaunched = true;
+                lane.stopped = true;
+                lane.stage = LaneStage.Done;
+                return;
+            }
+
+            StepStaged(lane, input, dt);
+        }
+
+        private void StepStaged(RaceLane lane, DriverInput input, float dt)
+        {
+            lane.lastInput = input;
+            CarPhysicsCalculator.Step(lane.spec, lane.state, input, dt);
+        }
+
+        private void Cool(RaceLane lane, float dt)
+        {
+            lane.tireTemp01 = Mathf.Max(0f, lane.tireTemp01 - RaceConstants.StagingCoolRate * lane.tireTemp01 * dt);
+        }
+
+        private void TryActivateTree()
+        {
+            if (Tree.IsActive) return;
+            for (int i = 0; i < Lanes.Length; i++)
+            {
+                RaceLane lane = Lanes[i];
+                if (lane.stage != LaneStage.Staged || lane.armedTime < RaceConstants.ArmedHoldSec) return;
+            }
+
+            bool flashlight = Tree.Mode == TreeMode.Lanterna;
+            float min = flashlight ? RaceConstants.FlashlightDelayMinSec : RaceConstants.TreeDelayMinSec;
+            float max = flashlight ? RaceConstants.FlashlightDelayMaxSec : RaceConstants.TreeDelayMaxSec;
+            Tree.Activate(Mathf.Lerp(min, max, (float)random.NextDouble()));
+            float scheduledGreen = Clock + Tree.TimeToGreen;
+
+            for (int i = 0; i < Lanes.Length; i++)
+            {
+                RaceLane lane = Lanes[i];
+                if (lane.isPlayer) continue;
+
+                float reaction = lane.driver.reactionTimeSec + RaceConstants.AiReactionJitterSec * Signed();
+                reaction = Mathf.Max(0.01f, reaction);
+                // De vez em quando a IA também queima (só onde existe luz vermelha).
+                if (RedLightDisqualifies && random.NextDouble() < RaceConstants.AiRedLightChance)
+                    reaction = -(0.01f + 0.08f * (float)random.NextDouble());
+                lane.aiReaction = reaction;
+                lane.aiLaunchClock = scheduledGreen + reaction;
+            }
+
+            Raise(RaceEventType.TreeActivated, -1);
+        }
+
+        private void Launch(RaceLane lane)
+        {
+            lane.launched = true;
+            lane.launchClock = Clock;
+            lane.reactionTime = Tree.IsGreen ? Tree.TimeSinceGreen : -Tree.TimeToGreen;
+            lane.tireTempAtLaunch = lane.tireTemp01;
+            lane.state.tireTemp01 = lane.tireTemp01;
+            lane.state.burnoutOverheatSec = lane.burnoutOverheatSec;
+            lane.stage = LaneStage.Running;
+            Raise(RaceEventType.Launched, lane.index);
+
+            if (lane.reactionTime >= 0f) return;
+
+            if (RedLightDisqualifies)
+            {
+                // Só o primeiro a sair leva a luz vermelha.
+                if (anyRedLight) return;
+                anyRedLight = true;
+                lane.redLight = true;
+                Tree.Red[lane.index] = true;
+                Raise(RaceEventType.RedLight, lane.index);
+                return;
+            }
+
+            // No Prep: saiu "no susto". Não desclassifica, mas o outro sai junto assim que vê.
+            for (int i = 0; i < Lanes.Length; i++)
+            {
+                RaceLane other = Lanes[i];
+                if (other == lane || other.isPlayer || other.launched) continue;
+                other.aiLaunchClock = Mathf.Min(other.aiLaunchClock, Clock + Mathf.Abs(other.aiReaction));
+            }
+        }
+
+        // -------------------------------------------------------- fases 3 e 4
+
+        private void UpdateRunning(RaceLane lane, PlayerCommand command, float dt)
+        {
+            VehicleSpec s = lane.spec;
+            RunState st = lane.state;
+            bool crossed = st.finished;
+            bool wasBroken = st.broken;
+            bool hadChute = st.parachuteDeployed;
+            int gearBefore = st.gear;
+
+            DriverInput input;
+            if (lane.isPlayer)
+            {
+                input = new DriverInput
+                {
+                    throttle = command.throttle,
+                    brake = command.brake,
+                    parachute = command.parachute,
+                    shiftUp = command.shiftUp ||
+                              (Setup.autoShift && CarPhysicsCalculator.ShouldShiftUp(s, st))
+                };
+            }
+            else
+            {
+                input = CarPhysicsCalculator.ComputeAutoInput(s, st, lane.driver, lane.aiLaunchRpm);
+                if (crossed || wasBroken)
+                {
+                    float sinceFinish = lane.finishClock >= 0f ? Clock - lane.finishClock : 1f;
+                    input.parachute = (lane.parachuteRequired || input.parachute) &&
+                                      sinceFinish >= RaceConstants.AiChuteDelaySec;
+                }
+            }
+
+            lane.lastInput = input;
+            CarPhysicsCalculator.Step(s, st, input, dt);
+
+            if (st.gear != gearBefore) Raise(RaceEventType.Shifted, lane.index, st.gear);
+            if (st.parachuteDeployed && !hadChute) Raise(RaceEventType.ParachuteOpened, lane.index);
+            if (st.broken && !wasBroken) Raise(RaceEventType.Broke, lane.index, (int)st.failure);
+
+            if (st.finished && !crossed)
+            {
+                lane.finishClock = lane.launchClock + st.finishTimeFromLaunch;
+                if (!st.broken)
+                    lane.parachuteRequired = CarPhysicsCalculator.IsParachuteRequired(s, Setup.track, Setup.distance,
+                        st.finishSpeedMs * PhysicsConstants.MsToKmh);
+                Raise(RaceEventType.CrossedFinish, lane.index);
+            }
+
+            // Área de escape: acabou a pista.
+            float pastFinish = st.distanceM - st.targetDistanceM;
+            if (pastFinish >= ShutdownLengthM)
+            {
+                if (st.speedMs > RaceConstants.OverrunSpeedMs)
+                {
+                    lane.overran = true;
+                    Raise(RaceEventType.Overran, lane.index);
+                }
+
+                st.speedMs = 0f;
+                st.wheelSpeedMs = 0f;
+                st.accelMs2 = 0f;
+                Stop(lane);
+                return;
+            }
+
+            if ((st.finished || st.broken) && st.speedMs <= RaceConstants.StoppedSpeedMs)
+            {
+                Stop(lane);
+                return;
+            }
+
+            // Largou e ficou pelo caminho (tirou o pé, por exemplo).
+            if (!st.finished && !st.broken && st.time >= PhysicsConstants.MaxRunTimeSec)
+            {
+                lane.timedOut = true;
+                Stop(lane);
+            }
+        }
+
+        private void Stop(RaceLane lane)
+        {
+            lane.stopped = true;
+            lane.stage = LaneStage.Done;
+            Raise(RaceEventType.Stopped, lane.index);
+        }
+
+        // =====================================================================
+        //  FASES
+        // =====================================================================
+
+        private void UpdatePhase()
+        {
+            bool allDone = true;
+            for (int i = 0; i < Lanes.Length; i++)
+                if (Lanes[i].stage != LaneStage.Done) allDone = false;
+
+            if (allDone)
+            {
+                Result = BuildResult();
+                SetPhase(RacePhase.Finished);
+                return;
+            }
+
+            RaceLane player = Player;
+            RacePhase phase;
+            switch (player.stage)
+            {
+                case LaneStage.Burnout:
+                    phase = RacePhase.Burnout;
+                    break;
+                case LaneStage.RollingToLine:
+                case LaneStage.PreStaged:
+                    phase = RacePhase.Staging;
+                    break;
+                case LaneStage.Staged:
+                    phase = Tree.IsActive ? RacePhase.Tree : RacePhase.Staging;
+                    break;
+                case LaneStage.Running:
+                    phase = player.state.finished || player.state.broken ? RacePhase.Shutdown : RacePhase.Running;
+                    break;
+                default:
+                    phase = RacePhase.Shutdown; // jogador parado, esperando o adversário
+                    break;
+            }
+
+            SetPhase(phase);
+        }
+
+        private void SetPhase(RacePhase phase)
+        {
+            if (phase == Phase) return;
+            Phase = phase;
+            PhaseClock = 0f;
+            Action<RacePhase> handler = PhaseChanged;
+            if (handler != null) handler(phase);
+        }
+
+        private void Raise(RaceEventType type, int lane, int value = 0)
+        {
+            Action<RaceEvent> handler = EventRaised;
+            if (handler != null) handler(new RaceEvent(type, lane, value));
+        }
+
+        /// <summary>Número aleatório em [-1, 1].</summary>
+        private float Signed()
+        {
+            return (float)(random.NextDouble() * 2.0 - 1.0);
+        }
+
+        // =====================================================================
+        //  RESULTADO
+        // =====================================================================
+
+        private RaceResult BuildResult()
+        {
+            var result = new RaceResult { lanes = new LaneResult[Lanes.Length] };
+            for (int i = 0; i < Lanes.Length; i++)
+                result.lanes[i] = BuildLaneResult(Lanes[i]);
+
+            DecideWinner(result);
+            return result;
+        }
+
+        private LaneResult BuildLaneResult(RaceLane lane)
+        {
+            RunState st = lane.state;
+            RunResult run = CarPhysicsCalculator.CreateRunResult(st, Setup.distance, lane.reactionTime);
+            var r = new LaneResult
+            {
+                lane = lane.index,
+                isPlayer = lane.isPlayer,
+                driverName = lane.driverName,
+                carName = lane.build.car.displayName,
+                launched = lane.launched,
+                reactionTime = lane.reactionTime,
+                redLight = lane.redLight,
+                finished = lane.launched && run.finished,
+                time60ft = st.time60ft,
+                time201 = st.time201,
+                failure = st.failure,
+                failureDistanceM = st.failureDistanceM,
+                parachuteRequired = lane.parachuteRequired,
+                parachuteDeployed = st.parachuteDeployed,
+                overran = lane.overran,
+                tireTempAtLaunch = lane.tireTempAtLaunch,
+                run = run
+            };
+
+            if (r.finished)
+            {
+                r.elapsedTime = run.elapsedTime;
+                r.trapSpeedKmh = run.trapSpeedKmh;
+                r.totalTime = lane.reactionTime + run.timeFromLaunch;
+            }
+
+            if (lane.redLight) r.foul = LaneFoul.Queimou;
+            else if (st.broken) r.foul = LaneFoul.Quebrou;
+            else if (lane.neverLaunched || !lane.launched) r.foul = LaneFoul.NaoLargou;
+            else if (lane.timedOut || !st.finished) r.foul = LaneFoul.NaoCompletou;
+            else if (lane.overran) r.foul = LaneFoul.PassouDaAreaDeEscape;
+            else if (lane.parachuteRequired && !st.parachuteDeployed) r.foul = LaneFoul.SemParaquedas;
+
+            r.wear = CarPhysicsCalculator.ComputeWear(lane.spec, run);
+            if (lane.overran)
+            {
+                r.wear.wearBySlot[(int)PartSlot.Suspensao] += RaceConstants.OverrunSuspensionDamage;
+                r.wear.wearBySlot[(int)PartSlot.Pneus] += RaceConstants.OverrunTireDamage;
+            }
+
+            return r;
+        }
+
+        /// <summary>A falta desclassifica nesta pista?</summary>
+        private bool Disqualifies(LaneFoul foul)
+        {
+            switch (foul)
+            {
+                case LaneFoul.None:
+                    return false;
+                case LaneFoul.SemParaquedas:
+                case LaneFoul.PassouDaAreaDeEscape:
+                    return ShutdownRulesEnforced;
+                default:
+                    return true;
+            }
+        }
+
+        /// <summary>
+        /// Regras de vitória:
+        ///   1. Queimou (pista oficial) perde na hora — "o primeiro erro é o pior".
+        ///   2. Quem não completa (quebrou, não largou, parou) perde para quem completou.
+        ///   3. Falta depois da chegada (paraquedas, área de escape) desclassifica em pista oficial.
+        ///   4. Entre dois carros válidos, ganha quem cruza a linha primeiro (reação + tempo).
+        /// Em No Prep só valem as regras 2 e 4: chegou na frente, levou.
+        /// </summary>
+        private void DecideWinner(RaceResult result)
+        {
+            LaneResult player = result.lanes[0];
+            if (result.lanes.Length == 1)
+            {
+                bool valid = player.finished && !Disqualifies(player.foul);
+                result.winnerLane = valid ? 0 : -1;
+                result.playerWon = valid;
+                result.headline = valid
+                    ? "Puxada válida: " + FormatTime(player.elapsedTime) + " s a " + FormatSpeed(player.trapSpeedKmh) + " km/h"
+                    : "Puxada invalidada: " + DescribeFoul(player.foul);
+                return;
+            }
+
+            LaneResult rival = result.lanes[1];
+            int winner;
+            string reason;
+
+            if (player.redLight != rival.redLight)
+            {
+                winner = player.redLight ? 1 : 0;
+                reason = (player.redLight ? "Você queimou" : rival.driverName + " queimou") + " a largada";
+            }
+            else if (player.finished != rival.finished)
+            {
+                winner = player.finished ? 0 : 1;
+                LaneResult loser = player.finished ? rival : player;
+                reason = (loser.isPlayer ? "Você: " : loser.driverName + ": ") + DescribeFoul(loser.foul);
+            }
+            else if (!player.finished)
+            {
+                winner = -1;
+                reason = "Ninguém completou a puxada";
+            }
+            else
+            {
+                bool playerOut = Disqualifies(player.foul);
+                bool rivalOut = Disqualifies(rival.foul);
+                if (playerOut != rivalOut)
+                {
+                    winner = playerOut ? 1 : 0;
+                    LaneResult loser = playerOut ? player : rival;
+                    reason = (loser.isPlayer ? "Você: " : loser.driverName + ": ") + DescribeFoul(loser.foul);
+                }
+                else
+                {
+                    float playerClock = Lanes[0].finishClock;
+                    float rivalClock = Lanes[1].finishClock;
+                    winner = playerClock <= rivalClock ? 0 : 1;
+                    result.marginSec = Mathf.Abs(playerClock - rivalClock);
+                    reason = "por " + FormatTime(result.marginSec) + " s";
+                }
+            }
+
+            result.winnerLane = winner;
+            result.playerWon = winner == 0;
+            if (winner < 0) result.headline = reason;
+            else if (result.marginSec > 0f || reason.StartsWith("por "))
+                result.headline = (winner == 0 ? "Vitória " : "Derrota ") + reason;
+            else
+                result.headline = (winner == 0 ? "Vitória — " : "Derrota — ") + reason;
+        }
+
+        /// <summary>Texto em pt-BR de uma falta.</summary>
+        public static string DescribeFoul(LaneFoul foul)
+        {
+            switch (foul)
+            {
+                case LaneFoul.Queimou: return "queimou a largada";
+                case LaneFoul.Quebrou: return "quebrou";
+                case LaneFoul.NaoLargou: return "não largou";
+                case LaneFoul.NaoCompletou: return "não completou a puxada";
+                case LaneFoul.SemParaquedas: return "não abriu o paraquedas obrigatório";
+                case LaneFoul.PassouDaAreaDeEscape: return "não parou na área de escape";
+                default: return "sem faltas";
+            }
+        }
+
+        private static string FormatTime(float seconds)
+        {
+            return seconds.ToString("F3", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
+        }
+
+        private static string FormatSpeed(float kmh)
+        {
+            return kmh.ToString("F0", System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+}
