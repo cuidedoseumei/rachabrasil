@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Roda os testes EditMode do jogo (Assets/_RachaBrasil/Tests/EditMode) fora do Unity,
+    com o NUnit de verdade e os mesmos stubs de UnityEngine do BalanceSim.
+    Uso: dotnet test Tools/CoreTests
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>RachaBrasil.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/_RachaBrasil/Scripts/Core/**/*.cs" LinkBase="Core" />
+    <Compile Include="../../Assets/_RachaBrasil/Tests/EditMode/**/*.cs" LinkBase="Tests" />
+    <Compile Include="../BalanceSim/UnityStubs.cs" Link="UnityStubs.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- NUnit 3.x: mesma família de API (Assert clássico) do Unity Test Framework. -->
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+  </ItemGroup>
+</Project>

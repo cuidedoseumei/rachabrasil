@@ -1,0 +1,51 @@
+# ---- Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/Assets/Plugins/Editor/JetBrains*
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+
+# ---- IDEs / projetos gerados pelo Unity
+.vs/
+.idea/
+.vscode/
+.gradle/
+/*.csproj
+/*.sln
+*.suo
+*.user
+*.userprefs
+*.unityproj
+*.booproj
+*.tmp
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# ---- Builds
+*.apk
+*.aab
+*.unitypackage
+*.app
+*.ipa
+
+# ---- Ferramentas .NET fora do Unity (Tools/)
+Tools/**/bin/
+Tools/**/obj/
+TestResults/
+
+# ---- SO
+.DS_Store
+Thumbs.db

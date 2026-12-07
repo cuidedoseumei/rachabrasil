@@ -1,0 +1,480 @@
+using System;
+using RachaBrasil.Data;
+using UnityEngine;
+
+namespace RachaBrasil.Physics
+{
+    /// <summary>
+    /// Simulação longitudinal da puxada. <see cref="Step"/> é o único integrador do jogo: o
+    /// <c>DragRaceManager</c> (Etapa 2) o chama em tempo real com os comandos do jogador, e
+    /// <see cref="SimulateRun"/> o chama em laço com o piloto automático (IA, previsões, fantasmas).
+    /// </summary>
+    public static partial class CarPhysicsCalculator
+    {
+        // =====================================================================
+        //  ESTADO INICIAL
+        // =====================================================================
+
+        /// <summary>Cria o estado de um carro alinhado, pronto para a largada.</summary>
+        public static RunState CreateRunState(VehicleSpec s, RaceDistance distance, RunOptions options)
+        {
+            var st = new RunState
+            {
+                targetDistanceM = distance.Meters(),
+                rpm = s.idleRpm,
+                gear = 1,
+                tireTemp01 = options.tireTemp01 >= 0f
+                    ? Mathf.Clamp01(options.tireTemp01)
+                    : (s.tireOptTempMin + s.tireOptTempMax) * 0.5f,
+                burnoutOverheatSec = options.burnoutOverheatSec,
+                allowFailures = options.allowFailures
+            };
+
+            if (options.allowFailures)
+            {
+                // A quebra acontece quando o risco acumulado ∫λ dt cruza um limiar sorteado
+                // (distribuição exponencial): P(quebrar) = 1 − exp(−∫λ dt).
+                var random = new System.Random(options.seed);
+                st.engineFailThreshold = SampleFailureThreshold(random);
+                st.gearboxFailThreshold = SampleFailureThreshold(random);
+            }
+
+            return st;
+        }
+
+        private static float SampleFailureThreshold(System.Random random)
+        {
+            double u = random.NextDouble(); // [0, 1)
+            return (float)(-Math.Log(1.0 - u));
+        }
+
+        // =====================================================================
+        //  PASSO DA SIMULAÇÃO
+        // =====================================================================
+
+        /// <summary>
+        /// Avança a puxada em <paramref name="dt"/> segundos. Use sempre
+        /// <see cref="PhysicsConstants.FixedDt"/> para manter o determinismo.
+        ///
+        /// Antes da largada: o motor sobe de giro livre (ou segura no two-step) e a turbina enche.
+        /// Depois: força do motor → limite de tração → patinação → arrasto → aceleração.
+        /// Depois da chegada o mesmo passo cuida da frenagem e do paraquedas.
+        /// </summary>
+        public static void Step(VehicleSpec s, RunState st, DriverInput input, float dt)
+        {
+            float throttle = st.broken ? 0f : Mathf.Clamp01(input.throttle);
+            st.throttle = throttle;
+
+            if (!st.launched)
+            {
+                StepStaged(s, st, input, throttle, dt);
+                return;
+            }
+
+            if (input.parachute) st.parachuteDeployed = true;
+            if (st.parachuteDeployed) st.parachuteTimer += dt;
+
+            // ------------------------------------------------------------- troca
+            if (!st.broken && input.shiftUp && st.shiftTimer <= 0f && st.gear < s.gearCount)
+            {
+                st.gear++;
+                st.shiftTimer = s.shiftTimeSec;
+                st.shiftCount++;
+            }
+
+            bool shifting = st.shiftTimer > 0f;
+            if (shifting) st.shiftTimer -= dt;
+
+            // -------------------------------------------------------------- giro
+            // O giro acompanha a RODA de tração (que pode estar girando mais rápido que o chão).
+            // Na 1ª marcha a embreagem patina logo após a largada: o giro não cai abaixo de um piso
+            // que decai a partir do giro de saída.
+            float radius = s.tireRadiusM;
+            float ratio = s.gearRatios[st.gear - 1] * s.finalDrive;
+            float rpmPerMs = 60f * ratio / (2f * Mathf.PI * radius);
+            float speed = st.speedMs;
+            if (st.wheelSpeedMs < speed) st.wheelSpeedMs = speed;
+
+            float floorRpm = ClutchFloorRpm(s, st);
+            float coupledRpm = st.wheelSpeedMs * rpmPerMs;
+            bool clutchSlipping = coupledRpm < floorRpm;
+            float rpm = Mathf.Max(coupledRpm, floorRpm);
+            st.onLimiter = !st.broken && rpm >= s.revLimitRpm;
+            if (rpm > s.revLimitRpm) rpm = s.revLimitRpm;
+            if (st.broken) rpm = Mathf.MoveTowards(st.rpm, 0f, 5000f * dt);
+            st.rpm = rpm;
+
+            // ------------------------------------------------------------- turbo
+            // Troca comum tira o pé (a pressão cai); engate rápido mantém a turbina cheia.
+            float boostThrottle = shifting && !s.powerShift ? 0f : throttle;
+            st.boostBar = UpdateBoost(s, st.boostBar, rpm, boostThrottle, 1f, dt);
+
+            // ------------------------------------------------------------- motor
+            float lean = 0f;
+            float torque = st.broken ? 0f : EngineTorqueKgfm(s, rpm, st.boostBar, throttle, out lean);
+            if (st.onLimiter && torque > 0f) torque *= PhysicsConstants.LimiterTorqueFactor;
+
+            float driveTorque = torque;
+            if (shifting) driveTorque = s.powerShift ? torque * PhysicsConstants.PowerShiftTorqueFactor : 0f;
+            float engineForce = driveTorque * PhysicsConstants.KgfmToNm * ratio * s.drivetrainEfficiency / radius;
+
+            // ------------------------------------------------------- resistências
+            float weight = s.massKg * PhysicsConstants.Gravity;
+            float dragArea = s.dragArea;
+            if (st.parachuteDeployed)
+                dragArea += PhysicsConstants.ParachuteCdA *
+                            Mathf.Clamp01(st.parachuteTimer / PhysicsConstants.ParachuteDeployTimeSec);
+            float dragForce = 0.5f * s.airDensity * dragArea * speed * speed;
+            float rollingForce = speed > 0.05f ? s.rollingResistance * weight : 0f;
+            float brakeForce = speed > 0.05f ? Mathf.Clamp01(input.brake) * s.brakingMu * weight : 0f;
+            float resistance = dragForce + rollingForce + brakeForce;
+
+            // ------------------------------------------------------------ tração
+            // Dois corpos: o CARRO (massa + rodas livres) e o conjunto GIRANTE (rodas de tração +
+            // inércia do motor refletida pela marcha, quando a embreagem está casada).
+            float wheelMass = PhysicsConstants.WheelInertiaKgM2 / (radius * radius);
+            int drivenWheels = s.drivetrain == DrivetrainType.AWD ? 4 : 2;
+            float rotatingMass = drivenWheels * wheelMass;
+            if (!clutchSlipping && !shifting && !st.broken) rotatingMass += EngineEquivalentMass(s, ratio);
+            float carMass = s.massKg + (4 - drivenWheels) * wheelMass;
+
+            float mu = s.muPeak * TireTempGripFactor(s, st.tireTemp01);
+            bool liftLimited;
+            float tractionLimit = TractionLimitN(s, mu, out liftLimited);
+
+            // Se o pneu segurar tudo, carro e roda aceleram juntos; isso exige do contato pneu-solo
+            // a força "contactForce". Se ela passa do limite de aderência, o pneu se solta.
+            float coupledAccel = (engineForce - resistance) / (carMass + rotatingMass);
+            float contactForce = carMass * coupledAccel + resistance;
+            bool spinning = st.wheelSpeedMs > speed + 0.05f || contactForce > tractionLimit;
+
+            float accel;
+            float newWheelSpeed;
+            if (spinning)
+            {
+                // Patinando: atrito cinético < estático, e piora quanto maior o escorregamento.
+                float slipRatio = (st.wheelSpeedMs - speed) / (speed + PhysicsConstants.SlipReferenceSpeedMs);
+                float tractionForce = tractionLimit *
+                                      (1f - s.spinLoss * Mathf.Clamp01(slipRatio / PhysicsConstants.SlipSaturation));
+                accel = (tractionForce - resistance) / carMass;
+
+                // O que sobra de força acelera a roda e o motor: o giro dispara rumo ao corte.
+                float wheelAccel = (engineForce - tractionForce) / rotatingMass;
+                newWheelSpeed = st.wheelSpeedMs + wheelAccel * dt;
+                if (clutchSlipping)
+                {
+                    // A embreagem arrasta a roda no máximo até o giro do motor.
+                    float clutchSpeed = floorRpm / rpmPerMs;
+                    if (newWheelSpeed > clutchSpeed) newWheelSpeed = Mathf.Max(clutchSpeed, st.wheelSpeedMs);
+                }
+
+                newWheelSpeed = Mathf.Min(newWheelSpeed, s.revLimitRpm * 1.02f / rpmPerMs);
+            }
+            else
+            {
+                accel = contactForce < -tractionLimit ? (-tractionLimit - resistance) / carMass : coupledAccel;
+                newWheelSpeed = 0f; // casada: acompanha o carro (ajustado abaixo)
+            }
+
+            float newSpeed = Mathf.Max(0f, speed + accel * dt);
+            if (newWheelSpeed < newSpeed) newWheelSpeed = newSpeed; // pneu voltou a tracionar
+            st.wheelSpeedMs = newWheelSpeed;
+            st.slip = (newWheelSpeed - newSpeed) / (newSpeed + PhysicsConstants.SlipReferenceSpeedMs);
+            st.wheelSpinning = st.slip > 0.10f;
+
+            float newDistance = st.distanceM + (speed + newSpeed) * 0.5f * dt;
+            float newTime = st.time + dt;
+
+            // Fração do peso total jogada para trás pela aceleração (squat / empinada visual).
+            st.weightTransfer = Mathf.Max(0f, accel / PhysicsConstants.Gravity) * s.cgHeightM / s.wheelbaseM;
+            st.frontLifting = s.drivetrain != DrivetrainType.FWD &&
+                              st.weightTransfer >= s.frontWeightFraction * PhysicsConstants.FrontLiftTransferFraction;
+
+            RecordCheckpoints(st, newDistance, newTime, newSpeed);
+
+            st.accelMs2 = accel;
+            st.speedMs = newSpeed;
+            st.distanceM = newDistance;
+            st.time = newTime;
+            if (newSpeed > st.maxSpeedMs) st.maxSpeedMs = newSpeed;
+
+            if (!st.broken && !st.finished)
+                AccumulateStress(s, st, rpm, torque, lean, mu, st.wheelSpinning, throttle, dt);
+        }
+
+        /// <summary>Inércia do motor "vista" na roda, em kg equivalentes: I·(relação total)²/r².</summary>
+        private static float EngineEquivalentMass(VehicleSpec s, float totalRatio)
+        {
+            return s.engineInertia * totalRatio * totalRatio / (s.tireRadiusM * s.tireRadiusM);
+        }
+
+        /// <summary>Giro mínimo na 1ª marcha logo após a largada (embreagem patinando).</summary>
+        private static float ClutchFloorRpm(VehicleSpec s, RunState st)
+        {
+            float floorRpm = s.idleRpm;
+            if (st.gear == 1 && st.launchRpm > s.idleRpm)
+                floorRpm += (st.launchRpm - s.idleRpm) * Mathf.Exp(-st.time / PhysicsConstants.ClutchSlipTauSec);
+            return floorRpm;
+        }
+
+        private static bool IsClutchSlipping(VehicleSpec s, RunState st, float totalRatio)
+        {
+            float wheelSpeed = Mathf.Max(st.wheelSpeedMs, st.speedMs);
+            float coupledRpm = wheelSpeed / (2f * Mathf.PI * s.tireRadiusM) * 60f * totalRatio;
+            return coupledRpm < ClutchFloorRpm(s, st);
+        }
+
+        private static void StepStaged(VehicleSpec s, RunState st, DriverInput input, float throttle, float dt)
+        {
+            st.stagedTime += dt;
+
+            bool twoStep = input.twoStep && s.hasTwoStep && throttle > 0.5f;
+            st.twoStepActive = twoStep;
+
+            float targetRpm = twoStep ? s.twoStepRpm : Mathf.Lerp(s.idleRpm, s.revLimitRpm, throttle);
+            st.rpm = Mathf.MoveTowards(st.rpm, targetRpm, PhysicsConstants.FreeRevRateRpmPerSec * dt);
+            st.onLimiter = !twoStep && st.rpm >= s.revLimitRpm - 1f;
+            if (st.onLimiter) st.limiterTime += dt;
+            if (st.rpm > st.maxRpm) st.maxRpm = st.rpm;
+
+            float flowBonus = twoStep ? PhysicsConstants.TwoStepSpoolBonus : PhysicsConstants.NoLoadSpoolFactor;
+            st.boostBar = UpdateBoost(s, st.boostBar, st.rpm, throttle, flowBonus, dt);
+
+            if (input.launch)
+            {
+                st.launched = true;
+                st.launchRpm = st.rpm;
+                st.time = 0f;
+                st.twoStepActive = false;
+            }
+        }
+
+        /// <summary>
+        /// Registra rollout, 60 pés, 201 m, 402 m e a chegada, interpolando dentro do passo.
+        /// Os tempos gravados são ET de pista: contados a partir do rollout.
+        /// </summary>
+        private static void RecordCheckpoints(RunState st, float newDistance, float newTime, float newSpeed)
+        {
+            float x0 = st.distanceM;
+            if (newDistance <= x0) return;
+
+            if (st.rolloutTime < 0f && newDistance >= PhysicsConstants.RolloutM)
+                st.rolloutTime = Interpolate(PhysicsConstants.RolloutM, x0, newDistance, st.time, newTime);
+            if (st.rolloutTime < 0f) return;
+
+            if (st.time60ft < 0f && newDistance >= PhysicsConstants.SixtyFeetM)
+            {
+                st.time60ft = Interpolate(PhysicsConstants.SixtyFeetM, x0, newDistance, st.time, newTime) - st.rolloutTime;
+                st.boostAt60ft = st.boostBar;
+            }
+
+            if (st.time201 < 0f && newDistance >= PhysicsConstants.Distance201M)
+            {
+                st.time201 = Interpolate(PhysicsConstants.Distance201M, x0, newDistance, st.time, newTime) - st.rolloutTime;
+                st.speed201Ms = Interpolate(PhysicsConstants.Distance201M, x0, newDistance, st.speedMs, newSpeed);
+            }
+
+            if (st.time402 < 0f && newDistance >= PhysicsConstants.Distance402M)
+            {
+                st.time402 = Interpolate(PhysicsConstants.Distance402M, x0, newDistance, st.time, newTime) - st.rolloutTime;
+                st.speed402Ms = Interpolate(PhysicsConstants.Distance402M, x0, newDistance, st.speedMs, newSpeed);
+            }
+
+            if (!st.finished && newDistance >= st.targetDistanceM)
+            {
+                st.finished = true;
+                st.finishTimeFromLaunch = Interpolate(st.targetDistanceM, x0, newDistance, st.time, newTime);
+                st.finishTime = st.finishTimeFromLaunch - st.rolloutTime;
+                st.finishSpeedMs = Interpolate(st.targetDistanceM, x0, newDistance, st.speedMs, newSpeed);
+            }
+        }
+
+        private static float Interpolate(float mark, float x0, float x1, float y0, float y1)
+        {
+            float f = x1 > x0 ? Mathf.Clamp01((mark - x0) / (x1 - x0)) : 1f;
+            return y0 + (y1 - y0) * f;
+        }
+
+        // =====================================================================
+        //  PILOTO AUTOMÁTICO
+        // =====================================================================
+
+        /// <summary>
+        /// Comandos do piloto automático para o estado atual. Usado pela IA em tempo real (Etapa 2),
+        /// pelo câmbio automático do jogador (só o campo <c>shiftUp</c>) e pelas previsões.
+        /// </summary>
+        /// <param name="launchRpm">Giro de saída quando o carro NÃO tem two-step (segura no pé).</param>
+        public static DriverInput ComputeAutoInput(VehicleSpec s, RunState st, DriverProfile driver, float launchRpm)
+        {
+            var input = new DriverInput();
+
+            if (!st.launched)
+            {
+                if (s.hasTwoStep)
+                {
+                    input.throttle = 1f;
+                    input.twoStep = true;
+                }
+                else
+                {
+                    input.throttle = Mathf.InverseLerp(s.idleRpm, s.revLimitRpm, launchRpm);
+                }
+
+                input.launch = st.stagedTime >= driver.stagingHoldSec;
+                return input;
+            }
+
+            if (st.finished || st.broken)
+            {
+                input.brake = 1f;
+                input.parachute = st.finishSpeedMs * PhysicsConstants.MsToKmh >= 200f;
+                return input;
+            }
+
+            float ratio = s.gearRatios[st.gear - 1] * s.finalDrive;
+
+            // Controle de pé: alivia o acelerador o suficiente para ficar no limite da tração.
+            float throttle = 1f;
+            if (driver.throttleControl > 0f && st.shiftTimer <= 0f)
+            {
+                float lean;
+                float fullTorque = EngineTorqueKgfm(s, st.rpm, st.boostBar, 1f, out lean);
+                float fullForce = fullTorque * PhysicsConstants.KgfmToNm * ratio * s.drivetrainEfficiency / s.tireRadiusM;
+                // Parte da força do motor é gasta acelerando o próprio motor (embreagem casada).
+                if (!IsClutchSlipping(s, st, ratio))
+                {
+                    float wheelMass = PhysicsConstants.WheelInertiaKgM2 / (s.tireRadiusM * s.tireRadiusM);
+                    int drivenWheels = s.drivetrain == DrivetrainType.AWD ? 4 : 2;
+                    float carMass = s.massKg + (4 - drivenWheels) * wheelMass;
+                    float rotatingMass = drivenWheels * wheelMass + EngineEquivalentMass(s, ratio);
+                    fullForce *= carMass / (carMass + rotatingMass);
+                }
+
+                bool liftLimited;
+                float limit = TractionLimitN(s, s.muPeak * TireTempGripFactor(s, st.tireTemp01), out liftLimited);
+                if (fullForce > limit)
+                {
+                    // Mira um fio abaixo do limite; se já está patinando, alivia mais para o pneu colar.
+                    float ideal = Mathf.Clamp(limit * 0.98f / fullForce, 0.20f, 1f);
+                    if (st.wheelSpinning) ideal *= 0.7f;
+                    throttle = Mathf.Lerp(1f, ideal, driver.throttleControl);
+                }
+            }
+
+            input.throttle = throttle;
+            input.shiftUp = ShouldShiftUp(s, st, driver.shiftErrorRpm);
+            return input;
+        }
+
+        /// <summary>
+        /// Hora de subir marcha? Compara o giro "de chão" (sem patinação) com o ponto ideal de troca.
+        /// É a lógica do câmbio automático das configurações.
+        /// </summary>
+        public static bool ShouldShiftUp(VehicleSpec s, RunState st, float shiftErrorRpm = 0f)
+        {
+            if (!st.launched || st.gear >= s.gearCount || st.shiftTimer > 0f) return false;
+
+            float ratio = s.gearRatios[st.gear - 1] * s.finalDrive;
+            float groundRpm = st.speedMs / (2f * Mathf.PI * s.tireRadiusM) * 60f * ratio;
+            float shiftAt = Mathf.Min(s.shiftRpm[st.gear - 1] + shiftErrorRpm, s.revLimitRpm - 50f);
+            if (groundRpm >= shiftAt) return true;
+            // Patinando no corte com o chão quase no giro de troca: sobe marcha para matar a patinação.
+            return st.onLimiter && groundRpm >= shiftAt * 0.92f;
+        }
+
+        // =====================================================================
+        //  PUXADA COMPLETA
+        // =====================================================================
+
+        /// <summary>
+        /// Simula uma puxada inteira com o piloto automático. Determinística para a mesma semente.
+        /// </summary>
+        public static RunResult SimulateRun(VehicleSpec s, RaceDistance distance, DriverProfile driver, RunOptions options)
+        {
+            if (driver == null) driver = DriverProfile.Ideal();
+
+            // Giro de largada: fixo do perfil, ou o do two-step do acerto, ou o melhor "no pé".
+            float launchRpm = driver.launchRpm;
+            if (launchRpm <= 0f)
+                launchRpm = s.hasTwoStep && !driver.optimizeLaunch
+                    ? s.twoStepRpm
+                    : FindBestLaunchRpm(s, driver, options.tireTemp01);
+
+            float tunedTwoStep = s.twoStepRpm;
+            if (s.hasTwoStep)
+                s.twoStepRpm = Mathf.Clamp(launchRpm, s.idleRpm + 600f, s.revLimitRpm - 200f);
+
+            RunState st = CreateRunState(s, distance, options);
+            RunAuto(s, st, driver, launchRpm, st.targetDistanceM);
+            s.twoStepRpm = tunedTwoStep;
+
+            var result = new RunResult
+            {
+                distance = distance,
+                finished = st.finished && !st.broken,
+                failure = st.failure,
+                failureDistanceM = st.failureDistanceM,
+                reactionTimeSec = driver.reactionTimeSec,
+                launchRpm = st.launchRpm,
+                time60ft = st.time60ft,
+                time201 = st.time201,
+                speed201Kmh = st.speed201Ms * PhysicsConstants.MsToKmh,
+                state = st
+            };
+
+            if (result.finished)
+            {
+                result.elapsedTime = st.finishTime;
+                result.timeFromLaunch = st.finishTimeFromLaunch;
+                result.trapSpeedKmh = st.finishSpeedMs * PhysicsConstants.MsToKmh;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Procura o giro de largada que dá o menor tempo nos primeiros 60 m (largada + recuperação):
+        /// baixo demais o motor "morre" (e a turbina não enche); alto demais só patina.
+        /// </summary>
+        public static float FindBestLaunchRpm(VehicleSpec s, DriverProfile driver, float tireTemp01 = -1f)
+        {
+            if (driver == null) driver = DriverProfile.Ideal();
+
+            const float probeDistance = 60f;
+            float tunedTwoStep = s.twoStepRpm;
+            float min = Mathf.Max(s.idleRpm + 600f, 1500f);
+            float max = s.revLimitRpm - 200f;
+            float bestRpm = Mathf.Min(s.peakTorqueRpm, max);
+            float bestTime = float.MaxValue;
+            RunOptions options = RunOptions.Prediction();
+            options.tireTemp01 = tireTemp01;
+
+            for (float rpm = min; rpm <= max; rpm += 250f)
+            {
+                if (s.hasTwoStep) s.twoStepRpm = rpm;
+                RunState st = CreateRunState(s, RaceDistance.M201, options);
+                RunAuto(s, st, driver, rpm, probeDistance);
+                if (st.distanceM >= probeDistance && st.time < bestTime)
+                {
+                    bestTime = st.time;
+                    bestRpm = rpm;
+                }
+            }
+
+            s.twoStepRpm = tunedTwoStep;
+            return bestRpm;
+        }
+
+        private static void RunAuto(VehicleSpec s, RunState st, DriverProfile driver, float launchRpm, float stopDistanceM)
+        {
+            float dt = PhysicsConstants.FixedDt;
+            int maxSteps = Mathf.CeilToInt((PhysicsConstants.MaxRunTimeSec + driver.stagingHoldSec) / dt);
+            for (int i = 0; i < maxSteps; i++)
+            {
+                DriverInput input = ComputeAutoInput(s, st, driver, launchRpm);
+                Step(s, st, input, dt);
+                if (st.broken || st.distanceM >= stopDistanceM) break;
+            }
+        }
+    }
+}

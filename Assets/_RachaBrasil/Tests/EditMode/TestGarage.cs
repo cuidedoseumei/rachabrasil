@@ -1,0 +1,73 @@
+using System;
+using System.Collections.Generic;
+using RachaBrasil.Data;
+using RachaBrasil.Garage;
+using RachaBrasil.Physics;
+
+namespace RachaBrasil.Tests
+{
+    /// <summary>Atalhos para montar carros nos testes a partir do catálogo inicial.</summary>
+    internal static class TestGarage
+    {
+        private static GameDatabase database;
+
+        public static GameDatabase Database
+        {
+            get { return database ?? (database = StarterCatalog.CreateDatabase()); }
+        }
+
+        public static TrackData Track(string id)
+        {
+            TrackData track = Database.GetTrack(id);
+            if (track == null) throw new ArgumentException("Pista inexistente: " + id);
+            return track;
+        }
+
+        public static TrackData Velopark
+        {
+            get { return Track("velopark"); }
+        }
+
+        /// <summary>Carro original com as peças informadas instaladas por cima.</summary>
+        public static CarBuild Build(string carId, params string[] partIds)
+        {
+            CarData car = Database.GetCar(carId);
+            if (car == null) throw new ArgumentException("Carro inexistente: " + carId);
+
+            CarBuild build = CarBuild.CreateStock(car, Database);
+            foreach (string partId in partIds)
+            {
+                PartData part = Database.GetPart(partId);
+                if (part == null) throw new ArgumentException("Peça inexistente: " + partId);
+                if (!build.Install(part)) throw new InvalidOperationException("Não foi possível instalar: " + partId);
+            }
+
+            return build;
+        }
+
+        /// <summary>Golzera AP turbo "de rua": turbina média, injeção programável, etanol.</summary>
+        public static CarBuild GolzeraTurbo(float boostBar, bool forged, string tireId = "pneu_radial_largo")
+        {
+            var parts = new List<string> { "injecao_programavel", "turbina_media", "cambio_forjado", tireId };
+            if (forged) parts.Add("miolo_forjado");
+            CarBuild build = Build("golzera_quadrado_ap", parts.ToArray());
+            build.fuel = FuelType.Etanol;
+            build.tune.boostBar = boostBar;
+            build.tune.twoStepRpm = 4500f;
+            return build;
+        }
+
+        public static RunResult Run(CarBuild build, TrackData track, RaceDistance distance)
+        {
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
+            return CarPhysicsCalculator.SimulateRun(spec, distance, DriverProfile.Ideal(), RunOptions.Prediction());
+        }
+
+        public static bool HasWarning(PerformanceSummary summary, BuildWarningType type)
+        {
+            foreach (BuildWarning warning in summary.warnings)
+                if (warning.type == type) return true;
+            return false;
+        }
+    }
+}

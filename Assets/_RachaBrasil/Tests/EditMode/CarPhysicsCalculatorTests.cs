@@ -1,0 +1,578 @@
+using NUnit.Framework;
+using RachaBrasil.Data;
+using RachaBrasil.Garage;
+using RachaBrasil.Physics;
+
+namespace RachaBrasil.Tests
+{
+    /// <summary>
+    /// Testes de regressão do motor de física. Cada teste trava um comportamento de jogo prometido
+    /// no design (fórmulas, penalidades por peças erradas, combustíveis, pistas).
+    /// Rodam no Unity (Window > General > Test Runner > EditMode) e fora dele (Tools/BalanceSim).
+    /// </summary>
+    [TestFixture]
+    public class CarPhysicsCalculatorTests
+    {
+        // ------------------------------------------------------------- fórmulas
+
+        [Test]
+        public void PowerFormula_CvIsTorqueTimesRpmOver716()
+        {
+            Assert.AreEqual(100f, CarPhysicsCalculator.PowerCv(71.62f, 1000f), 0.01f);
+            Assert.AreEqual(71.62f, CarPhysicsCalculator.TorqueKgfm(100f, 1000f), 0.01f);
+        }
+
+        [Test]
+        public void Dyno_EveryStockCar_MatchesFactorySheet()
+        {
+            foreach (CarData car in TestGarage.Database.cars)
+            {
+                CarBuild build = CarBuild.CreateStock(car, TestGarage.Database);
+                DynoResult dyno = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(build, null));
+                Assert.AreEqual(car.engine.nominalPowerCv, dyno.peakPowerCv, car.engine.nominalPowerCv * 0.02f,
+                    "Potência de " + car.displayName);
+                Assert.AreEqual(car.engine.nominalTorqueKgfm, dyno.peakTorqueKgfm, car.engine.nominalTorqueKgfm * 0.02f,
+                    "Torque de " + car.displayName);
+            }
+        }
+
+        [Test]
+        public void StockCars_QuarterMileTimes_ArePlausibleAndOrdered()
+        {
+            float fusqueta = TestGarage.Run(TestGarage.Build("fusqueta_1600"), null, RaceDistance.M402).elapsedTime;
+            float golzera = TestGarage.Run(TestGarage.Build("golzera_quadrado_ap"), null, RaceDistance.M402).elapsedTime;
+            float lancerao = TestGarage.Run(TestGarage.Build("lancerao_evo"), null, RaceDistance.M402).elapsedTime;
+            float godzilla = TestGarage.Run(TestGarage.Build("godzilla_gt_erre"), null, RaceDistance.M402).elapsedTime;
+            float porschao = TestGarage.Run(TestGarage.Build("porschao_nove_onze_turbo"), null, RaceDistance.M402).elapsedTime;
+
+            Assert.That(fusqueta, Is.InRange(18.5f, 21.5f), "Fusqueta 402 m");
+            Assert.That(golzera, Is.InRange(16.0f, 18.5f), "Golzera 402 m");
+            Assert.That(lancerao, Is.InRange(12.5f, 14.2f), "Lancerão 402 m");
+            Assert.That(godzilla, Is.InRange(10.6f, 12.0f), "Godzilla 402 m");
+            Assert.That(porschao, Is.InRange(9.8f, 11.0f), "Porschão 402 m");
+            Assert.Less(porschao, godzilla);
+            Assert.Less(godzilla, lancerao);
+            Assert.Less(lancerao, golzera);
+            Assert.Less(golzera, fusqueta);
+        }
+
+        // ------------------------------------------------- peças erradas: turbina
+
+        private static CarBuild CorsinhaTurbo(string turboId)
+        {
+            CarBuild build = TestGarage.Build("corsinha_wind", "miolo_forjado", "injecao_programavel",
+                "cambio_forjado", "pneu_radial", turboId);
+            build.fuel = FuelType.Etanol;
+            build.tune.boostBar = 1.2f;
+            build.tune.twoStepRpm = 4500f;
+            return build;
+        }
+
+        [Test]
+        public void BigTurbo_OnSmallEngine_HasSevereLag_AndIsSlowerIn201()
+        {
+            PerformanceSummary small = CarPhysicsCalculator.Evaluate(CorsinhaTurbo("turbina_pequena"), TestGarage.Velopark, RaceDistance.M201);
+            PerformanceSummary big = CarPhysicsCalculator.Evaluate(CorsinhaTurbo("turbina_grande_roletada"), TestGarage.Velopark, RaceDistance.M201);
+
+            Assert.Greater(small.dyno.fullBoostRpm, 0f, "A turbina pequena enche no motor 1.0");
+            Assert.Less(big.dyno.fullBoostRpm, 0f, "A turbina grande nunca enche no motor 1.0");
+            Assert.Greater(big.predictedRun.elapsedTime, small.predictedRun.elapsedTime + 1.0f,
+                "Turbina grande em motor pequeno tem que ser muito mais lenta nos 201 m");
+            Assert.Greater(big.predictedRun.time60ft, small.predictedRun.time60ft);
+            Assert.IsTrue(TestGarage.HasWarning(big, BuildWarningType.TurboGrandeDemais));
+            Assert.IsFalse(TestGarage.HasWarning(small, BuildWarningType.TurboGrandeDemais));
+        }
+
+        [Test]
+        public void BigTurbo_OnBigEngine_SpoolsEarly()
+        {
+            CarBuild build = TestGarage.Build("opalao_4100", "miolo_forjado", "injecao_programavel",
+                "cambio_forjado", "turbina_grande_roletada");
+            build.fuel = FuelType.Etanol;
+            build.tune.boostBar = 1.2f;
+            DynoResult dyno = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(build, null));
+            Assert.That(dyno.fullBoostRpm, Is.InRange(1500f, 3500f));
+        }
+
+        [Test]
+        public void SmallTurbo_OnBigEngine_ChokesAtHighBoost()
+        {
+            CarBuild build = TestGarage.Build("dodjao_charger", "miolo_forjado", "injecao_programavel", "turbina_pequena");
+            build.fuel = FuelType.Etanol;
+            build.tune.boostBar = 1.6f;
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, null);
+            Assert.Greater(CarPhysicsCalculator.TurboChokeLoss(spec), 0.10f);
+        }
+
+        [Test]
+        public void Turbo_WithoutProgrammableInjection_IsStuckOnWastegateSpring()
+        {
+            CarBuild build = TestGarage.Build("golzera_quadrado_ap", "turbina_media");
+            build.tune.boostBar = 2.0f;
+            TuningRules.ClampTune(build);
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, null);
+            Assert.AreEqual(0.5f, spec.targetBoostBar, 0.001f);
+            Assert.IsFalse(spec.hasTwoStep);
+        }
+
+        // --------------------------------------------------- peças erradas: quebra
+
+        [Test]
+        public void StockInternals_BreakRisk_GrowsWithBoost()
+        {
+            float previous = -1f;
+            foreach (float boost in new[] { 0.6f, 1.0f, 1.4f, 1.8f, 2.2f })
+            {
+                VehicleSpec spec = CarPhysicsCalculator.BuildSpec(TestGarage.GolzeraTurbo(boost, false), TestGarage.Velopark);
+                float risk = CarPhysicsCalculator.EstimateBreakdown(spec, RaceDistance.M201).engineRisk;
+                Assert.GreaterOrEqual(risk, previous, "Risco a " + boost + " bar");
+                previous = risk;
+            }
+
+            Assert.Greater(previous, 0.5f, "Miolo original a 2,2 bar tem que quebrar mais da metade das vezes");
+        }
+
+        [Test]
+        public void StockInternals_AtModerateBoost_AreSafe()
+        {
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(TestGarage.GolzeraTurbo(0.8f, false), TestGarage.Velopark);
+            Assert.Less(CarPhysicsCalculator.EstimateBreakdown(spec, RaceDistance.M201).engineRisk, 0.01f);
+        }
+
+        [Test]
+        public void ForgedInternals_RemoveTheRisk_AtTheSameBoost()
+        {
+            PerformanceSummary stock = CarPhysicsCalculator.Evaluate(TestGarage.GolzeraTurbo(2.0f, false), TestGarage.Velopark, RaceDistance.M201);
+            PerformanceSummary forged = CarPhysicsCalculator.Evaluate(TestGarage.GolzeraTurbo(2.0f, true), TestGarage.Velopark, RaceDistance.M201);
+
+            Assert.Greater(stock.breakdown.engineRisk, 0.40f);
+            Assert.Less(forged.breakdown.engineRisk, 0.02f);
+            Assert.IsTrue(TestGarage.HasWarning(stock, BuildWarningType.MioloSobrecarregado) ||
+                          TestGarage.HasWarning(stock, BuildWarningType.PressaoAcimaDoMotor));
+            Assert.IsFalse(TestGarage.HasWarning(forged, BuildWarningType.MioloSobrecarregado));
+        }
+
+        [Test]
+        public void Knock_GasolineWithBoostAndAdvance_IsRisky_EthanolIsNot()
+        {
+            CarBuild build = TestGarage.GolzeraTurbo(1.1f, true);
+            build.tune.ignitionTimingDeg = 5f;
+
+            build.fuel = FuelType.GasolinaPremium;
+            PerformanceSummary gasoline = CarPhysicsCalculator.Evaluate(build, TestGarage.Velopark, RaceDistance.M201);
+            build.fuel = FuelType.Etanol;
+            PerformanceSummary ethanol = CarPhysicsCalculator.Evaluate(build, TestGarage.Velopark, RaceDistance.M201);
+
+            Assert.Greater(gasoline.breakdown.knockRisk, 0.15f);
+            Assert.IsTrue(TestGarage.HasWarning(gasoline, BuildWarningType.Detonacao));
+            Assert.Less(ethanol.breakdown.knockRisk, 0.01f);
+            Assert.IsFalse(TestGarage.HasWarning(ethanol, BuildWarningType.Detonacao));
+        }
+
+        [Test]
+        public void OverRev_AboveSafeRpm_AddsRisk()
+        {
+            CarBuild build = TestGarage.Build("golzera_quadrado_ap");
+            VehicleSpec safe = CarPhysicsCalculator.BuildSpec(build, null);
+            build.tune.revLimitRpm = TuningRules.GetSafeRpm(build) + 1400f;
+            VehicleSpec over = CarPhysicsCalculator.BuildSpec(build, null);
+
+            float safeRisk = CarPhysicsCalculator.EstimateBreakdown(safe, RaceDistance.M402).overRevRisk;
+            // Piloto que troca tarde demais: leva o motor até o corte em toda marcha.
+            var lateShifter = new DriverProfile { shiftErrorRpm = 3000f };
+            float overRisk = CarPhysicsCalculator.EstimateBreakdown(over, RaceDistance.M402, lateShifter).overRevRisk;
+            Assert.AreEqual(0f, safeRisk, 0.001f);
+            Assert.Greater(overRisk, 0.05f);
+        }
+
+        [Test]
+        public void StockGearbox_WithTurboTorqueAndStickyTires_IsAtRisk()
+        {
+            CarBuild weak = TestGarage.Build("golzera_quadrado_ap", "miolo_forjado", "injecao_programavel", "turbina_media", "pneu_slick");
+            weak.fuel = FuelType.Etanol;
+            weak.tune.boostBar = 1.8f;
+            CarBuild strong = TestGarage.GolzeraTurbo(1.8f, true, "pneu_slick");
+
+            float weakRisk = CarPhysicsCalculator.EstimateBreakdown(CarPhysicsCalculator.BuildSpec(weak, TestGarage.Velopark), RaceDistance.M201).gearboxRisk;
+            float strongRisk = CarPhysicsCalculator.EstimateBreakdown(CarPhysicsCalculator.BuildSpec(strong, TestGarage.Velopark), RaceDistance.M201).gearboxRisk;
+            Assert.Greater(weakRisk, 0.30f);
+            Assert.Less(strongRisk, 0.02f);
+        }
+
+        // ---------------------------------------------------- peças erradas: pneu
+
+        [Test]
+        public void StreetTires_WithBigPower_LoseTheSixtyFoot()
+        {
+            PerformanceSummary street = CarPhysicsCalculator.Evaluate(TestGarage.GolzeraTurbo(1.8f, true, "pneu_rua"), TestGarage.Velopark, RaceDistance.M201);
+            PerformanceSummary radial = CarPhysicsCalculator.Evaluate(TestGarage.GolzeraTurbo(1.8f, true, "pneu_radial_largo"), TestGarage.Velopark, RaceDistance.M201);
+            PerformanceSummary slick = CarPhysicsCalculator.Evaluate(TestGarage.GolzeraTurbo(1.8f, true, "pneu_slick"), TestGarage.Velopark, RaceDistance.M201);
+
+            Assert.Greater(street.predictedRun.time60ft, radial.predictedRun.time60ft + 0.25f);
+            Assert.Greater(radial.predictedRun.time60ft, slick.predictedRun.time60ft + 0.10f);
+            Assert.Greater(street.predictedRun.elapsedTime, slick.predictedRun.elapsedTime + 1.0f);
+            Assert.IsTrue(TestGarage.HasWarning(street, BuildWarningType.PneuNaoSegura));
+            Assert.IsFalse(TestGarage.HasWarning(slick, BuildWarningType.PneuNaoSegura));
+        }
+
+        [Test]
+        public void FlooringIt_OnStreetTires_SpinsAndIsSlowerThanFeatheringTheThrottle()
+        {
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(TestGarage.GolzeraTurbo(1.8f, true, "pneu_rua"), TestGarage.Velopark);
+            RunResult feathered = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, new DriverProfile { throttleControl = 1f }, RunOptions.Prediction());
+            RunResult floored = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, new DriverProfile { throttleControl = 0f }, RunOptions.Prediction());
+
+            Assert.Greater(floored.time60ft, feathered.time60ft + 0.2f);
+            Assert.Greater(floored.state.spinTimeLowGears / floored.state.lowGearTime, 0.5f);
+            Assert.Greater(floored.state.limiterTime, 0.3f, "Patinando, o giro tem que disparar até o corte");
+        }
+
+        [Test]
+        public void ColdSlicks_AreSlowerThanSlicksInTheGreenZone()
+        {
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(TestGarage.GolzeraTurbo(1.8f, true, "pneu_slick"), TestGarage.Velopark);
+            RunResult cold = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, null, new RunOptions { tireTemp01 = 0f });
+            RunResult ideal = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, null, new RunOptions { tireTemp01 = 0.7f });
+            RunResult cooked = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, null, new RunOptions { tireTemp01 = 1f });
+
+            Assert.Greater(cold.time60ft, ideal.time60ft + 0.15f);
+            Assert.Greater(cooked.time60ft, ideal.time60ft);
+        }
+
+        [Test]
+        public void WrongTirePressure_CostsGrip()
+        {
+            CarBuild build = TestGarage.GolzeraTurbo(1.8f, true, "pneu_slick");
+            float ideal = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark).muPeak;
+            build.tune.tirePressurePsi = 32f;
+            float overinflated = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark).muPeak;
+            Assert.Less(overinflated, ideal * 0.8f);
+        }
+
+        // -------------------------------------------------- peças erradas: câmbio
+
+        [Test]
+        public void LongGearing_In201_IsSlower_AndGetsFlagged()
+        {
+            CarBuild tuned = TestGarage.Build("kadettao_gsi", "cambio_forjado");
+            CarBuild tooLong = TestGarage.Build("kadettao_gsi", "cambio_forjado");
+            tooLong.tune.finalDrive = tuned.car.gearbox.finalDrive * 0.62f;
+
+            PerformanceSummary tunedSummary = CarPhysicsCalculator.Evaluate(tuned, TestGarage.Velopark, RaceDistance.M201);
+            PerformanceSummary longSummary = CarPhysicsCalculator.Evaluate(tooLong, TestGarage.Velopark, RaceDistance.M201);
+
+            Assert.Greater(longSummary.predictedRun.elapsedTime, tunedSummary.predictedRun.elapsedTime + 0.4f);
+            Assert.IsTrue(TestGarage.HasWarning(longSummary, BuildWarningType.CambioLongo));
+            Assert.IsFalse(TestGarage.HasWarning(tunedSummary, BuildWarningType.CambioLongo));
+        }
+
+        [Test]
+        public void StockGearbox_DoesNotAllowCustomRatios()
+        {
+            CarBuild build = TestGarage.Build("kadettao_gsi");
+            build.tune.finalDrive = 6f;
+            build.tune.gearRatios[0] = 5f;
+            TuningRules.ClampTune(build);
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, null);
+            Assert.AreEqual(build.car.gearbox.finalDrive, spec.finalDrive, 0.0001f);
+            Assert.AreEqual(build.car.gearbox.gearRatios[0], spec.gearRatios[0], 0.0001f);
+        }
+
+        // ---------------------------------------------------------- combustíveis
+
+        private static CarBuild FuelTestCar(FuelType fuel)
+        {
+            CarBuild build = TestGarage.Build("golzera_quadrado_ap", "miolo_forjado_pro", "injecao_programavel_pro",
+                "turbina_media", "cambio_engate_rapido", "suspensao_drag", "pneu_slick");
+            build.fuel = fuel;
+            build.tune.boostBar = 1.0f;
+            build.tune.twoStepRpm = 5000f;
+            return build;
+        }
+
+        [Test]
+        public void Fuels_PowerGain_FollowsTheDesign()
+        {
+            float gasoline = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(FuelTestCar(FuelType.GasolinaPremium), null)).peakPowerCv;
+            float ethanol = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(FuelTestCar(FuelType.Etanol), null)).peakPowerCv;
+            float methanol = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(FuelTestCar(FuelType.Metanol), null)).peakPowerCv;
+            float nitro = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(FuelTestCar(FuelType.Nitrometano), null)).peakPowerCv;
+
+            // +12%, +25% e +45% de base, mais um pequeno bônus de resfriamento da carga no turbo.
+            Assert.That(ethanol / gasoline, Is.InRange(1.12f, 1.20f));
+            Assert.That(methanol / gasoline, Is.InRange(1.25f, 1.36f));
+            Assert.That(nitro / gasoline, Is.InRange(1.45f, 1.56f));
+        }
+
+        [Test]
+        public void Fuels_OnNaturallyAspiratedEngine_GiveExactlyTheBaseGain()
+        {
+            CarBuild build = TestGarage.Build("golzera_quadrado_ap", "injecao_programavel_pro");
+            build.fuel = FuelType.GasolinaPremium;
+            float gasoline = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(build, null)).peakPowerCv;
+            build.fuel = FuelType.Etanol;
+            float ethanol = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(build, null)).peakPowerCv;
+            build.fuel = FuelType.Nitrometano;
+            float nitro = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(build, null)).peakPowerCv;
+            Assert.AreEqual(1.12f, ethanol / gasoline, 0.005f);
+            Assert.AreEqual(1.45f, nitro / gasoline, 0.005f);
+        }
+
+        [Test]
+        public void Fuels_WearAndRisk_GrowFromGasolineToNitro()
+        {
+            float previousWear = 0f;
+            foreach (FuelType fuel in new[] { FuelType.GasolinaPremium, FuelType.Etanol, FuelType.Metanol, FuelType.Nitrometano })
+            {
+                CarBuild build = FuelTestCar(fuel);
+                build.tune.boostBar = 0.8f; // sem detonação em nenhum combustível
+                VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark);
+                RunResult run = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, null, RunOptions.Prediction());
+                float wear = CarPhysicsCalculator.ComputeWear(spec, run).wearBySlot[(int)PartSlot.Miolo];
+                Assert.Greater(wear, previousWear, "Desgaste com " + fuel);
+                previousWear = wear;
+            }
+
+            VehicleSpec nitroSpec = CarPhysicsCalculator.BuildSpec(FuelTestCar(FuelType.Nitrometano), TestGarage.Velopark);
+            BreakdownReport nitroRisk = CarPhysicsCalculator.EstimateBreakdown(nitroSpec, RaceDistance.M201);
+            VehicleSpec ethanolSpec = CarPhysicsCalculator.BuildSpec(FuelTestCar(FuelType.Etanol), TestGarage.Velopark);
+            BreakdownReport ethanolRisk = CarPhysicsCalculator.EstimateBreakdown(ethanolSpec, RaceDistance.M201);
+
+            Assert.Greater(nitroRisk.fuelRisk, 0.08f, "Nitrometano tem risco próprio alto mesmo com tudo forjado");
+            Assert.Less(ethanolRisk.totalRisk, 0.01f);
+        }
+
+        [Test]
+        public void Methanol_WithStockInjection_RunsLean_AndLosesPower()
+        {
+            CarBuild build = TestGarage.Build("golzera_quadrado_ap");
+            float gasoline = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(build, null)).peakPowerCv;
+            build.fuel = FuelType.Metanol;
+            PerformanceSummary methanol = CarPhysicsCalculator.Evaluate(build, TestGarage.Velopark, RaceDistance.M201);
+
+            Assert.Less(methanol.dyno.peakPowerCv, gasoline);
+            Assert.IsTrue(TestGarage.HasWarning(methanol, BuildWarningType.BicosInsuficientes));
+            Assert.IsTrue(TestGarage.HasWarning(methanol, BuildWarningType.CombustivelExigeInjecao));
+        }
+
+        // ---------------------------------------------------------------- pistas
+
+        [Test]
+        public void Altitude_HurtsNaturallyAspirated_MoreThanTurbo()
+        {
+            TrackData curitiba = TestGarage.Track("curitiba_aic");
+            float naSea = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(TestGarage.Build("kadettao_gsi"), TestGarage.Velopark)).peakPowerCv;
+            float naHigh = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(TestGarage.Build("kadettao_gsi"), curitiba)).peakPowerCv;
+            float turboSea = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(TestGarage.Build("lancerao_evo"), TestGarage.Velopark)).peakPowerCv;
+            float turboHigh = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(TestGarage.Build("lancerao_evo"), curitiba)).peakPowerCv;
+
+            float naLoss = 1f - naHigh / naSea;
+            float turboLoss = 1f - turboHigh / turboSea;
+            Assert.That(naLoss, Is.InRange(0.06f, 0.12f));
+            Assert.Less(turboLoss, naLoss * 0.6f);
+        }
+
+        [Test]
+        public void NoPrep_KillsTheSlickAdvantage_AndRewardsSuspension()
+        {
+            TrackData reta = TestGarage.Track("reta_011");
+            CarBuild stockSuspension = OpalaoSlick("suspensao_original");
+            CarBuild dragSuspension = OpalaoSlick("suspensao_drag");
+
+            float vht = TestGarage.Run(stockSuspension, TestGarage.Velopark, RaceDistance.M201).time60ft;
+            float noPrep = TestGarage.Run(stockSuspension, reta, RaceDistance.M201).time60ft;
+            float noPrepDrag = TestGarage.Run(dragSuspension, reta, RaceDistance.M201).time60ft;
+
+            Assert.Greater(noPrep, vht + 0.25f, "Sem tratamento o slick perde muita aderência");
+            Assert.Less(noPrepDrag, noPrep - 0.08f, "Suspensão drag ajuda na pista irregular");
+
+            PerformanceSummary summary = CarPhysicsCalculator.Evaluate(stockSuspension, reta, RaceDistance.M201);
+            Assert.IsTrue(TestGarage.HasWarning(summary, BuildWarningType.SuspensaoNoPrep));
+        }
+
+        private static CarBuild OpalaoSlick(string suspensionId)
+        {
+            CarBuild build = TestGarage.Build("opalao_4100", "miolo_forjado", "injecao_programavel",
+                "turbina_grande_roletada", "cambio_forjado", "pneu_slick", suspensionId);
+            build.fuel = FuelType.Etanol;
+            build.tune.boostBar = 1.5f;
+            build.tune.twoStepRpm = 3500f;
+            return build;
+        }
+
+        [Test]
+        public void TrackGrip_OrdersTheOfficialTracks()
+        {
+            CarBuild build = OpalaoSlick("suspensao_rosca");
+            float velopark = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark).muPeak;
+            float interlagos = CarPhysicsCalculator.BuildSpec(build, TestGarage.Track("interlagos")).muPeak;
+            float londrina = CarPhysicsCalculator.BuildSpec(build, TestGarage.Track("londrina")).muPeak;
+            float reta = CarPhysicsCalculator.BuildSpec(build, TestGarage.Track("reta_011")).muPeak;
+            Assert.Greater(velopark, interlagos);
+            Assert.Greater(interlagos, londrina);
+            Assert.Greater(londrina, reta);
+        }
+
+        // ---------------------------------------------------- quebra e desgaste
+
+        [Test]
+        public void SameSeed_GivesTheSameRun()
+        {
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(TestGarage.GolzeraTurbo(1.8f, false), TestGarage.Velopark);
+            RunResult a = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, null, RunOptions.Race(1234, 0.5f));
+            RunResult b = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, null, RunOptions.Race(1234, 0.5f));
+            Assert.AreEqual(a.finished, b.finished);
+            Assert.AreEqual(a.failure, b.failure);
+            Assert.AreEqual(a.elapsedTime, b.elapsedTime, 0f);
+            Assert.AreEqual(a.failureDistanceM, b.failureDistanceM, 0f);
+        }
+
+        [Test]
+        public void SimulatedBreakFrequency_MatchesTheEstimatedRisk()
+        {
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(TestGarage.GolzeraTurbo(1.8f, false), TestGarage.Velopark);
+            float estimated = CarPhysicsCalculator.EstimateBreakdown(spec, RaceDistance.M201).totalRisk;
+
+            const int runs = 400;
+            int broken = 0;
+            for (int seed = 1; seed <= runs; seed++)
+            {
+                RunResult run = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, null, RunOptions.Race(seed, -1f));
+                if (run.IsDnf)
+                {
+                    broken++;
+                    Assert.AreNotEqual(FailureType.None, run.failure);
+                    Assert.Less(run.failureDistanceM, RaceDistance.M201.Meters());
+                }
+            }
+
+            Assert.AreEqual(estimated, broken / (float)runs, 0.08f);
+        }
+
+        [Test]
+        public void Prediction_NeverBreaks()
+        {
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(TestGarage.GolzeraTurbo(2.4f, false), TestGarage.Velopark);
+            RunResult run = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, null, RunOptions.Prediction());
+            Assert.IsTrue(run.finished);
+        }
+
+        [Test]
+        public void Wear_IsApplied_AndBreakingZeroesThePart()
+        {
+            CarBuild build = TestGarage.GolzeraTurbo(1.4f, true);
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark);
+            RunResult run = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, null, RunOptions.Prediction());
+            WearReport wear = CarPhysicsCalculator.ComputeWear(spec, run);
+
+            build.ApplyWear(wear.wearBySlot, wear.failure);
+            Assert.Less(build.GetCondition(PartSlot.Miolo), 1f);
+            Assert.Less(build.GetCondition(PartSlot.Pneus), 1f);
+            Assert.Greater(build.GetCondition(PartSlot.Miolo), 0.95f, "Uma puxada normal gasta pouco");
+            Assert.Greater(build.GetTotalRepairCost(), 0);
+
+            build.ApplyWear(null, FailureType.BielaQuebrada);
+            Assert.AreEqual(0f, build.GetCondition(PartSlot.Miolo), 0f);
+            Assert.IsTrue(build.HasBrokenPart);
+
+            string reason;
+            Assert.IsFalse(CategoryRules.CanEnter(build, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTR, out reason));
+            build.RepairAll();
+            Assert.IsTrue(CategoryRules.CanEnter(build, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTR, out reason), reason);
+        }
+
+        [Test]
+        public void WornEngine_MakesLessPower_AndBreaksMoreEasily()
+        {
+            CarBuild fresh = TestGarage.GolzeraTurbo(1.6f, false);
+            CarBuild worn = TestGarage.GolzeraTurbo(1.6f, false);
+            worn.SetCondition(PartSlot.Miolo, 0.3f);
+
+            VehicleSpec freshSpec = CarPhysicsCalculator.BuildSpec(fresh, TestGarage.Velopark);
+            VehicleSpec wornSpec = CarPhysicsCalculator.BuildSpec(worn, TestGarage.Velopark);
+            Assert.Less(wornSpec.dynoPeakPowerCv, freshSpec.dynoPeakPowerCv);
+            Assert.Greater(CarPhysicsCalculator.EstimateBreakdown(wornSpec, RaceDistance.M201).engineRisk,
+                CarPhysicsCalculator.EstimateBreakdown(freshSpec, RaceDistance.M201).engineRisk * 1.5f);
+        }
+
+        // ------------------------------------------------- paraquedas e frenagem
+
+        [Test]
+        public void Parachute_ShortensTheStop_AndIsRequiredForFastCars()
+        {
+            CarBuild build = TestGarage.Build("godzilla_gt_erre", "miolo_forjado", "cabecote_trabalhado",
+                "injecao_programavel_pro", "turbina_grande_roletada", "cambio_forjado", "suspensao_drag", "pneu_slick");
+            build.fuel = FuelType.Etanol;
+            build.tune.boostBar = 2.0f;
+            PerformanceSummary fast = CarPhysicsCalculator.Evaluate(build, TestGarage.Velopark, RaceDistance.M402);
+            PerformanceSummary slow = CarPhysicsCalculator.Evaluate(TestGarage.Build("fusqueta_1600"), TestGarage.Velopark, RaceDistance.M402);
+
+            Assert.Greater(fast.predictedRun.trapSpeedKmh, 240f);
+            Assert.IsTrue(fast.parachuteRequired);
+            Assert.IsFalse(slow.parachuteRequired);
+
+            float speed = fast.predictedRun.trapSpeedKmh / 3.6f;
+            float withChute = CarPhysicsCalculator.ComputeStoppingDistanceM(fast.spec, speed, true);
+            float withoutChute = CarPhysicsCalculator.ComputeStoppingDistanceM(fast.spec, speed, false);
+            Assert.Less(withChute, withoutChute * 0.85f);
+        }
+
+        // ------------------------------------------------- uso em tempo real (Etapa 2)
+
+        [Test]
+        public void Step_DrivenManually_StagesLaunchesShiftsAndFinishes()
+        {
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(TestGarage.GolzeraTurbo(1.2f, true), TestGarage.Velopark);
+            RunState state = CarPhysicsCalculator.CreateRunState(spec, RaceDistance.M201, RunOptions.Prediction());
+            float dt = PhysicsConstants.FixedDt;
+
+            // Alinhado, segurando o two-step: o giro trava no corte de largada e a turbina enche.
+            var staged = new DriverInput { throttle = 1f, twoStep = true };
+            for (int i = 0; i < 240; i++) CarPhysicsCalculator.Step(spec, state, staged, dt);
+            Assert.IsFalse(state.launched);
+            Assert.IsTrue(state.twoStepActive);
+            Assert.AreEqual(spec.twoStepRpm, state.rpm, 1f);
+            Assert.Greater(state.boostBar, 0.3f);
+            Assert.AreEqual(0f, state.distanceM, 0f);
+
+            // Larga e troca sempre que a shift light acender.
+            CarPhysicsCalculator.Step(spec, state, new DriverInput { throttle = 1f, launch = true }, dt);
+            Assert.IsTrue(state.launched);
+            for (int i = 0; i < 6000 && !state.finished; i++)
+            {
+                var input = new DriverInput { throttle = 1f, shiftUp = CarPhysicsCalculator.ShouldShiftUp(spec, state) };
+                CarPhysicsCalculator.Step(spec, state, input, dt);
+            }
+
+            Assert.IsTrue(state.finished);
+            Assert.Greater(state.gear, 2);
+            Assert.Greater(state.time60ft, 0f);
+            Assert.AreEqual(state.finishTime, state.time201, 0.0001f);
+
+            // Depois da chegada: freio + paraquedas param o carro.
+            float speedAtFinish = state.speedMs;
+            for (int i = 0; i < 6000 && state.speedMs > 0.1f; i++)
+                CarPhysicsCalculator.Step(spec, state, new DriverInput { brake = 1f, parachute = true }, dt);
+            Assert.IsTrue(state.parachuteDeployed);
+            Assert.Less(state.speedMs, speedAtFinish * 0.05f);
+        }
+
+        [Test]
+        public void NeverShifting_HitsTheLimiter_AndIsSlower()
+        {
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(TestGarage.Build("kadettao_gsi"), TestGarage.Velopark);
+            RunResult auto = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, null, RunOptions.Prediction());
+
+            RunState state = CarPhysicsCalculator.CreateRunState(spec, RaceDistance.M201, RunOptions.Prediction());
+            CarPhysicsCalculator.Step(spec, state, new DriverInput { throttle = 0.6f }, PhysicsConstants.FixedDt);
+            CarPhysicsCalculator.Step(spec, state, new DriverInput { throttle = 1f, launch = true }, PhysicsConstants.FixedDt);
+            for (int i = 0; i < 6000 && !state.finished; i++)
+                CarPhysicsCalculator.Step(spec, state, new DriverInput { throttle = 1f }, PhysicsConstants.FixedDt);
+
+            Assert.IsTrue(state.finished);
+            Assert.AreEqual(1, state.gear);
+            Assert.Greater(state.limiterTime, 1f);
+            Assert.Greater(state.finishTime, auto.elapsedTime + 2f);
+        }
+    }
+}

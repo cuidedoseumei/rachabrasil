@@ -1,0 +1,129 @@
+namespace RachaBrasil.Physics
+{
+    /// <summary>
+    /// Constantes de física e de balanceamento. Tudo que é "número mágico" do motor de física
+    /// mora aqui, para o balanceamento ser feito em um único lugar.
+    /// </summary>
+    public static class PhysicsConstants
+    {
+        // ------------------------------------------------------------------ unidades
+        public const float Gravity = 9.80665f;
+        /// <summary>1 kgfm = 9,80665 N·m.</summary>
+        public const float KgfmToNm = 9.80665f;
+        /// <summary>CV = torque (kgfm) × rpm / 716,2.</summary>
+        public const float CvFactor = 716.2f;
+        public const float MsToKmh = 3.6f;
+        public const float SixtyFeetM = 18.288f;
+        /// <summary>
+        /// Rollout: o cronômetro da pista só dispara quando o pneu dianteiro sai do feixe de Stage
+        /// (~30 cm depois de o carro começar a andar), como em uma pista real.
+        /// </summary>
+        public const float RolloutM = 0.30f;
+        public const float Distance201M = 201.168f;
+        public const float Distance402M = 402.336f;
+
+        // ----------------------------------------------------------------- atmosfera
+        public const float SeaLevelPressureBar = 1.01325f;
+        /// <summary>Temperatura de referência da ficha técnica (20 °C, norma DIN).</summary>
+        public const float ReferenceTempK = 293.15f;
+        public const float AirGasConstant = 287.05f;
+
+        // --------------------------------------------------------------- integração
+        /// <summary>Passo fixo da simulação. O mesmo para jogador, IA e fantasmas (determinismo).</summary>
+        public const float FixedDt = 1f / 120f;
+        public const float MaxRunTimeSec = 60f;
+
+        // -------------------------------------------------------------------- massas
+        public const float DriverMassKg = 75f;
+        /// <summary>Inércia de cada conjunto roda+pneu (kg·m²).</summary>
+        public const float WheelInertiaKgM2 = 0.9f;
+        /// <summary>Inércia do motor = base + por litro (kg·m²).</summary>
+        public const float EngineInertiaBaseKgM2 = 0.08f;
+        public const float EngineInertiaPerLiterKgM2 = 0.04f;
+
+        // --------------------------------------------------------------------- motor
+        /// <summary>Queda de torque na marcha lenta em relação ao pico (motor original).</summary>
+        public const float BaseLowEndDeficit = 0.28f;
+        /// <summary>Fração do torque que sobra batendo no corte de giro.</summary>
+        public const float LimiterTorqueFactor = 0.15f;
+        /// <summary>Freio-motor com o pé fora, como fração do torque máximo (no giro de corte).</summary>
+        public const float EngineBrakeFraction = 0.10f;
+        /// <summary>Perda por contrapressão de escape em motor com turbina instalada.</summary>
+        public const float TurboBackpressureMult = 0.94f;
+        /// <summary>Velocidade com que o motor sobe de giro sem carga (rpm/s).</summary>
+        public const float FreeRevRateRpmPerSec = 7000f;
+
+        // --------------------------------------------------------------------- ponto
+        public const float TimingGainPerDeg = 0.006f;
+        public const float TimingGainMaxDeg = 6f;
+        public const float TimingLossPerDeg = 0.012f;
+        /// <summary>Cada bar de turbo consome estes graus da margem de detonação do combustível.</summary>
+        public const float KnockDegPerBar = 4f;
+        /// <summary>Mistura 100% pobre equivale a estes graus de detonação.</summary>
+        public const float LeanKnockDeg = 25f;
+
+        // --------------------------------------------------------------------- turbo
+        /// <summary>A turbina começa a encher nesta fração do fluxo de pressão total.</summary>
+        public const float SpoolStartFraction = 0.45f;
+        /// <summary>Two-step (ponto atrasado) joga calor no escape e ajuda a encher parado.</summary>
+        public const float TwoStepSpoolBonus = 1.35f;
+        /// <summary>Acelerando parado sem two-step quase não há energia no escape.</summary>
+        public const float NoLoadSpoolFactor = 0.40f;
+        /// <summary>Queda da pressão ao tirar o pé (o eixo da turbina continua girando por inércia).</summary>
+        public const float BoostDecayTauSec = 0.60f;
+        public const float FactoryTurboFlowMargin = 1.30f;
+        public const float FactoryTurboSpoolTimeSec = 0.30f;
+        /// <summary>Folga de vazão do sistema de combustível original sobre a potência nominal.</summary>
+        public const float StockFuelFlowMargin = 1.35f;
+
+        // --------------------------------------------------------------- transmissão
+        public const float DrivetrainEfficiencyFwd = 0.90f;
+        public const float DrivetrainEfficiencyRwd = 0.88f;
+        public const float DrivetrainEfficiencyAwd = 0.86f;
+        /// <summary>Fração do torque mantida durante a troca com engate rápido.</summary>
+        public const float PowerShiftTorqueFactor = 0.30f;
+        /// <summary>Tempo que a embreagem patina na largada até o giro "casar" com a roda (s).</summary>
+        public const float ClutchSlipTauSec = 0.55f;
+
+        // -------------------------------------------------------------------- tração
+        public const float ReferenceTireWidthMm = 205f;
+        public const float TireWidthExponent = 0.30f;
+        public const float PressureGripLoss = 0.35f;
+        public const float MinPressureGripFactor = 0.65f;
+        public const float NoPrepPressureFactor = 0.90f;
+        public const float BumpGripLoss = 0.40f;
+        /// <summary>Escorregamento em que a perda por patinação satura (atrito cinético pleno).</summary>
+        public const float SlipSaturation = 0.50f;
+        /// <summary>Velocidade de referência do escorregamento (evita divisão por zero parado).</summary>
+        public const float SlipReferenceSpeedMs = 3f;
+        /// <summary>A frente levanta quando a transferência de peso chega nesta fração do peso dianteiro.</summary>
+        public const float FrontLiftTransferFraction = 0.75f;
+        /// <summary>RWD sem wheelie bar só usa esta fração do peso total antes de empinar.</summary>
+        public const float FrontLiftLimitNoWheelieBar = 0.94f;
+
+        // ----------------------------------------------------- frenagem / paraquedas
+        /// <summary>Cx × área do paraquedas aberto (m²).</summary>
+        public const float ParachuteCdA = 3.0f;
+        public const float ParachuteDeployTimeSec = 0.5f;
+
+        // -------------------------------------------------------------------- quebra
+        // Risco por segundo λ; probabilidade na puxada = 1 - exp(-∫λ dt).
+        /// <summary>Esforço (torque / capacidade do miolo) em que o risco de biela começa.</summary>
+        public const float EngineOverloadStart = 0.85f;
+        public const float EngineOverloadK = 3.5f;
+        public const float EngineOverloadExp = 2.62f;
+        public const float OverRevK = 1.5f;
+        public const float KnockK = 0.006f;
+        public const float OverBoostK = 0.30f;
+        public const float GearboxOverloadStart = 0.90f;
+        public const float GearboxOverloadK = 2.0f;
+        public const float GearboxOverloadExp = 2.60f;
+        /// <summary>Tranco de largada com pneu grudando: multiplica o esforço do câmbio.</summary>
+        public const float LaunchShockMax = 0.35f;
+        public const float LaunchShockDurationSec = 0.6f;
+        /// <summary>Peça gasta quebra mais: risco × (1 + k × (1 - durabilidade)²).</summary>
+        public const float WornHazardK = 3f;
+        /// <summary>Peça gasta aguenta menos: capacidade × (0,7 + 0,3 × durabilidade).</summary>
+        public const float WornCapacityFloor = 0.70f;
+    }
+}

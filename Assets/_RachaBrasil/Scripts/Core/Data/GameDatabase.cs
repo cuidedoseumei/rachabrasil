@@ -1,0 +1,106 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace RachaBrasil.Data
+{
+    /// <summary>
+    /// Registro central de carros, peças e pistas. Um único asset (em Resources) referencia
+    /// todos os ScriptableObjects; o save guarda apenas os IDs e resolve por aqui.
+    /// Gerado pelo menu "Racha Brasil > Gerar Banco de Dados Inicial".
+    /// </summary>
+    [CreateAssetMenu(fileName = "GameDatabase", menuName = "Racha Brasil/Banco de Dados", order = 10)]
+    public sealed class GameDatabase : ScriptableObject
+    {
+        public const string ResourcesPath = "GameDatabase";
+
+        public List<CarData> cars = new List<CarData>();
+        public List<PartData> parts = new List<PartData>();
+        public List<TrackData> tracks = new List<TrackData>();
+
+        private Dictionary<string, CarData> carsById;
+        private Dictionary<string, PartData> partsById;
+        private Dictionary<string, TrackData> tracksById;
+
+        /// <summary>Carrega o banco salvo em Resources; se não existir, monta o catálogo inicial em memória.</summary>
+        public static GameDatabase LoadOrCreateDefault()
+        {
+            GameDatabase database = Resources.Load<GameDatabase>(ResourcesPath);
+            return database != null ? database : StarterCatalog.CreateDatabase();
+        }
+
+        public CarData GetCar(string id)
+        {
+            EnsureIndex();
+            CarData car;
+            return id != null && carsById.TryGetValue(id, out car) ? car : null;
+        }
+
+        public PartData GetPart(string id)
+        {
+            EnsureIndex();
+            PartData part;
+            return id != null && partsById.TryGetValue(id, out part) ? part : null;
+        }
+
+        public TrackData GetTrack(string id)
+        {
+            EnsureIndex();
+            TrackData track;
+            return id != null && tracksById.TryGetValue(id, out track) ? track : null;
+        }
+
+        /// <summary>Peças de um slot, da original à mais preparada.</summary>
+        public List<PartData> GetParts(PartSlot slot)
+        {
+            var result = new List<PartData>();
+            for (int i = 0; i < parts.Count; i++)
+                if (parts[i] != null && parts[i].slot == slot) result.Add(parts[i]);
+            result.Sort((a, b) => a.tier.CompareTo(b.tier));
+            return result;
+        }
+
+        /// <summary>
+        /// Peça original de fábrica do slot para o carro. Turbina: só carros turbo de fábrica
+        /// têm (os demais retornam null = aspirado).
+        /// </summary>
+        public PartData GetStockPart(PartSlot slot, CarData car)
+        {
+            for (int i = 0; i < parts.Count; i++)
+            {
+                PartData part = parts[i];
+                if (part == null || part.slot != slot || part.tier != 0) continue;
+                if (slot == PartSlot.Turbina)
+                {
+                    if (car.engine.factoryTurbo && part.isFactoryMatchedTurbo) return part;
+                    continue;
+                }
+
+                return part;
+            }
+
+            return null;
+        }
+
+        /// <summary>Reconstrói os índices por ID (chame após alterar as listas em runtime).</summary>
+        public void RebuildIndex()
+        {
+            carsById = new Dictionary<string, CarData>();
+            partsById = new Dictionary<string, PartData>();
+            tracksById = new Dictionary<string, TrackData>();
+
+            for (int i = 0; i < cars.Count; i++)
+                if (cars[i] != null) carsById[cars[i].id] = cars[i];
+            for (int i = 0; i < parts.Count; i++)
+                if (parts[i] != null) partsById[parts[i].id] = parts[i];
+            for (int i = 0; i < tracks.Count; i++)
+                if (tracks[i] != null) tracksById[tracks[i].id] = tracks[i];
+        }
+
+        private void EnsureIndex()
+        {
+            if (carsById == null || carsById.Count != cars.Count ||
+                partsById.Count != parts.Count || tracksById.Count != tracks.Count)
+                RebuildIndex();
+        }
+    }
+}

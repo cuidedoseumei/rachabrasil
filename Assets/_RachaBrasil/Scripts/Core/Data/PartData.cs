@@ -1,0 +1,189 @@
+using UnityEngine;
+
+namespace RachaBrasil.Data
+{
+    /// <summary>
+    /// Peça de hardware (Nível 1). Uma única classe cobre todos os slots: apenas a seção
+    /// correspondente a <see cref="slot"/> é lida pelo <c>CarPhysicsCalculator</c>.
+    /// As peças são universais; o preço escala por <see cref="CarData.partsCostMultiplier"/>.
+    /// </summary>
+    [CreateAssetMenu(fileName = "Part_Nova", menuName = "Racha Brasil/Peça", order = 1)]
+    public sealed class PartData : ScriptableObject
+    {
+        [Header("Identidade")]
+        [Tooltip("ID estável usado no save. Nunca altere depois de publicar.")]
+        public string id = "peca_nova";
+
+        public string displayName = "Peça Nova";
+
+        [TextArea(2, 4)]
+        public string description = "";
+
+        public PartSlot slot = PartSlot.Miolo;
+
+        [Tooltip("0 = original de fábrica; quanto maior, mais preparada.")]
+        public int tier;
+
+        [Header("Economia e durabilidade")]
+        [Tooltip("Preço base (R$). O preço final é multiplicado pelo fator do carro.")]
+        public int basePriceBRL;
+
+        [Range(0f, 0.2f)]
+        [Tooltip("Fração de durabilidade perdida por puxada em uso normal (0,01 = 1%). " +
+                 "O cálculo de desgaste multiplica isto por combustível, esforço, detonação etc.")]
+        public float baseWearPerRun = 0.005f;
+
+        [Range(0f, 1f)]
+        [Tooltip("Custo para reparar 100% da durabilidade, como fração do preço da peça.")]
+        public float repairCostFactor = 0.5f;
+
+        // ------------------------------------------------------------------ MIOLO
+        [Header("Miolo (pistões / bielas)")]
+        [Tooltip("Multiplica o torque que o miolo original do motor aguenta. Forjado ≈ 2,2×.")]
+        public float torqueCapacityMult = 1f;
+
+        [Tooltip("Multiplica a pressão de turbo segura do motor original.")]
+        public float boostToleranceMult = 1f;
+
+        [Tooltip("Giro extra seguro (rpm) em relação ao corte de fábrica. Vale para miolo e cabeçote.")]
+        public float revLimitBonusRpm;
+
+        // --------------------------------------------------------------- CABEÇOTE
+        [Header("Cabeçote / comando")]
+        [Tooltip("Multiplicador de fluxo de ar (torque em toda a curva).")]
+        public float airflowMult = 1f;
+
+        [Tooltip("Quanto a faixa de potência sobe (rpm). Comando bravo empurra a potência para o alto.")]
+        public float powerbandShiftRpm;
+
+        [Range(0f, 0.4f)]
+        [Tooltip("Perda extra de torque em baixa (0,10 = -10% na marcha lenta, sumindo até o giro de torque máximo).")]
+        public float lowEndTorqueLoss;
+
+        // ---------------------------------------------------------------- TURBINA
+        [Header("Turbina")]
+        [Tooltip("Turbina original de fábrica: vazão e resposta são derivadas do motor do carro.")]
+        public bool isFactoryMatchedTurbo;
+
+        [Tooltip("Pressão máxima que a turbina sustenta (bar).")]
+        public float turboMaxBoostBar;
+
+        [Tooltip("Potência máxima (cv, na gasolina) que a vazão do compressor suporta. Turbina pequena 'afoga' motor grande.")]
+        public float turboFlowCapacityCv;
+
+        [Tooltip("Fluxo de escape para pressão total, em litros × rpm. Ex.: 8000 = enche a 4000 rpm num 2.0 " +
+                 "e só a 8000 rpm num 1.0 (turbo lag severo em motor pequeno).")]
+        public float turboFullSpoolFlow;
+
+        [Tooltip("Constante de tempo de enchimento (s) já no fluxo ideal. Roletada enche mais rápido.")]
+        public float turboSpoolTimeSec = 0.4f;
+
+        [Tooltip("Pressão fixa da válvula de alívio quando NÃO há controle eletrônico de pressão (bar).")]
+        public float wastegateSpringBar = 0.5f;
+
+        // ---------------------------------------------------------------- INJEÇÃO
+        [Header("Injeção")]
+        [Tooltip("Injeção programável (libera mapa de ponto, metanol e nitrometano).")]
+        public bool isProgrammable;
+
+        [Tooltip("Libera o Two-Step (corte de giro de largada).")]
+        public bool hasTwoStep;
+
+        [Tooltip("Libera o ajuste da pressão de turbo no mapa.")]
+        public bool hasBoostControl;
+
+        [Tooltip("Vazão máxima dos bicos, em cv equivalentes na gasolina. 0 = sistema original " +
+                 "(calculado como potência nominal do carro × 1,35).")]
+        public float maxFuelFlowCv;
+
+        // ----------------------------------------------------------------- CÂMBIO
+        [Header("Câmbio")]
+        [Tooltip("Multiplica o torque que o câmbio original do carro aguenta.")]
+        public float gearboxCapacityMult = 1f;
+
+        [Tooltip("Tempo de troca (s). 0 = usa o tempo do câmbio original do carro.")]
+        public float shiftTimeSec;
+
+        [Tooltip("Permite alterar relações de marcha e diferencial no acerto.")]
+        public bool allowsCustomRatios;
+
+        [Tooltip("Engate rápido: troca sem tirar o pé, mantendo parte do torque e a pressão do turbo.")]
+        public bool powerShift;
+
+        // -------------------------------------------------------------- SUSPENSÃO
+        [Header("Suspensão")]
+        [Range(0f, 1f)]
+        [Tooltip("Controle de transferência de peso na largada. 0 = original, 1 = drag.")]
+        public float weightTransferControl;
+
+        [Range(0f, 1f)]
+        [Tooltip("Capacidade de copiar piso irregular (pistas No Prep). 1 = perfeito.")]
+        public float bumpCompliance = 0.5f;
+
+        [Tooltip("Wheelie bar: permite usar 100% da transferência de peso sem empinar demais.")]
+        public bool hasWheelieBar;
+
+        // ------------------------------------------------------------------ PNEUS
+        [Header("Pneus")]
+        public TireType tireType = TireType.Rua;
+
+        [Tooltip("Usa o atrito do pneu original do carro (CarData.chassis.stockTireMu) em vez de baseMu.")]
+        public bool usesCarStockCompound;
+
+        [Tooltip("Coeficiente de atrito de pico em pista com VHT (grip 1,0), pneu na temperatura ideal.")]
+        public float baseMu = 0.9f;
+
+        [Tooltip("Quanto o pneu depende do tratamento da pista: atrito = baseMu × grip^sensibilidade. Slick = 1,0.")]
+        public float prepSensitivity = 0.25f;
+
+        [Range(0f, 0.5f)]
+        [Tooltip("Fração de tração perdida quando o pneu patina de verdade (atrito cinético < estático).")]
+        public float spinLoss = 0.28f;
+
+        [Range(0f, 1f)]
+        [Tooltip("Largura usada: 0 = largura original do carro, 1 = máxima que cabe na caixa de roda.")]
+        public float widthFraction;
+
+        [Tooltip("Calibragem ideal para arrancada (psi).")]
+        public float optimalPressurePsi = 26f;
+
+        [Range(0f, 1f)]
+        [Tooltip("Início da zona ideal (verde) de temperatura do burnout, de 0 a 1.")]
+        public float optimalTempMin = 0.15f;
+
+        [Range(0f, 1f)]
+        [Tooltip("Fim da zona ideal (verde) de temperatura do burnout, de 0 a 1.")]
+        public float optimalTempMax = 0.45f;
+
+        [Range(0f, 0.6f)]
+        [Tooltip("Perda de aderência com o pneu totalmente frio.")]
+        public float coldGripPenalty = 0.06f;
+
+        [Range(0f, 0.6f)]
+        [Tooltip("Perda de aderência com o pneu totalmente superaquecido.")]
+        public float hotGripPenalty = 0.15f;
+
+        [Tooltip("Velocidade com que o burnout aquece o pneu (fração da barra por segundo, pé no fundo).")]
+        public float burnoutHeatRate = 0.25f;
+
+        [Tooltip("Coeficiente de resistência à rolagem.")]
+        public float rollingResistance = 0.013f;
+
+        [Tooltip("Atrito disponível para frenagem após a chegada (slick de arrancada freia mal).")]
+        public float brakingMu = 0.9f;
+
+        /// <summary>Preço da peça para um carro específico.</summary>
+        public int GetPrice(CarData car)
+        {
+            float mult = car != null ? car.partsCostMultiplier : 1f;
+            return Mathf.RoundToInt(basePriceBRL * mult / 10f) * 10;
+        }
+
+        /// <summary>Custo para reparar a peça de <paramref name="condition"/> (0..1) até 100%.</summary>
+        public int GetRepairCost(CarData car, float condition)
+        {
+            float missing = 1f - Mathf.Clamp01(condition);
+            return Mathf.RoundToInt(GetPrice(car) * repairCostFactor * missing);
+        }
+    }
+}

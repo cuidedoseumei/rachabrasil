@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Simulador de balanceamento "headless": compila o núcleo do jogo (Assets/_RachaBrasil/Scripts/Core)
+    fora do Unity, usando stubs mínimos de UnityEngine, e roda as puxadas no terminal.
+    Uso: dotnet run (dentro de Tools/BalanceSim)
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RootNamespace>RachaBrasil.BalanceSim</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/_RachaBrasil/Scripts/Core/**/*.cs" LinkBase="Core" />
+  </ItemGroup>
+</Project>

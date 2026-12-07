@@ -1,0 +1,202 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using RachaBrasil.Data;
+using RachaBrasil.Garage;
+
+namespace RachaBrasil.Tests
+{
+    /// <summary>Testes do catálogo, das regras de categoria e das regras de acerto.</summary>
+    [TestFixture]
+    public class DataRulesTests
+    {
+        [Test]
+        public void Catalog_HasUniqueIds_AndCompleteStockCars()
+        {
+            GameDatabase db = TestGarage.Database;
+            var ids = new HashSet<string>();
+            foreach (CarData car in db.cars) Assert.IsTrue(ids.Add(car.id), "ID duplicado: " + car.id);
+            foreach (PartData part in db.parts) Assert.IsTrue(ids.Add(part.id), "ID duplicado: " + part.id);
+            foreach (TrackData track in db.tracks) Assert.IsTrue(ids.Add(track.id), "ID duplicado: " + track.id);
+
+            Assert.GreaterOrEqual(db.cars.Count, 17);
+            Assert.GreaterOrEqual(db.tracks.Count, 7);
+
+            foreach (CarData car in db.cars)
+            {
+                CarBuild build = CarBuild.CreateStock(car, db);
+                for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
+                {
+                    var slot = (PartSlot)i;
+                    if (slot == PartSlot.Turbina)
+                        Assert.AreEqual(car.engine.factoryTurbo, build.HasTurbo, car.displayName);
+                    else
+                        Assert.IsNotNull(build.GetPart(slot), car.displayName + " sem " + slot);
+                }
+
+                Assert.Greater(car.engine.naPeakPowerRpm, car.engine.naPeakTorqueRpm, car.displayName);
+                Assert.AreEqual(car.GearCount, build.tune.gearRatios.Length);
+            }
+        }
+
+        [Test]
+        public void Catalog_EverySlot_HasAnOriginalPart_ExceptAspiratedTurbo()
+        {
+            GameDatabase db = TestGarage.Database;
+            CarData aspirated = db.GetCar("golzera_quadrado_ap");
+            CarData turbo = db.GetCar("lancerao_evo");
+            for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
+            {
+                var slot = (PartSlot)i;
+                Assert.IsNotNull(db.GetStockPart(slot, turbo), "Original de " + slot);
+                Assert.GreaterOrEqual(db.GetParts(slot).Count, 3, "Opções de " + slot);
+            }
+
+            Assert.IsNull(db.GetStockPart(PartSlot.Turbina, aspirated));
+        }
+
+        [Test]
+        public void Categories_ClassifyByDrivetrainAspirationAndTire()
+        {
+            Assert.AreEqual(RaceCategory.DA, CategoryRules.Classify(TestGarage.Build("golzera_quadrado_ap")));
+            Assert.AreEqual(RaceCategory.TA, CategoryRules.Classify(TestGarage.Build("opalao_4100")));
+            Assert.AreEqual(RaceCategory.DTR, CategoryRules.Classify(TestGarage.GolzeraTurbo(1f, true, "pneu_radial_largo")));
+            Assert.AreEqual(RaceCategory.DTS, CategoryRules.Classify(TestGarage.GolzeraTurbo(1f, true, "pneu_slick")));
+            Assert.AreEqual(RaceCategory.TTR, CategoryRules.Classify(TestGarage.Build("beeme_m_tres")));
+            Assert.AreEqual(RaceCategory.TTS, CategoryRules.Classify(TestGarage.Build("beeme_m_tres", "pneu_slick")));
+        }
+
+        [Test]
+        public void Categories_AreEnforcedOnOfficialTracks_AndFreeOnNoPrep()
+        {
+            CarBuild slickCar = TestGarage.GolzeraTurbo(1f, true, "pneu_slick");
+            string reason;
+
+            Assert.IsFalse(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTR, out reason));
+            Assert.IsNotNull(reason);
+            Assert.IsTrue(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTS, out reason));
+            Assert.IsFalse(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.TTS, out reason));
+            Assert.IsFalse(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DA, out reason));
+            Assert.IsFalse(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.Livre, out reason));
+
+            TrackData reta = TestGarage.Track("reta_011");
+            Assert.IsTrue(CategoryRules.CanEnter(slickCar, reta, RaceDistance.M201, RaceCategory.Livre, out reason));
+            Assert.IsTrue(CategoryRules.CanEnter(TestGarage.Build("opalao_4100"), reta, RaceDistance.M201, RaceCategory.DTR, out reason));
+            Assert.IsFalse(CategoryRules.CanEnter(slickCar, reta, RaceDistance.M402, RaceCategory.Livre, out reason),
+                "A Reta 011 só tem 201 m");
+            Assert.IsFalse(reta.redLightDisqualifies);
+            Assert.IsTrue(TestGarage.Velopark.redLightDisqualifies);
+        }
+
+        [Test]
+        public void Categories_NitroOnlyInSlickClasses_AndAwdCarriesBallast()
+        {
+            CarBuild radialCar = TestGarage.GolzeraTurbo(1f, true, "pneu_radial_largo");
+            radialCar.fuel = FuelType.Nitrometano;
+            string reason;
+            Assert.IsFalse(CategoryRules.IsEligible(radialCar, RaceCategory.DTR, out reason));
+            Assert.IsTrue(CategoryRules.IsEligible(radialCar, RaceCategory.DTS, out reason));
+            Assert.AreEqual(RaceCategory.DTS, CategoryRules.Classify(radialCar));
+
+            CarBuild awd = TestGarage.Build("lancerao_evo");
+            Assert.IsTrue(CategoryRules.IsEligible(awd, RaceCategory.TTR, out reason));
+            Assert.IsFalse(CategoryRules.IsEligible(awd, RaceCategory.DTR, out reason));
+            Assert.Greater(CategoryRules.GetBallastKg(awd, RaceCategory.TTR), 50f);
+            Assert.AreEqual(0f, CategoryRules.GetBallastKg(awd, RaceCategory.Livre), 0f);
+            Assert.AreEqual(0f, CategoryRules.GetBallastKg(TestGarage.Build("opalao_4100"), RaceCategory.TA), 0f);
+        }
+
+        [Test]
+        public void Tuning_LimitsDependOnInstalledParts()
+        {
+            CarBuild stock = TestGarage.Build("golzera_quadrado_ap");
+            TuneLimits stockLimits = TuningRules.GetLimits(stock);
+            Assert.IsFalse(stockLimits.canEditBoost);
+            Assert.IsFalse(stockLimits.canEditTiming);
+            Assert.IsFalse(stockLimits.canEditRatios);
+            Assert.IsFalse(stockLimits.hasTwoStep);
+
+            CarBuild prepared = TestGarage.Build("golzera_quadrado_ap", "miolo_forjado", "cabecote_trabalhado",
+                "injecao_programavel", "turbina_media", "cambio_forjado");
+            TuneLimits limits = TuningRules.GetLimits(prepared);
+            Assert.IsTrue(limits.canEditBoost);
+            Assert.IsTrue(limits.canEditTiming);
+            Assert.IsTrue(limits.canEditRatios);
+            Assert.IsTrue(limits.hasTwoStep);
+            Assert.AreEqual(2.4f, limits.boostMax, 0.001f);
+            Assert.AreEqual(stock.car.engine.redlineRpm + 1600f, limits.safeRpm, 0.1f);
+
+            prepared.tune.boostBar = 9f;
+            prepared.tune.ignitionTimingDeg = 40f;
+            prepared.tune.tirePressurePsi = 200f;
+            TuningRules.ClampTune(prepared);
+            Assert.AreEqual(limits.boostMax, prepared.tune.boostBar, 0.001f);
+            Assert.AreEqual(TuningRules.TimingMaxDeg, prepared.tune.ignitionTimingDeg, 0.001f);
+            Assert.AreEqual(TuningRules.PressureMaxPsi, prepared.tune.tirePressurePsi, 0.001f);
+
+            Assert.IsTrue(TuningRules.HasTwoStep(TestGarage.Build("godzilla_gt_erre")), "Controle de largada de fábrica");
+        }
+
+        [Test]
+        public void Build_FactoryTurbo_CannotGoOnAspiratedCar_AndRemovingTurboWorks()
+        {
+            CarBuild build = TestGarage.Build("golzera_quadrado_ap");
+            string reason;
+            Assert.IsFalse(build.CanInstall(TestGarage.Database.GetPart("turbina_original"), out reason));
+            Assert.IsNotNull(reason);
+
+            Assert.IsTrue(build.Install(TestGarage.Database.GetPart("turbina_pequena")));
+            Assert.IsTrue(build.HasTurbo);
+            Assert.Greater(build.tune.boostBar, 0f);
+            build.RemoveTurbo();
+            Assert.IsFalse(build.HasTurbo);
+            Assert.AreEqual(0f, build.tune.boostBar, 0f);
+        }
+
+        [Test]
+        public void Build_Clone_IsIndependent()
+        {
+            CarBuild original = TestGarage.GolzeraTurbo(1.2f, true);
+            CarBuild copy = original.Clone();
+            copy.tune.boostBar = 2f;
+            copy.tune.gearRatios[0] = 4.5f;
+            copy.SetCondition(PartSlot.Miolo, 0.2f);
+            copy.Install(TestGarage.Database.GetPart("pneu_slick"));
+
+            Assert.AreEqual(1.2f, original.tune.boostBar, 0.0001f);
+            Assert.AreNotEqual(4.5f, original.tune.gearRatios[0]);
+            Assert.AreEqual(1f, original.GetCondition(PartSlot.Miolo), 0f);
+            Assert.AreEqual(TireType.RadialSemiSlick, original.TireType);
+        }
+
+        [Test]
+        public void Parts_PriceScalesWithCar_AndRepairWithDamage()
+        {
+            PartData forged = TestGarage.Database.GetPart("miolo_forjado");
+            CarData national = TestGarage.Database.GetCar("golzera_quadrado_ap");
+            CarData imported = TestGarage.Database.GetCar("godzilla_gt_erre");
+            Assert.Greater(forged.GetPrice(imported), forged.GetPrice(national) * 3);
+            Assert.AreEqual(0, forged.GetRepairCost(national, 1f));
+            Assert.Greater(forged.GetRepairCost(national, 0f), forged.GetRepairCost(national, 0.5f));
+        }
+
+        [Test]
+        public void Fuels_TableFollowsTheDesign()
+        {
+            Assert.AreEqual(1.00f, FuelDatabase.Get(FuelType.GasolinaPremium).powerMultiplier, 0.0001f);
+            Assert.AreEqual(1.12f, FuelDatabase.Get(FuelType.Etanol).powerMultiplier, 0.0001f);
+            Assert.AreEqual(1.25f, FuelDatabase.Get(FuelType.Metanol).powerMultiplier, 0.0001f);
+            Assert.AreEqual(1.45f, FuelDatabase.Get(FuelType.Nitrometano).powerMultiplier, 0.0001f);
+
+            float previousWear = 0f;
+            for (int i = 0; i < FuelDatabase.Count; i++)
+            {
+                FuelProperties fuel = FuelDatabase.GetByIndex(i);
+                Assert.Greater(fuel.wearMultiplier, previousWear, fuel.displayName);
+                previousWear = fuel.wearMultiplier;
+            }
+
+            Assert.IsTrue(FuelDatabase.Get(FuelType.Metanol).requiresProgrammableInjection);
+            Assert.Greater(FuelDatabase.Get(FuelType.Metanol).flowFactor, 2f);
+        }
+    }
+}
