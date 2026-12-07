@@ -19,16 +19,28 @@ A documentação completa (pastas, scripts, fórmulas e números de balanceament
 
 ## Abrindo no Unity
 
-1. Instale o **Unity 2022.3 LTS** (ou Unity 6) com os módulos Android e iOS.
-2. No Unity Hub: **Add > Add project from disk** e escolha a pasta deste repositório.
-   Na primeira abertura o Unity cria `Packages/`, `ProjectSettings/` e os arquivos `.meta` —
-   faça o commit deles.
-3. Confirme no **Package Manager** que o pacote **Test Framework** está instalado (vem por padrão).
-4. Menu **Racha Brasil > Gerar Banco de Dados Inicial**: cria um asset editável por carro, peça e pista em
-   `Assets/_RachaBrasil/Data/` e o `GameDatabase` em `Assets/_RachaBrasil/Resources/`.
-5. **Window > General > Test Runner > EditMode > Run All** roda os testes de física e de regras.
+O projeto Unity é **a pasta raiz deste repositório** (a que contém `Assets/` e `ProjectSettings/`).
+Versão do editor: **Unity 6.6 (6000.6.12f1)**.
 
-Sem gerar os assets o jogo também funciona: `GameDatabase.LoadOrCreateDefault()` monta o catálogo inicial em memória.
+1. No Unity Hub: **Adicionar > Adicionar projeto do disco** e escolha a pasta `rachabrasil`
+   (a raiz do repositório, não uma subpasta).
+2. Abra o projeto. Na primeira vez o Unity cria `Packages/`, o resto de `ProjectSettings/` e os
+   arquivos `.meta`. Faça o commit e o push desses arquivos.
+
+Não crie um projeto novo dentro da pasta do repositório: os scripts do jogo ficariam fora dele.
+
+## Conferindo a Etapa 1 no editor
+
+1. **Console** (`Window > General > Console`): não pode haver nenhum erro vermelho de compilação.
+2. Menu **Racha Brasil > Gerar Banco de Dados Inicial**: o Console mostra
+   `Banco de dados gerado: 17 carros, 24 peças, 7 pistas` e aparecem os assets em
+   `Assets/_RachaBrasil/Data/` e `Assets/_RachaBrasil/Resources/GameDatabase`.
+3. Menu **Racha Brasil > Validar Banco de Dados**: o Console mostra `Banco de dados OK`.
+4. Menu **Racha Brasil > Relatório de Balanceamento (Console)**: lista potência e tempos dos 17 carros.
+5. **Window > General > Test Runner > EditMode > Run All**: os 45 testes ficam verdes.
+
+Sem gerar os assets o jogo também funciona: `GameDatabase.LoadOrCreateDefault()` monta o catálogo
+inicial em memória.
 
 ## Testando e balanceando sem abrir o Unity
 

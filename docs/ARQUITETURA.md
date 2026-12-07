@@ -66,7 +66,7 @@ de `Scripts/Core` e `Tests/EditMode` (não há cópia), usando um stub mínimo d
 | `PartData.cs` | ScriptableObject de peça. Uma classe para os 7 slots (Miolo, Cabeçote, Turbina, Injeção, Câmbio, Suspensão, Pneus); cada slot usa o seu bloco de campos. Preço por carro e custo de reparo. |
 | `TrackData.cs` | ScriptableObject de pista: aderência, tratamento, irregularidade, altitude, temperatura, distâncias, área de escape, se exige categoria, se queimar largada desclassifica, velocidade que obriga paraquedas, inscrição e prêmio. |
 | `FuelType.cs` | Enum + tabela fixa `FuelDatabase` dos 4 combustíveis. |
-| `CategoryRules.cs` | Regras de DA/TA/DTR/TTR/DTS/TTS/Livre: classificar, validar inscrição, lastro. |
+| `CategoryRules.cs` | Regras de DA/TA/DTR/TTR/DTS/TTS/Livre: classificar e validar inscrição. |
 | `GameDatabase.cs` | Registro central (listas + busca por ID). O save guarda só IDs. |
 | `StarterCatalog.cs` | Catálogo inicial em código: 17 carros, 24 peças, 7 pistas. |
 
@@ -123,7 +123,7 @@ Como cada etapa futura usa isso:
 |---------|------------------|
 | `Scripts/Editor/DatabaseGenerator.cs` | Menu **Racha Brasil**: gerar os assets do catálogo, validar o banco, relatório de balanceamento no Console. Regerar mantém os GUIDs. |
 | `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 34 testes do motor de física: uma garantia de design por teste. |
-| `Tests/EditMode/DataRulesTests.cs` | 10 testes de catálogo, categorias, acerto, preços. |
+| `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
 | `Tests/EditMode/TestGarage.cs` | Atalhos para montar carros nos testes. |
 
 ## 4. Modelos de dados e regras
@@ -209,18 +209,19 @@ aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em toda
 | Categoria | Tração | Motor | Pneu | Nitrometano |
 |-----------|--------|-------|------|-------------|
 | DA — Dianteira Aspirado | dianteira | aspirado | qualquer | não |
-| TA — Traseira Aspirado | traseira / integral | aspirado | qualquer | não |
+| TA — Traseira Aspirado | traseira | aspirado | qualquer | não |
 | DTR — Dianteira Turbo Radial | dianteira | turbo | rua ou radial | não |
-| TTR — Traseira Turbo Radial | traseira / integral | turbo | rua ou radial | não |
+| TTR — Traseira Turbo Radial | traseira | turbo | rua ou radial | não |
 | DTS — Dianteira Turbo Slick | dianteira | turbo | qualquer | sim |
-| TTS — Traseira Turbo Slick | traseira / integral | turbo | qualquer | sim |
+| TTS — Traseira Turbo Slick | traseira | turbo | qualquer | sim |
 | Livre | — | — | — | sim |
 
 - Pistas oficiais (`enforcesCategories`) só aceitam as 6 categorias e o carro precisa se enquadrar;
   `CanEnter` devolve o motivo em pt-BR quando recusa. Pistas No Prep aceitam qualquer coisa.
 - `Classify` devolve a categoria natural do carro (a UI usa para sugerir a inscrição).
-- **Tração integral** corre nas categorias "Traseira" carregando **lastro de 6% do peso**
-  (`AwdBallastFraction`). É uma decisão minha para os importados terem onde correr sem dominar.
+- **Tração integral não tem categoria oficial**: Lancerão Evo, Audizão RS-Três, Porschão Nove-Onze
+  Turbo e Godzilla GT-Erre só correm nas pistas No Prep (categoria Livre). `Classify` devolve `Livre`
+  para eles e `CanEnter` recusa qualquer pista oficial explicando o motivo.
 - Carro com peça quebrada (durabilidade 0) não pode se inscrever em lugar nenhum.
 
 ### 4.6 Durabilidade
@@ -438,7 +439,7 @@ Bólidos de exemplo (Velopark): Golzera AP dianteira slick a metanol, 690 cv —
 
 ## 8. Limites conhecidos desta etapa
 
-- O código foi compilado e testado **fora do Unity** (.NET 8 com stubs de `UnityEngine`); ainda não foi
-  aberto no editor. O script de editor (`DatabaseGenerator.cs`) foi verificado só quanto à compilação
+- O código foi compilado e testado **fora do Unity** (.NET 8 com stubs de `UnityEngine`). A conferência
+  dentro do editor (Unity 6.6) segue o roteiro do `README.md`. O script de editor (`DatabaseGenerator.cs`) foi verificado só quanto à compilação
   contra stubs da API do editor.
 - Os tempos dos carros originais são plausíveis, não uma reprodução de testes de revista.

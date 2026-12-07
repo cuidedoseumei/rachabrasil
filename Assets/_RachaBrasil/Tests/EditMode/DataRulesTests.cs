@@ -88,7 +88,7 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void Categories_NitroOnlyInSlickClasses_AndAwdCarriesBallast()
+        public void Categories_NitroOnlyInSlickClasses()
         {
             CarBuild radialCar = TestGarage.GolzeraTurbo(1f, true, "pneu_radial_largo");
             radialCar.fuel = FuelType.Nitrometano;
@@ -96,13 +96,32 @@ namespace RachaBrasil.Tests
             Assert.IsFalse(CategoryRules.IsEligible(radialCar, RaceCategory.DTR, out reason));
             Assert.IsTrue(CategoryRules.IsEligible(radialCar, RaceCategory.DTS, out reason));
             Assert.AreEqual(RaceCategory.DTS, CategoryRules.Classify(radialCar));
+        }
 
-            CarBuild awd = TestGarage.Build("lancerao_evo");
-            Assert.IsTrue(CategoryRules.IsEligible(awd, RaceCategory.TTR, out reason));
-            Assert.IsFalse(CategoryRules.IsEligible(awd, RaceCategory.DTR, out reason));
-            Assert.Greater(CategoryRules.GetBallastKg(awd, RaceCategory.TTR), 50f);
-            Assert.AreEqual(0f, CategoryRules.GetBallastKg(awd, RaceCategory.Livre), 0f);
-            Assert.AreEqual(0f, CategoryRules.GetBallastKg(TestGarage.Build("opalao_4100"), RaceCategory.TA), 0f);
+        [Test]
+        public void Categories_AllWheelDrive_OnlyRacesOnNoPrep()
+        {
+            string reason;
+            foreach (CarData car in TestGarage.Database.cars)
+            {
+                if (car.Drivetrain != DrivetrainType.AWD) continue;
+                CarBuild awd = CarBuild.CreateStock(car, TestGarage.Database);
+
+                Assert.AreEqual(RaceCategory.Livre, CategoryRules.Classify(awd), car.displayName);
+                Assert.IsFalse(CategoryRules.HasOfficialCategory(awd), car.displayName);
+                foreach (RaceCategory category in CategoryRules.Official)
+                {
+                    Assert.IsFalse(CategoryRules.IsEligible(awd, category, out reason), car.displayName + " em " + category);
+                    Assert.IsFalse(CategoryRules.CanEnter(awd, TestGarage.Velopark, RaceDistance.M201, category, out reason));
+                    Assert.IsNotNull(reason);
+                }
+
+                Assert.IsTrue(CategoryRules.CanEnter(awd, TestGarage.Track("reta_011"), RaceDistance.M201, RaceCategory.Livre, out reason), reason);
+                Assert.IsTrue(CategoryRules.CanEnter(awd, TestGarage.Track("aeroporto_abandonado"), RaceDistance.M402, RaceCategory.Livre, out reason), reason);
+            }
+
+            Assert.IsTrue(CategoryRules.HasOfficialCategory(TestGarage.Build("opalao_4100")));
+            Assert.IsTrue(CategoryRules.HasOfficialCategory(TestGarage.Build("golzera_quadrado_ap")));
         }
 
         [Test]

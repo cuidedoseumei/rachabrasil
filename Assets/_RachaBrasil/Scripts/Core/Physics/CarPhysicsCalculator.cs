@@ -78,7 +78,7 @@ namespace RachaBrasil.Physics
         /// Combina tudo em um <see cref="VehicleSpec"/>. <paramref name="track"/> nulo = condição
         /// padrão de dinamômetro (nível do mar, 20 °C, aderência 0,90).
         /// </summary>
-        public static VehicleSpec BuildSpec(CarBuild build, TrackData track, float ballastKg = 0f)
+        public static VehicleSpec BuildSpec(CarBuild build, TrackData track)
         {
             CarData car = build.car;
             EngineSpec engine = car.engine;
@@ -110,7 +110,7 @@ namespace RachaBrasil.Physics
             s.intakeTempFactor = Mathf.Sqrt(PhysicsConstants.ReferenceTempK / (273.15f + tempC));
 
             // ------------------------------------------------------------- chassi
-            s.massKg = chassis.curbWeightKg + PhysicsConstants.DriverMassKg + Mathf.Max(0f, ballastKg);
+            s.massKg = chassis.curbWeightKg + PhysicsConstants.DriverMassKg;
             s.frontWeightFraction = chassis.frontWeightFraction;
             s.cgHeightM = chassis.cgHeightM;
             s.wheelbaseM = chassis.wheelbaseM;

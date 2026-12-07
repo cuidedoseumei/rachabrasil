@@ -28,9 +28,8 @@ namespace RachaBrasil.Physics
             RaceCategory category = RaceCategory.Livre)
         {
             if (track != null) category = CategoryRules.ResolveCategory(track, category);
-            float ballast = CategoryRules.GetBallastKg(build, category);
 
-            VehicleSpec spec = BuildSpec(build, track, ballast);
+            VehicleSpec spec = BuildSpec(build, track);
             DynoResult dyno = ComputeDyno(spec);
             RunResult run = SimulateRun(spec, distance, DriverProfile.Ideal(), RunOptions.Prediction());
             BreakdownReport breakdown = EstimateBreakdown(run.state);

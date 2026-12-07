@@ -14,13 +14,10 @@ namespace RachaBrasil.Data
     ///   TTS - Traseira Turbo Slick    : traseira, turbo, pneu livre, combustível livre
     ///
     /// Nitrometano só é permitido nas categorias Slick e na Livre.
-    /// Tração integral (AWD) corre com as "Traseiras", carregando lastro (ver <see cref="AwdBallastFraction"/>).
+    /// Tração integral (AWD) não tem categoria oficial: só corre nas pistas No Prep (Livre).
     /// </summary>
     public static class CategoryRules
     {
-        /// <summary>Lastro dos carros de tração integral nas categorias oficiais (fração do peso).</summary>
-        public const float AwdBallastFraction = 0.06f;
-
         public static readonly RaceCategory[] Official =
         {
             RaceCategory.DA, RaceCategory.TA, RaceCategory.DTR,
@@ -49,11 +46,21 @@ namespace RachaBrasil.Data
             return category == RaceCategory.DTS || category == RaceCategory.TTS || category == RaceCategory.Livre;
         }
 
+        /// <summary>O carro se enquadra em alguma categoria oficial? Falso = só corre em pista No Prep.</summary>
+        public static bool HasOfficialCategory(CarBuild build)
+        {
+            return Classify(build) != RaceCategory.Livre;
+        }
+
         /// <summary>
         /// Categoria oficial mais restrita em que o carro se enquadra do jeito que está montado.
+        /// Devolve <see cref="RaceCategory.Livre"/> quando não cabe em nenhuma (tração integral,
+        /// aspirado com nitrometano): esse carro só corre em pista No Prep.
         /// </summary>
         public static RaceCategory Classify(CarBuild build)
         {
+            if (build.car.Drivetrain == DrivetrainType.AWD) return RaceCategory.Livre;
+
             bool front = build.car.Drivetrain == DrivetrainType.FWD;
             bool needsSlickClass = build.TireType == TireType.Slick || build.fuel == FuelType.Nitrometano;
 
@@ -74,12 +81,18 @@ namespace RachaBrasil.Data
             reason = null;
             if (category == RaceCategory.Livre) return true;
 
+            if (build.car.Drivetrain == DrivetrainType.AWD)
+            {
+                reason = "Tração integral não tem categoria nas pistas oficiais: só corre nas pistas No Prep.";
+                return false;
+            }
+
             bool carIsFront = build.car.Drivetrain == DrivetrainType.FWD;
             if (IsFrontWheelCategory(category) != carIsFront)
             {
                 reason = IsFrontWheelCategory(category)
                     ? "Categoria exclusiva para tração dianteira."
-                    : "Categoria exclusiva para tração traseira (ou integral com lastro).";
+                    : "Categoria exclusiva para tração traseira.";
                 return false;
             }
 
@@ -141,14 +154,6 @@ namespace RachaBrasil.Data
         public static RaceCategory ResolveCategory(TrackData track, RaceCategory requested)
         {
             return track.enforcesCategories ? requested : RaceCategory.Livre;
-        }
-
-        /// <summary>Lastro (kg) que o carro carrega na categoria. Só AWD em categoria oficial.</summary>
-        public static float GetBallastKg(CarBuild build, RaceCategory category)
-        {
-            if (category == RaceCategory.Livre) return 0f;
-            if (build.car.Drivetrain != DrivetrainType.AWD) return 0f;
-            return build.car.chassis.curbWeightKg * AwdBallastFraction;
         }
     }
 }
