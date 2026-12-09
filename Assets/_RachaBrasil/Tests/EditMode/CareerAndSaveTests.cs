@@ -528,6 +528,26 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void Save_FromBeforeTheVolumeOptions_KeepsTheDefaultVolumes()
+        {
+            // Save gravado antes de existirem os volumes: os campos faltam no arquivo.
+            string json = SaveSystem.ToJson(new SaveData())
+                .Replace("\"sfxVolume\"", "\"campoAntigo1\"")
+                .Replace("\"ambienceVolume\"", "\"campoAntigo2\"");
+            SaveData old = SaveSystem.FromJson(json);
+            Assert.AreEqual(new GameSettings().sfxVolume, old.settings.sfxVolume, 1e-6f);
+            Assert.AreEqual(new GameSettings().ambienceVolume, old.settings.ambienceVolume, 1e-6f);
+            Assert.Greater(old.settings.sfxVolume, 0f, "Jogo novo não pode começar mudo");
+
+            var data = new SaveData();
+            data.settings.sfxVolume = 0.35f;
+            data.settings.ambienceVolume = 0f;
+            SaveData loaded = SaveSystem.FromJson(SaveSystem.ToJson(data));
+            Assert.AreEqual(0.35f, loaded.settings.sfxVolume, 1e-6f);
+            Assert.AreEqual(0f, loaded.settings.ambienceVolume, 1e-6f);
+        }
+
+        [Test]
         public void Save_NewCareerNotStarted_LoadsAsNoCareer()
         {
             SaveData loaded = SaveSystem.FromJson(SaveSystem.ToJson(new SaveData()));

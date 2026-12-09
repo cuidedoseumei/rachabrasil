@@ -32,6 +32,8 @@ namespace RachaBrasil.Game
         [HideInInspector] public bool demoControls = true;
         /// <summary>Mostrar a dica do giro ideal de largada.</summary>
         [HideInInspector] public bool showLaunchHint = true;
+        /// <summary>Animações de resposta (pulo da marcha, clarões, resultado). Sem ele o painel fica parado.</summary>
+        [HideInInspector] public GameFeel feel;
 
         private GUIStyle labelStyle;
         private Texture2D pixel;
@@ -174,6 +176,9 @@ namespace RachaBrasil.Game
 
                 if (toast != null && Time.unscaledTime < toastUntil)
                     Text(new Rect(0f, 232f, virtualWidth, 50f), toast, 34, toastColor, TextAnchor.MiddleCenter);
+
+                Color flash = feel != null ? feel.Flash : Color.clear;
+                if (flash.a > 0f) Box(new Rect(0f, 0f, virtualWidth, VirtualHeight), flash);
             }
 
             GUI.matrix = previous;
@@ -335,7 +340,8 @@ namespace RachaBrasil.Game
             // Marcha.
             Box(new Rect(panel.x + 14f, panel.y + 36f, 70f, 72f), new Color(0.1f, 0.1f, 0.12f, 1f));
             string gear = player.stage == LaneStage.Burnout ? "B" : player.Gear.ToString();
-            Text(new Rect(panel.x + 14f, panel.y + 34f, 70f, 72f), gear, 52,
+            float gearScale = feel != null ? feel.GearScale : 1f;
+            Text(new Rect(panel.x - 6f, panel.y + 14f, 110f, 112f), gear, Mathf.RoundToInt(52f * gearScale),
                 shiftLight ? new Color(0.35f, 0.8f, 1f) : Color.white, TextAnchor.MiddleCenter);
 
             Text(new Rect(panel.x + 98f, panel.y + 34f, 190f, 34f), Mathf.RoundToInt(player.Rpm / 10f) * 10 + " rpm", 26, Color.white, TextAnchor.MiddleLeft);
@@ -486,7 +492,11 @@ namespace RachaBrasil.Game
             Box(new Rect(panel.x, panel.y, panel.width, 4f), result.playerWon ? new Color(0.3f, 1f, 0.45f) : new Color(1f, 0.35f, 0.3f));
 
             Color headlineColor = result.playerWon ? new Color(0.4f, 1f, 0.5f) : (session.Setup.IsSolo ? Color.white : new Color(1f, 0.45f, 0.4f));
-            Text(new Rect(panel.x, panel.y + 14f, panel.width, 50f), result.headline, 30, headlineColor, TextAnchor.MiddleCenter);
+            // A manchete entra crescendo e os números principais contam de zero até o valor.
+            int headlineSize = Mathf.RoundToInt(30f * (feel != null ? feel.BannerScale : 1f));
+            if (headlineSize >= 1)
+                Text(new Rect(panel.x, panel.y + 4f, panel.width, 70f), result.headline, headlineSize, headlineColor, TextAnchor.MiddleCenter);
+            float count = feel != null ? feel.Count01 : 1f;
 
             LaneResult mine = result.Player;
             LaneResult theirs = result.Opponent;
@@ -506,9 +516,9 @@ namespace RachaBrasil.Game
             Row("60 pés", LapTime(mine.time60ft), theirs != null ? LapTime(theirs.time60ft) : null, labelX, mineX, theirsX, ref y);
             if (session.Setup.distance == RaceDistance.M402)
                 Row("Parcial 201 m", LapTime(mine.time201), theirs != null ? LapTime(theirs.time201) : null, labelX, mineX, theirsX, ref y);
-            Row("Tempo de pista (" + session.Setup.distance.ToLabel() + ")", LapTime(mine.elapsedTime),
-                theirs != null ? LapTime(theirs.elapsedTime) : null, labelX, mineX, theirsX, ref y);
-            Row("Velocidade final", Speed(mine), theirs != null ? Speed(theirs) : null, labelX, mineX, theirsX, ref y);
+            Row("Tempo de pista (" + session.Setup.distance.ToLabel() + ")", LapTime(mine.elapsedTime, count),
+                theirs != null ? LapTime(theirs.elapsedTime, count) : null, labelX, mineX, theirsX, ref y);
+            Row("Velocidade final", Speed(mine, count), theirs != null ? Speed(theirs, count) : null, labelX, mineX, theirsX, ref y);
             Row("Do verde à chegada", LapTime(mine.totalTime), theirs != null ? LapTime(theirs.totalTime) : null, labelX, mineX, theirsX, ref y);
             Row("Pneu na largada", TireNote(session.Player, mine), null, labelX, mineX, theirsX, ref y);
             Row("Situação", Status(mine), theirs != null ? Status(theirs) : null, labelX, mineX, theirsX, ref y);
@@ -543,14 +553,15 @@ namespace RachaBrasil.Game
             return Seconds(lane.reactionTime, 3) + " s" + (lane.redLight ? "  (queimou)" : "");
         }
 
-        private static string LapTime(float seconds)
+        /// <param name="count01">Fração do valor que já "contou" na animação do resultado (1 = valor cheio).</param>
+        private static string LapTime(float seconds, float count01 = 1f)
         {
-            return seconds < 0f ? "—" : Seconds(seconds, 3) + " s";
+            return seconds < 0f ? "—" : Seconds(seconds * count01, 3) + " s";
         }
 
-        private static string Speed(LaneResult lane)
+        private static string Speed(LaneResult lane, float count01)
         {
-            return lane.finished ? Seconds(lane.trapSpeedKmh, 1) + " km/h" : "—";
+            return lane.finished ? Seconds(lane.trapSpeedKmh * count01, 1) + " km/h" : "—";
         }
 
         private static string Status(LaneResult lane)

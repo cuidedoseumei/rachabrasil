@@ -90,6 +90,14 @@ namespace RachaBrasil.Game
             hud.Bind(raceManager, input, cameras);
             hud.resultHint = Hint;
             hud.footerHint = Hint;
+
+            GameFeel feel = gameObject.AddComponent<GameFeel>();
+            feel.Bind(raceManager);
+            hud.feel = feel;
+
+            GameAudio sound = gameObject.AddComponent<GameAudio>();
+            sound.Bind(raceManager);
+            sound.SetScene(AudioScene.Race);
         }
 
         private void Start()

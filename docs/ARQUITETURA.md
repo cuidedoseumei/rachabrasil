@@ -33,12 +33,15 @@ rachabrasil/
 │  │  │  ├─ Tuning/                    TuningManager (oficina: compra, instalação, acerto, conserto)
 │  │  │  ├─ Career/                    PlayerProfile, CareerManager, CareerEvents, EconomyRules, BuildPresets
 │  │  │  ├─ Save/                      SaveData, SaveMapper, SaveSystem (JSON por IDs)
+│  │  │  ├─ Audio/                     SoundSynth (síntese dos sons), EngineSoundModel (mistura do motor)
 │  │  │  └─ Network/                   INetworkRaceService, GhostRun, OfflineRaceService (serviço local de exemplo)
 │  │  ├─ Game/                         RachaBrasil.Game.asmdef → Core (+ Input System, se instalado)
 │  │  │  ├─ App/                       GameApp (raiz do jogo e pilha de telas), GameScreen
 │  │  │  ├─ Race/                      DragRaceManager, RaceDemoBootstrap
 │  │  │  ├─ Cameras/                   CameraManager, SideViewRig, RearViewRig (pseudo-3D), fumaça, pinheirinho
 │  │  │  ├─ Input/                     RaceInput (pilotagem: toque + teclado), UiPointer (ponteiro dos menus)
+│  │  │  ├─ Audio/                     GameAudio (todo o som do jogo, sem arquivos de áudio)
+│  │  │  ├─ Feel/                      GameFeel (pulo da marcha, clarões, resultado), Ease (curvas)
 │  │  │  ├─ UI/                        Ui (caixa de ferramentas dos menus), UiWidgets, RaceHud
 │  │  │  │  └─ Screens/                as telas: menu, carreira, oficina, dinamômetro, corrida, multiplayer
 │  │  │  └─ Art/                       PixelCanvas, PlaceholderArt (pixel art provisória por código)
@@ -190,6 +193,8 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `Cameras/RaceVisuals.cs` | `LaneVisual` (estado visual de um carro), `SmokeSystem`, `TreeView` (o pinheirinho na cena). |
 | `Cameras/TrackLayout.cs` | Medidas da pista em metros (raias, muro, pinheirinho, caixa d'água do burnout). |
 | `UI/RaceHud.cs` | HUD da corrida: instrução da fase, barra do pneu, conta-giros com luz de troca, turbo, pinheirinho, botões de toque, avisos e painel de resultado. Respeita a área segura (entalhe). |
+| `Audio/GameAudio.cs` | Todo o som (seção 16): motores em três faixas de giro, pneus, vento, ambiente, efeitos da corrida e cliques dos menus, com os dois volumes das Opções. |
+| `Feel/GameFeel.cs`, `Feel/Ease.cs` | As animações de resposta e os seus ajustes (seção 16.3): pulo da marcha, clarões, manchete e números do resultado, dinheiro contando. |
 | `Art/PixelCanvas.cs`, `Art/PlaceholderArt.cs` | Desenho de pixel art por código (carros por tipo de carroceria e cor, rodas, pista, arquibancada, fumaça, paraquedas). Cada `CarData` aceita sprites prontos que substituem o provisório. |
 
 ### 3.10 Editor e testes
@@ -201,7 +206,8 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 34 testes do motor de física: uma garantia de design por teste. |
 | `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
 | `Tests/EditMode/DragRaceSessionTests.cs` | 22 testes da corrida: fases, pinheirinho, queimada, No Prep, paraquedas, área de escape, desgaste, determinismo. |
-| `Tests/EditMode/CareerAndSaveTests.cs` | 26 testes da Etapa 3: oficina (8), carreira (10), save (5), fantasma e multiplayer (3). |
+| `Tests/EditMode/CareerAndSaveTests.cs` | 27 testes da Etapa 3: oficina (8), carreira (10), save (6), fantasma e multiplayer (3). |
+| `Tests/EditMode/SoundSynthTests.cs` | 12 testes do som: duração, pico e volume de cada efeito, laços sem estalo na emenda, motor com número inteiro de ciclos, faixa de frequência audível em alto-falante pequeno, mistura do motor. |
 | `Tests/EditMode/TestGarage.cs` | Atalhos para montar carros nos testes. |
 
 ## 4. Modelos de dados e regras
@@ -849,8 +855,66 @@ Bólidos de exemplo (Velopark): Golzera AP dianteira slick a metanol, 690 cv —
   vetores simples), mas a gravação de verdade só roda no Unity.
 - O ramo do Input System novo de `RaceInput` e de `UiPointer` foi compilado contra um stub da API do
   pacote, não contra o pacote real.
-- A arte é provisória (desenhada por código) e não há som.
+- A arte é provisória (desenhada por código). O som também: é sintetizado por código (seção 16) e
+  foi conferido por medição (níveis, emendas dos laços e espectro), **não por ouvido**. Os volumes de
+  cada som estão expostos no componente `GameAudio` para ajustar ouvindo no editor. Não há música.
 - A interface usa o IMGUI como pincel (seção 8.2) por não depender de prefab nem de arte. A fonte é a
   padrão do Unity. Não há campo de texto: o apelido do piloto é escolhido numa lista.
 - O multiplayer roda contra o serviço local de exemplo: não há servidor, conta nem anti-trapaça.
 - Os tempos dos carros originais são plausíveis, não uma reprodução de testes de revista.
+
+## 16. Som e sensação (Etapa 4)
+
+### 16.1 De onde vem o som
+
+Não há arquivos de áudio no projeto. `SoundSynth` (núcleo, C# puro) gera cada som como um vetor de
+amostras a 44,1 kHz, sempre igual (gerador de números próprio, com semente fixa), e o `GameAudio`
+transforma o vetor em `AudioClip` na primeira vez em que o som é pedido.
+
+| Grupo | Sons |
+|-------|------|
+| Menus (`Sfx`) | clique, confirmar, voltar, chave, "não deu" e caixa registradora |
+| Corrida (`Sfx`) | feixe do alinhamento, âmbar, verde, queimada, troca de marcha, espirro do turbo, largada, chegada, quebra do motor, paraquedas, batida, vitória e derrota |
+| Laços (`SoundLoop`) | ambiente da oficina, ambiente da pista, cantada de pneu, vento, estouros do corte de giro e apito do turbo |
+| Motor | `CreateEngineLoop(cilindros, rpm, carga)`: a soma dos pulsos de escape de cada cilindro, com número inteiro de ciclos para o laço fechar sem estalo |
+
+Os testes garantem que todo efeito começa e termina em zero, que os laços não estalam na emenda, que
+nada estoura o pico e que nenhum som fica só no subgrave (some em alto-falante de celular) nem vira
+chiado.
+
+### 16.2 Como o `GameAudio` toca
+
+- **Motor**: cada carro tem três laços, sintetizados a 1.500, 3.500 e 7.000 rpm. `EngineSoundModel`
+  decide, pelo giro, quanto de cada um se ouve (passagem de potência constante em escala logarítmica)
+  e a afinação (giro de verdade ÷ giro do laço). O carro do jogador tem duas versões de cada laço, pé
+  embaixo e pé fora, misturadas pelo acelerador. Corte de giro e two-step ligam os estouros do escape;
+  pressão de turbo liga o apito.
+- **Adversário**: o volume cai com a distância entre os carros (`DistanceGain`) e o som vai para o lado
+  de quem está na frente.
+- **Pneus e vento**: a cantada segue a fumaça (`RaceLane.Smoke`); o vento, a velocidade.
+- **Acontecimentos**: `GameAudio` escuta `DragRaceManager.RaceEventRaised` (alinhou, verde, queimou,
+  largou, trocou, cruzou, quebrou, paraquedas, passou da área de escape) e acompanha as lâmpadas
+  âmbar do pinheirinho. Ao pular para o resultado (`DragRaceManager.Skipping`) esses sons não tocam.
+- **Menus**: `Ui` avisa cada clique por `Ui.Sound`; aviso vermelho toca "não deu" e aviso verde, a
+  caixa registradora.
+- **Volume**: toda fonte multiplica o seu volume por `GameAudio.SfxGain` ou `GameAudio.AmbienceGain`.
+  São os dois controles de **Opções > Som**, gravados em `GameSettings.sfxVolume` e
+  `ambienceVolume`. Na pausa os sons da pista calam; com o resultado na tela, baixam.
+- Para o jogo não engasgar, no máximo um laço de motor é sintetizado por quadro.
+
+Quando houver áudio gravado, o lugar de trocar é `GameAudio.GetClip`/`GetEngineClip`; um
+`AudioMixer` com as mesmas duas vias substitui os dois multiplicadores.
+
+### 16.3 Sensação (`GameFeel`)
+
+Regra: toda mudança que o jogador provoca ou sofre tem uma resposta visível e uma audível na hora.
+
+| Momento | Resposta | Ajuste em `GameFeel` |
+|---------|----------|----------------------|
+| Troca de marcha | o número da marcha salta para 1,25× e assenta em 0,15 s; som de troca (e espirro do turbo, se houver pressão) | `gearPopScale`, `gearPopSeconds` |
+| Verde / queimada | clarão verde ou vermelho de 0,1 s e o som do pinheirinho | `greenFlashAlpha`, `redLightFlashAlpha`, `flashSeconds` |
+| Resultado | clarão na cor do resultado, manchete que cresce de 0 a 1 em 0,35 s passando um pouco do ponto, tempo e velocidade contando de zero, vinheta de vitória ou derrota | `resultFlashAlpha`, `bannerSeconds`, `countSeconds` |
+| Dinheiro | o saldo do cabeçalho e o saldo da corrida contam até o valor novo | `moneyCountSeconds` |
+
+As curvas (`OutCubic`, `OutBack`, `OutElastic`) estão em `Ease`; as animações usam o relógio que não
+para na pausa.

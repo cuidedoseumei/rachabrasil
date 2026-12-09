@@ -41,6 +41,12 @@ namespace RachaBrasil.Game
         public DragRaceSession Session { get; private set; }
         public bool Paused { get; set; }
 
+        /// <summary>
+        /// Verdadeiro enquanto <see cref="SkipToResult"/> roda o resto da corrida de uma vez: os
+        /// acontecimentos chegam todos no mesmo quadro, e som e efeitos não devem reagir a cada um.
+        /// </summary>
+        public bool Skipping { get; private set; }
+
         /// <summary>Posição do acelerador que está indo para o carro, 0..1 (o pedal é progressivo antes da largada).</summary>
         public float Pedal { get; private set; }
 
@@ -116,7 +122,16 @@ namespace RachaBrasil.Game
         public void SkipToResult()
         {
             if (!IsRacing) return;
-            Session.RunToEnd();
+            Skipping = true;
+            try
+            {
+                Session.RunToEnd();
+            }
+            finally
+            {
+                Skipping = false;
+            }
+
             accumulator = 0f;
         }
 
