@@ -133,7 +133,7 @@ namespace RachaBrasil.Game
 
             float carX = area.x + third + 166f;
             float carWidth = area.xMax - carX - 132f;
-            step = Ui.Stepper(new Rect(carX, area.y, carWidth, 42f), "Seu carro: " + car.car.displayName, true, 14);
+            step = Ui.Stepper(new Rect(carX, area.y, carWidth, 42f), "Seu carro: " + car.car.NameWithYear, true, 14);
             if (step != 0)
             {
                 int index = Database.cars.FindIndex(c => c != null && c.id == choice.carId);
@@ -202,7 +202,7 @@ namespace RachaBrasil.Game
             float width = rect.xMax - x - 230f;
             Ui.Label(new Rect(x, rect.y + 8f, width, 26f), challenge.title, 19, UiTheme.Text);
             Ui.Label(new Rect(x, rect.y + 36f, width, 20f),
-                (car != null ? car.displayName : ghost.car.carId) + " · " + ((RaceCategory)ghost.category).ToLabel(), 13, UiTheme.TextDim,
+                (car != null ? car.NameWithYear : ghost.car.carId) + " · " + ((RaceCategory)ghost.category).ToLabel(), 13, UiTheme.TextDim,
                 TextAnchor.MiddleLeft, false);
             Ui.Label(new Rect(x, rect.y + 60f, width, 24f),
                 Num(ghost.elapsedTime, 3) + " s · " + Num(ghost.trapSpeedKmh, 0) + " km/h · reação " + Num(ghost.reactionTime, 3) + " s", 15,

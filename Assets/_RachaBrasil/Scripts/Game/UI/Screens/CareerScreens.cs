@@ -71,7 +71,7 @@ namespace RachaBrasil.Game
             float y = rect.y + previewHeight + 12f;
             float x = rect.x + 18f;
             float width = rect.width - 36f;
-            Ui.Label(new Rect(x, y, width, 32f), build.car.displayName + " (" + build.car.year + ")", 24, UiTheme.Text);
+            Ui.Label(new Rect(x, y, width, 32f), build.car.NameWithYear, 24, UiTheme.Text);
             y += 32f;
             Ui.Label(new Rect(x, y, width, 22f), UiWidgets.SpecLine(build, summary), 15, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
             y += 24f;
@@ -280,7 +280,7 @@ namespace RachaBrasil.Game
             float x = preview.xMax + 12f;
             float width = rect.xMax - x - 166f;
             Color titleColor = unlocked ? UiTheme.Text : UiTheme.TextFaint;
-            string name = car.displayName + " (" + car.year + ")";
+            string name = car.NameWithYear;
             Ui.Label(new Rect(x, rect.y + 8f, width, 26f), name, name.Length > 27 ? 15 : 18, titleColor);
             Ui.Label(new Rect(x, rect.y + 34f, width, 20f), UiWidgets.FactoryLine(car, true), 12, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
             Ui.Label(new Rect(x, rect.y + 56f, width, rect.height - 62f), car.description, 12, UiTheme.TextFaint, TextAnchor.UpperLeft, false);
@@ -354,7 +354,7 @@ namespace RachaBrasil.Game
 
             float x = preview.xMax + 16f;
             float width = rect.xMax - x - 380f;
-            Ui.Label(new Rect(x, rect.y + 10f, width, 26f), build.car.displayName + (active && width >= 400f ? "  ·  SELECIONADO" : ""), 19,
+            Ui.Label(new Rect(x, rect.y + 10f, width, 26f), build.car.NameWithYear + (active && width >= 400f ? "  ·  SELECIONADO" : ""), 19,
                 active ? UiTheme.Yellow : UiTheme.Text);
 
             string parts = build.HasTurbo ? "Turbo" : "Aspirado";
@@ -532,7 +532,7 @@ namespace RachaBrasil.Game
             Ui.Label(new Rect(inner.x + 142f, y + 4f, w - 148f, 20f), "ADVERSÁRIO", 11, UiTheme.Yellow);
             Ui.Label(new Rect(inner.x + 142f, y + 21f, w - 148f, 24f), rival.name, 17, UiTheme.Text);
             Ui.Label(new Rect(inner.x + 142f, y + 45f, w - 148f, 17f),
-                (rivalCar != null ? rivalCar.displayName : "?") + " · " + rival.prep.ToLabel(), 12, UiTheme.TextDim,
+                (rivalCar != null ? rivalCar.NameWithYear : "?") + " · " + rival.prep.ToLabel(), 12, UiTheme.TextDim,
                 TextAnchor.MiddleLeft, false);
             Ui.Label(new Rect(inner.x + 142f, y + 62f, w - 148f, 17f), RivalTime(careerEvent, rival, track), 12, UiTheme.TextDim,
                 TextAnchor.MiddleLeft, false);

@@ -98,7 +98,7 @@ namespace RachaBrasil.Game
         public override void Draw()
         {
             RefreshCaches();
-            string subtitle = build.car.displayName + (workshop.IsSandbox ? " · modo livre: tudo de graça e nada gasta" : "");
+            string subtitle = build.car.NameWithYear + (workshop.IsSandbox ? " · modo livre: tudo de graça e nada gasta" : "");
             App.Header(title, subtitle, !workshop.IsSandbox);
             Rect area = ContentArea;
 

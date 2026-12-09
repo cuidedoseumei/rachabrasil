@@ -143,6 +143,7 @@ namespace RachaBrasil.Data
         [Tooltip("Nome paródia exibido ao jogador.")]
         public string displayName = "Carro Novo";
 
+        [Tooltip("Ano de fabricação. 0 = ainda não definido (o jogo mostra só o nome).")]
         public int year = 1990;
         public CarEra era = CarEra.Anos80e90;
 
@@ -195,6 +196,12 @@ namespace RachaBrasil.Data
         public float StockWeightToPower
         {
             get { return engine.nominalPowerCv > 0f ? chassis.curbWeightKg / engine.nominalPowerCv : 0f; }
+        }
+
+        /// <summary>Nome com o ano de fabricação, como o jogo mostra: "Chevettão Tubarão (1974)".</summary>
+        public string NameWithYear
+        {
+            get { return year > 0 ? displayName + " (" + year + ")" : displayName; }
         }
     }
 }

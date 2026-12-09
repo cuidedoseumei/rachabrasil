@@ -115,7 +115,7 @@ namespace RachaBrasil.Game
             float y = inner.y - 4f;
             float w = inner.width;
 
-            int step = Ui.Stepper(new Rect(inner.x, y, w, 42f), build.car.displayName + " (" + build.car.year + ")", true, 17);
+            int step = Ui.Stepper(new Rect(inner.x, y, w, 42f), build.car.NameWithYear, true, 17);
             if (step != 0)
             {
                 choice.carId = NextCar(choice.carId, step);
@@ -211,7 +211,7 @@ namespace RachaBrasil.Game
 
             y += 50f;
             CarData opponentCar = Database.GetCar(choice.opponentCarId);
-            step = Ui.Stepper(new Rect(inner.x, y, w, 40f), opponentCar.displayName, !choice.solo, 15);
+            step = Ui.Stepper(new Rect(inner.x, y, w, 40f), opponentCar.NameWithYear, !choice.solo, 15);
             if (step != 0)
             {
                 choice.opponentCarId = NextCar(choice.opponentCarId, step);

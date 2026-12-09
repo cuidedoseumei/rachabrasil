@@ -143,7 +143,7 @@ namespace RachaBrasil.Game
 
         public override void Draw()
         {
-            App.Header("DINAMÔMETRO", build.car.displayName + " · " + modeLabel + " · medir não gasta peça nem dinheiro");
+            App.Header("DINAMÔMETRO", build.car.NameWithYear + " · " + modeLabel + " · medir não gasta peça nem dinheiro");
             Rect area = ContentArea;
 
             float sideWidth = Mathf.Min(330f, area.width * 0.32f);

@@ -78,7 +78,7 @@ namespace RachaBrasil.Game
                 Ui.Box(new Rect(panel.x, panel.yMax - 96f, panel.width, 96f), UiTheme.PanelDark);
                 Ui.Box(new Rect(panel.x, panel.yMax - 100f, panel.width, 4f), new Color(1f, 1f, 1f, 0.12f));
                 UiWidgets.DrawCar(Ui, new Rect(panel.x + 30f, panel.y + 40f, panel.width - 60f, panel.height - 150f), showcase);
-                Ui.Label(new Rect(panel.x + 20f, panel.yMax - 90f, panel.width - 40f, 34f), showcase.displayName, 24, UiTheme.Text);
+                Ui.Label(new Rect(panel.x + 20f, panel.yMax - 90f, panel.width - 40f, 34f), showcase.NameWithYear, 24, UiTheme.Text);
                 Ui.Label(new Rect(panel.x + 20f, panel.yMax - 56f, panel.width - 40f, 22f), UiWidgets.FactoryLine(showcase), 14,
                     UiTheme.TextDim, TextAnchor.MiddleLeft, false);
                 Ui.Label(new Rect(panel.x + 20f, panel.yMax - 34f, panel.width - 40f, 22f),
