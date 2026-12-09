@@ -179,11 +179,17 @@ namespace RachaBrasil.Race
 
         /// <summary>
         /// Roda o resto da corrida de uma vez, com o jogador sem tocar em nada além do freio.
-        /// Serve para pular a espera quando o jogador já parou e o adversário ainda está na pista.
+        /// Serve para pular a espera quando o jogador já parou e o adversário ainda está na pista,
+        /// e para terminar a corrida de quem desistiu.
+        ///
+        /// O freio/embreagem fica seguro (<c>clutchHeld</c>): quem ainda não largou alinha, o
+        /// pinheirinho arma, o carro não sai e leva "não largou"
+        /// (<see cref="RaceConstants.NoLaunchTimeoutSec"/> depois do verde). Sem isso o carro nunca
+        /// entraria no Stage e a corrida não acabaria. Depois da largada o comando é o mesmo de antes.
         /// </summary>
         public void RunToEnd(int maxSteps = 120 * 180)
         {
-            var idle = new PlayerCommand { brake = 1f, parachute = true };
+            var idle = new PlayerCommand { brake = 1f, parachute = true, clutchHeld = true };
             for (int i = 0; i < maxSteps && Phase != RacePhase.Finished; i++)
                 Tick(idle);
         }

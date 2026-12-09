@@ -513,6 +513,64 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void RunToEnd_FinishesARaceAbandonedInTheBurnout()
+        {
+            var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
+                TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind")));
+            var driver = new TestDriver { burnoutTemp = 0.99f };
+            for (int i = 0; i < 120; i++)
+                session.Tick(driver.Command(session));
+            Assert.AreEqual(RacePhase.Burnout, session.Phase);
+            Assert.AreEqual(LaneStage.Burnout, session.Player.stage);
+
+            session.RunToEnd();
+            AssertForfeitedWithoutLaunching(session);
+        }
+
+        [Test]
+        public void RunToEnd_FinishesARaceAbandonedAtThePreStage()
+        {
+            var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
+                TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind")));
+            var driver = new TestDriver { stage = false };
+            // Espera o adversário alinhar: é o caso em que só falta o jogador.
+            for (int i = 0; i < 120 * 60 && session.Opponent.stage != LaneStage.Staged; i++)
+                session.Tick(driver.Command(session));
+            Assert.AreEqual(RacePhase.Staging, session.Phase);
+            Assert.AreEqual(LaneStage.PreStaged, session.Player.stage);
+            Assert.AreEqual(LaneStage.Staged, session.Opponent.stage);
+
+            session.RunToEnd();
+            AssertForfeitedWithoutLaunching(session);
+        }
+
+        [Test]
+        public void RunToEnd_FinishesARaceAbandonedOnTheTree_WithoutLaunching()
+        {
+            var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
+                TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind")));
+            var driver = new TestDriver { launch = false };
+            for (int i = 0; i < 120 * 60 && session.Phase != RacePhase.Tree; i++)
+                session.Tick(driver.Command(session));
+            Assert.AreEqual(RacePhase.Tree, session.Phase);
+            Assert.IsFalse(session.Tree.IsGreen);
+
+            session.RunToEnd();
+            AssertForfeitedWithoutLaunching(session);
+        }
+
+        private static void AssertForfeitedWithoutLaunching(DragRaceSession session)
+        {
+            Assert.IsTrue(session.IsFinished, "Uma chamada de RunToEnd tem que terminar a corrida (fase " + session.Phase + ")");
+            Assert.IsFalse(session.Result.Player.launched);
+            Assert.AreEqual(LaneFoul.NaoLargou, session.Result.Player.foul);
+            Assert.IsFalse(session.Result.Player.redLight);
+            Assert.IsTrue(session.Result.Opponent.finished);
+            Assert.IsFalse(session.Result.playerWon);
+            Assert.AreEqual(1, session.Result.winnerLane);
+        }
+
+        [Test]
         public void Setup_Validate_RefusesAllWheelDriveOnOfficialTracks()
         {
             string reason;
