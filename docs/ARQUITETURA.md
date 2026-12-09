@@ -42,6 +42,8 @@ rachabrasil/
 │  │  │  ├─ UI/                        Ui (caixa de ferramentas dos menus), UiWidgets, RaceHud
 │  │  │  │  └─ Screens/                as telas: menu, carreira, oficina, dinamômetro, corrida, multiplayer
 │  │  │  └─ Art/                       PixelCanvas, PlaceholderArt (pixel art provisória por código)
+│  │  │     ├─ CarBlueprint.cs         projeto de um carro em metros (CarBlueprints, BlueprintPainter)
+│  │  │     └─ Cars/                   um arquivo por carro com projeto (ChevettaoTubaraoArt...)
 │  │  └─ Editor/                       RachaBrasil.Editor.asmdef (só no editor)
 │  ├─ Data/                            assets gerados: Cars/, Parts/, Tracks/
 │  ├─ Resources/                       GameDatabase.asset (gerado)
@@ -50,13 +52,15 @@ rachabrasil/
 │  └─ Tests/EditMode/                  RachaBrasil.Tests.EditMode.asmdef
 ├─ Tools/
 │  ├─ BalanceSim/                      simulador de balanceamento no terminal
+│  ├─ CarStudio/                       desenha os carros em PNG para conferir contra as fotos
 │  └─ CoreTests/                       roda os testes EditMode com `dotnet test`
 └─ docs/                               ARQUITETURA.md e previa/ (capturas das telas)
 ```
 
-`Tools/` fica fora de `Assets/`, então o Unity ignora. Os dois projetos compilam os **mesmos arquivos**
+`Tools/` fica fora de `Assets/`, então o Unity ignora. Os projetos compilam os **mesmos arquivos**
 de `Scripts/Core` e `Tests/EditMode` (não há cópia), usando um stub mínimo de `UnityEngine`
-(`Tools/BalanceSim/UnityStubs.cs`).
+(`Tools/BalanceSim/UnityStubs.cs`). O `CarStudio` compila também `Scripts/Game/Art`, com os stubs a
+mais de `Tools/CarStudio/ArtStubs.cs`.
 
 ## 3. Scripts
 
@@ -191,6 +195,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `Cameras/TrackLayout.cs` | Medidas da pista em metros (raias, muro, pinheirinho, caixa d'água do burnout). |
 | `UI/RaceHud.cs` | HUD da corrida: instrução da fase, barra do pneu, conta-giros com luz de troca, turbo, pinheirinho, botões de toque, avisos e painel de resultado. Respeita a área segura (entalhe). |
 | `Art/PixelCanvas.cs`, `Art/PlaceholderArt.cs` | Desenho de pixel art por código (carros por tipo de carroceria e cor, rodas, pista, arquibancada, fumaça, paraquedas). Cada `CarData` aceita sprites prontos que substituem o provisório. |
+| `Art/CarBlueprint.cs`, `Art/Cars/*.cs` | Projeto de um carro específico, desenhado em **metros** com as medidas do carro de verdade (perfil, traseira e roda). Tem prioridade sobre a silhueta genérica de `bodyStyle`. Ver seção 14.1. |
 
 ### 3.10 Editor e testes
 
@@ -820,8 +825,9 @@ Bólidos de exemplo (Velopark): Golzera AP dianteira slick a metanol, 690 cv —
   a ficha). O ID nunca muda depois de publicado: o save depende dele.
 - **Peça nova:** `Create > Racha Brasil > Peça`, escolha o slot e preencha só o bloco daquele slot.
 - **Pista nova:** `Create > Racha Brasil > Pista`.
-- **Arte de um carro:** preencha `sideSprite`, `wheelSprite` e `rearSprite` no `CarData`. Sem eles o
-  jogo desenha o carro a partir de `bodyStyle` e `paintColor`.
+- **Arte de um carro:** crie o projeto do carro (seção 14.1). Quem preferir desenhar à mão preenche
+  `sideSprite`, `wheelSprite` e `rearSprite` no `CarData`. Sem nenhum dos dois o jogo desenha a
+  silhueta genérica de `bodyStyle` com a cor de `paintColor`.
 - **Evento da carreira:** uma linha em `CareerEvents.cs` (degrau, pista, distância, classe, prêmio).
 - **Tela nova:** herde de `GameScreen` (seção 8.2).
 - **Campo novo no save:** acrescente o campo público em `SaveData.cs` com um valor padrão; saves
@@ -829,6 +835,33 @@ Bólidos de exemplo (Velopark): Golzera AP dianteira slick a metanol, 690 cv —
 - **Servidor de multiplayer:** implemente `INetworkRaceService` e troque a criação em `GameApp.LoadGame`.
 - **Rebalancear:** altere `PhysicsConstants.cs` ou os assets, rode `dotnet test Tools/CoreTests` e
   `dotnet run --project Tools/BalanceSim -- scen` (física) ou `-- career` (economia e adversários).
+
+### 14.1 Projeto de um carro (semelhança com o carro real)
+
+A ordem de escolha da arte em `PlaceholderArt.CreateCarSide`/`CreateCarRear` é: sprite pronto no
+`CarData`, depois o projeto em `CarBlueprints`, depois a silhueta genérica.
+
+Um projeto (`CarBlueprint`) descreve um único carro em metros: largura, altura, entre-eixos, balanços
+e três funções de desenho (perfil, traseira, roda). No perfil, x = 0 é a ponta do para-choque
+traseiro e y = 0 é o chão; na traseira, x = 0 é o meio do carro. O `BlueprintPainter` converte metros
+em pixels, então o mesmo projeto serve em qualquer resolução. Os carros com projeto são rasterizados a
+`CarBlueprints.SidePpu` (48 px/m) e `RearPpu` (80 px/m), o dobro da arte genérica, para caber farol,
+maçaneta, frisos e calota. Enquanto houver carro sem projeto, os dois níveis de detalhe aparecem
+juntos na pista.
+
+Para fazer um carro:
+
+1. Junte as referências: foto de perfil (a que mais importa), traseira e três-quartos, mais a ficha
+   de fábrica (comprimento, largura, altura, entre-eixos, medida do pneu).
+2. Tire as medidas da foto de perfil usando o entre-eixos como régua e escreva o contorno em
+   `Art/Cars/<Carro>Art.cs`, seguindo `ChevettaoTubaraoArt.cs`: contorno da lataria, `SealBody()`,
+   luz e detalhes, `ClipToBody()`, e por fim o que passa da lataria (para-choques, retrovisor,
+   escapamento).
+3. Registre em `CarBlueprints.Loaded`.
+4. Rode `dotnet run --project Tools/CarStudio -- <pasta>` e compare o PNG do carro com as fotos.
+   Repita até bater.
+
+Os nomes continuam paródias: o projeto copia proporção e desenho, não emblema nem logotipo.
 
 ## 15. Limites conhecidos
 

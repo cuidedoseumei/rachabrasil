@@ -1,0 +1,375 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace RachaBrasil.Game
+{
+    /// <summary>Tons da pintura de um carro, derivados da cor de fábrica.</summary>
+    public struct CarPaint
+    {
+        public Color32 Base;
+        public Color32 Light;
+        public Color32 Lighter;
+        public Color32 Dark;
+        public Color32 Darker;
+
+        public CarPaint(Color32 paint)
+        {
+            Base = paint;
+            Light = PlaceholderArt.Shade(paint, 1.12f);
+            Lighter = PlaceholderArt.Mix(PlaceholderArt.Shade(paint, 1.28f), new Color32(255, 255, 255, 255), 0.22f);
+            Dark = PlaceholderArt.Shade(paint, 0.80f);
+            Darker = PlaceholderArt.Shade(paint, 0.60f);
+        }
+    }
+
+    /// <summary>
+    /// Projeto de um carro específico, desenhado com as medidas do carro de verdade.
+    ///
+    /// Diferente da arte por <see cref="RachaBrasil.Data.CarBodyStyle"/> (uma silhueta genérica para
+    /// vários carros), cada projeto descreve um único carro em <b>metros</b>: contorno, vidros,
+    /// para-choques, lanternas e roda. Como as medidas são reais, o mesmo projeto pode ser
+    /// rasterizado em qualquer resolução (pixels por metro).
+    ///
+    /// Vista lateral: x = 0 na ponta do para-choque traseiro, crescendo para a frente; y = 0 no chão.
+    /// Vista traseira: x = 0 no meio do carro; y = 0 no chão.
+    /// </summary>
+    public sealed class CarBlueprint
+    {
+        /// <summary>ID do carro em <c>CarData.id</c>.</summary>
+        public string carId;
+
+        /// <summary>Carro real que serviu de referência (só documentação; o nome do jogo é paródia).</summary>
+        public string inspiration;
+
+        public float widthM;
+        public float heightM;
+        public float wheelbaseM;
+        public float rearOverhangM;
+        public float frontOverhangM;
+
+        /// <summary>Folga de cada lado na vista traseira para o que passa da lataria (retrovisor, para-choque).</summary>
+        public float rearSideMarginM = 0.06f;
+
+        /// <summary>Eixo rígido com diferencial aparecendo por baixo, na vista traseira.</summary>
+        public bool liveRearAxle;
+
+        public Action<BlueprintPainter, CarPaint> drawSide;
+        public Action<BlueprintPainter, CarPaint> drawRear;
+
+        /// <summary>Roda de lado: (diâmetro do pneu em metros, slick, pixels por metro).</summary>
+        public Func<float, bool, float, PixelCanvas> drawWheel;
+
+        public float LengthM
+        {
+            get { return rearOverhangM + wheelbaseM + frontOverhangM; }
+        }
+    }
+
+    /// <summary>
+    /// Pincel que desenha em metros sobre um <see cref="PixelCanvas"/>. Converte as medidas do
+    /// projeto para pixels na resolução pedida, então o desenho do carro não depende dela.
+    /// </summary>
+    public sealed class BlueprintPainter
+    {
+        public readonly PixelCanvas Canvas;
+        public readonly float Ppu;
+
+        /// <summary>Posições das rodas (m), preenchidas na vista lateral.</summary>
+        public float RearAxleX;
+        public float FrontAxleX;
+        public float AxleY;
+        public float TireRadius;
+
+        private readonly float originX;
+        private readonly float originY;
+        private bool[] body;
+
+        public BlueprintPainter(PixelCanvas canvas, float ppu, float originXPx, float originYPx)
+        {
+            Canvas = canvas;
+            Ppu = ppu;
+            originX = originXPx;
+            originY = originYPx;
+        }
+
+        /// <summary>Tamanho de um pixel, em metros.</summary>
+        public float Pixel
+        {
+            get { return 1f / Ppu; }
+        }
+
+        public float Px(float xM)
+        {
+            return originX + xM * Ppu;
+        }
+
+        public float Py(float yM)
+        {
+            return originY + yM * Ppu;
+        }
+
+        /// <summary>Polígono preenchido; pontos em metros (x, y, x, y...).</summary>
+        public void Poly(Color32 color, params float[] pointsM)
+        {
+            var px = new float[pointsM.Length];
+            for (int i = 0; i + 1 < pointsM.Length; i += 2)
+            {
+                px[i] = Px(pointsM[i]);
+                px[i + 1] = Py(pointsM[i + 1]);
+            }
+
+            Canvas.FillPolygon(color, px);
+        }
+
+        /// <summary>
+        /// Polígono espelhado em torno de x = 0 (vista traseira). Passe só a metade direita, de
+        /// baixo para cima, começando e terminando no eixo ou perto dele.
+        /// </summary>
+        public void PolySym(Color32 color, params float[] rightHalfM)
+        {
+            int count = rightHalfM.Length / 2;
+            var all = new float[count * 4];
+            for (int i = 0; i < count; i++)
+            {
+                all[i * 2] = rightHalfM[i * 2];
+                all[i * 2 + 1] = rightHalfM[i * 2 + 1];
+                int mirror = (count * 2 - 1 - i) * 2;
+                all[mirror] = -rightHalfM[i * 2];
+                all[mirror + 1] = rightHalfM[i * 2 + 1];
+            }
+
+            Poly(color, all);
+        }
+
+        /// <summary>Retângulo em metros. Nunca some: tem pelo menos 1 pixel em cada direção.</summary>
+        public void Rect(Color32 color, float x0, float y0, float x1, float y1)
+        {
+            int px0 = Mathf.RoundToInt(Px(Mathf.Min(x0, x1)));
+            int px1 = Mathf.RoundToInt(Px(Mathf.Max(x0, x1)));
+            int py0 = Mathf.RoundToInt(Py(Mathf.Min(y0, y1)));
+            int py1 = Mathf.RoundToInt(Py(Mathf.Max(y0, y1)));
+            if (px1 <= px0) px1 = px0 + 1;
+            if (py1 <= py0) py1 = py0 + 1;
+            Canvas.FillRect(px0, py0, px1 - px0, py1 - py0, color);
+        }
+
+        /// <summary>Dois retângulos espelhados em torno de x = 0 (vista traseira).</summary>
+        public void RectSym(Color32 color, float xInner, float y0, float xOuter, float y1)
+        {
+            int px0 = Mathf.RoundToInt(Px(Mathf.Min(xInner, xOuter)));
+            int px1 = Mathf.RoundToInt(Px(Mathf.Max(xInner, xOuter)));
+            int py0 = Mathf.RoundToInt(Py(Mathf.Min(y0, y1)));
+            int py1 = Mathf.RoundToInt(Py(Mathf.Max(y0, y1)));
+            if (px1 <= px0) px1 = px0 + 1;
+            if (py1 <= py0) py1 = py0 + 1;
+            Canvas.FillRect(px0, py0, px1 - px0, py1 - py0, color);
+            Canvas.FillRect(Canvas.Width - px1, py0, px1 - px0, py1 - py0, color);
+        }
+
+        public void Ellipse(Color32 color, float cx, float cy, float rx, float ry)
+        {
+            Canvas.FillEllipse(Px(cx), Py(cy), rx * Ppu, ry * Ppu, color);
+        }
+
+        /// <summary>Linha de 1 pixel entre dois pontos em metros.</summary>
+        public void Line(Color32 color, float x0, float y0, float x1, float y1)
+        {
+            Canvas.Line(Mathf.FloorToInt(Px(x0)), Mathf.FloorToInt(Py(y0)),
+                Mathf.FloorToInt(Px(x1)), Mathf.FloorToInt(Py(y1)), color);
+        }
+
+        /// <summary>Guarda a silhueta pintada até aqui como "a lataria".</summary>
+        public void SealBody()
+        {
+            body = new bool[Canvas.Pixels.Length];
+            for (int i = 0; i < body.Length; i++) body[i] = Canvas.Pixels[i].a != 0;
+        }
+
+        /// <summary>Apaga tudo que foi pintado fora da lataria desde <see cref="SealBody"/>.</summary>
+        public void ClipToBody()
+        {
+            if (body == null) return;
+            var clear = new Color32(0, 0, 0, 0);
+            for (int i = 0; i < body.Length; i++)
+                if (!body[i]) Canvas.Pixels[i] = clear;
+        }
+
+        /// <summary>
+        /// Brilho na borda de cima da lataria (capô, teto, tampa do porta-malas): pinta os pixels
+        /// da silhueta que não têm lataria logo acima, da altura mínima para cima.
+        /// </summary>
+        public void TopLight(Color32 color, float minYM)
+        {
+            if (body == null) return;
+            int width = Canvas.Width;
+            int height = Canvas.Height;
+            int minRow = Mathf.RoundToInt(Py(minYM));
+            for (int y = Mathf.Max(0, minRow); y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    if (!body[y * width + x]) continue;
+                    if (y + 1 < height && body[(y + 1) * width + x]) continue;
+                    Canvas.Pixels[y * width + x] = color;
+                }
+            }
+        }
+    }
+
+    /// <summary>Catálogo dos projetos de carro. Carro sem projeto usa a silhueta genérica.</summary>
+    public static class CarBlueprints
+    {
+        /// <summary>Resolução dos carros com projeto na vista lateral e na traseira (pixels por metro).</summary>
+        public const float SidePpu = 48f;
+        public const float RearPpu = 80f;
+
+        private static readonly Color32 OutlineColor = new Color32(14, 14, 20, 255);
+        private static Dictionary<string, CarBlueprint> byId;
+
+        private static Dictionary<string, CarBlueprint> Loaded
+        {
+            get
+            {
+                if (byId != null) return byId;
+                byId = new Dictionary<string, CarBlueprint>();
+                Register(ChevettaoTubaraoArt.Create());
+                return byId;
+            }
+        }
+
+        private static void Register(CarBlueprint blueprint)
+        {
+            byId[blueprint.carId] = blueprint;
+        }
+
+        public static CarBlueprint Find(string carId)
+        {
+            if (string.IsNullOrEmpty(carId)) return null;
+            CarBlueprint blueprint;
+            return Loaded.TryGetValue(carId, out blueprint) ? blueprint : null;
+        }
+
+        public static IEnumerable<CarBlueprint> All
+        {
+            get { return Loaded.Values; }
+        }
+
+        /// <summary>Desenha a carroceria de lado (sem as rodas), virada para a direita.</summary>
+        public static PixelCanvas DrawSide(CarBlueprint blueprint, Color32 paint, float tireDiameterM, float ppu,
+            out CarSideMetrics metrics)
+        {
+            const int margin = 2;
+            const int ground = 1;
+            int lengthPx = Mathf.RoundToInt(blueprint.LengthM * ppu);
+            int heightPx = Mathf.CeilToInt(blueprint.heightM * ppu);
+            var canvas = new PixelCanvas(lengthPx + margin * 2, ground + heightPx + 3);
+
+            float tireRadiusM = Mathf.Max(4f / ppu, tireDiameterM * 0.5f);
+            var painter = new BlueprintPainter(canvas, ppu, margin, ground)
+            {
+                RearAxleX = blueprint.rearOverhangM,
+                FrontAxleX = blueprint.rearOverhangM + blueprint.wheelbaseM,
+                AxleY = tireRadiusM,
+                TireRadius = tireRadiusM
+            };
+            blueprint.drawSide(painter, new CarPaint(paint));
+            canvas.Outline(OutlineColor);
+
+            metrics = new CarSideMetrics
+            {
+                groundY = ground,
+                centerX = margin + lengthPx * 0.5f,
+                rearAxleX = margin + painter.RearAxleX * ppu,
+                frontAxleX = margin + painter.FrontAxleX * ppu,
+                axleY = ground + tireRadiusM * ppu,
+                tireRadiusPx = tireRadiusM * ppu,
+                rearEndX = margin,
+                lengthM = lengthPx / ppu,
+                heightM = heightPx / ppu
+            };
+            return canvas;
+        }
+
+        /// <summary>
+        /// Desenha a traseira (sem os pneus). O chão fica na linha <paramref name="groundRow"/> e o
+        /// meio do carro no meio da tela de pixels.
+        /// </summary>
+        public static PixelCanvas DrawRear(CarBlueprint blueprint, Color32 paint, float ppu, out int groundRow)
+        {
+            const int ground = 1;
+            int halfPx = Mathf.CeilToInt((blueprint.widthM * 0.5f + blueprint.rearSideMarginM) * ppu) + 1;
+            int heightPx = Mathf.CeilToInt(blueprint.heightM * ppu);
+            var canvas = new PixelCanvas(halfPx * 2, ground + heightPx + 3);
+            var painter = new BlueprintPainter(canvas, ppu, halfPx, ground);
+            blueprint.drawRear(painter, new CarPaint(paint));
+            canvas.Outline(OutlineColor);
+            groundRow = ground;
+            return canvas;
+        }
+    }
+
+    /// <summary>Rodas de lado dos carros com projeto.</summary>
+    public static class CarWheelArt
+    {
+        private static readonly Color32 Rubber = new Color32(26, 26, 30, 255);
+        private static readonly Color32 RubberLight = new Color32(44, 44, 50, 255);
+
+        /// <summary>
+        /// Roda de aço com calota cromada: aro, anel de furos e miolo. Era a roda de fábrica dos
+        /// compactos nacionais dos anos 70.
+        /// </summary>
+        public static PixelCanvas Hubcap(float tireDiameterM, bool slick, float ppu)
+        {
+            int diameter = Mathf.Max(8, Mathf.RoundToInt(tireDiameterM * ppu));
+            var canvas = new PixelCanvas(diameter + 2, diameter + 2);
+            float center = (diameter + 2) * 0.5f;
+            float radius = diameter * 0.5f;
+            float rimRadius = radius * (slick ? 0.50f : 0.62f);
+            bool fine = radius >= 11f;
+
+            canvas.FillCircle(center, center, radius, Rubber);
+            if (fine)
+            {
+                // Flanco do pneu um pouco mais claro que a banda.
+                canvas.FillCircle(center, center, radius - 1.5f, RubberLight);
+                canvas.FillCircle(center, center, rimRadius + 1.5f, Rubber);
+            }
+
+            var rimEdge = new Color32(104, 108, 118, 255);
+            var cap = new Color32(196, 200, 208, 255);
+            var capLight = new Color32(236, 240, 244, 255);
+            var slot = new Color32(52, 54, 62, 255);
+            canvas.FillCircle(center, center, rimRadius, rimEdge);
+            canvas.FillCircle(center, center, rimRadius - (fine ? 1.2f : 0.9f), cap);
+
+            // Anel de furos: também é o que deixa a rotação visível.
+            int slots = fine ? 12 : 6;
+            float slotRadius = rimRadius * (fine ? 0.70f : 0.62f);
+            for (int i = 0; i < slots; i++)
+            {
+                float angle = i * 2f * Mathf.PI / slots;
+                float sx = center + Mathf.Cos(angle) * slotRadius;
+                float sy = center + Mathf.Sin(angle) * slotRadius;
+                if (fine) canvas.FillCircle(sx, sy, 0.9f, slot);
+                else canvas.SetPixel(Mathf.FloorToInt(sx), Mathf.FloorToInt(sy), slot);
+            }
+
+            canvas.FillCircle(center, center, rimRadius * (fine ? 0.40f : 0.36f), capLight);
+            if (fine)
+            {
+                canvas.FillCircle(center, center, rimRadius * 0.26f, cap);
+                canvas.FillCircle(center, center, 1.1f, slot);
+            }
+
+            // Marca de giz na lateral do pneu: ajuda a ver a roda girando.
+            int c = Mathf.FloorToInt(center);
+            var chalk = new Color32(225, 225, 215, 255);
+            int chalkSize = fine ? 2 : 1;
+            canvas.FillRect(Mathf.FloorToInt(center + radius * 0.80f) - chalkSize + 1, c - chalkSize + 1, chalkSize, chalkSize, chalk);
+            if (slick)
+                canvas.FillRect(Mathf.FloorToInt(center - radius * 0.80f), c - chalkSize + 1, chalkSize, chalkSize, chalk);
+            return canvas;
+        }
+    }
+}

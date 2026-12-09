@@ -587,23 +587,49 @@ namespace RachaBrasil.Game
         /// <summary>Pneus vistos por trás (ficam atrás da carroceria; pneu largo aparece mais).</summary>
         public static PixelCanvas DrawRearTires(float bodyWidthM, float tireWidthMm, float tireDiameterM, bool slick)
         {
-            int w = Mathf.RoundToInt(bodyWidthM * RearPpu);
-            int tireWidth = Mathf.Clamp(Mathf.RoundToInt(tireWidthMm / 1000f * RearPpu), 6, 18);
-            int tireHeight = Mathf.Max(10, Mathf.RoundToInt(tireDiameterM * RearPpu * 0.72f));
-            int overhang = slick ? 2 : 0;
+            return DrawRearTires(bodyWidthM, tireWidthMm, tireDiameterM, slick, RearPpu, false);
+        }
+
+        /// <param name="ppu">Pixels por metro do desenho.</param>
+        /// <param name="liveAxle">Desenha o eixo rígido e o diferencial entre os pneus.</param>
+        public static PixelCanvas DrawRearTires(float bodyWidthM, float tireWidthMm, float tireDiameterM, bool slick,
+            float ppu, bool liveAxle)
+        {
+            float k = ppu / RearPpu;
+            int w = Mathf.RoundToInt(bodyWidthM * ppu);
+            int tireWidth = Mathf.Clamp(Mathf.RoundToInt(tireWidthMm / 1000f * ppu), Mathf.RoundToInt(6 * k), Mathf.RoundToInt(18 * k));
+            int tireHeight = Mathf.Max(Mathf.RoundToInt(10 * k), Mathf.RoundToInt(tireDiameterM * ppu * 0.72f));
+            int overhang = slick ? Mathf.RoundToInt(2 * k) : 0;
+            int groove = Mathf.Max(1, Mathf.RoundToInt(k));
             var canvas = new PixelCanvas(w + 2 + overhang * 2, tireHeight + 1);
             int leftX = 1;
             int rightX = canvas.Width - 1 - tireWidth;
+
+            if (liveAxle)
+            {
+                var iron = new Color32(40, 40, 46, 255);
+                var ironLight = new Color32(62, 62, 70, 255);
+                float axleY = tireDiameterM * 0.5f * ppu;
+                int tube = Mathf.Max(2, Mathf.RoundToInt(0.06f * ppu));
+                canvas.FillRect(leftX, Mathf.RoundToInt(axleY) - tube / 2, canvas.Width - 2, tube, iron);
+                canvas.FillEllipse(canvas.Width * 0.5f, axleY, 0.125f * ppu, 0.105f * ppu, iron);
+                canvas.FillEllipse(canvas.Width * 0.5f, axleY, 0.075f * ppu, 0.06f * ppu, ironLight);
+            }
+
             for (int side = 0; side < 2; side++)
             {
                 int x = side == 0 ? leftX : rightX;
                 canvas.FillRect(x, 0, tireWidth, tireHeight, Rubber);
-                canvas.SetPixel(x, 0, Clear);
-                canvas.SetPixel(x + tireWidth - 1, 0, Clear);
+                for (int corner = 0; corner < groove; corner++)
+                {
+                    canvas.FillRect(x, corner, groove - corner, 1, Clear);
+                    canvas.FillRect(x + tireWidth - (groove - corner), corner, groove - corner, 1, Clear);
+                }
+
                 if (!slick)
-                    for (int tx = x + 2; tx < x + tireWidth - 1; tx += 3)
-                        canvas.FillRect(tx, 0, 1, tireHeight, new Color32(44, 44, 50, 255));
-                canvas.FillRect(x, tireHeight - 2, tireWidth, 1, new Color32(48, 48, 54, 255));
+                    for (int tx = x + 2 * groove; tx < x + tireWidth - groove; tx += 3 * groove)
+                        canvas.FillRect(tx, 0, groove, tireHeight, new Color32(44, 44, 50, 255));
+                canvas.FillRect(x, tireHeight - 2 * groove, tireWidth, groove, new Color32(48, 48, 54, 255));
             }
 
             return canvas;
@@ -1089,23 +1115,31 @@ namespace RachaBrasil.Game
             get { return Cached("bulb", DrawBulb, SidePpu, new Vector2(0.5f, 0.5f)); }
         }
 
-        /// <summary>Arte lateral do carro. Usa os sprites do <see cref="CarData"/> se existirem.</summary>
+        /// <summary>
+        /// Arte lateral do carro. Usa os sprites do <see cref="CarData"/> se existirem; senão o
+        /// projeto do carro em <see cref="CarBlueprints"/>; senão a silhueta genérica de <c>bodyStyle</c>.
+        /// </summary>
         public static CarSideArt CreateCarSide(CarData car, bool slick)
         {
+            CarBlueprint blueprint = CarBlueprints.Find(car.id);
             CarBodyStyle style = car.bodyStyle;
             float wheelbase = car.chassis.wheelbaseM;
             float tireDiameter = car.chassis.tireDiameterM;
             Color32 paint = ToColor32(car.paintColor);
-            string key = "side_" + style + "_" + paint.r + "_" + paint.g + "_" + paint.b + "_" +
+            float ppu = blueprint != null ? CarBlueprints.SidePpu : SidePpu;
+            string look = blueprint != null ? "bp_" + blueprint.carId : style.ToString();
+            string key = "side_" + look + "_" + paint.r + "_" + paint.g + "_" + paint.b + "_" +
                          Mathf.RoundToInt(wheelbase * 100f) + "_" + Mathf.RoundToInt(tireDiameter * 100f);
 
             CarSideMetrics metrics = default(CarSideMetrics);
-            PixelCanvas canvas = DrawCarSide(style, paint, wheelbase, tireDiameter, out metrics);
+            PixelCanvas canvas = blueprint != null
+                ? CarBlueprints.DrawSide(blueprint, paint, tireDiameter, ppu, out metrics)
+                : DrawCarSide(style, paint, wheelbase, tireDiameter, out metrics);
             var art = new CarSideArt
             {
-                rearAxle = new Vector2((metrics.rearAxleX - metrics.centerX) / SidePpu, (metrics.axleY - metrics.groundY) / SidePpu),
-                frontAxle = new Vector2((metrics.frontAxleX - metrics.centerX) / SidePpu, (metrics.axleY - metrics.groundY) / SidePpu),
-                wheelRadiusM = metrics.tireRadiusPx / SidePpu,
+                rearAxle = new Vector2((metrics.rearAxleX - metrics.centerX) / ppu, (metrics.axleY - metrics.groundY) / ppu),
+                frontAxle = new Vector2((metrics.frontAxleX - metrics.centerX) / ppu, (metrics.axleY - metrics.groundY) / ppu),
+                wheelRadiusM = metrics.tireRadiusPx / ppu,
                 lengthM = metrics.lengthM,
                 heightM = metrics.heightM
             };
@@ -1122,7 +1156,7 @@ namespace RachaBrasil.Game
                 if (!SpriteCache.TryGetValue(key, out cached) || cached == null)
                 {
                     var pivot = new Vector2(metrics.centerX / canvas.Width, metrics.groundY / canvas.Height);
-                    cached = canvas.ToSprite(SidePpu, pivot);
+                    cached = canvas.ToSprite(ppu, pivot);
                     cached.name = key;
                     SpriteCache[key] = cached;
                 }
@@ -1130,37 +1164,72 @@ namespace RachaBrasil.Game
                 art.body = cached;
             }
 
-            art.wheel = car.wheelSprite != null
-                ? car.wheelSprite
-                : Cached("wheel_" + Mathf.RoundToInt(tireDiameter * 100f) + (slick ? "_slick" : "_rua"),
-                    () => DrawWheel(tireDiameter, slick), SidePpu, new Vector2(0.5f, 0.5f));
+            string wheelKey = Mathf.RoundToInt(tireDiameter * 100f) + (slick ? "_slick" : "_rua");
+            if (car.wheelSprite != null)
+                art.wheel = car.wheelSprite;
+            else if (blueprint != null && blueprint.drawWheel != null)
+                art.wheel = Cached("wheel_bp_" + blueprint.carId + "_" + wheelKey,
+                    () => blueprint.drawWheel(tireDiameter, slick, ppu), ppu, new Vector2(0.5f, 0.5f));
+            else
+                art.wheel = Cached("wheel_" + wheelKey, () => DrawWheel(tireDiameter, slick), SidePpu, new Vector2(0.5f, 0.5f));
             return art;
         }
 
-        /// <summary>Arte traseira do carro. Usa <see cref="CarData.rearSprite"/> se existir.</summary>
+        /// <summary>
+        /// Arte traseira do carro. Usa <see cref="CarData.rearSprite"/> se existir; senão o projeto do
+        /// carro em <see cref="CarBlueprints"/>; senão a silhueta genérica de <c>bodyStyle</c>.
+        /// </summary>
         public static CarRearArt CreateCarRear(CarData car, float tireWidthMm, bool slick)
         {
+            CarBlueprint blueprint = CarBlueprints.Find(car.id);
             CarBodyStyle style = car.bodyStyle;
             Color32 paint = ToColor32(car.paintColor);
             float widthM, heightM;
             GetRearSize(style, out widthM, out heightM);
+            float ppu = RearPpu;
+            if (blueprint != null)
+            {
+                widthM = blueprint.widthM;
+                heightM = blueprint.heightM;
+                ppu = CarBlueprints.RearPpu;
+            }
+
             float tireDiameter = car.chassis.tireDiameterM;
 
             var art = new CarRearArt { widthM = widthM, heightM = heightM };
-            art.body = car.rearSprite != null
-                ? car.rearSprite
-                : Cached("rear_" + style + "_" + paint.r + "_" + paint.g + "_" + paint.b,
-                    () => DrawCarRear(style, paint), RearPpu, new Vector2(0.5f, 1f / (heightM * RearPpu + 2f)));
             if (car.rearSprite != null)
             {
+                art.body = car.rearSprite;
                 art.widthM = car.rearSprite.bounds.size.x;
                 art.heightM = car.rearSprite.bounds.size.y;
             }
+            else if (blueprint != null)
+            {
+                string key = "rear_bp_" + blueprint.carId + "_" + paint.r + "_" + paint.g + "_" + paint.b;
+                Sprite cached;
+                if (!SpriteCache.TryGetValue(key, out cached) || cached == null)
+                {
+                    int groundRow;
+                    PixelCanvas canvas = CarBlueprints.DrawRear(blueprint, paint, ppu, out groundRow);
+                    cached = canvas.ToSprite(ppu, new Vector2(0.5f, groundRow / (float)canvas.Height));
+                    cached.name = key;
+                    SpriteCache[key] = cached;
+                }
+
+                art.body = cached;
+            }
+            else
+            {
+                art.body = Cached("rear_" + style + "_" + paint.r + "_" + paint.g + "_" + paint.b,
+                    () => DrawCarRear(style, paint), RearPpu, new Vector2(0.5f, 1f / (heightM * RearPpu + 2f)));
+            }
 
             float bodyWidth = art.widthM;
+            bool liveAxle = blueprint != null && blueprint.liveRearAxle;
             art.tires = Cached("reartires_" + Mathf.RoundToInt(bodyWidth * 100f) + "_" + Mathf.RoundToInt(tireWidthMm) + "_" +
-                               Mathf.RoundToInt(tireDiameter * 100f) + (slick ? "_s" : "_r"),
-                () => DrawRearTires(bodyWidth, tireWidthMm, tireDiameter, slick), RearPpu, new Vector2(0.5f, 0f));
+                               Mathf.RoundToInt(tireDiameter * 100f) + (slick ? "_s" : "_r") + "_" +
+                               Mathf.RoundToInt(ppu) + (liveAxle ? "_eixo" : ""),
+                () => DrawRearTires(bodyWidth, tireWidthMm, tireDiameter, slick, ppu, liveAxle), ppu, new Vector2(0.5f, 0f));
             return art;
         }
     }

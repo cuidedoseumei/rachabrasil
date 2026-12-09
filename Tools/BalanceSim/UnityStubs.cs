@@ -9,7 +9,7 @@ namespace UnityEngine
         public string name;
     }
 
-    public struct Color
+    public partial struct Color
     {
         public float r, g, b, a;
 
@@ -22,7 +22,7 @@ namespace UnityEngine
         }
     }
 
-    public class Sprite : Object
+    public partial class Sprite : Object
     {
     }
 
@@ -71,7 +71,7 @@ namespace UnityEngine
         }
     }
 
-    public static class Mathf
+    public static partial class Mathf
     {
         public const float PI = (float)Math.PI;
 

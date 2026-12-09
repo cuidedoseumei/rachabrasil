@@ -49,3 +49,6 @@ TestResults/
 # ---- SO
 .DS_Store
 Thumbs.db
+
+# ---- Saída do estúdio de carros (Tools/CarStudio)
+/car-studio/

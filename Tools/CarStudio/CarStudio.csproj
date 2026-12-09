@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Estúdio de carros: desenha a pixel art dos carros fora do Unity e grava em PNG, para conferir
+    cada carro contra as fotos de referência sem abrir o editor.
+    Uso: dotnet run (dentro de Tools/CarStudio); a pasta de saída é o primeiro argumento.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RootNamespace>RachaBrasil.CarStudio</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/_RachaBrasil/Scripts/Core/**/*.cs" LinkBase="Core" />
+    <Compile Include="../../Assets/_RachaBrasil/Scripts/Game/Art/**/*.cs" LinkBase="Art" />
+    <Compile Include="../BalanceSim/UnityStubs.cs" Link="UnityStubs.cs" />
+  </ItemGroup>
+</Project>

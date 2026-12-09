@@ -149,6 +149,24 @@ dotnet run --project Tools/BalanceSim
 (telemetria passo a passo), `catalog` (tabela de carros e peças) e `career` (eventos, adversários,
 prêmios e custo por puxada da carreira). Exemplo: `dotnet run --project Tools/BalanceSim -- trace opalao_4100`.
 
+## Estúdio de carros (semelhança com os carros reais)
+
+Cada carro pode ter um **projeto** próprio, desenhado com as medidas do carro de verdade a partir de
+fotos de referência (`Assets/_RachaBrasil/Scripts/Game/Art/Cars/`). Carro sem projeto usa a silhueta
+genérica. O estúdio desenha todos os carros como o jogo desenha e grava em PNG, sem abrir o Unity:
+
+```bash
+dotnet run --project Tools/CarStudio -- car-studio
+```
+
+Sai um PNG por carro (perfil original, perfil com slick e traseira) e `todos.png` com o perfil de todos.
+O terminal lista quais carros já têm projeto. O passo a passo para fazer um carro está na seção 14.1 de
+`docs/ARQUITETURA.md`.
+
+| Chevettão Tubarão (primeiro carro com projeto) |
+|---|
+| ![Chevettão](docs/previa/13_chevettao_projeto.png) |
+
 ## Exemplo de uso do motor de física
 
 ```csharp
