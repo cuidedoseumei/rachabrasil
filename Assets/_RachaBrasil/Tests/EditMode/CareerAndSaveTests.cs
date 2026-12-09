@@ -383,7 +383,11 @@ namespace RachaBrasil.Tests
             RaceOutcome outcome = career.CompleteRace(race, result);
 
             if (outcome.won)
-                Assert.AreEqual(before + outcome.prize + (int)(street.maxBet * EconomyRules.DealGavePayout), profile.money);
+            {
+                // O ganho da aposta é arredondado para a dezena (por isso a folga de 5) e entra inteiro no caixa.
+                Assert.AreEqual(street.maxBet * EconomyRules.DealGavePayout, outcome.betResult, 5.01f);
+                Assert.AreEqual(before + outcome.prize + outcome.betResult, profile.money);
+            }
             else
                 Assert.AreEqual(before - street.maxBet, profile.money);
 
