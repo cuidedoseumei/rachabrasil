@@ -135,6 +135,21 @@ O que conferir:
 - Alinhado, o pedal é progressivo: segurar `W` sobe o giro aos poucos e soltar desce. O painel mostra
   o giro bom para largar ("Largar a ~N rpm") quando o carro não tem two-step.
 
+## Build de teste para navegador (WebGL)
+
+Para jogar no navegador antes do lançamento. Precisa do módulo **Web Build Support** do editor.
+
+- Pelo editor: menu `Racha Brasil > Build de Teste Web` (sai em `Builds/WebTeste`, pasta fora do Git).
+- Pelo terminal, com a CLI da Unity:
+
+```bash
+unity build . --target WebGL --execute-method RachaBrasil.EditorTools.WebTestBuild.Build --output Builds/WebTeste
+```
+
+O build sai sem compressão e sem cache em IndexedDB, para abrir em qualquer hospedagem estática. Não é o
+build de lançamento: as opções do projeto voltam ao que eram quando ele termina. Abrir o `index.html` direto
+do disco não funciona; sirva a pasta por HTTP (por exemplo `python3 -m http.server` dentro dela).
+
 ## Testando e balanceando sem abrir o Unity
 
 O núcleo (`Assets/_RachaBrasil/Scripts/Core`) não depende de cena nem de MonoBehaviour, então compila e roda
