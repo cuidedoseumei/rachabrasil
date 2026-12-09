@@ -860,8 +860,9 @@ Bólidos de exemplo (Velopark): Golzera AP dianteira slick a metanol, 690 cv —
   na caixa. As capturas de `docs/previa` saem daí.
 - No simulador o `JsonUtility` é imitado com `System.Text.Json`. Os tipos do save foram conferidos
   para usar só o que o `JsonUtility` grava (classes `[Serializable]`, campos públicos, listas e
-  vetores simples). No editor o jogo carregou e gravou o save sem erro, mas o arquivo gravado não foi
-  inspecionado.
+  vetores simples). No editor, um save com carreira nova, opções e um carro do modo livre foi gravado
+  e relido pelo `JsonUtility` de verdade, com os valores conferidos; um save cheio (garagem, peças,
+  fantasmas) ainda não.
 - O ramo do Input System novo de `RaceInput` e de `UiPointer` foi compilado contra um stub da API do
   pacote, não contra o pacote real.
 - A arte é provisória (desenhada por código). O som também: é sintetizado por código (seção 16) e
