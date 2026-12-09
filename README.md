@@ -15,9 +15,11 @@ paraquedas, preparação de motor e peça que quebra quando o acerto está errad
 | **3** | Menus, oficina (`TuningManager`), dinamômetro, carreira, save e a aba Multiplayer (`INetworkRaceService`) | **Entregue** |
 | **4** | Som sintetizado por código (`GameAudio`: motor, pneus, pinheirinho, menus, vitória), volumes nas Opções e animações de resposta (`GameFeel`) | **Entregue** |
 
-As três etapas foram compiladas e testadas fora do editor (veja "Testando e balanceando sem abrir o
-Unity" e a seção 15 de `docs/ARQUITETURA.md`). **Ainda não foram abertas no Unity 6.6**: a primeira
-abertura no editor é a conferência que falta.
+O projeto já foi aberto no **Unity 6000.6.12f1** em modo batch (sem janela): compila sem erros nem
+avisos, os 106 testes EditMode passam dentro do editor e o jogo roda em Play mode (menus, corrida e
+som conferidos lendo o estado do jogo). **O que ainda falta é olhar e ouvir**: em modo batch o Unity
+não desenha a interface, então as telas, o painel da corrida e o som ainda não foram vistos nem
+ouvidos num editor com janela (seção 15 de `docs/ARQUITETURA.md`).
 
 A documentação completa (pastas, scripts, fórmulas e números de balanceamento) está em
 [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
@@ -29,8 +31,8 @@ Versão do editor: **Unity 6.6 (6000.6.12f1)**.
 
 1. No Unity Hub: **Adicionar > Adicionar projeto do disco** e escolha a pasta `rachabrasil`
    (a raiz do repositório, não uma subpasta).
-2. Abra o projeto. Na primeira vez o Unity cria `Packages/`, o resto de `ProjectSettings/` e os
-   arquivos `.meta`. Faça o commit e o push desses arquivos.
+2. Abra o projeto. `Packages/`, `ProjectSettings/` e os arquivos `.meta` já estão no repositório
+   (gerados pelo Unity 6000.6.12f1); a pasta `Library/` é recriada na primeira abertura.
 
 Não crie um projeto novo dentro da pasta do repositório: os scripts do jogo ficariam fora dele.
 
@@ -50,8 +52,9 @@ inicial em memória.
 
 ## Jogando o jogo completo (Etapa 3)
 
-1. Menu **Racha Brasil > Criar Cena do Jogo**. Ele cria e abre `Assets/_RachaBrasil/Scenes/Jogo.unity`
-   com um único objeto, `Racha Brasil` (componente `GameApp`), e a coloca como primeira cena do build.
+1. Abra `Assets/_RachaBrasil/Scenes/Jogo.unity` (já está no repositório e é a primeira cena do
+   build). Ela tem um único objeto, `Racha Brasil` (componente `GameApp`). O menu
+   **Racha Brasil > Criar Cena do Jogo** recria a cena se for preciso.
 2. Aperte **Play**. Abre o menu principal; menus, pista, carros e HUD são montados por código.
 
 | Menu principal | Garagem da carreira |

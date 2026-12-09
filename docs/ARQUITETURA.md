@@ -838,12 +838,20 @@ Bólidos de exemplo (Velopark): Golzera AP dianteira slick a metanol, 690 cv —
 
 ## 15. Limites conhecidos
 
-- O código foi compilado e testado **fora do Unity**. O núcleo roda em .NET 8 com um stub mínimo de
-  `UnityEngine`. A camada `Game` e os scripts de editor foram compilados contra as DLLs reais de
-  `UnityEngine`/`UnityEditor` (versão 2021, a disponível fora do editor) e o código de cena foi
-  executado em um simulador de `UnityEngine` feito para isso, com corridas roteirizadas nas duas
-  câmeras. **Nada disso substitui abrir no Unity 6.6**: a conferência no editor segue o roteiro do
-  `README.md`.
+- O projeto foi aberto no **Unity 6000.6.12f1 em modo batch** (sem janela): compila sem erros nem
+  avisos, os 106 testes EditMode passam dentro do editor e o jogo foi executado em Play mode a partir
+  de `Jogo.unity` (menu principal, uma Corrida Rápida até o resultado e a tela de Opções), com o
+  console limpo. O som foi conferido lendo o estado das fontes de áudio (o que toca, em que volume e
+  afinação, e a resposta aos dois volumes). **Em modo batch o Unity não desenha a interface**: o
+  código de desenho (`OnGUI` das telas e do painel da corrida, inclusive as animações do `GameFeel`)
+  e as câmeras não foram vistos num editor com janela, e o som não foi ouvido.
+- Antes disso o código foi compilado e testado **fora do Unity**. O núcleo roda em .NET 8 com um stub
+  mínimo de `UnityEngine`. A camada `Game` e os scripts de editor foram compilados contra as DLLs
+  reais de `UnityEngine`/`UnityEditor` e o código de cena foi executado em um simulador de
+  `UnityEngine` feito para isso, com corridas roteirizadas nas duas câmeras.
+- O Mono do Unity faz contas de `float` com precisão diferente do .NET 8: um teste que comparava um
+  valor truncado na casa da unidade passava fora e falhava dentro do editor (corrigido). Vale rodar
+  os testes nos dois lugares.
 - As telas da Etapa 3 passaram pelo mesmo simulador com um roteiro que clica nos botões pelo rótulo:
   carreira nova, compra de carro, oficina (peças, acerto, combustível, conserto), dinamômetro, corridas
   de carreira com vitória, derrota e largada queimada, carro quebrado e socorro, Corrida Rápida,
@@ -852,7 +860,8 @@ Bólidos de exemplo (Velopark): Golzera AP dianteira slick a metanol, 690 cv —
   na caixa. As capturas de `docs/previa` saem daí.
 - No simulador o `JsonUtility` é imitado com `System.Text.Json`. Os tipos do save foram conferidos
   para usar só o que o `JsonUtility` grava (classes `[Serializable]`, campos públicos, listas e
-  vetores simples), mas a gravação de verdade só roda no Unity.
+  vetores simples). No editor o jogo carregou e gravou o save sem erro, mas o arquivo gravado não foi
+  inspecionado.
 - O ramo do Input System novo de `RaceInput` e de `UiPointer` foi compilado contra um stub da API do
   pacote, não contra o pacote real.
 - A arte é provisória (desenhada por código). O som também: é sintetizado por código (seção 16) e
