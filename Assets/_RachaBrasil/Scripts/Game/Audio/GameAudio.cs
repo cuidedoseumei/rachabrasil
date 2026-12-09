@@ -1,0 +1,579 @@
+using System.Collections.Generic;
+using RachaBrasil.Audio;
+using RachaBrasil.Physics;
+using RachaBrasil.Race;
+using UnityEngine;
+
+namespace RachaBrasil.Game
+{
+    /// <summary>Qual "cenário de som" está tocando.</summary>
+    public enum AudioScene
+    {
+        Silent = 0,
+        /// <summary>Menus: som ambiente de oficina.</summary>
+        Menu = 1,
+        /// <summary>Corrida: pista, motores, pneus e vento.</summary>
+        Race = 2
+    }
+
+    /// <summary>
+    /// Todo o som do jogo. Não usa nenhum arquivo de áudio: os sons são sintetizados por código pelo
+    /// <see cref="SoundSynth"/> na primeira vez em que são pedidos e ficam guardados.
+    ///
+    /// O motor de cada carro é feito de três laços (giro baixo, médio e alto) que se revezam e são
+    /// afinados pela rotação de verdade — as contas estão em <see cref="EngineSoundModel"/>. Os
+    /// efeitos soltos (pinheirinho, troca, cliques dos menus...) saem de um conjunto de fontes
+    /// reaproveitadas.
+    ///
+    /// Volume: toda fonte multiplica o seu volume por <see cref="SfxGain"/> ou
+    /// <see cref="AmbienceGain"/>. São os dois controles das Opções.
+    /// </summary>
+    [DefaultExecutionOrder(-40)]
+    public sealed class GameAudio : MonoBehaviour
+    {
+        /// <summary>Volume dos efeitos (motor, pneus, pinheirinho, menus), 0..1.</summary>
+        public static float SfxGain = 1f;
+        /// <summary>Volume do som ambiente (oficina, pista), 0..1.</summary>
+        public static float AmbienceGain = 1f;
+
+        [Header("Motor")]
+        [Range(0f, 1f)] public float engineVolume = 0.80f;
+        [Range(0f, 1f)] public float opponentEngineVolume = 0.55f;
+        [Range(0f, 1f)] public float limiterPopsVolume = 0.55f;
+        [Range(0f, 1f)] public float turboVolume = 0.28f;
+        [Tooltip("Rapidez com que o timbre passa de pé fora para pé embaixo (por segundo).")]
+        public float loadFollowPerSec = 14f;
+
+        [Header("Pneus e vento")]
+        [Range(0f, 1f)] public float tireVolume = 0.50f;
+        [Range(0f, 1f)] public float windVolume = 0.35f;
+
+        [Header("Ambiente")]
+        [Range(0f, 1f)] public float menuAmbienceVolume = 0.22f;
+        [Range(0f, 1f)] public float trackAmbienceVolume = 0.28f;
+        [Tooltip("Rapidez das passagens de volume (por segundo).")]
+        public float fadePerSec = 3f;
+        [Tooltip("Com o resultado na tela, os sons da pista baixam para esta fração.")]
+        [Range(0f, 1f)] public float resultDuck = 0.45f;
+
+        [Header("Efeitos")]
+        [Range(0f, 1f)] public float uiVolume = 0.55f;
+        [Range(0f, 1f)] public float raceEventVolume = 0.90f;
+        [Tooltip("Sons do carro do adversário (troca, largada) em relação aos do jogador.")]
+        [Range(0f, 1f)] public float opponentEventVolume = 0.40f;
+        [Tooltip("Variação de afinação dos sons curtos e repetidos (0,08 = ±8%).")]
+        [Range(0f, 0.2f)] public float pitchVariation = 0.08f;
+        [Tooltip("Tempo entre a corrida acabar e tocar a vinheta de vitória ou derrota.")]
+        public float resultStingDelay = 0.35f;
+
+        private const int PoolSize = 8;
+        private const int BandCount = 3;
+        private const float MinRepeatSec = 0.04f;
+
+        private struct Shot
+        {
+            public AudioSource source;
+            public float volume;
+        }
+
+        private sealed class EngineVoice
+        {
+            public readonly AudioSource[] load = new AudioSource[BandCount];
+            /// <summary>Laços de pé fora. Só o carro do jogador tem (o do adversário fica longe demais para notar).</summary>
+            public AudioSource[] coast;
+            public readonly float[] recordedRpm = new float[BandCount];
+            public AudioSource pops;
+            public AudioSource turbo;
+            public AudioSource tire;
+            public int cylinders;
+            public float load01;
+        }
+
+        private readonly Dictionary<int, AudioClip> clips = new Dictionary<int, AudioClip>();
+        private readonly Dictionary<int, float> engineClipRpm = new Dictionary<int, float>();
+        private readonly Shot[] pool = new Shot[PoolSize];
+        private readonly float[] lastPlayed = new float[32];
+        private readonly EngineVoice[] voices = new EngineVoice[2];
+
+        private GameObject host;
+        private AudioSource menuAmbience;
+        private AudioSource trackAmbience;
+        private AudioSource wind;
+        private DragRaceManager manager;
+        private AudioScene scene = AudioScene.Silent;
+        private int nextShot;
+        private float raceLevel;
+        private bool carsSounding;
+        private float menuLevel;
+        private float trackLevel;
+        private bool amber1;
+        private bool amber2;
+        private bool amber3;
+        private float stingAt = -1f;
+        private Sfx sting;
+        private int clipBudget;
+
+        // =====================================================================
+        //  MONTAGEM
+        // =====================================================================
+
+        private void Awake()
+        {
+            host = new GameObject("Som");
+            host.transform.SetParent(transform, false);
+            for (int i = 0; i < pool.Length; i++) pool[i].source = NewSource(false);
+            for (int i = 0; i < lastPlayed.Length; i++) lastPlayed[i] = -1f;
+            menuAmbience = NewSource(true);
+            trackAmbience = NewSource(true);
+            wind = NewSource(true);
+        }
+
+        /// <summary>Liga o som à corrida (motores, pinheirinho, chegada...).</summary>
+        public void Bind(DragRaceManager raceManager)
+        {
+            Unbind();
+            manager = raceManager;
+            if (manager == null) return;
+            manager.RaceStarted += OnRaceStarted;
+            manager.RaceEventRaised += OnRaceEvent;
+            manager.RaceFinished += OnRaceFinished;
+        }
+
+        private void Unbind()
+        {
+            if (manager == null) return;
+            manager.RaceStarted -= OnRaceStarted;
+            manager.RaceEventRaised -= OnRaceEvent;
+            manager.RaceFinished -= OnRaceFinished;
+            manager = null;
+        }
+
+        private void OnDestroy()
+        {
+            Unbind();
+            foreach (AudioClip clip in clips.Values) Destroy(clip);
+            clips.Clear();
+        }
+
+        private AudioSource NewSource(bool loop)
+        {
+            AudioSource source = host.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = loop;
+            source.spatialBlend = 0f;
+            source.dopplerLevel = 0f;
+            source.volume = 0f;
+            return source;
+        }
+
+        /// <summary>Troca o cenário de som. As passagens são suaves.</summary>
+        public void SetScene(AudioScene value)
+        {
+            scene = value;
+        }
+
+        // =====================================================================
+        //  EFEITOS SOLTOS
+        // =====================================================================
+
+        public void Play(Sfx id)
+        {
+            Play(id, 1f, 0f);
+        }
+
+        /// <param name="volume">Volume relativo, 0..1.</param>
+        /// <param name="pan">−1 = esquerda, +1 = direita.</param>
+        public void Play(Sfx id, float volume, float pan = 0f)
+        {
+            int index = (int)id;
+            float now = Time.unscaledTime;
+            if (volume <= 0.001f || now - lastPlayed[index] < MinRepeatSec) return;
+            lastPlayed[index] = now;
+
+            // Pega uma fonte livre; se todas estiverem tocando, reaproveita a mais antiga.
+            int chosen = nextShot;
+            for (int i = 0; i < pool.Length; i++)
+            {
+                int candidate = (nextShot + i) % pool.Length;
+                if (pool[candidate].source.isPlaying) continue;
+                chosen = candidate;
+                break;
+            }
+
+            nextShot = (chosen + 1) % pool.Length;
+
+            bool ui = id <= Sfx.Cash;
+            bool varied = id == Sfx.UiClick || id == Sfx.UiToggle || id == Sfx.TreeStage || id == Sfx.Shift || id == Sfx.BlowOff;
+            pool[chosen].volume = Mathf.Clamp01(volume) * (ui ? uiVolume : raceEventVolume);
+
+            AudioSource source = pool[chosen].source;
+            source.Stop();
+            source.clip = GetClip(id);
+            source.pitch = varied ? 1f + Random.Range(-pitchVariation, pitchVariation) : 1f;
+            source.panStereo = Mathf.Clamp(pan, -1f, 1f);
+            source.volume = pool[chosen].volume * SfxGain;
+            source.Play();
+        }
+
+        // =====================================================================
+        //  SONS GUARDADOS
+        // =====================================================================
+
+        private AudioClip GetClip(Sfx id)
+        {
+            int key = (int)id;
+            AudioClip clip;
+            if (!clips.TryGetValue(key, out clip))
+            {
+                clip = MakeClip(id.ToString(), SoundSynth.Create(id));
+                clips[key] = clip;
+            }
+
+            return clip;
+        }
+
+        private AudioClip GetClip(SoundLoop id)
+        {
+            int key = 100 + (int)id;
+            AudioClip clip;
+            if (!clips.TryGetValue(key, out clip))
+            {
+                clip = MakeClip(id.ToString(), SoundSynth.Create(id));
+                clips[key] = clip;
+            }
+
+            return clip;
+        }
+
+        private AudioClip GetEngineClip(int cylinders, int band, bool load, out float recordedRpm)
+        {
+            int key = 1000 + cylinders * 10 + band * 2 + (load ? 1 : 0);
+            AudioClip clip;
+            if (clips.TryGetValue(key, out clip))
+            {
+                recordedRpm = engineClipRpm[key];
+                return clip;
+            }
+
+            float[] data = SoundSynth.CreateEngineLoop(cylinders, EngineSoundModel.BandRpm(band), load, out recordedRpm);
+            clip = MakeClip("Motor " + cylinders + "c faixa " + band + (load ? " carga" : " solto"), data);
+            clips[key] = clip;
+            engineClipRpm[key] = recordedRpm;
+            return clip;
+        }
+
+        private static AudioClip MakeClip(string clipName, float[] data)
+        {
+            AudioClip clip = AudioClip.Create(clipName, data.Length, 1, SoundSynth.SampleRate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        // =====================================================================
+        //  CORRIDA: ACONTECIMENTOS
+        // =====================================================================
+
+        private void OnRaceStarted(DragRaceSession session)
+        {
+            amber1 = amber2 = amber3 = false;
+            stingAt = -1f;
+            for (int i = 0; i < voices.Length; i++)
+            {
+                if (i >= session.Lanes.Length)
+                {
+                    StopVoice(voices[i]);
+                    continue;
+                }
+
+                if (voices[i] == null) voices[i] = NewVoice(i == 0);
+                int cylinders = Mathf.Clamp(session.Lanes[i].build.car.engine.cylinders, 1, 12);
+                if (voices[i].cylinders != cylinders)
+                {
+                    // Outro motor: os laços são sintetizados de novo (um por quadro, em UpdateVoice).
+                    StopVoice(voices[i]);
+                    ClearEngineClips(voices[i]);
+                    voices[i].cylinders = cylinders;
+                }
+
+                voices[i].load01 = 0f;
+            }
+        }
+
+        private void OnRaceEvent(RaceEvent raceEvent)
+        {
+            DragRaceSession session = manager.Session;
+            if (session == null || manager.Skipping) return;
+
+            bool mine = raceEvent.lane == 0;
+            RaceLane lane = raceEvent.lane >= 0 && raceEvent.lane < session.Lanes.Length ? session.Lanes[raceEvent.lane] : null;
+            float gain = 1f;
+            float pan = 0f;
+            if (!mine && lane != null)
+            {
+                float ahead = lane.TrackPositionM - session.Player.TrackPositionM;
+                gain = opponentEventVolume * EngineSoundModel.DistanceGain(ahead);
+                pan = OpponentPan(ahead);
+            }
+
+            switch (raceEvent.type)
+            {
+                case RaceEventType.PreStaged:
+                case RaceEventType.Staged:
+                    if (mine) Play(Sfx.TreeStage);
+                    break;
+                case RaceEventType.Green:
+                    Play(Sfx.TreeGreen);
+                    break;
+                case RaceEventType.RedLight:
+                    Play(Sfx.TreeRed, mine ? 1f : 0.5f, pan);
+                    break;
+                case RaceEventType.Launched:
+                    Play(Sfx.Launch, gain, pan);
+                    break;
+                case RaceEventType.Shifted:
+                    Play(Sfx.Shift, gain, pan);
+                    if (lane != null && lane.spec.hasTurbo && lane.BoostBar > 0.3f) Play(Sfx.BlowOff, gain * 0.8f, pan);
+                    break;
+                case RaceEventType.CrossedFinish:
+                    if (mine) Play(Sfx.FinishLine);
+                    break;
+                case RaceEventType.Broke:
+                    Play(Sfx.EngineBlow, mine ? 1f : gain, pan);
+                    break;
+                case RaceEventType.ParachuteOpened:
+                    Play(Sfx.Parachute, gain, pan);
+                    break;
+                case RaceEventType.Overran:
+                    if (mine) Play(Sfx.Crash);
+                    break;
+            }
+        }
+
+        private void OnRaceFinished(RaceResult result)
+        {
+            sting = result.playerWon ? Sfx.Win : Sfx.Lose;
+            stingAt = Time.unscaledTime + resultStingDelay;
+        }
+
+        /// <summary>Os âmbares do pinheirinho não viram evento: o bipe sai quando uma lâmpada acende.</summary>
+        private void WatchTree(DragRaceSession session)
+        {
+            ChristmasTree tree = session.Tree;
+            if (tree == null) return;
+            bool lit = (tree.Amber1 && !amber1) || (tree.Amber2 && !amber2) || (tree.Amber3 && !amber3);
+            amber1 = tree.Amber1;
+            amber2 = tree.Amber2;
+            amber3 = tree.Amber3;
+            if (lit && !session.IsFinished) Play(Sfx.TreeAmber);
+        }
+
+        // =====================================================================
+        //  QUADRO
+        // =====================================================================
+
+        private void Update()
+        {
+            float deltaTime = Time.unscaledDeltaTime;
+            DragRaceSession session = manager != null ? manager.Session : null;
+            bool racing = scene == AudioScene.Race && session != null;
+            bool paused = manager != null && manager.Paused;
+
+            // Efeitos soltos acompanham o controle de volume mesmo no meio do som.
+            for (int i = 0; i < pool.Length; i++)
+                if (pool[i].source.isPlaying) pool[i].source.volume = pool[i].volume * SfxGain;
+
+            if (stingAt >= 0f && Time.unscaledTime >= stingAt)
+            {
+                stingAt = -1f;
+                if (racing) Play(sting);
+            }
+
+            if (racing && !paused) WatchTree(session);
+
+            // ---- ambiente
+            float step = fadePerSec * deltaTime;
+            menuLevel = Mathf.MoveTowards(menuLevel, scene == AudioScene.Menu ? 1f : 0f, step);
+            trackLevel = Mathf.MoveTowards(trackLevel, scene == AudioScene.Race ? 1f : 0f, step);
+            SetLoop(menuAmbience, SoundLoop.GarageAmbience, menuLevel * menuAmbienceVolume * AmbienceGain, 1f);
+            SetLoop(trackAmbience, SoundLoop.TrackAmbience, trackLevel * trackAmbienceVolume * AmbienceGain, 1f);
+
+            // ---- carros
+            if (!racing)
+            {
+                if (carsSounding)
+                {
+                    carsSounding = false;
+                    raceLevel = 0f;
+                    StopVoice(voices[0]);
+                    StopVoice(voices[1]);
+                    wind.Stop();
+                }
+
+                return;
+            }
+
+            carsSounding = true;
+            float target = paused ? 0f : (session.IsFinished ? resultDuck : 1f);
+            raceLevel = Mathf.MoveTowards(raceLevel, target, step * 2f);
+            clipBudget = 1; // no máximo um laço de motor sintetizado por quadro, para não engasgar
+
+            RaceLane player = session.Player;
+            for (int i = 0; i < voices.Length && i < session.Lanes.Length; i++)
+            {
+                RaceLane lane = session.Lanes[i];
+                float ahead = lane.TrackPositionM - player.TrackPositionM;
+                float gain = i == 0 ? 1f : opponentEngineVolume * EngineSoundModel.DistanceGain(ahead);
+                UpdateVoice(voices[i], lane, gain * raceLevel * SfxGain, i == 0 ? 0f : OpponentPan(ahead), deltaTime);
+            }
+
+            float wind01 = EngineSoundModel.WindVolume(player.SpeedMs);
+            SetLoop(wind, SoundLoop.Wind, wind01 * windVolume * raceLevel * SfxGain, 0.8f + 0.5f * wind01);
+        }
+
+        /// <summary>Na câmera lateral os carros andam da esquerda para a direita: quem está na frente soa à direita.</summary>
+        private static float OpponentPan(float metersAhead)
+        {
+            return Mathf.Clamp(metersAhead / 60f, -0.6f, 0.6f);
+        }
+
+        private void SetLoop(AudioSource source, SoundLoop id, float volume, float pitch)
+        {
+            if (volume <= 0.0005f)
+            {
+                if (source.isPlaying) source.Stop();
+                return;
+            }
+
+            if (source.clip == null) source.clip = GetClip(id);
+            source.volume = volume;
+            source.pitch = pitch;
+            if (!source.isPlaying) source.Play();
+        }
+
+        // =====================================================================
+        //  MOTOR
+        // =====================================================================
+
+        private EngineVoice NewVoice(bool player)
+        {
+            var voice = new EngineVoice();
+            for (int band = 0; band < BandCount; band++) voice.load[band] = NewSource(true);
+            if (player)
+            {
+                voice.coast = new AudioSource[BandCount];
+                for (int band = 0; band < BandCount; band++) voice.coast[band] = NewSource(true);
+                voice.turbo = NewSource(true);
+            }
+
+            voice.pops = NewSource(true);
+            voice.tire = NewSource(true);
+            return voice;
+        }
+
+        private static void StopVoice(EngineVoice voice)
+        {
+            if (voice == null) return;
+            for (int band = 0; band < BandCount; band++)
+            {
+                voice.load[band].Stop();
+                if (voice.coast != null) voice.coast[band].Stop();
+            }
+
+            voice.pops.Stop();
+            voice.tire.Stop();
+            if (voice.turbo != null) voice.turbo.Stop();
+        }
+
+        private static void ClearEngineClips(EngineVoice voice)
+        {
+            for (int band = 0; band < BandCount; band++)
+            {
+                voice.load[band].clip = null;
+                if (voice.coast != null) voice.coast[band].clip = null;
+            }
+        }
+
+        private void UpdateVoice(EngineVoice voice, RaceLane lane, float gain, float pan, float deltaTime)
+        {
+            if (voice == null) return;
+
+            RunState state = lane.state;
+            bool burnout = lane.stage == LaneStage.Burnout || state == null;
+            float throttle = burnout ? lane.burnoutThrottle : state.throttle;
+            EngineMix mix = EngineSoundModel.Evaluate(lane.Rpm, lane.spec.idleRpm, lane.spec.revLimitRpm, throttle,
+                !burnout && state.onLimiter, !burnout && state.twoStepActive, lane.spec.hasTurbo, lane.BoostBar,
+                !burnout && state.broken);
+
+            voice.load01 = Mathf.MoveTowards(voice.load01, mix.load01, loadFollowPerSec * deltaTime);
+            float loadGain;
+            float coastGain;
+            if (voice.coast != null)
+            {
+                // Passagem de potência constante entre o timbre de pé fora e o de pé embaixo.
+                loadGain = Mathf.Sin(voice.load01 * Mathf.PI * 0.5f);
+                coastGain = Mathf.Cos(voice.load01 * Mathf.PI * 0.5f);
+            }
+            else
+            {
+                loadGain = 0.55f + 0.45f * voice.load01;
+                coastGain = 0f;
+            }
+
+            float engine = mix.volume * engineVolume * gain;
+            for (int band = 0; band < BandCount; band++)
+            {
+                float bandVolume = band == 0 ? mix.lowVolume : (band == 1 ? mix.midVolume : mix.highVolume);
+                float rpmNow = (band == 0 ? mix.lowPitch : (band == 1 ? mix.midPitch : mix.highPitch)) * EngineSoundModel.BandRpm(band);
+
+                AudioSource load = voice.load[band];
+                if (load.clip == null && clipBudget > 0)
+                {
+                    clipBudget--;
+                    load.clip = GetEngineClip(voice.cylinders, band, true, out voice.recordedRpm[band]);
+                }
+
+                float pitch = voice.recordedRpm[band] > 0f ? Mathf.Clamp(rpmNow / voice.recordedRpm[band], 0.1f, 3f) : 1f;
+                SetEngineLoop(load, null, bandVolume * loadGain * engine, pitch, pan);
+
+                if (voice.coast == null) continue;
+                AudioSource coast = voice.coast[band];
+                if (coast.clip == null && clipBudget > 0)
+                {
+                    clipBudget--;
+                    float unused;
+                    coast.clip = GetEngineClip(voice.cylinders, band, false, out unused);
+                }
+
+                SetEngineLoop(coast, load, bandVolume * coastGain * engine, pitch, pan);
+            }
+
+            SetLoop(voice.pops, SoundLoop.LimiterPops, mix.popsVolume * limiterPopsVolume * gain, 1f);
+            voice.pops.panStereo = pan;
+
+            float smoke = lane.Smoke;
+            SetLoop(voice.tire, SoundLoop.TireScreech, EngineSoundModel.TireVolume(smoke) * tireVolume * gain, 0.9f + 0.2f * smoke);
+            voice.tire.panStereo = pan;
+
+            if (voice.turbo != null)
+                SetLoop(voice.turbo, SoundLoop.TurboWhistle, mix.turboVolume * turboVolume * gain, mix.turboPitch);
+        }
+
+        /// <summary>
+        /// Os laços do motor ficam sempre tocando (mesmo mudos), para não "pular" quando voltam.
+        /// O de pé fora começa no mesmo ponto do de pé embaixo: os dois têm o mesmo tamanho, e
+        /// alinhados as explosões coincidem durante a passagem de um para o outro.
+        /// </summary>
+        private static void SetEngineLoop(AudioSource source, AudioSource alignWith, float volume, float pitch, float pan)
+        {
+            if (source.clip == null) return;
+            source.volume = volume;
+            source.pitch = pitch;
+            source.panStereo = pan;
+            if (source.isPlaying) return;
+
+            source.Play();
+            if (alignWith != null && alignWith.isPlaying && alignWith.clip != null && alignWith.clip.samples == source.clip.samples)
+                source.timeSamples = alignWith.timeSamples;
+        }
+    }
+}

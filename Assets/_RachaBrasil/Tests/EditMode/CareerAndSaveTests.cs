@@ -383,7 +383,11 @@ namespace RachaBrasil.Tests
             RaceOutcome outcome = career.CompleteRace(race, result);
 
             if (outcome.won)
-                Assert.AreEqual(before + outcome.prize + (int)(street.maxBet * EconomyRules.DealGavePayout), profile.money);
+            {
+                // O ganho da aposta é arredondado para a dezena (por isso a folga de 5) e entra inteiro no caixa.
+                Assert.AreEqual(street.maxBet * EconomyRules.DealGavePayout, outcome.betResult, 5.01f);
+                Assert.AreEqual(before + outcome.prize + outcome.betResult, profile.money);
+            }
             else
                 Assert.AreEqual(before - street.maxBet, profile.money);
 
@@ -525,6 +529,26 @@ namespace RachaBrasil.Tests
             Assert.AreEqual(1, profile.garage.Count, "O carro desconhecido some; o resto fica");
             Assert.IsFalse(profile.ActiveCar.HasTurbo, "Peça desconhecida volta para a original (aspirado)");
             Assert.AreEqual(2, warnings.Count);
+        }
+
+        [Test]
+        public void Save_FromBeforeTheVolumeOptions_KeepsTheDefaultVolumes()
+        {
+            // Save gravado antes de existirem os volumes: os campos faltam no arquivo.
+            string json = SaveSystem.ToJson(new SaveData())
+                .Replace("\"sfxVolume\"", "\"campoAntigo1\"")
+                .Replace("\"ambienceVolume\"", "\"campoAntigo2\"");
+            SaveData old = SaveSystem.FromJson(json);
+            Assert.AreEqual(new GameSettings().sfxVolume, old.settings.sfxVolume, 1e-6f);
+            Assert.AreEqual(new GameSettings().ambienceVolume, old.settings.ambienceVolume, 1e-6f);
+            Assert.Greater(old.settings.sfxVolume, 0f, "Jogo novo não pode começar mudo");
+
+            var data = new SaveData();
+            data.settings.sfxVolume = 0.35f;
+            data.settings.ambienceVolume = 0f;
+            SaveData loaded = SaveSystem.FromJson(SaveSystem.ToJson(data));
+            Assert.AreEqual(0.35f, loaded.settings.sfxVolume, 1e-6f);
+            Assert.AreEqual(0f, loaded.settings.ambienceVolume, 1e-6f);
         }
 
         [Test]

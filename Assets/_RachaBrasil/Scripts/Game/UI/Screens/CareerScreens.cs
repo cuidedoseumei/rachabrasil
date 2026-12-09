@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RachaBrasil.Audio;
 using RachaBrasil.Career;
 using RachaBrasil.Data;
 using RachaBrasil.Garage;
@@ -657,10 +658,18 @@ namespace RachaBrasil.Game
         private readonly CareerRace race;
         private readonly RaceOutcome outcome;
 
+        private float shownAt;
+
         public PostRaceScreen(CareerRace race, RaceOutcome outcome)
         {
             this.race = race;
             this.outcome = outcome;
+        }
+
+        public override void OnShow()
+        {
+            shownAt = Time.unscaledTime;
+            if (outcome.net > 0) App.Sound.Play(Sfx.Cash);
         }
 
         public override void OnBack()
@@ -693,7 +702,9 @@ namespace RachaBrasil.Game
             Ui.Box(new Rect(inner.x, y + 2f, inner.width, 2f), UiTheme.Line);
             y += 10f;
             Ui.Label(new Rect(inner.x, y, inner.width * 0.5f, 32f), "Saldo da corrida", 17, UiTheme.Text);
-            Ui.Label(new Rect(inner.x, y, inner.width, 32f), (outcome.net >= 0 ? "+" : "−") + Money(Mathf.Abs(outcome.net)), 22,
+            // O saldo conta de zero até o valor: dá para ver o dinheiro entrando (ou saindo).
+            int net = Mathf.RoundToInt(outcome.net * Ease.OutCubic(Ease.Progress(shownAt, App.Feel.moneyCountSeconds)));
+            Ui.Label(new Rect(inner.x, y, inner.width, 32f), (outcome.net >= 0 ? "+" : "−") + Money(Mathf.Abs(net)), 22,
                 outcome.net >= 0 ? UiTheme.Green : UiTheme.Red, TextAnchor.MiddleRight);
             y += 44f;
 

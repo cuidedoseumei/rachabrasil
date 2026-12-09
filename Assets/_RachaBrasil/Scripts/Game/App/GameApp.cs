@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using RachaBrasil.Audio;
 using RachaBrasil.Career;
 using RachaBrasil.Data;
 using RachaBrasil.Garage;
@@ -49,6 +50,10 @@ namespace RachaBrasil.Game
         private bool headerShown;
         private bool headerHasBack;
         private bool headerHasMoney;
+        private PlayerProfile moneyProfile;
+        private int moneyFrom;
+        private int moneyTo;
+        private float moneyAt = -1000f;
 
         public GameDatabase Database { get; private set; }
         public SaveSystem Saves { get; private set; }
@@ -67,6 +72,10 @@ namespace RachaBrasil.Game
         public DragRaceManager Race { get; private set; }
         public CameraManager Cameras { get; private set; }
         public RaceHud Hud { get; private set; }
+        /// <summary>Todo o som do jogo (sintetizado por código).</summary>
+        public GameAudio Sound { get; private set; }
+        /// <summary>Animações de resposta: pulo da marcha, clarões, números contando.</summary>
+        public GameFeel Feel { get; private set; }
 
         /// <summary>Avisos da leitura do save (itens que não existem mais, cópia de segurança usada...).</summary>
         public List<string> LoadWarnings { get; private set; }
@@ -111,6 +120,14 @@ namespace RachaBrasil.Game
             Hud.demoControls = false;
             Hud.resultHint = null;
             Hud.footerHint = null;
+
+            Feel = gameObject.AddComponent<GameFeel>();
+            Feel.Bind(Race);
+            Hud.feel = Feel;
+
+            Sound = gameObject.AddComponent<GameAudio>();
+            Sound.Bind(Race);
+            Ui.Sound = Sound.Play;
 
             LoadGame();
             SetRaceComponentsActive(false);
@@ -166,6 +183,8 @@ namespace RachaBrasil.Game
             GameSettings settings = Data.settings;
             RaceInput.alwaysShowTouchButtons = settings.alwaysShowTouchButtons;
             Hud.showLaunchHint = settings.launchHint;
+            GameAudio.SfxGain = Mathf.Clamp01(settings.sfxVolume);
+            GameAudio.AmbienceGain = Mathf.Clamp01(settings.ambienceVolume);
         }
 
         /// <summary>Liga os controles e o painel da corrida (ficam desligados nos menus).</summary>
@@ -173,6 +192,7 @@ namespace RachaBrasil.Game
         {
             RaceInput.enabled = active;
             Hud.enabled = active;
+            Sound.SetScene(active ? AudioScene.Race : AudioScene.Menu);
         }
 
         // =====================================================================
@@ -256,6 +276,7 @@ namespace RachaBrasil.Game
             {
                 if (Pointer.Back)
                 {
+                    Sound.Play(Sfx.UiBack);
                     if (dialog != null) dialog = null;
                     else top.OnBack();
                 }
@@ -336,11 +357,14 @@ namespace RachaBrasil.Game
             float x = area.x;
             if (showBack)
             {
+                Ui.ClickSound = Sfx.UiBack;
                 if (Ui.Button(new Rect(x, top + 10f, 118f, 38f), "< VOLTAR", ButtonKind.Quiet, true, 15))
                 {
                     GameScreen screen = Top;
                     if (screen != null) screen.OnBack();
                 }
+
+                Ui.ClickSound = null;
 
                 x += 134f;
             }
@@ -352,9 +376,33 @@ namespace RachaBrasil.Game
             if (showMoney && Profile != null)
             {
                 Ui.Label(new Rect(area.xMax - 260f, top + 4f, 260f, 20f), "DINHEIRO", 11, UiTheme.TextDim, TextAnchor.MiddleRight);
-                Ui.Label(new Rect(area.xMax - 260f, top + 20f, 260f, 34f), EconomyRules.Money(Profile.money), 24,
+                Ui.Label(new Rect(area.xMax - 260f, top + 20f, 260f, 34f), EconomyRules.Money(ShownMoney()), 24,
                     UiTheme.Green, TextAnchor.MiddleRight);
             }
+        }
+
+        /// <summary>
+        /// O dinheiro do cabeçalho não pula de um valor para o outro: conta até o novo saldo. A
+        /// contagem só começa quando o cabeçalho está na tela, para o jogador ver o prêmio entrar.
+        /// </summary>
+        private int ShownMoney()
+        {
+            int money = Profile.money;
+            float t = Ease.OutCubic(Ease.Progress(moneyAt, Feel.moneyCountSeconds));
+            int shown = t >= 1f ? moneyTo : Mathf.RoundToInt(Mathf.Lerp(moneyFrom, moneyTo, t));
+            if (moneyProfile != Profile)
+            {
+                moneyProfile = Profile;
+                moneyFrom = moneyTo = shown = money;
+            }
+            else if (money != moneyTo)
+            {
+                moneyFrom = shown;
+                moneyTo = money;
+                moneyAt = Time.unscaledTime;
+            }
+
+            return shown;
         }
 
         /// <summary>Mensagem curta no pé da tela, some sozinha.</summary>
@@ -363,6 +411,10 @@ namespace RachaBrasil.Game
             toastText = text;
             toastColor = color;
             toastUntil = Time.unscaledTime + seconds;
+
+            // Nos menus, aviso vermelho é "não deu" e aviso verde é negócio fechado.
+            if (color == UiTheme.Red) Sound.Play(Sfx.UiDenied);
+            else if (color == UiTheme.Green) Sound.Play(Sfx.Cash);
         }
 
         public void Toast(string text)

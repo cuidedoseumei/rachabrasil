@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using RachaBrasil.Audio;
 using UnityEngine;
 
 namespace RachaBrasil.Game
@@ -111,6 +113,12 @@ namespace RachaBrasil.Game
 
         /// <summary>Falso = só desenha (tela por baixo de um diálogo).</summary>
         public bool Enabled { get; set; }
+
+        /// <summary>Quem toca os sons dos controles (clique, confirmar, chave...). Pode ficar nulo.</summary>
+        public Action<Sfx> Sound { get; set; }
+
+        /// <summary>Som do próximo botão clicado, no lugar do normal (ex.: o "voltar"). Vale até ser anulado.</summary>
+        public Sfx? ClickSound { get; set; }
 
         public float Now
         {
@@ -350,7 +358,14 @@ namespace RachaBrasil.Game
             bool hover = enabled && Hover(rect);
             bool down = enabled && Pressing(rect);
             DrawButton(rect, text, kind, enabled, hover, down, fontSize);
-            return enabled && Clicked(rect);
+            if (!enabled || !Clicked(rect)) return false;
+            Emit(ClickSound ?? (kind == ButtonKind.Primary || kind == ButtonKind.Success ? Sfx.UiConfirm : Sfx.UiClick));
+            return true;
+        }
+
+        private void Emit(Sfx sound)
+        {
+            if (Sound != null) Sound(sound);
         }
 
         /// <summary>Botão que repete enquanto fica apertado (os − e + dos acertos).</summary>
@@ -360,14 +375,10 @@ namespace RachaBrasil.Game
             bool down = enabled && Pressing(rect);
             DrawButton(rect, text, ButtonKind.Normal, enabled, hover, down, 20);
             if (!enabled || !hover) return false;
-            if (pressed) return true;
-            if (down && Now >= repeatAt)
-            {
-                repeatAt = Now + RepeatInterval;
-                return true;
-            }
-
-            return false;
+            if (!pressed && !(down && Now >= repeatAt)) return false;
+            if (!pressed) repeatAt = Now + RepeatInterval;
+            Emit(Sfx.UiClick);
+            return true;
         }
 
         private void DrawButton(Rect rect, string text, ButtonKind kind, bool enabled, bool hover, bool down, int fontSize)
@@ -434,8 +445,9 @@ namespace RachaBrasil.Game
             Label(new Rect(value ? track.x : track.x + 30f, track.y, 40f, 26f), value ? "SIM" : "NÃO", 11,
                 value ? UiTheme.Text : UiTheme.TextDim, TextAnchor.MiddleCenter);
 
-            if (enabled && Clicked(rect)) return !value;
-            return value;
+            if (!enabled || !Clicked(rect)) return value;
+            Emit(Sfx.UiToggle);
+            return !value;
         }
 
         /// <summary>
@@ -589,7 +601,7 @@ namespace RachaBrasil.Game
 
         public void Dispose()
         {
-            if (pixel != null) Object.Destroy(pixel);
+            if (pixel != null) UnityEngine.Object.Destroy(pixel);
             pixel = null;
         }
     }

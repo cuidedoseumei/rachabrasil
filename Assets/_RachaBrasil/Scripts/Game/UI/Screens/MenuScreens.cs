@@ -1,3 +1,4 @@
+using RachaBrasil.Audio;
 using RachaBrasil.Career;
 using RachaBrasil.Data;
 using RachaBrasil.Garage;
@@ -200,7 +201,7 @@ namespace RachaBrasil.Game
             var view = new Rect(area.x + (area.width - width) * 0.5f, area.y, width, area.height);
             GameSettings settings = Settings;
 
-            Ui.BeginScroll(view, ref scroll, 640f);
+            Ui.BeginScroll(view, ref scroll, 850f);
             float y = 0f;
             float w = view.width - 12f;
 
@@ -211,6 +212,12 @@ namespace RachaBrasil.Game
             Note(ref y, w, "Mostra no painel o giro em que o seu carro sai melhor com o pneu daquela puxada.");
             settings.proTree = Ui.Toggle(new Rect(0f, y, w, 50f), "Pinheirinho Pro (os três amarelos juntos)", settings.proTree);
             Note(ref y, w, "Vale nas pistas oficiais. Na No Prep a largada é sempre na lanterna.");
+
+            Section(ref y, w, "SOM");
+            Volume(y, w, "Volume dos efeitos", ref settings.sfxVolume);
+            Note(ref y, w, "Motor, pneus, pinheirinho e os cliques dos menus.");
+            Volume(y, w, "Volume do som ambiente", ref settings.ambienceVolume);
+            Note(ref y, w, "O fundo da oficina nos menus e o da pista durante a corrida.");
 
             Section(ref y, w, "TELA E CONTROLES");
             Ui.Box(new Rect(0f, y, w, 50f), UiTheme.Panel);
@@ -241,6 +248,20 @@ namespace RachaBrasil.Game
             App.DeleteAllData();
             App.GoHome();
             App.Toast("Save apagado.", UiTheme.Yellow);
+        }
+
+        /// <summary>Linha com um controle de volume. O som muda na hora, para o jogador ouvir o que escolheu.</summary>
+        private void Volume(float y, float width, string label, ref float value)
+        {
+            Ui.Box(new Rect(0f, y, width, 50f), UiTheme.Panel);
+            Ui.Label(new Rect(14f, y, width - 380f, 50f), label, 16, UiTheme.Text);
+            float chosen = Ui.Slider(new Rect(width - 340f, y + 14f, 250f, 22f), value, 0f, 1f, 0.05f);
+            Ui.Label(new Rect(width - 80f, y, 66f, 50f), Mathf.RoundToInt(chosen * 100f) + "%", 15, UiTheme.TextDim, TextAnchor.MiddleRight);
+            if (Mathf.Approximately(chosen, value)) return;
+
+            value = chosen;
+            App.ApplySettings();
+            App.Sound.Play(Sfx.UiClick);
         }
 
         private void Section(ref float y, float width, string title)

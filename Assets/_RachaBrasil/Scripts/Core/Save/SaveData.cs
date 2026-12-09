@@ -75,6 +75,10 @@ namespace RachaBrasil.Save
         public bool proTree;
         /// <summary>Mostrar o giro recomendado de largada no painel.</summary>
         public bool launchHint = true;
+        /// <summary>Volume dos efeitos (motor, pneus, pinheirinho, menus), 0..1.</summary>
+        public float sfxVolume = 0.8f;
+        /// <summary>Volume do som ambiente (oficina, pista), 0..1.</summary>
+        public float ambienceVolume = 0.6f;
     }
 
     /// <summary>Últimas escolhas da Corrida Rápida, para a tela abrir como o jogador deixou.</summary>
