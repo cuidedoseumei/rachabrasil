@@ -233,6 +233,7 @@ namespace RachaBrasil.Game
             {
                 if (byId != null) return byId;
                 byId = new Dictionary<string, CarBlueprint>();
+                Register(FusquetaArt.Create());
                 Register(ChevettaoTubaraoArt.Create());
                 return byId;
             }
