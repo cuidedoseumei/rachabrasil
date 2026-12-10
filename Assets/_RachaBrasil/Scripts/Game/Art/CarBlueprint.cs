@@ -235,6 +235,7 @@ namespace RachaBrasil.Game
                 byId = new Dictionary<string, CarBlueprint>();
                 Register(FusquetaArt.Create());
                 Register(ChevettaoTubaraoArt.Create());
+                Register(OpalaoArt.Create());
                 return byId;
             }
         }

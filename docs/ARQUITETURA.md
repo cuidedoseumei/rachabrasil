@@ -46,7 +46,7 @@ rachabrasil/
 │  │  │  │  └─ Screens/                as telas: menu, carreira, oficina, dinamômetro, corrida, multiplayer
 │  │  │  └─ Art/                       PixelCanvas, PlaceholderArt (pixel art provisória por código)
 │  │  │     ├─ CarBlueprint.cs         projeto de um carro em metros (CarBlueprints, BlueprintPainter)
-│  │  │     └─ Cars/                   um arquivo por carro com projeto (FusquetaArt, ChevettaoTubaraoArt...)
+│  │  │     └─ Cars/                   um arquivo por carro com projeto (FusquetaArt, ChevettaoTubaraoArt, OpalaoArt...)
 │  │  └─ Editor/                       RachaBrasil.Editor.asmdef (só no editor)
 │  ├─ Data/                            assets gerados: Cars/, Parts/, Tracks/
 │  ├─ Resources/                       GameDatabase.asset (gerado)
