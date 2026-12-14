@@ -8,7 +8,7 @@ namespace RachaBrasil.Game
     /// <summary>
     /// Painel provisório da corrida, desenhado com IMGUI: pinheirinho, barra de temperatura do
     /// burnout com a Zona Ideal, conta-giros de LEDs com shift light, marcha, velocidade, pressão
-    /// de turbo, instruções de cada fase, avisos de freio/paraquedas e o resultado.
+    /// de turbo, instruções de cada fase, avisos da frenagem automática e o resultado.
     ///
     /// Este HUD só desenha — os botões de toque são lidos pelo <see cref="RaceInput"/>. No jogo
     /// completo os menus em volta da corrida (pausa, continuar, de novo) são da <see cref="RaceScreen"/>;
@@ -82,12 +82,10 @@ namespace RachaBrasil.Game
                 // Giro ideal de largada com o pneu na temperatura em que saiu do burnout
                 // (pé embaixo depois de soltar, que é como se pilota no teclado).
                 RaceLane player = session.Player;
-                DriverProfile flatOut = DriverProfile.Ideal();
-                flatOut.throttleControl = 0f;
                 bool twoStep = player.spec.hasTwoStep && (input == null || input.TwoStepOn);
                 launchHintRpm = twoStep || !showLaunchHint
                     ? 0f
-                    : CarPhysicsCalculator.FindBestLaunchRpm(player.spec, flatOut, player.tireTemp01);
+                    : CarPhysicsCalculator.FindBestLaunchRpm(player.spec, DriverProfile.Ideal(), player.tireTemp01);
             }
 
             switch (raceEvent.type)
@@ -286,14 +284,15 @@ namespace RachaBrasil.Game
                 case RacePhase.Running:
                     title = "FASE 3 · PUXADA";
                     line = session.Setup.autoShift
-                        ? "Pé embaixo! (câmbio automático)"
-                        : (touch ? "Troque de marcha quando a luz acender" : "Troque de marcha com [E] quando a luz acender");
+                        ? "Acelerador a 100% e câmbio automático"
+                        : (touch ? "Acelerador a 100%: troque de marcha quando a luz acender"
+                                 : "Acelerador a 100%: troque de marcha com [E] quando a luz acender");
                     break;
                 default:
                     title = "FASE 4 · FRENAGEM";
                     line = player.stage == LaneStage.Done
                         ? (touch ? "Aguardando o adversário... toque em PULAR" : "Aguardando o adversário... [ENTER] pula")
-                        : (touch ? "Freie antes do fim da área de escape" : "Freie com [ESPAÇO] antes do fim da área de escape");
+                        : (player.spec.hasParachute ? "Freio e paraquedas automáticos" : "Freio automático");
                     break;
             }
 
@@ -430,9 +429,9 @@ namespace RachaBrasil.Game
             float past = player.state.distanceM - player.state.targetDistanceM;
             float remaining = Mathf.Max(0f, session.ShutdownLengthM - past);
 
-            Text(new Rect(cx - 300f, 130f, 600f, 54f), "FREIE!", 46, blink ? Color.white : new Color(1f, 0.3f, 0.2f), TextAnchor.MiddleCenter);
-            if (player.parachuteRequired && !player.state.parachuteDeployed && blink)
-                Text(new Rect(cx - 400f, 186f, 800f, 40f), "ABRA O PARAQUEDAS!  [P]", 30, new Color(1f, 0.85f, 0.2f), TextAnchor.MiddleCenter);
+            Text(new Rect(cx - 300f, 130f, 600f, 54f), "FREANDO", 46, blink ? Color.white : new Color(1f, 0.3f, 0.2f), TextAnchor.MiddleCenter);
+            if (player.parachuteRequired && !player.spec.hasParachute && blink)
+                Text(new Rect(cx - 400f, 186f, 800f, 40f), "SEM PARAQUEDAS!", 30, new Color(1f, 0.85f, 0.2f), TextAnchor.MiddleCenter);
 
             // Quanto resta de área de escape.
             var bar = new Rect(safeLeft + 22f, 108f, 310f, 14f);
@@ -452,17 +451,17 @@ namespace RachaBrasil.Game
             if (session.Player.spec.hasTwoStep)
                 TouchButton(RaceTouchLayout.TwoStep, input.TwoStepOn ? "2-STEP\nON" : "2-STEP\nOFF", input.TwoStepOn);
 
-            if (phase != RacePhase.Shutdown)
+            // Depois da largada acelerador e freio são automáticos: os pedais somem.
+            bool beforeLaunch = phase == RacePhase.Burnout || phase == RacePhase.Staging || phase == RacePhase.Tree;
+            if (beforeLaunch)
                 TouchButton(RaceTouchLayout.Throttle, "ACELERA", input.IsHeld(RaceTouchLayout.Throttle));
-            if (phase != RacePhase.Burnout)
-                TouchButton(RaceTouchLayout.Brake, phase == RacePhase.Staging || phase == RacePhase.Tree ? "FREIO\n(solte para largar)" : "FREIO",
-                    input.IsHeld(RaceTouchLayout.Brake));
+            if (phase == RacePhase.Staging || phase == RacePhase.Tree)
+                TouchButton(RaceTouchLayout.Brake, "FREIO\n(solte para largar)", input.IsHeld(RaceTouchLayout.Brake));
             if (phase == RacePhase.Running && !session.Setup.autoShift)
                 TouchButton(RaceTouchLayout.Shift, "TROCA", session.Player.ShiftLight);
 
             if (phase == RacePhase.Burnout) TouchButton(RaceTouchLayout.Action, "ALINHAR", session.Player.TireInIdealZone);
             else if (phase == RacePhase.Shutdown && session.Player.stage == LaneStage.Done) TouchButton(RaceTouchLayout.Action, "PULAR", false);
-            else if (phase == RacePhase.Running || phase == RacePhase.Shutdown) TouchButton(RaceTouchLayout.Action, "PARA-\nQUEDAS", session.Player.parachuteRequired);
         }
 
         private void TouchButton(Rect normalized, string label, bool highlighted)

@@ -46,9 +46,14 @@ namespace RachaBrasil.Physics
             summary.warnings = Diagnose(build, track, distance, spec, dyno, run, breakdown);
             if (summary.parachuteRequired)
             {
-                summary.warnings.Add(new BuildWarning(BuildWarningType.ParaquedasObrigatorio, WarningSeverity.Info,
-                    "Velocidade final prevista de " + F0(run.trapSpeedKmh) +
-                    " km/h: abra o paraquedas depois da chegada ou o carro não para na área de escape."));
+                summary.warnings.Add(spec.hasParachute
+                    ? new BuildWarning(BuildWarningType.ParaquedasObrigatorio, WarningSeverity.Info,
+                        "Velocidade final prevista de " + F0(run.trapSpeedKmh) +
+                        " km/h: o paraquedas é obrigatório. O seu abre sozinho depois da chegada.")
+                    : new BuildWarning(BuildWarningType.ParaquedasObrigatorio, WarningSeverity.Critico,
+                        "Velocidade final prevista de " + F0(run.trapSpeedKmh) +
+                        " km/h e o carro está sem paraquedas: só no freio ele não para na área de escape. " +
+                        "Instale um paraquedas na oficina."));
             }
 
             return summary;
@@ -184,32 +189,32 @@ namespace RachaBrasil.Physics
             }
 
             // ------------------------------------------------------------- PNEUS
-            // Muita potência com pneu de rua / radial fino → destraciona nas primeiras marchas.
-            var floored = new DriverProfile { throttleControl = 0f, launchRpm = run.launchRpm };
-            RunResult flooredRun = SimulateRun(s, distance, floored, RunOptions.Prediction());
-            RunState fs = flooredRun.state;
-            float spinFraction = fs.lowGearTime > 0.1f ? fs.spinTimeLowGears / fs.lowGearTime : 0f;
+            // O acelerador vai a 100% sozinho: muita potência com pneu de rua / radial fino fica
+            // queimando pneu nas primeiras marchas.
+            RunState rs = run.state;
+            float spinFraction = rs.lowGearTime > 0.1f ? rs.spinTimeLowGears / rs.lowGearTime : 0f;
             if (spinFraction > 0.45f)
             {
-                string sixtyFoot = flooredRun.time60ft > 0f && run.time60ft > 0f
-                    ? " Os 60 pés sobem de " + F2(run.time60ft) + " s (dosando no pé) para " + F2(flooredRun.time60ft) +
-                      " s com o pé no fundo."
-                    : "";
                 warnings.Add(new BuildWarning(BuildWarningType.PneuNaoSegura,
                     spinFraction > 0.70f ? WarningSeverity.Critico : WarningSeverity.Atencao,
                     "Potência demais para o pneu " + s.tireType.ToLabel() + " " + F0(s.tireWidthMm) +
-                    " mm: com o pé no fundo o carro patina " + F0(spinFraction * 100f) +
-                    "% do tempo nas 3 primeiras marchas." + sixtyFoot +
-                    " Use pneu mais largo/macio, melhore a suspensão ou dose o acelerador."));
+                    " mm: com o acelerador a 100% o carro fica queimando pneu " + F0(spinFraction * 100f) +
+                    "% do tempo nas 3 primeiras marchas. Use pneu mais largo ou mais macio, acerte a " +
+                    "calibragem, melhore a suspensão ou baixe a pressão do turbo."));
             }
 
-            float pressureDeviation = Mathf.Abs(build.tune.tirePressurePsi - s.optimalTirePressurePsi) /
-                                      s.optimalTirePressurePsi;
-            if (pressureDeviation > 0.25f)
+            // Pneu mais cheio que o ideal segura menos mas rola mais solto: em carro que não patina é
+            // uma escolha válida, não um erro. Mais vazio que o ideal só perde (segura menos e arrasta).
+            float signedDeviation = (build.tune.tirePressurePsi - s.optimalTirePressurePsi) / s.optimalTirePressurePsi;
+            bool firmOnPurpose = signedDeviation > 0f && spinFraction < 0.10f;
+            if (Mathf.Abs(signedDeviation) > 0.25f && !firmOnPurpose)
             {
                 warnings.Add(new BuildWarning(BuildWarningType.CalibragemErrada, WarningSeverity.Atencao,
                     "Calibragem de " + F0(build.tune.tirePressurePsi) + " psi longe do ideal para este pneu nesta pista (" +
-                    F0(s.optimalTirePressurePsi) + " psi): você está perdendo aderência."));
+                    F0(s.optimalTirePressurePsi) + " psi): " +
+                    (signedDeviation < 0f
+                        ? "o pneu murcho segura menos e ainda arrasta mais."
+                        : "o pneu segura menos e o carro patina. Mais cheio só compensa em carro que não destraciona.")));
             }
 
             // ------------------------------------------------------------ CÂMBIO

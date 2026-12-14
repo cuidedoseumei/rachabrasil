@@ -37,7 +37,9 @@ namespace RachaBrasil.Data
         Injecao = 3,
         Cambio = 4,
         Suspensao = 5,
-        Pneus = 6
+        Pneus = 6,
+        /// <summary>Opcional (pode ficar vazio). Abre sozinho depois da chegada.</summary>
+        Paraquedas = 7
     }
 
     /// <summary>Composto do pneu de tração.</summary>
@@ -102,7 +104,7 @@ namespace RachaBrasil.Data
     /// <summary>Textos de exibição (pt-BR) e utilidades dos enums.</summary>
     public static class GameEnumExtensions
     {
-        public const int PartSlotCount = 7;
+        public const int PartSlotCount = 8;
 
         /// <summary>Distância em metros (1/8 e 1/4 de milha: 201 m e 402 m).</summary>
         public static float Meters(this RaceDistance distance)
@@ -135,6 +137,7 @@ namespace RachaBrasil.Data
                 case PartSlot.Injecao: return "Injeção";
                 case PartSlot.Cambio: return "Câmbio";
                 case PartSlot.Suspensao: return "Suspensão";
+                case PartSlot.Paraquedas: return "Paraquedas";
                 default: return "Pneus";
             }
         }

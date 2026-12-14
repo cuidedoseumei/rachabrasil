@@ -92,6 +92,24 @@ namespace RachaBrasil.Physics
         public const float MinPressureGripFactor = 0.65f;
         public const float NoPrepPressureFactor = 0.90f;
         public const float BumpGripLoss = 0.40f;
+        /// <summary>
+        /// Resistência ao rolamento × (largura / largura original)^expoente: pneu largo arrasta mais.
+        /// </summary>
+        public const float RollingWidthExponent = 0.6f;
+        /// <summary>
+        /// Resistência ao rolamento × (calibragem ideal / calibragem)^expoente: pneu mais cheio rola
+        /// mais solto (e segura menos); mais vazio gruda e arrasta.
+        /// </summary>
+        public const float RollingPressureExponent = 0.6f;
+        /// <summary>Inércia da roda × (largura / largura original)^expoente: roda e pneu largos pesam mais.</summary>
+        public const float WheelInertiaWidthExponent = 1.0f;
+        /// <summary>
+        /// Patinando na corrida o pneu esquenta (taxa do burnout × este fator × escorregamento);
+        /// passando da zona ideal ele perde aderência e patina mais: o carro "fica queimando pneu".
+        /// </summary>
+        public const float SpinHeatFactor = 0.6f;
+        /// <summary>Resfriamento do pneu rodando (fração da temperatura por segundo).</summary>
+        public const float RunningTireCoolRate = 0.04f;
         /// <summary>Escorregamento em que a perda por patinação satura (atrito cinético pleno).</summary>
         public const float SlipSaturation = 0.50f;
         /// <summary>Velocidade de referência do escorregamento (evita divisão por zero parado).</summary>

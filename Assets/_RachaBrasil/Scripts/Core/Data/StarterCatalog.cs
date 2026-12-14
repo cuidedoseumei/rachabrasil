@@ -489,6 +489,12 @@ namespace RachaBrasil.Data
             p.brakingMu = 0.60f;
             parts.Add(p);
 
+            // ------------------------------------------------------ PARAQUEDAS
+            // Não existe "paraquedas original": o lugar começa vazio.
+            p = Part("paraquedas_arrancada", "Paraquedas de Arrancada", PartSlot.Paraquedas, 1, 3500, 0.010f,
+                "Abre sozinho logo depois da linha de chegada. Obrigatório para quem passa rápido demais para parar só no freio.");
+            parts.Add(p);
+
             return parts;
         }
 

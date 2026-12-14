@@ -227,7 +227,7 @@ namespace RachaBrasil.Game
 
         private void DrawParts(Rect rect)
         {
-            // ---- os sete lugares do carro
+            // ---- os lugares do carro
             const float chipHeight = 46f;
             float chipWidth = (rect.width - 6f * (GameEnumExtensions.PartSlotCount - 1)) / GameEnumExtensions.PartSlotCount;
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
@@ -251,7 +251,8 @@ namespace RachaBrasil.Game
 
             var view = new Rect(rect.x, rect.y + chipHeight + 10f, rect.width, rect.height - chipHeight - 10f);
             const float rowHeight = 104f;
-            bool removable = slot == PartSlot.Turbina && build.HasTurbo;
+            bool removable = (slot == PartSlot.Turbina && build.HasTurbo) ||
+                             (slot == PartSlot.Paraquedas && build.HasParachute);
             int rows = offers.Count + (removable ? 1 : 0);
 
             Ui.BeginScroll(view, ref partsScroll, rows * (rowHeight + 8f));
@@ -259,7 +260,8 @@ namespace RachaBrasil.Game
             float width = view.width - 12f;
             if (removable)
             {
-                DrawRemoveTurbo(new Rect(0f, y, width, rowHeight));
+                if (slot == PartSlot.Turbina) DrawRemoveTurbo(new Rect(0f, y, width, rowHeight));
+                else DrawRemoveParachute(new Rect(0f, y, width, rowHeight));
                 y += rowHeight + 8f;
             }
 
@@ -283,6 +285,7 @@ namespace RachaBrasil.Game
                 case PartSlot.Injecao: return "INJEÇÃO";
                 case PartSlot.Cambio: return "CÂMBIO";
                 case PartSlot.Suspensao: return "SUSPENSÃO";
+                case PartSlot.Paraquedas: return "PARAQUEDAS";
                 default: return "PNEUS";
             }
         }
@@ -362,6 +365,29 @@ namespace RachaBrasil.Game
             {
                 string reason;
                 if (workshop.RemoveTurbo(out reason)) App.Toast("Turbina desmontada: o carro voltou a ser aspirado.", UiTheme.Text);
+                else App.Toast(reason, UiTheme.Red);
+            }
+        }
+
+        private void DrawRemoveParachute(Rect rect)
+        {
+            Ui.Box(rect, UiTheme.Panel);
+            Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), UiTheme.Line);
+            float x = rect.x + 18f;
+            float width = rect.width - 250f;
+            Ui.Label(new Rect(x, rect.y + 8f, width, 24f), "Sem paraquedas", 17, UiTheme.Text);
+            Ui.Label(new Rect(x, rect.y + 32f, width, 38f),
+                "Tira o paraquedas e guarda. Carro rápido sem paraquedas não para na área de escape e perde a puxada em pista oficial.", 12,
+                UiTheme.TextDim, TextAnchor.UpperLeft, false);
+
+            if (Ui.Button(new Rect(rect.xMax - 220f, rect.y + 52f, 208f, 42f), "TIRAR O PARAQUEDAS", ButtonKind.Normal, true, 14))
+            {
+                string reason;
+                if (workshop.RemoveParachute(out reason))
+                {
+                    offers = null;
+                    App.Toast("Paraquedas desmontado e guardado.", UiTheme.Text);
+                }
                 else App.Toast(reason, UiTheme.Red);
             }
         }

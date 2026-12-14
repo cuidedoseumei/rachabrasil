@@ -85,6 +85,7 @@ namespace RachaBrasil.Career
                 PartData stock = database.GetStockPart(slot, car);
                 if (stock != null) build.Install(stock);
                 else if (slot == PartSlot.Turbina) build.RemoveTurbo();
+                else if (slot == PartSlot.Paraquedas) build.RemoveParachute();
             }
 
             build.fuel = FuelType.GasolinaPremium;
@@ -147,16 +148,17 @@ namespace RachaBrasil.Career
             build.tune.ignitionTimingDeg = timing;
             if (prep >= CarPrep.AspiradoForte) build.tune.revLimitRpm = TuningRules.GetSafeRpm(build);
             TuningRules.ClampTune(build);
+
+            // Quem anda rápido de verdade corre com paraquedas (ele abre sozinho na chegada).
+            if (prep >= CarPrep.TurboForte) Install(database, build, "paraquedas_arrancada");
         }
 
         /// <summary>Regula o two-step no giro em que o carro sai melhor na pista (se tiver two-step).</summary>
         public static void TuneLaunch(CarBuild build, TrackData track)
         {
             if (track == null || !TuningRules.HasTwoStep(build)) return;
-            DriverProfile flatOut = DriverProfile.Ideal();
-            flatOut.throttleControl = 0f;
             VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
-            build.tune.twoStepRpm = Mathf.Round(CarPhysicsCalculator.FindBestLaunchRpm(spec, flatOut) / 50f) * 50f;
+            build.tune.twoStepRpm = Mathf.Round(CarPhysicsCalculator.FindBestLaunchRpm(spec, DriverProfile.Ideal()) / 50f) * 50f;
             TuningRules.ClampTune(build);
         }
 

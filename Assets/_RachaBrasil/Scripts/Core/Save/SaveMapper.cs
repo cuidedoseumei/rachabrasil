@@ -56,6 +56,7 @@ namespace RachaBrasil.Save
             if (!string.IsNullOrEmpty(saved.instanceId)) build.instanceId = saved.instanceId;
 
             bool hasTurbo = false;
+            bool hasParachute = false;
             if (saved.parts != null)
             {
                 for (int i = 0; i < saved.parts.Count; i++)
@@ -69,12 +70,14 @@ namespace RachaBrasil.Save
                     }
 
                     if (part.slot == PartSlot.Turbina) hasTurbo = true;
+                    if (part.slot == PartSlot.Paraquedas) hasParachute = true;
                     build.Install(part, savedPart.condition);
                 }
             }
 
             // Carro turbo de fábrica que o jogador deixou aspirado.
             if (!hasTurbo && build.HasTurbo) build.RemoveTurbo();
+            if (!hasParachute && build.HasParachute) build.RemoveParachute();
 
             build.fuel = System.Enum.IsDefined(typeof(FuelType), saved.fuel) ? (FuelType)saved.fuel : FuelType.GasolinaPremium;
             TuneSetup tune = build.tune;

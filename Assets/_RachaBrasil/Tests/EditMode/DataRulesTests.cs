@@ -29,6 +29,8 @@ namespace RachaBrasil.Tests
                     var slot = (PartSlot)i;
                     if (slot == PartSlot.Turbina)
                         Assert.AreEqual(car.engine.factoryTurbo, build.HasTurbo, car.displayName);
+                    else if (slot == PartSlot.Paraquedas)
+                        Assert.IsFalse(build.HasParachute, car.displayName + " não sai de fábrica com paraquedas");
                     else
                         Assert.IsNotNull(build.GetPart(slot), car.displayName + " sem " + slot);
                 }
@@ -47,11 +49,15 @@ namespace RachaBrasil.Tests
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
             {
                 var slot = (PartSlot)i;
+                if (slot == PartSlot.Paraquedas) continue;
                 Assert.IsNotNull(db.GetStockPart(slot, turbo), "Original de " + slot);
                 Assert.GreaterOrEqual(db.GetParts(slot).Count, 3, "Opções de " + slot);
             }
 
             Assert.IsNull(db.GetStockPart(PartSlot.Turbina, aspirated));
+            // Paraquedas é opcional: não há original, só o de arrancada para comprar.
+            Assert.IsNull(db.GetStockPart(PartSlot.Paraquedas, turbo));
+            Assert.GreaterOrEqual(db.GetParts(PartSlot.Paraquedas).Count, 1);
         }
 
         [Test]

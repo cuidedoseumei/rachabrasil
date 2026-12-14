@@ -233,6 +233,8 @@ namespace RachaBrasil.Physics
                 s.baseWearBySlot[i] = part != null ? part.baseWearPerRun : 0f;
             }
 
+            s.hasParachute = build.HasParachute;
+
             // ---------------------------------- derivados: pico de potência e trocas
             ResolvePowerBand(s);
             s.shiftRpm = ComputeShiftPoints(s);

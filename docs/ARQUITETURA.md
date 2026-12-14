@@ -200,7 +200,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `Scripts/Editor/RaceSceneBuilder.cs` | Menu **Racha Brasil > Criar Cena do Jogo** (cria `Jogo.unity` com o `GameApp` e a coloca como primeira cena do build) e **Criar Cena de Corrida (Demo)** (a cena da Etapa 2). |
 | `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 34 testes do motor de física: uma garantia de design por teste. |
 | `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
-| `Tests/EditMode/DragRaceSessionTests.cs` | 22 testes da corrida: fases, pinheirinho, queimada, No Prep, paraquedas, área de escape, desgaste, determinismo. |
+| `Tests/EditMode/DragRaceSessionTests.cs` | Testes da corrida: fases, pinheirinho, queimada, No Prep, acelerador/freio/paraquedas automáticos, desistência, desgaste, determinismo. |
 | `Tests/EditMode/CareerAndSaveTests.cs` | 26 testes da Etapa 3: oficina (8), carreira (10), save (5), fantasma e multiplayer (3). |
 | `Tests/EditMode/TestGarage.cs` | Atalhos para montar carros nos testes. |
 
@@ -406,9 +406,19 @@ Tração traseira sem wheelie bar é limitada antes de usar 100% do peso (a fren
 
 **Patinação.** O carro e o conjunto rodas+motor são dois corpos. Se a força pedida passa do limite, a
 roda dispara (o giro sobe até o corte), o atrito cai para o cinético (`spinLoss` do pneu) e o carro
-anda menos. Dosar o acelerador recupera. Medido no Golzera turbo de 256 cv com pneu de rua: 60 pés de
-2,50 s dosando e 2,88 s com o pé no fundo (patinando 79% do tempo nas 3 primeiras marchas); com
-radial 2,07 s; com slick 1,82 s.
+anda menos. Ninguém dosa o acelerador: depois da largada ele fica a 100% (jogador, IA e previsões da
+oficina), então quem tem potência demais para o pneu patina, e o remédio é de oficina. Patinando, o pneu
+também **esquenta** (`UpdateRunningTireTemp`, taxa do burnout × `SpinHeatFactor` × escorregamento);
+passando da zona ideal ele perde aderência e patina mais: o carro forte com pouco pneu fica queimando
+pneu a puxada inteira.
+
+O outro lado da aderência: pneu mais largo que o original e calibragem baixa aumentam a resistência ao
+rolamento (`RollingWidthExponent`, `RollingPressureExponent`), e roda larga pesa mais
+(`WheelInertiaWidthExponent`). Carro forte troca isso por tração; carro fraco, que não patina nem com
+pneu de rua, só perde velocidade — e para ele um pneu um pouco mais cheio que o ideal rola mais solto.
+Medido nos 201 m do Velopark (`dotnet run -- grip` no BalanceSim): Fusqueta original 12,72 s com pneu
+de rua, 12,79 s com radial, 12,84 s com radial largo e 12,99 s com slick; Golzera turbo de 1,8 bar
+11,39 s com pneu de rua (patinando 85% da puxada), 8,93 s com radial largo e 8,29 s com slick.
 
 ### 5.4 Cronometragem
 
@@ -474,6 +484,10 @@ Todos viram **avisos na oficina** (`Diagnose`), com o número e a sugestão de c
 ### 5.7 Frenagem e paraquedas
 
 Depois da linha, `Step` continua simulando com freio e paraquedas (Cx × área = 3,0 m², abre em 0,5 s).
+Os dois são automáticos: o carro freia sozinho depois de cruzar (ou quebrar), e o paraquedas abre
+sozinho 0,35 s depois — mas só se houver um instalado. O paraquedas é uma peça opcional
+(`PartSlot.Paraquedas`, sem original de fábrica; a preparação "turbo forte" e a "bólido" já vêm com
+um). Sem ele, carro rápido demais não tem como abrir e leva a falta.
 `IsParachuteRequired` obriga o paraquedas quando a velocidade final passa do limite da pista ou quando,
 só no freio, o carro não para em 85% da área de escape.
 
@@ -491,7 +505,7 @@ RaceInput ──RaceInputFrame──▶ DragRaceManager ──PlayerCommand, 120
 
 `DragRaceManager` não decide nada: junta o tempo do quadro, chama `Tick` quantas vezes couberem
 (no máximo 16 por quadro, para um engasgo não virar câmera lenta infinita) e guarda os pulsos
-(trocar, paraquedas, alinhar) até o próximo passo, para nenhum toque se perder. Como as regras estão
+(trocar, alinhar) até o próximo passo, para nenhum toque se perder. Como as regras estão
 no núcleo, a mesma corrida roda no terminal e nos testes, e pode ser refeita a partir da semente.
 
 ### 6.2 As quatro fases
@@ -500,8 +514,8 @@ no núcleo, a mesma corrida roda no terminal e nos testes, e pode ser refeita a 
 |------|-------------|----------------|
 | 1 | `Burnout` | Carro na caixa d'água (12 m antes da linha). Acelerar esquenta o pneu; parado ele esfria. A barra tem a **Zona Ideal** do composto. Termina quando o jogador manda alinhar, ou sozinho em 15 s. |
 | 2 | `Staging` → `Tree` | O carro rola sozinho até o **Pre-Stage**. Segurar o freio/embreagem avança até o **Stage**. Com os dois alinhados o pinheirinho arma, espera um tempo sorteado e conta. **Soltar** o freio/embreagem é largar. |
-| 3 | `Running` | Acelerador e troca de marcha (manual ou automática). Conta-giros, luz de troca, turbo. |
-| 4 | `Shutdown` | Depois da linha: freio e paraquedas até parar dentro da área de escape. |
+| 3 | `Running` | Acelerador a 100% sozinho; o jogador só troca de marcha (ou liga o câmbio automático). Conta-giros, luz de troca, turbo. |
+| 4 | `Shutdown` | Depois da linha: freio e paraquedas (se instalado) automáticos até parar dentro da área de escape. |
 
 Detalhes que valem a pena saber:
 
@@ -787,31 +801,31 @@ anda a sua raia e recebe a do outro. O serviço local responde que não há cone
 
 ## 13. Números de referência (carros originais, 402 m)
 
-Velopark, piloto ideal (larga no giro certo, dosa o acelerador e troca no ponto).
+Pista padrão de aderência 0,90, piloto ideal (larga no giro certo e troca no ponto), acelerador a 100%
+depois da largada. Os originais de mais potência patinam no pneu de rua.
 
 | Carro | 60 pés | 402 m | km/h |
 |-------|--------|-------|------|
-| Fusqueta 1600 | 2,70 | 20,02 | 106 |
-| Chevettão Tubarão | 2,89 | 20,05 | 111 |
-| Opalão 4100 | 2,64 | 16,86 | 133 |
-| Mavericão V8 | 2,63 | 17,00 | 132 |
-| Dodjão Charger | 2,64 | 16,82 | 134 |
-| Golzera Quadrado AP | 2,58 | 17,27 | 128 |
-| Voyageira GL | 2,70 | 18,45 | 121 |
-| Uninho Bota | 2,63 | 17,69 | 126 |
-| Kadettão GSi | 2,53 | 16,66 | 136 |
-| Civiczão VTi | 2,61 | 16,11 | 143 |
-| Golzera G4 | 2,52 | 17,10 | 130 |
-| Corsinha Wind | 2,84 | 20,12 | 111 |
-| Lancerão Evo | 1,89 | 13,34 | 168 |
-| Bêeme M-Três | 2,03 | 12,05 | 195 |
-| Audizão RS-Três | 1,72 | 12,09 | 184 |
-| Porschão Nove-Onze Turbo | 1,54 | 10,36 | 215 |
-| Godzilla GT-Erre | 1,66 | 11,34 | 201 |
+| Fusqueta 1600 | 2,68 | 19,94 | 107 |
+| Chevettão Tubarão | 3,00 | 20,12 | 111 |
+| Opalão 4100 | 3,16 | 18,11 | 132 |
+| Mavericão V8 | 3,07 | 18,17 | 131 |
+| Dodjão Charger | 3,06 | 17,99 | 133 |
+| Golzera Quadrado AP | 3,03 | 17,99 | 128 |
+| Voyageira GL | 3,08 | 18,96 | 121 |
+| Uninho Bota | 3,07 | 18,38 | 126 |
+| Kadettão GSi | 2,98 | 17,46 | 136 |
+| Civiczão VTi | 2,70 | 16,18 | 144 |
+| Golzera G4 | 2,96 | 17,76 | 130 |
+| Corsinha Wind | 2,87 | 20,05 | 111 |
+| Lancerão Evo | 1,88 | 13,30 | 168 |
+| Bêeme M-Três | 2,39 | 12,90 | 194 |
+| Audizão RS-Três | 1,80 | 12,16 | 184 |
+| Porschão Nove-Onze Turbo | 1,69 | 10,52 | 215 |
+| Godzilla GT-Erre | 1,76 | 11,46 | 201 |
 
-Bólidos de exemplo (Velopark): Golzera AP dianteira slick a metanol, 690 cv — 6,06 s nos 201 m a
-207 km/h; Opalão traseira slick a metanol, 957 cv — 5,19 s a 220 km/h; Godzilla a etanol, 1273 cv —
-8,82 s nos 402 m a 253 km/h (paraquedas obrigatório).
+Bólido de exemplo (Velopark): Opalão traseira slick a metanol, 2,5 bar — 5,29 s nos 201 m a 219 km/h;
+com radial largo o mesmo carro patina 89% da puxada e faz 7,22 s.
 
 ## 14. Como adicionar conteúdo
 

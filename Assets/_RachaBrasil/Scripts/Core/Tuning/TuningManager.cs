@@ -285,6 +285,22 @@ namespace RachaBrasil.Tuning
             return true;
         }
 
+        /// <summary>Desmonta o paraquedas e guarda.</summary>
+        public bool RemoveParachute(out string reason)
+        {
+            reason = null;
+            if (!Build.HasParachute)
+            {
+                reason = "O carro está sem paraquedas.";
+                return false;
+            }
+
+            StoreCurrent(PartSlot.Paraquedas);
+            Build.RemoveParachute();
+            Invalidate();
+            return true;
+        }
+
         private void StoreCurrent(PartSlot slot)
         {
             InstalledPart current = Build.GetInstalled(slot);
@@ -421,9 +437,7 @@ namespace RachaBrasil.Tuning
         /// <summary>Giro de largada recomendado para quem não tem two-step (largada "no pé").</summary>
         public float RecommendedLaunchRpm()
         {
-            DriverProfile flatOut = DriverProfile.Ideal();
-            flatOut.throttleControl = 0f;
-            return CarPhysicsCalculator.FindBestLaunchRpm(Summary.spec, flatOut);
+            return CarPhysicsCalculator.FindBestLaunchRpm(Summary.spec, DriverProfile.Ideal());
         }
 
         private void ApplyTune()

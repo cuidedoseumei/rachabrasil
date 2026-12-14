@@ -216,15 +216,85 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void FlooringIt_OnStreetTires_SpinsAndIsSlowerThanFeatheringTheThrottle()
+        public void FullThrottle_BigPowerOnStreetTires_BurnsTheTiresTheWholeRun()
         {
             VehicleSpec spec = CarPhysicsCalculator.BuildSpec(TestGarage.GolzeraTurbo(1.8f, true, "pneu_rua"), TestGarage.Velopark);
-            RunResult feathered = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, new DriverProfile { throttleControl = 1f }, RunOptions.Prediction());
-            RunResult floored = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, new DriverProfile { throttleControl = 0f }, RunOptions.Prediction());
+            RunResult run = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, DriverProfile.Ideal(), RunOptions.Prediction());
+            RunState st = run.state;
 
-            Assert.Greater(floored.time60ft, feathered.time60ft + 0.2f);
-            Assert.Greater(floored.state.spinTimeLowGears / floored.state.lowGearTime, 0.5f);
-            Assert.Greater(floored.state.limiterTime, 0.3f, "Patinando, o giro tem que disparar até o corte");
+            Assert.Greater(st.fullThrottleTime, run.timeFromLaunch * 0.85f, "Depois da largada o acelerador fica a 100%");
+            Assert.Greater(st.spinTime / run.timeFromLaunch, 0.6f, "Muita potência para pneu de rua: patina quase a puxada toda");
+            Assert.Greater(st.limiterTime, 0.3f, "Patinando, o giro tem que disparar até o corte");
+            Assert.Greater(st.tireTemp01, spec.tireOptTempMax, "Patinando, o pneu passa do ponto e esquenta demais");
+        }
+
+        [Test]
+        public void SpinningOnTheRun_OverheatsTheTire_AndCostsTime()
+        {
+            // Mesmo carro; num caso o pneu não esquenta patinando (calor zerado), no outro esquenta.
+            VehicleSpec hot = CarPhysicsCalculator.BuildSpec(TestGarage.GolzeraTurbo(1.8f, true, "pneu_rua"), TestGarage.Velopark);
+            VehicleSpec noHeat = CarPhysicsCalculator.BuildSpec(TestGarage.GolzeraTurbo(1.8f, true, "pneu_rua"), TestGarage.Velopark);
+            noHeat.tireHeatRate = 0f;
+            var options = new RunOptions { tireTemp01 = (hot.tireOptTempMin + hot.tireOptTempMax) * 0.5f };
+            RunResult burning = CarPhysicsCalculator.SimulateRun(hot, RaceDistance.M201, DriverProfile.Ideal(), options);
+            RunResult reference = CarPhysicsCalculator.SimulateRun(noHeat, RaceDistance.M201, DriverProfile.Ideal(), options);
+
+            Assert.Greater(burning.elapsedTime, reference.elapsedTime + 0.1f);
+            Assert.GreaterOrEqual(burning.state.spinTime, reference.state.spinTime);
+        }
+
+        [Test]
+        public void BetterTires_CureTheWheelspin_OfAPowerfulCar()
+        {
+            float lastSpin = float.MaxValue;
+            float lastEt = float.MaxValue;
+            foreach (string tire in new[] { "pneu_rua", "pneu_radial", "pneu_radial_largo", "pneu_slick" })
+            {
+                RunResult run = TestGarage.Run(TestGarage.GolzeraTurbo(1.8f, true, tire), TestGarage.Velopark, RaceDistance.M201);
+                float spin = run.state.spinTime / run.timeFromLaunch;
+                Assert.Less(spin, lastSpin, tire + " tinha que patinar menos que o pneu anterior");
+                Assert.Less(run.elapsedTime, lastEt, tire + " tinha que ser mais rápido que o pneu anterior");
+                lastSpin = spin;
+                lastEt = run.elapsedTime;
+            }
+        }
+
+        [Test]
+        public void TooMuchGrip_OnAWeakCar_CostsSpeed()
+        {
+            // Fusqueta original: não patina nem com pneu de rua. Pneu mais largo e mais grudento só
+            // aumenta o arrasto e o peso da roda.
+            float street = TestGarage.Run(TestGarage.Build("fusqueta_1600"), TestGarage.Velopark, RaceDistance.M201).elapsedTime;
+            float radial = TestGarage.Run(TestGarage.Build("fusqueta_1600", "pneu_radial"), TestGarage.Velopark, RaceDistance.M201).elapsedTime;
+            float wide = TestGarage.Run(TestGarage.Build("fusqueta_1600", "pneu_radial_largo"), TestGarage.Velopark, RaceDistance.M201).elapsedTime;
+            float slick = TestGarage.Run(TestGarage.Build("fusqueta_1600", "pneu_slick"), TestGarage.Velopark, RaceDistance.M201).elapsedTime;
+
+            Assert.Less(street, radial);
+            Assert.Less(radial, wide, "Mesmo composto, mais largo: só mais arrasto");
+            Assert.Less(wide, slick);
+            Assert.Greater(slick, street + 0.15f);
+        }
+
+        [Test]
+        public void TirePressure_IsATradeOff_BetweenGripAndRollingDrag()
+        {
+            CarBuild weak = TestGarage.Build("fusqueta_1600", "pneu_radial");
+            float weakIdeal = TestGarage.Run(weak, TestGarage.Velopark, RaceDistance.M201).elapsedTime;
+            weak.tune.tirePressurePsi *= 1.3f;
+            float weakFirm = TestGarage.Run(weak, TestGarage.Velopark, RaceDistance.M201).elapsedTime;
+            Assert.Less(weakFirm, weakIdeal, "Carro fraco não precisa da aderência: pneu mais cheio rola mais solto");
+
+            CarBuild strong = TestGarage.GolzeraTurbo(1.8f, true, "pneu_radial_largo");
+            float strongIdeal = TestGarage.Run(strong, TestGarage.Velopark, RaceDistance.M201).elapsedTime;
+            strong.tune.tirePressurePsi *= 1.3f;
+            float strongFirm = TestGarage.Run(strong, TestGarage.Velopark, RaceDistance.M201).elapsedTime;
+            Assert.Greater(strongFirm, strongIdeal, "Carro forte precisa da aderência: fora do ideal patina mais");
+
+            VehicleSpec soft = CarPhysicsCalculator.BuildSpec(TestGarage.Build("fusqueta_1600", "pneu_radial"), TestGarage.Velopark);
+            CarBuild lowBuild = TestGarage.Build("fusqueta_1600", "pneu_radial");
+            lowBuild.tune.tirePressurePsi *= 0.7f;
+            VehicleSpec low = CarPhysicsCalculator.BuildSpec(lowBuild, TestGarage.Velopark);
+            Assert.Greater(low.rollingResistance, soft.rollingResistance, "Pneu murcho arrasta mais");
         }
 
         [Test]
@@ -254,8 +324,10 @@ namespace RachaBrasil.Tests
         [Test]
         public void LongGearing_In201_IsSlower_AndGetsFlagged()
         {
-            CarBuild tuned = TestGarage.Build("kadettao_gsi", "cambio_forjado");
-            CarBuild tooLong = TestGarage.Build("kadettao_gsi", "cambio_forjado");
+            // Com radial: no pneu de rua o carro patina com o pé no fundo, e aí a relação longa até
+            // ajuda (a roda tem menos força para destracionar).
+            CarBuild tuned = TestGarage.Build("kadettao_gsi", "cambio_forjado", "pneu_radial");
+            CarBuild tooLong = TestGarage.Build("kadettao_gsi", "cambio_forjado", "pneu_radial");
             tooLong.tune.finalDrive = tuned.car.gearbox.finalDrive * 0.62f;
 
             PerformanceSummary tunedSummary = CarPhysicsCalculator.Evaluate(tuned, TestGarage.Velopark, RaceDistance.M201);
@@ -515,6 +587,31 @@ namespace RachaBrasil.Tests
             float withChute = CarPhysicsCalculator.ComputeStoppingDistanceM(fast.spec, speed, true);
             float withoutChute = CarPhysicsCalculator.ComputeStoppingDistanceM(fast.spec, speed, false);
             Assert.Less(withChute, withoutChute * 0.85f);
+
+            // Sem a peça, a oficina avisa em vermelho; com ela, só informa.
+            BuildWarning missing = fast.warnings.Find(w => w.type == BuildWarningType.ParaquedasObrigatorio);
+            Assert.IsNotNull(missing);
+            Assert.AreEqual(WarningSeverity.Critico, missing.severity);
+            build.Install(TestGarage.Database.GetPart("paraquedas_arrancada"));
+            PerformanceSummary equipped = CarPhysicsCalculator.Evaluate(build, TestGarage.Velopark, RaceDistance.M402);
+            Assert.IsTrue(equipped.spec.hasParachute);
+            Assert.AreEqual(WarningSeverity.Info, equipped.warnings.Find(w => w.type == BuildWarningType.ParaquedasObrigatorio).severity);
+        }
+
+        [Test]
+        public void Parachute_OnlyOpensIfInstalled()
+        {
+            CarBuild build = TestGarage.Build("kadettao_gsi");
+            VehicleSpec bare = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark);
+            RunResult bareRun = CarPhysicsCalculator.SimulateRun(bare, RaceDistance.M201, DriverProfile.Ideal(), RunOptions.Prediction());
+            CarPhysicsCalculator.Step(bare, bareRun.state, new DriverInput { brake = 1f, parachute = true }, PhysicsConstants.FixedDt);
+            Assert.IsFalse(bareRun.state.parachuteDeployed);
+
+            build.Install(TestGarage.Database.GetPart("paraquedas_arrancada"));
+            VehicleSpec equipped = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark);
+            RunResult run = CarPhysicsCalculator.SimulateRun(equipped, RaceDistance.M201, DriverProfile.Ideal(), RunOptions.Prediction());
+            CarPhysicsCalculator.Step(equipped, run.state, new DriverInput { brake = 1f, parachute = true }, PhysicsConstants.FixedDt);
+            Assert.IsTrue(run.state.parachuteDeployed);
         }
 
         // ------------------------------------------------- uso em tempo real (Etapa 2)
@@ -522,7 +619,9 @@ namespace RachaBrasil.Tests
         [Test]
         public void Step_DrivenManually_StagesLaunchesShiftsAndFinishes()
         {
-            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(TestGarage.GolzeraTurbo(1.2f, true), TestGarage.Velopark);
+            CarBuild build = TestGarage.GolzeraTurbo(1.2f, true);
+            build.Install(TestGarage.Database.GetPart("paraquedas_arrancada"));
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark);
             RunState state = CarPhysicsCalculator.CreateRunState(spec, RaceDistance.M201, RunOptions.Prediction());
             float dt = PhysicsConstants.FixedDt;
 
