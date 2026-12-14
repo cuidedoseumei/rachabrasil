@@ -440,11 +440,19 @@ namespace RachaBrasil.Race
             bool wasBroken = st.broken;
             bool hadChute = st.parachuteDeployed;
             int gearBefore = st.gear;
+            int symptomBefore = st.symptomLevel;
 
             // Depois da largada ninguém pilota o pedal: acelerador a 100% até a linha, depois freio
             // e paraquedas (se instalado). Ao jogador cabem só as trocas de marcha.
             DriverInput input;
             bool done = crossed || wasBroken;
+            if (lane.isPlayer && command.liftToSave && !done && !lane.gaveUp && st.symptomLevel >= 1)
+            {
+                // Tirou o pé no aviso: o motor se salva, a puxada não vale.
+                lane.gaveUp = true;
+                Raise(RaceEventType.LiftedToSave, lane.index, (int)st.symptomCause);
+            }
+
             if (lane.isPlayer)
             {
                 bool off = done || lane.gaveUp;
@@ -473,6 +481,8 @@ namespace RachaBrasil.Race
 
             if (st.gear != gearBefore) Raise(RaceEventType.Shifted, lane.index, st.gear);
             if (st.parachuteDeployed && !hadChute) Raise(RaceEventType.ParachuteOpened, lane.index);
+            if (st.symptomLevel > symptomBefore && !st.broken)
+                Raise(RaceEventType.Symptom, lane.index, RaceEvent.PackSymptom(st.symptomLevel, st.symptomCause));
             if (st.broken && !wasBroken) Raise(RaceEventType.Broke, lane.index, (int)st.failure);
 
             if (st.finished && !crossed)
@@ -501,7 +511,7 @@ namespace RachaBrasil.Race
                 return;
             }
 
-            if ((st.finished || st.broken) && st.speedMs <= RaceConstants.StoppedSpeedMs)
+            if ((st.finished || st.broken || lane.gaveUp) && st.speedMs <= RaceConstants.StoppedSpeedMs)
             {
                 Stop(lane);
                 return;

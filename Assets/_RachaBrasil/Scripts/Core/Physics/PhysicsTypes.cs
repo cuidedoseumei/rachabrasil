@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RachaBrasil.Data;
+using UnityEngine;
 
 namespace RachaBrasil.Physics
 {
@@ -69,6 +70,8 @@ namespace RachaBrasil.Physics
         public float fuelFlowFactor;
         public float knockBaseDeg;
         public float fuelBaseHazard;
+        /// <summary>Mistura pobre permanente causada por bicos gastos (0 com injeção nova).</summary>
+        public float injectorWornLean;
         public float fuelWearMult;
 
         // ---- transmissão
@@ -125,6 +128,11 @@ namespace RachaBrasil.Physics
         public float gearboxTorqueCapacityKgfm;
         public float engineHazardMult;
         public float gearboxHazardMult;
+        /// <summary>Fadiga das peças gastas (já com o fator de desgaste): λ = k × esforço².</summary>
+        public float engineFatigueK;
+        public float gearboxFatigueK;
+        /// <summary>Risco da turbina gasta (já com o fator de desgaste): λ = k × (pressão / máxima)².</summary>
+        public float turboWornK;
 
         // ---- pista
         public float trackBumpiness;
@@ -278,6 +286,29 @@ namespace RachaBrasil.Physics
         public float hazardKnock;
         public float hazardBoost;
         public float hazardFuel;
+        public float hazardTurbo;
+
+        // ---- sintomas antes da quebra (0 = nenhum, 1 = aviso, 2 = crítico)
+        public int symptomLevel;
+        public FailureType symptomCause;
+
+        /// <summary>Quanto do limiar sorteado do motor já foi consumido (0..1). Zero em previsões.</summary>
+        public float EngineDistress
+        {
+            get { return engineFailThreshold < float.MaxValue ? Mathf.Clamp01(engineHazard / engineFailThreshold) : 0f; }
+        }
+
+        /// <summary>Quanto do limiar sorteado do câmbio já foi consumido (0..1). Zero em previsões.</summary>
+        public float GearboxDistress
+        {
+            get { return gearboxFailThreshold < float.MaxValue ? Mathf.Clamp01(gearboxHazard / gearboxFailThreshold) : 0f; }
+        }
+
+        /// <summary>O pior dos dois: o que o painel mostra como "saúde" durante a puxada.</summary>
+        public float Distress
+        {
+            get { return Mathf.Max(EngineDistress, GearboxDistress); }
+        }
 
         // ---- telemetria (desgaste e diagnóstico)
         public float maxBoostBar;
@@ -381,6 +412,7 @@ namespace RachaBrasil.Physics
         public float knockRisk;
         public float overBoostRisk;
         public float fuelRisk;
+        public float turboRisk;
         public FailureType mostLikelyFailure;
         public float peakEngineStress;
         public float peakGearboxStress;

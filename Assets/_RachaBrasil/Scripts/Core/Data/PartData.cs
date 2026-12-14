@@ -39,7 +39,7 @@ namespace RachaBrasil.Data
 
         // ------------------------------------------------------------------ MIOLO
         [Header("Miolo (pistões / bielas)")]
-        [Tooltip("Multiplica o torque que o miolo original do motor aguenta. Forjado ≈ 2,2×.")]
+        [Tooltip("Multiplica o torque que o miolo original do motor aguenta. Forjado ≈ 1,8×.")]
         public float torqueCapacityMult = 1f;
 
         [Tooltip("Multiplica a pressão de turbo segura do motor original.")]

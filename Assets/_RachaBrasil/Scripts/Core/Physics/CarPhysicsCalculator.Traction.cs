@@ -73,7 +73,11 @@ namespace RachaBrasil.Physics
             s.driveWheelInertia = PhysicsConstants.WheelInertiaKgM2 *
                                   Mathf.Pow(widthRatio, PhysicsConstants.WheelInertiaWidthExponent);
 
-            float compliance = suspension != null ? suspension.bumpCompliance : 0.5f;
+            // Suspensão gasta (amortecedor batido, buchas folgadas): copia pior o piso e controla
+            // pior a transferência de peso.
+            float suspensionCondition = build.GetCondition(PartSlot.Suspensao);
+            float compliance = (suspension != null ? suspension.bumpCompliance : 0.5f) *
+                               WornFactor(PhysicsConstants.WornSuspensionComplianceFloor, suspensionCondition);
             float bumpFactor = 1f - s.trackBumpiness * (1f - compliance) * PhysicsConstants.BumpGripLoss;
             float tireCondition = build.GetCondition(PartSlot.Pneus);
             float wearFactor = 0.75f + 0.25f * tireCondition;
@@ -83,7 +87,8 @@ namespace RachaBrasil.Physics
             s.brakingMu *= Mathf.Pow(trackGrip, 0.25f);
 
             // Suspensão: quanto da transferência de peso o carro consegue aproveitar (ou evitar).
-            float control = suspension != null ? suspension.weightTransferControl : 0f;
+            float control = (suspension != null ? suspension.weightTransferControl : 0f) *
+                            WornFactor(PhysicsConstants.WornSuspensionControlFloor, suspensionCondition);
             s.hasWheelieBar = suspension != null && suspension.hasWheelieBar;
             switch (s.drivetrain)
             {

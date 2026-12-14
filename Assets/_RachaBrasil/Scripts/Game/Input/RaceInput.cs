@@ -24,6 +24,8 @@ namespace RachaBrasil.Game
         public bool restart;
         /// <summary>Pular a espera depois que o seu carro parou.</summary>
         public bool skip;
+        /// <summary>Tirar o pé para salvar o carro (o freio apertado durante a puxada).</summary>
+        public bool liftToSave;
 
         // ---- atalhos da cena de demonstração (os menus de verdade são da Etapa 3)
         public bool nextCar;
@@ -174,6 +176,7 @@ namespace RachaBrasil.Game
             bool brake = Held(Key.Space) || Held(Key.S) || Held(Key.Down);
             frame.shiftUp = Down(Key.E) || Down(Key.Right) || Down(Key.Shift);
             frame.advance = Down(Key.Enter);
+            frame.liftToSave = Down(Key.Space) || Down(Key.S) || Down(Key.Down);
             frame.toggleCamera = Down(Key.C) || Down(Key.Tab);
             frame.restart = Down(Key.R);
             frame.skip = Down(Key.Enter);
@@ -193,6 +196,7 @@ namespace RachaBrasil.Game
                 if (IsHeld(RaceTouchLayout.Throttle)) throttle = true;
                 if (IsHeld(RaceTouchLayout.Brake)) brake = true;
                 if (WasPressed(RaceTouchLayout.Shift)) frame.shiftUp = true;
+                if (WasPressed(RaceTouchLayout.Brake)) frame.liftToSave = true;
                 if (WasPressed(RaceTouchLayout.Action))
                 {
                     frame.advance = true;

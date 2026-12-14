@@ -76,7 +76,11 @@ namespace RachaBrasil.Race
         Broke = 9,
         ParachuteOpened = 10,
         Stopped = 11,
-        Overran = 12
+        Overran = 12,
+        /// <summary>O carro deu sinal de que vai quebrar. Valor: ver <see cref="RaceEvent.SymptomLevel"/>.</summary>
+        Symptom = 13,
+        /// <summary>O piloto tirou o pé para salvar o carro (a puxada vira desistência). Valor: causa do sintoma.</summary>
+        LiftedToSave = 14
     }
 
     /// <summary>Acontecimento da corrida, para áudio, câmeras e HUD reagirem.</summary>
@@ -93,6 +97,24 @@ namespace RachaBrasil.Race
             this.type = type;
             this.lane = lane;
             this.value = value;
+        }
+
+        /// <summary>Empacota nível (1 aviso, 2 crítico) e causa do sintoma no <see cref="value"/>.</summary>
+        public static int PackSymptom(int level, FailureType cause)
+        {
+            return level * 16 + (int)cause;
+        }
+
+        /// <summary>Nível do sintoma de um evento <see cref="RaceEventType.Symptom"/>.</summary>
+        public int SymptomLevel
+        {
+            get { return value / 16; }
+        }
+
+        /// <summary>Causa provável do sintoma de um evento <see cref="RaceEventType.Symptom"/>.</summary>
+        public FailureType SymptomCause
+        {
+            get { return (FailureType)(value % 16); }
         }
     }
 
@@ -117,6 +139,11 @@ namespace RachaBrasil.Race
         public bool shiftUp;
         /// <summary>Pulso: terminar o burnout e ir alinhar.</summary>
         public bool advance;
+        /// <summary>
+        /// Pulso: tirar o pé para salvar o carro. Só vale na puxada, com o carro dando sintoma de
+        /// quebra; a puxada vira desistência.
+        /// </summary>
+        public bool liftToSave;
     }
 
     /// <summary>Tudo que define uma corrida antes de ela começar.</summary>

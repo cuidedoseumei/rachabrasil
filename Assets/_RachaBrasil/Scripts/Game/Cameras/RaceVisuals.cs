@@ -37,6 +37,7 @@ namespace RachaBrasil.Game
 
         internal float lastPositionM;
         internal float smokeDebt;
+        internal float exhaustDebt;
 
         public float LengthM
         {

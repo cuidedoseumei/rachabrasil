@@ -208,9 +208,9 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 |---------|------------------|
 | `Scripts/Editor/DatabaseGenerator.cs` | Menu **Racha Brasil**: gerar os assets do catálogo, validar o banco, relatório de balanceamento no Console. Regerar mantém os GUIDs. |
 | `Scripts/Editor/RaceSceneBuilder.cs` | Menu **Racha Brasil > Criar Cena do Jogo** (cria `Jogo.unity` com o `GameApp` e a coloca como primeira cena do build) e **Criar Cena de Corrida (Demo)** (a cena da Etapa 2). |
-| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 34 testes do motor de física: uma garantia de design por teste. |
+| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 40 testes do motor de física: uma garantia de design por teste. |
 | `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
-| `Tests/EditMode/DragRaceSessionTests.cs` | Testes da corrida: fases, pinheirinho, queimada, No Prep, acelerador/freio/paraquedas automáticos, desistência, desgaste, determinismo. |
+| `Tests/EditMode/DragRaceSessionTests.cs` | Testes da corrida: fases, pinheirinho, queimada, No Prep, acelerador/freio/paraquedas automáticos, desistência, sintomas de quebra e tirar o pé, desgaste, determinismo. |
 | `Tests/EditMode/CareerAndSaveTests.cs` | 27 testes da Etapa 3: oficina (8), carreira (10), save (6), fantasma e multiplayer (3). |
 | `Tests/EditMode/SoundSynthTests.cs` | 12 testes do som: duração, pico e volume de cada efeito, laços sem estalo na emenda, motor com número inteiro de ciclos, faixa de frequência audível em alto-falante pequeno, mistura do motor. |
 | `Tests/EditMode/TestGarage.cs` | Atalhos para montar carros nos testes. |
@@ -251,7 +251,7 @@ O teste `Dyno_EveryStockCar_MatchesFactorySheet` garante isso para os 17 carros 
 
 | Slot | Opções | O que muda na física |
 |------|--------|----------------------|
-| **Miolo** | Original · Forjado · Forjado Pro | Torque que pistão/biela aguentam (1× / 2,2× / 4×), pressão segura (1× / 2,4× / 4×), giro seguro (+0 / +600 / +1200 rpm). |
+| **Miolo** | Original · Forjado · Forjado Pro | Torque que pistão/biela aguentam (1× / 1,8× / 4×), pressão segura (1× / 2,4× / 4×), giro seguro (+0 / +600 / +1200 rpm). |
 | **Cabeçote/Comando** | Original · Comando Bravo · Trabalhado · Competição | Fluxo (+10% / +22% / +34%), desloca a faixa de potência para cima (+500 / +1000 / +1500 rpm), perde torque em baixa, sobe o giro seguro. |
 | **Turbina** | Original (só carro turbo de fábrica) · Pequena · Média · Grande Roletada | Pressão máxima (1,6 / 2,4 / 3,6 bar), vazão máxima em cv (300 / 560 / 1150), fluxo de escape para encher (5000 / 8000 / 11500), tempo de resposta. |
 | **Injeção** | Original · Programável "FuelTéqui FT-300" · Programável Pro | Libera pressão (inclusive a de largada), ponto, corte e two-step; vazão dos bicos (≈135% da potência original / 520 cv / 2600 cv). |
@@ -334,7 +334,21 @@ aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em toda
 - Peça gasta **rende menos e quebra mais**: capacidade × (0,70 + 0,30 × durabilidade) e risco ×
   (1 + 3 × (1 − durabilidade)²); motor gasto perde potência; pneu gasto perde até 25% de atrito.
   Abaixo de 35% a oficina avisa.
-- Quebra zera a peça culpada e causa dano colateral (biela quebrada leva 35% do cabeçote e 20% da turbina).
+- **Fadiga**: miolo e câmbio gastos quebram mesmo sem abuso, λ = 0,04 × (1 − durabilidade)² × esforço².
+  Por isso nem o forjado é eterno: sem manutenção ele acaba quebrando.
+- Toda peça gasta tem efeito na pista:
+
+| Peça gasta | Efeito |
+|------------|--------|
+| Miolo / cabeçote | menos potência (até −12%), menos capacidade, mais risco e fadiga |
+| Turbina | vazão × (0,75 + 0,25d), enche até 60% mais devagar, pode **estourar**: λ = 0,15 × (1 − d)³ × (pressão / pressão máxima)² |
+| Injeção | vazão × (0,80 + 0,20d) e um cilindro sempre pobre (até 0,08 → +2° de detonação, −4% de torque) |
+| Câmbio | menos capacidade, mais risco e fadiga |
+| Suspensão | controle da transferência de peso × (0,5 + 0,5d), cópia do piso × (0,7 + 0,3d) |
+| Pneus | até −25% de atrito |
+
+- Quebra zera a peça culpada e causa dano colateral (biela quebrada leva 35% do cabeçote e 20% da turbina;
+  turbina estourada leva 15% do miolo e 10% do cabeçote).
 - Reparo custa `preço × fator de reparo × (1 − durabilidade)`; peça de importado custa mais
   (`partsCostMultiplier`).
 
@@ -462,12 +476,13 @@ Cada causa gera um risco por segundo (λ). A chance na puxada é `P = 1 − e^(�
 
 | Causa | λ por segundo | Falha |
 |-------|---------------|-------|
-| Torque acima do miolo | 3,5 × max(0, torque/capacidade − 0,85)^2,62 | biela quebrada |
+| Torque acima do miolo | 3,56 × max(0, torque/capacidade − 0,70)^4,1 + fadiga | biela quebrada |
 | Giro acima do seguro | 1,5 × (rpm/seguro − 1)² | válvula flutuou |
 | Detonação | 0,006 × índice² × acelerador | pistão furado |
 | Pressão acima da segura | 0,30 × (pressão/segura − 1)² | junta queimada |
 | Combustível | risco próprio (metanol 0,0008; nitrometano 0,020) | motor explodiu |
-| Torque acima do câmbio | 2,0 × max(0, torque × tranco/capacidade − 0,90)^2,6 | câmbio quebrado |
+| Turbina gasta | 0,15 × (1 − durabilidade)³ × (pressão / pressão máxima da turbina)² | turbina estourou |
+| Torque acima do câmbio | 2,0 × max(0, torque × tranco/capacidade − 0,90)^2,6 + fadiga | câmbio quebrado |
 
 ```
 índice de detonação (graus) = ponto + tendência do motor − margem do combustível
@@ -482,15 +497,25 @@ risco acumulado passa do limite, a peça quebra naquele ponto da pista e a puxad
 `EstimateBreakdown` devolve a mesma probabilidade sem sortear (é o que a oficina mostra). Em 2000
 puxadas simuladas, a frequência de quebra bate com a estimativa (3,3% contra 3,3%).
 
+**Sintomas antes da quebra.** Como o limite é sorteado na largada, a simulação sabe quanto dele já foi
+consumido (`RunState.Distress`). Aos 60% o carro dá um aviso (batida de pino, fumaça azul da turbina,
+câmbio rangendo… conforme a causa que mais acumulou) e aos 85% fica crítico: o HUD mostra a barra de
+saúde, o escape solta fumaça e a carroceria vibra. Tirar o pé zera torque e pressão, e com eles o risco,
+então salvar o motor (e perder a puxada) vira decisão do piloto: com o sintoma na tela, o FREIO
+(espaço, S, seta para baixo ou o botão "TIRAR O PÉ") tira o pé e a puxada conta como desistência. Previsões não têm sintoma. Em 4000
+puxadas do Golzera de miolo original a 1,6 bar, toda quebra teve aviso antes (mediana de 1 s / 28 m);
+quem tira o pé 0,4 s depois do aviso quebra 2,8% em vez de 16,5%, e quem espera o crítico, 9,4%.
+
 Referência (Golzera AP turbo, etanol, 201 m):
 
 | Pressão | Miolo original | Miolo forjado |
 |---------|----------------|---------------|
 | 0,6 bar — 154 cv | 0% | 0% |
 | 1,0 bar — 188 cv | 0% | 0% |
-| 1,4 bar — 223 cv | 3% | 0% |
+| 1,2 bar — 206 cv | 1% | 0% |
+| 1,4 bar — 223 cv | 5% | 0% |
 | 1,8 bar — 256 cv | 35% | 0% |
-| 2,2 bar — 290 cv | 74% | 0% |
+| 2,2 bar — 290 cv | 73% | 0% (com o miolo a 10%: risco volta) |
 
 ### 5.6 "Peças erradas" — resumo do que acontece
 

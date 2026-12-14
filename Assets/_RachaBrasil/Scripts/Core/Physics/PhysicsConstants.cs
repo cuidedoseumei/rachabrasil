@@ -126,10 +126,14 @@ namespace RachaBrasil.Physics
 
         // -------------------------------------------------------------------- quebra
         // Risco por segundo λ; probabilidade na puxada = 1 - exp(-∫λ dt).
-        /// <summary>Esforço (torque / capacidade do miolo) em que o risco de biela começa.</summary>
-        public const float EngineOverloadStart = 0.85f;
-        public const float EngineOverloadK = 3.5f;
-        public const float EngineOverloadExp = 2.62f;
+        /// <summary>
+        /// Esforço (torque / capacidade do miolo) em que o risco de biela começa. A curva sobe devagar
+        /// a partir de 70% e fica íngreme acima de 100%: o miolo original a 1,4 bar continua em ~3%,
+        /// mas um forjado gasto ou muito exigido também passa a correr risco.
+        /// </summary>
+        public const float EngineOverloadStart = 0.70f;
+        public const float EngineOverloadK = 3.56f;
+        public const float EngineOverloadExp = 4.1f;
         public const float OverRevK = 1.5f;
         public const float KnockK = 0.006f;
         public const float OverBoostK = 0.30f;
@@ -143,5 +147,31 @@ namespace RachaBrasil.Physics
         public const float WornHazardK = 3f;
         /// <summary>Peça gasta aguenta menos: capacidade × (0,7 + 0,3 × durabilidade).</summary>
         public const float WornCapacityFloor = 0.70f;
+        /// <summary>
+        /// Fadiga: peça gasta quebra mesmo sem abuso. λ = k × (1 − durabilidade)² × esforço²,
+        /// somado ao risco de biela (miolo) e ao do câmbio.
+        /// </summary>
+        public const float EngineFatigueK = 0.04f;
+        public const float GearboxFatigueK = 0.04f;
+        /// <summary>Turbina gasta estoura: λ = k × (1 − durabilidade)³ × (pressão / pressão máxima da turbina)².</summary>
+        public const float TurboWornK = 0.15f;
+        /// <summary>Turbina gasta sopra menos: vazão × (0,75 + 0,25 × durabilidade) e enche mais devagar.</summary>
+        public const float WornTurboFlowFloor = 0.75f;
+        public const float WornTurboSpoolPenalty = 0.6f;
+        /// <summary>Bico gasto/entupido: vazão × (0,80 + 0,20 × durabilidade) → mistura pobre → detonação.</summary>
+        public const float WornInjectionFlowFloor = 0.80f;
+        /// <summary>Bico gasto deixa um cilindro pobre: mistura pobre de até 0,08 (≈ +2° de detonação, −4% de torque).</summary>
+        public const float WornInjectorLean = 0.08f;
+        /// <summary>Suspensão gasta: controle da transferência × (0,5 + 0,5d) e cópia do piso × (0,7 + 0,3d).</summary>
+        public const float WornSuspensionControlFloor = 0.50f;
+        public const float WornSuspensionComplianceFloor = 0.70f;
+
+        // ------------------------------------------------------------------ sintomas
+        /// <summary>
+        /// Fração do limiar de quebra (sorteado na largada) em que o carro começa a dar sinais
+        /// (batida, fumaça, chiado) e em que o sinal fica crítico. Só existe em puxada que pode quebrar.
+        /// </summary>
+        public const float SymptomWarnDistress = 0.60f;
+        public const float SymptomCriticalDistress = 0.85f;
     }
 }

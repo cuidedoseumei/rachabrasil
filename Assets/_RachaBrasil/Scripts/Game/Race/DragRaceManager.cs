@@ -35,6 +35,7 @@ namespace RachaBrasil.Game
 
         private float accumulator;
         private bool pendingShift;
+        private bool pendingLift;
         private bool pendingAdvance;
 
         public DragRaceSession Session { get; private set; }
@@ -101,7 +102,7 @@ namespace RachaBrasil.Game
             Session.PhaseChanged += OnPhaseChanged;
             Session.EventRaised += OnEventRaised;
             accumulator = 0f;
-            pendingShift = pendingAdvance = false;
+            pendingShift = pendingAdvance = pendingLift = false;
             Pedal = 0f;
             Paused = false;
 
@@ -160,6 +161,7 @@ namespace RachaBrasil.Game
 
             RaceInputFrame frame = input != null ? input.Frame : default(RaceInputFrame);
             pendingShift |= frame.shiftUp;
+            pendingLift |= frame.liftToSave;
             pendingAdvance |= frame.advance;
             if (frame.skip && CanSkip)
             {
@@ -196,9 +198,10 @@ namespace RachaBrasil.Game
                     clutchHeld = frame.brake,
                     twoStep = frame.twoStep,
                     shiftUp = pendingShift,
-                    advance = pendingAdvance
+                    advance = pendingAdvance,
+                    liftToSave = pendingLift
                 };
-                pendingShift = pendingAdvance = false;
+                pendingShift = pendingAdvance = pendingLift = false;
 
                 Session.Tick(command);
                 accumulator -= dt;

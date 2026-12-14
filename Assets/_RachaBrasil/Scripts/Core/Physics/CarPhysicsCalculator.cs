@@ -168,6 +168,10 @@ namespace RachaBrasil.Physics
             s.fuelFlowCapCv = injection != null && injection.maxFuelFlowCv > 0f
                 ? injection.maxFuelFlowCv
                 : engine.nominalPowerCv * PhysicsConstants.StockFuelFlowMargin;
+            // Bico gasto entrega menos combustível: perto do limite a mistura empobrece e detona.
+            float injectionCondition = build.GetCondition(PartSlot.Injecao);
+            s.fuelFlowCapCv *= WornFactor(PhysicsConstants.WornInjectionFlowFloor, injectionCondition);
+            s.injectorWornLean = PhysicsConstants.WornInjectorLean * (1f - Mathf.Clamp01(injectionCondition));
 
             // -------------------------------------------------------------- turbo
             s.hasTurbo = turbo != null;
@@ -187,6 +191,13 @@ namespace RachaBrasil.Physics
                     s.spoolFullFlow = turbo.turboFullSpoolFlow;
                     s.spoolTimeSec = turbo.turboSpoolTimeSec;
                 }
+
+                // Turbina gasta: folga no eixo e rotor comido sopram menos, enchem mais devagar e podem estourar.
+                float turboCondition = build.GetCondition(PartSlot.Turbina);
+                float turboMissing = 1f - Mathf.Clamp01(turboCondition);
+                s.turboFlowCapCv *= WornFactor(PhysicsConstants.WornTurboFlowFloor, turboCondition);
+                s.spoolTimeSec *= 1f + PhysicsConstants.WornTurboSpoolPenalty * turboMissing;
+                s.turboWornK = PhysicsConstants.TurboWornK * turboMissing * turboMissing * turboMissing;
 
                 s.spoolStartFlow = s.spoolFullFlow * PhysicsConstants.SpoolStartFraction;
 
@@ -231,6 +242,8 @@ namespace RachaBrasil.Physics
                                           WornCapacity(gearboxCondition);
             s.engineHazardMult = WornHazard(Mathf.Min(internalsCondition, build.GetCondition(PartSlot.Cabecote)));
             s.gearboxHazardMult = WornHazard(gearboxCondition);
+            s.engineFatigueK = PhysicsConstants.EngineFatigueK * Squared(1f - Mathf.Clamp01(internalsCondition));
+            s.gearboxFatigueK = PhysicsConstants.GearboxFatigueK * Squared(1f - Mathf.Clamp01(gearboxCondition));
 
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
             {
@@ -249,6 +262,17 @@ namespace RachaBrasil.Physics
         private static float WornCapacity(float condition)
         {
             return PhysicsConstants.WornCapacityFloor + (1f - PhysicsConstants.WornCapacityFloor) * Mathf.Clamp01(condition);
+        }
+
+        /// <summary>Fator de uma peça gasta: <paramref name="floor"/> com durabilidade zero, 1 com peça nova.</summary>
+        internal static float WornFactor(float floor, float condition)
+        {
+            return floor + (1f - floor) * Mathf.Clamp01(condition);
+        }
+
+        private static float Squared(float x)
+        {
+            return x * x;
         }
 
         private static float WornHazard(float condition)
@@ -316,6 +340,14 @@ namespace RachaBrasil.Physics
                 float delivered = s.fuelFlowCapCv / fuelDemandCv;
                 leanSeverity = 1f - delivered;
                 torque *= delivered;
+            }
+
+            // Bico gasto pulveriza mal e um cilindro sempre trabalha pobre: perde um pouco de torque
+            // e soma graus de detonação mesmo com vazão sobrando.
+            if (s.injectorWornLean > 0f && fuelDemandCv > 0f)
+            {
+                torque *= 1f - 0.5f * s.injectorWornLean;
+                leanSeverity = Mathf.Max(leanSeverity, s.injectorWornLean);
             }
 
             torque *= s.fuelPowerMult * s.timingPowerMult * s.engineHealthMult;

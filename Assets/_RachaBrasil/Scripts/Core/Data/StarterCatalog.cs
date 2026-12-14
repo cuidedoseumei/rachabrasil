@@ -287,8 +287,8 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("miolo_forjado", "Pistões e Bielas Forjados", PartSlot.Miolo, 1, 9000, 0.006f,
-                "Miolo forjado: aguenta 2,2× o torque e bem mais pressão. Obrigatório para turbo de verdade.");
-            p.torqueCapacityMult = 2.2f;
+                "Miolo forjado: aguenta 1,8× o torque e bem mais pressão. Obrigatório para turbo de verdade, mas gasto também cansa.");
+            p.torqueCapacityMult = 1.8f;
             p.boostToleranceMult = 2.4f;
             p.revLimitBonusRpm = 600f;
             parts.Add(p);

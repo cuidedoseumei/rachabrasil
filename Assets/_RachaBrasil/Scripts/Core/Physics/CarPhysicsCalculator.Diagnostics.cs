@@ -170,7 +170,9 @@ namespace RachaBrasil.Physics
                     "a mistura fica pobre: o carro perde potência e pode furar pistão."));
             }
 
+            // Só falta de vazão; a mistura pobre de bico gasto já aparece no aviso de peça gasta.
             float lean = MaxLeanSeverity(s);
+            if (lean <= s.injectorWornLean + 0.001f) lean = 0f;
             if (lean > 0.03f)
             {
                 warnings.Add(new BuildWarning(BuildWarningType.BicosInsuficientes,

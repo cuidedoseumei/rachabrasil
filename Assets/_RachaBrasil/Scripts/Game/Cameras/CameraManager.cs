@@ -220,6 +220,9 @@ namespace RachaBrasil.Game
                     targetPitch += 5f;
                     targetWheelie = 1f;
                 }
+
+                // Motor batendo: a carroceria vibra.
+                if (state.symptomLevel >= 2 && !state.broken) targetShake = 0.35f;
             }
             else
             {
@@ -258,6 +261,31 @@ namespace RachaBrasil.Game
             else
             {
                 visual.smokeDebt = 0f;
+            }
+
+            // ---- fumaça do escape: sintoma de quebra (aviso, crítico) e motor quebrado
+            float exhaust = 0f;
+            if (state != null && lane.launched)
+            {
+                if (state.broken) exhaust = 0.9f;
+                else if (state.symptomLevel >= 2) exhaust = 0.6f;
+                else if (state.symptomLevel >= 1) exhaust = 0.3f;
+            }
+
+            if (exhaust > 0f)
+            {
+                visual.exhaustDebt += exhaust * 18f * dt;
+                float tail = Mathf.Min(visual.sideArt.rearAxle.x, visual.sideArt.frontAxle.x) - 0.8f;
+                while (visual.exhaustDebt >= 1f)
+                {
+                    visual.exhaustDebt -= 1f;
+                    smoke.Emit(lane.index, visual.CenterM + tail, visual.lateralM + (UnityEngine.Random.value - 0.5f) * 0.4f,
+                        visual.speedMs, exhaust);
+                }
+            }
+            else
+            {
+                visual.exhaustDebt = 0f;
             }
         }
     }
