@@ -33,7 +33,7 @@ rachabrasil/
 │  │  │  ├─ Tuning/                    TuningManager (oficina: compra, instalação, acerto, conserto)
 │  │  │  ├─ Career/                    PlayerProfile, CareerManager, CareerEvents, EconomyRules, BuildPresets
 │  │  │  ├─ Save/                      SaveData, SaveMapper, SaveSystem (JSON por IDs)
-│  │  │  ├─ Audio/                     SoundSynth (síntese dos sons), EngineSoundModel (mistura do motor)
+│  │  │  ├─ Audio/                     SoundSynth (síntese dos sons), EngineSoundModel (mistura do motor), RecordedEngineSound (laços gerados por carro)
 │  │  │  └─ Network/                   INetworkRaceService, GhostRun, OfflineRaceService (serviço local de exemplo)
 │  │  ├─ Game/                         RachaBrasil.Game.asmdef → Core (+ Input System, se instalado)
 │  │  │  ├─ App/                       GameApp (raiz do jogo e pilha de telas), GameScreen
@@ -213,6 +213,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `Tests/EditMode/DragRaceSessionTests.cs` | Testes da corrida: fases, pinheirinho, queimada, No Prep, acelerador/freio/paraquedas automáticos, desistência, sintomas de quebra e tirar o pé, desgaste, determinismo. |
 | `Tests/EditMode/CareerAndSaveTests.cs` | 27 testes da Etapa 3: oficina (8), carreira (10), save (6), fantasma e multiplayer (3). |
 | `Tests/EditMode/SoundSynthTests.cs` | 12 testes do som: duração, pico e volume de cada efeito, laços sem estalo na emenda, motor com número inteiro de ciclos, faixa de frequência audível em alto-falante pequeno, mistura do motor. |
+| `Tests/EditMode/RecordedEngineSoundTests.cs` | Laços de motor gerados por carro: escolha entre som original e esportivo, leitura do WAV, e cada arquivo de `Resources/Audio/Motores` presente, no giro certo e sem estalo na emenda. |
 | `Tests/EditMode/TestGarage.cs` | Atalhos para montar carros nos testes. |
 
 ## 4. Modelos de dados e regras
@@ -970,7 +971,7 @@ Os nomes continuam paródias: o projeto copia proporção e desenho, não emblem
 
 ### 16.1 De onde vem o som
 
-Não há arquivos de áudio no projeto. `SoundSynth` (núcleo, C# puro) gera cada som como um vetor de
+Quase todo som é sintetizado: a exceção são os motores com laços gerados (16.3). `SoundSynth` (núcleo, C# puro) gera cada som como um vetor de
 amostras a 44,1 kHz, sempre igual (gerador de números próprio, com semente fixa), e o `GameAudio`
 transforma o vetor em `AudioClip` na primeira vez em que o som é pedido.
 
@@ -1005,8 +1006,24 @@ chiado.
   `ambienceVolume`. Na pausa os sons da pista calam; com o resultado na tela, baixam.
 - Para o jogo não engasgar, no máximo um laço de motor é sintetizado por quadro.
 
-Quando houver áudio gravado, o lugar de trocar é `GameAudio.GetClip`/`GetEngineClip`; um
+Para trocar mais sons por arquivos, o lugar é `GameAudio.GetClip`/`GetEngineClip`; um
 `AudioMixer` com as mesmas duas vias substitui os dois multiplicadores.
+
+### 16.3 Motores com laços gerados
+
+Um carro pode ter os seus 6 laços de motor (3 faixas × pé embaixo/pé fora) gerados fora do jogo,
+com o [enginesound](https://github.com/DasEtwas/enginesound) (scripts em `Tools/EngineAudio`). Ficam em
+`Assets/_RachaBrasil/Resources/Audio/Motores/<id do carro>/<variante>/b0_carga.bytes` (WAV PCM de 16 bits
+renomeado para `.bytes`, lido como `TextAsset` e virado em `AudioClip` pelo mesmo caminho dos sons
+sintetizados: sem compressão, o laço fecha sem falha também no WebGL).
+
+- **Variantes**: `original` com o motor de fábrica e `esportivo` com cabeçote, injeção ou turbina
+  acima da peça de fábrica (`RecordedEngineSound.VariantOf`). Miolo, câmbio, suspensão e pneus não
+  mudam o ronco.
+- O laço tem um número inteiro de ciclos do motor, e a rotação em que foi gerado sai do tamanho dele
+  (`RecordedEngineSound.LoopRpm`); por isso o `EngineSoundModel` mistura e afina igual ao sintetizado.
+- Carro sem laços (ou com arquivo faltando) continua com o som sintetizado.
+- Hoje só o Fusqueta 1600 tem laços gerados.
 
 ### 16.3 Sensação (`GameFeel`)
 

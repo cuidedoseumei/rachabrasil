@@ -34,3 +34,11 @@ python3 Tools/EngineAudio/fusca_esc.py /tmp/ea_esc
 - Não tem parâmetro de carga: o laço `solto` sai com explosão mais fraca e um passa-baixa de 1600 Hz.
 - Não faz ventoinha nem batida de válvulas (parte importante do som do motor a ar).
 - Cada laço é normalizado para o mesmo RMS do laço sintetizado correspondente, para encaixar na mistura atual.
+
+## Levar para o jogo
+
+O jogo lê os laços de `Assets/_RachaBrasil/Resources/Audio/Motores/<id do carro>/<original|esportivo>/`,
+com os nomes `b0_carga.bytes`, `b0_solto.bytes` ... `b2_solto.bytes`: são os WAV de 16 bits que o
+`make_loops.py` grava, só com a extensão trocada para `.bytes` (cada um com o seu `.meta` de
+`TextScriptImporter`). O `esportivo` toca quando o carro tem cabeçote, injeção ou turbina preparados.
+O teste `RecordedEngineSoundTests` confere que todos os arquivos estão lá, no giro certo e sem estalo.
