@@ -137,6 +137,7 @@ namespace RachaBrasil.Game
                 case PartSlot.Injecao: return "Injeção";
                 case PartSlot.Cambio: return "Câmbio";
                 case PartSlot.Suspensao: return "Suspensão";
+                case PartSlot.Paraquedas: return "Paraquedas";
                 default: return "Pneus";
             }
         }

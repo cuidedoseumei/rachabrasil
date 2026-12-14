@@ -112,9 +112,9 @@ A corrida tem quatro fases, e a caixa no alto da tela diz o que fazer em cada um
 | Fase | O que fazer | Teclado | Toque |
 |------|-------------|---------|-------|
 | 1 · Burnout | Segure o acelerador até a barra do pneu entrar na **Zona Ideal** (verde) e vá alinhar. Frio perde tração; passado gasta pneu. | `W` ou `↑` acelera · `Enter` alinha | ACELERA · ALINHAR |
-| 2 · Pinheirinho | O carro rola até o Pre-Stage. **Segure** o freio/embreagem para acender o Stage, suba o giro e **solte no verde**. | `Espaço` segura e solta · `W` giro · `T` two-step | FREIO · ACELERA · 2-STEP |
-| 3 · Puxada | Troque de marcha quando a luz de troca acender. Se patinar, alivie o pé. | `E`, `→` ou `Shift` troca | TROCA |
-| 4 · Frenagem | Freie depois da linha. Se o aviso aparecer, abra o paraquedas. | `Espaço` freia · `P` paraquedas | FREIO · PARAQUEDAS |
+| 2 · Pinheirinho | O carro rola até o Pre-Stage. **Segure** o freio/embreagem para acender o Stage, suba o giro e **solte no verde**. Com **two-step** (injeção programável) o carro segura sozinho o giro do acerto: é só soltar no verde. | `Espaço` segura e solta · `W` giro · `T` two-step | FREIO · ACELERA · 2-STEP |
+| 3 · Puxada | O acelerador vai a **100% sozinho**: você só troca de marcha quando a luz acender. Carro forte com pouco pneu fica queimando pneu — o remédio é na oficina (pneu, largura, calibragem, suspensão, pressão do turbo). | `E`, `→` ou `Shift` troca | TROCA |
+| 4 · Frenagem | Automática: depois da linha o carro freia sozinho e, se tiver **paraquedas instalado**, ele abre sozinho. | — | — |
 
 Outros comandos: `C` ou `Tab` (botão CAM) troca a câmera lateral / traseira a qualquer momento; `Enter`
 (botão PULAR) vai direto para o resultado depois que você parou; `R` corre de novo. No toque, o mouse
@@ -127,9 +127,17 @@ O que conferir:
 
 - Queimar a largada no Velopark desclassifica; na Reta 011 (largada na lanterna) vale quem chega na frente.
 - Carro de tração integral só entra nas pistas No Prep; em pista oficial a tela mostra o motivo.
-- Com o bólido no Aeroporto Abandonado (402 m) o paraquedas é obrigatório.
-- Alinhado, o pedal é progressivo: segurar `W` sobe o giro aos poucos e soltar desce. O painel mostra
-  o giro bom para largar ("Largar a ~N rpm") quando o carro não tem two-step.
+- Com o bólido no Aeroporto Abandonado (402 m) o paraquedas é obrigatório (a preparação bólido já vem
+  com um; sem ele a puxada é invalidada).
+- Carro fraco não ganha nada com pneu grudento: slick e pneu largo só aumentam o arrasto e o peso da
+  roda, e um pneu um pouco mais cheio rola mais solto. Carro forte precisa da aderência.
+- Desistir pelo menu de pausa (carreira) é derrota sempre, e perde a aposta.
+- Alinhado sem two-step, o pedal é progressivo: segurar `W` sobe o giro aos poucos e soltar desce. O
+  painel mostra o giro bom para largar ("Largar a ~N rpm").
+- Com injeção programável, o giro de largada (two-step) e, se o carro tiver turbina, a **pressão de
+  largada** ficam fixos no Acerto da oficina. A pressão de largada vale no two-step e na 1ª marcha (da
+  2ª em diante vale a do mapa) e serve para o carro forte patinar menos na saída. "Acertar a largada
+  sozinho" procura os dois.
 
 ## Testando e balanceando sem abrir o Unity
 
@@ -145,7 +153,9 @@ dotnet run --project Tools/BalanceSim
 ```
 
 `BalanceSim` aceita os comandos `scen` (cenários de peças erradas, combustíveis, pistas), `stockwarn`
-(avisos da oficina para os carros originais), `floor` (pé no fundo x dosando), `trace <id_do_carro>`
+(avisos da oficina para os carros originais), `floor` (telemetria de um turbo patinando), `launch`
+(pressão de largada cheia contra a acertada, em pista com e sem preparo), `grip`
+(cada pneu e calibragem em carros fracos e fortes, com o acelerador a 100%), `trace <id_do_carro>`
 (telemetria passo a passo), `catalog` (tabela de carros e peças) e `career` (eventos, adversários,
 prêmios e custo por puxada da carreira). Exemplo: `dotnet run --project Tools/BalanceSim -- trace opalao_4100`.
 

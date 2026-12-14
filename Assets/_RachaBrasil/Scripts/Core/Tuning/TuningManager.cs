@@ -285,6 +285,22 @@ namespace RachaBrasil.Tuning
             return true;
         }
 
+        /// <summary>Desmonta o paraquedas e guarda.</summary>
+        public bool RemoveParachute(out string reason)
+        {
+            reason = null;
+            if (!Build.HasParachute)
+            {
+                reason = "O carro está sem paraquedas.";
+                return false;
+            }
+
+            StoreCurrent(PartSlot.Paraquedas);
+            Build.RemoveParachute();
+            Invalidate();
+            return true;
+        }
+
         private void StoreCurrent(PartSlot slot)
         {
             InstalledPart current = Build.GetInstalled(slot);
@@ -360,6 +376,16 @@ namespace RachaBrasil.Tuning
             ApplyTune();
         }
 
+        /// <summary>
+        /// Pressão de turbo na largada (two-step e 1ª marcha). Precisa de injeção programável.
+        /// Igual ou acima da pressão do mapa = "cheia" (acompanha o mapa).
+        /// </summary>
+        public void SetLaunchBoost(float bar)
+        {
+            Build.tune.launchBoostBar = bar;
+            ApplyTune();
+        }
+
         public void SetRevLimit(float rpm)
         {
             Build.tune.revLimitRpm = rpm;
@@ -409,11 +435,14 @@ namespace RachaBrasil.Tuning
             ApplyTune();
         }
 
-        /// <summary>Regula o two-step no giro em que o carro larga melhor na pista de referência.</summary>
+        /// <summary>
+        /// Regula o two-step no giro em que o carro larga melhor na pista de referência e, se a
+        /// injeção permitir, a pressão de largada.
+        /// </summary>
         public bool AutoTuneLaunch()
         {
             if (!TuningRules.HasTwoStep(Build)) return false;
-            BuildPresets.TuneLaunch(Build, referenceTrack);
+            BuildPresets.TuneLaunch(Build, referenceTrack, referenceDistance);
             Invalidate();
             return true;
         }
@@ -421,9 +450,7 @@ namespace RachaBrasil.Tuning
         /// <summary>Giro de largada recomendado para quem não tem two-step (largada "no pé").</summary>
         public float RecommendedLaunchRpm()
         {
-            DriverProfile flatOut = DriverProfile.Ideal();
-            flatOut.throttleControl = 0f;
-            return CarPhysicsCalculator.FindBestLaunchRpm(Summary.spec, flatOut);
+            return CarPhysicsCalculator.FindBestLaunchRpm(Summary.spec, DriverProfile.Ideal());
         }
 
         private void ApplyTune()

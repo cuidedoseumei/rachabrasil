@@ -1,5 +1,6 @@
 using System;
 using RachaBrasil.Data;
+using RachaBrasil.Garage;
 using UnityEngine;
 
 namespace RachaBrasil.Physics
@@ -71,7 +72,7 @@ namespace RachaBrasil.Physics
                 return;
             }
 
-            if (input.parachute) st.parachuteDeployed = true;
+            if (input.parachute && s.hasParachute) st.parachuteDeployed = true;
             if (st.parachuteDeployed) st.parachuteTimer += dt;
 
             // ------------------------------------------------------------- troca
@@ -107,7 +108,7 @@ namespace RachaBrasil.Physics
             // ------------------------------------------------------------- turbo
             // Troca comum tira o pé (a pressão cai); engate rápido mantém a turbina cheia.
             float boostThrottle = shifting && !s.powerShift ? 0f : throttle;
-            st.boostBar = UpdateBoost(s, st.boostBar, rpm, boostThrottle, 1f, dt);
+            st.boostBar = UpdateBoost(s, st.boostBar, rpm, boostThrottle, 1f, dt, LaunchBoostCap(s, st));
 
             // ------------------------------------------------------------- motor
             float lean = 0f;
@@ -133,8 +134,9 @@ namespace RachaBrasil.Physics
             // Dois corpos: o CARRO (massa + rodas livres) e o conjunto GIRANTE (rodas de tração +
             // inércia do motor refletida pela marcha, quando a embreagem está casada).
             float wheelMass = PhysicsConstants.WheelInertiaKgM2 / (radius * radius);
+            float drivenWheelMass = DriveWheelInertia(s) / (radius * radius);
             int drivenWheels = s.drivetrain == DrivetrainType.AWD ? 4 : 2;
-            float rotatingMass = drivenWheels * wheelMass;
+            float rotatingMass = drivenWheels * drivenWheelMass;
             if (!clutchSlipping && !shifting && !st.broken) rotatingMass += EngineEquivalentMass(s, ratio);
             float carMass = s.massKg + (4 - drivenWheels) * wheelMass;
 
@@ -181,6 +183,7 @@ namespace RachaBrasil.Physics
             st.wheelSpeedMs = newWheelSpeed;
             st.slip = (newWheelSpeed - newSpeed) / (newSpeed + PhysicsConstants.SlipReferenceSpeedMs);
             st.wheelSpinning = st.slip > 0.10f;
+            st.tireTemp01 = UpdateRunningTireTemp(s, st.tireTemp01, st.wheelSpinning ? st.slip : 0f, dt);
 
             float newDistance = st.distanceM + (speed + newSpeed) * 0.5f * dt;
             float newTime = st.time + dt;
@@ -202,6 +205,12 @@ namespace RachaBrasil.Physics
                 AccumulateStress(s, st, rpm, torque, lean, mu, st.wheelSpinning, throttle, dt);
         }
 
+        /// <summary>Inércia de cada roda de tração (kg·m²); specs antigos sem o valor usam o padrão.</summary>
+        private static float DriveWheelInertia(VehicleSpec s)
+        {
+            return s.driveWheelInertia > 0f ? s.driveWheelInertia : PhysicsConstants.WheelInertiaKgM2;
+        }
+
         /// <summary>Inércia do motor "vista" na roda, em kg equivalentes: I·(relação total)²/r².</summary>
         private static float EngineEquivalentMass(VehicleSpec s, float totalRatio)
         {
@@ -215,13 +224,6 @@ namespace RachaBrasil.Physics
             if (st.gear == 1 && st.launchRpm > s.idleRpm)
                 floorRpm += (st.launchRpm - s.idleRpm) * Mathf.Exp(-st.time / PhysicsConstants.ClutchSlipTauSec);
             return floorRpm;
-        }
-
-        private static bool IsClutchSlipping(VehicleSpec s, RunState st, float totalRatio)
-        {
-            float wheelSpeed = Mathf.Max(st.wheelSpeedMs, st.speedMs);
-            float coupledRpm = wheelSpeed / (2f * Mathf.PI * s.tireRadiusM) * 60f * totalRatio;
-            return coupledRpm < ClutchFloorRpm(s, st);
         }
 
         private static void StepStaged(VehicleSpec s, RunState st, DriverInput input, float throttle, float dt)
@@ -238,7 +240,7 @@ namespace RachaBrasil.Physics
             if (st.rpm > st.maxRpm) st.maxRpm = st.rpm;
 
             float flowBonus = twoStep ? PhysicsConstants.TwoStepSpoolBonus : PhysicsConstants.NoLoadSpoolFactor;
-            st.boostBar = UpdateBoost(s, st.boostBar, st.rpm, throttle, flowBonus, dt);
+            st.boostBar = UpdateBoost(s, st.boostBar, st.rpm, throttle, flowBonus, dt, LaunchBoostCap(s, st));
 
             if (input.launch)
             {
@@ -302,6 +304,11 @@ namespace RachaBrasil.Physics
         /// <summary>
         /// Comandos do piloto automático para o estado atual. Usado pela IA em tempo real (Etapa 2),
         /// pelo câmbio automático do jogador (só o campo <c>shiftUp</c>) e pelas previsões.
+        ///
+        /// Regra da corrida: depois da largada o acelerador vai a 100% sozinho, para todo mundo
+        /// (jogador, IA e previsões). Ninguém dosa o pé: quem tem potência demais para o pneu
+        /// patina, e o remédio é pneu, largura, calibragem, suspensão ou acerto. Cruzou a linha
+        /// (ou quebrou), freia e abre o paraquedas se ele estiver instalado.
         /// </summary>
         /// <param name="launchRpm">Giro de saída quando o carro NÃO tem two-step (segura no pé).</param>
         public static DriverInput ComputeAutoInput(VehicleSpec s, RunState st, DriverProfile driver, float launchRpm)
@@ -327,41 +334,11 @@ namespace RachaBrasil.Physics
             if (st.finished || st.broken)
             {
                 input.brake = 1f;
-                input.parachute = st.finishSpeedMs * PhysicsConstants.MsToKmh >= 200f;
+                input.parachute = s.hasParachute;
                 return input;
             }
 
-            float ratio = s.gearRatios[st.gear - 1] * s.finalDrive;
-
-            // Controle de pé: alivia o acelerador o suficiente para ficar no limite da tração.
-            float throttle = 1f;
-            if (driver.throttleControl > 0f && st.shiftTimer <= 0f)
-            {
-                float lean;
-                float fullTorque = EngineTorqueKgfm(s, st.rpm, st.boostBar, 1f, out lean);
-                float fullForce = fullTorque * PhysicsConstants.KgfmToNm * ratio * s.drivetrainEfficiency / s.tireRadiusM;
-                // Parte da força do motor é gasta acelerando o próprio motor (embreagem casada).
-                if (!IsClutchSlipping(s, st, ratio))
-                {
-                    float wheelMass = PhysicsConstants.WheelInertiaKgM2 / (s.tireRadiusM * s.tireRadiusM);
-                    int drivenWheels = s.drivetrain == DrivetrainType.AWD ? 4 : 2;
-                    float carMass = s.massKg + (4 - drivenWheels) * wheelMass;
-                    float rotatingMass = drivenWheels * wheelMass + EngineEquivalentMass(s, ratio);
-                    fullForce *= carMass / (carMass + rotatingMass);
-                }
-
-                bool liftLimited;
-                float limit = TractionLimitN(s, s.muPeak * TireTempGripFactor(s, st.tireTemp01), out liftLimited);
-                if (fullForce > limit)
-                {
-                    // Mira um fio abaixo do limite; se já está patinando, alivia mais para o pneu colar.
-                    float ideal = Mathf.Clamp(limit * 0.98f / fullForce, 0.20f, 1f);
-                    if (st.wheelSpinning) ideal *= 0.7f;
-                    throttle = Mathf.Lerp(1f, ideal, driver.throttleControl);
-                }
-            }
-
-            input.throttle = throttle;
+            input.throttle = 1f;
             input.shiftUp = ShouldShiftUp(s, st, driver.shiftErrorRpm);
             return input;
         }
@@ -472,6 +449,58 @@ namespace RachaBrasil.Physics
 
             s.twoStepRpm = tunedTwoStep;
             return bestRpm;
+        }
+
+        /// <summary>
+        /// Acerto da largada de quem tem injeção programável: procura a pressão de largada (e, para
+        /// cada uma, o melhor giro do two-step) que dá a puxada mais rápida. Carro forte em pneu fraco
+        /// sai melhor com menos pressão na 1ª marcha; carro que não patina fica com a pressão cheia.
+        /// Sem pressão de largada configurável, devolve a do carro e só acha o giro.
+        /// </summary>
+        public static float FindBestLaunchBoost(VehicleSpec s, DriverProfile driver, RaceDistance distance, float tireTemp01,
+            out float bestRpm)
+        {
+            if (driver == null) driver = DriverProfile.Ideal();
+            if (!s.hasTurbo || !s.hasLaunchBoost || !s.hasTwoStep)
+            {
+                bestRpm = FindBestLaunchRpm(s, driver, tireTemp01);
+                return s.launchBoostBar;
+            }
+
+            float tunedRpm = s.twoStepRpm;
+            float tunedBoost = s.launchBoostBar;
+            RunOptions options = RunOptions.Prediction();
+            options.tireTemp01 = tireTemp01;
+
+            const int steps = 10;
+            float top = s.targetBoostBar;
+            float low = Mathf.Max(TuningRules.BoostMinBar, top * 0.3f);
+            float bestBoost = top;
+            float bestTime = float.MaxValue;
+            bestRpm = tunedRpm;
+
+            // Da pressão cheia para baixo: só baixa se ganhar tempo de verdade.
+            for (int i = steps; i >= 0; i--)
+            {
+                float boost = Mathf.Round(Mathf.Lerp(low, top, i / (float)steps) / 0.05f) * 0.05f;
+                s.launchBoostBar = Mathf.Clamp(boost, TuningRules.BoostMinBar, top);
+                float rpm = FindBestLaunchRpm(s, driver, tireTemp01);
+                s.twoStepRpm = Mathf.Clamp(rpm, s.idleRpm + 600f, s.revLimitRpm - 200f);
+
+                RunState st = CreateRunState(s, distance, options);
+                RunAuto(s, st, driver, rpm, st.targetDistanceM);
+                float time = st.finished && !st.broken ? st.finishTimeFromLaunch : float.MaxValue;
+                if (time < bestTime - 0.002f)
+                {
+                    bestTime = time;
+                    bestBoost = s.launchBoostBar;
+                    bestRpm = rpm;
+                }
+            }
+
+            s.twoStepRpm = tunedRpm;
+            s.launchBoostBar = tunedBoost;
+            return bestBoost;
         }
 
         private static void RunAuto(VehicleSpec s, RunState st, DriverProfile driver, float launchRpm, float stopDistanceM)

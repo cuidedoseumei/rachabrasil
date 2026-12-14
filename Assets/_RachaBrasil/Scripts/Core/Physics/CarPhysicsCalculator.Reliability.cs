@@ -180,6 +180,7 @@ namespace RachaBrasil.Physics
         ///   Câmbio    × esforço acima de 60% × número de trocas
         ///   Suspensão × piso irregular × empinadas
         ///   Pneus     × tempo patinando × burnout superaquecido × pista No Prep
+        ///   Paraquedas  só quando abre
         ///
         /// Em caso de quebra, a peça quebrada vai a zero (em <c>CarBuild.ApplyWear</c>) e as
         /// vizinhas sofrem dano colateral. No modo Corrida Rápida/Dinamômetro simplesmente não se
@@ -223,6 +224,8 @@ namespace RachaBrasil.Physics
             wear[(int)PartSlot.Pneus] = baseWear[(int)PartSlot.Pneus] *
                                         (1f + 0.5f * st.spinTime) * (1f + 0.6f * st.burnoutOverheatSec) *
                                         (s.isNoPrep ? 1.3f : 1f);
+
+            wear[(int)PartSlot.Paraquedas] = st.parachuteDeployed ? baseWear[(int)PartSlot.Paraquedas] : 0f;
 
             for (int i = 0; i < wear.Length; i++)
                 wear[i] *= completed;

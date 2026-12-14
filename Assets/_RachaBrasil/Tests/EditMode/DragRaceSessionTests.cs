@@ -24,13 +24,8 @@ namespace RachaBrasil.Tests
             public bool stage = true;
             public bool launch = true;
             public bool shift = true;
-            public bool brake = true;
-            public bool parachute = true;
             /// <summary>Tempo parado no Pre-Stage antes de alinhar (s).</summary>
             public float waitAtPreStage;
-            public float throttleControl = 1f;
-
-            private readonly DriverProfile profile = DriverProfile.Ideal();
 
             public PlayerCommand Command(DragRaceSession session)
             {
@@ -63,21 +58,9 @@ namespace RachaBrasil.Tests
                         break;
                     }
                     case LaneStage.Running:
-                    {
-                        RunState st = lane.state;
-                        if (st.finished || st.broken)
-                        {
-                            cmd.brake = brake ? 1f : 0f;
-                            cmd.parachute = parachute;
-                            break;
-                        }
-
-                        profile.throttleControl = throttleControl;
-                        DriverInput auto = CarPhysicsCalculator.ComputeAutoInput(lane.spec, st, profile, 0f);
-                        cmd.throttle = auto.throttle;
-                        cmd.shiftUp = shift && auto.shiftUp;
+                        // Acelerador, freio e paraquedas são automáticos: o piloto só troca.
+                        cmd.shiftUp = shift && CarPhysicsCalculator.ShouldShiftUp(lane.spec, lane.state);
                         break;
-                    }
                 }
 
                 return cmd;
@@ -111,6 +94,32 @@ namespace RachaBrasil.Tests
         }
 
         // ------------------------------------------------------------- fases
+
+        [Test]
+        public void TwoStep_HoldsTheLaunchRpmFromTheWorkshop_WithoutThePedal()
+        {
+            foreach (bool twoStepOn in new[] { true, false })
+            {
+                CarBuild build = TestGarage.GolzeraTurbo(1.2f, true);
+                build.tune.twoStepRpm = 4500f;
+                var session = new DragRaceSession(Setup("velopark", RaceDistance.M201, build, null));
+                var driver = new TestDriver();
+                for (int i = 0; i < 120 * 240 && !session.IsFinished; i++)
+                {
+                    PlayerCommand cmd = driver.Command(session);
+                    cmd.twoStep = twoStepOn;
+                    if (session.Player.stage == LaneStage.Staged) cmd.throttle = 0f;  // pé fora do acelerador
+                    session.Tick(cmd);
+                }
+
+                Assert.IsTrue(session.IsFinished);
+                float launchRpm = session.Player.state.launchRpm;
+                if (twoStepOn)
+                    Assert.AreEqual(4500f, launchRpm, 50f, "Com o two-step o giro de largada é o da oficina, sem pisar");
+                else
+                    Assert.Less(launchRpm, 1500f, "Sem two-step e sem pé o carro larga em marcha lenta");
+            }
+        }
 
         [Test]
         public void Race_GoesThroughTheFourPhases_InOrder()
@@ -416,45 +425,84 @@ namespace RachaBrasil.Tests
         // --------------------------------------------- frenagem e paraquedas
 
         [Test]
-        public void Parachute_RequiredAndNotOpened_DisqualifiesOnOfficialTrack()
+        public void InstalledParachute_OpensByItself_AfterTheFinishLine()
         {
-            var withChute = new DragRaceSession(Setup("velopark", RaceDistance.M402, Bolido(), TestGarage.Build("kadettao_gsi")));
-            RaceResult clean = Drive(withChute, new TestDriver { throttleControl = 1f });
+            CarBuild withChuteBuild = Bolido();
+            Assert.IsTrue(withChuteBuild.Install(TestGarage.Database.GetPart("paraquedas_arrancada")));
+            var withChute = new DragRaceSession(Setup("velopark", RaceDistance.M402, withChuteBuild, TestGarage.Build("kadettao_gsi")));
+            var events = new List<RaceEvent>();
+            withChute.EventRaised += events.Add;
+            RaceResult clean = Drive(withChute, new TestDriver());
+
             Assert.Greater(clean.Player.trapSpeedKmh, 240f);
             Assert.IsTrue(clean.Player.parachuteRequired);
-            Assert.IsTrue(clean.Player.parachuteDeployed);
+            Assert.IsTrue(clean.Player.parachuteDeployed, "O piloto não apertou nada: o paraquedas abre sozinho");
             Assert.AreEqual(LaneFoul.None, clean.Player.foul);
             Assert.IsTrue(clean.playerWon, clean.headline);
-
-            var noChute = new DragRaceSession(Setup("velopark", RaceDistance.M402, Bolido(), TestGarage.Build("kadettao_gsi")));
-            RaceResult dirty = Drive(noChute, new TestDriver { parachute = false });
-            Assert.IsFalse(dirty.Player.parachuteDeployed);
-            Assert.That(dirty.Player.foul, Is.EqualTo(LaneFoul.SemParaquedas).Or.EqualTo(LaneFoul.PassouDaAreaDeEscape));
-            Assert.IsFalse(dirty.playerWon, "Cruzou na frente, mas a puxada foi invalidada");
-            Assert.Less(noChute.Lanes[0].finishClock, noChute.Lanes[1].finishClock);
+            Assert.Greater(clean.Player.wear.wearBySlot[(int)PartSlot.Paraquedas], 0f, "Abrir o paraquedas gasta a peça");
+            RaceEvent crossed = events.Find(e => e.type == RaceEventType.CrossedFinish && e.lane == 0);
+            Assert.IsTrue(events.IndexOf(crossed) < events.FindIndex(e => e.type == RaceEventType.ParachuteOpened && e.lane == 0),
+                "Só abre depois de cruzar a linha");
         }
 
         [Test]
-        public void NotBraking_OverrunsTheShutdownArea_AndDamagesTheCar()
+        public void FastCarWithoutParachute_CannotOpenOne_AndIsDisqualified()
+        {
+            var session = new DragRaceSession(Setup("velopark", RaceDistance.M402, Bolido(), TestGarage.Build("kadettao_gsi")));
+            Assert.IsFalse(session.Player.spec.hasParachute);
+            RaceResult dirty = Drive(session, new TestDriver());
+
+            Assert.IsTrue(dirty.Player.parachuteRequired);
+            Assert.IsFalse(dirty.Player.parachuteDeployed, "Sem a peça não existe paraquedas para abrir");
+            Assert.That(dirty.Player.foul, Is.EqualTo(LaneFoul.SemParaquedas).Or.EqualTo(LaneFoul.PassouDaAreaDeEscape));
+            Assert.IsFalse(dirty.playerWon, "Cruzou na frente, mas a puxada foi invalidada");
+            Assert.Less(session.Lanes[0].finishClock, session.Lanes[1].finishClock);
+        }
+
+        [Test]
+        public void AfterTheLaunch_ThrottleAndBrakeAreAutomatic()
         {
             var session = new DragRaceSession(Setup("velopark", RaceDistance.M201, TestGarage.Build("kadettao_gsi"), null));
-            var events = new List<RaceEventType>();
-            session.EventRaised += e => events.Add(e.type);
-            RaceResult result = Drive(session, new TestDriver { brake = false, parachute = false });
+            var driver = new TestDriver();
+            bool sawRunning = false;
+            bool sawBraking = false;
+            for (int i = 0; i < 120 * 240 && !session.IsFinished; i++)
+            {
+                PlayerCommand cmd = driver.Command(session);
+                RaceLane lane = session.Player;
+                // O piloto "tira o pé" o tempo todo depois de largar: não muda nada.
+                bool running = lane.stage == LaneStage.Running;
+                if (running) cmd.throttle = 0f;
+                bool crossedBefore = running && lane.state.finished;
+                session.Tick(cmd);
+                if (!running || lane.stage != LaneStage.Running) continue;
 
-            Assert.IsTrue(result.Player.overran);
-            Assert.AreEqual(LaneFoul.PassouDaAreaDeEscape, result.Player.foul);
-            Assert.IsFalse(result.playerWon);
-            CollectionAssert.Contains(events, RaceEventType.Overran);
-            Assert.GreaterOrEqual(result.Player.wear.wearBySlot[(int)PartSlot.Suspensao], RaceConstants.OverrunSuspensionDamage);
-            Assert.AreEqual(0f, session.Player.SpeedMs, 0f);
+                if (!crossedBefore)
+                {
+                    sawRunning = true;
+                    Assert.AreEqual(1f, lane.lastInput.throttle, 0f);
+                    Assert.AreEqual(0f, lane.lastInput.brake, 0f);
+                }
+                else
+                {
+                    sawBraking = true;
+                    Assert.AreEqual(0f, lane.lastInput.throttle, 0f);
+                    Assert.AreEqual(1f, lane.lastInput.brake, 0f);
+                }
+            }
+
+            Assert.IsTrue(sawRunning && sawBraking);
+            Assert.AreEqual(LaneFoul.None, session.Result.Player.foul);
+            Assert.IsTrue(session.Result.Player.finished);
+            Assert.Less(session.Player.state.distanceM - session.RaceDistanceM, session.ShutdownLengthM,
+                "Freou sozinho dentro da área de escape");
         }
 
         [Test]
         public void SlowCar_StopsOnTheBrakes_WithoutNeedingTheParachute()
         {
             var session = new DragRaceSession(Setup("velopark", RaceDistance.M402, TestGarage.Build("fusqueta_1600"), null));
-            RaceResult result = Drive(session, new TestDriver { parachute = false });
+            RaceResult result = Drive(session, new TestDriver());
 
             Assert.IsFalse(result.Player.parachuteRequired);
             Assert.AreEqual(LaneFoul.None, result.Player.foul);
@@ -497,7 +545,24 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void RunToEnd_FinishesARaceThePlayerAbandoned()
+        public void RunToEnd_SkipsTheWait_WhenThePlayerAlreadyStopped()
+        {
+            var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
+                TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind")));
+            var driver = new TestDriver();
+            for (int i = 0; i < 120 * 120 && session.Player.stage != LaneStage.Done; i++)
+                session.Tick(driver.Command(session));
+            Assert.AreEqual(LaneStage.Done, session.Player.stage);
+
+            session.RunToEnd();
+            Assert.IsTrue(session.IsFinished);
+            Assert.AreEqual(LaneFoul.None, session.Result.Player.foul, "Pular a espera não é desistir");
+            Assert.IsFalse(session.Result.Player.gaveUp);
+            Assert.IsTrue(session.Result.Player.finished);
+        }
+
+        [Test]
+        public void GiveUp_AfterTheLaunch_LiftsOff_AndLoses()
         {
             var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
                 TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind")));
@@ -506,10 +571,138 @@ namespace RachaBrasil.Tests
                 session.Tick(driver.Command(session));
             Assert.AreEqual(RacePhase.Running, session.Phase);
 
-            session.RunToEnd();
+            session.GiveUp();
             Assert.IsTrue(session.IsFinished);
-            Assert.AreEqual(LaneFoul.NaoCompletou, session.Result.Player.foul);
+            Assert.IsTrue(session.Result.Player.launched);
+            Assert.IsFalse(session.Result.Player.finished, "Desistiu: tira o pé e não chega");
+            Assert.Less(session.Player.state.distanceM, session.RaceDistanceM);
+            Assert.AreEqual(LaneFoul.Desistiu, session.Result.Player.foul);
+            Assert.IsTrue(session.Result.Player.gaveUp);
             Assert.IsFalse(session.Result.playerWon);
+            StringAssert.Contains("desistiu", session.Result.headline);
+        }
+
+        [Test]
+        public void GiveUp_AfterCrossingTheLine_StillLoses()
+        {
+            // Carro bem mais forte: cruzaria na frente, mas desiste antes de o adversário chegar.
+            var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
+                TestGarage.GolzeraTurbo(1.0f, true, "pneu_slick"), TestGarage.Build("fusqueta_1600")));
+            var driver = new TestDriver();
+            for (int i = 0; i < 120 * 60 && !(session.Player.state != null && session.Player.state.finished); i++)
+                session.Tick(driver.Command(session));
+            Assert.IsTrue(session.Player.state.finished);
+            Assert.IsFalse(session.Opponent.state != null && session.Opponent.state.finished);
+
+            session.GiveUp();
+            Assert.IsTrue(session.IsFinished);
+            Assert.IsFalse(session.Result.Player.finished);
+            Assert.AreEqual(LaneFoul.Desistiu, session.Result.Player.foul);
+            Assert.AreEqual(1, session.Result.winnerLane);
+            Assert.IsFalse(session.Result.playerWon);
+        }
+
+        [Test]
+        public void GiveUp_InTheBurnout_FinishesTheRace()
+        {
+            var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
+                TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind")));
+            var driver = new TestDriver { burnoutTemp = 0.99f };
+            for (int i = 0; i < 120; i++)
+                session.Tick(driver.Command(session));
+            Assert.AreEqual(RacePhase.Burnout, session.Phase);
+            Assert.AreEqual(LaneStage.Burnout, session.Player.stage);
+
+            session.GiveUp();
+            AssertForfeitedWithoutLaunching(session);
+        }
+
+        [Test]
+        public void GiveUp_AtThePreStage_FinishesTheRace()
+        {
+            var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
+                TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind")));
+            var driver = new TestDriver { stage = false };
+            // Espera o adversário alinhar: é o caso em que só falta o jogador.
+            for (int i = 0; i < 120 * 60 && session.Opponent.stage != LaneStage.Staged; i++)
+                session.Tick(driver.Command(session));
+            Assert.AreEqual(RacePhase.Staging, session.Phase);
+            Assert.AreEqual(LaneStage.PreStaged, session.Player.stage);
+            Assert.AreEqual(LaneStage.Staged, session.Opponent.stage);
+
+            session.GiveUp();
+            AssertForfeitedWithoutLaunching(session);
+        }
+
+        [Test]
+        public void GiveUp_OnTheTree_FinishesTheRace_WithoutLaunching()
+        {
+            var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
+                TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind")));
+            var driver = new TestDriver { launch = false };
+            for (int i = 0; i < 120 * 60 && session.Phase != RacePhase.Tree; i++)
+                session.Tick(driver.Command(session));
+            Assert.AreEqual(RacePhase.Tree, session.Phase);
+            Assert.IsFalse(session.Tree.IsGreen);
+
+            session.GiveUp();
+            AssertForfeitedWithoutLaunching(session);
+        }
+
+        [Test]
+        public void GivingUp_NeverWins_EvenWhenTheRivalRedLights()
+        {
+            int rivalRedLights = 0;
+            for (int seed = 1; seed <= 150; seed++)
+            {
+                var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
+                    TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind"), 0.8f, seed));
+                session.GiveUp();
+                RaceResult result = session.Result;
+
+                Assert.IsTrue(session.IsFinished);
+                Assert.IsFalse(result.Player.launched);
+                Assert.IsFalse(result.playerWon, "Quem desiste nunca vence (semente " + seed + "): " + result.headline);
+                if (!result.Opponent.redLight)
+                {
+                    Assert.AreEqual(1, result.winnerLane);
+                    continue;
+                }
+
+                rivalRedLights++;
+                Assert.AreEqual(-1, result.winnerLane, "O adversário queimou e o jogador não correu: ninguém leva");
+                StringAssert.StartsWith("Sem vencedor", result.headline);
+            }
+
+            Assert.Greater(rivalRedLights, 0, "Alguma das 150 sementes tinha que ter o adversário queimando");
+        }
+
+        [Test]
+        public void NobodyLaunching_HasNoWinner()
+        {
+            RaceSetup setup = Setup("velopark", RaceDistance.M201,
+                TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind"));
+            // O adversário "dorme" na linha: reação maior que o prazo para largar.
+            setup.opponentDriver.reactionTimeSec = RaceConstants.NoLaunchTimeoutSec + 5f;
+            var session = new DragRaceSession(setup);
+            RaceResult result = Drive(session, new TestDriver { launch = false });
+
+            Assert.IsFalse(result.Player.launched);
+            Assert.IsFalse(result.Opponent.launched);
+            Assert.AreEqual(-1, result.winnerLane);
+            Assert.IsFalse(result.playerWon);
+        }
+
+        private static void AssertForfeitedWithoutLaunching(DragRaceSession session)
+        {
+            Assert.IsTrue(session.IsFinished, "Uma chamada de GiveUp tem que terminar a corrida (fase " + session.Phase + ")");
+            Assert.IsFalse(session.Result.Player.launched);
+            Assert.IsTrue(session.Result.Player.gaveUp);
+            Assert.AreEqual(LaneFoul.Desistiu, session.Result.Player.foul);
+            Assert.IsFalse(session.Result.Player.redLight);
+            Assert.IsTrue(session.Result.Opponent.finished);
+            Assert.IsFalse(session.Result.playerWon);
+            Assert.AreEqual(1, session.Result.winnerLane);
         }
 
         [Test]

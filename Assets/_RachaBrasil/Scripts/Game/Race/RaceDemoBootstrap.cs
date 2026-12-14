@@ -15,7 +15,7 @@ namespace RachaBrasil.Game
         Original = 0,
         /// <summary>Turbina média, injeção programável, câmbio reforçado, radial, etanol.</summary>
         TurboDeRua = 1,
-        /// <summary>Tudo de competição: turbina grande, slick, metanol. Pede paraquedas.</summary>
+        /// <summary>Tudo de competição: turbina grande, slick, metanol e paraquedas.</summary>
         Bolido = 2
     }
 

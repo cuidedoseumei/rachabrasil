@@ -59,6 +59,10 @@ namespace RachaBrasil.Physics
         public float spoolFullFlow;
         public float spoolStartFlow;
         public float spoolTimeSec;
+        /// <summary>A injeção limita a pressão na largada (two-step e 1ª marcha) em <see cref="launchBoostBar"/>.</summary>
+        public bool hasLaunchBoost;
+        /// <summary>Pressão de largada (bar). Só vale com <see cref="hasLaunchBoost"/>.</summary>
+        public float launchBoostBar;
 
         // ---- combustível
         public float fuelFlowCapCv;
@@ -83,7 +87,13 @@ namespace RachaBrasil.Physics
         /// <summary>Atrito de pico com pneu na temperatura ideal (pista, largura, calibragem e desgaste inclusos).</summary>
         public float muPeak;
         public float spinLoss;
+        /// <summary>
+        /// Resistência ao rolamento (fração do peso). Cresce com pneu mais largo que o original e
+        /// com calibragem mais baixa: aderência sobrando custa velocidade em carro fraco.
+        /// </summary>
         public float rollingResistance;
+        /// <summary>Inércia de cada roda+pneu de tração (kg·m²). Pneu mais largo pesa mais.</summary>
+        public float driveWheelInertia;
         public float brakingMu;
         public float tireOptTempMin;
         public float tireOptTempMax;
@@ -95,6 +105,8 @@ namespace RachaBrasil.Physics
         public float frontLiftLimit;
         public float awdTractionEfficiency;
         public bool hasWheelieBar;
+        /// <summary>Paraquedas instalado: abre sozinho depois da chegada.</summary>
+        public bool hasParachute;
         public float trackGrip;
         /// <summary>Calibragem ideal do pneu nesta pista (psi).</summary>
         public float optimalTirePressurePsi;
@@ -141,7 +153,10 @@ namespace RachaBrasil.Physics
     {
         /// <summary>Tempo de reação no pinheirinho (s). Não entra no ET, só decide a corrida.</summary>
         public float reactionTimeSec = 0.20f;
-        /// <summary>Controle de pé: 0 = pé no fundo sempre; 1 = dosa perfeitamente no limite da tração.</summary>
+        /// <summary>
+        /// Controle de pé no burnout (só a IA usa): 1 = para o burnout no meio da zona ideal; menos que
+        /// isso erra o ponto. Na puxada ninguém dosa: o acelerador vai a 100% sozinho.
+        /// </summary>
         public float throttleControl = 1f;
         /// <summary>Erro na troca (rpm): positivo = troca tarde, negativo = troca cedo.</summary>
         public float shiftErrorRpm;

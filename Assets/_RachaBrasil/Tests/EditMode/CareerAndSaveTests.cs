@@ -39,10 +39,9 @@ namespace RachaBrasil.Tests
             return new TuningManager(Db, profile.ActiveCar, profile, TestGarage.Velopark, RaceDistance.M201);
         }
 
-        /// <summary>Piloto de teste: burnout na zona, alinha, larga com a reação pedida, troca no ponto e freia.</summary>
+        /// <summary>Piloto de teste: burnout na zona, alinha, larga com a reação pedida e troca no ponto (acelerador e freio são automáticos).</summary>
         private static RaceResult Drive(DragRaceSession session, float reaction = 0.12f, bool launch = true)
         {
-            DriverProfile ideal = DriverProfile.Ideal();
             for (int i = 0; i < 120 * 240 && !session.IsFinished; i++)
             {
                 RaceLane lane = session.Player;
@@ -63,16 +62,7 @@ namespace RachaBrasil.Tests
                         cmd.throttle = 1f;
                         break;
                     case LaneStage.Running:
-                        if (lane.state.finished || lane.state.broken)
-                        {
-                            cmd.brake = 1f;
-                            cmd.parachute = true;
-                            break;
-                        }
-
-                        DriverInput auto = CarPhysicsCalculator.ComputeAutoInput(lane.spec, lane.state, ideal, 0f);
-                        cmd.throttle = auto.throttle;
-                        cmd.shiftUp = auto.shiftUp;
+                        cmd.shiftUp = CarPhysicsCalculator.ShouldShiftUp(lane.spec, lane.state);
                         break;
                 }
 
@@ -396,6 +386,39 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void GivingUp_AlwaysLosesTheBet_EvenWhenNobodyWins()
+        {
+            // O adversário "dorme" na linha e não larga: ninguém completa. Sem desistir, a aposta
+            // fica com o jogador; desistindo, ele perde a aposta mesmo assim.
+            foreach (bool giveUp in new[] { false, true })
+            {
+                PlayerProfile profile = ProfileWith("uninho_bota", 5000);
+                var career = new CareerManager(Db, profile);
+                string reason;
+                CareerRace race = career.EnterEvent(career.GetEvent("t1_reta"), new BetTerms { amount = 500 }, 41, true, out reason);
+                Assert.IsNotNull(race, reason);
+                race.setup.opponentDriver.reactionTimeSec = RaceConstants.NoLaunchTimeoutSec + 5f;
+                int before = profile.money;
+
+                var session = new DragRaceSession(race.setup);
+                RaceResult result = giveUp ? GiveUpNow(session) : Drive(session, launch: false);
+                RaceOutcome outcome = career.CompleteRace(race, result);
+
+                Assert.AreEqual(-1, result.winnerLane);
+                Assert.IsFalse(outcome.won);
+                Assert.AreEqual(giveUp, result.Player.gaveUp);
+                Assert.AreEqual(giveUp ? before - 500 : before, profile.money, giveUp ? "Desistiu: perde a aposta" : "Ninguém ganhou: aposta devolvida");
+            }
+        }
+
+        private static RaceResult GiveUpNow(DragRaceSession session)
+        {
+            session.GiveUp();
+            Assert.IsTrue(session.IsFinished);
+            return session.Result;
+        }
+
+        [Test]
         public void BrokeAndBroken_ThePlayerIsNeverStuck()
         {
             PlayerProfile profile = ProfileWith("uninho_bota", 20);
@@ -465,6 +488,7 @@ namespace RachaBrasil.Tests
             workshop.BuyOrInstall(Db.GetPart("cambio_forjado"), out reason);
             workshop.SetFuel(FuelType.Etanol, out reason);
             workshop.SetBoost(1.3f);
+            workshop.SetLaunchBoost(0.9f);
             workshop.SetTiming(2f);
             workshop.SetGearRatio(0, 3.1f);
             profile.ActiveCar.SetCondition(PartSlot.Turbina, 0.42f);
@@ -498,6 +522,7 @@ namespace RachaBrasil.Tests
             Assert.AreEqual(0.42f, after.GetCondition(PartSlot.Turbina), 1e-4f);
             Assert.AreEqual(FuelType.Etanol, after.fuel);
             Assert.AreEqual(1.3f, after.tune.boostBar, 1e-4f);
+            Assert.AreEqual(0.9f, after.tune.EffectiveLaunchBoostBar, 1e-4f);
             Assert.AreEqual(2f, after.tune.ignitionTimingDeg, 1e-4f);
             Assert.AreEqual(3.1f, after.tune.gearRatios[0], 1e-4f);
             Assert.AreEqual(original.storedParts.Count, profile.storedParts.Count);

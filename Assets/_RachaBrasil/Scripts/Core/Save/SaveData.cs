@@ -27,6 +27,8 @@ namespace RachaBrasil.Save
         public float boostBar;
         public float revLimitRpm;
         public float twoStepRpm;
+        /// <summary>Pressão de largada (bar); 0 em saves antigos = a mesma do mapa.</summary>
+        public float launchBoostBar;
         public float ignitionTimingDeg;
         public float[] gearRatios;
         public float finalDrive;
