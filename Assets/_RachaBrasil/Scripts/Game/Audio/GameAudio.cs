@@ -266,6 +266,7 @@ namespace RachaBrasil.Game
                 return clip;
             }
 
+            recordedRpm = 0f;
             clip = voice.carId != null ? LoadRecordedLoop(voice, band, load, out recordedRpm) : null;
             if (clip == null)
             {
