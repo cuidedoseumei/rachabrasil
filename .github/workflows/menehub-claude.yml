@@ -1,0 +1,65 @@
+# Instalado pelo MeneHub. Não edite à mão: o hub abre um PR quando o modelo muda.
+#
+# O hub dispara este workflow (workflow_dispatch) com a instrução pronta.
+# Requer o segredo CLAUDE_CODE_OAUTH_TOKEN (gerado com `claude setup-token`),
+# no repositório ou na organização.
+
+name: MeneHub Claude
+run-name: menehub ${{ inputs.modo }} ${{ inputs.ref_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: pedido, ajuste ou sugestoes
+        required: true
+        type: choice
+        options: [pedido, ajuste, sugestoes]
+      ref_id:
+        description: Identificador do pedido ou da análise no MeneHub
+        required: true
+        type: string
+      instrucao:
+        description: O que o Claude deve fazer
+        required: true
+        type: string
+
+concurrency:
+  group: menehub-${{ inputs.ref_id }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: read
+  # A ação do Claude troca um token OIDC pelo token do app dela; sem isto
+  # ela para antes de começar.
+  id-token: write
+
+jobs:
+  claude:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: ${{ inputs.instrucao }}
+          # Quem dispara é o GitHub App do hub, que para o GitHub é um bot, e a
+          # ação recusa bot por padrão. O nome do bot muda a cada hub; "*" é
+          # seguro aqui porque o único gatilho é workflow_dispatch, que já
+          # exige permissão de escrita no repositório.
+          allowed_bots: "*"
+          # A lista é fechada de propósito. O primeiro pedido que rodou terminou
+          # sem PR, com quatro comandos negados: "git push -u origin <branch>"
+          # não casa com "git push origin", e faltavam os de olhar o repositório.
+          claude_args: |
+            --max-turns 80
+            --allowedTools "Read,Glob,Grep,Edit,Write,Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git checkout:*),Bash(git switch:*),Bash(git fetch:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(git branch:*),Bash(git rev-parse:*),Bash(git remote:*),Bash(git show:*),Bash(git pull:*),Bash(git restore:*),Bash(git stash:*),Bash(ls:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(grep:*),Bash(find:*),Bash(mkdir:*),Bash(gh pr list:*),Bash(gh pr edit:*),Bash(gh pr diff:*),Bash(gh issue list:*),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh pr comment:*),Bash(gh issue create:*),Bash(gh issue comment:*),Bash(gh issue view:*),Bash(gh label create:*),Bash(npm:*),Bash(npx:*),Bash(bun:*),Bash(pnpm:*),Bash(yarn:*),Bash(node:*)"
