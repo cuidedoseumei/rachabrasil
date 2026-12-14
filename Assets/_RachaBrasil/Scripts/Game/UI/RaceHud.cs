@@ -353,8 +353,8 @@ namespace RachaBrasil.Game
                 // Pressão de largada (injeção programável): vale no two-step e na 1ª marcha.
                 bool launchCap = spec.hasLaunchBoost && spec.launchBoostBar < spec.targetBoostBar - 0.01f &&
                                  (player.state == null || !player.state.launched || player.state.gear <= 1);
-                Text(new Rect(right, panel.y + 36f, 190f, 22f), "Turbo " + Seconds(Mathf.Max(0f, player.BoostBar), 2) + " bar" +
-                    (launchCap ? " (largada)" : ""), 16, new Color(0.6f, 0.9f, 1f), TextAnchor.MiddleLeft);
+                Text(new Rect(right, panel.y + 36f, 190f, 22f), "Turbo " + Seconds(Mathf.Max(0f, player.BoostBar), 2) +
+                    (launchCap ? " · larg." : " bar"), 16, new Color(0.6f, 0.9f, 1f), TextAnchor.MiddleLeft);
                 float maxBoost = Mathf.Max(0.3f, spec.targetBoostBar);
                 Box(new Rect(right, panel.y + 60f, 186f, 8f), new Color(0.16f, 0.16f, 0.18f));
                 Box(new Rect(right, panel.y + 60f, 186f * Mathf.Clamp01(player.BoostBar / maxBoost), 8f), new Color(0.35f, 0.8f, 1f));
