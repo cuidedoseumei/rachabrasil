@@ -649,7 +649,6 @@ namespace RachaBrasil.Game
         private void Text(Rect rect, string text, int size, Color color, TextAnchor anchor)
         {
             if (string.IsNullOrEmpty(text)) return;
-            text = Ui.Printable(text);
             labelStyle.fontSize = size;
             labelStyle.alignment = anchor;
             Color previous = GUI.color;

@@ -267,54 +267,6 @@ namespace RachaBrasil.Game
             return new Rect(rect.x + 12f, rect.y + 44f, rect.width - 24f, rect.height - 54f);
         }
 
-        /// <summary>
-        /// Troca os poucos caracteres que a fonte padrão do Unity não desenha (ela só cobre o Latin-1:
-        /// acentos, "ª", "°", "×" e "·" saem normais) por equivalentes que ela tem. Sem isso o
-        /// travessão e o sinal de menos viram um buraco no texto e o botão "−" da oficina fica vazio.
-        /// O texto do jogo continua escrito com a tipografia certa; a troca é só na hora de desenhar.
-        /// </summary>
-        public static string Printable(string text)
-        {
-            if (string.IsNullOrEmpty(text)) return text;
-            int i = 0;
-            while (i < text.Length && text[i] <= '\u00FF') i++;
-            if (i == text.Length) return text;
-
-            var builder = new System.Text.StringBuilder(text.Length);
-            builder.Append(text, 0, i);
-            for (; i < text.Length; i++)
-            {
-                char c = text[i];
-                switch (c)
-                {
-                    case '\u2014': // — travessão
-                    case '\u2013': // – meia-risca
-                    case '\u2212': // − menos
-                        builder.Append('-');
-                        break;
-                    case '\u2248': // ≈ aproximadamente
-                        builder.Append('~');
-                        break;
-                    case '\u2026': // … reticências
-                        builder.Append("...");
-                        break;
-                    case '\u2018':
-                    case '\u2019':
-                        builder.Append('\'');
-                        break;
-                    case '\u201C':
-                    case '\u201D':
-                        builder.Append('"');
-                        break;
-                    default:
-                        builder.Append(c);
-                        break;
-                }
-            }
-
-            return builder.ToString();
-        }
-
         public void Label(Rect rect, string text, int size, Color color, TextAnchor anchor = TextAnchor.MiddleLeft,
             bool bold = true)
         {
@@ -324,7 +276,7 @@ namespace RachaBrasil.Game
             style.alignment = anchor;
             Color previous = GUI.color;
             GUI.color = color;
-            GUI.Label(rect, Printable(text), style);
+            GUI.Label(rect, text, style);
             GUI.color = previous;
         }
 
@@ -343,7 +295,7 @@ namespace RachaBrasil.Game
             EnsureStyles();
             GUIStyle style = bold ? boldStyle : regularStyle;
             style.fontSize = size;
-            content.text = Printable(text);
+            content.text = text;
             return style.CalcHeight(content, width);
         }
 
