@@ -658,6 +658,8 @@ namespace RachaBrasil.Race
 
         /// <summary>
         /// Regras de vitória:
+        ///   0. Só ganha quem percorre a pista inteira. Quem não largou, desistiu ou ficou pelo
+        ///      caminho nunca vence, nem quando o outro queima; se ninguém completa, não há vencedor.
         ///   1. Queimou (pista oficial) perde na hora — "o primeiro erro é o pior".
         ///   2. Quem não completa (quebrou, não largou, parou) perde para quem completou.
         ///   3. Falta depois da chegada (paraquedas, área de escape) desclassifica em pista oficial.
@@ -684,8 +686,20 @@ namespace RachaBrasil.Race
 
             if (player.redLight != rival.redLight)
             {
-                winner = player.redLight ? 1 : 0;
-                reason = (player.redLight ? "Você queimou" : rival.driverName + " queimou") + " a largada";
+                LaneResult clean = player.redLight ? rival : player;
+                if (clean.finished)
+                {
+                    winner = clean.lane;
+                    reason = (player.redLight ? "Você queimou" : rival.driverName + " queimou") + " a largada";
+                }
+                else
+                {
+                    // O outro queimou, mas quem ficou limpo não percorreu a pista: ninguém leva.
+                    winner = -1;
+                    reason = "Sem vencedor: " +
+                             (player.redLight ? "você queimou" : rival.driverName + " queimou") + " a largada e " +
+                             (clean.isPlayer ? "você " : clean.driverName + " ") + DescribeFoul(clean.foul);
+                }
             }
             else if (player.finished != rival.finished)
             {

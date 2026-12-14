@@ -559,6 +559,50 @@ namespace RachaBrasil.Tests
             AssertForfeitedWithoutLaunching(session);
         }
 
+        [Test]
+        public void GivingUp_NeverWins_EvenWhenTheRivalRedLights()
+        {
+            int rivalRedLights = 0;
+            for (int seed = 1; seed <= 150; seed++)
+            {
+                var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
+                    TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind"), 0.8f, seed));
+                session.RunToEnd();
+                RaceResult result = session.Result;
+
+                Assert.IsTrue(session.IsFinished);
+                Assert.IsFalse(result.Player.launched);
+                Assert.IsFalse(result.playerWon, "Quem desiste nunca vence (semente " + seed + "): " + result.headline);
+                if (!result.Opponent.redLight)
+                {
+                    Assert.AreEqual(1, result.winnerLane);
+                    continue;
+                }
+
+                rivalRedLights++;
+                Assert.AreEqual(-1, result.winnerLane, "O adversário queimou e o jogador não correu: ninguém leva");
+                StringAssert.StartsWith("Sem vencedor", result.headline);
+            }
+
+            Assert.Greater(rivalRedLights, 0, "Alguma das 150 sementes tinha que ter o adversário queimando");
+        }
+
+        [Test]
+        public void NobodyLaunching_HasNoWinner()
+        {
+            RaceSetup setup = Setup("velopark", RaceDistance.M201,
+                TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind"));
+            // O adversário "dorme" na linha: reação maior que o prazo para largar.
+            setup.opponentDriver.reactionTimeSec = RaceConstants.NoLaunchTimeoutSec + 5f;
+            var session = new DragRaceSession(setup);
+            RaceResult result = Drive(session, new TestDriver { launch = false });
+
+            Assert.IsFalse(result.Player.launched);
+            Assert.IsFalse(result.Opponent.launched);
+            Assert.AreEqual(-1, result.winnerLane);
+            Assert.IsFalse(result.playerWon);
+        }
+
         private static void AssertForfeitedWithoutLaunching(DragRaceSession session)
         {
             Assert.IsTrue(session.IsFinished, "Uma chamada de RunToEnd tem que terminar a corrida (fase " + session.Phase + ")");
