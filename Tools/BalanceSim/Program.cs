@@ -27,6 +27,8 @@ namespace RachaBrasil.BalanceSim
             if (args.Length > 0 && args[0] == "scen") { Scenarios(); return 0; }
             if (args.Length > 0 && args[0] == "catalog") { Catalog(); return 0; }
             if (args.Length > 0 && args[0] == "career") { Career(); return 0; }
+            if (args.Length > 0 && args[0] == "grip") { Grip(); return 0; }
+            if (args.Length > 0 && args[0] == "launch") { Launch(); return 0; }
             StockTable();
             return 0;
         }
@@ -161,6 +163,125 @@ namespace RachaBrasil.BalanceSim
                     Console.WriteLine("t {0,5:0.00} x {1,6:0.0} v {2,5:0.0} a {3,5:0.00}g rpm {4,5:0} g{5} thr {6:0.00} slip {7:0.00} boost {8:0.00}",
                         st.time, st.distanceM, st.SpeedKmh, st.AccelG, st.rpm, st.gear, st.throttle, st.slip, st.boostBar);
             }
+        }
+
+        /// <summary>
+        /// Pé no fundo (como o jogador agora corre): para carros fracos e fortes, cada pneu com a
+        /// calibragem ideal, 30% abaixo e 30% acima. Mostra 60 pés, ET, final e quanto patinou.
+        /// </summary>
+        private static void Grip()
+        {
+            var cars = new List<KeyValuePair<string, Func<string, CarBuild>>>
+            {
+                new KeyValuePair<string, Func<string, CarBuild>>("Fusqueta original", t => B("fusqueta_1600", t)),
+                new KeyValuePair<string, Func<string, CarBuild>>("Corsinha original", t => B("corsinha_wind", t)),
+                new KeyValuePair<string, Func<string, CarBuild>>("Kadettão original", t => B("kadettao_gsi", t)),
+                new KeyValuePair<string, Func<string, CarBuild>>("Golzera turbo 1,0", t => Golzera(1.0f, t)),
+                new KeyValuePair<string, Func<string, CarBuild>>("Golzera turbo 1,8", t => Golzera(1.8f, t)),
+                new KeyValuePair<string, Func<string, CarBuild>>("Opalão bólido", t => Bolido(t)),
+            };
+            string[] tires = { "pneu_rua", "pneu_radial", "pneu_radial_largo", "pneu_slick" };
+            foreach (string trackId in new[] { "velopark", "reta_011" })
+            {
+                TrackData track = db.GetTrack(trackId);
+                Console.WriteLine();
+                Console.WriteLine("== " + track.displayName + " 201 m, pé no fundo ==");
+                foreach (var entry in cars)
+                {
+                    Console.WriteLine(entry.Key);
+                    foreach (string tire in tires)
+                    {
+                        string line = "   " + tire.PadRight(18);
+                        foreach (float factor in new[] { 0.7f, 1f, 1.3f })
+                        {
+                            CarBuild b = entry.Value(tire);
+                            b.tune.tirePressurePsi *= factor;
+                            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(b, track);
+                            RunResult r = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201,
+                                DriverProfile.Ideal(), RunOptions.Prediction());
+                            RunState st = r.state;
+                            float spin = st.time > 0f ? st.spinTime / Math.Max(0.01f, r.timeFromLaunch) : 0f;
+                            line += string.Format(CultureInfo.InvariantCulture, " | {0,4:F0}psi 60ft {1:F2} ET {2:F2} {3,3:F0}km/h spin {4,3:F0}%",
+                                b.tune.tirePressurePsi, r.time60ft, r.elapsedTime, r.trapSpeedKmh, spin * 100f);
+                        }
+                        Console.WriteLine(line);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Pressão de largada: o mesmo carro com a pressão cheia na largada (só o giro do two-step
+        /// acertado) contra o acerto de largada completo (giro + pressão), em pistas com e sem preparo.
+        /// </summary>
+        private static void Launch()
+        {
+            var cars = new List<KeyValuePair<string, Func<string, CarBuild>>>
+            {
+                new KeyValuePair<string, Func<string, CarBuild>>("Golzera turbo 1,8", t => Golzera(1.8f, t)),
+                new KeyValuePair<string, Func<string, CarBuild>>("Opalão bólido", t => Bolido(t)),
+            };
+            string[] tires = { "pneu_rua", "pneu_radial", "pneu_radial_largo", "pneu_slick" };
+            foreach (string trackId in new[] { "velopark", "reta_011" })
+            {
+                TrackData track = db.GetTrack(trackId);
+                Console.WriteLine();
+                Console.WriteLine("== " + track.displayName + " 201 m ==");
+                foreach (var entry in cars)
+                {
+                    Console.WriteLine(entry.Key);
+                    foreach (string tire in tires)
+                    {
+                        CarBuild full = entry.Value(tire);
+                        VehicleSpec fullSpec = CarPhysicsCalculator.BuildSpec(full, track);
+                        full.tune.twoStepRpm = CarPhysicsCalculator.FindBestLaunchRpm(fullSpec, DriverProfile.Ideal());
+                        RunResult a = Run201(full, track);
+
+                        CarBuild tuned = entry.Value(tire);
+                        var watch = System.Diagnostics.Stopwatch.StartNew();
+                        RachaBrasil.Career.BuildPresets.TuneLaunch(tuned, track);
+                        watch.Stop();
+                        RunResult b = Run201(tuned, track);
+
+                        Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
+                            "   {0,-18} cheia {1:F2} bar @{2,4:F0}: 60ft {3:F2} ET {4:F2} spin {5,3:F0}%  |  largada {6:F2} bar @{7,4:F0}: 60ft {8:F2} ET {9:F2} spin {10,3:F0}%  ({11} ms)",
+                            tire, full.tune.boostBar, full.tune.twoStepRpm, a.time60ft, a.elapsedTime, Spin(a) * 100f,
+                            tuned.tune.EffectiveLaunchBoostBar, tuned.tune.twoStepRpm, b.time60ft, b.elapsedTime, Spin(b) * 100f,
+                            watch.ElapsedMilliseconds));
+                    }
+                }
+            }
+        }
+
+        private static RunResult Run201(CarBuild build, TrackData track)
+        {
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
+            return CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, DriverProfile.Ideal(), RunOptions.Prediction());
+        }
+
+        private static float Spin(RunResult r)
+        {
+            return r.state.spinTime / Math.Max(0.01f, r.timeFromLaunch);
+        }
+
+        private static CarBuild Golzera(float boost, string tire)
+        {
+            CarBuild b = B("golzera_quadrado_ap", "injecao_programavel", "turbina_media", "cambio_forjado", "miolo_forjado", tire);
+            b.fuel = FuelType.Etanol;
+            b.tune.boostBar = boost;
+            b.tune.twoStepRpm = 4500f;
+            return b;
+        }
+
+        private static CarBuild Bolido(string tire)
+        {
+            CarBuild b = B("opalao_4100", "miolo_forjado_pro", "cabecote_competicao", "injecao_programavel_pro",
+                "turbina_grande_roletada", "cambio_engate_rapido", "suspensao_drag", tire);
+            b.fuel = FuelType.Metanol;
+            b.tune.boostBar = 2.5f;
+            b.tune.revLimitRpm = 7500f;
+            b.tune.twoStepRpm = 4500f;
+            return b;
         }
 
         private static CarBuild B(string carId, params string[] partIds)

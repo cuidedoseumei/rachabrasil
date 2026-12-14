@@ -15,8 +15,8 @@ namespace RachaBrasil.Race
     ///   1. Burnout   — segurar o acelerador até a Zona Ideal de temperatura.
     ///   2. Staging   — o carro rola até o Pre-Stage; segurar o freio/embreagem acende o Stage.
     ///      Tree      — com os dois alinhados o pinheirinho arma; SOLTAR o freio/embreagem larga.
-    ///   3. Running   — acelerador e trocas de marcha.
-    ///   4. Shutdown  — freio e paraquedas depois da linha.
+    ///   3. Running   — o acelerador vai a 100% sozinho; o jogador só troca as marchas.
+    ///   4. Shutdown  — freio e paraquedas (se instalado) automáticos depois da linha.
     ///
     /// Cada carro percorre o ritual no seu ritmo (<see cref="LaneStage"/>); a fase da corrida
     /// acompanha o carro do jogador.
@@ -178,20 +178,32 @@ namespace RachaBrasil.Race
         }
 
         /// <summary>
-        /// Roda o resto da corrida de uma vez, com o jogador sem tocar em nada além do freio.
-        /// Serve para pular a espera quando o jogador já parou e o adversário ainda está na pista,
-        /// e para terminar a corrida de quem desistiu.
+        /// Roda o resto da corrida de uma vez, com o jogador sem tocar em nada. Serve para pular a
+        /// espera quando o jogador já parou e o adversário ainda está na pista (e é o que
+        /// <see cref="GiveUp"/> usa).
         ///
         /// O freio/embreagem fica seguro (<c>clutchHeld</c>): quem ainda não largou alinha, o
         /// pinheirinho arma, o carro não sai e leva "não largou"
         /// (<see cref="RaceConstants.NoLaunchTimeoutSec"/> depois do verde). Sem isso o carro nunca
-        /// entraria no Stage e a corrida não acabaria. Depois da largada o comando é o mesmo de antes.
+        /// entraria no Stage e a corrida não acabaria.
         /// </summary>
         public void RunToEnd(int maxSteps = 120 * 180)
         {
-            var idle = new PlayerCommand { brake = 1f, parachute = true, clutchHeld = true };
+            var idle = new PlayerCommand { clutchHeld = true };
             for (int i = 0; i < maxSteps && Phase != RacePhase.Finished; i++)
                 Tick(idle);
+        }
+
+        /// <summary>
+        /// O jogador desiste: o carro dele tira o pé (ou nem larga), a corrida roda até o fim e a
+        /// puxada dele não vale — perde sempre, mesmo que o adversário erre, e na carreira perde a
+        /// aposta.
+        /// </summary>
+        public void GiveUp()
+        {
+            if (Phase == RacePhase.Finished) return;
+            Player.gaveUp = true;
+            RunToEnd();
         }
 
         private void UpdateLane(RaceLane lane, PlayerCommand command, float dt)
@@ -303,7 +315,11 @@ namespace RachaBrasil.Race
             bool launchNow = false;
             if (lane.isPlayer)
             {
-                input = new DriverInput { throttle = command.throttle, twoStep = command.twoStep };
+                // Com two-step (injeção programável) o giro de largada é o da oficina: alinhado, a
+                // injeção segura esse giro sozinha e o jogador só solta o freio no verde. Sem
+                // two-step (ou com ele desligado) o giro é no pé.
+                bool twoStep = command.twoStep && lane.spec.hasTwoStep;
+                input = new DriverInput { throttle = twoStep ? 1f : command.throttle, twoStep = twoStep };
                 armed = command.clutchHeld;
                 // Depois que o pinheirinho armou, soltar o freio/embreagem É largar.
                 if (Tree.IsActive) launchNow = !command.clutchHeld;
@@ -425,28 +441,28 @@ namespace RachaBrasil.Race
             bool hadChute = st.parachuteDeployed;
             int gearBefore = st.gear;
 
+            // Depois da largada ninguém pilota o pedal: acelerador a 100% até a linha, depois freio
+            // e paraquedas (se instalado). Ao jogador cabem só as trocas de marcha.
             DriverInput input;
+            bool done = crossed || wasBroken;
             if (lane.isPlayer)
             {
+                bool off = done || lane.gaveUp;
                 input = new DriverInput
                 {
-                    throttle = command.throttle,
-                    brake = command.brake,
-                    parachute = command.parachute,
-                    shiftUp = command.shiftUp ||
-                              (Setup.autoShift && CarPhysicsCalculator.ShouldShiftUp(s, st))
+                    throttle = off ? 0f : 1f,
+                    brake = off ? 1f : 0f,
+                    shiftUp = !off && (command.shiftUp ||
+                                       (Setup.autoShift && CarPhysicsCalculator.ShouldShiftUp(s, st)))
                 };
             }
             else
             {
                 input = CarPhysicsCalculator.ComputeAutoInput(s, st, lane.driver, lane.aiLaunchRpm);
-                if (crossed || wasBroken)
-                {
-                    float sinceFinish = lane.finishClock >= 0f ? Clock - lane.finishClock : 1f;
-                    input.parachute = (lane.parachuteRequired || input.parachute) &&
-                                      sinceFinish >= RaceConstants.AiChuteDelaySec;
-                }
             }
+
+            float sinceFinish = lane.finishClock >= 0f ? Clock - lane.finishClock : 1f;
+            input.parachute = done && s.hasParachute && sinceFinish >= RaceConstants.AutoChuteDelaySec;
 
             lane.lastInput = input;
             if (lane.ghost != null)
@@ -613,9 +629,13 @@ namespace RachaBrasil.Race
                 parachuteRequired = lane.parachuteRequired,
                 parachuteDeployed = st.parachuteDeployed,
                 overran = lane.overran,
+                gaveUp = lane.gaveUp,
                 tireTempAtLaunch = lane.tireTempAtLaunch,
                 run = run
             };
+
+            // Quem desistiu não completou, mesmo que já tivesse cruzado a linha.
+            if (lane.gaveUp) r.finished = false;
 
             if (r.finished)
             {
@@ -624,7 +644,8 @@ namespace RachaBrasil.Race
                 r.totalTime = lane.reactionTime + run.timeFromLaunch;
             }
 
-            if (lane.redLight) r.foul = LaneFoul.Queimou;
+            if (lane.gaveUp) r.foul = LaneFoul.Desistiu;
+            else if (lane.redLight) r.foul = LaneFoul.Queimou;
             else if (st.broken) r.foul = LaneFoul.Quebrou;
             else if (lane.neverLaunched || !lane.launched) r.foul = LaneFoul.NaoLargou;
             else if (lane.timedOut || !st.finished) r.foul = LaneFoul.NaoCompletou;
@@ -658,6 +679,8 @@ namespace RachaBrasil.Race
 
         /// <summary>
         /// Regras de vitória:
+        ///   0. Só ganha quem percorre a pista inteira. Quem não largou, desistiu ou ficou pelo
+        ///      caminho nunca vence, nem quando o outro queima; se ninguém completa, não há vencedor.
         ///   1. Queimou (pista oficial) perde na hora — "o primeiro erro é o pior".
         ///   2. Quem não completa (quebrou, não largou, parou) perde para quem completou.
         ///   3. Falta depois da chegada (paraquedas, área de escape) desclassifica em pista oficial.
@@ -684,8 +707,20 @@ namespace RachaBrasil.Race
 
             if (player.redLight != rival.redLight)
             {
-                winner = player.redLight ? 1 : 0;
-                reason = (player.redLight ? "Você queimou" : rival.driverName + " queimou") + " a largada";
+                LaneResult clean = player.redLight ? rival : player;
+                if (clean.finished)
+                {
+                    winner = clean.lane;
+                    reason = (player.redLight ? "Você queimou" : rival.driverName + " queimou") + " a largada";
+                }
+                else
+                {
+                    // O outro queimou, mas quem ficou limpo não percorreu a pista: ninguém leva.
+                    winner = -1;
+                    reason = "Sem vencedor: " +
+                             (player.redLight ? "você queimou" : rival.driverName + " queimou") + " a largada e " +
+                             (clean.isPlayer ? "você " : clean.driverName + " ") + DescribeFoul(clean.foul);
+                }
             }
             else if (player.finished != rival.finished)
             {
@@ -738,6 +773,7 @@ namespace RachaBrasil.Race
                 case LaneFoul.NaoCompletou: return "não completou a puxada";
                 case LaneFoul.SemParaquedas: return "não abriu o paraquedas obrigatório";
                 case LaneFoul.PassouDaAreaDeEscape: return "não parou na área de escape";
+                case LaneFoul.Desistiu: return "desistiu";
                 default: return "sem faltas";
             }
         }

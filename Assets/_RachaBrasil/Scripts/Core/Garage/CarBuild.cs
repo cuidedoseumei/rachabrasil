@@ -68,7 +68,7 @@ namespace RachaBrasil.Garage
             return parts[(int)slot];
         }
 
-        /// <summary>Peça do slot, ou null (só a turbina pode estar vazia).</summary>
+        /// <summary>Peça do slot, ou null (só a turbina e o paraquedas podem estar vazios).</summary>
         public PartData GetPart(PartSlot slot)
         {
             InstalledPart installed = parts[(int)slot];
@@ -85,6 +85,11 @@ namespace RachaBrasil.Garage
         public bool HasTurbo
         {
             get { return GetPart(PartSlot.Turbina) != null; }
+        }
+
+        public bool HasParachute
+        {
+            get { return GetPart(PartSlot.Paraquedas) != null; }
         }
 
         public TireType TireType
@@ -146,11 +151,17 @@ namespace RachaBrasil.Garage
             return true;
         }
 
-        /// <summary>Remove a turbina (volta a ser aspirado). Os demais slots não podem ficar vazios.</summary>
+        /// <summary>Remove a turbina (volta a ser aspirado).</summary>
         public void RemoveTurbo()
         {
             parts[(int)PartSlot.Turbina] = null;
             TuningRules.ClampTune(this);
+        }
+
+        /// <summary>Tira o paraquedas. Turbina e paraquedas são os únicos lugares que podem ficar vazios.</summary>
+        public void RemoveParachute()
+        {
+            parts[(int)PartSlot.Paraquedas] = null;
         }
 
         public void SetCondition(PartSlot slot, float condition)

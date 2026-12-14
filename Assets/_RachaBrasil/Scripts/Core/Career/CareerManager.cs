@@ -438,8 +438,9 @@ namespace RachaBrasil.Career
                     outcome.betResult = Mathf.RoundToInt(race.bet.amount * EconomyRules.DealPayout(race.bet.deal) / 10f) * 10;
                     Earn(outcome.betResult);
                 }
-                else if (result.winnerLane >= 0)
+                else if (result.winnerLane >= 0 || result.Player.gaveUp)
                 {
+                    // Perdeu para alguém — ou desistiu, que perde a aposta sempre.
                     outcome.betResult = -Mathf.Min(race.bet.amount, Profile.money);
                     Spend(-outcome.betResult);
                 }

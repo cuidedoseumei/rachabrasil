@@ -20,6 +20,10 @@ namespace RachaBrasil.Garage
         [Tooltip("Corte de giro de largada (Two-Step).")]
         public float twoStepRpm = 4000f;
 
+        [Tooltip("Pressão de turbo na largada (bar): a injeção segura essa pressão no two-step e na 1ª marcha. " +
+                 "0 = a mesma do mapa (acompanha o mapa). Precisa de turbina e injeção programável.")]
+        public float launchBoostBar;
+
         [Tooltip("Ponto de ignição relativo ao mapa seguro (graus). Positivo = mais avanço = mais potência e mais risco.")]
         public float ignitionTimingDeg;
 
@@ -31,6 +35,12 @@ namespace RachaBrasil.Garage
 
         [Tooltip("Calibragem dos pneus de tração (psi).")]
         public float tirePressurePsi = 26f;
+
+        /// <summary>Pressão de largada em vigor (bar): a configurada, ou a do mapa se não houver.</summary>
+        public float EffectiveLaunchBoostBar
+        {
+            get { return launchBoostBar > 0f ? Mathf.Min(launchBoostBar, boostBar) : boostBar; }
+        }
 
         public TuneSetup Clone()
         {
@@ -80,6 +90,12 @@ namespace RachaBrasil.Garage
         public bool hasTwoStep;
         public float twoStepMin;
         public float twoStepMax;
+
+        /// <summary>Dá para fixar a pressão de largada (turbina + injeção com two-step e controle de pressão).</summary>
+        public bool canEditLaunchBoost;
+        public float launchBoostMin;
+        /// <summary>Nunca passa da pressão do mapa.</summary>
+        public float launchBoostMax;
 
         public bool canEditTiming;
         public float timingMin;
@@ -159,6 +175,18 @@ namespace RachaBrasil.Garage
             return (injection != null && injection.hasTwoStep) || build.car.engine.hasFactoryLaunchControl;
         }
 
+        /// <summary>
+        /// Pressão de largada configurável? Precisa de turbina e de uma injeção que tenha two-step e
+        /// controle eletrônico de pressão (a injeção programável). Turbo de fábrica com launch control
+        /// de fábrica mas sem injeção programável não regula: a pressão fica na mola.
+        /// </summary>
+        public static bool CanEditLaunchBoost(CarBuild build)
+        {
+            if (!build.HasTurbo) return false;
+            PartData injection = build.GetPart(PartSlot.Injecao);
+            return injection != null && injection.hasBoostControl && injection.hasTwoStep;
+        }
+
         public static TuneLimits GetLimits(CarBuild build)
         {
             EngineSpec engine = build.car.engine;
@@ -185,6 +213,9 @@ namespace RachaBrasil.Garage
                 pressureMax = PressureMaxPsi
             };
             limits.twoStepMax = limits.revLimitMax - 200f;
+            limits.canEditLaunchBoost = CanEditLaunchBoost(build);
+            limits.launchBoostMin = BoostMinBar;
+            limits.launchBoostMax = GetEffectiveBoostBar(build);
             return limits;
         }
 
@@ -211,6 +242,13 @@ namespace RachaBrasil.Garage
                 tune.boostBar = Mathf.Clamp(tune.boostBar, limits.boostMin, limits.boostMax);
             else
                 tune.boostBar = GetEffectiveBoostBar(build);
+
+            // Pressão de largada: 0 = a mesma do mapa (e acompanha a do mapa); só guarda valor
+            // quando fica abaixo dela.
+            if (!limits.canEditLaunchBoost || tune.launchBoostBar <= 0f || tune.launchBoostBar >= tune.boostBar - 0.001f)
+                tune.launchBoostBar = 0f;
+            else
+                tune.launchBoostBar = Mathf.Max(tune.launchBoostBar, BoostMinBar);
 
             int gearCount = car.GearCount;
             bool ratiosValid = tune.gearRatios != null && tune.gearRatios.Length == gearCount;

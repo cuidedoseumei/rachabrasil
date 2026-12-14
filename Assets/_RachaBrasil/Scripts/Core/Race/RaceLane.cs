@@ -54,6 +54,8 @@ namespace RachaBrasil.Race
         public bool timedOut;
         public bool neverLaunched;
         public bool stopped;
+        /// <summary>O piloto desistiu: tira o pé, freia e a puxada não vale.</summary>
+        public bool gaveUp;
 
         // ---- IA
         internal float aiBurnoutTarget;
