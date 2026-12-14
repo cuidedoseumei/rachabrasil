@@ -448,7 +448,7 @@ namespace RachaBrasil.Game
             PerformanceSummary summary = workshop.Summary;
             int gears = tune.gearRatios != null ? tune.gearRatios.Length : 0;
             const float rowHeight = 58f;
-            float contentHeight = (6 + gears) * rowHeight + 74f;
+            float contentHeight = (7 + gears) * rowHeight + 74f;
 
             Ui.BeginScroll(rect, ref tuneScroll, contentHeight);
             float y = 0f;
@@ -472,9 +472,22 @@ namespace RachaBrasil.Game
             y += rowHeight;
 
             if (TuneRow(new Rect(0f, y, width, rowHeight), "Two-step (giro de largada)", Mathf.RoundToInt(tune.twoStepRpm) + " rpm",
-                    "Segura o giro na largada com o pé embaixo e enche a turbina", tune.twoStepRpm, limits.twoStepMin, limits.twoStepMax, 100f,
-                    limits.hasTwoStep, "Precisa de injeção programável.", out value))
+                    "Alinhado, o carro segura esse giro sozinho e enche a turbina: é só soltar o freio no verde", tune.twoStepRpm,
+                    limits.twoStepMin, limits.twoStepMax, 100f, limits.hasTwoStep, "Precisa de injeção programável.", out value))
                 workshop.SetTwoStep(value);
+            y += rowHeight;
+
+            string launchBoostWhy = !build.HasTurbo
+                ? "Carro aspirado: não há pressão para regular."
+                : "Precisa de injeção programável (two-step e controle de pressão).";
+            float launchBoost = tune.EffectiveLaunchBoostBar;
+            if (TuneRow(new Rect(0f, y, width, rowHeight), "Pressão de largada", Num(launchBoost, 2) + " bar",
+                    tune.launchBoostBar > 0f
+                        ? "Segura essa pressão no two-step e na 1ª marcha; da 2ª em diante vai para " + Num(tune.boostBar, 2) + " bar"
+                        : "Cheia (a mesma do mapa). Baixe para o carro patinar menos na saída",
+                    launchBoost, limits.launchBoostMin, Mathf.Max(limits.launchBoostMin, limits.launchBoostMax), 0.05f,
+                    limits.canEditLaunchBoost, launchBoostWhy, out value))
+                workshop.SetLaunchBoost(value);
             y += rowHeight;
 
             if (TuneRow(new Rect(0f, y, width, rowHeight), "Ponto de ignição", Signed(tune.ignitionTimingDeg, 1, "°"),
@@ -509,8 +522,11 @@ namespace RachaBrasil.Game
             if (Ui.Button(new Rect(0f, y, half, 48f), "ACERTAR A LARGADA SOZINHO", ButtonKind.Success, true, 15))
             {
                 if (workshop.AutoTuneLaunch())
-                    App.Toast("Two-step regulado em " + Mathf.RoundToInt(build.tune.twoStepRpm) + " rpm para " +
-                              workshop.ReferenceTrack.displayName + ".", UiTheme.Green);
+                    App.Toast("Two-step regulado em " + Mathf.RoundToInt(build.tune.twoStepRpm) + " rpm" +
+                              (workshop.Limits.canEditLaunchBoost
+                                  ? " e pressão de largada em " + Num(build.tune.EffectiveLaunchBoostBar, 2) + " bar"
+                                  : "") +
+                              " para " + workshop.ReferenceTrack.displayName + ".", UiTheme.Green, 4f);
                 else
                     App.Toast("Sem two-step: nesta pista, largue perto de " +
                               Mathf.RoundToInt(workshop.RecommendedLaunchRpm() / 100f) * 100 + " rpm.", UiTheme.Yellow, 4f);

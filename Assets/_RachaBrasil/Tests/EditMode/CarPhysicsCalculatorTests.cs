@@ -1,7 +1,9 @@
 using NUnit.Framework;
+using RachaBrasil.Career;
 using RachaBrasil.Data;
 using RachaBrasil.Garage;
 using RachaBrasil.Physics;
+using UnityEngine;
 
 namespace RachaBrasil.Tests
 {
@@ -615,6 +617,94 @@ namespace RachaBrasil.Tests
         }
 
         // ------------------------------------------------- uso em tempo real (Etapa 2)
+
+        // ------------------------------------------------------- pressão de largada
+
+        [Test]
+        public void LaunchBoost_NeedsTurboAndProgrammableInjection()
+        {
+            Assert.IsFalse(TuningRules.GetLimits(TestGarage.Build("golzera_quadrado_ap", "injecao_programavel")).canEditLaunchBoost,
+                "Aspirado não tem pressão para regular");
+            Assert.IsFalse(TuningRules.GetLimits(TestGarage.Build("golzera_quadrado_ap", "turbina_media")).canEditLaunchBoost,
+                "Turbina sem injeção programável fica na mola da válvula");
+            TuneLimits evo = TuningRules.GetLimits(TestGarage.Build("lancerao_evo"));
+            Assert.IsFalse(evo.canEditLaunchBoost, "Launch control de fábrica segura o giro, mas não fixa a pressão");
+
+            TuneLimits programmable = TuningRules.GetLimits(TestGarage.GolzeraTurbo(1.2f, true));
+            Assert.IsTrue(programmable.hasTwoStep);
+            Assert.IsTrue(programmable.canEditLaunchBoost);
+        }
+
+        [Test]
+        public void LaunchBoost_FollowsTheMap_UntilThePlayerLowersIt()
+        {
+            CarBuild build = TestGarage.GolzeraTurbo(1.2f, true);
+            TuningRules.ClampTune(build);
+            Assert.AreEqual(0f, build.tune.launchBoostBar, "De fábrica a pressão de largada é a do mapa");
+            Assert.AreEqual(1.2f, build.tune.EffectiveLaunchBoostBar, 1e-4f);
+
+            build.tune.launchBoostBar = 0.7f;
+            build.tune.boostBar = 1.5f;
+            TuningRules.ClampTune(build);
+            Assert.AreEqual(0.7f, build.tune.EffectiveLaunchBoostBar, 1e-4f, "Mexer no mapa não apaga a pressão de largada");
+
+            build.tune.launchBoostBar = 2.0f;
+            TuningRules.ClampTune(build);
+            Assert.AreEqual(0f, build.tune.launchBoostBar, "Nunca passa da pressão do mapa: vira \"cheia\"");
+            Assert.AreEqual(1.5f, build.tune.EffectiveLaunchBoostBar, 1e-4f);
+        }
+
+        [Test]
+        public void LaunchBoost_HoldsOnTheLineAndInFirstGear_ThenGoesToTheMapPressure()
+        {
+            CarBuild build = TestGarage.GolzeraTurbo(1.8f, true, "pneu_slick");
+            build.tune.launchBoostBar = 0.6f;
+            TuningRules.ClampTune(build);
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark);
+            Assert.IsTrue(spec.hasLaunchBoost);
+            Assert.AreEqual(0.6f, spec.launchBoostBar, 1e-4f);
+
+            RunState state = CarPhysicsCalculator.CreateRunState(spec, RaceDistance.M201, RunOptions.Prediction());
+            float dt = PhysicsConstants.FixedDt;
+            var staged = new DriverInput { throttle = 1f, twoStep = true };
+            for (int i = 0; i < 480; i++) CarPhysicsCalculator.Step(spec, state, staged, dt);
+            Assert.AreEqual(0.6f, state.boostBar, 0.03f, "No two-step a turbina enche até a pressão de largada");
+
+            CarPhysicsCalculator.Step(spec, state, new DriverInput { throttle = 1f, launch = true }, dt);
+            float maxFirst = 0f, maxLater = 0f;
+            for (int i = 0; i < 6000 && !state.finished; i++)
+            {
+                var input = new DriverInput { throttle = 1f, shiftUp = CarPhysicsCalculator.ShouldShiftUp(spec, state) };
+                CarPhysicsCalculator.Step(spec, state, input, dt);
+                if (state.gear == 1) maxFirst = Mathf.Max(maxFirst, state.boostBar);
+                else maxLater = Mathf.Max(maxLater, state.boostBar);
+            }
+
+            Assert.LessOrEqual(maxFirst, 0.6f + 0.01f, "Na 1ª marcha a injeção segura a pressão de largada");
+            Assert.Greater(maxLater, 1.6f, "Da 2ª em diante vale a pressão do mapa");
+        }
+
+        [Test]
+        public void LowerLaunchBoost_TamesTheWheelspin_AndTheLaunchTuneFindsIt()
+        {
+            TrackData track = TestGarage.Velopark;
+
+            // Turbo 1,8 bar em radial estreito: patina na saída com a pressão cheia.
+            CarBuild full = TestGarage.GolzeraTurbo(1.8f, true, "pneu_radial");
+            CarBuild tuned = full.Clone();
+            BuildPresets.TuneLaunch(tuned, track);
+            Assert.Less(tuned.tune.EffectiveLaunchBoostBar, 1.6f, "O acerto de largada baixa a pressão de quem patina");
+
+            RunResult a = TestGarage.Run(full, track, RaceDistance.M201);
+            RunResult b = TestGarage.Run(tuned, track, RaceDistance.M201);
+            Assert.Less(b.state.spinTime, a.state.spinTime, "Menos pressão na 1ª, menos patinação");
+            Assert.Less(b.elapsedTime, a.elapsedTime);
+
+            // Com pneu que dá conta, a pressão de largada fica cheia.
+            CarBuild grippy = TestGarage.GolzeraTurbo(1.8f, true, "pneu_radial_largo");
+            BuildPresets.TuneLaunch(grippy, track);
+            Assert.AreEqual(0f, grippy.tune.launchBoostBar, "Quem não patina larga com a pressão cheia");
+        }
 
         [Test]
         public void Step_DrivenManually_StagesLaunchesShiftsAndFinishes()

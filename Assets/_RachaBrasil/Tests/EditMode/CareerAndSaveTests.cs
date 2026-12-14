@@ -488,6 +488,7 @@ namespace RachaBrasil.Tests
             workshop.BuyOrInstall(Db.GetPart("cambio_forjado"), out reason);
             workshop.SetFuel(FuelType.Etanol, out reason);
             workshop.SetBoost(1.3f);
+            workshop.SetLaunchBoost(0.9f);
             workshop.SetTiming(2f);
             workshop.SetGearRatio(0, 3.1f);
             profile.ActiveCar.SetCondition(PartSlot.Turbina, 0.42f);
@@ -521,6 +522,7 @@ namespace RachaBrasil.Tests
             Assert.AreEqual(0.42f, after.GetCondition(PartSlot.Turbina), 1e-4f);
             Assert.AreEqual(FuelType.Etanol, after.fuel);
             Assert.AreEqual(1.3f, after.tune.boostBar, 1e-4f);
+            Assert.AreEqual(0.9f, after.tune.EffectiveLaunchBoostBar, 1e-4f);
             Assert.AreEqual(2f, after.tune.ignitionTimingDeg, 1e-4f);
             Assert.AreEqual(3.1f, after.tune.gearRatios[0], 1e-4f);
             Assert.AreEqual(original.storedParts.Count, profile.storedParts.Count);

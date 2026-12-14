@@ -78,7 +78,7 @@ de `Scripts/Core` e `Tests/EditMode` (não há cópia), usando um stub mínimo d
 | Arquivo | Responsabilidade |
 |---------|------------------|
 | `CarBuild.cs` | O carro **do jogador**: carro base + peça instalada por slot com durabilidade (0–1) + combustível + acerto. Instalar/remover peça, aplicar desgaste e quebra, custo e execução de reparo, clonar (para "testar antes de comprar"). |
-| `TuneSetup.cs` | Acerto fino (Nível 2): pressão de turbo, corte de giro, two-step, ponto, relações, diferencial, calibragem. `TuningRules` diz o que cada peça libera e os limites (`GetLimits`, `ClampTune`). |
+| `TuneSetup.cs` | Acerto fino (Nível 2): pressão de turbo, corte de giro, two-step, pressão de largada, ponto, relações, diferencial, calibragem. `TuningRules` diz o que cada peça libera e os limites (`GetLimits`, `ClampTune`). |
 
 ### 3.3 Física — `Scripts/Core/Physics` (namespace `RachaBrasil.Physics`)
 
@@ -136,7 +136,7 @@ As regras da corrida, sem cena e sem MonoBehaviour (seção 6).
 
 | Arquivo | Responsabilidade |
 |---------|------------------|
-| `TuningManager.cs` | Uma sessão de oficina sobre um `CarBuild`. Com `PlayerProfile` é a carreira (cobra, guarda a peça tirada, vende usada, conserta); sem perfil é o modo livre (tudo de graça, nada gasta). `GetOffers(slot)` lista as peças com preço e motivo de bloqueio; `Preview(peça ou combustível)` devolve um `BuildComparison` (cv, kgfm, tempo e risco antes/depois) sem mexer no carro; `Set*` são o acerto (Nível 2), sempre dentro de `Limits`; `AutoTuneLaunch` acerta two-step e calibragem; `Repair`/`RepairAll`; `Summary` é o `PerformanceSummary` do carro na pista de referência; o evento `Changed` avisa a tela. |
+| `TuningManager.cs` | Uma sessão de oficina sobre um `CarBuild`. Com `PlayerProfile` é a carreira (cobra, guarda a peça tirada, vende usada, conserta); sem perfil é o modo livre (tudo de graça, nada gasta). `GetOffers(slot)` lista as peças com preço e motivo de bloqueio; `Preview(peça ou combustível)` devolve um `BuildComparison` (cv, kgfm, tempo e risco antes/depois) sem mexer no carro; `Set*` são o acerto (Nível 2), sempre dentro de `Limits`; `AutoTuneLaunch` acerta o giro do two-step e, com turbina e injeção programável, a pressão de largada; `Repair`/`RepairAll`; `Summary` é o `PerformanceSummary` do carro na pista de referência; o evento `Changed` avisa a tela. |
 
 ### 3.6 Carreira — `Scripts/Core/Career` (namespace `RachaBrasil.Career`)
 
@@ -243,15 +243,16 @@ O teste `Dyno_EveryStockCar_MatchesFactorySheet` garante isso para os 17 carros 
 | **Miolo** | Original · Forjado · Forjado Pro | Torque que pistão/biela aguentam (1× / 2,2× / 4×), pressão segura (1× / 2,4× / 4×), giro seguro (+0 / +600 / +1200 rpm). |
 | **Cabeçote/Comando** | Original · Comando Bravo · Trabalhado · Competição | Fluxo (+10% / +22% / +34%), desloca a faixa de potência para cima (+500 / +1000 / +1500 rpm), perde torque em baixa, sobe o giro seguro. |
 | **Turbina** | Original (só carro turbo de fábrica) · Pequena · Média · Grande Roletada | Pressão máxima (1,6 / 2,4 / 3,6 bar), vazão máxima em cv (300 / 560 / 1150), fluxo de escape para encher (5000 / 8000 / 11500), tempo de resposta. |
-| **Injeção** | Original · Programável "FuelTéqui FT-300" · Programável Pro | Libera pressão, ponto, corte e two-step; vazão dos bicos (≈135% da potência original / 520 cv / 2600 cv). |
+| **Injeção** | Original · Programável "FuelTéqui FT-300" · Programável Pro | Libera pressão (inclusive a de largada), ponto, corte e two-step; vazão dos bicos (≈135% da potência original / 520 cv / 2600 cv). |
 | **Câmbio** | Original · Forjado · Engate Rápido | Torque que aguenta (1× / 2,6× / 4,5×), tempo de troca (original / 0,32 s / 0,09 s sem tirar o pé), libera editar relações. |
 | **Suspensão** | Original · Rosca · Drag com Wheelie Bar | Uso da transferência de peso, o quanto copia pista irregular, barra anti-empinada. |
 | **Pneus** | Rua · Radial · Radial Largo · Slick | Atrito base (rua = do carro / 1,50 / 1,50 / 2,30), dependência do tratamento da pista, largura, pressão ideal, janela de temperatura do burnout, perda ao patinar. |
 
-Nível 2 (acerto fino, `TuneSetup`): pressão de turbo, corte de giro e two-step, ponto de ignição
-(±10°), relações de marcha e diferencial, calibragem dos pneus. `TuningRules.GetLimits` informa o que
-está liberado: sem injeção programável a pressão fica na mola da wastegate e não há two-step; sem
-câmbio forjado as relações são as de fábrica.
+Nível 2 (acerto fino, `TuneSetup`): pressão de turbo, corte de giro e two-step, pressão de largada,
+ponto de ignição (±10°), relações de marcha e diferencial, calibragem dos pneus. `TuningRules.GetLimits`
+informa o que está liberado: sem injeção programável a pressão fica na mola da wastegate e não há
+two-step nem pressão de largada (carro com launch control de fábrica tem two-step, mas não fixa a
+pressão); sem câmbio forjado as relações são as de fábrica.
 
 ### 4.3 Combustíveis
 
@@ -374,6 +375,24 @@ pressão real: atraso de 1ª ordem com o tempo de resposta da turbina (cai devag
 
 O two-step aumenta o fluxo em 35% com o carro parado (ponto atrasado joga calor no escape), então dá
 para largar com pressão. Sem two-step, acelerando parado, o fluxo vale só 40%.
+
+**Pressão de largada** (`TuneSetup.launchBoostBar`, turbina + injeção programável): a injeção põe um
+teto na pressão no two-step e na 1ª marcha (`LaunchBoostCap`); da 2ª em diante vale a do mapa. 0 quer
+dizer "cheia" (a do mapa, e acompanha o mapa). Serve para o carro forte não virar fumaça na saída, já
+que depois da largada o acelerador é sempre 100%. `FindBestLaunchBoost` procura, da pressão cheia para
+baixo, a pressão (e o giro do two-step para cada uma) que dá a puxada mais rápida, e só baixa se ganhar
+tempo. Medido nos 201 m (`dotnet run -- launch` no BalanceSim):
+
+| Carro | Pista e pneu | Pressão cheia | Pressão de largada acertada |
+|-------|--------------|---------------|-----------------------------|
+| Golzera turbo 1,8 bar | Velopark, radial | 8,88 s, 60 pés 2,34 s, patina 12% | 0,90 bar: 8,88 s, 60 pés 2,31 s, patina 0% |
+| Golzera turbo 1,8 bar | Reta 011, radial | 10,52 s, patina 76% | 0,55 bar: 10,39 s, patina 69% |
+| Opalão bólido 2,5 bar | Velopark, radial largo | 7,22 s, patina 89% | 0,75 bar: 7,09 s, patina 78% |
+| Opalão bólido 2,5 bar | Reta 011, slick | 7,25 s, patina 90% | 0,75 bar: 7,14 s, patina 79% |
+| Golzera turbo 1,8 bar | Velopark, radial largo | 8,85 s, patina 6% | fica cheia |
+
+O ganho é de até ~0,13 s: a pressão de largada ajuda a sair, mas não substitui pneu. Os adversários
+com injeção programável também saem com a largada acertada (`BuildPresets.TuneLaunch`).
 
 Resultado medido (Corsinha 1.0, etanol, 1,2 bar, 201 m): turbina pequena enche a 4500 rpm, 129 cv,
 10,39 s; média não enche, 108 cv, 11,91 s; grande roletada 68 cv, 12,68 s. As mesmas três turbinas no
@@ -526,14 +545,16 @@ Detalhes que valem a pena saber:
   cerca de 2 s e soltar desce. É o que permite escolher o giro de largada com um botão digital.
   Depois da largada o pedal é imediato. Largar com o giro no corte faz patinar; o painel sugere o
   giro (`FindBestLaunchRpm`) quando o carro não tem two-step.
-- **Two-step.** Com injeção programável, o two-step segura o giro no valor do acerto com o pé no
-  fundo e enche a turbina parado.
+- **Two-step.** Com injeção programável (ou launch control de fábrica), o giro de largada fica fixo no
+  acerto: alinhado e com o two-step ligado (`T`), o carro segura esse giro sozinho, sem o jogador
+  pisar, e enche a turbina parado. O jogador só solta o freio no verde. Desligado, o giro volta a ser
+  no pé.
 - **Tipos de largada (`TreeMode`).** Completo: três âmbares, um a cada 0,5 s, e o verde. Pro: os três
   âmbares juntos e o verde 0,4 s depois. Lanterna (No Prep): sem contagem, a luz acende entre 1,0 e
   3,5 s depois de os dois alinharem.
 - **Reação.** Tempo do verde até o jogador soltar. Negativo = saiu antes do verde.
 - **Adversário.** Usa o mesmo motor de física com um `DriverProfile` (habilidade de 0 a 1): reação,
-  giro de largada, controle de patinação e ponto de troca. Em pista oficial ele queima a largada em
+  giro de largada e ponto de troca (depois da largada o acelerador dele também é 100%). Em pista oficial ele queima a largada em
   4% das vezes.
 
 ### 6.3 Faltas e vencedor
@@ -672,7 +693,7 @@ inicial, botões de toque no computador) ficam em `SettingsScreen` e no save.
 | Aba | O que faz |
 |-----|-----------|
 | **Peças** (Nível 1) | Sete slots: miolo, cabeçote, turbina, injeção, câmbio, suspensão, pneus. Cada oferta mostra o preço e, antes de comprar, a diferença que ela faz **neste carro**: cv, kgfm, tempo na pista de referência e risco. Comprar monta na hora; a peça que sai fica guardada e pode ser remontada de graça ou vendida usada. "Tirar a turbina" devolve o carro às categorias de aspirado. |
-| **Acerto** (Nível 2) | Pressão do turbo, corte de giro, two-step, ponto de ignição, pressão dos pneus, diferencial e cada marcha. Cada controle só aparece ativo se o carro tem a peça que o permite (injeção programável para pressão, ponto e two-step; câmbio que aceite engrenagens sob medida para as relações). "Acertar a largada sozinho" procura two-step e calibragem. |
+| **Acerto** (Nível 2) | Pressão do turbo, corte de giro, two-step, ponto de ignição, pressão dos pneus, diferencial e cada marcha. Cada controle só aparece ativo se o carro tem a peça que o permite (injeção programável para pressão, ponto e two-step; câmbio que aceite engrenagens sob medida para as relações). A pressão de largada aparece com turbina e injeção programável. "Acertar a largada sozinho" procura o giro do two-step e a pressão de largada. |
 | **Combustível** | Gasolina, álcool, metanol e nitrometano, com o ganho previsto e o custo por puxada. Metanol e nitrometano exigem injeção programável. |
 | **Reparos** | Condição de cada peça e o preço do conserto; "Revisão completa" conserta tudo. |
 

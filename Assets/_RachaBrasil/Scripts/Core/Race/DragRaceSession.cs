@@ -315,7 +315,11 @@ namespace RachaBrasil.Race
             bool launchNow = false;
             if (lane.isPlayer)
             {
-                input = new DriverInput { throttle = command.throttle, twoStep = command.twoStep };
+                // Com two-step (injeção programável) o giro de largada é o da oficina: alinhado, a
+                // injeção segura esse giro sozinha e o jogador só solta o freio no verde. Sem
+                // two-step (ou com ele desligado) o giro é no pé.
+                bool twoStep = command.twoStep && lane.spec.hasTwoStep;
+                input = new DriverInput { throttle = twoStep ? 1f : command.throttle, twoStep = twoStep };
                 armed = command.clutchHeld;
                 // Depois que o pinheirinho armou, soltar o freio/embreagem É largar.
                 if (Tree.IsActive) launchNow = !command.clutchHeld;

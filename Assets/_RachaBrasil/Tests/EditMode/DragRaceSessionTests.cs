@@ -96,6 +96,32 @@ namespace RachaBrasil.Tests
         // ------------------------------------------------------------- fases
 
         [Test]
+        public void TwoStep_HoldsTheLaunchRpmFromTheWorkshop_WithoutThePedal()
+        {
+            foreach (bool twoStepOn in new[] { true, false })
+            {
+                CarBuild build = TestGarage.GolzeraTurbo(1.2f, true);
+                build.tune.twoStepRpm = 4500f;
+                var session = new DragRaceSession(Setup("velopark", RaceDistance.M201, build, null));
+                var driver = new TestDriver();
+                for (int i = 0; i < 120 * 240 && !session.IsFinished; i++)
+                {
+                    PlayerCommand cmd = driver.Command(session);
+                    cmd.twoStep = twoStepOn;
+                    if (session.Player.stage == LaneStage.Staged) cmd.throttle = 0f;  // pé fora do acelerador
+                    session.Tick(cmd);
+                }
+
+                Assert.IsTrue(session.IsFinished);
+                float launchRpm = session.Player.state.launchRpm;
+                if (twoStepOn)
+                    Assert.AreEqual(4500f, launchRpm, 50f, "Com o two-step o giro de largada é o da oficina, sem pisar");
+                else
+                    Assert.Less(launchRpm, 1500f, "Sem two-step e sem pé o carro larga em marcha lenta");
+            }
+        }
+
+        [Test]
         public void Race_GoesThroughTheFourPhases_InOrder()
         {
             var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,

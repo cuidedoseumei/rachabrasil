@@ -153,12 +153,27 @@ namespace RachaBrasil.Career
             if (prep >= CarPrep.TurboForte) Install(database, build, "paraquedas_arrancada");
         }
 
-        /// <summary>Regula o two-step no giro em que o carro sai melhor na pista (se tiver two-step).</summary>
-        public static void TuneLaunch(CarBuild build, TrackData track)
+        /// <summary>
+        /// Regula o two-step no giro em que o carro sai melhor na pista (se tiver two-step) e, com
+        /// turbina e injeção programável, também a pressão de largada.
+        /// </summary>
+        public static void TuneLaunch(CarBuild build, TrackData track, RaceDistance distance = RaceDistance.M201)
         {
             if (track == null || !TuningRules.HasTwoStep(build)) return;
             VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
-            build.tune.twoStepRpm = Mathf.Round(CarPhysicsCalculator.FindBestLaunchRpm(spec, DriverProfile.Ideal()) / 50f) * 50f;
+            float rpm;
+            if (spec.hasLaunchBoost)
+            {
+                if (!track.Supports(distance)) distance = track.supports201 ? RaceDistance.M201 : RaceDistance.M402;
+                float boost = CarPhysicsCalculator.FindBestLaunchBoost(spec, DriverProfile.Ideal(), distance, -1f, out rpm);
+                build.tune.launchBoostBar = boost >= spec.targetBoostBar - 0.001f ? 0f : Mathf.Round(boost / 0.05f) * 0.05f;
+            }
+            else
+            {
+                rpm = CarPhysicsCalculator.FindBestLaunchRpm(spec, DriverProfile.Ideal());
+            }
+
+            build.tune.twoStepRpm = Mathf.Round(rpm / 50f) * 50f;
             TuningRules.ClampTune(build);
         }
 

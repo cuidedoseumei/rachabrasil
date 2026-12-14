@@ -59,6 +59,10 @@ namespace RachaBrasil.Physics
         public float spoolFullFlow;
         public float spoolStartFlow;
         public float spoolTimeSec;
+        /// <summary>A injeção limita a pressão na largada (two-step e 1ª marcha) em <see cref="launchBoostBar"/>.</summary>
+        public bool hasLaunchBoost;
+        /// <summary>Pressão de largada (bar). Só vale com <see cref="hasLaunchBoost"/>.</summary>
+        public float launchBoostBar;
 
         // ---- combustível
         public float fuelFlowCapCv;

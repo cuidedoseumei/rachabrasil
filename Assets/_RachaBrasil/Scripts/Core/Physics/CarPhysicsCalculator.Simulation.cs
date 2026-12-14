@@ -1,5 +1,6 @@
 using System;
 using RachaBrasil.Data;
+using RachaBrasil.Garage;
 using UnityEngine;
 
 namespace RachaBrasil.Physics
@@ -107,7 +108,7 @@ namespace RachaBrasil.Physics
             // ------------------------------------------------------------- turbo
             // Troca comum tira o pé (a pressão cai); engate rápido mantém a turbina cheia.
             float boostThrottle = shifting && !s.powerShift ? 0f : throttle;
-            st.boostBar = UpdateBoost(s, st.boostBar, rpm, boostThrottle, 1f, dt);
+            st.boostBar = UpdateBoost(s, st.boostBar, rpm, boostThrottle, 1f, dt, LaunchBoostCap(s, st));
 
             // ------------------------------------------------------------- motor
             float lean = 0f;
@@ -239,7 +240,7 @@ namespace RachaBrasil.Physics
             if (st.rpm > st.maxRpm) st.maxRpm = st.rpm;
 
             float flowBonus = twoStep ? PhysicsConstants.TwoStepSpoolBonus : PhysicsConstants.NoLoadSpoolFactor;
-            st.boostBar = UpdateBoost(s, st.boostBar, st.rpm, throttle, flowBonus, dt);
+            st.boostBar = UpdateBoost(s, st.boostBar, st.rpm, throttle, flowBonus, dt, LaunchBoostCap(s, st));
 
             if (input.launch)
             {
@@ -448,6 +449,58 @@ namespace RachaBrasil.Physics
 
             s.twoStepRpm = tunedTwoStep;
             return bestRpm;
+        }
+
+        /// <summary>
+        /// Acerto da largada de quem tem injeção programável: procura a pressão de largada (e, para
+        /// cada uma, o melhor giro do two-step) que dá a puxada mais rápida. Carro forte em pneu fraco
+        /// sai melhor com menos pressão na 1ª marcha; carro que não patina fica com a pressão cheia.
+        /// Sem pressão de largada configurável, devolve a do carro e só acha o giro.
+        /// </summary>
+        public static float FindBestLaunchBoost(VehicleSpec s, DriverProfile driver, RaceDistance distance, float tireTemp01,
+            out float bestRpm)
+        {
+            if (driver == null) driver = DriverProfile.Ideal();
+            if (!s.hasTurbo || !s.hasLaunchBoost || !s.hasTwoStep)
+            {
+                bestRpm = FindBestLaunchRpm(s, driver, tireTemp01);
+                return s.launchBoostBar;
+            }
+
+            float tunedRpm = s.twoStepRpm;
+            float tunedBoost = s.launchBoostBar;
+            RunOptions options = RunOptions.Prediction();
+            options.tireTemp01 = tireTemp01;
+
+            const int steps = 10;
+            float top = s.targetBoostBar;
+            float low = Mathf.Max(TuningRules.BoostMinBar, top * 0.3f);
+            float bestBoost = top;
+            float bestTime = float.MaxValue;
+            bestRpm = tunedRpm;
+
+            // Da pressão cheia para baixo: só baixa se ganhar tempo de verdade.
+            for (int i = steps; i >= 0; i--)
+            {
+                float boost = Mathf.Round(Mathf.Lerp(low, top, i / (float)steps) / 0.05f) * 0.05f;
+                s.launchBoostBar = Mathf.Clamp(boost, TuningRules.BoostMinBar, top);
+                float rpm = FindBestLaunchRpm(s, driver, tireTemp01);
+                s.twoStepRpm = Mathf.Clamp(rpm, s.idleRpm + 600f, s.revLimitRpm - 200f);
+
+                RunState st = CreateRunState(s, distance, options);
+                RunAuto(s, st, driver, rpm, st.targetDistanceM);
+                float time = st.finished && !st.broken ? st.finishTimeFromLaunch : float.MaxValue;
+                if (time < bestTime - 0.002f)
+                {
+                    bestTime = time;
+                    bestBoost = s.launchBoostBar;
+                    bestRpm = rpm;
+                }
+            }
+
+            s.twoStepRpm = tunedRpm;
+            s.launchBoostBar = tunedBoost;
+            return bestBoost;
         }
 
         private static void RunAuto(VehicleSpec s, RunState st, DriverProfile driver, float launchRpm, float stopDistanceM)

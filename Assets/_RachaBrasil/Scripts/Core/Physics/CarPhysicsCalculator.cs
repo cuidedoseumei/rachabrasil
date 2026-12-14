@@ -189,6 +189,11 @@ namespace RachaBrasil.Physics
                 }
 
                 s.spoolStartFlow = s.spoolFullFlow * PhysicsConstants.SpoolStartFraction;
+
+                s.hasLaunchBoost = limits.canEditLaunchBoost;
+                s.launchBoostBar = s.hasLaunchBoost && tune.launchBoostBar > 0f
+                    ? Mathf.Clamp(tune.launchBoostBar, TuningRules.BoostMinBar, s.targetBoostBar)
+                    : s.targetBoostBar;
             }
 
             // -------------------------------------------------------- transmissão
@@ -352,10 +357,22 @@ namespace RachaBrasil.Physics
         /// Atraso dinâmico da turbina (turbo lag): a pressão persegue o valor de regime com uma
         /// constante de tempo que cresce quando o fluxo de escape é baixo.
         /// </summary>
-        public static float UpdateBoost(VehicleSpec s, float currentBoostBar, float rpm, float throttle, float flowBonus, float dt)
+        /// <param name="capBar">Teto da injeção (pressão de largada); sem teto = <see cref="float.MaxValue"/>.</param>
+        /// <summary>
+        /// Teto de pressão que a injeção programável impõe na largada: no two-step e na 1ª marcha a
+        /// turbina fica na pressão de largada; da 2ª em diante vale a pressão do mapa.
+        /// </summary>
+        public static float LaunchBoostCap(VehicleSpec s, RunState st)
+        {
+            if (!s.hasTurbo || !s.hasLaunchBoost) return float.MaxValue;
+            return !st.launched || st.gear <= 1 ? s.launchBoostBar : float.MaxValue;
+        }
+
+        public static float UpdateBoost(VehicleSpec s, float currentBoostBar, float rpm, float throttle, float flowBonus, float dt,
+            float capBar = float.MaxValue)
         {
             if (!s.hasTurbo) return 0f;
-            float target = SteadyBoostBar(s, rpm, throttle, flowBonus);
+            float target = Mathf.Min(SteadyBoostBar(s, rpm, throttle, flowBonus), capBar);
             float tau;
             if (target > currentBoostBar)
             {

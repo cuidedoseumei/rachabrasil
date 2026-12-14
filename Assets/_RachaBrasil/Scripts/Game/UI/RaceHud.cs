@@ -271,15 +271,22 @@ namespace RachaBrasil.Game
                     if (player.stage == LaneStage.RollingToLine) line = "Indo para a linha de largada...";
                     else if (player.stage == LaneStage.PreStaged)
                         line = touch ? "PRE-STAGE: segure o FREIO para entrar no Stage" : "PRE-STAGE: segure [ESPAÇO] para entrar no Stage";
+                    else if (player.spec.hasTwoStep && (input == null || input.TwoStepOn))
+                        line = "Alinhado! O 2-step segura " + Mathf.RoundToInt(player.spec.twoStepRpm) + " rpm sozinho";
                     else if (launchHintRpm > 0f)
                         line = "Alinhado! Suba o giro para perto de " + Mathf.RoundToInt(launchHintRpm / 100f) * 100 + " rpm";
                     else line = session.Setup.IsSolo ? "Alinhado! Segure firme..." : "Alinhado! Esperando o adversário...";
                     break;
                 case RacePhase.Tree:
                     title = session.Tree.Mode == TreeMode.Lanterna ? "FASE 2 · LANTERNA" : "FASE 2 · PINHEIRINHO";
-                    line = touch
-                        ? "Segure FREIO + ACELERADOR e SOLTE o freio no verde!"
-                        : "Suba o giro com [W], segurando [ESPAÇO] — SOLTE o espaço no verde!";
+                    if (player.spec.hasTwoStep && (input == null || input.TwoStepOn))
+                        line = touch
+                            ? "O 2-step segura o giro: SOLTE o FREIO no verde!"
+                            : "O 2-step segura o giro: SOLTE o [ESPAÇO] no verde!";
+                    else
+                        line = touch
+                            ? "Segure FREIO + ACELERADOR e SOLTE o freio no verde!"
+                            : "Suba o giro com [W], segurando [ESPAÇO] — SOLTE o espaço no verde!";
                     break;
                 case RacePhase.Running:
                     title = "FASE 3 · PUXADA";
@@ -343,8 +350,11 @@ namespace RachaBrasil.Game
             float right = panel.x + 300f;
             if (spec.hasTurbo)
             {
-                Text(new Rect(right, panel.y + 36f, 190f, 22f), "Turbo " + Seconds(Mathf.Max(0f, player.BoostBar), 2) + " bar", 16,
-                    new Color(0.6f, 0.9f, 1f), TextAnchor.MiddleLeft);
+                // Pressão de largada (injeção programável): vale no two-step e na 1ª marcha.
+                bool launchCap = spec.hasLaunchBoost && spec.launchBoostBar < spec.targetBoostBar - 0.01f &&
+                                 (player.state == null || !player.state.launched || player.state.gear <= 1);
+                Text(new Rect(right, panel.y + 36f, 190f, 22f), "Turbo " + Seconds(Mathf.Max(0f, player.BoostBar), 2) + " bar" +
+                    (launchCap ? " (largada)" : ""), 16, new Color(0.6f, 0.9f, 1f), TextAnchor.MiddleLeft);
                 float maxBoost = Mathf.Max(0.3f, spec.targetBoostBar);
                 Box(new Rect(right, panel.y + 60f, 186f, 8f), new Color(0.16f, 0.16f, 0.18f));
                 Box(new Rect(right, panel.y + 60f, 186f * Mathf.Clamp01(player.BoostBar / maxBoost), 8f), new Color(0.35f, 0.8f, 1f));
@@ -354,7 +364,8 @@ namespace RachaBrasil.Game
             {
                 bool on = input == null || input.TwoStepOn;
                 bool active = player.state != null && player.state.twoStepActive;
-                Text(new Rect(right, panel.y + 72f, 190f, 20f), "2-step " + (on ? "LIGADO" : "desligado") + "  [T]", 14,
+                Text(new Rect(right, panel.y + 72f, 190f, 20f), "2-step " + Mathf.RoundToInt(spec.twoStepRpm) + " · " +
+                    (on ? "LIGADO" : "desligado") + " [T]", 14,
                     active ? new Color(1f, 0.6f, 0.15f) : (on ? Color.white : new Color(0.6f, 0.6f, 0.6f)), TextAnchor.MiddleLeft);
             }
 
@@ -374,7 +385,7 @@ namespace RachaBrasil.Game
             if (shiftLight && session.Phase == RacePhase.Running && !session.Setup.autoShift && blink)
                 Text(new Rect(cx - 150f, panel.y - 54f, 300f, 46f), "TROCA!", 40, new Color(0.35f, 0.8f, 1f), TextAnchor.MiddleCenter);
             if (player.state != null && player.state.wheelSpinning && session.Phase == RacePhase.Running)
-                Text(new Rect(cx - 250f, 100f, 500f, 26f), "PATINANDO — alivia o pé!", 20, new Color(1f, 0.8f, 0.2f), TextAnchor.MiddleCenter);
+                Text(new Rect(cx - 250f, 100f, 500f, 26f), "PATINANDO!", 20, new Color(1f, 0.8f, 0.2f), TextAnchor.MiddleCenter);
         }
 
         /// <summary>Barra de temperatura dos pneus, com a Zona Ideal em verde.</summary>
