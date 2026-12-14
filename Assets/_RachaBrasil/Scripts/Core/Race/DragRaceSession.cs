@@ -418,6 +418,7 @@ namespace RachaBrasil.Race
             bool wasBroken = st.broken;
             bool hadChute = st.parachuteDeployed;
             int gearBefore = st.gear;
+            int symptomBefore = st.symptomLevel;
 
             DriverInput input;
             if (lane.isPlayer)
@@ -451,6 +452,8 @@ namespace RachaBrasil.Race
 
             if (st.gear != gearBefore) Raise(RaceEventType.Shifted, lane.index, st.gear);
             if (st.parachuteDeployed && !hadChute) Raise(RaceEventType.ParachuteOpened, lane.index);
+            if (st.symptomLevel > symptomBefore && !st.broken)
+                Raise(RaceEventType.Symptom, lane.index, RaceEvent.PackSymptom(st.symptomLevel, st.symptomCause));
             if (st.broken && !wasBroken) Raise(RaceEventType.Broke, lane.index, (int)st.failure);
 
             if (st.finished && !crossed)

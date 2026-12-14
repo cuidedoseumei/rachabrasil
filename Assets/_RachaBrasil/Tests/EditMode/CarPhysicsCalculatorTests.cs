@@ -495,6 +495,96 @@ namespace RachaBrasil.Tests
                 CarPhysicsCalculator.EstimateBreakdown(freshSpec, RaceDistance.M201).engineRisk * 1.5f);
         }
 
+        [Test]
+        public void WornForgedInternals_StartToBreak()
+        {
+            CarBuild fresh = TestGarage.GolzeraTurbo(2.2f, true);
+            CarBuild worn = TestGarage.GolzeraTurbo(2.2f, true);
+            worn.SetCondition(PartSlot.Miolo, 0.1f);
+
+            float freshRisk = CarPhysicsCalculator.EstimateBreakdown(CarPhysicsCalculator.BuildSpec(fresh, TestGarage.Velopark), RaceDistance.M201).torqueRisk;
+            float wornRisk = CarPhysicsCalculator.EstimateBreakdown(CarPhysicsCalculator.BuildSpec(worn, TestGarage.Velopark), RaceDistance.M201).torqueRisk;
+            Assert.Less(freshRisk, 0.01f, "Forjado novo a 2,2 bar continua seguro");
+            Assert.Greater(wornRisk, 0.05f, "Forjado no fim da vida não pode ser imortal");
+        }
+
+        [Test]
+        public void Predictions_HaveNoSymptoms_AndRealRunsWarnBeforeBreaking()
+        {
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(TestGarage.GolzeraTurbo(1.8f, false), TestGarage.Velopark);
+            RunResult prediction = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, null, RunOptions.Prediction());
+            Assert.AreEqual(0, prediction.state.symptomLevel);
+            Assert.AreEqual(0f, prediction.state.Distress, 0f);
+
+            int broken = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                RunResult run = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, null, RunOptions.Race(seed, -1f));
+                if (!run.IsDnf) continue;
+                broken++;
+                Assert.GreaterOrEqual(run.state.symptomLevel, 1, "Semente " + seed + " quebrou sem sintoma");
+            }
+
+            Assert.Greater(broken, 20);
+        }
+
+        [Test]
+        public void WornTurbo_SpoolsSlower_AndCanBlow()
+        {
+            CarBuild fresh = TestGarage.GolzeraTurbo(1.8f, true);
+            CarBuild worn = TestGarage.GolzeraTurbo(1.8f, true);
+            worn.SetCondition(PartSlot.Turbina, 0.1f);
+
+            VehicleSpec freshSpec = CarPhysicsCalculator.BuildSpec(fresh, TestGarage.Velopark);
+            VehicleSpec wornSpec = CarPhysicsCalculator.BuildSpec(worn, TestGarage.Velopark);
+            Assert.Greater(wornSpec.spoolTimeSec, freshSpec.spoolTimeSec);
+            Assert.Less(wornSpec.turboFlowCapCv, freshSpec.turboFlowCapCv);
+
+            BreakdownReport freshRisk = CarPhysicsCalculator.EstimateBreakdown(freshSpec, RaceDistance.M201);
+            BreakdownReport wornRisk = CarPhysicsCalculator.EstimateBreakdown(wornSpec, RaceDistance.M201);
+            Assert.AreEqual(0f, freshRisk.turboRisk, 0f);
+            Assert.Greater(wornRisk.turboRisk, 0.10f);
+            Assert.AreEqual(FailureType.TurbinaEstourou, wornRisk.mostLikelyFailure);
+
+            worn.ApplyWear(null, FailureType.TurbinaEstourou);
+            Assert.AreEqual(0f, worn.GetCondition(PartSlot.Turbina), 0f);
+        }
+
+        [Test]
+        public void WornInjection_LeansTheMixture_AndKnocksOnTheEdge()
+        {
+            CarBuild fresh = TestGarage.GolzeraTurbo(1.0f, true);
+            fresh.fuel = FuelType.GasolinaPremium;
+            fresh.tune.ignitionTimingDeg = 0f;
+            CarBuild worn = fresh.Clone();
+            worn.SetCondition(PartSlot.Injecao, 0.1f);
+
+            PerformanceSummary freshSummary = CarPhysicsCalculator.Evaluate(fresh, TestGarage.Velopark, RaceDistance.M201);
+            PerformanceSummary wornSummary = CarPhysicsCalculator.Evaluate(worn, TestGarage.Velopark, RaceDistance.M201);
+            Assert.Less(freshSummary.breakdown.knockRisk, 0.005f);
+            Assert.Greater(wornSummary.breakdown.knockRisk, 0.05f);
+            Assert.Less(wornSummary.dyno.peakPowerCv, freshSummary.dyno.peakPowerCv);
+            // Não é falta de vazão: não pode mandar trocar os bicos por maiores.
+            Assert.IsFalse(TestGarage.HasWarning(wornSummary, BuildWarningType.BicosInsuficientes));
+            Assert.IsTrue(TestGarage.HasWarning(wornSummary, BuildWarningType.PecaGasta));
+        }
+
+        [Test]
+        public void WornSuspension_LaunchesWorse()
+        {
+            CarBuild fresh = TestGarage.Build("opalao_4100", "miolo_forjado", "injecao_programavel",
+                "turbina_grande_roletada", "cambio_forjado", "pneu_slick", "suspensao_drag");
+            fresh.fuel = FuelType.Etanol;
+            fresh.tune.boostBar = 1.5f;
+            fresh.tune.twoStepRpm = 3500f;
+            CarBuild worn = fresh.Clone();
+            worn.SetCondition(PartSlot.Suspensao, 0.1f);
+
+            float freshSixty = TestGarage.Run(fresh, TestGarage.Track("londrina"), RaceDistance.M201).time60ft;
+            float wornSixty = TestGarage.Run(worn, TestGarage.Track("londrina"), RaceDistance.M201).time60ft;
+            Assert.Greater(wornSixty, freshSixty);
+        }
+
         // ------------------------------------------------- paraquedas e frenagem
 
         [Test]

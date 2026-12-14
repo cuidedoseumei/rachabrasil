@@ -29,6 +29,8 @@ namespace RachaBrasil.Tests
             /// <summary>Tempo parado no Pre-Stage antes de alinhar (s).</summary>
             public float waitAtPreStage;
             public float throttleControl = 1f;
+            /// <summary>Tira o pé de vez quando o carro dá o primeiro sinal de quebra.</summary>
+            public bool liftOnSymptom;
 
             private readonly DriverProfile profile = DriverProfile.Ideal();
 
@@ -76,6 +78,11 @@ namespace RachaBrasil.Tests
                         DriverInput auto = CarPhysicsCalculator.ComputeAutoInput(lane.spec, st, profile, 0f);
                         cmd.throttle = auto.throttle;
                         cmd.shiftUp = shift && auto.shiftUp;
+                        if (liftOnSymptom && st.symptomLevel >= 1)
+                        {
+                            cmd.throttle = 0f;
+                            cmd.shiftUp = false;
+                        }
                         break;
                     }
                 }
@@ -377,9 +384,39 @@ namespace RachaBrasil.Tests
                 Assert.IsFalse(result.playerWon);
                 Assert.AreEqual(result.Player.failure, result.Player.wear.failure);
                 Assert.IsTrue(events.Exists(e => e.type == RaceEventType.Broke && e.lane == 0));
+
+                // O carro avisou antes de quebrar.
+                int symptom = events.FindIndex(e => e.type == RaceEventType.Symptom && e.lane == 0);
+                int broke = events.FindIndex(e => e.type == RaceEventType.Broke && e.lane == 0);
+                Assert.GreaterOrEqual(symptom, 0, "Quebra sem sintoma antes");
+                Assert.Less(symptom, broke);
+                Assert.GreaterOrEqual(events[symptom].SymptomLevel, 1);
             }
 
             Assert.IsTrue(sawBreak, "Com 74% de risco, alguma das 12 puxadas tinha que quebrar");
+        }
+
+        [Test]
+        public void LiftingAtTheFirstSymptom_SavesTheEngine()
+        {
+            CarBuild risky = TestGarage.GolzeraTurbo(2.2f, false);
+            int brokeIgnoring = 0, brokeLifting = 0, warned = 0;
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                var ignoring = new DragRaceSession(Setup("velopark", RaceDistance.M201,
+                    risky.Clone(), TestGarage.Build("corsinha_wind"), 0.5f, seed));
+                if (Drive(ignoring, new TestDriver()).Player.foul == LaneFoul.Quebrou) brokeIgnoring++;
+
+                var lifting = new DragRaceSession(Setup("velopark", RaceDistance.M201,
+                    risky.Clone(), TestGarage.Build("corsinha_wind"), 0.5f, seed));
+                RaceResult result = Drive(lifting, new TestDriver { liftOnSymptom = true });
+                if (result.Player.foul == LaneFoul.Quebrou) brokeLifting++;
+                if (lifting.Player.state.symptomLevel >= 1) warned++;
+            }
+
+            Assert.Greater(brokeIgnoring, 10, "A 2,2 bar com miolo original a maioria quebra");
+            Assert.Greater(warned, brokeIgnoring / 2);
+            Assert.Less(brokeLifting, brokeIgnoring / 3, "Tirar o pé no aviso tem que salvar a maior parte dos motores");
         }
 
         [Test]

@@ -102,6 +102,17 @@ namespace RachaBrasil.Game
                     if (mine && !session.Player.redLight)
                         Toast("Reação " + Seconds(session.Player.reactionTime, 3) + " s", Color.white, 1.6f);
                     break;
+                case RaceEventType.Symptom:
+                {
+                    string label = raceEvent.SymptomCause.SymptomLabel(raceEvent.SymptomLevel);
+                    if (mine && raceEvent.SymptomLevel >= 2)
+                        Toast(label.ToUpperInvariant() + " Tire o pé!", Color.red, 2.2f);
+                    else if (mine)
+                        Toast(label + " — tire o pé para salvar", new Color(1f, 0.6f, 0.15f), 2.2f);
+                    else if (raceEvent.SymptomLevel >= 2)
+                        Toast("O carro do adversário está soltando fumaça!", Color.yellow, 1.8f);
+                    break;
+                }
                 case RaceEventType.Broke:
                     if (mine) Toast("QUEBROU: " + ((FailureType)raceEvent.value).ToLabel(), Color.red, 3f);
                     else Toast("O adversário quebrou!", Color.green, 2.5f);
@@ -165,6 +176,7 @@ namespace RachaBrasil.Game
                     DrawInstruction(session);
                     DrawDashboard(session);
                     DrawTireBar(session);
+                    DrawHealthBar(session);
                     DrawShutdown(session);
                     DrawTouchButtons(session);
                     if (!string.IsNullOrEmpty(footerHint) && (input == null || !input.TouchUiVisible))
@@ -417,6 +429,31 @@ namespace RachaBrasil.Game
             }
 
             Text(new Rect(bar.x, bar.y - 25f, bar.width, 20f), "PNEUS · " + status, 13, color, TextAnchor.MiddleLeft);
+        }
+
+        /// <summary>
+        /// Saúde do motor/câmbio durante a puxada: aparece só quando o carro começa a dar sinal
+        /// (60% do limiar de quebra) e pisca no crítico. A barra mostra quanto já foi consumido.
+        /// </summary>
+        private void DrawHealthBar(DragRaceSession session)
+        {
+            RunState st = session.Player.state;
+            if (st == null || st.symptomLevel <= 0 || st.broken || st.finished) return;
+
+            bool critical = st.symptomLevel >= 2;
+            bool blink = Mathf.FloorToInt(Time.unscaledTime * 8f) % 2 == 0;
+            Color orange = new Color(1f, 0.6f, 0.15f);
+            Color red = new Color(1f, 0.22f, 0.16f);
+            Color fill = critical ? (blink ? red : new Color(0.55f, 0.1f, 0.08f)) : orange;
+
+            var bar = new Rect(safeLeft + 22f, 108f, 310f, 20f);
+            Box(new Rect(safeLeft + 12f, 80f, 330f, 58f), new Color(0f, 0f, 0f, 0.6f));
+            Box(bar, new Color(0.18f, 0.18f, 0.2f));
+            Box(new Rect(bar.x, bar.y, bar.width * st.Distress, bar.height), fill);
+
+            string part = st.symptomCause.IsGearbox() ? "CÂMBIO" : "MOTOR";
+            Text(new Rect(bar.x, bar.y - 25f, bar.width, 20f), part + " · " + st.symptomCause.SymptomLabel(st.symptomLevel), 13,
+                critical ? red : orange, TextAnchor.MiddleLeft);
         }
 
         private void DrawShutdown(DragRaceSession session)
