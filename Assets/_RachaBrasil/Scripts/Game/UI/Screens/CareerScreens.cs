@@ -65,8 +65,7 @@ namespace RachaBrasil.Game
 
             float previewHeight = Mathf.Min(230f, rect.height * 0.38f);
             Ui.Box(new Rect(rect.x, rect.y + 2f, rect.width, previewHeight), UiTheme.PanelDark);
-            UiWidgets.DrawCar(Ui, new Rect(rect.x + 30f, rect.y + 22f, rect.width - 60f, previewHeight - 44f), build.car,
-                build.TireType == TireType.Slick);
+            UiWidgets.DrawCar(Ui, new Rect(rect.x + 30f, rect.y + 22f, rect.width - 60f, previewHeight - 44f), build);
 
             float y = rect.y + previewHeight + 12f;
             float x = rect.x + 18f;
@@ -348,8 +347,7 @@ namespace RachaBrasil.Game
 
             var preview = new Rect(rect.x + 14f, rect.y + 10f, 190f, rect.height - 20f);
             Ui.Box(preview, UiTheme.PanelDark);
-            UiWidgets.DrawCar(Ui, new Rect(preview.x + 8f, preview.y + 10f, preview.width - 16f, preview.height - 20f), build.car,
-                build.TireType == TireType.Slick);
+            UiWidgets.DrawCar(Ui, new Rect(preview.x + 8f, preview.y + 10f, preview.width - 16f, preview.height - 20f), build);
 
             float x = preview.xMax + 16f;
             float width = rect.xMax - x - 380f;

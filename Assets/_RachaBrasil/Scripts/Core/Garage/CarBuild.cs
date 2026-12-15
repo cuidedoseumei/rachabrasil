@@ -35,6 +35,19 @@ namespace RachaBrasil.Garage
         public FuelType fuel = FuelType.GasolinaPremium;
         public TuneSetup tune;
 
+        /// <summary>Cor escolhida pelo jogador (id de <see cref="CarPaints"/>); vazio = cor de fábrica.</summary>
+        public string paintId = "";
+
+        /// <summary>A cor com que o carro é desenhado: a escolhida ou a de fábrica do modelo.</summary>
+        public Color PaintColor
+        {
+            get
+            {
+                PaintChoice paint = CarPaints.Find(paintId);
+                return paint != null ? paint.color : car.paintColor;
+            }
+        }
+
         private readonly InstalledPart[] parts = new InstalledPart[GameEnumExtensions.PartSlotCount];
 
         public CarBuild(CarData car)
@@ -226,7 +239,8 @@ namespace RachaBrasil.Garage
             {
                 instanceId = instanceId,
                 fuel = fuel,
-                tune = tune.Clone()
+                tune = tune.Clone(),
+                paintId = paintId
             };
             for (int i = 0; i < parts.Length; i++)
                 copy.parts[i] = parts[i] != null ? parts[i].Clone() : null;

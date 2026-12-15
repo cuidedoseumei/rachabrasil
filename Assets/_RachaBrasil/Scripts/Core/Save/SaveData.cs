@@ -39,6 +39,8 @@ namespace RachaBrasil.Save
         /// <c>generated</c> falso e o acerto gera o mapa padrão.
         /// </summary>
         public EcuMap ecu;
+        /// <summary>Cor escolhida (id de <c>CarPaints</c>); vazio ou ausente em save antigo = cor de fábrica.</summary>
+        public string paintId;
         public List<SavedPart> parts = new List<SavedPart>();
     }
 

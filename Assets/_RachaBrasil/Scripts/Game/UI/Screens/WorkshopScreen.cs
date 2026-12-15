@@ -132,8 +132,10 @@ namespace RachaBrasil.Game
             float w = inner.width;
 
             Ui.Box(new Rect(inner.x, y, w, 78f), UiTheme.PanelDark);
-            UiWidgets.DrawCar(Ui, new Rect(inner.x + 40f, y + 8f, w - 80f, 62f), build.car, build.TireType == TireType.Slick);
+            UiWidgets.DrawCar(Ui, new Rect(inner.x + 40f, y + 8f, w - 80f, 62f), build);
             y += 84f;
+            if (UiWidgets.PaintStepper(Ui, new Rect(inner.x, y, w, 30f), build)) OnChanged();
+            y += 36f;
 
             DynoResult dyno = summary.dyno;
             UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Potência",

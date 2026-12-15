@@ -125,10 +125,18 @@ namespace RachaBrasil.Game
             }
 
             y += 50f;
-            float previewHeight = Mathf.Clamp(rect.height - 420f, 90f, 170f);
+            float previewHeight = Mathf.Clamp(rect.height - 458f, 90f, 170f);
             Ui.Box(new Rect(inner.x, y, w, previewHeight), UiTheme.PanelDark);
-            UiWidgets.DrawCar(Ui, new Rect(inner.x + 30f, y + 14f, w - 60f, previewHeight - 28f), build.car, build.TireType == TireType.Slick);
-            y += previewHeight + 8f;
+            UiWidgets.DrawCar(Ui, new Rect(inner.x + 30f, y + 14f, w - 60f, previewHeight - 28f), build);
+            y += previewHeight + 6f;
+
+            if (UiWidgets.PaintStepper(Ui, new Rect(inner.x, y, w, 32f), build))
+            {
+                Changed();
+                return;
+            }
+
+            y += 40f;
 
             Ui.Label(new Rect(inner.x, y, w, 22f), UiWidgets.SpecLine(build, summary), 15, UiTheme.Text);
             y += 24f;

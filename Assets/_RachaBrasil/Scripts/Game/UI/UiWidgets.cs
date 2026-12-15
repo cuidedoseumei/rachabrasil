@@ -12,10 +12,10 @@ namespace RachaBrasil.Game
         /// Desenha o carro de perfil (a mesma arte da visão lateral da corrida) encaixado no
         /// retângulo, com as rodas no lugar e apoiado na base.
         /// </summary>
-        public static void DrawCar(Ui ui, Rect rect, CarData car, bool slick = false)
+        public static void DrawCar(Ui ui, Rect rect, CarData car, bool slick = false, Color? paint = null)
         {
             if (car == null) return;
-            CarSideArt art = PlaceholderArt.CreateCarSide(car, slick);
+            CarSideArt art = PlaceholderArt.CreateCarSide(car, slick, paint);
             if (art == null || art.body == null) return;
 
             Bounds bounds = art.body.bounds;
@@ -36,6 +36,30 @@ namespace RachaBrasil.Game
                 DrawWheel(ui, art.wheel, pivotX + art.rearAxle.x * scale, groundY - art.rearAxle.y * scale, wheelSize.x * scale, wheelSize.y * scale);
                 DrawWheel(ui, art.wheel, pivotX + art.frontAxle.x * scale, groundY - art.frontAxle.y * scale, wheelSize.x * scale, wheelSize.y * scale);
             }
+        }
+
+        /// <summary>O carro do jogador: com a cor escolhida e os pneus montados.</summary>
+        public static void DrawCar(Ui ui, Rect rect, CarBuild build)
+        {
+            if (build == null) return;
+            DrawCar(ui, rect, build.car, build.TireType == TireType.Slick, build.PaintColor);
+        }
+
+        /// <summary>
+        /// Seletor "&lt; Cor: Preto &gt;" com uma amostra da cor. Troca a pintura do carro e
+        /// retorna true quando o jogador mudou a cor (para a tela salvar).
+        /// </summary>
+        public static bool PaintStepper(Ui ui, Rect rect, CarBuild build)
+        {
+            if (build == null) return false;
+            float swatch = rect.height - 8f;
+            ui.Box(new Rect(rect.x, rect.y + 4f, swatch, swatch), new Color(0f, 0f, 0f, 0.6f));
+            ui.Box(new Rect(rect.x + 2f, rect.y + 6f, swatch - 4f, swatch - 4f), build.PaintColor);
+            int step = ui.Stepper(new Rect(rect.x + swatch + 8f, rect.y, rect.width - swatch - 8f, rect.height),
+                "Cor: " + CarPaints.NameOf(build.paintId), true, 14);
+            if (step == 0) return false;
+            build.paintId = CarPaints.Step(build.paintId, step);
+            return true;
         }
 
         private static void DrawWheel(Ui ui, Sprite wheel, float cx, float cy, float width, float height)

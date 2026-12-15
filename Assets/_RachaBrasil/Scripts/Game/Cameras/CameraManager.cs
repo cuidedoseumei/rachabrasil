@@ -99,7 +99,7 @@ namespace RachaBrasil.Game
                     slick = slick,
                     rearDriven = spec.drivetrain != DrivetrainType.FWD,
                     frontDriven = spec.drivetrain != DrivetrainType.RWD,
-                    sideArt = PlaceholderArt.CreateCarSide(lane.build.car, slick)
+                    sideArt = PlaceholderArt.CreateCarSide(lane.build.car, slick, lane.build.PaintColor)
                 };
                 visual.positionM = lane.TrackPositionM;
                 visual.lastPositionM = visual.positionM;

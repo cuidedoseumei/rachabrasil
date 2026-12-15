@@ -829,13 +829,13 @@ namespace RachaBrasil.Game
         /// Arte lateral do carro. Usa os sprites do <see cref="CarData"/> se existirem; senão o
         /// projeto do carro em <see cref="CarBlueprints"/>; senão a silhueta genérica de <c>bodyStyle</c>.
         /// </summary>
-        public static CarSideArt CreateCarSide(CarData car, bool slick)
+        public static CarSideArt CreateCarSide(CarData car, bool slick, Color? paintColor = null)
         {
             CarBlueprint blueprint = CarBlueprints.Find(car.id);
             CarBodyStyle style = car.bodyStyle;
             float wheelbase = car.chassis.wheelbaseM;
             float tireDiameter = car.chassis.tireDiameterM;
-            Color32 paint = ToColor32(car.paintColor);
+            Color32 paint = ToColor32(paintColor ?? car.paintColor);
             float ppu = blueprint != null ? CarBlueprints.SidePpu : SidePpu;
             string look = blueprint != null ? "bp_" + blueprint.carId : style.ToString();
             string key = "side_" + look + "_" + paint.r + "_" + paint.g + "_" + paint.b + "_" +
