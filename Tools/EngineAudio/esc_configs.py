@@ -129,6 +129,41 @@ CARS = {
                           "extractor": {1: 0.44, 2: 0.44, 3: 0.44, 4: 0.44}},
         },
     },
+    # Fiat 1.5 (Uno 1990): 4 em linha transversal, ordem 1-3-4-2, corte 6300. Motor pequeno e
+    # zumbidor, com coletor de ferro 4 em 1 bem curto virado para a frente, cano curto até o
+    # silencioso (carro pequeno e leve) e carburador de corpo duplo com coletor curtinho. No
+    # esportivo, coletor dimensionado 4-2-1 e abafador direto, mais seco e rasgado que o do AP.
+    "uninho_bota": {
+        "firing": [(1, 0.0), (3, 0.25), (4, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.28, 2: 0.22, 3: 0.22, 4: 0.28},
+        "extractor": {1: 0.08, 2: 0.05, 3: 0.05, 4: 0.08},
+        "intake": {1: 0.20, 2: 0.17, 3: 0.17, 4: 0.20},
+        "vibration": (0.07, 0.08),
+        "variants": {
+            "original": {"straight": 2.1, "muffler": (0.045, 0.06, 0.08, 0.10), "muffler_beta": -0.30},
+            "esportivo": {"straight": 1.7, "muffler": (0.04, 0.055), "muffler_beta": -0.05,
+                          "exhaust": {1: 0.54, 2: 0.52, 3: 0.52, 4: 0.54},
+                          "extractor": {1: 0.36, 2: 0.36, 3: 0.36, 4: 0.36}},
+        },
+    },
+    # GM Família II 2.0 com injeção multiponto (Kadett GSi 1992): 4 em linha transversal, ordem
+    # 1-3-4-2, corte 6400. Motor maior que o do Chevette e o do AP, com coletor de admissão de dutos
+    # longos e iguais (injeção, sem carburador), coletor de escape de fábrica já 4-2-1 curto e cano
+    # mais comprido até o silencioso. Som mais cheio e grave. No esportivo, coletor 4-2-1 longo de
+    # tubo e abafador direto.
+    "kadettao_gsi": {
+        "firing": [(1, 0.0), (3, 0.25), (4, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.42, 2: 0.40, 3: 0.40, 4: 0.42},
+        "extractor": {1: 0.22, 2: 0.22, 3: 0.22, 4: 0.22},
+        "intake": {1: 0.40, 2: 0.40, 3: 0.40, 4: 0.40},
+        "vibration": (0.05, 0.06),
+        "variants": {
+            "original": {"straight": 2.9, "muffler": (0.06, 0.08, 0.10, 0.12), "muffler_beta": -0.28},
+            "esportivo": {"straight": 2.4, "muffler": (0.055, 0.07), "muffler_beta": -0.06,
+                          "exhaust": {1: 0.70, 2: 0.68, 3: 0.68, 4: 0.70},
+                          "extractor": {1: 0.48, 2: 0.48, 3: 0.48, 4: 0.48}},
+        },
+    },
 }
 
 
