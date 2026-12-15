@@ -99,7 +99,7 @@ namespace RachaBrasil.Data
                 knockToleranceDeg = 14f,
                 chargeCoolingExponent = 0.96f,
                 flowFactor = 2.20f,
-                baseFailureHazardPerSec = 0.0008f,
+                baseFailureHazardPerSec = 0.0004f,
                 requiresProgrammableInjection = true,
                 costPerRunBRL = 90
             },
@@ -113,7 +113,7 @@ namespace RachaBrasil.Data
                 knockToleranceDeg = 7f,
                 chargeCoolingExponent = 0.94f,
                 flowFactor = 4.50f,
-                baseFailureHazardPerSec = 0.020f,
+                baseFailureHazardPerSec = 0.010f,
                 requiresProgrammableInjection = true,
                 costPerRunBRL = 600
             }

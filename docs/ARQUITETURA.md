@@ -277,8 +277,8 @@ leva os mapas (`EcuMap`, seção 5.8).
 |-------------|----------|-------------------------|-----------------------|----------|--------------------------|-------|
 | Gasolina Premium | base | 4° | 1,0× | 1,0× | 0 | — |
 | Etanol | +12% | 9° | 1,45× | 1,25× | 0 | — |
-| Metanol | +25% | 14° | 2,2× | 2,2× | ≈ 1% | injeção programável e bicos de alta vazão |
-| Nitrometano | +45% | 7° | 4,5× | 7,0× | ≈ 13% | injeção programável e bicos de altíssima vazão |
+| Metanol | +25% | 14° | 2,2× | 2,2× | ≈ 0,5% | injeção programável e bicos de alta vazão |
+| Nitrometano | +45% | 7° | 4,5× | 7,0× | ≈ 7% | injeção programável e bicos de altíssima vazão |
 
 Em motor turbo o álcool ainda rende um pouco mais que o percentual base, porque resfria a carga
 (expoente de pressão maior). Combustível é tabela fixa em código (`FuelDatabase`), não asset: são só 4
@@ -325,7 +325,8 @@ aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em toda
 - Cada peça instalada tem **durabilidade de 1,0 (nova) a 0,0 (quebrada)**.
 - A cada puxada da carreira: `ComputeWear` → `CarBuild.ApplyWear`. Corrida Rápida e Dinamômetro não
   aplicam o relatório, então nada gasta.
-- Desgaste = desgaste base da peça × o que ela sofreu:
+- Desgaste = desgaste base da peça × o que ela sofreu × 0,5 (`PhysicsConstants.WearScale`, metade do
+  desgaste original para o jogador não viver na oficina; o dano colateral de uma quebra não é escalado):
 
 | Peça | Multiplicadores |
 |------|-----------------|
@@ -340,14 +341,14 @@ aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em toda
 - Peça gasta **rende menos e quebra mais**: capacidade × (0,70 + 0,30 × durabilidade) e risco ×
   (1 + 3 × (1 − durabilidade)²); motor gasto perde potência; pneu gasto perde até 25% de atrito.
   Abaixo de 35% a oficina avisa.
-- **Fadiga**: miolo e câmbio gastos quebram mesmo sem abuso, λ = 0,04 × (1 − durabilidade)² × esforço².
+- **Fadiga**: miolo e câmbio gastos quebram mesmo sem abuso, λ = 0,02 × (1 − durabilidade)² × esforço².
   Por isso nem o forjado é eterno: sem manutenção ele acaba quebrando.
 - Toda peça gasta tem efeito na pista:
 
 | Peça gasta | Efeito |
 |------------|--------|
 | Miolo / cabeçote | menos potência (até −12%), menos capacidade, mais risco e fadiga |
-| Turbina | vazão × (0,75 + 0,25d), enche até 60% mais devagar, pode **estourar**: λ = 0,15 × (1 − d)³ × (pressão / pressão máxima)² |
+| Turbina | vazão × (0,75 + 0,25d), enche até 60% mais devagar, pode **estourar**: λ = 0,075 × (1 − d)³ × (pressão / pressão máxima)² |
 | Injeção | vazão × (0,80 + 0,20d) e um cilindro sempre pobre (até 0,08 → +2° de detonação, −4% de torque) |
 | Câmbio | menos capacidade, mais risco e fadiga |
 | Suspensão | controle da transferência de peso × (0,5 + 0,5d), cópia do piso × (0,7 + 0,3d) |
@@ -482,13 +483,13 @@ Cada causa gera um risco por segundo (λ). A chance na puxada é `P = 1 − e^(�
 
 | Causa | λ por segundo | Falha |
 |-------|---------------|-------|
-| Torque acima do miolo | 3,56 × max(0, torque/capacidade − 0,70)^4,1 + fadiga | biela quebrada |
-| Giro acima do seguro | 1,5 × (rpm/seguro − 1)² | válvula flutuou |
-| Detonação | 0,006 × índice² × acelerador | pistão furado |
-| Pressão acima da segura | 0,30 × (pressão/segura − 1)² | junta queimada |
-| Combustível | risco próprio (metanol 0,0008; nitrometano 0,020) | motor explodiu |
-| Turbina gasta | 0,15 × (1 − durabilidade)³ × (pressão / pressão máxima da turbina)² | turbina estourou |
-| Torque acima do câmbio | 2,0 × max(0, torque × tranco/capacidade − 0,90)^2,6 + fadiga | câmbio quebrado |
+| Torque acima do miolo | 1,78 × max(0, torque/capacidade − 0,70)^4,1 + fadiga | biela quebrada |
+| Giro acima do seguro | 0,75 × (rpm/seguro − 1)² | válvula flutuou |
+| Detonação | 0,003 × índice² × acelerador | pistão furado |
+| Pressão acima da segura | 0,15 × (pressão/segura − 1)² | junta queimada |
+| Combustível | risco próprio (metanol 0,0004; nitrometano 0,010) | motor explodiu |
+| Turbina gasta | 0,075 × (1 − durabilidade)³ × (pressão / pressão máxima da turbina)² | turbina estourou |
+| Torque acima do câmbio | 1,0 × max(0, torque × tranco/capacidade − 0,90)^2,6 + fadiga | câmbio quebrado |
 
 ```
 índice de detonação (graus) = ponto + tendência do motor − margem do combustível
@@ -500,8 +501,10 @@ de rua patinando protege o câmbio; slick em pista tratada o destrói.
 
 O sorteio é determinístico: a semente gera um limite para o motor e outro para o câmbio; quando o
 risco acumulado passa do limite, a peça quebra naquele ponto da pista e a puxada vira DNF.
-`EstimateBreakdown` devolve a mesma probabilidade sem sortear (é o que a oficina mostra). Em 2000
-puxadas simuladas, a frequência de quebra bate com a estimativa (3,3% contra 3,3%).
+`EstimateBreakdown` devolve a mesma probabilidade sem sortear (é o que a oficina mostra). Em 4000
+puxadas simuladas (Golzera, miolo original, 1,6 bar), a frequência de quebra bate com a estimativa
+(12,8% contra 12,8%). Todas as constantes de risco foram cortadas pela metade em relação à primeira
+versão, para o jogo ter menos conserto.
 
 **Sintomas antes da quebra.** Como o limite é sorteado na largada, a simulação sabe quanto dele já foi
 consumido (`RunState.Distress`). Aos 60% o carro dá um aviso (batida de pino, fumaça azul da turbina,
@@ -509,8 +512,8 @@ câmbio rangendo… conforme a causa que mais acumulou) e aos 85% fica crítico:
 saúde, o escape solta fumaça e a carroceria vibra. Tirar o pé zera torque e pressão, e com eles o risco,
 então salvar o motor (e perder a puxada) vira decisão do piloto: com o sintoma na tela, o FREIO
 (espaço, S, seta para baixo ou o botão "TIRAR O PÉ") tira o pé e a puxada conta como desistência. Previsões não têm sintoma. Em 4000
-puxadas do Golzera de miolo original a 1,6 bar, toda quebra teve aviso antes (mediana de 1 s / 28 m);
-quem tira o pé 0,4 s depois do aviso quebra 2,8% em vez de 16,5%, e quem espera o crítico, 9,4%.
+puxadas do Golzera de miolo original a 1,6 bar, toda quebra teve aviso antes (mediana de 2,4 s / 57 m);
+quem tira o pé 0,4 s depois do aviso quebra 1,9% em vez de 12,8%, e quem espera o crítico, 4,4%.
 
 Referência (Golzera AP turbo, etanol, 201 m):
 
@@ -518,10 +521,10 @@ Referência (Golzera AP turbo, etanol, 201 m):
 |---------|----------------|---------------|
 | 0,6 bar — 154 cv | 0% | 0% |
 | 1,0 bar — 188 cv | 0% | 0% |
-| 1,2 bar — 206 cv | 1% | 0% |
-| 1,4 bar — 223 cv | 5% | 0% |
-| 1,8 bar — 256 cv | 35% | 0% |
-| 2,2 bar — 290 cv | 73% | 0% (com o miolo a 10%: risco volta) |
+| 1,2 bar — 206 cv | 0,4% | 0% |
+| 1,4 bar — 223 cv | 4% | 0% |
+| 1,8 bar — 256 cv | 28% | 0% |
+| 2,2 bar — 290 cv | 65% | 0% (com o miolo a 10%: risco volta) |
 
 ### 5.6 "Peças erradas" — resumo do que acontece
 
@@ -529,8 +532,8 @@ Referência (Golzera AP turbo, etanol, 201 m):
 |-----------------|-----------|---------------|
 | Turbina grande em motor pequeno | fluxo de escape insuficiente | não enche; 2,3 s mais lento que a turbina pequena nos 201 m |
 | Turbina pequena em motor grande com muita pressão | passa da vazão da turbina | perde potência em alta ("afogou") |
-| Potência demais em miolo original | risco de biela e de junta | 35% de quebra a 1,8 bar; 74% a 2,2 bar |
-| Gasolina com pressão e ponto | detonação | 69% de risco de furar pistão (1,4 bar, +4°) |
+| Potência demais em miolo original | risco de biela e de junta | 28% de quebra a 1,8 bar; 65% a 2,2 bar |
+| Gasolina com pressão e ponto | detonação | 44% de risco de furar pistão (1,4 bar, +4°) |
 | Metanol com injeção original | faltam bicos | de 95 para 74 cv, mistura pobre |
 | Potência demais em pneu de rua | patina nas 3 primeiras marchas | 60 pés 0,7 s piores que com slick |
 | Slick em pista sem tratamento | slick depende 100% do tratamento | 60 pés de 1,59 s (Velopark) para 1,96 s (Reta 011) |
