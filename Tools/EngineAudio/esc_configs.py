@@ -72,6 +72,26 @@ CARS = {
                           "extractor": {1: 0.30, 2: 0.30, 3: 0.30, 4: 0.30, 5: 0.30, 6: 0.30}},
         },
     },
+    # Ford 302 V8 (Maverick 1974): virabrequim cruzado, explode a cada 90° na ordem 1-5-4-2-6-3-7-8.
+    # Bancada direita 1-4, esquerda 5-8: cada bancada recebe explosões em intervalos desiguais, e é
+    # isso que faz o "borbulhar" de V8. Coletores de ferro em tronco (cilindros da frente mais longe
+    # da saída); a bancada esquerda cruza por baixo do motor até juntar com a direita num cano só
+    # (por isso o tubo dela até a junção é mais comprido). Carburador de corpo duplo no meio do V.
+    # No esportivo, coletores dimensionados 4 em 1 em cada bancada, tubos primários longos e iguais,
+    # e abafador direto.
+    "mavericao_v8": {
+        "firing": [(1, 0.0), (5, 1 / 8), (4, 2 / 8), (2, 3 / 8), (6, 4 / 8), (3, 5 / 8), (7, 6 / 8), (8, 7 / 8)],
+        "exhaust": {1: 0.46, 2: 0.33, 3: 0.21, 4: 0.12, 5: 0.46, 6: 0.33, 7: 0.21, 8: 0.12},
+        "extractor": {1: 0.55, 2: 0.55, 3: 0.55, 4: 0.55, 5: 1.10, 6: 1.10, 7: 1.10, 8: 1.10},
+        "intake": {1: 0.34, 2: 0.26, 3: 0.26, 4: 0.34, 5: 0.34, 6: 0.26, 7: 0.26, 8: 0.34},
+        "vibration": (0.05, 0.06),
+        "variants": {
+            "original": {"straight": 3.0, "muffler": (0.08, 0.10, 0.12, 0.14), "muffler_beta": -0.28},
+            "esportivo": {"straight": 2.4, "muffler": (0.07, 0.09), "muffler_beta": -0.07,
+                          "exhaust": {n: 0.80 for n in range(1, 9)},
+                          "extractor": {1: 0.45, 2: 0.45, 3: 0.45, 4: 0.45, 5: 0.70, 6: 0.70, 7: 0.70, 8: 0.70}},
+        },
+    },
 }
 
 

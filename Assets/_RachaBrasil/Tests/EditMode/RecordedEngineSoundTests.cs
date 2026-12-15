@@ -13,7 +13,7 @@ namespace RachaBrasil.Tests
     /// </summary>
     public class RecordedEngineSoundTests
     {
-        private static readonly string[] CarsWithLoops = { "fusqueta_1600", "chevettao_tubarao", "opalao_4100" };
+        private static readonly string[] CarsWithLoops = { "fusqueta_1600", "chevettao_tubarao", "opalao_4100", "mavericao_v8" };
 
         // ------------------------------------------------------------------ variante
 
