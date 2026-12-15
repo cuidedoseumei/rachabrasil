@@ -26,6 +26,7 @@ namespace RachaBrasil.Save
                 revLimitRpm = build.tune.revLimitRpm,
                 twoStepRpm = build.tune.twoStepRpm,
                 launchBoostBar = build.tune.launchBoostBar,
+                launchBoostRampSec = build.tune.launchBoostRampSec,
                 ignitionTimingDeg = build.tune.ignitionTimingDeg,
                 gearRatios = build.tune.gearRatios != null ? (float[])build.tune.gearRatios.Clone() : null,
                 finalDrive = build.tune.finalDrive,
@@ -89,6 +90,7 @@ namespace RachaBrasil.Save
             if (saved.revLimitRpm > 0f) tune.revLimitRpm = saved.revLimitRpm;
             if (saved.twoStepRpm > 0f) tune.twoStepRpm = saved.twoStepRpm;
             tune.launchBoostBar = saved.launchBoostBar;
+            tune.launchBoostRampSec = saved.launchBoostRampSec;
             tune.ignitionTimingDeg = saved.ignitionTimingDeg;
             if (saved.gearRatios != null && saved.gearRatios.Length == car.GearCount)
                 tune.gearRatios = (float[])saved.gearRatios.Clone();

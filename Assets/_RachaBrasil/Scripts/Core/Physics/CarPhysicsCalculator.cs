@@ -202,8 +202,9 @@ namespace RachaBrasil.Physics
 
                 s.hasLaunchBoost = limits.canEditLaunchBoost;
                 s.launchBoostBar = s.hasLaunchBoost && tune.launchBoostBar > 0f
-                    ? Mathf.Clamp(tune.launchBoostBar, TuningRules.BoostMinBar, s.targetBoostBar)
+                    ? Mathf.Clamp(tune.launchBoostBar, TuningRules.LaunchBoostMinBar, s.targetBoostBar)
                     : s.targetBoostBar;
+                s.launchBoostRampSec = tune.EffectiveLaunchBoostRampSec;
             }
 
             // -------------------------------------------------------- transmissão
@@ -429,13 +430,24 @@ namespace RachaBrasil.Physics
         /// </summary>
         /// <param name="capBar">Teto da injeção (pressão de largada); sem teto = <see cref="float.MaxValue"/>.</param>
         /// <summary>
-        /// Teto de pressão que a injeção programável impõe: no two-step e na 1ª marcha a turbina fica
-        /// na pressão de largada; da 2ª em diante vale a pressão por marcha (se houver) ou a do mapa.
+        /// Teto de pressão que a injeção programável impõe: alinhado a turbina fica na pressão de
+        /// largada; depois de soltar o two-step, na 1ª marcha, o teto sobe até a pressão do mapa em
+        /// <see cref="VehicleSpec.launchBoostRampSec"/>; da 2ª em diante vale a pressão por marcha
+        /// (se houver) ou a do mapa.
         /// </summary>
         public static float LaunchBoostCap(VehicleSpec s, RunState st)
         {
             if (!s.hasTurbo) return float.MaxValue;
-            if (!st.launched || st.gear <= 1) return s.hasLaunchBoost ? s.launchBoostBar : float.MaxValue;
+            if (!st.launched) return s.hasLaunchBoost ? s.launchBoostBar : float.MaxValue;
+            if (st.gear <= 1)
+            {
+                // A rampa conta a partir de soltar o two-step (como as compensações por tempo da
+                // injeção). Largou sem two-step: a turbina enche livre.
+                if (!s.hasLaunchBoost || !st.launchedOnTwoStep) return float.MaxValue;
+                if (s.launchBoostBar >= s.targetBoostBar || s.launchBoostRampSec >= TuningRules.LaunchBoostRampHoldSec)
+                    return s.launchBoostBar;
+                return Mathf.Lerp(s.launchBoostBar, s.targetBoostBar, st.time / Mathf.Max(0.05f, s.launchBoostRampSec));
+            }
             // BoostController por marcha (injeção completa): da 2ª em diante.
             if (s.boostCapByGear != null && st.gear - 1 < s.boostCapByGear.Length) return s.boostCapByGear[st.gear - 1];
             return float.MaxValue;

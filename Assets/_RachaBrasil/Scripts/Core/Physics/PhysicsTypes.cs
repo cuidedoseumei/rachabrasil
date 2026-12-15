@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RachaBrasil.Data;
+using RachaBrasil.Garage;
 using UnityEngine;
 
 namespace RachaBrasil.Physics
@@ -60,10 +61,13 @@ namespace RachaBrasil.Physics
         public float spoolFullFlow;
         public float spoolStartFlow;
         public float spoolTimeSec;
-        /// <summary>A injeção limita a pressão na largada (two-step e 1ª marcha) em <see cref="launchBoostBar"/>.</summary>
+        /// <summary>A injeção limita a pressão na largada em <see cref="launchBoostBar"/>: alinhado (two-step) e, na 1ª
+        /// marcha, subindo até a do mapa em <see cref="launchBoostRampSec"/>.</summary>
         public bool hasLaunchBoost;
         /// <summary>Pressão de largada (bar). Só vale com <see cref="hasLaunchBoost"/>.</summary>
         public float launchBoostBar;
+        /// <summary>Rampa da pressão de largada (s), contada de quando solta o two-step.</summary>
+        public float launchBoostRampSec = TuningRules.LaunchBoostRampDefaultSec;
 
         // ---- combustível
         public float fuelFlowCapCv;
@@ -288,6 +292,8 @@ namespace RachaBrasil.Physics
         public bool broken;
         public bool onLimiter;
         public bool twoStepActive;
+        /// <summary>Largou soltando o two-step: a pressão de largada e a rampa só valem assim.</summary>
+        public bool launchedOnTwoStep;
         public bool wheelSpinning;
         /// <summary>Frente levantando (empinada) — a câmera usa para empinar a carroceria.</summary>
         public bool frontLifting;

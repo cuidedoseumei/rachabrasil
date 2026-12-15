@@ -3,6 +3,7 @@ using RachaBrasil.Career;
 using RachaBrasil.Data;
 using RachaBrasil.Garage;
 using RachaBrasil.Physics;
+using RachaBrasil.Tuning;
 using UnityEngine;
 
 namespace RachaBrasil.Tests
@@ -746,7 +747,7 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void LaunchBoost_HoldsOnTheLineAndInFirstGear_ThenGoesToTheMapPressure()
+        public void LaunchBoost_HoldsOnTheLine_ThenRampsToTheMapPressure()
         {
             CarBuild build = TestGarage.GolzeraTurbo(1.8f, true, "pneu_slick");
             build.tune.launchBoostBar = 0.6f;
@@ -761,17 +762,23 @@ namespace RachaBrasil.Tests
             for (int i = 0; i < 480; i++) CarPhysicsCalculator.Step(spec, state, staged, dt);
             Assert.AreEqual(0.6f, state.boostBar, 0.03f, "No two-step a turbina enche até a pressão de largada");
 
-            CarPhysicsCalculator.Step(spec, state, new DriverInput { throttle = 1f, launch = true }, dt);
-            float maxFirst = 0f, maxLater = 0f;
+            CarPhysicsCalculator.Step(spec, state, new DriverInput { throttle = 1f, twoStep = true, launch = true }, dt);
+            float maxEarly = 0f, maxLater = 0f, worstOverRamp = float.MinValue;
             for (int i = 0; i < 6000 && !state.finished; i++)
             {
                 var input = new DriverInput { throttle = 1f, shiftUp = CarPhysicsCalculator.ShouldShiftUp(spec, state) };
                 CarPhysicsCalculator.Step(spec, state, input, dt);
-                if (state.gear == 1) maxFirst = Mathf.Max(maxFirst, state.boostBar);
+                if (state.gear == 1)
+                {
+                    float ramp = Mathf.Lerp(0.6f, spec.targetBoostBar, state.time / spec.launchBoostRampSec);
+                    worstOverRamp = Mathf.Max(worstOverRamp, state.boostBar - ramp);
+                    if (state.time < 0.1f) maxEarly = Mathf.Max(maxEarly, state.boostBar);
+                }
                 else maxLater = Mathf.Max(maxLater, state.boostBar);
             }
 
-            Assert.LessOrEqual(maxFirst, 0.6f + 0.01f, "Na 1ª marcha a injeção segura a pressão de largada");
+            Assert.LessOrEqual(maxEarly, 0.6f + 0.1f, "Logo depois de soltar a pressão ainda é a de largada");
+            Assert.LessOrEqual(worstOverRamp, 0.01f, "Na 1ª a pressão não passa da rampa até a do mapa");
             Assert.Greater(maxLater, 1.6f, "Da 2ª em diante vale a pressão do mapa");
         }
 
@@ -791,10 +798,49 @@ namespace RachaBrasil.Tests
             Assert.Less(b.state.spinTime, a.state.spinTime, "Menos pressão na 1ª, menos patinação");
             Assert.Less(b.elapsedTime, a.elapsedTime);
 
-            // Com pneu que dá conta, a pressão de largada fica cheia.
-            CarBuild grippy = TestGarage.GolzeraTurbo(1.8f, true, "pneu_radial_largo");
+            // Com aderência sobrando (Fusqueta turbo de rua, motor sobre a tração), a pressão de largada fica cheia.
+            CarBuild grippy = BuildPresets.Create(TestGarage.Database, TestGarage.Database.GetCar("fusqueta_1600"), CarPrep.TurboDeRua);
+            grippy.tune.launchBoostBar = 0.4f;
             BuildPresets.TuneLaunch(grippy, track);
             Assert.AreEqual(0f, grippy.tune.launchBoostBar, "Quem não patina larga com a pressão cheia");
+        }
+
+        [Test]
+        public void TunedTwoStep_BeatsLaunchingWithAnEmptyTurbo_OnAStrongRearDriveCar()
+        {
+            // Antes da rampa da pressão de largada, largar sem two-step (turbina vazia) ganhava de
+            // qualquer acerto do two-step nos carros que patinam. O Dodjão turbo forte perdia 0,2 s.
+            TrackData track = TestGarage.Velopark;
+            CarBuild build = BuildPresets.Create(TestGarage.Database, TestGarage.Database.GetCar("dodjao_charger"), CarPrep.TurboForte);
+            BuildPresets.TuneLaunch(build, track);
+            Assert.Greater(build.tune.launchBoostBar, 0f, "Patina com a pressão cheia: o acerto baixa a pressão de largada");
+
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
+            float noTwoStepRpm, gain;
+            bool better = CarPhysicsCalculator.LaunchesBetterWithoutTwoStep(spec, DriverProfile.Ideal(), RaceDistance.M201, -1f,
+                spec.twoStepRpm, 0f, out noTwoStepRpm, out gain);
+            Assert.IsFalse(better, "Com a largada acertada o two-step tem que valer a peça");
+            Assert.Less(gain, -0.05f, "E ganhar com folga de largar com a turbina vazia");
+        }
+
+        [Test]
+        public void InstallingTheProgrammableInjection_TunesTheLaunchForTheReferenceTrack()
+        {
+            CarBuild build = TestGarage.Build("golzera_quadrado_ap", "turbina_media", "miolo_forjado", "cambio_forjado");
+            build.tune.boostBar = 1.6f;
+            var workshop = new TuningManager(TestGarage.Database, build, null, TestGarage.Velopark, RaceDistance.M201);
+            float genericTwoStep = Mathf.Round(build.car.engine.redlineRpm * 0.65f / 100f) * 100f;
+
+            CarBuild expected = build.Clone();
+            string reason;
+            Assert.IsTrue(workshop.BuyOrInstall(TestGarage.Database.GetPart("injecao_programavel"), out reason), reason);
+            expected.Install(TestGarage.Database.GetPart("injecao_programavel"));
+            CarPhysicsCalculator.RefreshDefaultEcuMap(expected, true);
+            BuildPresets.TuneLaunch(expected, TestGarage.Velopark);
+
+            Assert.AreEqual(expected.tune.twoStepRpm, build.tune.twoStepRpm, 1f, "Sai com o giro do acerto de largada");
+            Assert.AreEqual(expected.tune.launchBoostBar, build.tune.launchBoostBar, 1e-4f);
+            Assert.AreNotEqual(genericTwoStep, build.tune.twoStepRpm, "Não fica no giro genérico de 65% do corte");
         }
 
         [Test]

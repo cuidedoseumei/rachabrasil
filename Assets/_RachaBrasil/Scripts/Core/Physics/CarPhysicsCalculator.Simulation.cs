@@ -267,6 +267,7 @@ namespace RachaBrasil.Physics
             {
                 st.launched = true;
                 st.launchRpm = st.rpm;
+                st.launchedOnTwoStep = twoStep;
                 st.time = 0f;
                 st.twoStepActive = false;
             }
@@ -474,14 +475,33 @@ namespace RachaBrasil.Physics
 
         /// <summary>
         /// Acerto da largada de quem tem injeção programável: procura a pressão de largada (e, para
-        /// cada uma, o melhor giro do two-step) que dá a puxada mais rápida. Carro forte em pneu fraco
-        /// sai melhor com menos pressão na 1ª marcha; carro que não patina fica com a pressão cheia.
+        /// cada uma, o melhor giro do two-step) que dá a puxada mais rápida, da pressão cheia até quase a
+        /// turbina vazia. Carro forte em pneu fraco sai melhor com pouca pressão e deixa a rampa encher a
+        /// turbina; carro que não patina fica com a pressão cheia.
         /// Sem pressão de largada configurável, devolve a do carro e só acha o giro.
         /// </summary>
         public static float FindBestLaunchBoost(VehicleSpec s, DriverProfile driver, RaceDistance distance, float tireTemp01,
             out float bestRpm)
         {
+            float rampSec;
+            return FindBestLaunchBoost(s, driver, distance, tireTemp01, out bestRpm, out rampSec);
+        }
+
+        /// <summary>Rampas testadas pelo acerto de largada, além da padrão (a última segura a 1ª inteira).</summary>
+        private static readonly float[] LaunchRampCandidatesSec =
+        {
+            TuningRules.LaunchBoostRampMinSec, 1f, 2.5f, 4f, TuningRules.LaunchBoostRampHoldSec
+        };
+
+        /// <summary>
+        /// Igual, e também escolhe a rampa da pressão de largada: rápida em pista boa, lenta (ou
+        /// segurando a 1ª inteira) em pista lisa, onde encher a turbina cedo só faz patinar.
+        /// </summary>
+        public static float FindBestLaunchBoost(VehicleSpec s, DriverProfile driver, RaceDistance distance, float tireTemp01,
+            out float bestRpm, out float bestRampSec)
+        {
             if (driver == null) driver = DriverProfile.Ideal();
+            bestRampSec = s.launchBoostRampSec;
             if (!s.hasTurbo || !s.hasLaunchBoost || !s.hasTwoStep)
             {
                 bestRpm = FindBestLaunchRpm(s, driver, tireTemp01);
@@ -490,38 +510,115 @@ namespace RachaBrasil.Physics
 
             float tunedRpm = s.twoStepRpm;
             float tunedBoost = s.launchBoostBar;
-            RunOptions options = RunOptions.Prediction();
-            options.tireTemp01 = tireTemp01;
+            float tunedRamp = s.launchBoostRampSec;
 
-            const int steps = 10;
             float top = s.targetBoostBar;
-            float low = Mathf.Max(TuningRules.BoostMinBar, top * 0.3f);
+            float low = TuningRules.LaunchBoostMinBar;
+            // Passo de 0,1 bar (mais largo em pressão muito alta), até quase a turbina vazia.
+            float step = Mathf.Max(0.1f, Mathf.Round((top - low) / 20f / 0.05f) * 0.05f);
+            int count = Mathf.CeilToInt((top - low) / step - 0.001f);
+            var boosts = new float[count + 1];
+            var rpms = new float[count + 1];
             float bestBoost = top;
             float bestTime = float.MaxValue;
             bestRpm = tunedRpm;
+            bestRampSec = TuningRules.LaunchBoostRampDefaultSec;
 
-            // Da pressão cheia para baixo: só baixa se ganhar tempo de verdade.
-            for (int i = steps; i >= 0; i--)
+            // 1) Rampa padrão, da pressão cheia para baixo: só baixa se ganhar tempo de verdade.
+            s.launchBoostRampSec = TuningRules.LaunchBoostRampDefaultSec;
+            for (int i = 0; i <= count; i++)
             {
-                float boost = Mathf.Round(Mathf.Lerp(low, top, i / (float)steps) / 0.05f) * 0.05f;
-                s.launchBoostBar = Mathf.Clamp(boost, TuningRules.BoostMinBar, top);
-                float rpm = FindBestLaunchRpm(s, driver, tireTemp01);
-                s.twoStepRpm = Mathf.Clamp(rpm, s.idleRpm + 600f, s.revLimitRpm - 200f);
-
-                RunState st = CreateRunState(s, distance, options);
-                RunAuto(s, st, driver, rpm, st.targetDistanceM);
-                float time = st.finished && !st.broken ? st.finishTimeFromLaunch : float.MaxValue;
+                // i = 0: pressão cheia; i = count: a mínima.
+                float boost = i == 0 ? top : i == count ? low : Mathf.Round((top - i * step) / 0.05f) * 0.05f;
+                boosts[i] = s.launchBoostBar = Mathf.Clamp(boost, low, top);
+                rpms[i] = FindBestLaunchRpm(s, driver, tireTemp01);
+                float time = LaunchRunTime(s, driver, distance, tireTemp01, rpms[i]);
                 if (time < bestTime - 0.002f)
                 {
                     bestTime = time;
-                    bestBoost = s.launchBoostBar;
+                    bestBoost = boosts[i];
+                    bestRpm = rpms[i];
+                }
+            }
+
+            // 2) As outras rampas, com o giro já achado para cada pressão (com pressão cheia a rampa
+            //    não faz nada, então começa da segunda).
+            for (int r = 0; r < LaunchRampCandidatesSec.Length; r++)
+            {
+                s.launchBoostRampSec = LaunchRampCandidatesSec[r];
+                for (int i = 1; i <= count; i++)
+                {
+                    s.launchBoostBar = boosts[i];
+                    float time = LaunchRunTime(s, driver, distance, tireTemp01, rpms[i]);
+                    if (time < bestTime - 0.002f)
+                    {
+                        bestTime = time;
+                        bestBoost = boosts[i];
+                        bestRpm = rpms[i];
+                        bestRampSec = LaunchRampCandidatesSec[r];
+                    }
+                }
+            }
+
+            // 3) Refina o giro com a puxada inteira: a rampa vai além dos 60 m da busca rápida.
+            s.launchBoostBar = bestBoost;
+            s.launchBoostRampSec = bestRampSec;
+            float minRpm = Mathf.Max(s.idleRpm + 600f, 1500f);
+            for (float rpm = minRpm; rpm <= s.revLimitRpm - 200f; rpm += 250f)
+            {
+                float time = LaunchRunTime(s, driver, distance, tireTemp01, rpm);
+                if (time < bestTime - 0.001f)
+                {
+                    bestTime = time;
                     bestRpm = rpm;
                 }
             }
 
             s.twoStepRpm = tunedRpm;
             s.launchBoostBar = tunedBoost;
+            s.launchBoostRampSec = tunedRamp;
             return bestBoost;
+        }
+
+        /// <summary>
+        /// Tempo da puxada (da largada à chegada) com o piloto automático e este giro de largada:
+        /// o do two-step, se o carro tiver, ou o "no pé". <see cref="float.MaxValue"/> se não completar.
+        /// </summary>
+        public static float LaunchRunTime(VehicleSpec s, DriverProfile driver, RaceDistance distance, float tireTemp01,
+            float launchRpm)
+        {
+            if (driver == null) driver = DriverProfile.Ideal();
+            float tunedTwoStep = s.twoStepRpm;
+            if (s.hasTwoStep) s.twoStepRpm = Mathf.Clamp(launchRpm, s.idleRpm + 600f, s.revLimitRpm - 200f);
+            RunOptions options = RunOptions.Prediction();
+            options.tireTemp01 = tireTemp01;
+            RunState st = CreateRunState(s, distance, options);
+            RunAuto(s, st, driver, launchRpm, st.targetDistanceM);
+            s.twoStepRpm = tunedTwoStep;
+            return st.finished && !st.broken ? st.finishTimeFromLaunch : float.MaxValue;
+        }
+
+        /// <summary>
+        /// Largar sem two-step (turbina vazia, giro no pé) é mais rápido que com ele neste giro?
+        /// Acontece em carro de tração dianteira que patina com qualquer pressão: a turbina vazia é a
+        /// única largada que agarra. <paramref name="gainSec"/> é quanto se ganha desligando.
+        /// </summary>
+        public static bool LaunchesBetterWithoutTwoStep(VehicleSpec s, DriverProfile driver, RaceDistance distance,
+            float tireTemp01, float twoStepRpm, float minGainSec, out float noTwoStepRpm, out float gainSec)
+        {
+            noTwoStepRpm = 0f;
+            gainSec = 0f;
+            if (!s.hasTwoStep) return false;
+
+            float withTwoStep = LaunchRunTime(s, driver, distance, tireTemp01, twoStepRpm);
+            s.hasTwoStep = false;
+            noTwoStepRpm = FindBestLaunchRpm(s, driver, tireTemp01);
+            float without = LaunchRunTime(s, driver, distance, tireTemp01, noTwoStepRpm);
+            s.hasTwoStep = true;
+
+            if (without >= float.MaxValue) return false;
+            gainSec = withTwoStep >= float.MaxValue ? 1f : withTwoStep - without;
+            return gainSec >= minGainSec;
         }
 
         private static void RunAuto(VehicleSpec s, RunState st, DriverProfile driver, float launchRpm, float stopDistanceM)

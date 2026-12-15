@@ -498,7 +498,7 @@ namespace RachaBrasil.Game
             int gears = tune.gearRatios != null ? tune.gearRatios.Length : 0;
             const float rowHeight = 58f;
             const float ecuHeight = 66f;
-            float contentHeight = (7 + gears) * rowHeight + 74f + ecuHeight;
+            float contentHeight = (8 + gears) * rowHeight + 74f + ecuHeight;
 
             Ui.BeginScroll(rect, ref tuneScroll, contentHeight);
             float y = 0f;
@@ -536,11 +536,23 @@ namespace RachaBrasil.Game
             float launchBoost = tune.EffectiveLaunchBoostBar;
             if (TuneRow(new Rect(0f, y, width, rowHeight), "Pressão de largada", Num(launchBoost, 2) + " bar",
                     tune.launchBoostBar > 0f
-                        ? "Segura essa pressão no two-step e na 1ª marcha; da 2ª em diante vai para " + Num(tune.boostBar, 2) + " bar"
+                        ? "Segura essa pressão no two-step; depois de soltar sobe até " + Num(tune.boostBar, 2) + " bar na rampa"
                         : "Cheia (a mesma do mapa). Baixe para o carro patinar menos na saída",
                     launchBoost, limits.launchBoostMin, Mathf.Max(limits.launchBoostMin, limits.launchBoostMax), 0.05f,
                     limits.canEditLaunchBoost, launchBoostWhy, out value))
                 workshop.SetLaunchBoost(value);
+            y += rowHeight;
+
+            float ramp = tune.EffectiveLaunchBoostRampSec;
+            bool holdFirst = ramp >= TuningRules.LaunchBoostRampHoldSec - 0.001f;
+            if (TuneRow(new Rect(0f, y, width, rowHeight), "Rampa da pressão de largada", holdFirst ? "1ª inteira" : Num(ramp, 1) + " s",
+                    holdFirst
+                        ? "Segura a pressão de largada a 1ª marcha toda: para pista lisa"
+                        : "Tempo para a pressão ir da de largada até a do mapa depois de soltar o two-step. Pista lisa pede rampa longa",
+                    ramp, TuningRules.LaunchBoostRampMinSec, TuningRules.LaunchBoostRampHoldSec, 0.5f,
+                    limits.canEditLaunchBoost && tune.launchBoostBar > 0f,
+                    limits.canEditLaunchBoost ? "Com a pressão de largada cheia não há rampa." : launchBoostWhy, out value))
+                workshop.SetLaunchBoostRamp(value);
             y += rowHeight;
 
             if (TuneRow(new Rect(0f, y, width, rowHeight), "Ponto de ignição", Signed(tune.ignitionTimingDeg, 1, "°"),
@@ -575,11 +587,24 @@ namespace RachaBrasil.Game
             if (Ui.Button(new Rect(0f, y, half, 48f), "ACERTAR A LARGADA SOZINHO", ButtonKind.Success, true, 15))
             {
                 if (workshop.AutoTuneLaunch())
-                    App.Toast("Two-step regulado em " + Mathf.RoundToInt(build.tune.twoStepRpm) + " rpm" +
-                              (workshop.Limits.canEditLaunchBoost
-                                  ? " e pressão de largada em " + Num(build.tune.EffectiveLaunchBoostBar, 2) + " bar"
-                                  : "") +
-                              " para " + workshop.ReferenceTrack.displayName + ".", UiTheme.Green, 4f);
+                {
+                    string tuned = "Two-step regulado em " + Mathf.RoundToInt(build.tune.twoStepRpm) + " rpm" +
+                                   (workshop.Limits.canEditLaunchBoost
+                                       ? " e pressão de largada em " + Num(build.tune.EffectiveLaunchBoostBar, 2) + " bar" +
+                                         (build.tune.launchBoostBar > 0f
+                                             ? (build.tune.EffectiveLaunchBoostRampSec >= TuningRules.LaunchBoostRampHoldSec - 0.001f
+                                                 ? " segurando a 1ª inteira"
+                                                 : " com rampa de " + Num(build.tune.EffectiveLaunchBoostRampSec, 1) + " s")
+                                             : "")
+                                       : "") +
+                                   " para " + workshop.ReferenceTrack.displayName + ".";
+                    if (workshop.LaunchWithoutTwoStepIsBetter)
+                        App.Toast(tuned + " Mas este carro larga " + Num(workshop.LaunchWithoutTwoStepGainSec, 2) +
+                                  " s melhor SEM two-step (turbina vazia): na corrida desligue o two-step ([T] ou botão 2-STEP) e largue perto de " +
+                                  Mathf.RoundToInt(workshop.LaunchWithoutTwoStepRpm / 100f) * 100 + " rpm.", UiTheme.Yellow, 7f);
+                    else
+                        App.Toast(tuned, UiTheme.Green, 4f);
+                }
                 else
                     App.Toast("Sem two-step: nesta pista, largue perto de " +
                               Mathf.RoundToInt(workshop.RecommendedLaunchRpm() / 100f) * 100 + " rpm.", UiTheme.Yellow, 4f);

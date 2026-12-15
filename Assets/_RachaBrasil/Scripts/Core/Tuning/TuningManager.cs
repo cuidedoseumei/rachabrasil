@@ -205,8 +205,10 @@ namespace RachaBrasil.Tuning
         {
             CarBuild copy = Build.Clone();
             bool injectionInstalled = IsNewProgrammableInjection(copy, part);
+            bool hadTwoStep = TuningRules.HasTwoStep(copy), hadLaunchBoost = TuningRules.CanEditLaunchBoost(copy);
             copy.Install(part);
             CarPhysicsCalculator.RefreshDefaultEcuMap(copy, injectionInstalled);
+            TuneLaunchIfNew(copy, hadTwoStep, hadLaunchBoost);
             return new BuildComparison { before = Summary, after = Evaluate(copy) };
         }
 
@@ -262,11 +264,26 @@ namespace RachaBrasil.Tuning
             }
 
             bool injectionInstalled = IsNewProgrammableInjection(Build, part);
+            bool hadTwoStep = TuningRules.HasTwoStep(Build), hadLaunchBoost = TuningRules.CanEditLaunchBoost(Build);
             StoreCurrent(part.slot);
             Build.Install(part, condition);
             CarPhysicsCalculator.RefreshDefaultEcuMap(Build, injectionInstalled);
+            TuneLaunchIfNew(Build, hadTwoStep, hadLaunchBoost);
             Invalidate();
             return true;
+        }
+
+        /// <summary>
+        /// A peça nova trouxe o two-step ou a pressão de largada (injeção programável, ou turbina num
+        /// carro que já tinha a injeção)? Então já sai com a largada acertada para a pista de
+        /// referência, em vez do giro genérico de 65% do corte e da pressão cheia.
+        /// </summary>
+        private void TuneLaunchIfNew(CarBuild build, bool hadTwoStep, bool hadLaunchBoost)
+        {
+            bool newTwoStep = !hadTwoStep && TuningRules.HasTwoStep(build);
+            bool newLaunchBoost = !hadLaunchBoost && TuningRules.CanEditLaunchBoost(build);
+            if ((newTwoStep || newLaunchBoost) && referenceTrack != null)
+                BuildPresets.TuneLaunch(build, referenceTrack, referenceDistance);
         }
 
         /// <summary>A peça é uma injeção programável diferente da que está montada?</summary>
@@ -400,6 +417,13 @@ namespace RachaBrasil.Tuning
             ApplyTune();
         }
 
+        /// <summary>Rampa da pressão de largada (s); a partir de <see cref="TuningRules.LaunchBoostRampHoldSec"/> segura a 1ª inteira.</summary>
+        public void SetLaunchBoostRamp(float seconds)
+        {
+            Build.tune.launchBoostRampSec = Mathf.Abs(seconds - TuningRules.LaunchBoostRampDefaultSec) < 0.001f ? 0f : seconds;
+            ApplyTune();
+        }
+
         public void SetRevLimit(float rpm)
         {
             Build.tune.revLimitRpm = rpm;
@@ -500,8 +524,25 @@ namespace RachaBrasil.Tuning
             if (!TuningRules.HasTwoStep(Build)) return false;
             BuildPresets.TuneLaunch(Build, referenceTrack, referenceDistance);
             Invalidate();
+
+            // Carro que patina com qualquer pressão (tração dianteira forte) pode largar melhor sem
+            // two-step, com a turbina vazia: avisa, porque o two-step se desliga na corrida ([T]).
+            float noTwoStepRpm, gain;
+            VehicleSpec spec = Summary.spec;
+            LaunchWithoutTwoStepIsBetter = CarPhysicsCalculator.LaunchesBetterWithoutTwoStep(spec, DriverProfile.Ideal(),
+                referenceDistance, -1f, Build.tune.twoStepRpm, TwoStepOffAdviceMinGainSec, out noTwoStepRpm, out gain);
+            LaunchWithoutTwoStepRpm = noTwoStepRpm;
+            LaunchWithoutTwoStepGainSec = gain;
             return true;
         }
+
+        /// <summary>Ganho mínimo (s) para o acerto de largada sugerir largar sem two-step.</summary>
+        public const float TwoStepOffAdviceMinGainSec = 0.02f;
+
+        /// <summary>Resultado do último <see cref="AutoTuneLaunch"/>: largar sem two-step é mais rápido?</summary>
+        public bool LaunchWithoutTwoStepIsBetter { get; private set; }
+        public float LaunchWithoutTwoStepRpm { get; private set; }
+        public float LaunchWithoutTwoStepGainSec { get; private set; }
 
         /// <summary>Giro de largada recomendado para quem não tem two-step (largada "no pé").</summary>
         public float RecommendedLaunchRpm()

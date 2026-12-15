@@ -30,6 +30,8 @@ namespace RachaBrasil.Save
         public float twoStepRpm;
         /// <summary>Pressão de largada (bar); 0 em saves antigos = a mesma do mapa.</summary>
         public float launchBoostBar;
+        /// <summary>Rampa da pressão de largada (s); 0 em saves antigos = a padrão.</summary>
+        public float launchBoostRampSec;
         public float ignitionTimingDeg;
         public float[] gearRatios;
         public float finalDrive;

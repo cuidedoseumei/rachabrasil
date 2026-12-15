@@ -307,6 +307,8 @@ namespace RachaBrasil.Race
         public const float StageCreepSpeedMs = 0.9f;
         /// <summary>Folga acima da pressão segura do miolo antes de avisar (evita aviso por arredondamento).</summary>
         public const float BoostOverSafeMarginBar = 0.02f;
+        /// <summary>O rival desliga o two-step quando largar sem ele ganha pelo menos isto (s).</summary>
+        public const float AiTwoStepOffMinGainSec = 0.01f;
 
         public const float BurnoutStartTemp = 0.05f;
         /// <summary>O burnout termina sozinho depois deste tempo.</summary>

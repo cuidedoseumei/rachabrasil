@@ -140,7 +140,9 @@ namespace RachaBrasil.Race
 
                 // A IA "acerta" o próprio giro de largada.
                 float launchRpm = driver.launchRpm;
-                if (launchRpm <= 0f)
+                if (launchRpm <= 0f && s.hasTwoStep && driver.optimizeLaunch && ghost == null)
+                    launchRpm = ChooseAiLaunch(s, driver, lane.aiBurnoutTarget);
+                else if (launchRpm <= 0f)
                     launchRpm = s.hasTwoStep && !driver.optimizeLaunch
                         ? s.twoStepRpm
                         : CarPhysicsCalculator.FindBestLaunchRpm(s, driver, lane.aiBurnoutTarget);
@@ -149,6 +151,30 @@ namespace RachaBrasil.Race
             }
 
             return lane;
+        }
+
+        /// <summary>
+        /// Rival com two-step: fica com o giro do acerto dele ou o da busca rápida (o que fizer a
+        /// puxada mais rápida com o pneu do burnout) e, se largar sem two-step for melhor, desliga.
+        /// </summary>
+        private float ChooseAiLaunch(VehicleSpec s, DriverProfile driver, float tireTemp01)
+        {
+            float tuned = s.twoStepRpm;
+            float probe = CarPhysicsCalculator.FindBestLaunchRpm(s, driver, tireTemp01);
+            float launchRpm = CarPhysicsCalculator.LaunchRunTime(s, driver, Setup.distance, tireTemp01, probe) <
+                              CarPhysicsCalculator.LaunchRunTime(s, driver, Setup.distance, tireTemp01, tuned)
+                ? probe
+                : tuned;
+
+            float noTwoStepRpm, gain;
+            if (CarPhysicsCalculator.LaunchesBetterWithoutTwoStep(s, driver, Setup.distance, tireTemp01, launchRpm,
+                    RaceConstants.AiTwoStepOffMinGainSec, out noTwoStepRpm, out gain))
+            {
+                s.hasTwoStep = false;
+                return noTwoStepRpm;
+            }
+
+            return launchRpm;
         }
 
         // =====================================================================

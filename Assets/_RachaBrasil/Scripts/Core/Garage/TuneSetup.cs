@@ -20,9 +20,14 @@ namespace RachaBrasil.Garage
         [Tooltip("Corte de giro de largada (Two-Step).")]
         public float twoStepRpm = 4000f;
 
-        [Tooltip("Pressão de turbo na largada (bar): a injeção segura essa pressão no two-step e na 1ª marcha. " +
+        [Tooltip("Pressão de turbo na largada (bar): a injeção segura essa pressão no two-step e, na 1ª marcha, sobe dela " +
+                 "até a do mapa na rampa (launchBoostRampSec). " +
                  "0 = a mesma do mapa (acompanha o mapa). Precisa de turbina e injeção programável.")]
         public float launchBoostBar;
+
+        [Tooltip("Tempo (s) para a pressão subir da de largada até a do mapa depois de soltar o two-step (só na 1ª " +
+                 "marcha). 0 = padrão (1,5 s); 6 s ou mais segura a pressão de largada a 1ª marcha inteira.")]
+        public float launchBoostRampSec;
 
         [Tooltip("Ponto de ignição relativo ao mapa seguro (graus). Positivo = mais avanço = mais potência e mais risco.")]
         public float ignitionTimingDeg;
@@ -44,6 +49,12 @@ namespace RachaBrasil.Garage
         public float EffectiveLaunchBoostBar
         {
             get { return launchBoostBar > 0f ? Mathf.Min(launchBoostBar, boostBar) : boostBar; }
+        }
+
+        /// <summary>Rampa da pressão de largada em vigor (s): a configurada, ou a padrão.</summary>
+        public float EffectiveLaunchBoostRampSec
+        {
+            get { return launchBoostRampSec > 0f ? launchBoostRampSec : TuningRules.LaunchBoostRampDefaultSec; }
         }
 
         public TuneSetup Clone()
@@ -143,6 +154,23 @@ namespace RachaBrasil.Garage
         public const float FinalDriveMin = 2.00f;
         public const float FinalDriveMax = 6.50f;
         public const float BoostMinBar = 0.2f;
+        /// <summary>
+        /// Pressão de largada mínima: quase a turbina vazia. Carro que patina larga melhor assim e
+        /// deixa a pressão subir com a rampa (<see cref="LaunchBoostRampDefaultSec"/>).
+        /// </summary>
+        public const float LaunchBoostMinBar = 0.05f;
+
+        /// <summary>
+        /// Rampa da pressão de largada: depois de soltar o two-step, o teto da pressão sobe em linha
+        /// reta da pressão de largada até a do mapa neste tempo (pressão por tempo). Antes o teto
+        /// valia a 1ª marcha inteira, e largar sem two-step (turbina vazia, enchendo no meio da 1ª)
+        /// ganhava de qualquer acerto do two-step nos carros que patinam. Em pista lisa, segurar a
+        /// pressão baixa a 1ª inteira (<see cref="LaunchBoostRampHoldSec"/>) ainda é a melhor saída.
+        /// </summary>
+        public const float LaunchBoostRampDefaultSec = 1.5f;
+        public const float LaunchBoostRampMinSec = 0.5f;
+        /// <summary>Daqui para cima a rampa não sobe: segura a pressão de largada a 1ª marcha inteira.</summary>
+        public const float LaunchBoostRampHoldSec = 6f;
 
         /// <summary>Quanto o jogador pode configurar o corte ACIMA do giro seguro (por conta e risco).</summary>
         public const float OverRevAllowanceRpm = 1500f;
@@ -236,7 +264,7 @@ namespace RachaBrasil.Garage
             };
             limits.twoStepMax = limits.revLimitMax - 200f;
             limits.canEditLaunchBoost = CanEditLaunchBoost(build);
-            limits.launchBoostMin = BoostMinBar;
+            limits.launchBoostMin = LaunchBoostMinBar;
             limits.launchBoostMax = GetEffectiveBoostBar(build);
             return limits;
         }
@@ -270,7 +298,13 @@ namespace RachaBrasil.Garage
             if (!limits.canEditLaunchBoost || tune.launchBoostBar <= 0f || tune.launchBoostBar >= tune.boostBar - 0.001f)
                 tune.launchBoostBar = 0f;
             else
-                tune.launchBoostBar = Mathf.Max(tune.launchBoostBar, BoostMinBar);
+                tune.launchBoostBar = Mathf.Max(tune.launchBoostBar, LaunchBoostMinBar);
+
+            // Rampa: 0 = padrão; senão entre a mínima e "segura a 1ª inteira".
+            if (!limits.canEditLaunchBoost || tune.launchBoostRampSec <= 0f)
+                tune.launchBoostRampSec = 0f;
+            else
+                tune.launchBoostRampSec = Mathf.Clamp(tune.launchBoostRampSec, LaunchBoostRampMinSec, LaunchBoostRampHoldSec);
 
             int gearCount = car.GearCount;
             bool ratiosValid = tune.gearRatios != null && tune.gearRatios.Length == gearCount;

@@ -1,4 +1,5 @@
 using RachaBrasil.Data;
+using RachaBrasil.Garage;
 using RachaBrasil.Physics;
 using RachaBrasil.Race;
 using UnityEngine;
@@ -391,9 +392,13 @@ namespace RachaBrasil.Game
             float right = panel.x + 300f;
             if (spec.hasTurbo)
             {
-                // Pressão de largada (injeção programável): vale no two-step e na 1ª marcha.
+                // Pressão de largada (injeção programável): vale no two-step e, depois de soltar o
+                // two-step, na rampa da 1ª marcha.
+                RunState rs = player.state;
                 bool launchCap = spec.hasLaunchBoost && spec.launchBoostBar < spec.targetBoostBar - 0.01f &&
-                                 (player.state == null || !player.state.launched || player.state.gear <= 1);
+                                 (rs == null || !rs.launched ||
+                                  (rs.gear <= 1 && rs.launchedOnTwoStep &&
+                                   (spec.launchBoostRampSec >= TuningRules.LaunchBoostRampHoldSec - 0.001f || rs.time < spec.launchBoostRampSec)));
                 // Acima da pressão segura do miolo a junta corre risco: texto e barra em laranja.
                 bool overSafe = player.BoostOverSafe;
                 Color boostColor = overSafe ? new Color(1f, 0.6f, 0.15f) : new Color(0.35f, 0.8f, 1f);

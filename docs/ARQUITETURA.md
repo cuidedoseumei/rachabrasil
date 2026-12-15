@@ -145,7 +145,7 @@ As regras da corrida, sem cena e sem MonoBehaviour (seção 6).
 
 | Arquivo | Responsabilidade |
 |---------|------------------|
-| `TuningManager.cs` | Uma sessão de oficina sobre um `CarBuild`. Com `PlayerProfile` é a carreira (cobra, guarda a peça tirada, vende usada, conserta); sem perfil é o modo livre (tudo de graça, nada gasta). `GetOffers(slot)` lista as peças com preço e motivo de bloqueio; `Preview(peça ou combustível)` devolve um `BuildComparison` (cv, kgfm, tempo e risco antes/depois) sem mexer no carro; `Set*` são o acerto (Nível 2), sempre dentro de `Limits`; `AutoTuneLaunch` acerta o giro do two-step e, com turbina e injeção programável, a pressão de largada; `Ecu`/`ApplyEcu`/`ResetEcu` editam os mapas da injeção e `SnapshotTune`/`RestoreTune` dão o "cancelar" da tela dos mapas; `Repair`/`RepairAll`; `Summary` é o `PerformanceSummary` do carro na pista de referência; o evento `Changed` avisa a tela. |
+| `TuningManager.cs` | Uma sessão de oficina sobre um `CarBuild`. Com `PlayerProfile` é a carreira (cobra, guarda a peça tirada, vende usada, conserta); sem perfil é o modo livre (tudo de graça, nada gasta). `GetOffers(slot)` lista as peças com preço e motivo de bloqueio; `Preview(peça ou combustível)` devolve um `BuildComparison` (cv, kgfm, tempo e risco antes/depois) sem mexer no carro; `Set*` são o acerto (Nível 2), sempre dentro de `Limits`; `AutoTuneLaunch` acerta o giro do two-step e, com turbina e injeção programável, a pressão de largada e a rampa (e diz se largar sem two-step é melhor); montar a peça que traz o two-step ou a pressão de largada já acerta a largada; `Ecu`/`ApplyEcu`/`ResetEcu` editam os mapas da injeção e `SnapshotTune`/`RestoreTune` dão o "cancelar" da tela dos mapas; `Repair`/`RepairAll`; `Summary` é o `PerformanceSummary` do carro na pista de referência; o evento `Changed` avisa a tela. |
 
 ### 3.6 Carreira — `Scripts/Core/Career` (namespace `RachaBrasil.Career`)
 
@@ -210,7 +210,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 |---------|------------------|
 | `Scripts/Editor/DatabaseGenerator.cs` | Menu **Racha Brasil**: gerar os assets do catálogo, validar o banco, relatório de balanceamento no Console. Regerar mantém os GUIDs. |
 | `Scripts/Editor/RaceSceneBuilder.cs` | Menu **Racha Brasil > Criar Cena do Jogo** (cria `Jogo.unity` com o `GameApp` e a coloca como primeira cena do build) e **Criar Cena de Corrida (Demo)** (a cena da Etapa 2). |
-| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 40 testes do motor de física: uma garantia de design por teste. |
+| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 50 testes do motor de física: uma garantia de design por teste. |
 | `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
 | `Tests/EditMode/DragRaceSessionTests.cs` | Testes da corrida: fases, pinheirinho, queimada, No Prep, acelerador/freio/paraquedas automáticos, desistência, sintomas de quebra e tirar o pé, desgaste, determinismo. |
 | `Tests/EditMode/CareerAndSaveTests.cs` | 27 testes da Etapa 3: oficina (8), carreira (10), save (6), fantasma e multiplayer (3). |
@@ -408,23 +408,53 @@ pressão real: atraso de 1ª ordem com o tempo de resposta da turbina (cai devag
 O two-step aumenta o fluxo em 35% com o carro parado (ponto atrasado joga calor no escape), então dá
 para largar com pressão. Sem two-step, acelerando parado, o fluxo vale só 40%.
 
-**Pressão de largada** (`TuneSetup.launchBoostBar`, turbina + injeção programável): a injeção põe um
-teto na pressão no two-step e na 1ª marcha (`LaunchBoostCap`); da 2ª em diante vale a do mapa. 0 quer
-dizer "cheia" (a do mapa, e acompanha o mapa). Serve para o carro forte não virar fumaça na saída, já
-que depois da largada o acelerador é sempre 100%. `FindBestLaunchBoost` procura, da pressão cheia para
-baixo, a pressão (e o giro do two-step para cada uma) que dá a puxada mais rápida, e só baixa se ganhar
-tempo. Medido nos 201 m (`dotnet run -- launch` no BalanceSim):
+**Pressão de largada** (`TuneSetup.launchBoostBar`, turbina + injeção programável): alinhado, a
+injeção segura a turbina nessa pressão; depois de soltar o two-step, na 1ª marcha, o teto sobe em
+linha reta até a pressão do mapa em `launchBoostRampSec` segundos (pressão por tempo; padrão 1,5 s;
+de 0,5 s até "segura a 1ª inteira", 6 s; `LaunchBoostCap`). Da 2ª em diante vale a do mapa (ou a
+pressão por marcha). 0 quer dizer "cheia" (a do mapa, e acompanha o mapa); a mínima é 0,05 bar
+(quase a turbina vazia). A rampa só conta quando o carro larga soltando o two-step
+(`RunState.launchedOnTwoStep`), como as compensações por tempo da injeção: largando sem two-step a
+turbina enche livre. Serve para o carro forte não virar fumaça na saída, já que depois da largada o
+acelerador é sempre 100%.
 
-| Carro | Pista e pneu | Pressão cheia | Pressão de largada acertada |
-|-------|--------------|---------------|-----------------------------|
-| Golzera turbo 1,8 bar | Velopark, radial | 8,88 s, 60 pés 2,34 s, patina 12% | 0,90 bar: 8,88 s, 60 pés 2,31 s, patina 0% |
-| Golzera turbo 1,8 bar | Reta 011, radial | 10,52 s, patina 76% | 0,55 bar: 10,39 s, patina 69% |
-| Opalão bólido 2,5 bar | Velopark, radial largo | 7,22 s, patina 89% | 0,75 bar: 7,09 s, patina 78% |
-| Opalão bólido 2,5 bar | Reta 011, slick | 7,25 s, patina 90% | 0,75 bar: 7,14 s, patina 79% |
-| Golzera turbo 1,8 bar | Velopark, radial largo | 8,85 s, patina 6% | fica cheia |
+Por que a rampa: antes o teto valia a 1ª marcha inteira. Nos carros que patinam, qualquer pressão na
+saída levava o pneu ao corte (o Golzera de miolo original a 1,6 bar ficava 2,3 s patinando a 6.380
+rpm), e o giro do two-step não mudava nada entre 2.000 rpm e o corte. Largar sem two-step (turbina
+vazia, enchendo no meio da 1ª) ganhava de qualquer acerto do two-step em 12 de 20 preparos turbo, por
+até 0,24 s, e baixar a pressão de largada não resolvia, porque deixava o carro fraco até a 2ª.
 
-O ganho é de até ~0,13 s: a pressão de largada ajuda a sair, mas não substitui pneu. Os adversários
-com injeção programável também saem com a largada acertada (`BuildPresets.TuneLaunch`).
+`FindBestLaunchBoost` procura, da pressão cheia até 0,05 bar (passo de 0,1 bar), a pressão e o giro
+do two-step de cada uma com a rampa padrão; depois testa as outras rampas (0,5, 1, 2,5, 4 s e a 1ª
+inteira) e refina o giro com a puxada inteira, não só os 60 m. Só baixa a pressão ou muda a rampa se
+ganhar tempo. Leva ~0,1 s no .NET. Medido nos 201 m do Velopark (presets da Corrida Rápida e dois
+Golzera montados), tempo da largada à chegada:
+
+| Carro | Two-step padrão (65% do corte, pressão cheia) | Sem two-step | Largada acertada |
+|-------|------|------|------|
+| Dodjão turbo forte | 7,84 s | 7,63 s | 7,42 s (3.750 rpm, 0,60 bar) |
+| Mavericão turbo forte | 7,85 s | 7,66 s | 7,43 s (3.500 rpm, 0,60 bar) |
+| Opalão turbo forte | 7,88 s | 7,71 s | 7,51 s (3.000 rpm, 0,30 bar) |
+| Civiczão turbo forte | 8,48 s | 8,26 s | 8,06 s (8.000 rpm, 0,05 bar) |
+| Golzera turbo forte | 8,80 s | 8,56 s | 8,46 s (2.000 rpm, 0,10 bar) |
+| Kadettão turbo forte | 8,65 s | 8,41 s | 8,33 s (2.250 rpm, 0,05 bar) |
+| Fusqueta turbo de rua | 11,12 s | 11,25 s | 10,84 s (5.000 rpm, cheia) |
+| Chevettão turbo de rua | 11,07 s | 11,25 s | 10,81 s (6.250 rpm, cheia) |
+| Uninho turbo de rua | 9,69 s | 9,50 s | 9,54 s (3.250 rpm, 0,05 bar) |
+| Golzera miolo original 1,6 bar | 9,32 s | 9,16 s | 9,17 s (2.500 rpm, 0,05 bar) |
+
+Com a largada acertada o two-step empata ou ganha de largar sem ele em 18 de 20 preparos. A exceção é
+tração dianteira forte (Uninho, Golzera de radial largo): perto de 2.000 rpm há um fio da navalha em
+que só a turbina totalmente vazia agarra, e qualquer pressão (até 0,01 bar) faz o pneu disparar.
+Nesses, "Acertar a largada sozinho" avisa quando largar sem two-step ganha 0,02 s ou mais
+(`CarPhysicsCalculator.LaunchesBetterWithoutTwoStep`).
+
+Quem acerta a largada: o botão da oficina (`TuningManager.AutoTuneLaunch`); a oficina sozinha quando
+a peça montada traz o two-step ou a pressão de largada (`TuneLaunchIfNew`, em vez do giro genérico de
+65% do corte); os adversários (`BuildPresets.TuneLaunch`), que na corrida ainda escolhem entre o giro
+do acerto e o da busca rápida com o pneu do burnout e desligam o two-step se largar sem ele for melhor
+(`DragRaceSession.ChooseAiLaunch`). Com isso os 19 adversários turbo da carreira ficaram de 0,01 a
+0,59 s mais rápidos; nenhum ficou mais lento.
 
 Resultado medido (Corsinha 1.0, etanol, 1,2 bar, 201 m): turbina pequena enche a 4500 rpm, 129 cv,
 10,39 s; média não enche, 108 cv, 11,91 s; grande roletada 68 cv, 12,68 s. As mesmas três turbinas no
@@ -589,7 +619,7 @@ pressão, de 0 até a pressão máxima da turbina. Os valores entre pontos são 
   progressivo (200 rpm) e também segura o giro da embreagem. Serve para domar o carro forte nos
   primeiros 60 pés sem baixar a pressão.
 - **Pressão por marcha** (FT-600): teto de pressão da 2ª marcha em diante (0 = cheia). Junta-se à
-  pressão de largada, que vale para o 2-step e a 1ª.
+  pressão de largada, que vale no 2-step e sobe na rampa da 1ª (seção do turbo).
 - **Shift light por marcha**: giro de troca escolhido (0 = automático, o ponto ideal calculado). O
   piloto automático e a luz do conta-giros passam a usar esse giro.
 
@@ -776,7 +806,7 @@ toque no computador) ficam em `SettingsScreen` e no save.
 | Aba | O que faz |
 |-----|-----------|
 | **Peças** (Nível 1) | Sete slots: miolo, cabeçote, turbina, injeção, câmbio, suspensão, pneus. Cada oferta mostra o preço e, antes de comprar, a diferença que ela faz **neste carro**: cv, kgfm, tempo na pista de referência e risco. Comprar monta na hora; a peça que sai fica guardada e pode ser remontada de graça ou vendida usada. "Tirar a turbina" devolve o carro às categorias de aspirado. |
-| **Acerto** (Nível 2) | Pressão do turbo, corte de giro, two-step, ponto de ignição, pressão dos pneus, diferencial e cada marcha. Cada controle só aparece ativo se o carro tem a peça que o permite (injeção programável para pressão, ponto e two-step; câmbio que aceite engrenagens sob medida para as relações). A pressão de largada aparece com turbina e injeção programável. "Acertar a largada sozinho" procura o giro do two-step e a pressão de largada. |
+| **Acerto** (Nível 2) | Pressão do turbo, corte de giro, two-step, ponto de ignição, pressão dos pneus, diferencial e cada marcha. Cada controle só aparece ativo se o carro tem a peça que o permite (injeção programável para pressão, ponto e two-step; câmbio que aceite engrenagens sob medida para as relações). A pressão de largada e a rampa dela aparecem com turbina e injeção programável. "Acertar a largada sozinho" procura o giro do two-step, a pressão de largada e a rampa, e avisa quando o carro larga melhor sem two-step. |
 | **Combustível** | Gasolina, álcool, metanol e nitrometano, com o ganho previsto e o custo por puxada. Metanol e nitrometano exigem injeção programável. |
 | **Reparos** | Condição de cada peça e o preço do conserto; "Revisão completa" conserta tudo. |
 
@@ -800,7 +830,7 @@ explica o que ela libera). A tela imita o jeito de um módulo de verdade:
   onde o motor trabalha (pico de potência ou pressão do mapa). Botões `<` `−` valor `+` `>`, e
   "− tudo / + tudo". Embaixo, a leitura da célula: lambda, uso dos bicos, diferença para o padrão,
   detonação. A ignição aparece em graus absolutos.
-- **Parâmetros**: ajuste rápido de ignição, 2-step (giro, ponto, enriquecimento, pressão de largada),
+- **Parâmetros**: ajuste rápido de ignição, 2-step (giro, ponto, enriquecimento, pressão de largada e rampa),
   pressão do mapa, limitador.
 - Funções que o módulo não tem aparecem travadas com o motivo (aspirado, FT-300).
 - **SALVAR** grava; **CANCELAR** volta ao que estava ao abrir. Sair com mudança pede "Sair sem salvar?".

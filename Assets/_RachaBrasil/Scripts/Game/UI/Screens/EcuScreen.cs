@@ -1233,7 +1233,7 @@ namespace RachaBrasil.Game
                         list.Add(new ParamDef
                         {
                             label = "Pressão de largada",
-                            hint = "Pressão que a injeção segura no 2-step e na 1ª marcha. Igual à do mapa = cheia.",
+                            hint = "Pressão que a injeção segura no 2-step; depois de soltar sobe na rampa. Igual à do mapa = cheia.",
                             get = () => Tune.EffectiveLaunchBoostBar,
                             set = v => workshop.SetLaunchBoost(v),
                             min = limits.launchBoostMin,
@@ -1242,6 +1242,22 @@ namespace RachaBrasil.Game
                             format = v => Num(v, 2) + " bar",
                             enabled = limits.canEditLaunchBoost,
                             disabledReason = "Precisa de turbina e controle de pressão."
+                        });
+                        list.Add(new ParamDef
+                        {
+                            label = "Rampa da pressão de largada",
+                            hint = "Tempo para a pressão ir da de largada até a do mapa depois de soltar o 2-step (na 1ª). " +
+                                   "No máximo segura a 1ª inteira: para pista lisa.",
+                            get = () => Tune.EffectiveLaunchBoostRampSec,
+                            set = v => workshop.SetLaunchBoostRamp(v),
+                            min = TuningRules.LaunchBoostRampMinSec,
+                            max = TuningRules.LaunchBoostRampHoldSec,
+                            step = 0.5f,
+                            format = v => v >= TuningRules.LaunchBoostRampHoldSec - 0.001f ? "1ª inteira" : Num(v, 1) + " s",
+                            enabled = limits.canEditLaunchBoost && Tune.launchBoostBar > 0f,
+                            disabledReason = limits.canEditLaunchBoost
+                                ? "Com a pressão de largada cheia não há rampa."
+                                : "Precisa de turbina e controle de pressão."
                         });
                     }
 

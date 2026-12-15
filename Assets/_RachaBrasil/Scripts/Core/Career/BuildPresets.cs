@@ -165,8 +165,13 @@ namespace RachaBrasil.Career
             if (spec.hasLaunchBoost)
             {
                 if (!track.Supports(distance)) distance = track.supports201 ? RaceDistance.M201 : RaceDistance.M402;
-                float boost = CarPhysicsCalculator.FindBestLaunchBoost(spec, DriverProfile.Ideal(), distance, -1f, out rpm);
+                float rampSec;
+                float boost = CarPhysicsCalculator.FindBestLaunchBoost(spec, DriverProfile.Ideal(), distance, -1f, out rpm, out rampSec);
                 build.tune.launchBoostBar = boost >= spec.targetBoostBar - 0.001f ? 0f : Mathf.Round(boost / 0.05f) * 0.05f;
+                build.tune.launchBoostRampSec = build.tune.launchBoostBar <= 0f ||
+                                                Mathf.Abs(rampSec - TuningRules.LaunchBoostRampDefaultSec) < 0.001f
+                    ? 0f
+                    : rampSec;
             }
             else
             {
