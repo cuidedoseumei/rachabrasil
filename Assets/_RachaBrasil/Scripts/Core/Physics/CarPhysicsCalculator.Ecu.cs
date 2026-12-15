@@ -8,21 +8,28 @@ namespace RachaBrasil.Physics
     {
         /// <summary>Lambda da mistura em carga total (1 = estequiométrica; menor = mais rica).</summary>
         public float lambda;
-        /// <summary>Ponto de ignição em relação ao mapa padrão (graus), já somadas todas as tabelas.</summary>
+        /// <summary>Ponto de ignição em relação ao ponto de referência do motor (graus), já somadas todas as tabelas.</summary>
         public float timingDeg;
+        /// <summary>Ponto de ignição em relação ao mapa padrão que o módulo gerou (graus): o que o jogador mexeu.</summary>
+        public float timingVsDefaultDeg;
         /// <summary>Quanto da vazão dos bicos está sendo usada (1 = no limite).</summary>
         public float injectorDuty;
         /// <summary>Índice de detonação (graus; &gt; 0 = detonando).</summary>
         public float knockDeg;
-        /// <summary>Potência relativa ao mapa padrão (1 = igual).</summary>
+        /// <summary>Potência relativa ao motor sem mapa (mistura e ponto de referência; 1 = igual).</summary>
         public float powerFactor;
     }
 
     /// <summary>
     /// Injeção programável: como os mapas mexem no motor.
     ///
-    /// MISTURA. O mapa padrão entrega lambda 0,85 no aspirado e 0,78 no turbo (rico, seguro). A
-    /// compensação de combustível (%) muda o lambda:  λ = λ_padrão / (1 + comp/100).
+    /// MAPA PADRÃO. Ao montar a injeção (ou no GERAR MAPA PADRÃO) o módulo gera um mapa base para as
+    /// peças montadas, rico e com ponto atrasado, que rende no máximo 80% do mapa acertado em cada giro
+    /// (<see cref="GenerateDefaultEcuMap"/>). As tabelas do jogador somam sobre ele. Sem mapa base (carros
+    /// prontos, adversários) a referência é a mistura e o ponto do motor sem mapa.
+    ///
+    /// MISTURA. A referência é lambda 0,85 no aspirado e 0,78 no turbo. O mapa base mais a
+    /// compensação de combustível (%) mudam o lambda:  λ = λ_ref / (1 + comp/100).
     ///   Potência ∝ 1 − 3·(λ − 0,87)²   (o máximo fica perto de λ 0,87)
     ///   Mais pobre que o padrão: soma detonação como bico faltando (25° a cada 100%)
     ///   Mais rico: esfria a câmara (−0,15° por %, até −3°) e gasta mais vazão de bico
@@ -57,6 +64,8 @@ namespace RachaBrasil.Physics
             s.ecuTimingByTimeDeg = null;
             s.ecuRpmByTime = null;
             s.boostCapByGear = null;
+            s.ecuBaseFuelByRpmPct = null;
+            s.ecuBaseIgnitionByRpmDeg = null;
 
             EcuMap ecu = build.tune.ecu;
             if (!limits.HasEcu || ecu == null || !ecu.generated) return;
@@ -70,6 +79,11 @@ namespace RachaBrasil.Physics
             s.ecuIgnitionByBoostDeg = s.hasTurbo && AnyNonZero(ecu.ignitionByBoostDeg)
                 ? (float[])ecu.ignitionByBoostDeg.Clone()
                 : null;
+            if (ecu.HasBaseMap)
+            {
+                s.ecuBaseFuelByRpmPct = (float[])ecu.baseFuelByRpmPct.Clone();
+                s.ecuBaseIgnitionByRpmDeg = (float[])ecu.baseIgnitionByRpmDeg.Clone();
+            }
 
             // 2-step: atraso enche a turbina; calor sem enriquecimento gasta a turbina.
             if (s.hasTwoStep)
@@ -128,11 +142,28 @@ namespace RachaBrasil.Physics
         //  MISTURA
         // =====================================================================
 
-        /// <summary>Compensação total de combustível (%) num giro e pressão: rotação + pressão.</summary>
+        /// <summary>Mapa base de injeção que o módulo gerou, num giro (%; 0 sem mapa base).</summary>
+        public static float EcuBaseFuelPct(VehicleSpec s, float rpm)
+        {
+            return s.ecuActive && s.ecuBaseFuelByRpmPct != null ? EcuMap.Interpolate(s.ecuRpmAxis, s.ecuBaseFuelByRpmPct, rpm) : 0f;
+        }
+
+        /// <summary>Mapa base de ignição que o módulo gerou, num giro (graus; 0 sem mapa base).</summary>
+        public static float EcuBaseIgnitionDeg(VehicleSpec s, float rpm)
+        {
+            return s.ecuActive && s.ecuBaseIgnitionByRpmDeg != null
+                ? EcuMap.Interpolate(s.ecuRpmAxis, s.ecuBaseIgnitionByRpmDeg, rpm)
+                : 0f;
+        }
+
+        /// <summary>
+        /// Combustível total (%) sobre a mistura de referência num giro e pressão: mapa base +
+        /// compensação por rotação + compensação por pressão.
+        /// </summary>
         public static float EcuFuelPct(VehicleSpec s, float rpm, float boostBar)
         {
             if (!s.ecuActive) return 0f;
-            float pct = 0f;
+            float pct = EcuBaseFuelPct(s, rpm);
             if (s.ecuFuelByRpmPct != null) pct += EcuMap.Interpolate(s.ecuRpmAxis, s.ecuFuelByRpmPct, rpm);
             if (s.ecuFuelByBoostPct != null) pct += EcuMap.Interpolate(s.ecuBoostAxis, s.ecuFuelByBoostPct, Mathf.Max(0f, boostBar));
             return Mathf.Clamp(pct, -60f, 80f);
@@ -158,7 +189,13 @@ namespace RachaBrasil.Physics
             return LambdaPowerFactor(LambdaFor(s, fuelPct)) / LambdaPowerFactor(s.baseLambda);
         }
 
-        /// <summary>Graus de detonação da mistura: pobre soma, rica esfria (até −3°).</summary>
+        /// <summary>Combustível (%) sobre a referência que dá a lambda de máxima potência.</summary>
+        public static float BestPowerFuelPct(VehicleSpec s)
+        {
+            return (s.baseLambda / PhysicsConstants.BestPowerLambda - 1f) * 100f;
+        }
+
+                /// <summary>Graus de detonação da mistura: pobre soma, rica esfria (até −3°).</summary>
         public static float MixtureKnockDeg(float fuelPct)
         {
             if (fuelPct < 0f) return -fuelPct * 0.01f * PhysicsConstants.LeanKnockDeg;
@@ -170,14 +207,15 @@ namespace RachaBrasil.Physics
         // =====================================================================
 
         /// <summary>
-        /// Ponto total em relação ao mapa padrão (graus): ajuste rápido + mapa por rotação +
-        /// compensação por pressão + <paramref name="extraDeg"/> (ponto por tempo).
+        /// Ponto total em relação ao ponto de referência do motor (graus): ajuste rápido + mapa base +
+        /// mapa por rotação + compensação por pressão + <paramref name="extraDeg"/> (ponto por tempo).
         /// </summary>
         public static float EcuTimingDeg(VehicleSpec s, float rpm, float boostBar, float extraDeg = 0f)
         {
             float timing = s.timingDeg + extraDeg;
             if (s.ecuActive)
             {
+                timing += EcuBaseIgnitionDeg(s, rpm);
                 if (s.ecuIgnitionByRpmDeg != null) timing += EcuMap.Interpolate(s.ecuRpmAxis, s.ecuIgnitionByRpmDeg, rpm);
                 if (s.ecuIgnitionByBoostDeg != null)
                     timing += EcuMap.Interpolate(s.ecuBoostAxis, s.ecuIgnitionByBoostDeg, Mathf.Max(0f, boostBar));
@@ -235,6 +273,7 @@ namespace RachaBrasil.Physics
             {
                 lambda = LambdaFor(s, fuelPct) / Mathf.Max(0.05f, 1f - lean),
                 timingDeg = timing,
+                timingVsDefaultDeg = timing - EcuBaseIgnitionDeg(s, rpm),
                 injectorDuty = s.fuelFlowCapCv > 0f ? demand / s.fuelFlowCapCv : 0f,
                 knockDeg = KnockIndexDeg(s, rpm, boostBar, lean, 0f),
                 powerFactor = MixturePowerMult(s, fuelPct) * TimingMult(timing)
@@ -269,6 +308,199 @@ namespace RachaBrasil.Physics
             for (float rpm = s.peakTorqueRpm; rpm <= s.revLimitRpm; rpm += 250f)
                 worst = Mathf.Max(worst, EcuFuelPct(s, rpm, SteadyBoostBar(s, rpm, 1f)));
             return worst;
+        }
+
+        // =====================================================================
+        //  MAPA PADRÃO (o que o módulo gera para as peças montadas)
+        // =====================================================================
+
+        /// <summary>
+        /// Gera o mapa padrão da injeção para as peças montadas, como o gerenciador de ajustes do
+        /// módulo: zera as compensações e grava um mapa base rico (lambda ~0,70) e com ponto
+        /// atrasado, seguro, que rende no máximo <see cref="EcuMap.DefaultMapPerformance"/> do torque
+        /// do mapa acertado em cada giro do eixo. O resto o jogador tira acertando os mapas.
+        /// Sem injeção programável só zera o mapa e tira o mapa base. Devolve se gerou o mapa base.
+        /// </summary>
+        public static bool GenerateDefaultEcuMap(CarBuild build)
+        {
+            if (build.tune.ecu == null) build.tune.ecu = EcuMap.CreateDefault(build.car.GearCount);
+            EcuMap ecu = build.tune.ecu;
+            ecu.ResetToDefault(build.car.GearCount);
+            ecu.ClearBaseMap();
+            TuningRules.ClampTune(build);
+            if (!TuningRules.GetLimits(build).HasEcu) return false;
+
+            // Dinamômetro (nível do mar, 20 °C), mapa zerado e sem mapa base: a referência do motor.
+            VehicleSpec s = BuildSpec(build, null);
+            if (!s.ecuActive) return false;
+
+            var fuel = new float[EcuMap.RpmPoints];
+            var ignition = new float[EcuMap.RpmPoints];
+            for (int i = 0; i < EcuMap.RpmPoints; i++)
+            {
+                float rpm = s.ecuRpmAxis[i];
+                float boost = SteadyBoostBar(s, rpm, 1f);
+                DefaultMapPoint(s, rpm, boost, out fuel[i], out ignition[i]);
+            }
+
+            ecu.SetBaseMap(fuel, ignition);
+            return true;
+        }
+
+        /// <summary>
+        /// Depois de trocar peça ou combustível. Injeção programável recém-montada com o mapa no padrão
+        /// ganha o mapa padrão gerado para o carro; e, enquanto o jogador não mexe no mapa padrão gerado,
+        /// ele acompanha as peças novas (vale de novo no máximo 80% do acertado). Mapa próprio do
+        /// jogador fica como está: com peça nova, acertar de novo é com ele.
+        /// </summary>
+        public static void RefreshDefaultEcuMap(CarBuild build, bool injectionInstalled)
+        {
+            EcuMap ecu = build.tune.ecu;
+            if (ecu != null && !ecu.IsDefault) return;
+            if (injectionInstalled || (ecu != null && ecu.HasBaseMap)) GenerateDefaultEcuMap(build);
+        }
+
+        /// <summary>
+        /// Melhor torque que o mapa consegue num giro e pressão sem detonar (o "mapa acertado"): para
+        /// cada mistura, o ponto mais adiantado que não detona (adiantar além de 6° não rende mais).
+        /// Usa as tabelas de rotação do <paramref name="s"/> e as deixa como estavam.
+        /// </summary>
+        public static float BestEcuTorqueKgfm(VehicleSpec s, float rpm, float boostBar, out float fuelPct, out float ignitionDeg)
+        {
+            float[] savedFuel = s.ecuFuelByRpmPct;
+            float[] savedIgnition = s.ecuIgnitionByRpmDeg;
+            float[] savedBaseFuel = s.ecuBaseFuelByRpmPct;
+            float[] savedBaseIgnition = s.ecuBaseIgnitionByRpmDeg;
+            s.ecuBaseFuelByRpmPct = null;
+            s.ecuBaseIgnitionByRpmDeg = null;
+
+            float best = float.MinValue;
+            fuelPct = 0f;
+            ignitionDeg = 0f;
+            float fallback = float.MinValue;
+            float fallbackFuel = 0f;
+            float bestPowerFuel = BestPowerFuelPct(s);
+            float tableMin = EcuMap.IgnitionRpmMinDeg;
+            float tableMax = EcuMap.IgnitionRpmMaxDeg;
+            for (float f = -40f; f <= 60f; f += 1f)
+            {
+                float knock, lean;
+                MapPointTorque(s, rpm, boostBar, f, 0f, out knock, out lean);
+                // O índice de detonação sobe grau a grau com o ponto.
+                float t = Mathf.Clamp(Mathf.Min(-knock, PhysicsConstants.TimingGainMaxDeg - s.timingDeg), tableMin, tableMax);
+                float torque = MapPointTorque(s, rpm, boostBar, f, t, out knock, out lean);
+                if (knock > 0.01f)
+                {
+                    // Detona mesmo com o ponto no mínimo: só vale se nenhuma mistura for segura.
+                    if (torque > fallback)
+                    {
+                        fallback = torque;
+                        fallbackFuel = f;
+                    }
+
+                    continue;
+                }
+
+                // Empate (giro onde o motor já não faz torque): fica a mistura de máxima potência.
+                bool tie = Mathf.Abs(torque - best) <= 0.0001f &&
+                           Mathf.Abs(f - bestPowerFuel) < Mathf.Abs(fuelPct - bestPowerFuel);
+                if (torque > best + 0.0001f || tie)
+                {
+                    best = torque;
+                    fuelPct = f;
+                    ignitionDeg = t;
+                }
+            }
+
+            if (best == float.MinValue)
+            {
+                best = fallback;
+                fuelPct = fallbackFuel;
+                ignitionDeg = tableMin;
+            }
+
+            s.ecuFuelByRpmPct = savedFuel;
+            s.ecuIgnitionByRpmDeg = savedIgnition;
+            s.ecuBaseFuelByRpmPct = savedBaseFuel;
+            s.ecuBaseIgnitionByRpmDeg = savedBaseIgnition;
+            return best;
+        }
+
+        /// <summary>Mapa padrão de um ponto do eixo: rico e atrasado até render no máximo 80% do acertado.</summary>
+        private static void DefaultMapPoint(VehicleSpec s, float rpm, float boostBar, out float fuelPct, out float ignitionDeg)
+        {
+            float bestFuel, bestIgnition;
+            float best = BestEcuTorqueKgfm(s, rpm, boostBar, out bestFuel, out bestIgnition);
+            // 1 ponto de folga: entre os pontos do eixo o mapa é interpolado e não pode passar dos 80%.
+            float target = best * (EcuMap.DefaultMapPerformance - 0.01f);
+
+            // Começa rico (lambda ~0,70, pelo menos 5% mais rico que o acertado) com o ponto do acertado
+            // e vai atrasando; se o ponto chegar no fim, enriquece mais. Nunca tão longe que as
+            // tabelas do jogador não consigam voltar ao acertado.
+            float richest = Mathf.Min(bestFuel - EcuMap.FuelPctMin, 60f);
+            float mostRetarded = Mathf.Max(bestIgnition - EcuMap.IgnitionRpmMaxDeg, PhysicsConstants.EcuTimingMinDeg - s.timingDeg);
+            float rich = (s.baseLambda / EcuMap.DefaultMapLambda - 1f) * 100f;
+            float f = Mathf.Min(Mathf.Ceil(Mathf.Max(rich, bestFuel + 5f)), richest);
+            float t = Mathf.Floor(bestIgnition * 2f) / 2f;
+
+            float knock, lean;
+            float[] savedFuel = s.ecuFuelByRpmPct;
+            float[] savedIgnition = s.ecuIgnitionByRpmDeg;
+            float[] savedBaseFuel = s.ecuBaseFuelByRpmPct;
+            float[] savedBaseIgnition = s.ecuBaseIgnitionByRpmDeg;
+            s.ecuBaseFuelByRpmPct = null;
+            s.ecuBaseIgnitionByRpmDeg = null;
+
+            // Com os bicos no limite, mapa mais rico não entra: a mistura de verdade empobrece e detona.
+            // O mapa padrão só enriquece até onde os bicos entregam.
+            float bestLean;
+            MapPointTorque(s, rpm, boostBar, bestFuel, bestIgnition, out knock, out bestLean);
+            while (f > bestFuel)
+            {
+                MapPointTorque(s, rpm, boostBar, f, t, out knock, out lean);
+                if (lean <= bestLean + 0.001f) break;
+                f -= 1f;
+            }
+
+            for (int guard = 0; guard < 400; guard++)
+            {
+                if (MapPointTorque(s, rpm, boostBar, f, t, out knock, out lean) <= target) break;
+                if (t - 0.5f >= mostRetarded)
+                {
+                    t -= 0.5f;
+                    continue;
+                }
+
+                if (f + 1f > richest) break;
+                MapPointTorque(s, rpm, boostBar, f + 1f, t, out knock, out lean);
+                if (lean > bestLean + 0.001f) break;
+                f += 1f;
+            }
+
+            s.ecuFuelByRpmPct = savedFuel;
+            s.ecuIgnitionByRpmDeg = savedIgnition;
+            s.ecuBaseFuelByRpmPct = savedBaseFuel;
+            s.ecuBaseIgnitionByRpmDeg = savedBaseIgnition;
+            fuelPct = f;
+            ignitionDeg = t;
+        }
+
+        /// <summary>Torque em carga total e detonação com o mapa por rotação inteiro em (combustível, ponto).</summary>
+        private static float MapPointTorque(VehicleSpec s, float rpm, float boostBar, float fuelPct, float ignitionDeg, out float knock,
+            out float lean)
+        {
+            s.ecuFuelByRpmPct = Filled(fuelPct);
+            s.ecuIgnitionByRpmDeg = Filled(ignitionDeg);
+            float torque = EngineTorqueKgfm(s, rpm, boostBar, 1f, out lean);
+            knock = KnockIndexDeg(s, rpm, boostBar, lean, 0f);
+            return torque;
+        }
+
+        private static float[] Filled(float value)
+        {
+            var values = new float[EcuMap.RpmPoints];
+            for (int i = 0; i < values.Length; i++) values[i] = value;
+            return values;
         }
     }
 }

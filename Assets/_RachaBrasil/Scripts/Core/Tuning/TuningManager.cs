@@ -204,7 +204,9 @@ namespace RachaBrasil.Tuning
         public BuildComparison Preview(PartData part)
         {
             CarBuild copy = Build.Clone();
+            bool injectionInstalled = IsNewProgrammableInjection(copy, part);
             copy.Install(part);
+            CarPhysicsCalculator.RefreshDefaultEcuMap(copy, injectionInstalled);
             return new BuildComparison { before = Summary, after = Evaluate(copy) };
         }
 
@@ -213,6 +215,7 @@ namespace RachaBrasil.Tuning
         {
             CarBuild copy = Build.Clone();
             copy.RemoveTurbo();
+            CarPhysicsCalculator.RefreshDefaultEcuMap(copy, false);
             return new BuildComparison { before = Summary, after = Evaluate(copy) };
         }
 
@@ -221,6 +224,7 @@ namespace RachaBrasil.Tuning
         {
             CarBuild copy = Build.Clone();
             copy.fuel = fuel;
+            CarPhysicsCalculator.RefreshDefaultEcuMap(copy, false);
             return new BuildComparison { before = Summary, after = Evaluate(copy) };
         }
 
@@ -257,10 +261,18 @@ namespace RachaBrasil.Tuning
                 profile.stats.moneySpent += price;
             }
 
+            bool injectionInstalled = IsNewProgrammableInjection(Build, part);
             StoreCurrent(part.slot);
             Build.Install(part, condition);
+            CarPhysicsCalculator.RefreshDefaultEcuMap(Build, injectionInstalled);
             Invalidate();
             return true;
+        }
+
+        /// <summary>A peça é uma injeção programável diferente da que está montada?</summary>
+        private static bool IsNewProgrammableInjection(CarBuild build, PartData part)
+        {
+            return part != null && part.slot == PartSlot.Injecao && part.isProgrammable && build.GetPart(PartSlot.Injecao) != part;
         }
 
         public bool CanRemoveTurbo(out string reason)
@@ -281,6 +293,7 @@ namespace RachaBrasil.Tuning
             if (!CanRemoveTurbo(out reason)) return false;
             StoreCurrent(PartSlot.Turbina);
             Build.RemoveTurbo();
+            CarPhysicsCalculator.RefreshDefaultEcuMap(Build, false);
             Invalidate();
             return true;
         }
@@ -362,6 +375,7 @@ namespace RachaBrasil.Tuning
             if (!CanUseFuel(fuel, out reason)) return false;
             if (Build.fuel == fuel) return true;
             Build.fuel = fuel;
+            CarPhysicsCalculator.RefreshDefaultEcuMap(Build, false);
             Invalidate();
             return true;
         }
@@ -456,10 +470,13 @@ namespace RachaBrasil.Tuning
             ApplyTune();
         }
 
-        /// <summary>Gera de novo o mapa padrão da injeção (não mexe em corte, two-step, pressão nem relações).</summary>
+        /// <summary>
+        /// Gera de novo o mapa padrão da injeção para as peças montadas: seguro, rico e atrasado, rende no
+        /// máximo 80% do mapa acertado (não mexe em corte, two-step, pressão nem relações).
+        /// </summary>
         public void ResetEcu()
         {
-            Build.tune.ecu = EcuMap.CreateDefault(Build.car.GearCount);
+            CarPhysicsCalculator.GenerateDefaultEcuMap(Build);
             ApplyTune();
         }
 
