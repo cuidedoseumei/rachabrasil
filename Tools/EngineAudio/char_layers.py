@@ -1,0 +1,248 @@
+"""Sons característicos do motor, por cima dos laços do enginesound.
+
+O enginesound só faz escape e admissão (ver README). O que dá a "cara" de cada motor e ele não faz
+fica aqui, em camadas somadas aos 6 laços já prontos de uma variante:
+
+- ventoinha: o ar correndo pela ventoinha e pela capa de chapa fina do motor a ar (Fusca);
+- válvulas: o tique dos balancins com tucho mecânico (folga de válvula), 8 por ciclo no Fusca;
+- assobio das ponteiras: o "fiiu" das ponteiras finas do silencioso original do Fusca;
+- dupla carburação: o ronco de admissão dos carburadores abertos (só com o pé embaixo);
+- comando bravo: a marcha lenta irregular, um ciclo mais forte que o outro.
+
+Tudo é preso ao giro: cada laço tem um número inteiro de ciclos do motor e de voltas da
+ventoinha, e o ruído é gerado periódico (fase aleatória numa FFT do tamanho do laço). Por isso o
+laço continua emendando sem estalo e as camadas acompanham a afinação pelo giro no jogo.
+
+Uso: char_layers.py <pasta dos laços de entrada> <pasta de saída> <id do carro> <variante>
+A entrada é a pasta com b0_carga.wav ... b2_solto.wav (ou .bytes, como no jogo). A saída leva os
+mesmos 6 laços com as camadas, mais rpms.tsv, com o mesmo volume médio (RMS) de cada laço de entrada.
+"""
+import math, os, shutil, sys, tempfile
+import numpy as np, soundfile as sf
+
+SR = 44100
+BANDS = [1500.0, 3500.0, 7000.0]
+NAMES = [f"b{b}_{t}" for b in range(3) for t in ("carga", "solto")]
+
+# ------------------------------------------------------------------------------------- por carro
+# Níveis em dB em relação ao RMS do laço de pé embaixo da mesma faixa (b0, b1, b2). Fontes e
+# medidas de cada número estão nos comentários.
+CHARS = {
+    "fusqueta_1600": {
+        # Ordem de ignição 1-4-3-2 (fração do ciclo de 720° em que cada cilindro explode).
+        "firing": {1: 0.0, 4: 0.25, 3: 0.5, 2: 0.75},
+        # Ventoinha na ponta do dínamo, tocada pela correia: polia do virabrequim / polia do dínamo
+        # ≈ 1,64 a 1,69 de fábrica (jbugs/JayCee). Número de pás: estimativa.
+        "fan": {"ratio": 1.66, "blades": 28, "db": (-23, -20, -18),
+                # capa de chapa fina: ressonâncias fixas da chapa (estimadas)
+                "shroud": [(380, 6.0), (720, 5.0), (1250, 4.0), (2100, 3.5)]},
+        "variants": {
+            "original": {
+                # tucho mecânico e folga de 0,15 mm: tique seco dos balancins
+                "valves": {"db": (-26, -29, -32), "tone": (3000, 5200)},
+                # ponteiras "pea shooter": assobio que sobe com o fluxo; quase só com o pé embaixo
+                "whistle": {"hz": (2350, 2600, 2900), "q": 14,
+                            "db_load": (-30, -23, -21), "db_coast": (-38, -33, -31)},
+            },
+            "esportivo": {
+                # comando bravo e molas mais duras: tique mais forte e mais agudo
+                "valves": {"db": (-23, -26, -29), "tone": (3400, 6000)},
+                # dupla carburação (2 carburadores de corpo duplo/simples, cada um alimenta um lado:
+                # 1-2 e 3-4), corneta curta: ressonância de ~1/4 de onda do duto (~0,33 m)
+                "carbs": {"pairs": [(1, 2), (3, 4)], "runner_m": 0.33,
+                          "db_load": (-19, -14, -12), "db_coast": (-40, -38, -36)},
+                # comando bravo: marcha lenta irregular (só a faixa baixa)
+                "lope": {"depth_load": 0.10, "depth_coast": 0.22},
+            },
+        },
+    },
+}
+
+
+# ------------------------------------------------------------------------------------- utilidades
+def db(x):
+    return 10.0 ** (x / 20.0)
+
+
+def rms(x):
+    return float(np.sqrt(np.mean(x ** 2)))
+
+
+def periodic_noise(n, rng, shape=None):
+    """Ruído de período n (emenda perfeita), com o espectro multiplicado por shape(freqs)."""
+    spec = np.exp(2j * np.pi * rng.random(n // 2 + 1))
+    f = np.fft.rfftfreq(n, 1.0 / SR)
+    if shape is not None:
+        spec = spec * shape(f)
+    spec[0] = 0.0
+    y = np.fft.irfft(spec, n)
+    return y / max(rms(y), 1e-12)
+
+
+def resonance(f, f0, q):
+    """Ganho de um ressonador (pico em f0)."""
+    return 1.0 / np.sqrt(1.0 + (q * (f / f0 - f0 / np.maximum(f, 1e-6))) ** 2)
+
+
+def circular_conv(x, kernel):
+    """Convolução circular (o fim da resposta volta para o começo do laço)."""
+    n = len(x)
+    k = np.zeros(n)
+    m = min(len(kernel), n)
+    k[:m] = kernel[:m]
+    return np.fft.irfft(np.fft.rfft(x) * np.fft.rfft(k), n)
+
+
+def envelope(x, cutoff_hz):
+    """Envoltória do sinal (|x| suavizado), circular."""
+    n = len(x)
+    f = np.fft.rfftfreq(n, 1.0 / SR)
+    lp = 1.0 / np.sqrt(1.0 + (f / cutoff_hz) ** 4)
+    return np.maximum(np.fft.irfft(np.fft.rfft(np.abs(x)) * lp, n), 0.0)
+
+
+# ------------------------------------------------------------------------------------- camadas
+def fan_layer(n, revs, cfg, rng):
+    """Ventoinha: chiado largo do ar, colorido pela capa de chapa e pulsado pela passagem das pás."""
+    def shape(f):
+        # ar turbulento: banda larga de ~250 Hz a ~3,5 kHz (a capa e a tampa abafam o agudo)
+        base = (f / 250.0) / np.sqrt(1.0 + (f / 250.0) ** 2) / (1.0 + (f / 3500.0) ** 2)
+        tint = 1.0 + sum(2.5 * resonance(f, f0, q) for f0, q in cfg["shroud"])
+        return base * tint
+
+    air = periodic_noise(n, rng, shape)
+    t = np.arange(n)
+    blade = 0.5 - 0.5 * np.cos(2 * np.pi * revs * cfg["blades"] * t / n)  # passagem das pás
+    air *= 0.8 + 0.2 * blade
+    # zumbido tonal fraco na passagem das pás (inteiro de períodos: emenda certa)
+    whine = np.sin(2 * np.pi * revs * cfg["blades"] * t / n) * 0.12
+    y = air + whine
+    return y / rms(y)
+
+
+def valve_layer(n, cycles, firing, cfg, rng):
+    """Tique dos balancins: cada válvula bate uma vez por ciclo, cada uma com a sua folga."""
+    y = np.zeros(n)
+    click_len = int(0.004 * SR)
+    tt = np.arange(click_len) / SR
+    for cyl, fire in firing.items():
+        # abertura do escape ~135° depois do PMS de explosão; da admissão ~10° antes do PMS de troca
+        for valve, at in (("esc", fire + 135 / 720), ("adm", fire + 350 / 720)):
+            amp = 0.65 + 0.35 * rng.random()          # folga diferente em cada válvula
+            hi = cfg["tone"][0] * (0.9 + 0.2 * rng.random())
+            hi2 = cfg["tone"][1] * (0.9 + 0.2 * rng.random())
+            click = (np.sin(2 * np.pi * hi * tt) * np.exp(-tt / 0.0009)
+                     + 0.6 * np.sin(2 * np.pi * hi2 * tt) * np.exp(-tt / 0.0005)
+                     + 0.5 * rng.standard_normal(click_len) * np.exp(-tt / 0.0003))
+            for c in range(cycles):
+                pos = int(round(((c + at) % cycles) * n / cycles + rng.normal(0, 0.0002 * SR)))
+                idx = (pos + np.arange(click_len)) % n
+                y[idx] += click * amp * (0.85 + 0.3 * rng.random())
+    return y / rms(y)
+
+
+def whistle_layer(n, exhaust, hz, q, rng):
+    """Assobio das ponteiras: ruído estreito, soprado a cada pulso de escape."""
+    tone = periodic_noise(n, rng, lambda f: resonance(f, hz, q) + 0.15 * resonance(f, hz * 2.03, q))
+    env = envelope(exhaust, 60.0)
+    env = env / max(float(np.mean(env)), 1e-12)
+    y = tone * (0.35 + 0.65 * np.clip(env, 0, 3))
+    return y / rms(y)
+
+
+def carbs_layer(n, cycles, firing, cfg, rng):
+    """Dupla carburação: a cada admissão, um sopro de ar no carburador daquele lado."""
+    n_cycle = n / cycles
+    duration = 240 / 720                               # válvula de admissão aberta ~240°
+    suck = np.zeros(n)
+    for pair in cfg["pairs"]:
+        side = np.zeros(n)
+        for cyl in pair:
+            start = firing[cyl] + 0.5 - 10 / 720          # admissão começa no PMS de troca
+            for c in range(cycles):
+                a = (c + start) * n_cycle
+                span = int(duration * n_cycle)
+                k = np.arange(span)
+                idx = (int(a) + k) % n
+                side[idx] += np.sin(np.pi * k / span) ** 1.5
+        suck += side
+    # ar passando: chiado + ressonância de 1/4 de onda do duto (e a 3/4)
+    f0 = 343.0 / (4 * cfg["runner_m"])
+    noise = periodic_noise(n, rng, lambda f: 0.35 * (f / 1500) / np.sqrt(1 + (f / 1500) ** 2) / np.sqrt(1 + (f / 6000) ** 2)
+                           + resonance(f, f0, 5) + 0.5 * resonance(f, 3 * f0, 6))
+    # o pulso também "honka" em grave: a própria onda de pressão do duto
+    ring = np.exp(-np.arange(int(0.03 * SR)) / SR / 0.008) * np.sin(2 * np.pi * f0 * np.arange(int(0.03 * SR)) / SR)
+    honk = circular_conv(np.diff(np.concatenate([[suck[-1]], suck])), ring)
+    y = noise * suck / max(rms(suck), 1e-12) + 2.0 * honk / max(rms(honk), 1e-12)
+    return y / rms(y)
+
+
+def lope_gain(n, cycles, depth, rng):
+    """Comando bravo: cada ciclo sai com força diferente (passagem suave entre eles)."""
+    g = 1.0 + depth * (rng.random(cycles) * 2 - 1)
+    g[::3] -= depth * 0.6                              # de vez em quando um ciclo "falha"
+    pos = np.arange(n) * cycles / n
+    i0 = np.floor(pos).astype(int)
+    fr = pos - i0
+    fr = 0.5 - 0.5 * np.cos(np.pi * np.clip((fr - 0.8) / 0.2, 0, 1))   # troca no fim do ciclo
+    return g[i0 % cycles] * (1 - fr) + g[(i0 + 1) % cycles] * fr
+
+
+# ------------------------------------------------------------------------------------- principal
+def read_loop(folder, name):
+    for ext in (".wav", ".bytes"):
+        path = os.path.join(folder, name + ext)
+        if os.path.exists(path):
+            with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
+                shutil.copy(path, tmp.name)
+                data, sr = sf.read(tmp.name)
+            assert sr == SR, f"{path}: {sr} Hz"
+            return data
+    raise FileNotFoundError(f"{folder}/{name}")
+
+
+def main(src, out, car_id, variant):
+    car = CHARS[car_id]
+    v = car["variants"][variant]
+    os.makedirs(out, exist_ok=True)
+    rows = []
+    for b, band_rpm in enumerate(BANDS):
+        cycle = 120.0 / band_rpm
+        cycles = max(4, math.ceil(0.7 / cycle))      # mesma regra do make_loops/SoundSynth
+        carga = read_loop(src, f"b{b}_carga")
+        ref = rms(carga)
+        for load in (True, False):
+            tag = "carga" if load else "solto"
+            x = carga if load else read_loop(src, f"b{b}_solto")
+            n = len(x)
+            rpm = cycles * 120.0 * SR / n
+            rng = np.random.default_rng(1000 * b + (0 if load else 1) + 7)
+
+            fan_revs = int(round(car["fan"]["ratio"] * 2 * cycles))
+            y = x.copy()
+            if "lope" in v and b == 0:
+                y *= lope_gain(n, cycles, v["lope"]["depth_load" if load else "depth_coast"], rng)
+            y += fan_layer(n, fan_revs, car["fan"], rng) * ref * db(car["fan"]["db"][b])
+            y += valve_layer(n, cycles, car["firing"], v["valves"], rng) * ref * db(v["valves"]["db"][b])
+            if "whistle" in v:
+                w = v["whistle"]
+                lvl = w["db_load" if load else "db_coast"][b]
+                y += whistle_layer(n, x, w["hz"][b], w["q"], rng) * ref * db(lvl)
+            if "carbs" in v:
+                c = v["carbs"]
+                y += carbs_layer(n, cycles, car["firing"], c, rng) * ref * db(c["db_load" if load else "db_coast"][b])
+
+            y -= np.mean(y)
+            y *= rms(x) / rms(y)                        # mesmo volume médio do laço de entrada
+            peak = float(np.max(np.abs(y)))
+            if peak > 0.98:
+                y *= 0.98 / peak
+            sf.write(os.path.join(out, f"b{b}_{tag}.wav"), y.astype(np.float32), SR, subtype="PCM_16")
+            rows.append(f"b{b}_{tag}\t{rpm:.2f}")
+    with open(os.path.join(out, "rpms.tsv"), "w") as f:
+        f.write("\n".join(rows) + "\n")
+    print("\n".join(rows))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:5])
