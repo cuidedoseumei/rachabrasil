@@ -569,8 +569,7 @@ namespace RachaBrasil.Game
         /// </summary>
         public CarBuild GetSandboxCar(string carId)
         {
-            CarData car = Database.GetCar(carId);
-            if (car == null) car = Database.cars[0];
+            CarData car = Database.GetAvailableCar(carId);
 
             CarBuild build;
             if (!sandboxCars.TryGetValue(car.id, out build) || build == null)
