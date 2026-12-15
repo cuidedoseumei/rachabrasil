@@ -38,6 +38,21 @@ python3 Tools/EngineAudio/esc_configs.py /tmp/ea_esc chevettao_tubarao
 - Não faz ruído mecânico: ventoinha e válvulas (parte importante do som do motor a ar do Fusca), correia e comando.
 - Cada laço é normalizado para o mesmo RMS do laço sintetizado correspondente, para encaixar na mistura atual.
 
+## Sons característicos por cima do enginesound
+
+O `char_layers.py` soma aos 6 laços de uma variante o que o enginesound não faz: ventoinha e capa de
+chapa, tique de válvulas, assobio das ponteiras do silencioso original e, no preparado, dupla
+carburação e comando bravo (lenta irregular). Tudo preso ao giro e periódico no tamanho do laço, e
+cada laço sai com o mesmo RMS de antes. As medidas e as fontes ficam no dicionário `CHARS`.
+Por enquanto só o Fusqueta.
+
+```bash
+/tmp/ea/bin/python Tools/EngineAudio/char_layers.py <laços de entrada> /tmp/ea_out/fusca_novo fusqueta_1600 original
+```
+
+A entrada pode ser a pasta do jogo (`Assets/_RachaBrasil/Resources/Audio/Motores/fusqueta_1600/original`,
+com os `.bytes`); não rode duas vezes por cima da própria saída, senão as camadas somam de novo.
+
 ## Levar para o jogo
 
 O jogo lê os laços de `Assets/_RachaBrasil/Resources/Audio/Motores/<id do carro>/<original|esportivo>/`,
