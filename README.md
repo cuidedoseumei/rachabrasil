@@ -202,9 +202,9 @@ O terminal lista quais carros já têm projeto. O passo a passo para fazer um ca
 |---|---|
 | ![Opalão](docs/previa/15_opalao_projeto.png) | ![Mavericão](docs/previa/16_mavericao_projeto.png) |
 
-| Dodjão Charger (1975) |
-|---|
-| ![Dodjão](docs/previa/17_dodjao_projeto.png) |
+| Dodjão Charger (1975) | Kadettão GSi (1992) |
+|---|---|
+| ![Dodjão](docs/previa/17_dodjao_projeto.png) | ![Kadettão](docs/previa/18_kadettao_projeto.png) |
 
 ## Exemplo de uso do motor de física
 
