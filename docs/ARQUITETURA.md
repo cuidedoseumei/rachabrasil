@@ -1019,7 +1019,7 @@ sintetizados: sem compressão, o laço fecha sem falha também no WebGL).
 - O laço tem um número inteiro de ciclos do motor, e a rotação em que foi gerado sai do tamanho dele
   (`RecordedEngineSound.LoopRpm`); por isso o `EngineSoundModel` mistura e afina igual ao sintetizado.
 - Carro sem laços (ou com arquivo faltando) continua com o som sintetizado.
-- Hoje têm laços gerados o Fusqueta 1600, o Chevettão Tubarão, o Opalão 4100, o Mavericão V8, o Dodjão Charger e o Golzera Quadrado AP.
+- Hoje têm laços gerados o Fusqueta 1600, o Chevettão Tubarão, o Opalão 4100, o Mavericão V8, o Dodjão Charger, o Golzera Quadrado AP, o Uninho Bota e o Kadettão GSi.
 
 ### 16.3 Sensação (`GameFeel`)
 
