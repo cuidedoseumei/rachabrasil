@@ -111,6 +111,24 @@ CARS = {
                           "extractor": {1: 0.65, 3: 0.65, 5: 0.65, 7: 0.65, 2: 0.48, 4: 0.48, 6: 0.48, 8: 0.48}},
         },
     },
+    # VW AP 1.8 em linha (Gol quadrado 1989): ordem 1-3-4-2, motor longitudinal na frente, gira alto
+    # (corte 6400). Coletor de ferro 4 em 1 um pouco mais comprido que o do Chevette, tubo do meio até
+    # o silencioso traseiro mais curto (carro menor), carburador de corpo duplo com coletor curto. Mais
+    # zumbido mecânico que o Chevette (comando no cabeçote com correia, giro alto). No esportivo, o
+    # clássico do AP preparado: coletor dimensionado 4-2-1 e abafador direto.
+    "golzera_quadrado_ap": {
+        "firing": [(1, 0.0), (3, 0.25), (4, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.36, 2: 0.28, 3: 0.28, 4: 0.36},
+        "extractor": {1: 0.12, 2: 0.08, 3: 0.08, 4: 0.12},
+        "intake": {1: 0.24, 2: 0.20, 3: 0.20, 4: 0.24},
+        "vibration": (0.06, 0.07),
+        "variants": {
+            "original": {"straight": 2.5, "muffler": (0.055, 0.075, 0.095, 0.115), "muffler_beta": -0.28},
+            "esportivo": {"straight": 2.1, "muffler": (0.05, 0.065), "muffler_beta": -0.06,
+                          "exhaust": {1: 0.62, 2: 0.60, 3: 0.60, 4: 0.62},
+                          "extractor": {1: 0.44, 2: 0.44, 3: 0.44, 4: 0.44}},
+        },
+    },
 }
 
 
