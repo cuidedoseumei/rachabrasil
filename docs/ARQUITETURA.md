@@ -33,7 +33,7 @@ rachabrasil/
 │  │  │  ├─ Tuning/                    TuningManager (oficina: compra, instalação, acerto, conserto)
 │  │  │  ├─ Career/                    PlayerProfile, CareerManager, CareerEvents, EconomyRules, BuildPresets
 │  │  │  ├─ Save/                      SaveData, SaveMapper, SaveSystem (JSON por IDs)
-│  │  │  ├─ Audio/                     SoundSynth (síntese dos sons), EngineSoundModel (mistura do motor), RecordedEngineSound (laços gerados por carro)
+│  │  │  ├─ Audio/                     SoundSynth (síntese dos sons), EngineSoundModel (mistura do motor), CrowdSoundModel (plateia), RecordedEngineSound (laços gerados por carro)
 │  │  │  └─ Network/                   INetworkRaceService, GhostRun, OfflineRaceService (serviço local de exemplo)
 │  │  ├─ Game/                         RachaBrasil.Game.asmdef → Core (+ Input System, se instalado)
 │  │  │  ├─ App/                       GameApp (raiz do jogo e pilha de telas), GameScreen
@@ -214,6 +214,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
 | `Tests/EditMode/DragRaceSessionTests.cs` | Testes da corrida: fases, pinheirinho, queimada, No Prep, acelerador/freio/paraquedas automáticos, desistência, sintomas de quebra e tirar o pé, desgaste, determinismo. |
 | `Tests/EditMode/CareerAndSaveTests.cs` | 27 testes da Etapa 3: oficina (8), carreira (10), save (6), fantasma e multiplayer (3). |
+| `Tests/EditMode/CrowdSoundModelTests.cs` | A plateia se cala ao alinhar no pinheirinho, grita no verde e na chegada, sobe rápido e desce devagar. |
 | `Tests/EditMode/SoundSynthTests.cs` | 12 testes do som: duração, pico e volume de cada efeito, laços sem estalo na emenda, motor com número inteiro de ciclos, faixa de frequência audível em alto-falante pequeno, mistura do motor. |
 | `Tests/EditMode/RecordedEngineSoundTests.cs` | Laços de motor gerados por carro: escolha entre som original e esportivo, leitura do WAV, e cada arquivo de `Resources/Audio/Motores` presente, no giro certo e sem estalo na emenda. |
 | `Tests/EditMode/EcuMapTests.cs` | 17 testes dos mapas da injeção: mapa padrão não muda nada, injeção original ignora os mapas, mistura pobre/rica, ponto por rotação e por pressão, calor do 2-step, compensações por tempo, pressão por marcha, shift light, save. |
@@ -1037,7 +1038,7 @@ transforma o vetor em `AudioClip` na primeira vez em que o som é pedido.
 |-------|------|
 | Menus (`Sfx`) | clique, confirmar, voltar, chave, "não deu" e caixa registradora |
 | Corrida (`Sfx`) | feixe do alinhamento, âmbar, verde, queimada, troca de marcha, espirro do turbo, largada, chegada, quebra do motor, paraquedas, batida, vitória e derrota |
-| Laços (`SoundLoop`) | ambiente da oficina, ambiente da pista, cantada de pneu, vento, estouros do corte de giro e apito do turbo |
+| Laços (`SoundLoop`) | ambiente da oficina, ambiente da pista, cantada de pneu, vento, estouros do corte de giro, apito do turbo e a plateia (conversa e torcida) |
 | Motor | `CreateEngineLoop(cilindros, rpm, carga)`: a soma dos pulsos de escape de cada cilindro, com número inteiro de ciclos para o laço fechar sem estalo |
 
 Os testes garantem que todo efeito começa e termina em zero, que os laços não estalam na emenda, que
@@ -1054,6 +1055,13 @@ chiado.
 - **Adversário**: o volume cai com a distância entre os carros (`DistanceGain`) e o som vai para o lado
   de quem está na frente.
 - **Pneus e vento**: a cantada segue a fumaça (`RaceLane.Smoke`); o vento, a velocidade.
+- **Plateia**: duas camadas, conversa (`CrowdMurmur`, vozes falando sílabas curtas) e torcida
+  (`CrowdCheer`, gritos, palmas e assobios), feitas de vozes sintetizadas (dente de serra passando por
+  dois formantes de vogal). `CrowdSoundModel` dá o volume de cada uma pelo ritual do carro do jogador:
+  agitada no burnout, vai se calando enquanto ele alinha no pinheirinho (rolando, Pre-Stage, Stage),
+  quase muda nas amarelas, explode no verde, grita na chegada e volta a conversar com o resultado na
+  tela. Sobe rápido e desce devagar. Segue o controle de som ambiente. Os dois laços são gerados nos
+  menus, um por quadro, para a largada não engasgar.
 - **Acontecimentos**: `GameAudio` escuta `DragRaceManager.RaceEventRaised` (alinhou, verde, queimou,
   largou, trocou, cruzou, quebrou, paraquedas, passou da área de escape) e acompanha as lâmpadas
   âmbar do pinheirinho. Ao pular para o resultado (`DragRaceManager.Skipping`) esses sons não tocam.

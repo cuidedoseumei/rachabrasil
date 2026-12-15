@@ -52,7 +52,9 @@ namespace RachaBrasil.Game
 
         [Header("Ambiente")]
         [Range(0f, 1f)] public float menuAmbienceVolume = 0.22f;
-        [Range(0f, 1f)] public float trackAmbienceVolume = 0.28f;
+        [Range(0f, 1f)] public float trackAmbienceVolume = 0.18f;
+        [Tooltip("Plateia da arrancada (conversa e torcida). Acompanha o ritual: ver CrowdSoundModel.")]
+        [Range(0f, 1f)] public float crowdVolume = 0.42f;
         [Tooltip("Rapidez das passagens de volume (por segundo).")]
         public float fadePerSec = 3f;
         [Tooltip("Com o resultado na tela, os sons da pista baixam para esta fração.")]
@@ -107,6 +109,10 @@ namespace RachaBrasil.Game
         private GameObject host;
         private AudioSource menuAmbience;
         private AudioSource trackAmbience;
+        private AudioSource crowdMurmur;
+        private AudioSource crowdCheer;
+        private CrowdMix crowd;
+        private float crowdFinishSec = -1f;
         private AudioSource wind;
         private DragRaceManager manager;
         private AudioScene scene = AudioScene.Silent;
@@ -134,6 +140,8 @@ namespace RachaBrasil.Game
             for (int i = 0; i < lastPlayed.Length; i++) lastPlayed[i] = -1f;
             menuAmbience = NewSource(true);
             trackAmbience = NewSource(true);
+            crowdMurmur = NewSource(true);
+            crowdCheer = NewSource(true);
             wind = NewSource(true);
         }
 
@@ -459,6 +467,7 @@ namespace RachaBrasil.Game
             trackLevel = Mathf.MoveTowards(trackLevel, scene == AudioScene.Race ? 1f : 0f, step);
             SetLoop(menuAmbience, SoundLoop.GarageAmbience, menuLevel * menuAmbienceVolume * AmbienceGain, 1f);
             SetLoop(trackAmbience, SoundLoop.TrackAmbience, trackLevel * trackAmbienceVolume * AmbienceGain, 1f);
+            UpdateCrowd(session, racing, paused, deltaTime);
 
             // ---- carros
             if (!racing)
@@ -491,6 +500,42 @@ namespace RachaBrasil.Game
 
             float wind01 = EngineSoundModel.WindVolume(player.SpeedMs);
             SetLoop(wind, SoundLoop.Wind, wind01 * windVolume * raceLevel * SfxGain, 0.8f + 0.5f * wind01);
+        }
+
+        /// <summary>
+        /// Plateia: agitada no burnout, vai se calando enquanto o carro do jogador alinha no
+        /// pinheirinho, explode no verde e grita de novo na chegada (<see cref="CrowdSoundModel"/>).
+        /// Os dois laços são gerados nos menus, um por quadro, para a largada não engasgar.
+        /// </summary>
+        private void UpdateCrowd(DragRaceSession session, bool racing, bool paused, float deltaTime)
+        {
+            if (scene == AudioScene.Menu && Time.unscaledTime > 2f)
+            {
+                if (!clips.ContainsKey(100 + (int)SoundLoop.CrowdMurmur)) GetClip(SoundLoop.CrowdMurmur);
+                else if (!clips.ContainsKey(100 + (int)SoundLoop.CrowdCheer)) GetClip(SoundLoop.CrowdCheer);
+            }
+
+            CrowdMix target = new CrowdMix(0f, 0f);
+            if (racing)
+            {
+                ChristmasTree tree = session.Tree;
+                bool counting = tree != null && tree.IsActive && !tree.IsGreen;
+                float sinceGreen = tree != null && tree.IsGreen ? tree.TimeSinceGreen : -1f;
+                bool done = session.IsFinished || session.Player.stage == LaneStage.Done;
+                crowdFinishSec = done ? Mathf.Max(0f, crowdFinishSec) + (paused ? 0f : deltaTime) : -1f;
+                target = paused
+                    ? CrowdSoundModel.Paused
+                    : CrowdSoundModel.Target(session.Player.stage, counting, sinceGreen, crowdFinishSec);
+            }
+            else
+            {
+                crowdFinishSec = -1f;
+            }
+
+            crowd = CrowdSoundModel.Approach(crowd, target, deltaTime);
+            float level = trackLevel * crowdVolume * AmbienceGain;
+            SetLoop(crowdMurmur, SoundLoop.CrowdMurmur, crowd.murmur * level, 1f);
+            SetLoop(crowdCheer, SoundLoop.CrowdCheer, crowd.cheer * level, 1f);
         }
 
         /// <summary>Na câmera lateral os carros andam da esquerda para a direita: quem está na frente soa à direita.</summary>
