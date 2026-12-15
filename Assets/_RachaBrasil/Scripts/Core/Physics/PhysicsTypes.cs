@@ -85,7 +85,11 @@ namespace RachaBrasil.Physics
         public float[] ecuFuelByBoostPct;
         public float[] ecuIgnitionByRpmDeg;
         public float[] ecuIgnitionByBoostDeg;
-        /// <summary>Lambda que o mapa padrão entrega em carga total (o "alvo" do gerenciador de ajustes).</summary>
+        /// <summary>Mapa base que o módulo gerou (%, sobre <see cref="baseLambda"/>) ou nulo (padrão neutro).</summary>
+        public float[] ecuBaseFuelByRpmPct;
+        /// <summary>Mapa base de ignição que o módulo gerou (graus sobre o ponto de referência) ou nulo.</summary>
+        public float[] ecuBaseIgnitionByRpmDeg;
+        /// <summary>Lambda de referência do motor em carga total (o que anda sem mapa base nem compensação).</summary>
         public float baseLambda = 0.85f;
         /// <summary>Ponto por tempo depois da largada (graus) ou nulo se desligado.</summary>
         public float[] ecuTimingByTimeDeg;
@@ -487,7 +491,8 @@ namespace RachaBrasil.Physics
         ParaquedasObrigatorio = 18,
         CorteBaixo = 19,
         MisturaPobreNoMapa = 20,
-        MisturaRicaNoMapa = 21
+        MisturaRicaNoMapa = 21,
+        PontoAtrasadoNoMapa = 22
     }
 
     /// <summary>Um aviso do diagnóstico, pronto para a UI da oficina.</summary>

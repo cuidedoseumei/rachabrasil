@@ -14,8 +14,12 @@ namespace RachaBrasil.Garage
     ///   BOOSTCONTROLLER ........ pressão por marcha
     ///   SHIFT LIGHT ............ giro de troca por marcha
     ///
-    /// Tudo é relativo ao "mapa padrão" que o próprio módulo gera para o motor: com todos os
-    /// valores no padrão o carro anda exatamente como andava antes de existir este mapa.
+    /// Tudo é relativo ao "mapa padrão" que o próprio módulo gera para o motor. Como num módulo de
+    /// verdade, o mapa padrão é genérico e seguro: rico e com ponto atrasado, e rende no máximo 80%
+    /// do que o motor entrega com o mapa acertado (<see cref="DefaultMapPerformance"/>). Ele fica
+    /// guardado em <see cref="baseFuelByRpmPct"/> e <see cref="baseIgnitionByRpmDeg"/>, que o
+    /// jogador não vê; as tabelas que ele edita são compensações sobre esse mapa. Sem mapa base
+    /// (carros prontos, adversários, save antigo) o padrão anda como o motor andava antes do mapa.
     /// Os valores de fora (corte de giro, two-step, pressão do mapa, pressão de largada e ajuste
     /// rápido de ignição) continuam em <see cref="TuneSetup"/>.
     ///
@@ -38,10 +42,12 @@ namespace RachaBrasil.Garage
         }
 
         // -------------------------------------------------------------- faixas
-        public const float FuelPctMin = -25f;
+        // As faixas das tabelas por rotação deixam sair do mapa padrão (rico e atrasado) e chegar
+        // no acerto certo: empobrecer até ~25% e adiantar até ~25° sobre o padrão.
+        public const float FuelPctMin = -40f;
         public const float FuelPctMax = 40f;
         public const float IgnitionRpmMinDeg = -15f;
-        public const float IgnitionRpmMaxDeg = 10f;
+        public const float IgnitionRpmMaxDeg = 30f;
         public const float IgnitionBoostMinDeg = -15f;
         public const float IgnitionBoostMaxDeg = 5f;
         public const float TimeTimingMinDeg = -25f;
@@ -54,9 +60,26 @@ namespace RachaBrasil.Garage
         /// <summary>Enriquecimento do 2-step do mapa padrão (%).</summary>
         public const float DefaultTwoStepEnrichPct = 20f;
 
+        /// <summary>
+        /// Quanto o mapa padrão gerado pelo módulo rende, no máximo, do que o motor entrega com o
+        /// mapa acertado (mistura e ponto no ponto certo, sem detonar), em cada giro.
+        /// </summary>
+        public const float DefaultMapPerformance = 0.80f;
+
+        /// <summary>Lambda em carga total do mapa padrão gerado: bem rico, para não arriscar o motor.</summary>
+        public const float DefaultMapLambda = 0.70f;
+
         // --------------------------------------------------------------- dados
         [Tooltip("Falso em save antigo ou recém-criado: os mapas são gerados de novo (mapa padrão).")]
         public bool generated;
+
+        [Tooltip("Mapa padrão de injeção que o módulo gerou para o motor (%, sobre a mistura de referência do motor). " +
+                 "Vazio = sem mapa base: o padrão anda como o motor sem mapa.")]
+        public float[] baseFuelByRpmPct;
+
+        [Tooltip("Mapa padrão de ignição que o módulo gerou para o motor (graus sobre o ponto de referência). " +
+                 "Vazio = sem mapa base.")]
+        public float[] baseIgnitionByRpmDeg;
 
         [Tooltip("Mapa principal de injeção por rotação: compensação sobre o mapa padrão (%). + = mais rico.")]
         public float[] fuelByRpmPct;
@@ -104,7 +127,10 @@ namespace RachaBrasil.Garage
             return map;
         }
 
-        /// <summary>Gera de novo o mapa padrão (o "gerenciador de ajustes" do módulo).</summary>
+        /// <summary>
+        /// Volta as tabelas para o mapa padrão (zera as compensações). Não mexe no mapa base: quem
+        /// gera um mapa base novo para as peças montadas é <c>CarPhysicsCalculator.GenerateDefaultEcuMap</c>.
+        /// </summary>
         public void ResetToDefault(int gearCount)
         {
             generated = true;
@@ -133,7 +159,33 @@ namespace RachaBrasil.Garage
             copy.rpmByTime = CloneArray(rpmByTime);
             copy.boostByGearBar = CloneArray(boostByGearBar);
             copy.shiftRpm = CloneArray(shiftRpm);
+            copy.baseFuelByRpmPct = CloneArray(baseFuelByRpmPct);
+            copy.baseIgnitionByRpmDeg = CloneArray(baseIgnitionByRpmDeg);
             return copy;
+        }
+
+        /// <summary>O módulo já gerou um mapa base para o motor? (sem ele o padrão é neutro).</summary>
+        public bool HasBaseMap
+        {
+            get
+            {
+                return baseFuelByRpmPct != null && baseFuelByRpmPct.Length == RpmPoints &&
+                       baseIgnitionByRpmDeg != null && baseIgnitionByRpmDeg.Length == RpmPoints;
+            }
+        }
+
+        /// <summary>Grava o mapa base gerado para o motor (os vetores são copiados).</summary>
+        public void SetBaseMap(float[] fuelPct, float[] ignitionDeg)
+        {
+            baseFuelByRpmPct = Fit(CloneArray(fuelPct), RpmPoints, 0f);
+            baseIgnitionByRpmDeg = Fit(CloneArray(ignitionDeg), RpmPoints, 0f);
+        }
+
+        /// <summary>Tira o mapa base: o padrão volta a andar como o motor sem mapa.</summary>
+        public void ClearBaseMap()
+        {
+            baseFuelByRpmPct = null;
+            baseIgnitionByRpmDeg = null;
         }
 
         private static float[] CloneArray(float[] values)
@@ -147,6 +199,13 @@ namespace RachaBrasil.Garage
         /// </summary>
         public void Sanitize(int gearCount)
         {
+            // O JsonUtility devolve vetor vazio no lugar de nulo: mapa base vazio = sem mapa base.
+            if (baseFuelByRpmPct == null || baseFuelByRpmPct.Length == 0 ||
+                baseIgnitionByRpmDeg == null || baseIgnitionByRpmDeg.Length == 0)
+                ClearBaseMap();
+            else
+                SetBaseMap(baseFuelByRpmPct, baseIgnitionByRpmDeg);
+
             if (!generated)
             {
                 ResetToDefault(gearCount);
