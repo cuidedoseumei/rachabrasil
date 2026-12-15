@@ -22,8 +22,8 @@ namespace RachaBrasil.Tests
                 Assert.AreEqual(!expected.Contains(car.id), car.locked, car.id);
 
             // O catálogo inteiro continua lá, para o save achar um carro bloqueado que já era do jogador.
-            Assert.IsNotNull(db.GetCar("uninho_bota"));
-            Assert.AreEqual("fusqueta_1600", db.GetAvailableCar("uninho_bota").id);
+            Assert.IsNotNull(db.GetCar("voyageira_gl"));
+            Assert.AreEqual("fusqueta_1600", db.GetAvailableCar("voyageira_gl").id);
             Assert.AreEqual("opalao_4100", db.GetAvailableCar("opalao_4100").id);
         }
 
@@ -39,7 +39,7 @@ namespace RachaBrasil.Tests
                 else if (car.Drivetrain != DrivetrainType.AWD) Assert.AreEqual(car.Drivetrain, standIn.Drivetrain, car.id);
             }
 
-            Assert.AreEqual("golzera_quadrado_ap", db.GetStandInCar("golzera_g4").id);
+            Assert.AreEqual("kadettao_gsi", db.GetStandInCar("golzera_g4").id);
             Assert.AreEqual("dodjao_charger", db.GetStandInCar("godzilla_gt_erre").id);
         }
 
