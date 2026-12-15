@@ -295,6 +295,7 @@ namespace RachaBrasil.Race
             }
 
             StepStaged(lane, input, dt);
+            WarnLaunchBoost(lane);
             if (!wantsStage) return;
 
             lane.stagingX = Mathf.MoveTowards(lane.stagingX, 0f, RaceConstants.StageCreepSpeedMs * dt);
@@ -349,6 +350,19 @@ namespace RachaBrasil.Race
             }
 
             StepStaged(lane, input, dt);
+            WarnLaunchBoost(lane);
+        }
+
+        /// <summary>
+        /// Aviso ainda no alinhamento: com o two-step (ou o pé) enchendo a turbina acima da pressão
+        /// segura do miolo, a junta já corre risco parada e logo na largada, onde mal dá tempo de
+        /// tirar o pé. Avisa uma vez por puxada, só para o jogador.
+        /// </summary>
+        private void WarnLaunchBoost(RaceLane lane)
+        {
+            if (!lane.isPlayer || lane.launchBoostWarned || lane.launched || !lane.BoostOverSafe) return;
+            lane.launchBoostWarned = true;
+            Raise(RaceEventType.LaunchBoostOverSafe, lane.index, Mathf.RoundToInt(lane.state.boostBar * 100f));
         }
 
         private void StepStaged(RaceLane lane, DriverInput input, float dt)

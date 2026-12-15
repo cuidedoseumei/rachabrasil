@@ -249,6 +249,35 @@ CHARS = {
             },
         },
     },
+    # Kadett GSi 2.0 (GM Família II, 1998 cc): injeção multiponto Bosch LE-Jetronic (sem
+    # carburador), comando no cabeçote por correia dentada, ventoinha elétrica (nada preso ao giro)
+    "kadettao_gsi": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        # correia dentada: motor maior e mais calmo que o AP e o Fiasa (20 dentes: estimativa)
+        "belt": {"teeth": 20, "db": (-31, -29, -28), "noise": 0.5},
+        "variants": {
+            "original": {
+                # tuchos hidráulicos (ficha técnica): tique bem baixo e abafado
+                "valves": {"db": (-37, -39, -41), "tone": (2400, 4200)},
+                # injeção: um corpo de borboleta, câmara de ar e dutos longos e iguais.
+                # Quase nada do ronco de carburador, só o ar passando pela borboleta
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.40, "honk": 0.35, "hiss": 0.45,
+                          "hiss_lp": 3200, "db_load": (-32, -29, -28), "db_coast": (-46, -44, -42)},
+            },
+            "esportivo": {
+                # preparação escolhida por nós (não achei fonte de preparação do GSi):
+                # comando bravo e regulagem mais aberta, tique um pouco mais presente
+                "valves": {"db": (-32, -34, -36), "tone": (2800, 4800)},
+                # quatro borboletas individuais com cornetas, uma por cilindro, com injeção:
+                # ronco de admissão forte e limpo, sem o chiado de carburador
+                "carbs": {"pairs": [(1,), (2,), (3,), (4,)], "runner_m": 0.36, "honk": 2.6,
+                          "hiss": 0.28, "hiss_lp": 3600, "db_load": (-18, -13, -11),
+                          "db_coast": (-40, -38, -36)},
+                "lope": {"depth_load": 0.12, "depth_coast": 0.28, "miss": 0.35, "timing": 0.04},
+            },
+        },
+    },
 }
 
 
