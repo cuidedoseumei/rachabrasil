@@ -10,7 +10,8 @@ fica aqui, em camadas somadas aos 6 laços já prontos de uma variante:
 - comando bravo: a marcha lenta irregular, um ciclo mais forte que o outro;
 - correia dentada: o zumbido do comando no cabeçote tocado por correia (Chevette);
 - engrenagens de distribuição: o mesmo zumbido de engrenamento, do comando no bloco tocado por
-  engrenagens (Opala 6 cilindros); a variante pode trocar o nível (engrenagem de fibra × alumínio).
+  engrenagens (Opala 6 cilindros); a variante pode trocar o nível (engrenagem de fibra × alumínio);
+- corrente de comando: o mesmo engrenamento, mais ruidoso e menos tonal (Ford 302 do Maverick).
 
 Tudo é preso ao giro: cada laço tem um número inteiro de ciclos do motor e de voltas da
 ventoinha, e o ruído é gerado periódico (fase aleatória numa FFT do tamanho do laço). Por isso o
@@ -124,6 +125,40 @@ CHARS = {
                           "hiss_lp": 3000, "db_load": (-18, -14, -13), "db_coast": (-40, -38, -36)},
                 # comando bravo (278°): lenta irregular, mas o 6 em linha é equilibrado e disfarça
                 "lope": {"depth_load": 0.12, "depth_coast": 0.28, "miss": 0.40, "timing": 0.04},
+            },
+        },
+    },
+    # Ford 302 V8 do Maverick GT 1974: ordem 1-5-4-2-6-3-7-8, comando no bloco tocado por corrente,
+    # tuchos hidráulicos e carburador Motorcraft de corpo duplo ("bijet"). Ventoinha mecânica grande.
+    "mavericao_v8": {
+        "firing": {1: 0.0, 5: 1 / 8, 4: 2 / 8, 2: 3 / 8, 6: 4 / 8, 3: 5 / 8, 7: 6 / 8, 8: 7 / 8},
+        "soft_peak": True,
+        # ventoinha grande na polia da bomba d'água (relação e número de pás: estimativas)
+        "fan": {"ratio": 1.0, "blades": 4, "db": (-28, -26, -25), "hp": 110.0, "lp": 1500.0,
+                "whine": 0.3, "shroud": [(420, 2.0)]},
+        # corrente de comando: engrenamento mais ruidoso que tonal (19 dentes na engrenagem do
+        # virabrequim: estimativa)
+        "chain": {"teeth": 19, "db": (-36, -34, -33), "noise": 1.0},
+        "variants": {
+            "original": {
+                # tuchos hidráulicos: tique quase mudo, mais grave
+                "valves": {"db": (-38, -40, -42), "tone": (2200, 3800)},
+                # Motorcraft de corpo duplo com filtro: os dois corpos sopram no mesmo coletor, chiado
+                # de ar com o pé embaixo e um ronco grave fraco
+                "carbs": {"pairs": [(1, 2, 3, 4, 5, 6, 7, 8)], "runner_m": 0.30, "honk": 0.8, "hiss": 0.5,
+                          "hiss_lp": 3000, "db_load": (-29, -26, -25), "db_coast": (-44, -42, -40)},
+            },
+            "esportivo": {
+                # kit Quadrijet de época: tuchos mecânicos com molas duplas e comando Iskenderian
+                "valves": {"db": (-29, -31, -33), "tone": (3000, 5200)},
+                "chain": {"db": (-34, -32, -31)},
+                # Holley 600 cfm de corpo quádruplo, segundo estágio mecânico, coletor de dois planos
+                # (cada plano alimenta 4 cilindros alternados: 1-4-6-7 e 5-2-3-8). Com o pé embaixo,
+                # o rugido do ar entrando nos quatro corpos, mais forte no giro alto (segundo estágio)
+                "carbs": {"pairs": [(1, 4, 6, 7), (5, 2, 3, 8)], "runner_m": 0.35, "honk": 2.5, "hiss": 0.45,
+                          "hiss_lp": 4000, "db_load": (-19, -14, -12), "db_coast": (-40, -38, -36)},
+                # comando bravo: a lenta "galopando" que é a marca do V8 preparado
+                "lope": {"depth_load": 0.16, "depth_coast": 0.40, "miss": 0.55, "timing": 0.07},
             },
         },
     },
@@ -331,9 +366,10 @@ def main(src, out, car_id, variant):
                 y *= lope_gain(n, cycles, lope["depth_load" if load else "depth_coast"], rng, lope.get("miss", 0.6))
             y += fan_layer(n, fan_revs, car["fan"], rng) * ref * db(car["fan"]["db"][b])
             y += valve_layer(n, cycles, car["firing"], v["valves"], rng) * ref * db(v["valves"]["db"][b])
-            timing = car.get("belt") or car.get("gears")
-            if "gears" in v:
-                timing = {**timing, **v["gears"]}
+            timing = car.get("belt") or car.get("gears") or car.get("chain")
+            for key in ("gears", "chain"):
+                if key in v:
+                    timing = {**timing, **v[key]}
             if timing:
                 y += belt_layer(n, 2 * cycles, timing, rng) * ref * db(timing["db"][b])
             if "whistle" in v:
