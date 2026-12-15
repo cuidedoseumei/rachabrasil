@@ -111,6 +111,11 @@ namespace RachaBrasil.Game
                         Toast("O carro do adversário está soltando fumaça!", Color.yellow, 1.8f);
                     break;
                 }
+                case RaceEventType.LaunchBoostOverSafe:
+                    if (mine)
+                        Toast("PRESSÃO ACIMA DA SEGURA DO MIOLO (" + Seconds(session.Player.spec.safeBoostBar, 2) + " bar)",
+                            new Color(1f, 0.6f, 0.15f), 3f);
+                    break;
                 case RaceEventType.LiftedToSave:
                     if (mine) Toast("Tirou o pé: carro salvo, puxada perdida", Color.white, 2.5f);
                     break;
@@ -125,6 +130,26 @@ namespace RachaBrasil.Game
                     if (mine) Toast("Paraquedas aberto", Color.white, 1.5f);
                     break;
             }
+        }
+
+        /// <summary>
+        /// Ainda no alinhamento, com a turbina acima da pressão segura do miolo: lembra que a junta corre
+        /// risco já na largada (onde mal dá tempo de tirar o pé) e como aliviar.
+        /// </summary>
+        private void DrawLaunchBoostWarning(DragRaceSession session)
+        {
+            RaceLane player = session.Player;
+            if (player.launched || !player.BoostOverSafe) return;
+            if (player.stage != LaneStage.PreStaged && player.stage != LaneStage.Staged) return;
+
+            bool touch = input != null && input.TouchUiVisible;
+            bool twoStepOn = player.spec.hasTwoStep && (input == null || input.TwoStepOn);
+            string how = twoStepOn
+                ? (touch ? "o botão 2-STEP desliga o two-step" : "[T] desliga o two-step")
+                : "alivie o acelerador";
+            Text(new Rect(0f, 284f, virtualWidth, 28f),
+                "Pressão de largada " + Seconds(player.BoostBar, 2) + " bar: risco de queimar a junta já na largada · " + how,
+                20, new Color(1f, 0.6f, 0.15f), TextAnchor.MiddleCenter);
         }
 
         private void Toast(string text, Color color, float seconds)
@@ -178,6 +203,7 @@ namespace RachaBrasil.Game
                     DrawDashboard(session);
                     DrawTireBar(session);
                     DrawHealthBar(session);
+                    DrawLaunchBoostWarning(session);
                     DrawShutdown(session);
                     DrawTouchButtons(session);
                     if (!string.IsNullOrEmpty(footerHint) && (input == null || !input.TouchUiVisible))
@@ -368,11 +394,17 @@ namespace RachaBrasil.Game
                 // Pressão de largada (injeção programável): vale no two-step e na 1ª marcha.
                 bool launchCap = spec.hasLaunchBoost && spec.launchBoostBar < spec.targetBoostBar - 0.01f &&
                                  (player.state == null || !player.state.launched || player.state.gear <= 1);
+                // Acima da pressão segura do miolo a junta corre risco: texto e barra em laranja.
+                bool overSafe = player.BoostOverSafe;
+                Color boostColor = overSafe ? new Color(1f, 0.6f, 0.15f) : new Color(0.35f, 0.8f, 1f);
                 Text(new Rect(right, panel.y + 36f, 190f, 22f), "Turbo " + Seconds(Mathf.Max(0f, player.BoostBar), 2) +
-                    (launchCap ? " · larg." : " bar"), 16, new Color(0.6f, 0.9f, 1f), TextAnchor.MiddleLeft);
+                    (launchCap ? " · larg." : " bar"), 16, overSafe ? boostColor : new Color(0.6f, 0.9f, 1f), TextAnchor.MiddleLeft);
                 float maxBoost = Mathf.Max(0.3f, spec.targetBoostBar);
                 Box(new Rect(right, panel.y + 60f, 186f, 8f), new Color(0.16f, 0.16f, 0.18f));
-                Box(new Rect(right, panel.y + 60f, 186f * Mathf.Clamp01(player.BoostBar / maxBoost), 8f), new Color(0.35f, 0.8f, 1f));
+                Box(new Rect(right, panel.y + 60f, 186f * Mathf.Clamp01(player.BoostBar / maxBoost), 8f), boostColor);
+                // Marca da pressão segura do miolo.
+                if (spec.safeBoostBar < maxBoost)
+                    Box(new Rect(right + 186f * spec.safeBoostBar / maxBoost - 1f, panel.y + 56f, 2f, 16f), new Color(1f, 0.35f, 0.25f));
             }
 
             if (spec.hasTwoStep)

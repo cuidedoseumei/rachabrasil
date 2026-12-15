@@ -433,6 +433,38 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void LaunchBoostAboveSafe_WarnsWhileStaging()
+        {
+            // Miolo original aguenta 1,2 bar; o two-step enche a turbina acima disso parado na linha.
+            var risky = new DragRaceSession(Setup("velopark", RaceDistance.M201,
+                TestGarage.GolzeraTurbo(1.8f, false), TestGarage.Build("corsinha_wind")));
+            var events = new List<RaceEvent>();
+            risky.EventRaised += events.Add;
+            float boostAtWarning = -1f;
+            risky.EventRaised += e =>
+            {
+                if (e.type == RaceEventType.LaunchBoostOverSafe) boostAtWarning = risky.Player.BoostBar;
+            };
+            Drive(risky, new TestDriver());
+
+            int warning = events.FindIndex(e => e.type == RaceEventType.LaunchBoostOverSafe);
+            int launched = events.FindIndex(e => e.type == RaceEventType.Launched && e.lane == 0);
+            Assert.GreaterOrEqual(warning, 0, "Pressão acima da segura no alinhamento tem que avisar");
+            Assert.Less(warning, launched, "O aviso vem antes da largada");
+            Assert.AreEqual(0, events[warning].lane);
+            Assert.AreEqual(1, events.FindAll(e => e.type == RaceEventType.LaunchBoostOverSafe).Count, "Avisa uma vez só");
+            Assert.Greater(boostAtWarning, risky.Player.spec.safeBoostBar);
+
+            // Forjado aguenta a mesma pressão: nada de aviso.
+            var safe = new DragRaceSession(Setup("velopark", RaceDistance.M201,
+                TestGarage.GolzeraTurbo(1.8f, true), TestGarage.Build("corsinha_wind")));
+            var safeEvents = new List<RaceEvent>();
+            safe.EventRaised += safeEvents.Add;
+            Drive(safe, new TestDriver());
+            Assert.IsFalse(safeEvents.Exists(e => e.type == RaceEventType.LaunchBoostOverSafe));
+        }
+
+        [Test]
         public void NeverLaunching_ForfeitsTheRace()
         {
             var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,

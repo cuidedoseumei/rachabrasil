@@ -80,7 +80,12 @@ namespace RachaBrasil.Race
         /// <summary>O carro deu sinal de que vai quebrar. Valor: ver <see cref="RaceEvent.SymptomLevel"/>.</summary>
         Symptom = 13,
         /// <summary>O piloto tirou o pé para salvar o carro (a puxada vira desistência). Valor: causa do sintoma.</summary>
-        LiftedToSave = 14
+        LiftedToSave = 14,
+        /// <summary>
+        /// Ainda no alinhamento, a pressão da turbina passou da segura do miolo: risco de queimar a junta
+        /// logo na largada. Valor: pressão em centésimos de bar.
+        /// </summary>
+        LaunchBoostOverSafe = 15
     }
 
     /// <summary>Acontecimento da corrida, para áudio, câmeras e HUD reagirem.</summary>
@@ -300,6 +305,8 @@ namespace RachaBrasil.Race
         public const float PreStageM = -0.45f;
         public const float RollSpeedMs = 3.5f;
         public const float StageCreepSpeedMs = 0.9f;
+        /// <summary>Folga acima da pressão segura do miolo antes de avisar (evita aviso por arredondamento).</summary>
+        public const float BoostOverSafeMarginBar = 0.02f;
 
         public const float BurnoutStartTemp = 0.05f;
         /// <summary>O burnout termina sozinho depois deste tempo.</summary>
