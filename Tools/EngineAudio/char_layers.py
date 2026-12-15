@@ -47,12 +47,15 @@ CHARS = {
             "esportivo": {
                 # comando bravo e molas mais duras: tique mais forte e mais agudo
                 "valves": {"db": (-23, -26, -29), "tone": (3400, 6000)},
-                # dupla carburação (2 carburadores de corpo duplo/simples, cada um alimenta um lado:
-                # 1-2 e 3-4), corneta curta: ressonância de ~1/4 de onda do duto (~0,33 m)
-                "carbs": {"pairs": [(1, 2), (3, 4)], "runner_m": 0.33,
-                          "db_load": (-19, -14, -12), "db_coast": (-40, -38, -36)},
-                # comando bravo: marcha lenta irregular (só a faixa baixa)
-                "lope": {"depth_load": 0.10, "depth_coast": 0.22},
+                # dupla carburação (2 carburadores, cada um alimenta um lado: 1-2 e 3-4). Teste 2, a
+                # pedido ("carburador mais grave"): duto + corneta mais longos (~0,55 m, ~156 Hz),
+                # mais "honk" grave e menos chiado de ar, um pouco mais alto no giro baixo e médio.
+                "carbs": {"pairs": [(1, 2), (3, 4)], "runner_m": 0.55, "honk": 3.5, "hiss": 0.18,
+                          "hiss_lp": 2500, "db_load": (-17, -13, -12), "db_coast": (-40, -38, -36)},
+                # comando bravo: marcha lenta irregular (só a faixa baixa). Teste 2, a pedido ("lenta
+                # mais irregular"): força de cada ciclo varia mais, falhas mais fundas e em ciclos
+                # sorteados, e o próprio tempo de cada ciclo varia (o motor "balança").
+                "lope": {"depth_load": 0.18, "depth_coast": 0.40, "miss": 0.55, "timing": 0.07},
             },
         },
     },
@@ -168,24 +171,41 @@ def carbs_layer(n, cycles, firing, cfg, rng):
         suck += side
     # ar passando: chiado + ressonância de 1/4 de onda do duto (e a 3/4)
     f0 = 343.0 / (4 * cfg["runner_m"])
-    noise = periodic_noise(n, rng, lambda f: 0.35 * (f / 1500) / np.sqrt(1 + (f / 1500) ** 2) / np.sqrt(1 + (f / 6000) ** 2)
-                           + resonance(f, f0, 5) + 0.5 * resonance(f, 3 * f0, 6))
     # o pulso também "honka" em grave: a própria onda de pressão do duto
     ring = np.exp(-np.arange(int(0.03 * SR)) / SR / 0.008) * np.sin(2 * np.pi * f0 * np.arange(int(0.03 * SR)) / SR)
     honk = circular_conv(np.diff(np.concatenate([[suck[-1]], suck])), ring)
-    y = noise * suck / max(rms(suck), 1e-12) + 2.0 * honk / max(rms(honk), 1e-12)
+    hiss_w = cfg.get("hiss", 0.35)
+    hiss_lp = cfg.get("hiss_lp", 6000)
+    noise = periodic_noise(n, rng, lambda f: hiss_w * (f / 1500) / np.sqrt(1 + (f / 1500) ** 2) / np.sqrt(1 + (f / hiss_lp) ** 4)
+                           + resonance(f, f0, 5) + 0.5 * resonance(f, 3 * f0, 6))
+    y = noise * suck / max(rms(suck), 1e-12) + cfg.get("honk", 2.0) * honk / max(rms(honk), 1e-12)
     return y / rms(y)
 
 
-def lope_gain(n, cycles, depth, rng):
+def lope_gain(n, cycles, depth, rng, miss=0.6):
     """Comando bravo: cada ciclo sai com força diferente (passagem suave entre eles)."""
     g = 1.0 + depth * (rng.random(cycles) * 2 - 1)
-    g[::3] -= depth * 0.6                              # de vez em quando um ciclo "falha"
+    misses = rng.choice(cycles, size=max(1, cycles // 3), replace=False)
+    g[misses] -= miss * depth                         # ciclos sorteados que "falham"
+    g = np.maximum(g, 0.25)
     pos = np.arange(n) * cycles / n
     i0 = np.floor(pos).astype(int)
     fr = pos - i0
     fr = 0.5 - 0.5 * np.cos(np.pi * np.clip((fr - 0.8) / 0.2, 0, 1))   # troca no fim do ciclo
     return g[i0 % cycles] * (1 - fr) + g[(i0 + 1) % cycles] * fr
+
+
+def lope_timing(y, cycles, amount, rng):
+    """Comando bravo: cada ciclo dura um pouco mais ou menos (o motor "balança"). O laço continua
+    do mesmo tamanho (as durações somam o total), então a emenda e o giro médio não mudam."""
+    n = len(y)
+    d = 1.0 + amount * (rng.random(cycles) * 2 - 1)
+    edges_out = np.concatenate([[0.0], np.cumsum(d) / d.sum() * n])   # onde cada ciclo cai na saída
+    edges_in = np.arange(cycles + 1) * n / cycles                      # onde ele estava na entrada
+    src = np.interp(np.arange(n), edges_out, edges_in)
+    i0 = np.floor(src).astype(int)
+    fr = src - i0
+    return y[i0 % n] * (1 - fr) + y[(i0 + 1) % n] * fr
 
 
 # ------------------------------------------------------------------------------------- principal
@@ -221,7 +241,8 @@ def main(src, out, car_id, variant):
             fan_revs = int(round(car["fan"]["ratio"] * 2 * cycles))
             y = x.copy()
             if "lope" in v and b == 0:
-                y *= lope_gain(n, cycles, v["lope"]["depth_load" if load else "depth_coast"], rng)
+                lope = v["lope"]
+                y *= lope_gain(n, cycles, lope["depth_load" if load else "depth_coast"], rng, lope.get("miss", 0.6))
             y += fan_layer(n, fan_revs, car["fan"], rng) * ref * db(car["fan"]["db"][b])
             y += valve_layer(n, cycles, car["firing"], v["valves"], rng) * ref * db(v["valves"]["db"][b])
             if "whistle" in v:
@@ -231,6 +252,9 @@ def main(src, out, car_id, variant):
             if "carbs" in v:
                 c = v["carbs"]
                 y += carbs_layer(n, cycles, car["firing"], c, rng) * ref * db(c["db_load" if load else "db_coast"][b])
+            if "lope" in v and b == 0 and v["lope"].get("timing"):
+                # o tempo de cada ciclo varia mais com o pé fora (lenta) do que com o pé embaixo
+                y = lope_timing(y, cycles, v["lope"]["timing"] * (1.0 if not load else 0.4), rng)
 
             y -= np.mean(y)
             y *= rms(x) / rms(y)                        # mesmo volume médio do laço de entrada
