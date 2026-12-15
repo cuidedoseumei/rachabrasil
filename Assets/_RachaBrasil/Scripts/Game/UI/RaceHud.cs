@@ -7,7 +7,7 @@ namespace RachaBrasil.Game
 {
     /// <summary>
     /// Painel provisório da corrida, desenhado com IMGUI: pinheirinho, barra de temperatura do
-    /// burnout com a Zona Ideal, conta-giros de LEDs com shift light, marcha, velocidade, pressão
+    /// burnout com a Zona Ideal, conta-giros redondo com shift light (<see cref="TachometerArt"/>), marcha, velocidade, pressão
     /// de turbo, instruções de cada fase, avisos da frenagem automática e o resultado.
     ///
     /// Este HUD só desenha — os botões de toque são lidos pelo <see cref="RaceInput"/>. No jogo
@@ -45,6 +45,11 @@ namespace RachaBrasil.Game
         private Color toastColor = Color.white;
         private DragRaceManager boundManager;
         private float launchHintRpm;
+        private float needleRpm;
+        private float needleTime;
+
+        private const float DialRadius = 98f;
+        private const float SidePanelWidth = 176f;
 
         public void Bind(DragRaceManager manager, RaceInput raceInput)
         {
@@ -329,78 +334,150 @@ namespace RachaBrasil.Game
             RaceLane player = session.Player;
             VehicleSpec spec = player.spec;
             float cx = virtualWidth * 0.5f;
-            var panel = new Rect(cx - 250f, VirtualHeight - 148f, 500f, 118f);
-            Box(panel, new Color(0f, 0f, 0f, 0.72f));
-
-            // Conta-giros de LEDs: verde, amarelo e vermelho; a shift light pisca tudo.
-            const int leds = 16;
             bool shiftLight = player.ShiftLight;
             bool limiter = player.state != null && player.state.onLimiter;
             bool blink = Mathf.FloorToInt(Time.unscaledTime * 14f) % 2 == 0;
-            float progress = player.stage == LaneStage.Burnout
-                ? Mathf.InverseLerp(spec.idleRpm, spec.revLimitRpm, player.Rpm)
-                : player.ShiftProgress;
-            int lit = Mathf.RoundToInt(progress * leds);
-            for (int i = 0; i < leds; i++)
-            {
-                Color color;
-                if (shiftLight || limiter) color = blink ? new Color(0.35f, 0.75f, 1f) : new Color(0.1f, 0.2f, 0.3f);
-                else if (i >= lit) color = new Color(0.16f, 0.16f, 0.18f);
-                else if (i < leds * 0.55f) color = new Color(0.25f, 0.95f, 0.3f);
-                else if (i < leds * 0.82f) color = new Color(1f, 0.85f, 0.15f);
-                else color = new Color(1f, 0.22f, 0.16f);
-                Box(new Rect(panel.x + 14f + i * 29.6f, panel.y + 10f, 25f, 16f), color);
-            }
+
+            // Conta-giros redondo no meio; marcha e velocidade à esquerda; turbo, 2-step e tempo à direita.
+            var dial = new Vector2(cx, VirtualHeight - DialRadius - 8f);
+            var left = new Rect(cx - DialRadius - 10f - SidePanelWidth, VirtualHeight - 112f, SidePanelWidth, 92f);
+            var right = new Rect(cx + DialRadius + 10f, left.y, SidePanelWidth, left.height);
+            bool hintShown = launchHintRpm > 0f && player.stage != LaneStage.Burnout;
+            bool rightUsed = spec.hasTurbo || spec.hasTwoStep || player.launched || hintShown;
+            Box(left, new Color(0f, 0f, 0f, 0.72f));
+            if (rightUsed) Box(right, new Color(0f, 0f, 0f, 0.72f));
+            DrawTachometer(dial, DialRadius, player, shiftLight || (limiter && blink));
 
             // Marcha.
-            Box(new Rect(panel.x + 14f, panel.y + 36f, 70f, 72f), new Color(0.1f, 0.1f, 0.12f, 1f));
+            Box(new Rect(left.x + 10f, left.y + 12f, 68f, 68f), new Color(0.1f, 0.1f, 0.12f, 1f));
             string gear = player.stage == LaneStage.Burnout ? "B" : player.Gear.ToString();
             float gearScale = feel != null ? feel.GearScale : 1f;
-            Text(new Rect(panel.x - 6f, panel.y + 14f, 110f, 112f), gear, Mathf.RoundToInt(52f * gearScale),
+            Text(new Rect(left.x - 11f, left.y - 9f, 110f, 110f), gear, Mathf.RoundToInt(52f * gearScale),
                 shiftLight ? new Color(0.35f, 0.8f, 1f) : Color.white, TextAnchor.MiddleCenter);
 
-            Text(new Rect(panel.x + 98f, panel.y + 34f, 190f, 34f), Mathf.RoundToInt(player.Rpm / 10f) * 10 + " rpm", 26, Color.white, TextAnchor.MiddleLeft);
-            Text(new Rect(panel.x + 98f, panel.y + 70f, 190f, 34f), Mathf.RoundToInt(player.SpeedMs * 3.6f) + " km/h", 26, Color.white, TextAnchor.MiddleLeft);
+            // Velocidade.
+            Text(new Rect(left.x + 86f, left.y + 14f, left.width - 92f, 40f), Mathf.RoundToInt(player.SpeedMs * 3.6f).ToString(), 34,
+                Color.white, TextAnchor.MiddleCenter);
+            Text(new Rect(left.x + 86f, left.y + 54f, left.width - 92f, 20f), "km/h", 14, new Color(0.75f, 0.75f, 0.78f), TextAnchor.MiddleCenter);
 
-            float right = panel.x + 300f;
+            float x = right.x + 10f;
+            float w = right.width - 20f;
             if (spec.hasTurbo)
             {
                 // Pressão de largada (injeção programável): vale no two-step e na 1ª marcha.
                 bool launchCap = spec.hasLaunchBoost && spec.launchBoostBar < spec.targetBoostBar - 0.01f &&
                                  (player.state == null || !player.state.launched || player.state.gear <= 1);
-                Text(new Rect(right, panel.y + 36f, 190f, 22f), "Turbo " + Seconds(Mathf.Max(0f, player.BoostBar), 2) +
+                Text(new Rect(x, right.y + 6f, w, 22f), "Turbo " + Seconds(Mathf.Max(0f, player.BoostBar), 2) +
                     (launchCap ? " · larg." : " bar"), 16, new Color(0.6f, 0.9f, 1f), TextAnchor.MiddleLeft);
                 float maxBoost = Mathf.Max(0.3f, spec.targetBoostBar);
-                Box(new Rect(right, panel.y + 60f, 186f, 8f), new Color(0.16f, 0.16f, 0.18f));
-                Box(new Rect(right, panel.y + 60f, 186f * Mathf.Clamp01(player.BoostBar / maxBoost), 8f), new Color(0.35f, 0.8f, 1f));
+                Box(new Rect(x, right.y + 30f, w, 8f), new Color(0.16f, 0.16f, 0.18f));
+                Box(new Rect(x, right.y + 30f, w * Mathf.Clamp01(player.BoostBar / maxBoost), 8f), new Color(0.35f, 0.8f, 1f));
             }
 
             if (spec.hasTwoStep)
             {
                 bool on = input == null || input.TwoStepOn;
                 bool active = player.state != null && player.state.twoStepActive;
-                Text(new Rect(right, panel.y + 72f, 190f, 20f), "2-step " + Mathf.RoundToInt(spec.twoStepRpm) + " · " +
-                    (on ? "LIGADO" : "desligado") + " [T]", 14,
+                bool keyboard = input == null || !input.TouchUiVisible;
+                Text(new Rect(x, right.y + 42f, w, 20f), (keyboard ? "[T] " : "") + "2-step " + Mathf.RoundToInt(spec.twoStepRpm) +
+                    " · " + (on ? "LIGADO" : "desligado"), 12,
                     active ? new Color(1f, 0.6f, 0.15f) : (on ? Color.white : new Color(0.6f, 0.6f, 0.6f)), TextAnchor.MiddleLeft);
             }
 
             if (player.launched && player.state != null)
             {
                 float elapsed = player.state.finished ? player.state.finishTime : player.state.ElapsedTime;
-                Text(new Rect(right, panel.y + 92f, 190f, 22f), "Tempo " + Seconds(Mathf.Max(0f, elapsed), 3) + " s", 16, Color.white, TextAnchor.MiddleLeft);
+                Text(new Rect(x, right.y + 64f, w, 22f), "Tempo " + Seconds(Mathf.Max(0f, elapsed), 3) + " s", 16, Color.white, TextAnchor.MiddleLeft);
             }
-            else if (launchHintRpm > 0f && player.stage != LaneStage.Burnout)
+            else if (hintShown)
             {
-                // Dica do mecânico: o giro em que este carro, com este pneu, sai melhor.
+                // Dica do mecânico: o giro em que este carro, com este pneu, sai melhor (marcado em verde no aro).
                 bool close = Mathf.Abs(player.Rpm - launchHintRpm) < 350f;
-                Text(new Rect(right, panel.y + 92f, 190f, 22f), "Largar a ~" + Mathf.RoundToInt(launchHintRpm / 100f) * 100 + " rpm", 15,
+                Text(new Rect(x, right.y + 64f, w, 22f), "Largar a ~" + Mathf.RoundToInt(launchHintRpm / 100f) * 100 + " rpm", 15,
                     close ? new Color(0.4f, 1f, 0.5f) : new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleLeft);
             }
 
             if (shiftLight && session.Phase == RacePhase.Running && !session.Setup.autoShift && blink)
-                Text(new Rect(cx - 150f, panel.y - 54f, 300f, 46f), "TROCA!", 40, new Color(0.35f, 0.8f, 1f), TextAnchor.MiddleCenter);
+                Text(new Rect(right.x - 20f, right.y - 52f, right.width + 40f, 46f), "TROCA!", 40, new Color(0.35f, 0.8f, 1f), TextAnchor.MiddleCenter);
             if (player.state != null && player.state.wheelSpinning && session.Phase == RacePhase.Running)
                 Text(new Rect(cx - 250f, 100f, 500f, 26f), "PATINANDO!", 20, new Color(1f, 0.8f, 0.2f), TextAnchor.MiddleCenter);
+        }
+
+        /// <summary>
+        /// Conta-giros redondo (texturas em <see cref="TachometerArt"/>): shift light na haste, aro,
+        /// números de 1000 em 1000, visor digital, marca do giro de largada e o ponteiro.
+        /// </summary>
+        private void DrawTachometer(Vector2 center, float radius, RaceLane player, bool lampOn)
+        {
+            VehicleSpec spec = player.spec;
+            int thousands = TachometerArt.ScaleThousands(spec.revLimitRpm);
+            float maxRpm = thousands * 1000f;
+
+            // O ponteiro tem um pouco de inércia, como um de verdade, mas acompanha a troca de marcha.
+            float now = Time.unscaledTime;
+            float dt = Mathf.Clamp(now - needleTime, 0f, 0.1f);
+            needleTime = now;
+            needleRpm = Mathf.Lerp(needleRpm, player.Rpm, 1f - Mathf.Exp(-30f * dt));
+
+            // Shift light: atrás do aro, que cobre o pé da haste.
+            Rect pod = TachometerArt.PodArea;
+            GUI.DrawTexture(new Rect(center.x + pod.x * radius, center.y + pod.y * radius, pod.width * radius, pod.height * radius),
+                TachometerArt.Pod);
+            Vector2 lens = center + TachometerArt.LensCenter * radius;
+            if (lampOn) GUI.DrawTexture(Square(lens, radius * 0.70f), TachometerArt.Glow);
+            GUI.DrawTexture(Square(lens, radius * TachometerArt.LensRadius), lampOn ? TachometerArt.LensOn : TachometerArt.LensOff);
+
+            GUI.DrawTexture(Square(center, radius), TachometerArt.Face(thousands, spec.revLimitRpm));
+
+            var ink = new Color(0.07f, 0.07f, 0.08f);
+            int numberSize = Mathf.RoundToInt(radius * 0.21f);
+            for (int k = 0; k <= thousands; k++)
+            {
+                Vector2 at = TachometerArt.Polar(center, radius * TachometerArt.NumberRadius, TachometerArt.AngleFor(k * 1000f, maxRpm));
+                PlainText(new Rect(at.x - 20f, at.y - 14f, 40f, 28f), k.ToString(), numberSize, ink, TextAnchor.MiddleCenter);
+            }
+
+            PlainText(new Rect(center.x - 40f, center.y + radius * 0.22f, 80f, 16f), "x1000 rpm", Mathf.RoundToInt(radius * 0.11f),
+                new Color(0.35f, 0.35f, 0.38f), TextAnchor.MiddleCenter);
+
+            // Visor digital no canto vazio da escala, onde a foto tem a caixinha de ajuste.
+            var display = new Rect(center.x + radius * 0.34f, center.y - radius * 0.38f, radius * 0.56f, radius * 0.60f);
+            Box(display, new Color(0.22f, 0.22f, 0.25f));
+            Box(new Rect(display.x + 1f, display.y + 1f, display.width - 2f, display.height - 2f), new Color(0.05f, 0.05f, 0.06f));
+            PlainText(new Rect(display.x, display.y + 2f, display.width, display.height * 0.4f), "RPM", Mathf.RoundToInt(radius * 0.13f),
+                Color.white, TextAnchor.MiddleCenter);
+            PlainText(new Rect(display.x, display.y + display.height * 0.42f, display.width, display.height * 0.5f),
+                (Mathf.RoundToInt(player.Rpm / 10f) * 10).ToString(), Mathf.RoundToInt(radius * 0.15f),
+                new Color(1f, 0.72f, 0.2f), TextAnchor.MiddleCenter);
+
+            // Marca verde no aro: o giro bom de largada, enquanto o carro está alinhando.
+            if (launchHintRpm > 0f && !player.launched && player.stage != LaneStage.Burnout)
+            {
+                float hintAngle = TachometerArt.AngleFor(launchHintRpm, maxRpm);
+                Rotated(center, hintAngle, () =>
+                    Box(new Rect(center.x - radius * 0.03f, center.y - radius, radius * 0.06f, radius * 0.16f), new Color(0.3f, 1f, 0.4f)));
+            }
+
+            float angle = TachometerArt.AngleFor(needleRpm, maxRpm);
+            float needleWidth = radius * TachometerArt.NeedleWidth;
+            Rotated(center, angle, () => GUI.DrawTexture(new Rect(center.x - needleWidth * 0.5f, center.y - radius * TachometerArt.NeedleTip,
+                needleWidth, radius * (TachometerArt.NeedleTip + TachometerArt.NeedleTail)), TachometerArt.Needle));
+            GUI.DrawTexture(Square(center, radius * TachometerArt.CapRadius), TachometerArt.Cap);
+        }
+
+        /// <summary>Desenha girando <paramref name="angleDeg"/> graus no sentido horário em volta de <paramref name="pivot"/>.</summary>
+        private static void Rotated(Vector2 pivot, float angleDeg, System.Action draw)
+        {
+            Matrix4x4 previous = GUI.matrix;
+            GUI.matrix = previous * Matrix4x4.TRS(pivot, Quaternion.Euler(0f, 0f, angleDeg), Vector3.one) *
+                         Matrix4x4.TRS(-pivot, Quaternion.identity, Vector3.one);
+            draw();
+            GUI.matrix = previous;
+        }
+
+        private static Rect Square(Vector2 center, float halfSize)
+        {
+            return new Rect(center.x - halfSize, center.y - halfSize, halfSize * 2f, halfSize * 2f);
         }
 
         /// <summary>Barra de temperatura dos pneus, com a Zona Ideal em verde.</summary>
@@ -692,6 +769,18 @@ namespace RachaBrasil.Game
             Box(new Rect(cx - radius, cy - radius * 0.5f, radius * 2f, radius), color);
             Box(new Rect(cx - radius * 0.5f, cy - radius, radius, radius * 2f), color);
             Box(new Rect(cx - radius * 0.8f, cy - radius * 0.8f, radius * 1.6f, radius * 1.6f), color);
+        }
+
+        /// <summary>Texto sem sombra (no mostrador branco do conta-giros).</summary>
+        private void PlainText(Rect rect, string text, int size, Color color, TextAnchor anchor)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            labelStyle.fontSize = size;
+            labelStyle.alignment = anchor;
+            Color previous = GUI.color;
+            GUI.color = color;
+            GUI.Label(rect, text, labelStyle);
+            GUI.color = previous;
         }
 
         private void Text(Rect rect, string text, int size, Color color, TextAnchor anchor)
