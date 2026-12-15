@@ -571,6 +571,19 @@ namespace RachaBrasil.Game
             get { return TuningRules.EcuBoostAxis(build); }
         }
 
+        // O Num da base sempre mostra uma casa ("1500,0"); aqui 0 casas é número inteiro, como no módulo.
+        private static new string Num(float value, int decimals)
+        {
+            return decimals <= 0 ? Mathf.RoundToInt(value).ToString() : GameScreen.Num(value, decimals);
+        }
+
+        private static new string Signed(float value, int decimals, string unit)
+        {
+            string text = Num(Mathf.Abs(value), decimals);
+            bool zero = text.Trim('0', ',') == "";
+            return (value >= 0f || zero ? "+" : "−") + text + unit;
+        }
+
         private static string[] Labels(float[] axis, int decimals)
         {
             var labels = new string[axis.Length];
@@ -1033,6 +1046,12 @@ namespace RachaBrasil.Game
             float zeroY = signed ? grid.y + grid.height * (high / (high - low)) : grid.yMax;
             if (signed) Ui.Box(new Rect(grid.x, zeroY, grid.width, 1f), new Color(1f, 1f, 1f, 0.25f));
 
+            // escala à esquerda: topo, zero (ou base) e fundo
+            var scale = new Rect(grid.x - 76f, 0f, 70f, 16f);
+            ScaleLabel(scale, grid.y, high, table);
+            ScaleLabel(scale, grid.yMax - 16f, low, table);
+            if (signed && zeroY - grid.y > 20f && grid.yMax - zeroY > 20f) ScaleLabel(scale, zeroY - 8f, 0f, table);
+
             for (int i = 0; i < count; i++)
             {
                 float value = table.get(i) + (table.displayBase != null ? table.displayBase(i) : 0f);
@@ -1059,6 +1078,12 @@ namespace RachaBrasil.Game
 
             if (table.markerCell >= 0)
                 Ui.Box(new Rect(grid.x + table.markerCell * columnWidth, grid.y, columnWidth, 3f), UiTheme.Yellow);
+        }
+
+        private void ScaleLabel(Rect column, float y, float value, TableDef table)
+        {
+            string text = table.signedText && value != 0f ? Signed(value, table.decimals, table.unit) : Num(value, table.decimals) + table.unit;
+            Ui.Label(new Rect(column.x, y, column.width, column.height), text, 11, UiTheme.TextFaint, TextAnchor.MiddleRight, false);
         }
 
         private void DrawTableControls(Rect rect, TableDef table, int count)
@@ -1286,7 +1311,7 @@ namespace RachaBrasil.Game
             float y = rect.y + 24f;
             if (Ui.RepeatButton(new Rect(controlsX, y, button, 44f), "−", param.enabled)) SetParam(param, current - param.step);
             var valueRect = new Rect(controlsX + button + 6f, y, 170f, 44f);
-            Ui.Box(valueRect, param.enabled ? Selected : BarLocked);
+            Ui.Box(valueRect, param.enabled ? new Color(1f, 1f, 1f, 0.10f) : BarLocked);
             Ui.Label(valueRect, param.enabled ? param.format(current) : "—", 18, UiTheme.Text, TextAnchor.MiddleCenter);
             if (Ui.RepeatButton(new Rect(valueRect.xMax + 6f, y, button, 44f), "+", param.enabled)) SetParam(param, current + param.step);
         }
