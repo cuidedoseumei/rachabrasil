@@ -255,7 +255,7 @@ namespace RachaBrasil.Physics
         public bool onLimiter;
         public bool twoStepActive;
         public bool wheelSpinning;
-        /// <summary>Frente levantando (empinada) — a câmera traseira usa para o balanço da carroceria.</summary>
+        /// <summary>Frente levantando (empinada) — a câmera usa para empinar a carroceria.</summary>
         public bool frontLifting;
         public bool parachuteDeployed;
         public FailureType failure;

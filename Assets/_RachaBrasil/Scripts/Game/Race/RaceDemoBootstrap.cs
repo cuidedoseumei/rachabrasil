@@ -29,7 +29,7 @@ namespace RachaBrasil.Game
     /// <see cref="GameApp"/>, que monta o <see cref="RaceSetup"/> pelas telas.
     ///
     ///   R de novo · B carro · G preparação · V adversário · N pista · M 201/402 m
-    ///   K câmbio automático · O puxada solo · C câmera
+    ///   K câmbio automático · O puxada solo
     /// </summary>
     public sealed class RaceDemoBootstrap : MonoBehaviour
     {
@@ -59,8 +59,6 @@ namespace RachaBrasil.Game
         [Tooltip("Semente da corrida. 0 = sorteia uma nova a cada largada.")]
         public int seed;
 
-        public CameraViewMode startCamera = CameraViewMode.Lateral;
-
         private GameDatabase database;
         private RaceInput input;
         private DragRaceManager raceManager;
@@ -69,7 +67,7 @@ namespace RachaBrasil.Game
         private int raceCount;
 
         private const string Hint =
-            "[R] De novo · [B] Carro · [G] Preparação · [V] Adversário · [N] Pista · [M] 201/402 m · [K] Câmbio auto · [O] Solo · [C] Câmera";
+            "[R] De novo · [B] Carro · [G] Preparação · [V] Adversário · [N] Pista · [M] 201/402 m · [K] Câmbio auto · [O] Solo";
 
         private void Awake()
         {
@@ -83,11 +81,10 @@ namespace RachaBrasil.Game
             cameraObject.transform.SetParent(transform, false);
             cameras = cameraObject.AddComponent<CameraManager>();
             cameras.Bind(raceManager, input);
-            cameras.SetMode(startCamera);
             if (!SceneHasAudioListener()) cameraObject.AddComponent<AudioListener>();
 
             hud = gameObject.AddComponent<RaceHud>();
-            hud.Bind(raceManager, input, cameras);
+            hud.Bind(raceManager, input);
             hud.resultHint = Hint;
             hud.footerHint = Hint;
 

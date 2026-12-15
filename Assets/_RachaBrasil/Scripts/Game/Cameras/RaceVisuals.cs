@@ -5,15 +5,13 @@ using UnityEngine;
 namespace RachaBrasil.Game
 {
     /// <summary>
-    /// O que as duas câmeras precisam saber para desenhar um carro neste quadro. É calculado uma
-    /// vez só pelo <see cref="CameraManager"/> — assim a roda gira igual e o carro agacha igual na
-    /// vista lateral e na traseira.
+    /// O que a câmera precisa saber para desenhar um carro neste quadro. É calculado uma vez por
+    /// quadro pelo <see cref="CameraManager"/>.
     /// </summary>
     public sealed class LaneVisual
     {
         public RaceLane lane;
         public CarSideArt sideArt;
-        public CarRearArt rearArt;
         public float lateralM;
         public bool rearDriven;
         public bool frontDriven;
@@ -49,17 +47,11 @@ namespace RachaBrasil.Game
         {
             get { return positionM - sideArt.lengthM * 0.5f; }
         }
-
-        /// <summary>Traseira do carro ao longo da pista (m).</summary>
-        public float RearM
-        {
-            get { return positionM - sideArt.lengthM; }
-        }
     }
 
     /// <summary>
-    /// Fumaça de pneu. As partículas vivem em coordenadas da pista (along, lateral, height), e cada
-    /// câmera desenha as mesmas partículas do seu jeito.
+    /// Fumaça de pneu. As partículas vivem em coordenadas da pista (along, lateral, height), e a
+    /// câmera as projeta na tela.
     /// </summary>
     public sealed class SmokeSystem
     {
@@ -135,7 +127,7 @@ namespace RachaBrasil.Game
 
     /// <summary>
     /// O pinheirinho na cena: poste e luzes (ou o cara da lanterna, em No Prep). Medidas em metros,
-    /// com o pé no chão; cada câmera coloca e escala o objeto do seu jeito.
+    /// com o pé no chão; a câmera coloca e escala o objeto na cena.
     /// </summary>
     public sealed class TreeView
     {

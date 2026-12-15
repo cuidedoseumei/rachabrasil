@@ -174,9 +174,6 @@ namespace RachaBrasil.Data
         [Tooltip("Sprite final da roda (visão lateral). Vazio = arte provisória.")]
         public Sprite wheelSprite;
 
-        [Tooltip("Sprite final da visão traseira. Vazio = arte provisória.")]
-        public Sprite rearSprite;
-
         [Header("Ficha técnica")]
         public EngineSpec engine = new EngineSpec();
         public GearboxSpec gearbox = new GearboxSpec();

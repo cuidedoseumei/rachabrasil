@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using RachaBrasil.Data;
 using RachaBrasil.Physics;
@@ -7,45 +6,24 @@ using UnityEngine;
 
 namespace RachaBrasil.Game
 {
-    public enum CameraViewMode
-    {
-        /// <summary>Visão Lateral: os dois carros lado a lado, parallax, pinheirinho e fumaça.</summary>
-        Lateral = 0,
-        /// <summary>Visão Traseira: pseudo-3D atrás do carro do jogador.</summary>
-        Traseira = 1
-    }
-
     /// <summary>
-    /// Alterna em tempo real entre as duas câmeras da corrida e mantém as duas cenas sincronizadas
-    /// com a <see cref="DragRaceSession"/>.
+    /// Mantém a câmera da corrida (visão lateral: os dois carros lado a lado, parallax, pinheirinho
+    /// e fumaça) sincronizada com a <see cref="DragRaceSession"/>.
     ///
-    /// As duas vistas existem ao mesmo tempo (cada uma num canto do mundo); trocar de câmera é só
-    /// ligar uma e desligar a outra, então a troca é instantânea em qualquer fase da corrida.
-    /// Tudo que é comum às duas — giro das rodas, agachamento, paraquedas, fumaça — é calculado
-    /// aqui uma vez por quadro (<see cref="LaneVisual"/>).
+    /// O que a cena precisa de cada carro — giro das rodas, agachamento, paraquedas, fumaça — é
+    /// calculado aqui uma vez por quadro (<see cref="LaneVisual"/>) e desenhado pelo <see cref="SideViewRig"/>.
     /// </summary>
     public sealed class CameraManager : MonoBehaviour
     {
         [SerializeField] private DragRaceManager raceManager;
         [SerializeField] private RaceInput input;
-        [SerializeField] private CameraViewMode startMode = CameraViewMode.Lateral;
 
         private readonly List<LaneVisual> visuals = new List<LaneVisual>();
         private readonly SmokeSystem smoke = new SmokeSystem();
         private DragRaceManager boundManager;
         private DragRaceSession session;
 
-        public CameraViewMode Mode { get; private set; }
         public SideViewRig Side { get; private set; }
-        public RearViewRig Rear { get; private set; }
-
-        public event Action<CameraViewMode> ModeChanged;
-
-        /// <summary>Câmera ligada no momento.</summary>
-        public Camera ActiveCamera
-        {
-            get { return Mode == CameraViewMode.Lateral ? Side.Camera : Rear.Camera; }
-        }
 
         public IList<LaneVisual> Visuals
         {
@@ -54,24 +32,16 @@ namespace RachaBrasil.Game
 
         private void Awake()
         {
-            EnsureRigs();
-            Mode = startMode;
-            ApplyMode();
+            EnsureRig();
         }
 
-        private void EnsureRigs()
+        private void EnsureRig()
         {
             if (Side != null) return;
 
             var sideObject = new GameObject("Visão Lateral");
             sideObject.transform.SetParent(transform, false);
             Side = sideObject.AddComponent<SideViewRig>();
-
-            // A cena da visão traseira fica longe da lateral, para uma câmera nunca enxergar a outra.
-            var rearObject = new GameObject("Visão Traseira");
-            rearObject.transform.SetParent(transform, false);
-            rearObject.transform.localPosition = new Vector3(0f, 2000f, 0f);
-            Rear = rearObject.AddComponent<RearViewRig>();
         }
 
         private void OnEnable()
@@ -84,11 +54,11 @@ namespace RachaBrasil.Game
             Unbind();
         }
 
-        /// <summary>Liga as câmeras a um controlador de corrida (e, opcionalmente, ao botão de trocar câmera).</summary>
+        /// <summary>Liga a câmera a um controlador de corrida.</summary>
         public void Bind(DragRaceManager manager, RaceInput raceInput)
         {
             Unbind();
-            EnsureRigs();
+            EnsureRig();
             raceManager = manager;
             input = raceInput;
             boundManager = manager;
@@ -105,29 +75,6 @@ namespace RachaBrasil.Game
             boundManager.RaceStarted -= OnRaceStarted;
             boundManager.RaceEventRaised -= OnRaceEvent;
             boundManager = null;
-        }
-
-        // =====================================================================
-        //  TROCA DE CÂMERA
-        // =====================================================================
-
-        public void Toggle()
-        {
-            SetMode(Mode == CameraViewMode.Lateral ? CameraViewMode.Traseira : CameraViewMode.Lateral);
-        }
-
-        public void SetMode(CameraViewMode mode)
-        {
-            if (Mode == mode) return;
-            Mode = mode;
-            ApplyMode();
-            if (ModeChanged != null) ModeChanged(mode);
-        }
-
-        private void ApplyMode()
-        {
-            Side.Camera.enabled = Mode == CameraViewMode.Lateral;
-            Rear.Camera.enabled = Mode == CameraViewMode.Traseira;
         }
 
         // =====================================================================
@@ -152,8 +99,7 @@ namespace RachaBrasil.Game
                     slick = slick,
                     rearDriven = spec.drivetrain != DrivetrainType.FWD,
                     frontDriven = spec.drivetrain != DrivetrainType.RWD,
-                    sideArt = PlaceholderArt.CreateCarSide(lane.build.car, slick),
-                    rearArt = PlaceholderArt.CreateCarRear(lane.build.car, spec.tireWidthMm, slick)
+                    sideArt = PlaceholderArt.CreateCarSide(lane.build.car, slick)
                 };
                 visual.positionM = lane.TrackPositionM;
                 visual.lastPositionM = visual.positionM;
@@ -161,8 +107,6 @@ namespace RachaBrasil.Game
             }
 
             Side.Build(session, visuals);
-            Rear.Build(session, visuals);
-            ApplyMode();
         }
 
         private void OnRaceEvent(RaceEvent raceEvent)
@@ -175,7 +119,6 @@ namespace RachaBrasil.Game
 
         private void LateUpdate()
         {
-            if (input != null && input.Frame.toggleCamera) Toggle();
             if (session == null || visuals.Count == 0) return;
 
             float dt = Time.deltaTime;
@@ -183,9 +126,7 @@ namespace RachaBrasil.Game
                 UpdateVisual(visuals[i], dt);
 
             smoke.Update(dt);
-
-            if (Mode == CameraViewMode.Lateral) Side.Render(session, visuals, smoke, dt);
-            else Rear.Render(session, visuals, smoke, dt);
+            Side.Render(session, visuals, smoke, dt);
         }
 
         private void UpdateVisual(LaneVisual visual, float dt)

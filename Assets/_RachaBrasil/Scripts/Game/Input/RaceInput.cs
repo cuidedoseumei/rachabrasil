@@ -20,7 +20,6 @@ namespace RachaBrasil.Game
         public bool shiftUp;
         /// <summary>Terminar o burnout e ir alinhar.</summary>
         public bool advance;
-        public bool toggleCamera;
         public bool restart;
         /// <summary>Pular a espera depois que o seu carro parou.</summary>
         public bool skip;
@@ -45,7 +44,6 @@ namespace RachaBrasil.Game
         public static readonly Rect Brake = new Rect(0.02f, 0.04f, 0.18f, 0.34f);
         /// <summary>"ALINHAR" no burnout; "PULAR" esperando o adversário.</summary>
         public static readonly Rect Action = new Rect(0.02f, 0.42f, 0.18f, 0.18f);
-        public static readonly Rect Camera = new Rect(0.89f, 0.86f, 0.09f, 0.11f);
         public static readonly Rect TwoStep = new Rect(0.78f, 0.86f, 0.09f, 0.11f);
 
         // Painel de resultado.
@@ -89,7 +87,6 @@ namespace RachaBrasil.Game
     /// Depois da largada o acelerador vai a 100% sozinho; na chegada o carro freia e abre o
     /// paraquedas (se tiver) sozinho. Na puxada o jogador só troca as marchas.
     ///   Two-step ........ T                 | botão 2-STEP
-    ///   Câmera .......... C ou Tab          | botão CAM
     ///   De novo ......... R
     ///
     /// Funciona com o Input Manager antigo e com o Input System novo: usa o que estiver ativo em
@@ -100,7 +97,7 @@ namespace RachaBrasil.Game
     {
         private enum Key
         {
-            W, S, Up, Down, Right, Space, E, Shift, P, Q, T, C, Tab, R, Enter, N, B, V, M, K, G, O
+            W, S, Up, Down, Right, Space, E, Shift, P, Q, T, R, Enter, N, B, V, M, K, G, O
         }
 
         [Tooltip("Mostrar os botões de toque mesmo no computador.")]
@@ -177,7 +174,6 @@ namespace RachaBrasil.Game
             frame.shiftUp = Down(Key.E) || Down(Key.Right) || Down(Key.Shift);
             frame.advance = Down(Key.Enter);
             frame.liftToSave = Down(Key.Space) || Down(Key.S) || Down(Key.Down);
-            frame.toggleCamera = Down(Key.C) || Down(Key.Tab);
             frame.restart = Down(Key.R);
             frame.skip = Down(Key.Enter);
             frame.nextCar = Down(Key.B);
@@ -188,8 +184,6 @@ namespace RachaBrasil.Game
             frame.toggleAutoShift = Down(Key.K);
             frame.toggleSolo = Down(Key.O);
             if (Down(Key.T)) twoStepOn = !twoStepOn;
-
-            if (WasPressed(RaceTouchLayout.Camera)) frame.toggleCamera = true;
 
             if (drivingButtonsActive)
             {
@@ -255,8 +249,6 @@ namespace RachaBrasil.Game
                 case Key.P: return UnityEngine.InputSystem.Key.P;
                 case Key.Q: return UnityEngine.InputSystem.Key.Q;
                 case Key.T: return UnityEngine.InputSystem.Key.T;
-                case Key.C: return UnityEngine.InputSystem.Key.C;
-                case Key.Tab: return UnityEngine.InputSystem.Key.Tab;
                 case Key.R: return UnityEngine.InputSystem.Key.R;
                 case Key.Enter: return UnityEngine.InputSystem.Key.Enter;
                 case Key.N: return UnityEngine.InputSystem.Key.N;
@@ -321,8 +313,6 @@ namespace RachaBrasil.Game
                 case Key.P: return KeyCode.P;
                 case Key.Q: return KeyCode.Q;
                 case Key.T: return KeyCode.T;
-                case Key.C: return KeyCode.C;
-                case Key.Tab: return KeyCode.Tab;
                 case Key.R: return KeyCode.R;
                 case Key.Enter: return KeyCode.Return;
                 case Key.N: return KeyCode.N;
