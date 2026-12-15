@@ -92,6 +92,25 @@ CARS = {
                           "extractor": {1: 0.45, 2: 0.45, 3: 0.45, 4: 0.45, 5: 0.70, 6: 0.70, 7: 0.70, 8: 0.70}},
         },
     },
+    # Chrysler 318 V8 (Charger 1975): virabrequim cruzado, explode a cada 90° na ordem
+    # 1-8-4-3-6-5-7-2. Bancada esquerda com os ímpares (1-3-5-7), direita com os pares (2-4-6-8):
+    # a sequência por bancada é outra que a do Ford, então o borbulhar tem outro ritmo. Motor maior,
+    # tubos mais largos e compridos; coletores de ferro com a saída mais para trás, a bancada
+    # esquerda cruzando até juntar com a direita, silencioso grande. Carburador de corpo duplo no meio
+    # do V. No esportivo, coletores dimensionados 4 em 1 e abafador direto.
+    "dodjao_charger": {
+        "firing": [(1, 0.0), (8, 1 / 8), (4, 2 / 8), (3, 3 / 8), (6, 4 / 8), (5, 5 / 8), (7, 6 / 8), (2, 7 / 8)],
+        "exhaust": {1: 0.48, 3: 0.33, 5: 0.20, 7: 0.14, 2: 0.48, 4: 0.33, 6: 0.20, 8: 0.14},
+        "extractor": {1: 0.95, 3: 0.95, 5: 0.95, 7: 0.95, 2: 0.60, 4: 0.60, 6: 0.60, 8: 0.60},
+        "intake": {1: 0.38, 3: 0.30, 5: 0.30, 7: 0.38, 2: 0.38, 4: 0.30, 6: 0.30, 8: 0.38},
+        "vibration": (0.05, 0.06),
+        "variants": {
+            "original": {"straight": 3.4, "muffler": (0.09, 0.11, 0.13, 0.15), "muffler_beta": -0.26},
+            "esportivo": {"straight": 2.7, "muffler": (0.08, 0.10), "muffler_beta": -0.07,
+                          "exhaust": {n: 0.86 for n in range(1, 9)},
+                          "extractor": {1: 0.65, 3: 0.65, 5: 0.65, 7: 0.65, 2: 0.48, 4: 0.48, 6: 0.48, 8: 0.48}},
+        },
+    },
 }
 
 

@@ -6,6 +6,7 @@ from scipy.signal import butter, sosfiltfilt
 SR = 44100
 BANDS = [1500.0, 3500.0, 7000.0]
 E, ESC, OUT, CAR, VARIANT, SYNTH = sys.argv[1:7]
+os.makedirs(OUT, exist_ok=True)  # o enginesound trava (não falha) se a pasta de saída não existe
 
 def synth_rms(band, load):
     d, _ = sf.read(f"{SYNTH}/b{band}_{'carga' if load else 'solto'}.wav")
