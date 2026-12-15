@@ -128,6 +128,18 @@ namespace RachaBrasil.Game
         private Sfx sting;
         private int clipBudget;
 
+        // Dinamômetro: a voz do motor do jogador, tocada pela tela do dinamômetro.
+        private bool dynoActive;
+        private bool dynoSounding;
+        private float dynoLevel;
+        private float dynoRpm;
+        private float dynoThrottle;
+        private float dynoBoostBar;
+        private bool dynoOnLimiter;
+        private float dynoIdleRpm;
+        private float dynoRevLimitRpm;
+        private bool dynoHasTurbo;
+
         // =====================================================================
         //  MONTAGEM
         // =====================================================================
@@ -339,6 +351,8 @@ namespace RachaBrasil.Game
         {
             amber1 = amber2 = amber3 = false;
             stingAt = -1f;
+            dynoActive = false;
+            dynoLevel = 0f;
             for (int i = 0; i < voices.Length; i++)
             {
                 if (i >= session.Lanes.Length)
@@ -348,26 +362,31 @@ namespace RachaBrasil.Game
                 }
 
                 if (voices[i] == null) voices[i] = NewVoice(i == 0);
-                CarBuild build = session.Lanes[i].build;
-                int cylinders = Mathf.Clamp(build.car.engine.cylinders, 1, 12);
-                EngineSoundVariant variant = RecordedEngineSound.VariantOf(build);
-                string carId = HasRecordedLoops(build.car.id, variant) ? build.car.id : null;
-                string soundKey = carId != null
-                    ? carId + "/" + RecordedEngineSound.VariantFolder(variant)
-                    : "sintetizado/" + cylinders + "c";
-                if (voices[i].soundKey != soundKey)
-                {
-                    // Outro motor: os laços são carregados de novo (um por quadro, em UpdateVoice).
-                    StopVoice(voices[i]);
-                    ClearEngineClips(voices[i]);
-                    voices[i].cylinders = cylinders;
-                    voices[i].carId = carId;
-                    voices[i].variant = variant;
-                    voices[i].soundKey = soundKey;
-                }
-
-                voices[i].load01 = 0f;
+                PrepareVoice(voices[i], session.Lanes[i].build);
             }
+        }
+
+        /// <summary>Põe na voz o som do motor desse carro (laços gerados ou sintetizado).</summary>
+        private void PrepareVoice(EngineVoice voice, CarBuild build)
+        {
+            int cylinders = Mathf.Clamp(build.car.engine.cylinders, 1, 12);
+            EngineSoundVariant variant = RecordedEngineSound.VariantOf(build);
+            string carId = HasRecordedLoops(build.car.id, variant) ? build.car.id : null;
+            string soundKey = carId != null
+                ? carId + "/" + RecordedEngineSound.VariantFolder(variant)
+                : "sintetizado/" + cylinders + "c";
+            if (voice.soundKey != soundKey)
+            {
+                // Outro motor: os laços são carregados de novo (um por quadro, em ApplyVoice).
+                StopVoice(voice);
+                ClearEngineClips(voice);
+                voice.cylinders = cylinders;
+                voice.carId = carId;
+                voice.variant = variant;
+                voice.soundKey = soundKey;
+            }
+
+            voice.load01 = 0f;
         }
 
         private void OnRaceEvent(RaceEvent raceEvent)
@@ -481,9 +500,18 @@ namespace RachaBrasil.Game
                     wind.Stop();
                 }
 
+                UpdateDyno(step, deltaTime);
                 return;
             }
 
+            if (dynoSounding)
+            {
+                dynoSounding = false;
+                StopVoice(voices[0]);
+            }
+
+            dynoActive = false;
+            dynoLevel = 0f;
             carsSounding = true;
             float target = paused ? 0f : (session.IsFinished ? resultDuck : 1f);
             raceLevel = Mathf.MoveTowards(raceLevel, target, step * 2f);
@@ -559,6 +587,65 @@ namespace RachaBrasil.Game
         }
 
         // =====================================================================
+        //  DINAMÔMETRO
+        // =====================================================================
+
+        /// <summary>
+        /// Liga o motor do carro no rolo do dinamômetro. É a mesma voz (os mesmos laços, a mesma
+        /// variante original/esportiva) do carro do jogador na corrida; quem diz o giro e o pé é a
+        /// tela, por <see cref="SetDyno"/>.
+        /// </summary>
+        public void StartDyno(CarBuild build, VehicleSpec spec)
+        {
+            if (build == null || spec == null) return;
+            if (voices[0] == null) voices[0] = NewVoice(true);
+            PrepareVoice(voices[0], build);
+            dynoActive = true;
+            dynoIdleRpm = spec.idleRpm;
+            dynoRevLimitRpm = spec.revLimitRpm;
+            dynoHasTurbo = spec.hasTurbo;
+            SetDyno(spec.idleRpm, 0f, 0f, false);
+        }
+
+        /// <summary>O estado do motor no rolo neste quadro.</summary>
+        public void SetDyno(float rpm, float throttle, float boostBar, bool onLimiter)
+        {
+            dynoRpm = rpm;
+            dynoThrottle = throttle;
+            dynoBoostBar = boostBar;
+            dynoOnLimiter = onLimiter;
+        }
+
+        /// <summary>Desliga o motor do dinamômetro (some num instante, sem estalo).</summary>
+        public void StopDyno()
+        {
+            dynoActive = false;
+        }
+
+        private void UpdateDyno(float step, float deltaTime)
+        {
+            EngineVoice voice = voices[0];
+            dynoLevel = Mathf.MoveTowards(dynoLevel, dynoActive && scene == AudioScene.Menu ? 1f : 0f, step * 2f);
+            if (voice == null) return;
+            if (dynoLevel <= 0f)
+            {
+                if (dynoSounding)
+                {
+                    dynoSounding = false;
+                    StopVoice(voice);
+                }
+
+                return;
+            }
+
+            dynoSounding = true;
+            clipBudget = 1;
+            EngineMix mix = EngineSoundModel.Evaluate(dynoRpm, dynoIdleRpm, dynoRevLimitRpm, dynoThrottle, dynoOnLimiter, false,
+                dynoHasTurbo, dynoBoostBar, false);
+            ApplyVoice(voice, mix, 0f, dynoLevel * SfxGain, 0f, deltaTime);
+        }
+
+        // =====================================================================
         //  MOTOR
         // =====================================================================
 
@@ -611,7 +698,12 @@ namespace RachaBrasil.Game
             EngineMix mix = EngineSoundModel.Evaluate(lane.Rpm, lane.spec.idleRpm, lane.spec.revLimitRpm, throttle,
                 !burnout && state.onLimiter, !burnout && state.twoStepActive, lane.spec.hasTurbo, lane.BoostBar,
                 !burnout && state.broken);
+            ApplyVoice(voice, mix, lane.Smoke, gain, pan, deltaTime);
+        }
 
+        /// <summary>Toca a voz do motor com o som calculado para o instante (corrida ou dinamômetro).</summary>
+        private void ApplyVoice(EngineVoice voice, EngineMix mix, float smoke, float gain, float pan, float deltaTime)
+        {
             voice.load01 = Mathf.MoveTowards(voice.load01, mix.load01, loadFollowPerSec * deltaTime);
             float loadGain;
             float coastGain;
@@ -658,7 +750,6 @@ namespace RachaBrasil.Game
             SetLoop(voice.pops, SoundLoop.LimiterPops, mix.popsVolume * limiterPopsVolume * gain, 1f);
             voice.pops.panStereo = pan;
 
-            float smoke = lane.Smoke;
             SetLoop(voice.tire, SoundLoop.TireScreech, EngineSoundModel.TireVolume(smoke) * tireVolume * gain, 0.9f + 0.2f * smoke);
             voice.tire.panStereo = pan;
 

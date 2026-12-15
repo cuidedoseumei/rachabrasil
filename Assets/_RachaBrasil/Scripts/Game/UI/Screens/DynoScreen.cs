@@ -1,3 +1,4 @@
+using RachaBrasil.Audio;
 using RachaBrasil.Data;
 using RachaBrasil.Garage;
 using RachaBrasil.Physics;
@@ -39,6 +40,13 @@ namespace RachaBrasil.Game
 
         private float sweep;
         private bool sweeping;
+        /// <summary>Marcha lenta antes da primeira puxada (s): dá tempo de ouvir o motor ligado.</summary>
+        private float preRoll;
+
+        // Som: o motor no rolo, com o mesmo som do carro acelerando na pista.
+        private float engineRpm;
+        private float engineBoostBar;
+        private float limiterHold;
         private PixelCanvas canvas;
         private Texture2D texture;
         private bool canvasDirty = true;
@@ -66,11 +74,17 @@ namespace RachaBrasil.Game
             run402 = reference.supports402 ? CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M402, driver, RunOptions.Prediction()) : null;
 
             ComputeScales();
+            engineRpm = spec.idleRpm;
+            engineBoostBar = 0f;
+            limiterHold = 0f;
+            App.Sound.StartDyno(build, spec);
             StartSweep();
+            preRoll = IdleBeforePull;
         }
 
         public override void OnHide()
         {
+            App.Sound.StopDyno();
             if (texture != null) Object.Destroy(texture);
             texture = null;
             canvas = null;
@@ -80,19 +94,75 @@ namespace RachaBrasil.Game
         {
             sweep = 0f;
             sweeping = true;
+            preRoll = 0f;
+            limiterHold = 0f;
             canvasDirty = true;
         }
 
         public override void Update(float deltaTime)
         {
+            UpdateEngineSound(deltaTime);
             if (!sweeping) return;
+            if (preRoll > 0f)
+            {
+                preRoll -= deltaTime;
+                return;
+            }
+
             sweep += deltaTime / SweepSeconds;
             canvasDirty = true;
             if (sweep >= 1f)
             {
                 sweep = 1f;
                 sweeping = false;
+                limiterHold = LimiterSeconds;
             }
+        }
+
+        // =====================================================================
+        //  SOM DO MOTOR NO ROLO
+        // =====================================================================
+
+        private const float IdleBeforePull = 0.6f;
+        /// <summary>Quanto tempo o motor bate no corte no fim da puxada, antes de tirar o pé.</summary>
+        private const float LimiterSeconds = 0.35f;
+        /// <summary>Queda do giro com o pé fora (rpm/s): fração do que falta até a marcha lenta, com um mínimo.</summary>
+        private const float CoastDecayPerSec = 2.2f;
+        private const float CoastMinRpmPerSec = 700f;
+
+        /// <summary>
+        /// Pé embaixo, o giro acompanha a agulha da puxada; no fim bate um instante no corte, tira o
+        /// pé e cai até a marcha lenta — o mesmo som do carro acelerando na pista (mesmos laços).
+        /// </summary>
+        private void UpdateEngineSound(float deltaTime)
+        {
+            float throttle;
+            bool onLimiter = false;
+            if (sweeping && preRoll <= 0f)
+            {
+                throttle = 1f;
+                float target = Mathf.Lerp(rpmMin, rpmMax, sweep);
+                // Puxar de novo com o giro ainda alto: desce rápido até a agulha em vez de pular.
+                engineRpm = target >= engineRpm ? target : Mathf.MoveTowards(engineRpm, target, 8000f * deltaTime);
+                engineBoostBar = spec.hasTurbo ? Sample(dyno.rpm, dyno.boostBar, engineRpm) : 0f;
+            }
+            else if (limiterHold > 0f)
+            {
+                throttle = 1f;
+                onLimiter = true;
+                engineRpm = spec.revLimitRpm;
+                limiterHold -= deltaTime;
+                if (limiterHold <= 0f && spec.hasTurbo && engineBoostBar > 0.3f) App.Sound.Play(Sfx.BlowOff);
+            }
+            else
+            {
+                throttle = 0f;
+                float fall = Mathf.Max(CoastMinRpmPerSec, (engineRpm - spec.idleRpm) * CoastDecayPerSec) * deltaTime;
+                engineRpm = Mathf.MoveTowards(engineRpm, spec.idleRpm, fall);
+                engineBoostBar = Mathf.MoveTowards(engineBoostBar, 0f, 3f * deltaTime);
+            }
+
+            App.Sound.SetDyno(engineRpm, throttle, engineBoostBar, onLimiter);
         }
 
         public override void OnConfirm()
