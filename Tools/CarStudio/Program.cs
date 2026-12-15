@@ -9,7 +9,7 @@ using UnityEngine;
 namespace RachaBrasil.CarStudio
 {
     /// <summary>
-    /// Estúdio de carros: desenha cada carro do catálogo (perfil com rodas e traseira com pneus)
+    /// Estúdio de carros: desenha cada carro do catálogo (perfil com rodas, original e com slick)
     /// do mesmo jeito que o jogo desenha e grava em PNG ampliado, para conferir contra as fotos.
     ///
     ///   dotnet run --project Tools/CarStudio -- [pasta de saída] [id do carro]
@@ -35,12 +35,11 @@ namespace RachaBrasil.CarStudio
                 if (only != null && car.id != only) continue;
                 CarBlueprint blueprint = CarBlueprints.Find(car.id);
                 PixelCanvas side = ComposeSide(car, false);
-                PixelCanvas rear = ComposeRear(car, false);
                 sides.Add(Scale(side, blueprint != null ? 2 : 4));
 
                 int zoom = blueprint != null ? 4 : 8;
                 PixelCanvas sheet = Stack(Backdrop, 12 * zoom / 4, Scale(side, zoom),
-                    Scale(ComposeSide(car, true), zoom), Scale(rear, zoom * 3 / 4));
+                    Scale(ComposeSide(car, true), zoom));
                 WritePng(Path.Combine(outDir, car.id + ".png"), sheet);
                 done++;
 
@@ -79,22 +78,6 @@ namespace RachaBrasil.CarStudio
             Blit(canvas, body.texture, pad, Mathf.RoundToInt(groundY - body.normalizedPivot.y * body.texture.height));
             BlitCentered(canvas, wheel.texture, pivotX + art.rearAxle.x * ppu, groundY + art.rearAxle.y * ppu);
             BlitCentered(canvas, wheel.texture, pivotX + art.frontAxle.x * ppu, groundY + art.frontAxle.y * ppu);
-            return canvas;
-        }
-
-        /// <summary>Traseira com os pneus atrás da carroceria, sobre o chão.</summary>
-        private static PixelCanvas ComposeRear(CarData car, bool slick)
-        {
-            CarRearArt art = PlaceholderArt.CreateCarRear(car, car.chassis.stockTireWidthMm, slick);
-            Texture2D body = art.body.texture;
-            Texture2D tires = art.tires.texture;
-            int pad = 8;
-            int width = Mathf.Max(body.width, tires.width) + pad * 2;
-            var canvas = new PixelCanvas(width, body.height + pad + 3);
-            canvas.Clear(Backdrop);
-            canvas.FillRect(0, 0, canvas.Width, 3, Floor);
-            Blit(canvas, tires, (width - tires.width) / 2, 3);
-            Blit(canvas, body, (width - body.width) / 2, Mathf.RoundToInt(3f - art.body.normalizedPivot.y * body.height));
             return canvas;
         }
 

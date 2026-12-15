@@ -116,7 +116,7 @@ namespace RachaBrasil.Game
             if (!SceneHasAudioListener()) cameraObject.AddComponent<AudioListener>();
 
             Hud = gameObject.AddComponent<RaceHud>();
-            Hud.Bind(Race, RaceInput, Cameras);
+            Hud.Bind(Race, RaceInput);
             Hud.demoControls = false;
             Hud.resultHint = null;
             Hud.footerHint = null;

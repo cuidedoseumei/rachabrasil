@@ -67,7 +67,7 @@ namespace RachaBrasil.EditorTools
 
             Debug.Log("[Racha Brasil] Cena criada em " + ScenePath + ". Aperte Play para correr.\n" +
                       "W acelera (burnout e giro de largada) · ESPAÇO freio/embreagem (segure para alinhar, solte para largar) · " +
-                      "E troca de marcha · ENTER alinhar · T two-step · C câmera · R de novo. " +
+                      "E troca de marcha · ENTER alinhar · T two-step · R de novo. " +
                       "Depois da largada o acelerador vai a 100% e o freio/paraquedas são automáticos.");
         }
     }

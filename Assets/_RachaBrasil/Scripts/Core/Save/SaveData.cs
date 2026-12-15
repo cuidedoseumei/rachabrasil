@@ -69,8 +69,6 @@ namespace RachaBrasil.Save
     {
         /// <summary>Câmbio automático: o jogo troca as marchas no ponto.</summary>
         public bool autoShift;
-        /// <summary>0 = lateral, 1 = traseira.</summary>
-        public int startCamera;
         /// <summary>Mostrar os botões de toque também no computador.</summary>
         public bool alwaysShowTouchButtons;
         /// <summary>Pinheirinho Pro (os três âmbares juntos) nas pistas oficiais da Corrida Rápida.</summary>

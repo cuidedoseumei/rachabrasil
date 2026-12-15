@@ -20,7 +20,6 @@ namespace RachaBrasil.Game
 
         [SerializeField] private DragRaceManager raceManager;
         [SerializeField] private RaceInput input;
-        [SerializeField] private CameraManager cameras;
 
         /// <summary>Texto de rodapé do painel de resultado (atalhos da cena de demonstração).</summary>
         [HideInInspector] public string resultHint = "[R] De novo";
@@ -47,19 +46,18 @@ namespace RachaBrasil.Game
         private DragRaceManager boundManager;
         private float launchHintRpm;
 
-        public void Bind(DragRaceManager manager, RaceInput raceInput, CameraManager cameraManager)
+        public void Bind(DragRaceManager manager, RaceInput raceInput)
         {
             Unbind();
             raceManager = manager;
             input = raceInput;
-            cameras = cameraManager;
             boundManager = manager;
             if (boundManager != null) boundManager.RaceEventRaised += OnRaceEvent;
         }
 
         private void OnEnable()
         {
-            if (raceManager != null && boundManager == null) Bind(raceManager, input, cameras);
+            if (raceManager != null && boundManager == null) Bind(raceManager, input);
         }
 
         private void OnDisable()
@@ -206,10 +204,6 @@ namespace RachaBrasil.Game
             Text(new Rect(safeLeft + 22f, 38f, 320f, 20f), category, 13, new Color(0.85f, 0.85f, 0.85f), TextAnchor.MiddleLeft);
             Text(new Rect(safeLeft + 22f, 54f, 320f, 16f), setup.playerBuild.car.displayName +
                 (setup.IsSolo ? "  (solo)" : "  ×  " + setup.opponentBuild.car.displayName), 12, new Color(0.75f, 0.85f, 1f), TextAnchor.MiddleLeft);
-
-            string cameraName = cameras != null && cameras.Mode == CameraViewMode.Traseira ? "TRASEIRA" : "LATERAL";
-            if (input == null || !input.TouchUiVisible)
-                Text(new Rect(virtualWidth - safeRight - 232f, 12f, 220f, 22f), "Câmera: " + cameraName + "  [C]", 14, Color.white, TextAnchor.MiddleRight);
         }
 
         /// <summary>Tira no alto com a posição dos dois carros até a linha de chegada.</summary>
@@ -237,7 +231,7 @@ namespace RachaBrasil.Game
                         (session.Phase == RacePhase.Running && session.PhaseClock < 1.2f);
             if (!show) return;
 
-            // Fica no canto superior direito, fora do caminho dos carros nas duas câmeras.
+            // Fica no canto superior direito, fora do caminho dos carros.
             ChristmasTree tree = session.Tree;
             float cx = virtualWidth - safeRight - 74f;
             const float top = 112f;
@@ -504,7 +498,6 @@ namespace RachaBrasil.Game
             if (input == null || !input.TouchUiVisible) return;
 
             RacePhase phase = session.Phase;
-            TouchButton(RaceTouchLayout.Camera, "CAM", false);
             if (session.Player.spec.hasTwoStep)
                 TouchButton(RaceTouchLayout.TwoStep, input.TwoStepOn ? "2-STEP\nON" : "2-STEP\nOFF", input.TwoStepOn);
 
@@ -590,7 +583,6 @@ namespace RachaBrasil.Game
                 TouchButton(RaceTouchLayout.Restart, "DE NOVO", false);
                 TouchButton(RaceTouchLayout.NextCar, "TROCAR\nCARRO", false);
                 TouchButton(RaceTouchLayout.NextTrack, "TROCAR\nPISTA", false);
-                TouchButton(RaceTouchLayout.Camera, "CAM", false);
             }
         }
 

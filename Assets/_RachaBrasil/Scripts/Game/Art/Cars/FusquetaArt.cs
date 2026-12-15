@@ -22,7 +22,6 @@ namespace RachaBrasil.Game
         private static readonly Color32 LampRedLight = new Color32(232, 70, 56, 255);
         private static readonly Color32 LampAmber = new Color32(240, 150, 40, 255);
         private static readonly Color32 HeadLamp = new Color32(250, 240, 190, 255);
-        private static readonly Color32 PlateYellow = new Color32(232, 196, 44, 255);
 
         public static CarBlueprint Create()
         {
@@ -35,10 +34,7 @@ namespace RachaBrasil.Game
                 wheelbaseM = 2.40f,
                 rearOverhangM = 0.87f,
                 frontOverhangM = 0.79f,
-                rearSideMarginM = 0.07f,
-                liveRearAxle = false, // semieixos oscilantes: nada de diferencial pendurado
                 drawSide = DrawSide,
-                drawRear = DrawRear,
                 drawWheel = CarWheelArt.Hubcap
             };
         }
@@ -179,101 +175,6 @@ namespace RachaBrasil.Game
             {
                 p.Line(c.Lighter, pointsM[i], pointsM[i + 1] + px, pointsM[i + 2], pointsM[i + 3] + px);
                 p.Line(c.Darker, pointsM[i], pointsM[i + 1], pointsM[i + 2], pointsM[i + 3]);
-            }
-        }
-
-        // =====================================================================
-        //  TRASEIRA
-        // =====================================================================
-
-        private static void DrawRear(BlueprintPainter p, CarPaint c)
-        {
-            float px = p.Pixel;
-
-            // Teto redondo, cabine estreita e os para-lamas saltando dos lados lá embaixo.
-            p.PolySym(c.Base,
-                0.00f, 0.28f, 0.45f, 0.28f, 0.50f, 0.36f, 0.56f, 0.41f, 0.745f, 0.41f, 0.765f, 0.46f,
-                0.772f, 0.56f, 0.765f, 0.66f, 0.74f, 0.74f, 0.69f, 0.81f, 0.62f, 0.86f, 0.575f, 0.885f,
-                0.565f, 0.96f, 0.56f, 1.06f, 0.545f, 1.17f, 0.515f, 1.27f, 0.47f, 1.355f, 0.41f, 1.425f,
-                0.32f, 1.47f, 0.20f, 1.494f, 0.00f, 1.50f);
-            p.SealBody();
-
-            // Teto e ombros na luz, painel de baixo na sombra.
-            p.RectSym(c.Light, 0f, 1.20f, 0.80f, 1.50f);
-            p.RectSym(c.Light, 0.58f, 0.58f, 0.80f, 0.80f); // bojo dos para-lamas
-            p.RectSym(c.Dark, 0f, 0.28f, 0.80f, 0.50f);
-            p.RectSym(c.Darker, 0f, 0.28f, 0.80f, 0.31f);
-            p.TopLight(c.Lighter, 0.70f);
-
-            // Emendas dos para-lamas.
-            for (int s = -1; s <= 1; s += 2)
-            {
-                p.Line(c.Darker, s * 0.575f, 0.885f, s * 0.545f, 0.70f);
-                p.Line(c.Darker, s * 0.545f, 0.70f, s * 0.53f, 0.42f);
-            }
-
-            // Vidro traseiro com borracha e friso, os encostos dos bancos e o retrovisor interno.
-            p.PolySym(Chrome, 0.00f, 1.115f, 0.475f, 1.115f, 0.485f, 1.17f, 0.465f, 1.30f, 0.40f, 1.375f, 0.00f, 1.375f);
-            p.PolySym(Glass, 0.00f, 1.13f, 0.46f, 1.13f, 0.47f, 1.17f, 0.45f, 1.295f, 0.39f, 1.36f, 0.00f, 1.36f);
-            p.PolySym(GlassMid, 0.00f, 1.27f, 0.455f, 1.27f, 0.45f, 1.295f, 0.39f, 1.36f, 0.00f, 1.36f);
-            p.PolySym(GlassLight, 0.00f, 1.335f, 0.41f, 1.335f, 0.39f, 1.36f, 0.00f, 1.36f);
-            p.RectSym(Black, 0.10f, 1.13f, 0.38f, 1.20f);
-            p.RectSym(Black, 0.14f, 1.20f, 0.34f, 1.225f);
-            p.RectSym(Black, 0f, 1.28f, 0.07f, 1.31f);
-
-            // Grade de ventilação logo abaixo do vidro.
-            p.RectSym(c.Darker, 0f, 1.04f, 0.40f, 1.105f);
-            for (float x = 0.0125f; x < 0.40f; x += 0.025f)
-                p.RectSym(c.Light, x, 1.045f, x + px, 1.10f);
-
-            // Venezianas da tampa do motor, em dois blocos.
-            for (int i = 0; i < 4; i++)
-            {
-                float y = 0.915f + i * 0.028f;
-                p.RectSym(c.Darker, 0.08f, y, 0.33f, y + px);
-                p.RectSym(c.Lighter, 0.08f, y + px, 0.33f, y + 2f * px);
-            }
-
-            // Emblema "1600" e a maçaneta cromada da tampa, com a luz da placa.
-            p.Rect(Chrome, -0.33f, 0.865f, -0.20f, 0.885f);
-            p.RectSym(Chrome, 0f, 0.80f, 0.17f, 0.855f);
-            p.RectSym(ChromeLight, 0f, 0.84f, 0.15f, 0.855f);
-            p.RectSym(ChromeDark, 0f, 0.80f, 0.17f, 0.80f + px);
-
-            // Placa amarela da época, entre a maçaneta e o para-choque.
-            p.RectSym(Black, 0f, 0.60f, 0.21f, 0.76f);
-            p.RectSym(PlateYellow, 0f, 0.61f, 0.20f, 0.75f);
-            for (int i = 0; i < 3; i++)
-                p.RectSym(Black, 0.025f + i * 0.055f, 0.655f, 0.055f + i * 0.055f, 0.705f);
-
-            // Lanternas "Fafá" na traseira dos para-lamas: aro cromado, lente vermelha com o pisca embaixo.
-            for (int s = -1; s <= 1; s += 2)
-            {
-                p.Poly(ChromeDark, s * 0.575f, 0.52f, s * 0.745f, 0.52f, s * 0.745f, 0.72f, s * 0.72f, 0.77f,
-                    s * 0.66f, 0.79f, s * 0.60f, 0.77f, s * 0.575f, 0.72f);
-                p.Poly(LampRed, s * 0.59f, 0.59f, s * 0.73f, 0.59f, s * 0.73f, 0.715f, s * 0.71f, 0.755f,
-                    s * 0.66f, 0.772f, s * 0.61f, 0.755f, s * 0.59f, 0.715f);
-                p.Poly(LampRedLight, s * 0.61f, 0.68f, s * 0.71f, 0.68f, s * 0.70f, 0.735f, s * 0.66f, 0.75f,
-                    s * 0.62f, 0.735f);
-            }
-            p.RectSym(LampAmber, 0.59f, 0.535f, 0.73f, 0.585f);
-
-            p.ClipToBody();
-
-            // Lâmina cromada do para-choque que dobra nos cantos, com as duas garras.
-            p.RectSym(Chrome, 0f, 0.38f, 0.80f, 0.48f);
-            p.RectSym(ChromeLight, 0f, 0.48f - px, 0.80f, 0.48f);
-            p.RectSym(ChromeDark, 0f, 0.38f, 0.80f, 0.38f + px);
-            p.RectSym(Chrome, 0.44f, 0.31f, 0.52f, 0.55f);
-            p.RectSym(ChromeLight, 0.45f, 0.53f, 0.51f, 0.55f);
-            p.RectSym(Black, 0.44f, 0.40f, 0.52f, 0.445f);
-
-            // Motor e câmbio aparecendo por baixo, e os dois canos do escapamento.
-            p.RectSym(Well, 0f, 0.17f, 0.40f, 0.28f);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                p.Ellipse(ChromeDark, s * 0.24f, 0.225f, 0.042f, 0.042f);
-                p.Ellipse(Black, s * 0.24f, 0.225f, 0.024f, 0.024f);
             }
         }
     }

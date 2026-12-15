@@ -1,13 +1,13 @@
 # Racha Brasil — Arquitetura (Etapas 1 a 3)
 
 Este documento descreve a organização do projeto Unity, os modelos de dados, o motor de física e
-penalidades (Etapa 1), a corrida com suas câmeras (Etapa 2) e o jogo em volta dela: menus, oficina,
+penalidades (Etapa 1), a corrida e sua câmera (Etapa 2) e o jogo em volta dela: menus, oficina,
 dinamômetro, carreira, save e multiplayer (Etapa 3, seções 8 a 12).
 
 ## 1. Princípios
 
 1. **Núcleo sem Unity "vivo".** Toda a regra de jogo (dados, oficina, física, quebra) fica em
-   `Scripts/Core`, sem MonoBehaviour, sem cena e sem `Time.deltaTime`. A corrida, as câmeras e a UI
+   `Scripts/Core`, sem MonoBehaviour, sem cena e sem `Time.deltaTime`. A corrida, a câmera e a UI
    apenas leem e alimentam esse núcleo. Consequências: testável no terminal, igual em PC/Android/iOS.
 2. **Determinismo.** A simulação anda em passo fixo de 1/120 s e a quebra é sorteada a partir de uma
    semente. Mesma montagem + mesmas entradas + mesma semente = mesma puxada. É a base do PvP
@@ -38,7 +38,7 @@ rachabrasil/
 │  │  ├─ Game/                         RachaBrasil.Game.asmdef → Core (+ Input System, se instalado)
 │  │  │  ├─ App/                       GameApp (raiz do jogo e pilha de telas), GameScreen
 │  │  │  ├─ Race/                      DragRaceManager, RaceDemoBootstrap
-│  │  │  ├─ Cameras/                   CameraManager, SideViewRig, RearViewRig (pseudo-3D), fumaça, pinheirinho
+│  │  │  ├─ Cameras/                   CameraManager, SideViewRig (visão lateral), fumaça, pinheirinho
 │  │  │  ├─ Input/                     RaceInput (pilotagem: toque + teclado), UiPointer (ponteiro dos menus)
 │  │  │  ├─ Audio/                     GameAudio (todo o som do jogo, sem arquivos de áudio)
 │  │  │  ├─ Feel/                      GameFeel (pulo da marcha, clarões, resultado), Ease (curvas)
@@ -191,16 +191,15 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `UI/Screens/DynoScreen.cs` | O dinamômetro (seção 10). |
 | `UI/Screens/RaceScreens.cs` | `QuickRaceScreen` (montar a Corrida Rápida) e `RaceScreen` (a corrida em si para carreira, corrida rápida e desafio: pausa, resultado e o que acontece depois). |
 | `UI/Screens/MultiplayerScreen.cs` | A aba Multiplayer: desafios, ranking e tempo real. |
-| `Cameras/CameraManager.cs` | Alterna as duas câmeras em tempo real, calcula os efeitos comuns (giro das rodas, squat, empinada, tremor, chama, fumaça) e desenha só a câmera ativa. |
+| `Cameras/CameraManager.cs` | Liga a câmera à corrida e calcula os efeitos de cada carro (giro das rodas, squat, empinada, tremor, chama, fumaça) antes de o `SideViewRig` desenhar. |
 | `Cameras/SideViewRig.cs` | Câmera lateral: os dois carros lado a lado, paralaxe, fumaça, pinheirinho, placas, linha de chegada. |
-| `Cameras/RearViewRig.cs` + `RearRoadRenderer.cs` | Câmera traseira pseudo-3D: a pista é desenhada pixel a pixel em perspectiva e os sprites são projetados sobre ela. |
 | `Cameras/RaceVisuals.cs` | `LaneVisual` (estado visual de um carro), `SmokeSystem`, `TreeView` (o pinheirinho na cena). |
 | `Cameras/TrackLayout.cs` | Medidas da pista em metros (raias, muro, pinheirinho, caixa d'água do burnout). |
 | `UI/RaceHud.cs` | HUD da corrida: instrução da fase, barra do pneu, conta-giros com luz de troca, turbo, pinheirinho, botões de toque, avisos e painel de resultado. Respeita a área segura (entalhe). |
 | `Audio/GameAudio.cs` | Todo o som (seção 16): motores em três faixas de giro, pneus, vento, ambiente, efeitos da corrida e cliques dos menus, com os dois volumes das Opções. |
 | `Feel/GameFeel.cs`, `Feel/Ease.cs` | As animações de resposta e os seus ajustes (seção 16.3): pulo da marcha, clarões, manchete e números do resultado, dinheiro contando. |
 | `Art/PixelCanvas.cs`, `Art/PlaceholderArt.cs` | Desenho de pixel art por código (carros por tipo de carroceria e cor, rodas, pista, arquibancada, fumaça, paraquedas). Cada `CarData` aceita sprites prontos que substituem o provisório. |
-| `Art/CarBlueprint.cs`, `Art/Cars/*.cs` | Projeto de um carro específico, desenhado em **metros** com as medidas do carro de verdade (perfil, traseira e roda). Tem prioridade sobre a silhueta genérica de `bodyStyle`. Ver seção 14.1. |
+| `Art/CarBlueprint.cs`, `Art/Cars/*.cs` | Projeto de um carro específico, desenhado em **metros** com as medidas do carro de verdade (perfil e roda). Tem prioridade sobre a silhueta genérica de `bodyStyle`. Ver seção 14.1. |
 
 ### 3.10 Editor e testes
 
@@ -556,7 +555,7 @@ RaceInput ──RaceInputFrame──▶ DragRaceManager ──PlayerCommand, 120
  (teclado/toque)               (MonoBehaviour)                                          (regras, núcleo)
                                      │ eventos                                               │ estado
                                      ▼                                                       ▼
-                         RaceHud (avisos, resultado)              CameraManager ─▶ SideViewRig | RearViewRig
+                         RaceHud (avisos, resultado)              CameraManager ─▶ SideViewRig
 ```
 
 `DragRaceManager` não decide nada: junta o tempo do quadro, chama `Tick` quantas vezes couberem
@@ -617,28 +616,25 @@ Detalhes que valem a pena saber:
   falta, temperatura do pneu na largada e o `WearReport`. Só a carreira aplica o desgaste
   (`RaceSetup.AppliesWear`); Corrida Rápida e Dinamômetro não gastam nada.
 
-## 7. Câmeras (Etapa 2)
+## 7. Câmera (Etapa 2)
 
 Convenção de mundo: 1 unidade = 1 metro. A posição de um carro é a do bico; a raia do jogador fica
 2 m para um lado do eixo da pista e a do adversário 2 m para o outro.
 
-| | Lateral (`SideViewRig`) | Traseira (`RearViewRig`) |
-|---|---|---|
-| Projeção | ortográfica 2D, 24 pixels por metro | pseudo-3D desenhado em uma textura de 180 linhas e ampliado sem filtro |
-| Mostra | os dois carros lado a lado, pinheirinho, placas de 100/201/402 m, chegada | o carro do jogador por trás, a pista em perspectiva, o adversário ao lado |
-| Fundo | céu, prédios e arquibancada em paralaxe (camadas com velocidades diferentes) | muros, arquibancada ou árvores e o horizonte, com neblina de dia e farol à noite |
-| Efeitos | rodas girando, squat/empinada em torno do eixo traseiro, fumaça do burnout, chama na troca, paraquedas | escala dinâmica (o campo de visão abre com aceleração e velocidade), carroceria que afunda a traseira, tremor, paraquedas abrindo |
-| Enquadramento | abre o zoom para caber os dois carros; quando a diferença passa de ~20 m segue só o jogador | segue 3,4 m atrás e 1,15 m acima do carro do jogador |
+A corrida tem uma câmera só, a lateral (`SideViewRig`):
 
-- `CameraManager.Toggle()` (tecla `C`, botão CAM) troca na hora, em qualquer fase. As duas montagens
-  existem ao mesmo tempo, em lugares separados do mundo; trocar é ligar uma câmera e desligar a outra,
-  e só a ativa é atualizada.
-- Os efeitos comuns são calculados uma vez em `LaneVisual` e as duas câmeras desenham o mesmo estado,
-  então a troca não tem salto.
+| | |
+|---|---|
+| Projeção | ortográfica 2D, 24 pixels por metro |
+| Mostra | os dois carros lado a lado, pinheirinho, placas de 100/201/402 m, chegada |
+| Fundo | céu, prédios e arquibancada em paralaxe (camadas com velocidades diferentes) |
+| Efeitos | rodas girando, squat/empinada em torno do eixo traseiro, fumaça do burnout, chama na troca, paraquedas |
+| Enquadramento | abre o zoom para caber os dois carros; quando a diferença passa de ~20 m segue só o jogador |
+
+- Os efeitos de cada carro são calculados uma vez por quadro em `LaneVisual` pelo `CameraManager`.
 - Pistas No Prep são noturnas e sem arquibancada; as oficiais são de dia.
-- A traseira é desenhada por software (um raio por pixel contra chão, muro e fundo). Em 180 linhas o
-  custo é baixo, mas é o primeiro lugar a medir em celular antigo; a altura da textura é uma constante
-  (`RearViewRig.ViewHeight`).
+- A visão traseira (pseudo-3D) existiu até dezembro de 2026 e foi retirada do jogo; está no
+  histórico do git se um dia for útil.
 
 ## 8. Jogo completo: `GameApp`, telas e interface (Etapa 3)
 
@@ -722,8 +718,8 @@ as telas só chamam `CareerManager`, `TuningManager`, `SaveSystem` e `INetworkRa
 
 Regras que valem em qualquer modo: categoria obrigatória nas pistas oficiais, livre na No Prep; tração
 integral só entra na No Prep; queimar a largada desclassifica na pista oficial e, na No Prep, vale o
-acordo da puxada. As opções (câmbio automático, dica do giro de largada, pinheirinho Pro, câmera
-inicial, botões de toque no computador) ficam em `SettingsScreen` e no save.
+acordo da puxada. As opções (câmbio automático, dica do giro de largada, pinheirinho Pro, botões de
+toque no computador) ficam em `SettingsScreen` e no save.
 
 ## 9. Oficina (`TuningManager` e `WorkshopScreen`)
 
@@ -893,7 +889,7 @@ com radial largo o mesmo carro patina 89% da puxada e faz 7,22 s.
 - **Peça nova:** `Create > Racha Brasil > Peça`, escolha o slot e preencha só o bloco daquele slot.
 - **Pista nova:** `Create > Racha Brasil > Pista`.
 - **Arte de um carro:** crie o projeto do carro (seção 14.1). Quem preferir desenhar à mão preenche
-  `sideSprite`, `wheelSprite` e `rearSprite` no `CarData`. Sem nenhum dos dois o jogo desenha a
+  `sideSprite` e `wheelSprite` no `CarData`. Sem nenhum dos dois o jogo desenha a
   silhueta genérica de `bodyStyle` com a cor de `paintColor`.
 - **Evento da carreira:** uma linha em `CareerEvents.cs` (degrau, pista, distância, classe, prêmio).
 - **Tela nova:** herde de `GameScreen` (seção 8.2).
@@ -905,14 +901,14 @@ com radial largo o mesmo carro patina 89% da puxada e faz 7,22 s.
 
 ### 14.1 Projeto de um carro (semelhança com o carro real)
 
-A ordem de escolha da arte em `PlaceholderArt.CreateCarSide`/`CreateCarRear` é: sprite pronto no
+A ordem de escolha da arte em `PlaceholderArt.CreateCarSide` é: sprite pronto no
 `CarData`, depois o projeto em `CarBlueprints`, depois a silhueta genérica.
 
 Um projeto (`CarBlueprint`) descreve um único carro em metros: largura, altura, entre-eixos, balanços
-e três funções de desenho (perfil, traseira, roda). No perfil, x = 0 é a ponta do para-choque
-traseiro e y = 0 é o chão; na traseira, x = 0 é o meio do carro. O `BlueprintPainter` converte metros
+e duas funções de desenho (perfil e roda). No perfil, x = 0 é a ponta do para-choque traseiro e
+y = 0 é o chão. O `BlueprintPainter` converte metros
 em pixels, então o mesmo projeto serve em qualquer resolução. Os carros com projeto são rasterizados a
-`CarBlueprints.SidePpu` (48 px/m) e `RearPpu` (80 px/m), o dobro da arte genérica, para caber farol,
+`CarBlueprints.SidePpu` (48 px/m), o dobro da arte genérica, para caber farol,
 maçaneta, frisos e calota. Enquanto houver carro sem projeto, os dois níveis de detalhe aparecem
 juntos na pista.
 

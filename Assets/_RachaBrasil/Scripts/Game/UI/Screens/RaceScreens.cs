@@ -347,7 +347,6 @@ namespace RachaBrasil.Game
         public override void OnShow()
         {
             App.SetRaceComponentsActive(true);
-            App.Cameras.SetMode(Settings.startCamera == 1 ? CameraViewMode.Traseira : CameraViewMode.Lateral);
             StartRace();
         }
 

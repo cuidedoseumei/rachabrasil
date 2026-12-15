@@ -65,7 +65,7 @@ namespace RachaBrasil.Game
                 App.Push(new MultiplayerScreen());
 
             y += height + gap;
-            if (MenuButton(new Rect(left, y, columnWidth, height), "OPÇÕES", "Câmbio automático, câmera, botões de toque, save", ButtonKind.Normal))
+            if (MenuButton(new Rect(left, y, columnWidth, height), "OPÇÕES", "Câmbio automático, botões de toque, som, save", ButtonKind.Normal))
                 App.Push(new SettingsScreen());
 
             // ---- vitrine à direita
@@ -220,11 +220,6 @@ namespace RachaBrasil.Game
             Note(ref y, w, "O fundo da oficina nos menus e o da pista durante a corrida.");
 
             Section(ref y, w, "TELA E CONTROLES");
-            Ui.Box(new Rect(0f, y, w, 50f), UiTheme.Panel);
-            Ui.Label(new Rect(14f, y, w - 260f, 50f), "Câmera no começo da corrida", 16, UiTheme.Text);
-            int step = Ui.Stepper(new Rect(w - 250f, y + 6f, 240f, 38f), settings.startCamera == 1 ? "Traseira" : "Lateral");
-            if (step != 0) settings.startCamera = settings.startCamera == 1 ? 0 : 1;
-            Note(ref y, w, "Durante a corrida a câmera troca na hora com [C] ou no botão CAM.");
             settings.alwaysShowTouchButtons = Ui.Toggle(new Rect(0f, y, w, 50f), "Mostrar os botões de toque no computador",
                 settings.alwaysShowTouchButtons);
             Note(ref y, w, "No celular eles aparecem sempre. No computador, ligue para pilotar com o mouse.");
