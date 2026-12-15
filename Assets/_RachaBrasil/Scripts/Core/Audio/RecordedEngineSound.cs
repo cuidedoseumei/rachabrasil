@@ -26,14 +26,16 @@ namespace RachaBrasil.Audio
 
         /// <summary>
         /// O som esportivo entra quando o motor deixa de ser original no que muda o escape e a
-        /// admissão: cabeçote, injeção ou turbina acima da peça de fábrica. Miolo, câmbio,
-        /// suspensão e pneus não mudam o ronco.
+        /// admissão: cabeçote, comando, admissão, escape, injeção programável ou turbina acima da
+        /// peça de fábrica. Miolo, molas, módulo só de corte, câmbio, suspensão e pneus não mudam o ronco.
         /// </summary>
         public static EngineSoundVariant VariantOf(CarBuild build)
         {
             if (build == null) return EngineSoundVariant.Original;
-            if (IsPrepared(build.GetPart(PartSlot.Cabecote)) || IsPrepared(build.GetPart(PartSlot.Injecao)) ||
-                IsPrepared(build.GetPart(PartSlot.Turbina)))
+            PartData module = build.GetPart(PartSlot.Modulo);
+            if (IsPrepared(build.GetPart(PartSlot.Cabecote)) || IsPrepared(build.GetPart(PartSlot.Comando)) ||
+                IsPrepared(build.GetPart(PartSlot.Admissao)) || IsPrepared(build.GetPart(PartSlot.Escape)) ||
+                (module != null && module.isProgrammable) || IsPrepared(build.GetPart(PartSlot.Turbina)))
                 return EngineSoundVariant.Esportivo;
             return EngineSoundVariant.Original;
         }

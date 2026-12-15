@@ -65,7 +65,11 @@ namespace RachaBrasil.Physics
         {
             var warnings = new List<BuildWarning>();
             FuelProperties fuel = FuelDatabase.Get(build.fuel);
-            PartData injection = build.GetPart(PartSlot.Injecao);
+            PartData injection = build.GetPart(PartSlot.Modulo);
+            PartSlot weakestTorque, weakestBoost, weakestGearbox;
+            EngineTorqueCapacityMult(build, out weakestTorque);
+            BoostToleranceMult(build, out weakestBoost);
+            GearboxCapacityMult(build, out weakestGearbox);
             PartData turbo = build.GetPart(PartSlot.Turbina);
             PartData suspension = build.GetPart(PartSlot.Suspensao);
             bool programmable = injection != null && injection.isProgrammable;
@@ -96,7 +100,7 @@ namespace RachaBrasil.Physics
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.TurboSemTwoStep, WarningSeverity.Atencao,
                         "Sem two-step a turbina não enche com o carro parado: a largada sai sem pressão. " +
-                        "Instale uma injeção programável."));
+                        "Instale um módulo com two-step (de corte ou injeção programável)."));
                 }
 
                 float choke = TurboChokeLoss(s);
@@ -111,7 +115,7 @@ namespace RachaBrasil.Physics
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.TurbinaSemInjecao, WarningSeverity.Atencao,
                         "Sem controle eletrônico a pressão fica presa na mola da válvula (" + F2(s.targetBoostBar) +
-                        " bar). Instale uma injeção programável para ajustar a pressão."));
+                        " bar). Instale um módulo com controlador de pressão para ajustar."));
                 }
 
                 // Pressão alta demais para junta/cabeçote.
@@ -119,8 +123,10 @@ namespace RachaBrasil.Physics
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.PressaoAcimaDoMotor,
                         risk.overBoostRisk > 0.10f ? WarningSeverity.Critico : WarningSeverity.Atencao,
-                        "Pressão de " + F2(s.targetBoostBar) + " bar acima do que o motor aguenta com este miolo (" +
-                        F2(s.safeBoostBar) + " bar). Chance de queimar a junta: " + Pct(risk.overBoostRisk) + " por puxada."));
+                        "Pressão de " + F2(s.targetBoostBar) + " bar acima do que o motor aguenta (" +
+                        F2(s.safeBoostBar) + " bar). O elo mais fraco é: " + weakestBoost.ToLabel().ToLowerInvariant() +
+                        ". Chance de " + s.boostFailure.ToLabel().ToLowerInvariant() + ": " + Pct(risk.overBoostRisk) +
+                        " por puxada."));
                 }
             }
 
@@ -130,9 +136,10 @@ namespace RachaBrasil.Physics
             {
                 warnings.Add(new BuildWarning(BuildWarningType.MioloSobrecarregado,
                     risk.torqueRisk > 0.10f ? WarningSeverity.Critico : WarningSeverity.Atencao,
-                    "O motor faz " + F1(dyno.peakTorqueKgfm) + " kgfm para um miolo dimensionado para " +
-                    F1(s.engineTorqueCapacityKgfm) + " kgfm. Chance de quebrar biela/pistão: " + Pct(risk.torqueRisk) +
-                    " por puxada. Monte pistões e bielas forjados ou baixe a pressão."));
+                    "O motor faz " + F1(dyno.peakTorqueKgfm) + " kgfm para um miolo que aguenta " +
+                    F1(s.engineTorqueCapacityKgfm) + " kgfm. O elo mais fraco é: " + weakestTorque.ToLabel().ToLowerInvariant() +
+                    ". Chance de " + s.torqueFailure.ToLabel().ToLowerInvariant() + ": " + Pct(risk.torqueRisk) +
+                    " por puxada. Reforce esse componente ou baixe a pressão."));
             }
 
             // Só avisa quando a detonação já pesa no risco (>= 0,5% por puxada).
@@ -151,14 +158,14 @@ namespace RachaBrasil.Physics
                 warnings.Add(new BuildWarning(BuildWarningType.GiroAcimaDoSeguro,
                     risk.overRevRisk > 0.10f ? WarningSeverity.Critico : WarningSeverity.Atencao,
                     "Corte de giro em " + F0(s.revLimitRpm) + " rpm, acima do giro seguro (" + F0(s.safeRpm) +
-                    " rpm) para este cabeçote e miolo. As válvulas podem flutuar."));
+                    " rpm) para estas molas, pistões, bielas e virabrequim. As válvulas podem flutuar."));
             }
 
             if (s.revLimitRpm < s.safeRpm - 300f && dyno.peakPowerRpm >= s.revLimitRpm - 150f)
             {
                 warnings.Add(new BuildWarning(BuildWarningType.CorteBaixo, WarningSeverity.Info,
                     "O motor ainda está ganhando potência quando bate no corte (" + F0(s.revLimitRpm) +
-                    " rpm). Com este cabeçote e miolo dá para girar até " + F0(s.safeRpm) +
+                    " rpm). Com estas molas e este miolo dá para girar até " + F0(s.safeRpm) +
                     " rpm com segurança: suba o corte de giro no mapa."));
             }
 
@@ -178,8 +185,10 @@ namespace RachaBrasil.Physics
                 warnings.Add(new BuildWarning(BuildWarningType.BicosInsuficientes,
                     lean > 0.15f ? WarningSeverity.Critico : WarningSeverity.Atencao,
                     "Os bicos não dão conta: falta " + F0(lean * 100f) + "% de combustível em alta. " +
-                    fuel.displayName + " consome " + F1(fuel.flowFactor) +
-                    "× o volume da gasolina — instale bicos de alta vazão."));
+                    fuel.displayName + " consome " + F1(fuel.flowFactor) + "× o volume da gasolina — " +
+                    (InjectorFlowCv(build) <= FuelPumpCapacityCv(build)
+                        ? "instale bicos de maior vazão."
+                        : "a bomba é o limite: instale uma bomba maior.")));
             }
 
             // Mapa da injeção: pobre esquenta e detona; rico demais e ponto atrasado (como o mapa padrão
@@ -287,10 +296,10 @@ namespace RachaBrasil.Physics
             {
                 warnings.Add(new BuildWarning(BuildWarningType.CambioSobrecarregado,
                     risk.gearboxRisk > 0.10f ? WarningSeverity.Critico : WarningSeverity.Atencao,
-                    "O câmbio foi feito para " + F1(s.gearboxTorqueCapacityKgfm) + " kgfm e está recebendo " +
+                    "A transmissão aguenta " + F1(s.gearboxTorqueCapacityKgfm) + " kgfm e está recebendo " +
                     F1(risk.peakGearboxStress * s.gearboxTorqueCapacityKgfm) +
-                    " kgfm com o tranco da largada. Chance de quebrar: " + Pct(risk.gearboxRisk) +
-                    " por puxada. Reforce o câmbio ou largue com menos giro."));
+                    " kgfm com o tranco da largada. O elo mais fraco é: " + weakestGearbox.ToLabel().ToLowerInvariant() +
+                    ". Chance de quebrar: " + Pct(risk.gearboxRisk) + " por puxada. Reforce esse componente ou largue com menos giro."));
             }
 
             // --------------------------------------------------------- SUSPENSÃO

@@ -163,6 +163,15 @@ namespace RachaBrasil.Physics
         /// <summary>Fadiga das peças gastas (já com o fator de desgaste): λ = k × esforço².</summary>
         public float engineFatigueK;
         public float gearboxFatigueK;
+        /// <summary>Quebra por excesso de torque/pressão/tranco: aponta o componente mais fraco.</summary>
+        public FailureType torqueFailure = FailureType.BielaQuebrada;
+        public FailureType boostFailure = FailureType.JuntaQueimada;
+        public FailureType gearboxFailure = FailureType.CambioQuebrado;
+        /// <summary>Intercooler: multiplica a detonação por bar de pressão (1 = sem intercooler).</summary>
+        public float knockPerBarMult = 1f;
+        /// <summary>Embreagem: tempo de patinação na largada (s) e multiplicador do tranco no câmbio.</summary>
+        public float clutchSlipTauSec = PhysicsConstants.ClutchSlipTauSec;
+        public float launchShockMult = 1f;
         /// <summary>Risco da turbina gasta (já com o fator de desgaste): λ = k × (pressão / máxima)².</summary>
         public float turboWornK;
 
@@ -300,6 +309,10 @@ namespace RachaBrasil.Physics
         public bool parachuteDeployed;
         public FailureType failure;
         public float failureDistanceM;
+        /// <summary>Que quebra cada tipo de abuso causa neste carro (componente mais fraco; vem do VehicleSpec).</summary>
+        public FailureType torqueFailure = FailureType.BielaQuebrada;
+        public FailureType boostFailure = FailureType.JuntaQueimada;
+        public FailureType gearboxFailure = FailureType.CambioQuebrado;
 
         // ---- cronometragem (todos os tempos abaixo já são ET: contados a partir do rollout)
         public float targetDistanceM;

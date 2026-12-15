@@ -13,7 +13,7 @@ namespace RachaBrasil.Data
     ///   DTS - Dianteira Turbo Slick   : dianteira, turbo, pneu livre, combustível livre
     ///   TTS - Traseira Turbo Slick    : traseira, turbo, pneu livre, combustível livre
     ///
-    /// Nitrometano só é permitido nas categorias Slick e na Livre.
+    /// Nitrometano e peças billet só são permitidos nas categorias Slick e na Livre.
     /// Tração integral (AWD) não tem categoria oficial: só corre nas pistas No Prep (Livre).
     /// </summary>
     public static class CategoryRules
@@ -40,6 +40,12 @@ namespace RachaBrasil.Data
             return category != RaceCategory.DTR && category != RaceCategory.TTR;
         }
 
+        /// <summary>Peças billet (bloco, cabeçote, virabrequim, bielas) só valem nas Slick e na Livre (No Prep).</summary>
+        public static bool AllowsBillet(RaceCategory category)
+        {
+            return category == RaceCategory.DTS || category == RaceCategory.TTS || category == RaceCategory.Livre;
+        }
+
         public static bool IsFuelAllowed(RaceCategory category, FuelType fuel)
         {
             if (fuel != FuelType.Nitrometano) return true;
@@ -62,12 +68,13 @@ namespace RachaBrasil.Data
             if (build.car.Drivetrain == DrivetrainType.AWD) return RaceCategory.Livre;
 
             bool front = build.car.Drivetrain == DrivetrainType.FWD;
-            bool needsSlickClass = build.TireType == TireType.Slick || build.fuel == FuelType.Nitrometano;
+            bool needsSlickClass = build.TireType == TireType.Slick || build.fuel == FuelType.Nitrometano ||
+                                   build.HasBilletPart;
 
             if (!build.HasTurbo)
             {
-                // Aspirado com nitrometano não cabe em categoria oficial nenhuma.
-                if (build.fuel == FuelType.Nitrometano) return RaceCategory.Livre;
+                // Aspirado com nitrometano ou peça billet não cabe em categoria oficial nenhuma.
+                if (build.fuel == FuelType.Nitrometano || build.HasBilletPart) return RaceCategory.Livre;
                 return front ? RaceCategory.DA : RaceCategory.TA;
             }
 
@@ -113,6 +120,12 @@ namespace RachaBrasil.Data
             if (!IsFuelAllowed(category, build.fuel))
             {
                 reason = "Nitrometano só é permitido nas categorias Slick e nas pistas No Prep.";
+                return false;
+            }
+
+            if (!AllowsBillet(category) && build.HasBilletPart)
+            {
+                reason = "Peças billet só são permitidas nas categorias Slick e nas pistas No Prep.";
                 return false;
             }
 

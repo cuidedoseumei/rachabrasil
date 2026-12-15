@@ -28,7 +28,7 @@ namespace RachaBrasil.Tests
         public void PreparedHeadSwitchesToSportSound()
         {
             CarBuild build = CarBuild.CreateStock(TestGarage.Database.GetCar("fusqueta_1600"), TestGarage.Database);
-            Assert.IsTrue(build.Install(TestGarage.Database.GetPart("cabecote_comando_bravo")));
+            Assert.IsTrue(TestGarage.InstallAll(build, "cabecote_comando_bravo"));
             Assert.AreEqual(EngineSoundVariant.Esportivo, RecordedEngineSound.VariantOf(build));
         }
 
@@ -36,7 +36,7 @@ namespace RachaBrasil.Tests
         public void TiresAloneDoNotChangeTheSound()
         {
             CarBuild build = CarBuild.CreateStock(TestGarage.Database.GetCar("fusqueta_1600"), TestGarage.Database);
-            Assert.IsTrue(build.Install(TestGarage.Database.GetPart("pneu_radial")));
+            Assert.IsTrue(TestGarage.InstallAll(build, "pneu_radial"));
             Assert.AreEqual(EngineSoundVariant.Original, RecordedEngineSound.VariantOf(build));
         }
 

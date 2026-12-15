@@ -141,6 +141,33 @@ namespace RachaBrasil.Data
             return null;
         }
 
+        /// <summary>
+        /// A peça do ID ou, se for um ID antigo (de antes da divisão por componente), as peças que a
+        /// substituem (<see cref="StarterCatalog.LegacyParts"/>). Lista vazia se não existe.
+        /// </summary>
+        public List<PartData> GetPartOrLegacy(string id)
+        {
+            var result = new List<PartData>();
+            PartData part = GetPart(id);
+            if (part != null)
+            {
+                result.Add(part);
+                return result;
+            }
+
+            string[] replacements;
+            if (id != null && StarterCatalog.LegacyParts.TryGetValue(id, out replacements))
+            {
+                for (int i = 0; i < replacements.Length; i++)
+                {
+                    PartData replacement = GetPart(replacements[i]);
+                    if (replacement != null) result.Add(replacement);
+                }
+            }
+
+            return result;
+        }
+
         /// <summary>Reconstrói os índices por ID (chame após alterar as listas em runtime).</summary>
         public void RebuildIndex()
         {

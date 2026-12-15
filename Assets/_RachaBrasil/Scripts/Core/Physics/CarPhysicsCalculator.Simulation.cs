@@ -28,7 +28,10 @@ namespace RachaBrasil.Physics
                     ? Mathf.Clamp01(options.tireTemp01)
                     : (s.tireOptTempMin + s.tireOptTempMax) * 0.5f,
                 burnoutOverheatSec = options.burnoutOverheatSec,
-                allowFailures = options.allowFailures
+                allowFailures = options.allowFailures,
+                torqueFailure = s.torqueFailure,
+                boostFailure = s.boostFailure,
+                gearboxFailure = s.gearboxFailure
             };
 
             if (options.allowFailures)
@@ -242,7 +245,7 @@ namespace RachaBrasil.Physics
         {
             float floorRpm = s.idleRpm;
             if (st.gear == 1 && st.launchRpm > s.idleRpm)
-                floorRpm += (st.launchRpm - s.idleRpm) * Mathf.Exp(-st.time / PhysicsConstants.ClutchSlipTauSec);
+                floorRpm += (st.launchRpm - s.idleRpm) * Mathf.Exp(-st.time / s.clutchSlipTauSec);
             return floorRpm;
         }
 

@@ -289,7 +289,7 @@ namespace RachaBrasil.Tuning
         /// <summary>A peça é uma injeção programável diferente da que está montada?</summary>
         private static bool IsNewProgrammableInjection(CarBuild build, PartData part)
         {
-            return part != null && part.slot == PartSlot.Injecao && part.isProgrammable && build.GetPart(PartSlot.Injecao) != part;
+            return part != null && part.slot == PartSlot.Modulo && part.isProgrammable && build.GetPart(PartSlot.Modulo) != part;
         }
 
         public bool CanRemoveTurbo(out string reason)
@@ -377,7 +377,7 @@ namespace RachaBrasil.Tuning
         {
             reason = null;
             FuelProperties properties = FuelDatabase.Get(fuel);
-            PartData injection = Build.GetPart(PartSlot.Injecao);
+            PartData injection = Build.GetPart(PartSlot.Modulo);
             if (properties.requiresProgrammableInjection && (injection == null || !injection.isProgrammable))
             {
                 reason = properties.displayName + " exige injeção programável.";

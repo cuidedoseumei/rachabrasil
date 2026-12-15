@@ -28,18 +28,62 @@ namespace RachaBrasil.Data
         Esportivo = 4
     }
 
-    /// <summary>Slots de peças (Nível 1 - Hardware) de um carro.</summary>
+    /// <summary>
+    /// Componentes (Nível 1 - Hardware) de um carro. Cada um tem a sua peça, o seu desgaste e a
+    /// sua quebra. Os componentes se juntam em <see cref="PartGroup"/> na oficina.
+    /// O save guarda o ID da peça (não este número), então a ordem pode mudar sem quebrar saves.
+    /// </summary>
     public enum PartSlot
     {
-        Miolo = 0,     // Pistões / bielas
-        Cabecote = 1,  // Cabeçote / comando
-        Turbina = 2,
-        Injecao = 3,
-        Cambio = 4,
-        Suspensao = 5,
-        Pneus = 6,
+        // ---- Motor (miolo)
+        Pistoes = 0,
+        Bielas = 1,
+        Virabrequim = 2,
+        Bloco = 3,
+        // ---- Cabeçote
+        Cabecote = 4,
+        Comando = 5,
+        /// <summary>Molas e válvulas: dão o giro seguro do comando de válvulas.</summary>
+        Molas = 6,
+        /// <summary>Junta e prisioneiros do cabeçote: seguram a pressão do turbo.</summary>
+        Junta = 7,
+        // ---- Alimentação
+        /// <summary>Módulo de injeção (original ou programável).</summary>
+        Modulo = 8,
+        Bicos = 9,
+        /// <summary>Bomba de combustível.</summary>
+        Bomba = 10,
+        // ---- Admissão e escape
+        /// <summary>Coletor de admissão e corpo de borboleta.</summary>
+        Admissao = 11,
+        Escape = 12,
+        // ---- Turbo
+        /// <summary>Opcional (pode ficar vazio = aspirado).</summary>
+        Turbina = 13,
+        Wastegate = 14,
+        Intercooler = 15,
+        // ---- Transmissão
+        Cambio = 16,
+        Embreagem = 17,
+        /// <summary>Diferencial e semieixos.</summary>
+        Diferencial = 18,
+        // ---- Chassi
+        Suspensao = 19,
+        Pneus = 20,
         /// <summary>Opcional (pode ficar vazio). Abre sozinho depois da chegada.</summary>
-        Paraquedas = 7
+        Paraquedas = 21
+    }
+
+    /// <summary>Grupos de componentes, como a oficina mostra.</summary>
+    public enum PartGroup
+    {
+        Motor = 0,
+        Cabecote = 1,
+        Alimentacao = 2,
+        AdmissaoEscape = 3,
+        Turbo = 4,
+        Transmissao = 5,
+        Chassi = 6
     }
 
     /// <summary>Composto do pneu de tração.</summary>
@@ -90,7 +134,12 @@ namespace RachaBrasil.Data
         ValvulaFlutuou = 4,     // giro acima do limite seguro
         MotorExplodiu = 5,      // risco inerente do combustível (nitrometano)
         CambioQuebrado = 6,     // torque/tranco acima do que o câmbio aguenta
-        TurbinaEstourou = 7     // turbina gasta trabalhando perto da pressão máxima
+        TurbinaEstourou = 7,    // turbina gasta trabalhando perto da pressão máxima
+        PistaoQuebrado = 8,     // torque/pressão acima do que os pistões aguentam
+        VirabrequimQuebrado = 9,
+        BlocoRachado = 10,
+        SemieixoQuebrado = 11,  // diferencial/semieixo mais fraco que o câmbio
+        CabecoteTrincado = 12   // pressão acima do que o cabeçote aguenta
     }
 
     /// <summary>Modos de jogo (os menus da Etapa 3 usam este enum).</summary>
@@ -105,7 +154,74 @@ namespace RachaBrasil.Data
     /// <summary>Textos de exibição (pt-BR) e utilidades dos enums.</summary>
     public static class GameEnumExtensions
     {
-        public const int PartSlotCount = 8;
+        public const int PartSlotCount = 22;
+        public const int PartGroupCount = 7;
+
+        /// <summary>Grupo da oficina a que o componente pertence.</summary>
+        public static PartGroup Group(this PartSlot slot)
+        {
+            switch (slot)
+            {
+                case PartSlot.Pistoes:
+                case PartSlot.Bielas:
+                case PartSlot.Virabrequim:
+                case PartSlot.Bloco:
+                    return PartGroup.Motor;
+                case PartSlot.Cabecote:
+                case PartSlot.Comando:
+                case PartSlot.Molas:
+                case PartSlot.Junta:
+                    return PartGroup.Cabecote;
+                case PartSlot.Modulo:
+                case PartSlot.Bicos:
+                case PartSlot.Bomba:
+                    return PartGroup.Alimentacao;
+                case PartSlot.Admissao:
+                case PartSlot.Escape:
+                    return PartGroup.AdmissaoEscape;
+                case PartSlot.Turbina:
+                case PartSlot.Wastegate:
+                case PartSlot.Intercooler:
+                    return PartGroup.Turbo;
+                case PartSlot.Cambio:
+                case PartSlot.Embreagem:
+                case PartSlot.Diferencial:
+                    return PartGroup.Transmissao;
+                default:
+                    return PartGroup.Chassi;
+            }
+        }
+
+        /// <summary>Componentes de um grupo, na ordem da oficina.</summary>
+        public static PartSlot[] Slots(this PartGroup group)
+        {
+            var list = new System.Collections.Generic.List<PartSlot>();
+            for (int i = 0; i < PartSlotCount; i++)
+                if (((PartSlot)i).Group() == group) list.Add((PartSlot)i);
+            return list.ToArray();
+        }
+
+        /// <summary>Peças do motor: o nome na loja leva o nome do motor ("... p/ APzão 1.8").</summary>
+        public static bool IsEngineSpecific(this PartSlot slot)
+        {
+            PartGroup group = slot.Group();
+            return group == PartGroup.Motor || group == PartGroup.Cabecote ||
+                   group == PartGroup.AdmissaoEscape || slot == PartSlot.Bicos;
+        }
+
+        public static string ToLabel(this PartGroup group)
+        {
+            switch (group)
+            {
+                case PartGroup.Motor: return "Motor";
+                case PartGroup.Cabecote: return "Cabeçote";
+                case PartGroup.Alimentacao: return "Alimentação";
+                case PartGroup.AdmissaoEscape: return "Admissão e escape";
+                case PartGroup.Turbo: return "Turbo";
+                case PartGroup.Transmissao: return "Transmissão";
+                default: return "Chassi";
+            }
+        }
 
         /// <summary>Distância em metros (1/8 e 1/4 de milha: 201 m e 402 m).</summary>
         public static float Meters(this RaceDistance distance)
@@ -132,11 +248,25 @@ namespace RachaBrasil.Data
         {
             switch (slot)
             {
-                case PartSlot.Miolo: return "Motor (Pistões/Bielas)";
-                case PartSlot.Cabecote: return "Cabeçote/Comando";
+                case PartSlot.Pistoes: return "Pistões";
+                case PartSlot.Bielas: return "Bielas";
+                case PartSlot.Virabrequim: return "Virabrequim";
+                case PartSlot.Bloco: return "Bloco";
+                case PartSlot.Cabecote: return "Cabeçote";
+                case PartSlot.Comando: return "Comando";
+                case PartSlot.Molas: return "Molas e válvulas";
+                case PartSlot.Junta: return "Junta e prisioneiros";
+                case PartSlot.Modulo: return "Módulo de injeção";
+                case PartSlot.Bicos: return "Bicos";
+                case PartSlot.Bomba: return "Bomba de combustível";
+                case PartSlot.Admissao: return "Coletor e borboleta";
+                case PartSlot.Escape: return "Escape";
                 case PartSlot.Turbina: return "Turbina";
-                case PartSlot.Injecao: return "Injeção";
+                case PartSlot.Wastegate: return "Wastegate";
+                case PartSlot.Intercooler: return "Intercooler";
                 case PartSlot.Cambio: return "Câmbio";
+                case PartSlot.Embreagem: return "Embreagem";
+                case PartSlot.Diferencial: return "Diferencial e semieixos";
                 case PartSlot.Suspensao: return "Suspensão";
                 case PartSlot.Paraquedas: return "Paraquedas";
                 default: return "Pneus";
@@ -178,6 +308,11 @@ namespace RachaBrasil.Data
                 case FailureType.MotorExplodiu: return "Motor explodiu";
                 case FailureType.CambioQuebrado: return "Câmbio quebrado";
                 case FailureType.TurbinaEstourou: return "Turbina estourou";
+                case FailureType.PistaoQuebrado: return "Pistão quebrado";
+                case FailureType.VirabrequimQuebrado: return "Virabrequim quebrado";
+                case FailureType.BlocoRachado: return "Bloco rachado";
+                case FailureType.SemieixoQuebrado: return "Semieixo quebrado";
+                case FailureType.CabecoteTrincado: return "Cabeçote trincado";
                 default: return "Sem quebra";
             }
         }
@@ -198,26 +333,61 @@ namespace RachaBrasil.Data
                 case FailureType.MotorExplodiu: return critical ? "Motor no limite!" : "Motor esquentando demais";
                 case FailureType.CambioQuebrado: return critical ? "Câmbio estalando!" : "Câmbio rangendo";
                 case FailureType.TurbinaEstourou: return critical ? "Turbina chiando alto!" : "Fumaça azul da turbina";
+                case FailureType.PistaoQuebrado: return critical ? "Pistão batendo forte!" : "Blow-by: fumaça pelo respiro";
+                case FailureType.VirabrequimQuebrado: return critical ? "Virabrequim vibrando forte!" : "Vibração no motor";
+                case FailureType.BlocoRachado: return critical ? "Bloco cedendo, água no óleo!" : "Motor esquentando demais";
+                case FailureType.SemieixoQuebrado: return critical ? "Semieixo estalando!" : "Estalo na transmissão";
+                case FailureType.CabecoteTrincado: return critical ? "Cabeçote cedendo, fumaça branca!" : "Água sumindo do radiador";
                 default: return critical ? "Carro no limite!" : "Barulho estranho";
             }
         }
 
-        /// <summary>A quebra é do câmbio (e não do motor)?</summary>
+        /// <summary>A quebra é da transmissão (e não do motor)?</summary>
         public static bool IsGearbox(this FailureType failure)
         {
-            return failure == FailureType.CambioQuebrado;
+            return failure == FailureType.CambioQuebrado || failure == FailureType.SemieixoQuebrado;
         }
 
-        /// <summary>Slot da peça destruída por cada tipo de quebra.</summary>
+        /// <summary>Componente destruído por cada tipo de quebra.</summary>
         public static PartSlot BrokenSlot(this FailureType failure)
         {
             switch (failure)
             {
                 case FailureType.CambioQuebrado: return PartSlot.Cambio;
-                case FailureType.ValvulaFlutuou: return PartSlot.Cabecote;
-                case FailureType.JuntaQueimada: return PartSlot.Cabecote;
+                case FailureType.SemieixoQuebrado: return PartSlot.Diferencial;
+                case FailureType.ValvulaFlutuou: return PartSlot.Molas;
+                case FailureType.JuntaQueimada: return PartSlot.Junta;
+                case FailureType.CabecoteTrincado: return PartSlot.Cabecote;
                 case FailureType.TurbinaEstourou: return PartSlot.Turbina;
-                default: return PartSlot.Miolo;
+                case FailureType.PistaoFurado:
+                case FailureType.PistaoQuebrado: return PartSlot.Pistoes;
+                case FailureType.VirabrequimQuebrado: return PartSlot.Virabrequim;
+                case FailureType.BlocoRachado: return PartSlot.Bloco;
+                default: return PartSlot.Bielas;
+            }
+        }
+
+        /// <summary>Quebra causada por excesso de torque no componente do motor que cedeu.</summary>
+        public static FailureType TorqueFailure(this PartSlot slot)
+        {
+            switch (slot)
+            {
+                case PartSlot.Pistoes: return FailureType.PistaoQuebrado;
+                case PartSlot.Virabrequim: return FailureType.VirabrequimQuebrado;
+                case PartSlot.Bloco: return FailureType.BlocoRachado;
+                default: return FailureType.BielaQuebrada;
+            }
+        }
+
+        /// <summary>Quebra causada por excesso de pressão no componente que cedeu.</summary>
+        public static FailureType BoostFailure(this PartSlot slot)
+        {
+            switch (slot)
+            {
+                case PartSlot.Pistoes: return FailureType.PistaoQuebrado;
+                case PartSlot.Bloco: return FailureType.BlocoRachado;
+                case PartSlot.Cabecote: return FailureType.CabecoteTrincado;
+                default: return FailureType.JuntaQueimada;
             }
         }
     }

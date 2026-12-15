@@ -59,6 +59,12 @@ namespace RachaBrasil.Physics
         public const float TimingLossPerDeg = 0.012f;
         /// <summary>Cada bar de turbo consome estes graus da margem de detonação do combustível.</summary>
         public const float KnockDegPerBar = 4f;
+
+        /// <summary>Intercooler perfeito: quanto da perda por aquecimento do ar comprimido ele recupera (expoente → 1).</summary>
+        public const float IntercoolerDensityShare = 0.5f;
+
+        /// <summary>Intercooler perfeito: fração da detonação por bar que ele tira.</summary>
+        public const float IntercoolerKnockRelief = 0.35f;
         /// <summary>Mistura 100% pobre equivale a estes graus de detonação.</summary>
         public const float LeanKnockDeg = 25f;
 

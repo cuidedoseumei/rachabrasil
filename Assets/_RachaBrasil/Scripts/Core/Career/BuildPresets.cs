@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RachaBrasil.Data;
 using RachaBrasil.Garage;
 using RachaBrasil.Physics;
@@ -103,27 +104,32 @@ namespace RachaBrasil.Career
             switch (prep)
             {
                 case CarPrep.Mexido:
-                    Install(database, build, "cabecote_comando_bravo", "suspensao_rosca", "pneu_radial");
+                    Install(database, build, Cam);
+                    Install(database, build, "suspensao_rosca", "pneu_radial");
                     break;
 
                 case CarPrep.AspiradoForte:
-                    Install(database, build, "cabecote_trabalhado", "injecao_programavel", "cambio_forjado",
-                        "suspensao_rosca", "pneu_radial_largo");
+                    Install(database, build, PortedHead);
+                    Install(database, build, Ecu);
+                    Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo");
                     build.fuel = FuelType.Etanol;
                     timing = 3f;
                     break;
 
                 case CarPrep.TurboDeRua:
-                    Install(database, build, "injecao_programavel", "miolo_forjado", "cambio_forjado",
-                        "suspensao_rosca", "pneu_radial_largo");
+                    Install(database, build, Ecu);
+                    Install(database, build, ForgedBottomEnd);
+                    Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo");
                     if (!factoryTurbo) Install(database, build, liters < 1.2f ? "turbina_pequena" : "turbina_media");
                     build.fuel = FuelType.Etanol;
                     boost = factoryTurbo ? car.engine.factoryBoostBar + 0.3f : 1.0f;
                     break;
 
                 case CarPrep.TurboForte:
-                    Install(database, build, "injecao_programavel_pro", "miolo_forjado", "cabecote_trabalhado",
-                        "cambio_forjado", "suspensao_rosca", "pneu_radial_largo");
+                    Install(database, build, EcuPro);
+                    Install(database, build, ForgedBottomEnd);
+                    Install(database, build, PortedHead);
+                    Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo");
                     if (!factoryTurbo) Install(database, build, liters < 1.2f ? "turbina_pequena" : "turbina_media");
                     build.fuel = FuelType.Etanol;
                     boost = factoryTurbo ? car.engine.factoryBoostBar + 0.6f : 1.7f;
@@ -131,8 +137,10 @@ namespace RachaBrasil.Career
                     break;
 
                 case CarPrep.Bolido:
-                    Install(database, build, "miolo_forjado_pro", "cabecote_competicao", "injecao_programavel_pro",
-                        "cambio_engate_rapido", "suspensao_drag", "pneu_slick");
+                    Install(database, build, RaceBottomEnd);
+                    Install(database, build, RaceHead);
+                    Install(database, build, EcuPro);
+                    Install(database, build, "cambio_powershift", "diferencial_reforcado", "suspensao_drag", "pneu_slick");
                     Install(database, build, liters < 1.5f ? "turbina_media" : "turbina_grande_roletada");
                     build.fuel = FuelType.Metanol;
                     boost = 2.4f;
@@ -182,12 +190,22 @@ namespace RachaBrasil.Career
             TuningRules.ClampTune(build);
         }
 
+        // ---- kits por componente (os mesmos números dos kits de antes da divisão)
+        private static readonly string[] Cam = { "comando_272", "molas_reforcadas" };
+        private static readonly string[] PortedHead = { "cabecote_valvulas_maiores", "comando_284", "molas_duplas" };
+        private static readonly string[] RaceHead = { "cabecote_cnc", "comando_296", "molas_titanio" };
+        private static readonly string[] ForgedBottomEnd = { "pistoes_forjados", "bielas_forjadas_i", "junta_mls" };
+        private static readonly string[] RaceBottomEnd =
+            { "pistoes_forjados_competicao", "bielas_forjadas_h", "virabrequim_forjado", "bloco_encamisado", "junta_mls_prisioneiros" };
+        private static readonly string[] Ecu = { "modulo_ft300", "bicos_80", "bomba_alta" };
+        private static readonly string[] EcuPro = { "modulo_ft600", "bicos_duplos_200", "bomba_mecanica" };
+
         private static void Install(GameDatabase database, CarBuild build, params string[] partIds)
         {
             for (int i = 0; i < partIds.Length; i++)
             {
-                PartData part = database.GetPart(partIds[i]);
-                if (part != null) build.Install(part);
+                List<PartData> found = database.GetPartOrLegacy(partIds[i]);
+                for (int j = 0; j < found.Count; j++) build.Install(found[j]);
             }
         }
     }

@@ -32,7 +32,7 @@ namespace RachaBrasil.Tests
         private static CarBuild GolzeraPro(float boost, string tire = "pneu_radial_largo")
         {
             CarBuild build = TestGarage.GolzeraTurbo(boost, true, tire);
-            build.Install(TestGarage.Database.GetPart("injecao_programavel_pro"));
+            TestGarage.InstallAll(build, "injecao_programavel_pro");
             build.tune.boostBar = boost;
             TuningRules.ClampTune(build);
             return build;
@@ -111,7 +111,7 @@ namespace RachaBrasil.Tests
             {
                 CarBuild build = TestGarage.Build(carId);
                 string reason;
-                Assert.IsTrue(Workshop(build).BuyOrInstall(TestGarage.Database.GetPart("injecao_programavel"), out reason), reason);
+                Assert.IsTrue(Workshop(build).BuyOrInstall(TestGarage.Database.GetPart("modulo_ft300"), out reason), reason);
 
                 EcuMap ecu = build.tune.ecu;
                 Assert.IsTrue(ecu.HasBaseMap, carId + ": o módulo gera o mapa padrão ao ser montado");
@@ -164,7 +164,7 @@ namespace RachaBrasil.Tests
             CarBuild build = TestGarage.Build("golzera_quadrado_ap");
             TuningManager workshop = Workshop(build);
             string reason;
-            Assert.IsTrue(workshop.BuyOrInstall(TestGarage.Database.GetPart("injecao_programavel"), out reason), reason);
+            Assert.IsTrue(workshop.BuyOrInstall(TestGarage.Database.GetPart("modulo_ft300"), out reason), reason);
             float naBase = build.tune.ecu.baseFuelByRpmPct[5];
 
             // Ainda no padrão: o módulo refaz o mapa padrão para a turbina.
