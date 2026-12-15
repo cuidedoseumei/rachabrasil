@@ -162,6 +162,67 @@ CHARS = {
             },
         },
     },
+    # Chrysler 318 V8 (LA) do Charger R/T 1975: ordem 1-8-4-3-6-5-7-2, comando no bloco tocado por
+    # corrente, tuchos hidráulicos (os do LA de série; as fontes nacionais não falam deles) e
+    # carburador DFV 446 de corpo duplo. Motor maior e mais grave que o 302 do Maverick.
+    "dodjao_charger": {
+        "firing": {1: 0.0, 8: 1 / 8, 4: 2 / 8, 3: 3 / 8, 6: 4 / 8, 5: 5 / 8, 7: 6 / 8, 2: 7 / 8},
+        "soft_peak": True,
+        # ventoinha grande com defletor, para o radiador de um 5,2 litros (relação e pás: estimativas)
+        "fan": {"ratio": 1.0, "blades": 7, "db": (-27, -25, -24), "hp": 100.0, "lp": 1400.0,
+                "whine": 0.25, "shroud": [(380, 2.0)]},
+        # corrente de comando (20 dentes na engrenagem do virabrequim: estimativa)
+        "chain": {"teeth": 20, "db": (-36, -34, -33), "noise": 1.0},
+        "variants": {
+            "original": {
+                # tuchos hidráulicos: tique quase mudo, grave
+                "valves": {"db": (-38, -40, -42), "tone": (2000, 3600)},
+                # DFV 446 de corpo duplo com filtro, num coletor só: chiado e ronco grave fraco
+                "carbs": {"pairs": [(1, 2, 3, 4, 5, 6, 7, 8)], "runner_m": 0.34, "honk": 0.9, "hiss": 0.45,
+                          "hiss_lp": 2800, "db_load": (-29, -26, -25), "db_coast": (-44, -42, -40)},
+            },
+            "esportivo": {
+                # kit de época: comando mais bravo e molas reforçadas; balancins de alumínio (Crane)
+                "valves": {"db": (-30, -32, -34), "tone": (2800, 4800)},
+                "chain": {"db": (-34, -32, -31)},
+                # carburador de corpo quádruplo num coletor de dois planos (cada plano alimenta 4
+                # cilindros alternados: 1-4-6-7 e 8-3-5-2): rugido do ar, mais forte no giro alto
+                "carbs": {"pairs": [(1, 4, 6, 7), (8, 3, 5, 2)], "runner_m": 0.38, "honk": 2.8, "hiss": 0.40,
+                          "hiss_lp": 3600, "db_load": (-19, -14, -12), "db_coast": (-40, -38, -36)},
+                # comando do kit: lenta galopando, um pouco mais calma que a do Maverick com Iskenderian
+                "lope": {"depth_load": 0.14, "depth_coast": 0.34, "miss": 0.50, "timing": 0.06},
+            },
+        },
+    },
+    # VW AP-1800S do Gol GTS 1989: 4 em linha, ordem 1-3-4-2, comando no cabeçote tocado por correia
+    # dentada, tuchos mecânicos (os hidráulicos só vieram no GTi 2.0) e carburador de corpo duplo.
+    # Sem ventoinha mecânica: a do radiador é elétrica, não acompanha o giro e passa quase todo o
+    # tempo desligada, então fica de fora (camada presa ao giro não serve para ela).
+    "golzera_quadrado_ap": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        # correia dentada: zumbido um pouco mais presente que o do Chevette (gira mais alto)
+        # (20 dentes na polia do virabrequim: estimativa)
+        "belt": {"teeth": 20, "db": (-30, -28, -27), "noise": 0.5},
+        "variants": {
+            "original": {
+                # tuchos mecânicos de copo, direto no comando: tique seco, mas abafado pela tampa
+                "valves": {"db": (-33, -35, -37), "tone": (2800, 4800)},
+                # carburador de corpo duplo com filtro: chiado de ar com o pé embaixo
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.28, "honk": 0.7, "hiss": 0.5,
+                          "hiss_lp": 3800, "db_load": (-29, -26, -25), "db_coast": (-44, -42, -40)},
+            },
+            "esportivo": {
+                # comando mais bravo e molas mais duras: tique mais forte e mais agudo
+                "valves": {"db": (-29, -31, -33), "tone": (3200, 5600)},
+                # o clássico do AP aspirado preparado: dois Weber 40 IDF de corpo duplo com cornetas,
+                # um corpo por cilindro (1-2 num, 3-4 no outro). Ronca grave e cresce no giro alto
+                "carbs": {"pairs": [(1, 2), (3, 4)], "runner_m": 0.40, "honk": 3.0, "hiss": 0.25,
+                          "hiss_lp": 3400, "db_load": (-18, -13, -11), "db_coast": (-40, -38, -36)},
+                "lope": {"depth_load": 0.14, "depth_coast": 0.32, "miss": 0.45, "timing": 0.05},
+            },
+        },
+    },
 }
 
 
@@ -359,12 +420,13 @@ def main(src, out, car_id, variant):
             rpm = cycles * 120.0 * SR / n
             rng = np.random.default_rng(1000 * b + (0 if load else 1) + 7)
 
-            fan_revs = int(round(car["fan"]["ratio"] * 2 * cycles))
             y = x.copy()
             if "lope" in v and b == 0:
                 lope = v["lope"]
                 y *= lope_gain(n, cycles, lope["depth_load" if load else "depth_coast"], rng, lope.get("miss", 0.6))
-            y += fan_layer(n, fan_revs, car["fan"], rng) * ref * db(car["fan"]["db"][b])
+            if "fan" in car:                            # ventoinha mecânica (presa ao giro)
+                fan_revs = int(round(car["fan"]["ratio"] * 2 * cycles))
+                y += fan_layer(n, fan_revs, car["fan"], rng) * ref * db(car["fan"]["db"][b])
             y += valve_layer(n, cycles, car["firing"], v["valves"], rng) * ref * db(v["valves"]["db"][b])
             timing = car.get("belt") or car.get("gears") or car.get("chain")
             for key in ("gears", "chain"):
