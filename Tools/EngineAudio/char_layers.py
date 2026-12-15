@@ -7,7 +7,8 @@ fica aqui, em camadas somadas aos 6 laços já prontos de uma variante:
 - válvulas: o tique dos balancins com tucho mecânico (folga de válvula), 8 por ciclo no Fusca;
 - assobio das ponteiras: o "fiiu" das ponteiras finas do silencioso original do Fusca;
 - dupla carburação: o ronco de admissão dos carburadores abertos (só com o pé embaixo);
-- comando bravo: a marcha lenta irregular, um ciclo mais forte que o outro.
+- comando bravo: a marcha lenta irregular, um ciclo mais forte que o outro;
+- correia dentada: o zumbido do comando no cabeçote tocado por correia (Chevette).
 
 Tudo é preso ao giro: cada laço tem um número inteiro de ciclos do motor e de voltas da
 ventoinha, e o ruído é gerado periódico (fase aleatória numa FFT do tamanho do laço). Por isso o
@@ -59,6 +60,36 @@ CHARS = {
             },
         },
     },
+    # GM/Opel 1.4 do Chevette 1974: 4 em linha refrigerado a água, ordem 1-3-4-2, comando no cabeçote
+    # de fluxo cruzado tocado por correia dentada (o primeiro nacional com isso) e Solex de corpo
+    # simples. Bem mais quieto que o Fusca: a água abafa, e o ruído mecânico é o zumbido da correia.
+    "chevettao_tubarao": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        # ventoinha do radiador na polia da bomba d'água (relação e número de pás: estimativas):
+        # sopro mais grave e mais baixo que a ventoinha do motor a ar, sem capa de chapa
+        "fan": {"ratio": 1.1, "blades": 4, "db": (-30, -28, -27), "hp": 150.0, "lp": 1800.0,
+                "whine": 0.25, "shroud": [(600, 2.0)]},
+        # correia dentada: zumbido no engrenamento (19 dentes na polia do virabrequim: estimativa)
+        "belt": {"teeth": 19, "db": (-31, -29, -28), "noise": 0.5},
+        "variants": {
+            "original": {
+                # comando no cabeçote com balancins: tique bem baixo, abafado pela tampa e pela água
+                "valves": {"db": (-36, -38, -40), "tone": (2600, 4200)},
+                # Solex de corpo simples: só um chiado de ar com o pé embaixo, sem ronco de corneta
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.30, "honk": 0.6, "hiss": 0.5,
+                          "hiss_lp": 3500, "db_load": (-30, -27, -26), "db_coast": (-44, -42, -40)},
+            },
+            "esportivo": {
+                # preparação no estilo Silpo: Weber 40 IDF de corpo duplo no lugar do Solex de 34 mm,
+                # cada corpo para dois cilindros (1-2 e 3-4), com cornetas: ronco de admissão grave
+                "valves": {"db": (-31, -33, -35), "tone": (3000, 5000)},
+                "carbs": {"pairs": [(1, 2), (3, 4)], "runner_m": 0.45, "honk": 3.0, "hiss": 0.22,
+                          "hiss_lp": 3000, "db_load": (-18, -14, -13), "db_coast": (-40, -38, -36)},
+                # comando mais bravo: lenta irregular, um pouco menos que a do Fusca preparado
+                "lope": {"depth_load": 0.14, "depth_coast": 0.32, "miss": 0.45, "timing": 0.05},
+            },
+        },
+    },
 }
 
 
@@ -107,10 +138,13 @@ def envelope(x, cutoff_hz):
 # ------------------------------------------------------------------------------------- camadas
 def fan_layer(n, revs, cfg, rng):
     """Ventoinha: chiado largo do ar, colorido pela capa de chapa e pulsado pela passagem das pás."""
+    hp = cfg.get("hp", 250.0)
+    lp = cfg.get("lp", 3500.0)
+
     def shape(f):
-        # ar turbulento: banda larga de ~250 Hz a ~3,5 kHz (a capa e a tampa abafam o agudo)
-        base = (f / 250.0) / np.sqrt(1.0 + (f / 250.0) ** 2) / (1.0 + (f / 3500.0) ** 2)
-        tint = 1.0 + sum(2.5 * resonance(f, f0, q) for f0, q in cfg["shroud"])
+        # ar turbulento: banda larga de ~250 Hz a ~3,5 kHz no Fusca (a capa e a tampa abafam o agudo)
+        base = (f / hp) / np.sqrt(1.0 + (f / hp) ** 2) / (1.0 + (f / lp) ** 2)
+        tint = 1.0 + sum(2.5 * resonance(f, f0, q) for f0, q in cfg.get("shroud", []))
         return base * tint
 
     air = periodic_noise(n, rng, shape)
@@ -118,7 +152,7 @@ def fan_layer(n, revs, cfg, rng):
     blade = 0.5 - 0.5 * np.cos(2 * np.pi * revs * cfg["blades"] * t / n)  # passagem das pás
     air *= 0.8 + 0.2 * blade
     # zumbido tonal fraco na passagem das pás (inteiro de períodos: emenda certa)
-    whine = np.sin(2 * np.pi * revs * cfg["blades"] * t / n) * 0.12
+    whine = np.sin(2 * np.pi * revs * cfg["blades"] * t / n) * cfg.get("whine", 0.12)
     y = air + whine
     return y / rms(y)
 
@@ -141,6 +175,21 @@ def valve_layer(n, cycles, firing, cfg, rng):
                 pos = int(round(((c + at) % cycles) * n / cycles + rng.normal(0, 0.0002 * SR)))
                 idx = (pos + np.arange(click_len)) % n
                 y[idx] += click * amp * (0.85 + 0.3 * rng.random())
+    return y / rms(y)
+
+
+def belt_layer(n, crank_revs, cfg, rng):
+    """Correia dentada do comando no cabeçote: zumbido no engrenamento dos dentes da polia do
+    virabrequim, que oscila um pouco a cada volta do comando (metade do giro)."""
+    t = np.arange(n)
+    teeth = crank_revs * cfg["teeth"]                  # dentes que passam no laço (inteiro)
+    cam = crank_revs // 2 if crank_revs % 2 == 0 else crank_revs
+    mesh = (np.sin(2 * np.pi * teeth * t / n) + 0.35 * np.sin(2 * np.pi * 2 * teeth * t / n + 0.7)
+            + 0.15 * np.sin(2 * np.pi * 3 * teeth * t / n + 1.9))
+    mesh *= 1.0 + 0.25 * np.sin(2 * np.pi * cam * t / n)
+    f_mesh = teeth * SR / n
+    hum = periodic_noise(n, rng, lambda f: resonance(f, f_mesh, 8) + 0.4 * resonance(f, 2 * f_mesh, 8))
+    y = mesh / rms(mesh) + cfg.get("noise", 0.6) * hum
     return y / rms(y)
 
 
@@ -245,6 +294,8 @@ def main(src, out, car_id, variant):
                 y *= lope_gain(n, cycles, lope["depth_load" if load else "depth_coast"], rng, lope.get("miss", 0.6))
             y += fan_layer(n, fan_revs, car["fan"], rng) * ref * db(car["fan"]["db"][b])
             y += valve_layer(n, cycles, car["firing"], v["valves"], rng) * ref * db(v["valves"]["db"][b])
+            if "belt" in car:
+                y += belt_layer(n, 2 * cycles, car["belt"], rng) * ref * db(car["belt"]["db"][b])
             if "whistle" in v:
                 w = v["whistle"]
                 lvl = w["db_load" if load else "db_coast"][b]
