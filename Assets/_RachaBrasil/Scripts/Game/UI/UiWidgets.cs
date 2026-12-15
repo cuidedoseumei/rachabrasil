@@ -56,14 +56,14 @@ namespace RachaBrasil.Game
         /// Seletor "&lt; Cor: Preto &gt;" com uma amostra da cor. Retorna o passo que o jogador
         /// deu (-1, 0 ou +1); quem chama decide se pinta na hora ou só mostra a cor.
         /// </summary>
-        public static int PaintStepper(Ui ui, Rect rect, CarData car, string paintId)
+        public static int PaintStepper(Ui ui, Rect rect, CarData car, string paintId, bool shortLabel = false)
         {
             if (car == null) return 0;
             float swatch = rect.height - 8f;
             ui.Box(new Rect(rect.x, rect.y + 4f, swatch, swatch), new Color(0f, 0f, 0f, 0.6f));
             ui.Box(new Rect(rect.x + 2f, rect.y + 6f, swatch - 4f, swatch - 4f), PaintColorOf(car, paintId));
             return ui.Stepper(new Rect(rect.x + swatch + 8f, rect.y, rect.width - swatch - 8f, rect.height),
-                "Cor: " + CarPaints.NameOf(paintId), true, 14);
+                (shortLabel ? "" : "Cor: ") + CarPaints.NameOf(paintId), true, shortLabel ? 13 : 14);
         }
 
         private static void DrawWheel(Ui ui, Sprite wheel, float cx, float cy, float width, float height)

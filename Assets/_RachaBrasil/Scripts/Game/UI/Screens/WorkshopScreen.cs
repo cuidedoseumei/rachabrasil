@@ -130,9 +130,9 @@ namespace RachaBrasil.Game
         private void DrawPaint(Rect rect, string shownPaint)
         {
             bool pending = paintPreview != null && paintPreview != build.paintId;
-            float buttonWidth = pending ? 150f : 0f;
+            float buttonWidth = pending ? 136f : 0f;
             int step = UiWidgets.PaintStepper(Ui, new Rect(rect.x, rect.y, rect.width - (pending ? buttonWidth + 6f : 0f), rect.height),
-                build.car, shownPaint);
+                build.car, shownPaint, pending);
             if (step != 0)
             {
                 string next = CarPaints.Step(shownPaint, step);
