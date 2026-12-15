@@ -11,11 +11,14 @@ namespace RachaBrasil.Game
     public sealed class MainMenuScreen : GameScreen
     {
         private CarData showcase;
+        private Color showcasePaint;
 
         public override void OnShow()
         {
             CarBuild active = Profile != null ? Profile.ActiveCar : null;
-            showcase = active != null ? active.car : Database.GetAvailableCar(App.Data.quickRace.carId);
+            CarBuild build = active ?? App.GetSandboxCar(App.Data.quickRace.carId);
+            showcase = build.car;
+            showcasePaint = build.PaintColor;
         }
 
         public override void OnBack()
@@ -76,7 +79,7 @@ namespace RachaBrasil.Game
                 Ui.Panel(panel);
                 Ui.Box(new Rect(panel.x, panel.yMax - 96f, panel.width, 96f), UiTheme.PanelDark);
                 Ui.Box(new Rect(panel.x, panel.yMax - 100f, panel.width, 4f), new Color(1f, 1f, 1f, 0.12f));
-                UiWidgets.DrawCar(Ui, new Rect(panel.x + 30f, panel.y + 40f, panel.width - 60f, panel.height - 150f), showcase);
+                UiWidgets.DrawCar(Ui, new Rect(panel.x + 30f, panel.y + 40f, panel.width - 60f, panel.height - 150f), showcase, false, showcasePaint);
                 Ui.Label(new Rect(panel.x + 20f, panel.yMax - 90f, panel.width - 40f, 34f), showcase.NameWithYear, 24, UiTheme.Text);
                 Ui.Label(new Rect(panel.x + 20f, panel.yMax - 56f, panel.width - 40f, 22f), UiWidgets.FactoryLine(showcase), 14,
                     UiTheme.TextDim, TextAnchor.MiddleLeft, false);

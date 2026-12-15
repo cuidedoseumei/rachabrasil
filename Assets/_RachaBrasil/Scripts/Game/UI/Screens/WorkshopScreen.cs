@@ -127,25 +127,31 @@ namespace RachaBrasil.Game
         /// <summary>Cor escolhida nas setas e ainda não paga (carreira); null = nenhuma.</summary>
         private string paintPreview;
 
-        private void DrawPaint(Rect rect, string shownPaint)
+        /// <summary>
+        /// Seletor de cor e, na carreira, a linha "PINTAR · R$ 1.200 / VOLTAR" embaixo dele (fora do
+        /// caminho das setas, para um clique a mais não cobrar sem querer). Retorna a altura usada.
+        /// </summary>
+        private float DrawPaint(Rect rect, string shownPaint)
         {
             bool pending = paintPreview != null && paintPreview != build.paintId;
-            float buttonWidth = pending ? 150f : 0f;
-            int step = UiWidgets.PaintStepper(Ui, new Rect(rect.x, rect.y, rect.width - (pending ? buttonWidth + 6f : 0f), rect.height),
-                build.car, shownPaint);
+            int step = UiWidgets.PaintStepper(Ui, rect, build.car, shownPaint);
             if (step != 0)
             {
                 string next = CarPaints.Step(shownPaint, step);
                 string reason;
                 if (workshop.IsSandbox) workshop.Paint(next, out reason);
                 else paintPreview = next == build.paintId ? null : next;
-                return;
             }
 
-            if (!pending) return;
+            if (!pending) return rect.height + 6f;
+
+            float y = rect.yMax + 6f;
+            float cancelWidth = 96f;
             int cost = workshop.PaintCost;
-            if (Ui.Button(new Rect(rect.xMax - buttonWidth, rect.y, buttonWidth, rect.height), "PINTAR · " + Money(cost),
-                    ButtonKind.Primary, workshop.Money >= cost, 12))
+            bool affordable = workshop.Money >= cost;
+            if (Ui.Button(new Rect(rect.x, y, rect.width - cancelWidth - 6f, rect.height),
+                    affordable ? "PINTAR · " + Money(cost) : "PINTAR · faltam " + Money(cost - workshop.Money),
+                    ButtonKind.Primary, affordable, 13))
             {
                 string reason;
                 string name = CarPaints.NameOf(paintPreview);
@@ -156,6 +162,10 @@ namespace RachaBrasil.Game
                 }
                 else App.Toast(reason, UiTheme.Red);
             }
+
+            if (Ui.Button(new Rect(rect.xMax - cancelWidth, y, cancelWidth, rect.height), "VOLTAR", ButtonKind.Normal, true, 12))
+                paintPreview = null;
+            return rect.height * 2f + 12f;
         }
 
         private void DrawSummary(Rect rect)
@@ -171,8 +181,7 @@ namespace RachaBrasil.Game
             UiWidgets.DrawCar(Ui, new Rect(inner.x + 40f, y + 8f, w - 80f, 62f), build.car, build.TireType == TireType.Slick,
                 UiWidgets.PaintColorOf(build.car, shownPaint));
             y += 84f;
-            DrawPaint(new Rect(inner.x, y, w, 30f), shownPaint);
-            y += 36f;
+            y += DrawPaint(new Rect(inner.x, y, w, 30f), shownPaint);
 
             DynoResult dyno = summary.dyno;
             UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Potência",
