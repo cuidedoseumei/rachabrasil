@@ -182,7 +182,8 @@ namespace RachaBrasil.Physics
                     "× o volume da gasolina — instale bicos de alta vazão."));
             }
 
-            // Mapa de injeção mexido: pobre esquenta e detona, rico demais perde potência.
+            // Mapa da injeção: pobre esquenta e detona; rico demais e ponto atrasado (como o mapa padrão
+            // que o módulo gera) deixam potência na mesa.
             if (s.ecuActive)
             {
                 float leanest = MinFuelPctUnderLoad(s);
@@ -191,16 +192,26 @@ namespace RachaBrasil.Physics
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.MisturaPobreNoMapa,
                         leanest <= -15f ? WarningSeverity.Critico : WarningSeverity.Atencao,
-                        "Mapa de injeção " + F0(-leanest) + "% mais pobre que o padrão em carga total (lambda " +
-                        F2(LambdaFor(s, leanest)) + "). Rende um pouco mais, mas esquenta a câmara e chama detonação."));
+                        "Mistura pobre em carga total no mapa de injeção (lambda " + F2(LambdaFor(s, leanest)) +
+                        "). Rende um pouco mais, mas esquenta a câmara e chama detonação."));
                 }
 
-                if (richest >= 15f && MixturePowerMult(s, richest) < 0.97f)
+                float richLoss = 1f - MixturePowerMult(s, richest) / MixturePowerMult(s, BestPowerFuelPct(s));
+                if (LambdaFor(s, richest) < 0.74f && richLoss > 0.03f)
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.MisturaRicaNoMapa, WarningSeverity.Info,
-                        "Mapa de injeção " + F0(richest) + "% mais rico que o padrão (lambda " + F2(LambdaFor(s, richest)) +
-                        "): seguro, mas afoga o motor e perde " + F0((1f - MixturePowerMult(s, richest)) * 100f) +
-                        "% de potência nessa faixa."));
+                        "Mistura rica em carga total no mapa de injeção (lambda " + F2(LambdaFor(s, richest)) +
+                        "): segura, mas afoga o motor e perde " + F0(richLoss * 100f) +
+                        "% de potência nessa faixa. Empobrecer o mapa (de olho na lambda e na detonação) rende mais."));
+                }
+
+                float knockMargin = -MaxKnockIndexDeg(s);
+                float peakTiming = EcuTimingDeg(s, s.dynoPeakPowerRpm, s.targetBoostBar);
+                if (knockMargin >= 4f && peakTiming < PhysicsConstants.TimingGainMaxDeg - 0.5f)
+                {
+                    warnings.Add(new BuildWarning(BuildWarningType.PontoAtrasadoNoMapa, WarningSeverity.Info,
+                        "Ponto de ignição conservador: sobram " + F0(knockMargin) +
+                        "° até a detonação em carga total. Adiantar o mapa de ignição rende mais potência."));
                 }
             }
 

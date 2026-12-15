@@ -3,12 +3,14 @@ using RachaBrasil.Data;
 using RachaBrasil.Garage;
 using RachaBrasil.Physics;
 using RachaBrasil.Save;
+using RachaBrasil.Tuning;
 using UnityEngine;
 
 namespace RachaBrasil.Tests
 {
     /// <summary>
-    /// Mapas da injeção programável: o mapa padrão não muda nada, e cada mapa mexe no motor do jeito
+    /// Mapas da injeção programável: sem mapa base o padrão não muda nada; o mapa padrão que o módulo
+    /// gera ao montar a injeção rende no máximo 80% do acertado; e cada mapa mexe no motor do jeito
     /// prometido (pobre rende e detona, rico protege, ponto por tempo e rotação por tempo seguram a
     /// patinação, pressão por marcha, shift light, 2-step e o save).
     /// </summary>
@@ -39,7 +41,7 @@ namespace RachaBrasil.Tests
         // ------------------------------------------------------------ mapa padrão
 
         [Test]
-        public void DefaultMap_ChangesNothing()
+        public void NeutralDefaultMap_ChangesNothing()
         {
             CarBuild build = TestGarage.GolzeraTurbo(1.2f, true);
             VehicleSpec withMap = Spec(build);
@@ -67,6 +69,150 @@ namespace RachaBrasil.Tests
             Assert.IsFalse(s.ecuActive);
             Assert.AreEqual(0, TuningRules.GetLimits(build).ecuTier);
             Assert.AreEqual(-20f, build.tune.ecu.fuelByRpmPct[5], "o mapa fica guardado para quando voltar o módulo");
+        }
+
+        // --------------------------------------------- mapa padrão gerado pelo módulo
+
+        private static TuningManager Workshop(CarBuild build)
+        {
+            return new TuningManager(TestGarage.Database, build, null, TestGarage.Velopark, RaceDistance.M201);
+        }
+
+        private static float PeakPowerCv(CarBuild build)
+        {
+            TuningRules.ClampTune(build);
+            return CarPhysicsCalculator.BuildSpec(build, null).dynoPeakPowerCv;
+        }
+
+        /// <summary>Acerta os mapas por rotação no melhor ponto de cada giro, como um bom preparador.</summary>
+        private static void TuneToBest(CarBuild build)
+        {
+            TuningRules.ClampTune(build);
+            VehicleSpec s = CarPhysicsCalculator.BuildSpec(build, null);
+            EcuMap ecu = build.tune.ecu;
+            for (int i = 0; i < EcuMap.RpmPoints; i++)
+            {
+                float rpm = s.ecuRpmAxis[i];
+                float fuel, ignition;
+                CarPhysicsCalculator.BestEcuTorqueKgfm(s, rpm, CarPhysicsCalculator.SteadyBoostBar(s, rpm, 1f), out fuel, out ignition);
+                ecu.fuelByRpmPct[i] = fuel - ecu.baseFuelByRpmPct[i];
+                ecu.ignitionByRpmDeg[i] = ignition - ecu.baseIgnitionByRpmDeg[i];
+                Assert.That(ecu.fuelByRpmPct[i], Is.InRange(EcuMap.FuelPctMin, EcuMap.FuelPctMax), "a tabela alcança o acerto");
+                Assert.That(ecu.ignitionByRpmDeg[i], Is.InRange(EcuMap.IgnitionRpmMinDeg, EcuMap.IgnitionRpmMaxDeg), "a tabela alcança o acerto");
+            }
+
+            TuningRules.ClampTune(build);
+        }
+
+        [Test]
+        public void InstallingTheInjection_DefaultMapGivesAtMost80Percent_UntilTuned()
+        {
+            foreach (string carId in new[] { "fusqueta_1600", "golzera_quadrado_ap", "opalao_4100" })
+            {
+                CarBuild build = TestGarage.Build(carId);
+                string reason;
+                Assert.IsTrue(Workshop(build).BuyOrInstall(TestGarage.Database.GetPart("injecao_programavel"), out reason), reason);
+
+                EcuMap ecu = build.tune.ecu;
+                Assert.IsTrue(ecu.HasBaseMap, carId + ": o módulo gera o mapa padrão ao ser montado");
+                Assert.IsTrue(ecu.IsDefault, carId);
+
+                float padrao = PeakPowerCv(build);
+                TuneToBest(build);
+                float acertado = PeakPowerCv(build);
+                Assert.LessOrEqual(padrao, acertado * EcuMap.DefaultMapPerformance, carId + ": mapa padrão no máximo 80%");
+                Assert.Greater(padrao, acertado * 0.75f, carId + ": o mapa padrão anda, só não rende tudo");
+            }
+        }
+
+        [Test]
+        public void GeneratedDefaultMap_IsRichRetardedAndSafe_AtEveryRpm()
+        {
+            CarBuild build = TestGarage.GolzeraTurbo(1.2f, true);
+            Assert.IsTrue(CarPhysicsCalculator.GenerateDefaultEcuMap(build));
+            VehicleSpec s = CarPhysicsCalculator.BuildSpec(build, null);
+
+            for (int i = 0; i < EcuMap.RpmPoints; i++)
+            {
+                float rpm = s.ecuRpmAxis[i];
+                float boost = CarPhysicsCalculator.SteadyBoostBar(s, rpm, 1f);
+                float lean;
+                float torque = CarPhysicsCalculator.EngineTorqueKgfm(s, rpm, boost, 1f, out lean);
+                float fuel, ignition;
+                float best = CarPhysicsCalculator.BestEcuTorqueKgfm(s, rpm, boost, out fuel, out ignition);
+
+                Assert.LessOrEqual(torque, best * EcuMap.DefaultMapPerformance + 1e-3f, "torque a " + rpm);
+                Assert.LessOrEqual(CarPhysicsCalculator.KnockIndexDeg(s, rpm, boost, lean, 0f), 0f, "não detona a " + rpm);
+                Assert.Less(CarPhysicsCalculator.ReadEcu(s, rpm, boost).lambda, 0.75f, "rico a " + rpm);
+                Assert.Less(build.tune.ecu.baseIgnitionByRpmDeg[i], ignition, "atrasado a " + rpm);
+            }
+        }
+
+        [Test]
+        public void DefaultMap_HintsThatThereIsPowerLeft()
+        {
+            CarBuild build = TestGarage.GolzeraTurbo(1.2f, true);
+            CarPhysicsCalculator.GenerateDefaultEcuMap(build);
+            PerformanceSummary summary = CarPhysicsCalculator.Evaluate(build, TestGarage.Velopark, RaceDistance.M201);
+            Assert.IsTrue(TestGarage.HasWarning(summary, BuildWarningType.MisturaRicaNoMapa));
+            Assert.IsTrue(TestGarage.HasWarning(summary, BuildWarningType.PontoAtrasadoNoMapa));
+        }
+
+        [Test]
+        public void DefaultMap_FollowsNewParts_ButThePlayersMapStays()
+        {
+            CarBuild build = TestGarage.Build("golzera_quadrado_ap");
+            TuningManager workshop = Workshop(build);
+            string reason;
+            Assert.IsTrue(workshop.BuyOrInstall(TestGarage.Database.GetPart("injecao_programavel"), out reason), reason);
+            float naBase = build.tune.ecu.baseFuelByRpmPct[5];
+
+            // Ainda no padrão: o módulo refaz o mapa padrão para a turbina.
+            Assert.IsTrue(workshop.BuyOrInstall(TestGarage.Database.GetPart("turbina_pequena"), out reason), reason);
+            Assert.IsTrue(build.tune.ecu.IsDefault);
+            Assert.AreNotEqual(naBase, build.tune.ecu.baseFuelByRpmPct[5], "mapa padrão novo para o motor turbo");
+
+            // Mapa próprio: trocar peça não mexe nele.
+            build.tune.ecu.fuelByRpmPct[5] = -6f;
+            workshop.ApplyEcu();
+            float[] turboBase = (float[])build.tune.ecu.baseIgnitionByRpmDeg.Clone();
+            Assert.IsTrue(workshop.BuyOrInstall(TestGarage.Database.GetPart("cambio_forjado"), out reason), reason);
+            Assert.AreEqual(-6f, build.tune.ecu.fuelByRpmPct[5], 1e-4f);
+            CollectionAssert.AreEqual(turboBase, build.tune.ecu.baseIgnitionByRpmDeg);
+
+            // GERAR MAPA PADRÃO volta para o mapa padrão das peças montadas.
+            workshop.ResetEcu();
+            Assert.IsTrue(build.tune.ecu.IsDefault);
+            Assert.IsTrue(build.tune.ecu.HasBaseMap);
+        }
+
+        [Test]
+        public void ReadyMadeCars_KeepTheNeutralMap()
+        {
+            CarBuild build = RachaBrasil.Career.BuildPresets.Create(TestGarage.Database, TestGarage.Database.GetCar("golzera_quadrado_ap"),
+                RachaBrasil.Career.CarPrep.TurboForte);
+            Assert.IsFalse(build.tune.ecu.HasBaseMap, "adversários e carros prontos vêm acertados como antes");
+        }
+
+        [Test]
+        public void Save_KeepsTheGeneratedDefaultMap()
+        {
+            CarBuild build = TestGarage.GolzeraTurbo(1.2f, true);
+            CarPhysicsCalculator.GenerateDefaultEcuMap(build);
+            float[] fuel = (float[])build.tune.ecu.baseFuelByRpmPct.Clone();
+            float[] ignition = (float[])build.tune.ecu.baseIgnitionByRpmDeg.Clone();
+
+            string json = JsonUtility.ToJson(SaveMapper.ToSaved(build));
+            EcuMap back = SaveMapper.ToBuild(JsonUtility.FromJson<SavedCar>(json), TestGarage.Database).tune.ecu;
+            Assert.IsTrue(back.HasBaseMap);
+            CollectionAssert.AreEqual(fuel, back.baseFuelByRpmPct);
+            CollectionAssert.AreEqual(ignition, back.baseIgnitionByRpmDeg);
+
+            // Save de antes do mapa base: o JsonUtility devolve vetor vazio, que vira "sem mapa base".
+            back.baseFuelByRpmPct = new float[0];
+            back.baseIgnitionByRpmDeg = new float[0];
+            back.Sanitize(build.car.GearCount);
+            Assert.IsFalse(back.HasBaseMap);
         }
 
         // ------------------------------------------------------------------ mistura

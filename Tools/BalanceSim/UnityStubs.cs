@@ -85,6 +85,7 @@ namespace UnityEngine
         public static float Sqrt(float a) { return (float)Math.Sqrt(a); }
         public static float Round(float a) { return (float)Math.Round(a, MidpointRounding.ToEven); }
         public static float Ceil(float a) { return (float)Math.Ceiling(a); }
+        public static float Floor(float a) { return (float)Math.Floor(a); }
         public static int RoundToInt(float a) { return (int)Math.Round(a, MidpointRounding.ToEven); }
         public static int FloorToInt(float a) { return (int)Math.Floor(a); }
         public static int CeilToInt(float a) { return (int)Math.Ceiling(a); }

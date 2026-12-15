@@ -375,7 +375,8 @@ namespace RachaBrasil.Game
             if (Ui.Button(new Rect(rect.xMax - 286f, y, 286f, 44f), "GERAR MAPA PADRÃO", ButtonKind.Normal, !Ecu.IsDefault, 14))
             {
                 App.Confirm("Gerar o mapa padrão?",
-                    "Zera os mapas de injeção e ignição, o 2-step, as compensações por tempo, a pressão por marcha e o shift light. " +
+                    "O módulo gera um mapa seguro para as peças montadas: rico e com ponto atrasado, rende no máximo 80% do que o " +
+                    "motor dá com o mapa acertado. Zera os mapas de injeção e ignição, o 2-step, as compensações por tempo, a pressão por marcha e o shift light. " +
                     "Corte de giro, two-step, pressão e relações não mudam.", "GERAR", () =>
                     {
                         workshop.ResetEcu();
@@ -680,12 +681,16 @@ namespace RachaBrasil.Game
             };
         }
 
-        /// <summary>Ponto do mapa padrão (só para mostrar em graus absolutos, como no módulo).</summary>
-        private float BaseIgnitionDeg(float rpm)
+        /// <summary>
+        /// Ponto do mapa padrão (só para mostrar em graus absolutos, como no módulo): a curva de referência
+        /// do motor mais o atraso do mapa padrão que o módulo gerou.
+        /// </summary>
+        private float BaseIgnitionDeg(float rpm, int cell)
         {
             float top = build.HasTurbo ? 24f : 32f;
             float t = Mathf.InverseLerp(build.car.engine.idleRpm, build.car.engine.naPeakTorqueRpm, rpm);
-            return Mathf.Round(Mathf.Lerp(12f, top, t) * 2f) / 2f;
+            float generated = Ecu.HasBaseMap && cell >= 0 && cell < Ecu.baseIgnitionByRpmDeg.Length ? Ecu.baseIgnitionByRpmDeg[cell] : 0f;
+            return Mathf.Round((Mathf.Lerp(12f, top, t) + generated) * 2f) / 2f;
         }
 
         private TableDef IgnitionRpmTable(VehicleSpec spec, EcuMap ecu)
@@ -694,13 +699,14 @@ namespace RachaBrasil.Game
             return new TableDef
             {
                 title = "Mapa principal de ignição · por rotação",
-                help = "Ponto em graus antes do PMS. Cada grau a mais que o padrão dá ~0,6% de torque (até 6°) e um grau " +
-                       "de detonação; cada grau a menos tira ~1,2%. Ajuste rápido: " + Signed(Tune.ignitionTimingDeg, 1, "°") + ".",
+                help = "Ponto em graus antes do PMS. O mapa padrão vem atrasado: cada grau adiantado rende ~1,2% de torque até " +
+                       "o ponto ideal (perto da detonação) e soma um grau de detonação. Ajuste rápido: " +
+                       Signed(Tune.ignitionTimingDeg, 1, "°") + ".",
                 axisUnit = "rpm",
                 axisLabels = Labels(axis, 0),
                 get = i => ecu.ignitionByRpmDeg[i],
                 set = (i, v) => ecu.ignitionByRpmDeg[i] = v,
-                displayBase = i => BaseIgnitionDeg(axis[i]),
+                displayBase = i => BaseIgnitionDeg(axis[i], i),
                 min = EcuMap.IgnitionRpmMinDeg,
                 max = EcuMap.IgnitionRpmMaxDeg,
                 step = 0.5f,
@@ -709,7 +715,7 @@ namespace RachaBrasil.Game
                 markerCell = Nearest(axis, spec.dynoPeakPowerRpm),
                 markerLabel = "pico de potência",
                 readoutLabel = "vs. padrão",
-                readout = i => Signed(ReadAt(spec, axis[i]).timingDeg, 1, "°"),
+                readout = i => Signed(ReadAt(spec, axis[i]).timingVsDefaultDeg, 1, "°"),
                 readoutColor = i => UiTheme.TextDim,
                 readout2Label = "Detonação",
                 readout2 = i => KnockText(ReadAt(spec, axis[i]).knockDeg),
