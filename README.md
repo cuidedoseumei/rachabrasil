@@ -206,6 +206,10 @@ O terminal lista quais carros já têm projeto. O passo a passo para fazer um ca
 |---|---|
 | ![Dodjão](docs/previa/17_dodjao_projeto.png) | ![Kadettão](docs/previa/18_kadettao_projeto.png) |
 
+| Golzera Quadrado AP (1989) |
+|---|
+| ![Golzera](docs/previa/19_golzera_projeto.png) |
+
 ## Exemplo de uso do motor de física
 
 ```csharp
