@@ -88,26 +88,22 @@ namespace RachaBrasil.Physics
 
             // -------------------------------------------------------------- giro
             // O giro acompanha a RODA de tração (que pode estar girando mais rápido que o chão).
-            // Na 1ª marcha a embreagem patina logo após a largada: o giro não cai abaixo de um piso
-            // que decai a partir do giro de saída.
+            // Na 1ª marcha, logo depois da largada, a embreagem patina: o motor gira solto, acima da
+            // roda, e só passa para o câmbio o torque da embreagem (veja ClutchTorqueKgfm). Ela casa
+            // quando a roda alcança o giro do motor.
             float radius = s.tireRadiusM;
             float ratio = s.gearRatios[st.gear - 1] * s.finalDrive;
             float rpmPerMs = 60f * ratio / (2f * Mathf.PI * radius);
             float speed = st.speedMs;
             if (st.wheelSpeedMs < speed) st.wheelSpeedMs = speed;
 
-            float floorRpm = ClutchFloorRpm(s, st);
-            // Ponto por tempo atrasado: o motor perde força contra a embreagem e o giro cai mais rápido.
-            float timeTiming = TimeTimingDeg(s, st.time);
-            if (timeTiming < 0f && floorRpm > s.idleRpm)
-                floorRpm = s.idleRpm + (floorRpm - s.idleRpm) * TimingMult(timeTiming);
-            // Rotação por tempo: a injeção corta ignição e segura o giro do motor na curva, então a
-            // embreagem patinando arrasta a roda mais devagar (menos patinação logo depois da largada).
-            if (s.ecuRpmByTime != null)
-                floorRpm = Mathf.Max(s.idleRpm, Mathf.Min(floorRpm, TimeRpmLimit(s, st.time)));
             float coupledRpm = st.wheelSpeedMs * rpmPerMs;
-            bool clutchSlipping = coupledRpm < floorRpm;
-            float rpm = Mathf.Max(coupledRpm, floorRpm);
+            if (!st.clutchLocked && (st.gear > 1 || st.broken || shifting || coupledRpm >= st.rpm ||
+                                     st.clutchRefTorqueKgfm <= 0f))
+                st.clutchLocked = true;
+            bool clutchSlipping = !st.clutchLocked;
+            float timeTiming = TimeTimingDeg(s, st.time);
+            float rpm = clutchSlipping ? st.rpm : coupledRpm;
             st.onLimiter = !st.broken && rpm >= s.revLimitRpm;
             if (rpm > s.revLimitRpm) rpm = s.revLimitRpm;
             if (st.broken) rpm = Mathf.MoveTowards(st.rpm, 0f, 5000f * dt);
@@ -135,8 +131,20 @@ namespace RachaBrasil.Physics
                 }
             }
 
-            float driveTorque = torque;
+            // Embreagem patinando: o câmbio recebe o torque dela; o que sobra (ou falta) do motor
+            // acelera (ou derruba) o giro do motor. Pressão no two-step vira força na saída e o
+            // motor fica no giro, com a turbina cheia; pouca força derruba o giro (o carro "morre").
+            float clutchTorque = clutchSlipping ? ClutchTorqueKgfm(s, st, rpm) : 0f;
+            float driveTorque = clutchSlipping ? clutchTorque : torque;
             if (shifting) driveTorque = s.powerShift ? torque * PhysicsConstants.PowerShiftTorqueFactor : 0f;
+            st.driveTorqueKgfm = driveTorque;
+            if (clutchSlipping)
+            {
+                float slipOmega = Mathf.Max(0f, rpm - coupledRpm) * 2f * Mathf.PI / 60f;
+                st.clutchSlipEnergyKj += clutchTorque * PhysicsConstants.KgfmToNm * slipOmega * dt / 1000f;
+                float engineAccel = (torque - clutchTorque) * PhysicsConstants.KgfmToNm / Mathf.Max(s.engineInertia, 0.01f);
+                st.rpm = Mathf.Clamp(rpm + engineAccel * dt * 60f / (2f * Mathf.PI), s.idleRpm, s.revLimitRpm);
+            }
             float engineForce = driveTorque * PhysicsConstants.KgfmToNm * ratio * s.drivetrainEfficiency / radius;
 
             // ------------------------------------------------------- resistências
@@ -176,8 +184,7 @@ namespace RachaBrasil.Physics
             {
                 // Patinando: atrito cinético < estático, e piora quanto maior o escorregamento.
                 float slipRatio = (st.wheelSpeedMs - speed) / (speed + PhysicsConstants.SlipReferenceSpeedMs);
-                float tractionForce = tractionLimit *
-                                      (1f - s.spinLoss * Mathf.Clamp01(slipRatio / PhysicsConstants.SlipSaturation));
+                float tractionForce = tractionLimit * SpinGripFactor(s, slipRatio);
                 accel = (tractionForce - resistance) / carMass;
 
                 // O que sobra de força acelera a roda e o motor: o giro dispara rumo ao corte.
@@ -186,7 +193,7 @@ namespace RachaBrasil.Physics
                 if (clutchSlipping)
                 {
                     // A embreagem arrasta a roda no máximo até o giro do motor.
-                    float clutchSpeed = floorRpm / rpmPerMs;
+                    float clutchSpeed = st.rpm / rpmPerMs;
                     if (newWheelSpeed > clutchSpeed) newWheelSpeed = Mathf.Max(clutchSpeed, st.wheelSpeedMs);
                 }
 
@@ -222,7 +229,11 @@ namespace RachaBrasil.Physics
             if (newSpeed > st.maxSpeedMs) st.maxSpeedMs = newSpeed;
 
             if (!st.broken && !st.finished)
-                AccumulateStress(s, st, rpm, torque, lean, mu, st.wheelSpinning, throttle, dt);
+            {
+                float gearboxTorque = clutchSlipping ? clutchTorque : torque;
+                float tyreTorque = tractionLimit * radius / (ratio * s.drivetrainEfficiency) / PhysicsConstants.KgfmToNm;
+                AccumulateStress(s, st, rpm, torque, gearboxTorque, tyreTorque, lean, st.wheelSpinning, throttle, dt);
+            }
         }
 
         /// <summary>Inércia de cada roda de tração (kg·m²); specs antigos sem o valor usam o padrão.</summary>
@@ -237,13 +248,30 @@ namespace RachaBrasil.Physics
             return s.engineInertia * totalRatio * totalRatio / (s.tireRadiusM * s.tireRadiusM);
         }
 
-        /// <summary>Giro mínimo na 1ª marcha logo após a largada (embreagem patinando).</summary>
-        private static float ClutchFloorRpm(VehicleSpec s, RunState st)
+        /// <summary>
+        /// Torque (kgfm, lado do motor) que a embreagem da largada passa enquanto patina:
+        /// torque do motor na largada × agarre da peça × (giro / giro de largada)² × (1 + aperto × t).
+        /// Ela aperta se o motor sobe e alivia se ele cai, então o motor fica perto do giro de
+        /// largada; com o tempo o platô fecha e ela casa. Cerâmica agarra mais e casa rápido;
+        /// multidisco desliza e deixa o motor no giro com a turbina cheia.
+        /// </summary>
+        public static float ClutchTorqueKgfm(VehicleSpec s, RunState st, float engineRpm)
         {
-            float floorRpm = s.idleRpm;
-            if (st.gear == 1 && st.launchRpm > s.idleRpm)
-                floorRpm += (st.launchRpm - s.idleRpm) * Mathf.Exp(-st.time / PhysicsConstants.ClutchSlipTauSec);
-            return floorRpm;
+            float rpmRatio = engineRpm / Mathf.Max(st.launchRpm, 1f);
+            return st.clutchRefTorqueKgfm * Mathf.Pow(Mathf.Max(rpmRatio, 0f), PhysicsConstants.ClutchRpmExponent) *
+                   (1f + s.clutchClampPerSec * st.time);
+        }
+
+        /// <summary>
+        /// Fração do atrito máximo com o pneu escorregando: até <see cref="PhysicsConstants.TireOptimalSlip"/>
+        /// ele dá tudo; daí até <see cref="PhysicsConstants.SlipSaturation"/> cai até o cinético
+        /// (1 − perda por patinação do pneu).
+        /// </summary>
+        public static float SpinGripFactor(VehicleSpec s, float slipRatio)
+        {
+            float over = (slipRatio - PhysicsConstants.TireOptimalSlip) /
+                         (PhysicsConstants.SlipSaturation - PhysicsConstants.TireOptimalSlip);
+            return 1f - s.spinLoss * Mathf.Clamp01(over);
         }
 
         private static void StepStaged(VehicleSpec s, RunState st, DriverInput input, float throttle, float dt)
@@ -268,6 +296,11 @@ namespace RachaBrasil.Physics
                 st.launched = true;
                 st.launchRpm = st.rpm;
                 st.launchedOnTwoStep = twoStep;
+                // A embreagem passa o torque que o motor faz no giro e na pressão da largada.
+                float launchLean;
+                st.clutchRefTorqueKgfm = s.clutchGrab *
+                                         Mathf.Max(0f, EngineTorqueKgfm(s, st.rpm, st.boostBar, 1f, out launchLean, TimeTimingDeg(s, 0f)));
+                st.clutchLocked = false;
                 st.time = 0f;
                 st.twoStepActive = false;
             }

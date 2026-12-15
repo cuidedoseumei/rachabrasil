@@ -107,7 +107,9 @@ namespace RachaBrasil.Game
                     UiWidgets.SeverityColor(worst.severity), TextAnchor.UpperLeft, false);
 
             Ui.Label(new Rect(wearRect.x, wearRect.y, wearRect.width, 22f), "ESTADO DAS PEÇAS", 12, UiTheme.Yellow);
-            float used = UiWidgets.ConditionBars(Ui, new Rect(wearRect.x, wearRect.y + 26f, wearRect.width, 160f), build);
+            // Nove peças: as linhas encolhem se o painel for baixo, para a linha da revisão caber.
+            float rowHeight = Mathf.Clamp((wearRect.height - 26f - 26f) / GameEnumExtensions.PartSlotCount, 16f, 22f);
+            float used = UiWidgets.ConditionBars(Ui, new Rect(wearRect.x, wearRect.y + 26f, wearRect.width, rowHeight * GameEnumExtensions.PartSlotCount), build, rowHeight);
             int repair = build.GetTotalRepairCost();
             if (repair > 0)
                 Ui.Label(new Rect(wearRect.x, wearRect.y + 30f + used, wearRect.width, 22f),
@@ -720,9 +722,9 @@ namespace RachaBrasil.Game
             y = inner.y;
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
             {
-                var slot = (PartSlot)i;
-                float before = outcome.conditionBefore[i];
-                float after = outcome.conditionAfter[i];
+                var slot = GameEnumExtensions.PartSlotDisplayOrder[i];
+                float before = outcome.conditionBefore[(int)slot];
+                float after = outcome.conditionAfter[(int)slot];
                 Ui.Label(new Rect(inner.x, y, inner.width * 0.34f, 26f), UiWidgets.ShortSlot(slot), 14, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
                 var bar = new Rect(inner.x + inner.width * 0.34f, y + 8f, inner.width * 0.36f, 10f);
                 Ui.Bar(bar, before, UiTheme.WithAlpha(UiTheme.Red, 0.8f)); // a ponta vermelha é o que se perdeu

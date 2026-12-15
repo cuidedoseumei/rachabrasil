@@ -112,6 +112,14 @@ namespace RachaBrasil.Physics
         public int gearCount;
         public float shiftTimeSec;
         public bool powerShift;
+
+        // Embreagem (o jeito que ela agarra na largada)
+        /// <summary>Torque que ela passa no giro de largada ÷ torque do motor ali (1 = segura o giro).</summary>
+        public float clutchGrab = 1f;
+        /// <summary>Quanto a capacidade sobe por segundo depois de soltar (platô fechando).</summary>
+        public float clutchClampPerSec = 1f;
+        /// <summary>Multiplica o tranco de largada no câmbio.</summary>
+        public float clutchShockMult = 1f;
         public float drivetrainEfficiency;
         /// <summary>Giro ideal de troca para cada marcha (índice 0 = 1ª). Alimenta a Shift Light.</summary>
         public float[] shiftRpm;
@@ -294,6 +302,17 @@ namespace RachaBrasil.Physics
         public bool twoStepActive;
         /// <summary>Largou soltando o two-step: a pressão de largada e a rampa só valem assim.</summary>
         public bool launchedOnTwoStep;
+        /// <summary>
+        /// Torque (kgfm, lado do motor) que a embreagem passa no giro de largada: o torque do motor
+        /// no giro e na pressão em que o carro largou. Mais pressão no two-step = mais força na saída.
+        /// </summary>
+        public float clutchRefTorqueKgfm;
+        /// <summary>A embreagem da largada já casou (motor e roda no mesmo giro). Só volta na próxima puxada.</summary>
+        public bool clutchLocked;
+        /// <summary>Energia dissipada patinando a embreagem (kJ): é o que gasta o disco.</summary>
+        public float clutchSlipEnergyKj;
+        /// <summary>Torque (kgfm, lado do motor) passando pelo câmbio neste passo: o da embreagem enquanto ela patina.</summary>
+        public float driveTorqueKgfm;
         public bool wheelSpinning;
         /// <summary>Frente levantando (empinada) — a câmera usa para empinar a carroceria.</summary>
         public bool frontLifting;

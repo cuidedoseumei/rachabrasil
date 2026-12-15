@@ -128,13 +128,13 @@ namespace RachaBrasil.Game
             return numbers + "Tração " + car.Drivetrain.ToLabel().ToLower() + (car.engine.factoryTurbo ? " · Turbo de fábrica" : "");
         }
 
-        /// <summary>Barras de condição das 7 peças, uma por linha. Devolve a altura usada.</summary>
+        /// <summary>Barras de condição das peças, uma por linha. Devolve a altura usada.</summary>
         public static float ConditionBars(Ui ui, Rect rect, CarBuild build, float rowHeight = 22f)
         {
             float y = rect.y;
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
             {
-                var slot = (PartSlot)i;
+                var slot = GameEnumExtensions.PartSlotDisplayOrder[i];
                 float condition = build.GetCondition(slot);
                 ui.Label(new Rect(rect.x, y, rect.width * 0.46f, rowHeight), ShortSlot(slot), 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
                 var bar = new Rect(rect.x + rect.width * 0.46f, y + rowHeight * 0.5f - 5f, rect.width * 0.38f, 10f);
@@ -166,6 +166,7 @@ namespace RachaBrasil.Game
                 case PartSlot.Cambio: return "Câmbio";
                 case PartSlot.Suspensao: return "Suspensão";
                 case PartSlot.Paraquedas: return "Paraquedas";
+                case PartSlot.Embreagem: return "Embreagem";
                 default: return "Pneus";
             }
         }

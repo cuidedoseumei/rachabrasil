@@ -39,7 +39,9 @@ namespace RachaBrasil.Data
         Suspensao = 5,
         Pneus = 6,
         /// <summary>Opcional (pode ficar vazio). Abre sozinho depois da chegada.</summary>
-        Paraquedas = 7
+        Paraquedas = 7,
+        /// <summary>Embreagem: o jeito que ela agarra na largada (veio depois; por isso o 8).</summary>
+        Embreagem = 8
     }
 
     /// <summary>Composto do pneu de tração.</summary>
@@ -105,7 +107,17 @@ namespace RachaBrasil.Data
     /// <summary>Textos de exibição (pt-BR) e utilidades dos enums.</summary>
     public static class GameEnumExtensions
     {
-        public const int PartSlotCount = 8;
+        public const int PartSlotCount = 9;
+
+        /// <summary>
+        /// Ordem de exibição das peças (o número do slot é o do save, e a embreagem veio por último):
+        /// a embreagem aparece junto do câmbio e o paraquedas, opcional, fica no fim.
+        /// </summary>
+        public static readonly PartSlot[] PartSlotDisplayOrder =
+        {
+            PartSlot.Miolo, PartSlot.Cabecote, PartSlot.Turbina, PartSlot.Injecao, PartSlot.Embreagem,
+            PartSlot.Cambio, PartSlot.Suspensao, PartSlot.Pneus, PartSlot.Paraquedas
+        };
 
         /// <summary>Distância em metros (1/8 e 1/4 de milha: 201 m e 402 m).</summary>
         public static float Meters(this RaceDistance distance)
@@ -139,6 +151,7 @@ namespace RachaBrasil.Data
                 case PartSlot.Cambio: return "Câmbio";
                 case PartSlot.Suspensao: return "Suspensão";
                 case PartSlot.Paraquedas: return "Paraquedas";
+                case PartSlot.Embreagem: return "Embreagem";
                 default: return "Pneus";
             }
         }

@@ -787,15 +787,19 @@ namespace RachaBrasil.Tests
         {
             TrackData track = TestGarage.Velopark;
 
-            // Turbo 1,8 bar em radial estreito: patina na saída com a pressão cheia.
-            CarBuild full = TestGarage.GolzeraTurbo(1.8f, true, "pneu_radial");
-            CarBuild tuned = full.Clone();
-            BuildPresets.TuneLaunch(tuned, track);
-            Assert.Less(tuned.tune.EffectiveLaunchBoostBar, 1.6f, "O acerto de largada baixa a pressão de quem patina");
+            // Opalão turbo de rua em radial: com a pressão cheia no two-step a embreagem passa mais
+            // torque do que o pneu segura e ele patina a 1ª inteira.
+            CarBuild tuned = BuildPresets.Create(TestGarage.Database, TestGarage.Database.GetCar("opalao_4100"), CarPrep.TurboDeRua,
+                EventClass.Livre, track);
+            CarBuild full = tuned.Clone();
+            full.tune.launchBoostBar = 0f;
+            full.tune.launchBoostRampSec = 0f;
+            TuningRules.ClampTune(full);
+            Assert.Less(tuned.tune.EffectiveLaunchBoostBar, full.tune.EffectiveLaunchBoostBar, "O acerto de largada baixa a pressão de quem patina");
 
             RunResult a = TestGarage.Run(full, track, RaceDistance.M201);
             RunResult b = TestGarage.Run(tuned, track, RaceDistance.M201);
-            Assert.Less(b.state.spinTime, a.state.spinTime, "Menos pressão na 1ª, menos patinação");
+            Assert.Less(b.state.spinTime, a.state.spinTime, "Menos pressão na largada, menos patinação");
             Assert.Less(b.elapsedTime, a.elapsedTime);
 
             // Com aderência sobrando (Fusqueta turbo de rua, motor sobre a tração), a pressão de largada fica cheia.
@@ -899,6 +903,133 @@ namespace RachaBrasil.Tests
             Assert.AreEqual(1, state.gear);
             Assert.Greater(state.limiterTime, 1f);
             Assert.Greater(state.finishTime, auto.elapsedTime + 2f);
+        }
+
+        // ------------------------------------------------------ largada e embreagem
+
+        /// <summary>Opalão turbo de rua no slick, com a embreagem pedida: tração sobrando na largada.</summary>
+        private static VehicleSpec GrippyTurboOpala(string clutchId = "embreagem_original")
+        {
+            CarBuild build = BuildPresets.Create(TestGarage.Database, TestGarage.Database.GetCar("opalao_4100"), CarPrep.TurboDeRua);
+            build.Install(TestGarage.Database.GetPart("pneu_slick"));
+            build.Install(TestGarage.Database.GetPart(clutchId));
+            TuningRules.ClampTune(build);
+            return CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark);
+        }
+
+        private static RunResult LaunchAt(VehicleSpec spec, float launchRpm)
+        {
+            DriverProfile driver = DriverProfile.Ideal();
+            driver.launchRpm = launchRpm;
+            return CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, driver, RunOptions.Prediction());
+        }
+
+        /// <summary>Roda a largada passo a passo até <paramref name="untilSec"/> depois de soltar.</summary>
+        private static RunState LaunchTrace(VehicleSpec spec, float launchRpm, float untilSec, System.Action<RunState> eachStep = null)
+        {
+            spec.twoStepRpm = launchRpm;
+            RunState st = CarPhysicsCalculator.CreateRunState(spec, RaceDistance.M201, RunOptions.Prediction());
+            DriverProfile driver = DriverProfile.Ideal();
+            for (int i = 0; i < 20000 && (!st.launched || st.time < untilSec); i++)
+            {
+                DriverInput input = CarPhysicsCalculator.ComputeAutoInput(spec, st, driver, launchRpm);
+                CarPhysicsCalculator.Step(spec, st, input, PhysicsConstants.FixedDt);
+                if (st.launched && eachStep != null) eachStep(st);
+            }
+
+            return st;
+        }
+
+        [Test]
+        public void MoreLaunchBoost_WithGripToSpare_GivesABetter60Feet()
+        {
+            VehicleSpec spec = GrippyTurboOpala();
+            Assert.IsTrue(spec.hasTwoStep && spec.hasLaunchBoost);
+
+            float previous = float.MaxValue;
+            foreach (float launchBoost in new[] { 0.4f, 0.5f, 0.8f })
+            {
+                spec.launchBoostBar = launchBoost;
+                RunResult run = LaunchAt(spec, 3000f);
+                Assert.Less(run.state.spinTime, 0.05f, "No slick este carro não patina");
+                Assert.Less(run.time60ft, previous - 0.01f, "Mais pressão no two-step, mais força na saída: " + launchBoost + " bar");
+                previous = run.time60ft;
+            }
+        }
+
+        [Test]
+        public void TwoStep_HoldsTheEngineRpm_WhileTheClutchSlips()
+        {
+            VehicleSpec spec = GrippyTurboOpala();
+            spec.launchBoostBar = 0.6f;
+            float lowest = float.MaxValue;
+            LaunchTrace(spec, 3000f, 0.4f, st => lowest = Mathf.Min(lowest, st.rpm));
+            // A embreagem vai fechando e puxa o giro um pouco, mas o motor não "morre" para a lenta.
+            Assert.Greater(lowest, 0.8f * 3000f, "Com pressão no two-step o motor fica perto do giro de largada");
+        }
+
+        [Test]
+        public void LaunchShock_GrowsWithGrip_AndWithTheLaunchRpm()
+        {
+            CarBuild street = TestGarage.Build("opalao_4100");
+            CarBuild slick = TestGarage.Build("opalao_4100", "pneu_slick");
+            VehicleSpec streetSpec = CarPhysicsCalculator.BuildSpec(street, TestGarage.Velopark);
+            VehicleSpec slickSpec = CarPhysicsCalculator.BuildSpec(slick, TestGarage.Velopark);
+
+            float streetStress = LaunchTrace(streetSpec, 2500f, 0.1f).peakGearboxStress;
+            float slickStress = LaunchTrace(slickSpec, 2500f, 0.1f).peakGearboxStress;
+            Assert.Greater(slickStress, streetStress + 0.05f, "Slick segura mais o tranco: o câmbio sente mais");
+
+            Assert.AreEqual(2f * CarPhysicsCalculator.LaunchShockTorqueKgfm(slickSpec, 2000f, 0f),
+                CarPhysicsCalculator.LaunchShockTorqueKgfm(slickSpec, 4000f, 0f), 0.01f, "O tranco sobe com o giro de largada");
+        }
+
+        [Test]
+        public void CeramicClutch_GrabsHarder_MoreLaunchAndMoreShock_OnSlicks()
+        {
+            // Cada embreagem com o two-step regulado para ela: a cerâmica gruda e quer giro mais baixo.
+            RunResult[] runs = new RunResult[2];
+            VehicleSpec[] specs = new VehicleSpec[2];
+            string[] clutches = { "embreagem_original", "embreagem_ceramica" };
+            for (int i = 0; i < 2; i++)
+            {
+                CarBuild build = BuildPresets.Create(TestGarage.Database, TestGarage.Database.GetCar("opalao_4100"), CarPrep.TurboDeRua);
+                build.Install(TestGarage.Database.GetPart("pneu_slick"));
+                build.Install(TestGarage.Database.GetPart(clutches[i]));
+                BuildPresets.TuneLaunch(build, TestGarage.Velopark);
+                specs[i] = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark);
+                runs[i] = TestGarage.Run(build, TestGarage.Velopark, RaceDistance.M201);
+            }
+
+            Assert.Greater(specs[1].clutchGrab, specs[0].clutchGrab);
+            Assert.Less(runs[1].time60ft, runs[0].time60ft, "A cerâmica gruda: sai mais forte no slick");
+            Assert.Greater(LaunchTrace(specs[1], 3000f, 0.1f).peakGearboxStress, LaunchTrace(specs[0], 3000f, 0.1f).peakGearboxStress,
+                "E dá mais tranco no câmbio");
+        }
+
+        [Test]
+        public void MultiDiscClutch_SlipsAndHoldsTheRpm_HelpingAStrongCarOnPoorGrip()
+        {
+            // Dodjão de fábrica em pneu de rua: força de sobra para o pneu.
+            CarBuild original = TestGarage.Build("dodjao_charger");
+            CarBuild multiDisc = TestGarage.Build("dodjao_charger", "embreagem_multidisco");
+            RunResult a = TestGarage.Run(original, TestGarage.Velopark, RaceDistance.M201);
+            RunResult b = TestGarage.Run(multiDisc, TestGarage.Velopark, RaceDistance.M201);
+            Assert.Less(b.elapsedTime, a.elapsedTime - 0.1f, "A multidisco desliza na saída e o pneu de rua aguenta");
+        }
+
+        [Test]
+        public void Presets_PickTheClutchForTheTraction()
+        {
+            GameDatabase db = TestGarage.Database;
+            Assert.AreEqual("embreagem_ceramica",
+                BuildPresets.Create(db, db.GetCar("opalao_4100"), CarPrep.TurboDeRua).GetPart(PartSlot.Embreagem).id);
+            Assert.AreEqual("embreagem_multidisco",
+                BuildPresets.Create(db, db.GetCar("golzera_quadrado_ap"), CarPrep.TurboDeRua).GetPart(PartSlot.Embreagem).id);
+            Assert.AreEqual("embreagem_multidisco",
+                BuildPresets.Create(db, db.GetCar("opalao_4100"), CarPrep.TurboForte).GetPart(PartSlot.Embreagem).id);
+            Assert.AreEqual("embreagem_original",
+                BuildPresets.Create(db, db.GetCar("opalao_4100"), CarPrep.Original).GetPart(PartSlot.Embreagem).id);
         }
     }
 }

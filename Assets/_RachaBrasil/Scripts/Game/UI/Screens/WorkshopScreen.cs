@@ -281,9 +281,9 @@ namespace RachaBrasil.Game
             float chipWidth = (rect.width - 6f * (GameEnumExtensions.PartSlotCount - 1)) / GameEnumExtensions.PartSlotCount;
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
             {
-                var chipSlot = (PartSlot)i;
+                var chipSlot = GameEnumExtensions.PartSlotDisplayOrder[i];
                 var chip = new Rect(rect.x + i * (chipWidth + 6f), rect.y, chipWidth, chipHeight);
-                if (Ui.Button(chip, ChipName(chipSlot), chipSlot == slot ? ButtonKind.Selected : ButtonKind.Normal, true, chip.width < 90f ? 11 : 13))
+                if (Ui.Button(chip, ChipName(chipSlot, chip.width < 80f), chipSlot == slot ? ButtonKind.Selected : ButtonKind.Normal, true, chip.width < 90f ? 11 : 13))
                 {
                     slot = chipSlot;
                     offers = null;
@@ -324,8 +324,19 @@ namespace RachaBrasil.Game
             Ui.EndScroll();
         }
 
-        private static string ChipName(PartSlot partSlot)
+        /// <summary>Nome do chip; com <paramref name="narrow"/> (nove chips numa tela estreita) os longos abreviam.</summary>
+        private static string ChipName(PartSlot partSlot, bool narrow = false)
         {
+            if (narrow)
+            {
+                switch (partSlot)
+                {
+                    case PartSlot.Suspensao: return "SUSP.";
+                    case PartSlot.Paraquedas: return "PARAQ.";
+                    case PartSlot.Embreagem: return "EMBREAG.";
+                }
+            }
+
             switch (partSlot)
             {
                 case PartSlot.Miolo: return "MIOLO";
@@ -335,6 +346,7 @@ namespace RachaBrasil.Game
                 case PartSlot.Cambio: return "CÂMBIO";
                 case PartSlot.Suspensao: return "SUSPENSÃO";
                 case PartSlot.Paraquedas: return "PARAQUEDAS";
+                case PartSlot.Embreagem: return "EMBREAGEM";
                 default: return "PNEUS";
             }
         }
@@ -771,7 +783,7 @@ namespace RachaBrasil.Game
             float y = 0f;
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
             {
-                var partSlot = (PartSlot)i;
+                var partSlot = GameEnumExtensions.PartSlotDisplayOrder[i];
                 PartData part = build.GetPart(partSlot);
                 var row = new Rect(0f, y, width, rowHeight);
                 y += rowHeight + 6f;

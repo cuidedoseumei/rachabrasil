@@ -424,6 +424,27 @@ namespace RachaBrasil.Data
             p.powerShift = true;
             parts.Add(p);
 
+            // ------------------------------------------------------ EMBREAGEM
+            p = Part("embreagem_original", "Embreagem Original", PartSlot.Embreagem, 0, 0, 0.004f,
+                "Disco orgânico e platô de fábrica: pega macio e vai apertando conforme o pedal sobe.");
+            parts.Add(p);
+
+            p = Part("embreagem_ceramica", "Embreagem de Cerâmica + Platô Reforçado", PartSlot.Embreagem, 1, 2800, 0.005f,
+                "Disco de pastilhas de cerâmica: gruda de uma vez e casa rápido. Mais força na saída e mais tranco no câmbio; " +
+                "com pouco pneu faz patinar e, com pouca força, derruba o giro.");
+            p.clutchGrab = 1.25f;
+            p.clutchClampPerSec = 3f;
+            p.clutchShockMult = 1.5f;
+            parts.Add(p);
+
+            p = Part("embreagem_multidisco", "Embreagem Multidisco de Arrancada", PartSlot.Embreagem, 2, 9500, 0.006f,
+                "Vários discos que deslizam na saída: o motor fica no giro do two-step com a turbina cheia e a força chega " +
+                "aos poucos. Alivia o tranco e segura carro forte em pneu que não aguenta tudo.");
+            p.clutchGrab = 0.85f;
+            p.clutchClampPerSec = 0.5f;
+            p.clutchShockMult = 0.6f;
+            parts.Add(p);
+
             // ------------------------------------------------------ SUSPENSÃO
             p = Part("suspensao_original", "Suspensão Original", PartSlot.Suspensao, 0, 0, 0.002f,
                 "Macia e alta: o carro levanta a frente, perde tração e sofre em piso irregular.");

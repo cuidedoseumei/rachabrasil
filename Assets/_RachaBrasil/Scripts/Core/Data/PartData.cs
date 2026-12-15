@@ -114,6 +114,18 @@ namespace RachaBrasil.Data
         [Tooltip("Engate rápido: troca sem tirar o pé, mantendo parte do torque e a pressão do turbo.")]
         public bool powerShift;
 
+        // -------------------------------------------------------------- EMBREAGEM
+        [Header("Embreagem")]
+        [Tooltip("Quanto ela agarra na largada: torque que passa no giro de largada ÷ torque do motor ali. " +
+                 "Acima de 1 'gruda' (mais força, o giro cai, mais tranco); abaixo de 1 desliza e segura o giro.")]
+        public float clutchGrab = 1f;
+
+        [Tooltip("Quanto a capacidade sobe por segundo depois de soltar (platô fechando). Alto = casa rápido.")]
+        public float clutchClampPerSec = 1f;
+
+        [Tooltip("Multiplica o tranco de largada no câmbio.")]
+        public float clutchShockMult = 1f;
+
         // -------------------------------------------------------------- SUSPENSÃO
         [Header("Suspensão")]
         [Range(0f, 1f)]
@@ -204,6 +216,7 @@ namespace RachaBrasil.Data
                 case PartSlot.Injecao: return 0.05f;
                 case PartSlot.Cambio: return 0.09f;
                 case PartSlot.Suspensao: return 0.04f;
+                case PartSlot.Embreagem: return 0.02f;
                 default: return 0.03f;
             }
         }

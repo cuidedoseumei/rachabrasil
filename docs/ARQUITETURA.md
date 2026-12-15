@@ -78,7 +78,7 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 | `FuelType.cs` | Enum + tabela fixa `FuelDatabase` dos 4 combustíveis. |
 | `CategoryRules.cs` | Regras de DA/TA/DTR/TTR/DTS/TTS/Livre: classificar e validar inscrição. |
 | `GameDatabase.cs` | Registro central (listas + busca por ID). O save guarda só IDs. |
-| `StarterCatalog.cs` | Catálogo inicial em código: 17 carros, 24 peças, 7 pistas. Só os carros de `CarsWithEngineSound` (com som de motor próprio) ficam liberados; os outros ficam bloqueados (`CarData.locked`): fora das listas e trocados nos adversários pelo liberado mais parecido. |
+| `StarterCatalog.cs` | Catálogo inicial em código: 17 carros, 27 peças, 7 pistas. Só os carros de `CarsWithEngineSound` (com som de motor próprio) ficam liberados; os outros ficam bloqueados (`CarData.locked`): fora das listas e trocados nos adversários pelo liberado mais parecido. |
 
 ### 3.2 Garagem — `Scripts/Core/Garage` (namespace `RachaBrasil.Garage`)
 
@@ -210,10 +210,10 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 |---------|------------------|
 | `Scripts/Editor/DatabaseGenerator.cs` | Menu **Racha Brasil**: gerar os assets do catálogo, validar o banco, relatório de balanceamento no Console. Regerar mantém os GUIDs. |
 | `Scripts/Editor/RaceSceneBuilder.cs` | Menu **Racha Brasil > Criar Cena do Jogo** (cria `Jogo.unity` com o `GameApp` e a coloca como primeira cena do build) e **Criar Cena de Corrida (Demo)** (a cena da Etapa 2). |
-| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 50 testes do motor de física: uma garantia de design por teste. |
+| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 56 testes do motor de física: uma garantia de design por teste. |
 | `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
 | `Tests/EditMode/DragRaceSessionTests.cs` | Testes da corrida: fases, pinheirinho, queimada, No Prep, acelerador/freio/paraquedas automáticos, desistência, sintomas de quebra e tirar o pé, desgaste, determinismo. |
-| `Tests/EditMode/CareerAndSaveTests.cs` | 27 testes da Etapa 3: oficina (8), carreira (10), save (6), fantasma e multiplayer (3). |
+| `Tests/EditMode/CareerAndSaveTests.cs` | 28 testes da Etapa 3: oficina (8), carreira (10), save (7), fantasma e multiplayer (3). |
 | `Tests/EditMode/CrowdSoundModelTests.cs` | A plateia se cala ao alinhar no pinheirinho, grita no verde e na chegada, sobe rápido e desce devagar. |
 | `Tests/EditMode/SoundSynthTests.cs` | 12 testes do som: duração, pico e volume de cada efeito, laços sem estalo na emenda, motor com número inteiro de ciclos, faixa de frequência audível em alto-falante pequeno, mistura do motor. |
 | `Tests/EditMode/RecordedEngineSoundTests.cs` | Laços de motor gerados por carro: escolha entre som original e esportivo, leitura do WAV, e cada arquivo de `Resources/Audio/Motores` presente, no giro certo e sem estalo na emenda. |
@@ -252,7 +252,7 @@ Para carro turbo de fábrica, `StarterCatalog` calcula o "equivalente aspirado" 
 frente, de modo que motor base + turbina original + pressão de fábrica reproduzam a ficha técnica.
 O teste `Dyno_EveryStockCar_MatchesFactorySheet` garante isso para os 17 carros (tolerância de 2%).
 
-### 4.2 Peças (24) — Nível 1, hardware
+### 4.2 Peças (27) — Nível 1, hardware
 
 | Slot | Opções | O que muda na física |
 |------|--------|----------------------|
@@ -260,6 +260,7 @@ O teste `Dyno_EveryStockCar_MatchesFactorySheet` garante isso para os 17 carros 
 | **Cabeçote/Comando** | Original · Comando Bravo · Trabalhado · Competição | Fluxo (+10% / +22% / +34%), desloca a faixa de potência para cima (+500 / +1000 / +1500 rpm), perde torque em baixa, sobe o giro seguro. |
 | **Turbina** | Original (só carro turbo de fábrica) · Pequena · Média · Grande Roletada | Pressão máxima (1,6 / 2,4 / 3,6 bar), vazão máxima em cv (300 / 560 / 1150), fluxo de escape para encher (5000 / 8000 / 11500), tempo de resposta. |
 | **Injeção** | Original · Programável "FuelTéqui FT-300" · Programável Pro "FT-600" | Libera pressão (inclusive a de largada), ponto, corte, two-step e os mapas (seção 5.8); a Pro soma as compensações por tempo e a pressão por marcha; vazão dos bicos (≈135% da potência original / 520 cv / 2600 cv). |
+| **Embreagem** | Original · Cerâmica + Platô Reforçado · Multidisco de Arrancada | Como ela pega na largada (seção 5.2): força na saída (1× / 1,25× / 0,85× o torque do motor no giro do two-step), quão rápido ela fecha (1× / 3× / 0,5× por segundo) e o tranco que passa ao câmbio (1× / 1,5× / 0,6×). Gasta com a energia que patinou. |
 | **Câmbio** | Original · Forjado · Engate Rápido | Torque que aguenta (1× / 2,6× / 4,5×), tempo de troca (original / 0,32 s / 0,09 s sem tirar o pé), libera editar relações. |
 | **Suspensão** | Original · Rosca · Drag com Wheelie Bar | Uso da transferência de peso, o quanto copia pista irregular, barra anti-empinada. |
 | **Pneus** | Rua · Radial · Radial Largo · Slick | Atrito base (rua = do carro / 1,50 / 1,50 / 2,30), dependência do tratamento da pista, largura, pressão ideal, janela de temperatura do burnout, perda ao patinar. |
@@ -334,6 +335,7 @@ aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em toda
 | Cabeçote | √combustível × giro acima do seguro × tempo no corte |
 | Turbina | √combustível × pressão acima de 70% do máximo da turbina |
 | Injeção | combustível corrosivo (metanol, nitrometano) |
+| Embreagem | 1 + energia dissipada patinando na largada / 60 kJ |
 | Câmbio | esforço acima de 60% × número de trocas |
 | Suspensão | pista irregular × empinada |
 | Pneus | tempo patinando × burnout passado do ponto × pista No Prep |
@@ -456,6 +458,37 @@ do acerto e o da busca rápida com o pneu do burnout e desligam o two-step se la
 (`DragRaceSession.ChooseAiLaunch`). Com isso os 19 adversários turbo da carreira ficaram de 0,01 a
 0,59 s mais rápidos; nenhum ficou mais lento.
 
+> A tabela acima foi medida antes do modelo de embreagem abaixo. Com ele o two-step acertado ganha de
+> largar sem two-step nos 19 presets da Corrida Rápida (Uninho incluído), por 0,02 a 0,36 s.
+
+**Embreagem e força de largada.** Ao soltar o two-step na 1ª, a embreagem patina enquanto o motor
+gira acima do giro da roda. O torque que ela passa é
+
+```
+Tc = pega × torque do motor no giro e na pressão da largada × (giro / giro da largada)^2 × (1 + fechamento × t)
+```
+
+As rodas recebem `Tc`; o motor recebe o que sobra (`I × dω/dt = torque − Tc`). Por isso a pressão do
+two-step vira força: com mais pressão o motor tem mais torque no giro da largada, a embreagem passa
+mais e, havendo pneu, o carro sai mais forte (Opalão turbo de rua no slick a 3.000 rpm: 0,4 → 0,5 →
+0,8 bar dá 60 pés cada vez melhores). E o motor fica no giro da largada em vez de cair para a lenta
+(antes o giro mínimo decaía exponencialmente e o Opalão ia de 3.100 a 1.640 rpm em 0,6 s). A embreagem
+fecha quando a roda alcança o motor, na troca para a 2ª ou se quebrar. A pega e o fechamento são da
+peça (`PartData.clutchGrab`, `clutchClampPerSec`) e caem com o desgaste como a capacidade das outras
+peças. A embreagem não tem limite de torque dentro da puxada: a escolha é de como ela pega.
+
+| Embreagem | Pega | Fechamento/s | Tranco | Preço | Melhor para |
+|---|---|---|---|---|---|
+| Original | 1,0 | 1,0 | 1,0 | de fábrica | — |
+| Cerâmica + Platô Reforçado | 1,25 | 3,0 | 1,5 | R$ 2.800 | tração traseira com slick: gruda e sai forte, mas castiga o câmbio |
+| Multidisco de Arrancada | 0,85 | 0,5 | 0,6 | R$ 9.500 | carro forte com pouco pneu e tração dianteira: desliza, segura o giro e poupa o câmbio |
+
+Nos presets (`BuildPresets.ClutchFor`): turbo de rua de tração traseira leva a cerâmica; turbo de rua
+dianteiro, turbo forte e bólido levam a multidisco; os outros, a original. Com cada embreagem e a
+largada acertada a diferença costuma ser de 0,01 a 0,07 s; no Dodjão de fábrica em pneu de rua a
+multidisco tira 0,43 s (11,66 → 11,23 s). Os adversários da carreira ficaram em média 0,04 a 0,30 s mais
+rápidos por categoria. Saves antigos voltam com a embreagem original nova.
+
 Resultado medido (Corsinha 1.0, etanol, 1,2 bar, 201 m): turbina pequena enche a 4500 rpm, 129 cv,
 10,39 s; média não enche, 108 cv, 11,91 s; grande roletada 68 cv, 12,68 s. As mesmas três turbinas no
 Opalão 4.1 enchem a 1250 / 1750 / 2750 rpm e dão praticamente o mesmo tempo.
@@ -487,7 +520,10 @@ Tração traseira sem wheelie bar é limitada antes de usar 100% do peso (a fren
 
 **Patinação.** O carro e o conjunto rodas+motor são dois corpos. Se a força pedida passa do limite, a
 roda dispara (o giro sobe até o corte), o atrito cai para o cinético (`spinLoss` do pneu) e o carro
-anda menos. Ninguém dosa o acelerador: depois da largada ele fica a 100% (jogador, IA e previsões da
+anda menos. A queda não é imediata: até 10% de escorregamento o pneu segura a força toda
+(`TireOptimalSlip`, o pneu de arrancada trabalha escorregando um pouco) e depois cai em linha até o
+cinético aos 50% (`SlipSaturation`). Assim, passar um pouco do limite custa pouco; destracionar de vez
+custa muito. Ninguém dosa o acelerador: depois da largada ele fica a 100% (jogador, IA e previsões da
 oficina), então quem tem potência demais para o pneu patina, e o remédio é de oficina. Patinando, o pneu
 também **esquenta** (`UpdateRunningTireTemp`, taxa do burnout × `SpinHeatFactor` × escorregamento);
 passando da zona ideal ele perde aderência e patina mais: o carro forte com pouco pneu fica queimando
@@ -519,15 +555,24 @@ Cada causa gera um risco por segundo (λ). A chance na puxada é `P = 1 − e^(�
 | Pressão acima da segura | 0,15 × (pressão/segura − 1)² | junta queimada |
 | Combustível | risco próprio (metanol 0,0004; nitrometano 0,010) | motor explodiu |
 | Turbina gasta | 0,075 × (1 − durabilidade)³ × (pressão / pressão máxima da turbina)² | turbina estourou |
-| Torque acima do câmbio | 1,0 × max(0, torque × tranco/capacidade − 0,90)^2,6 + fadiga | câmbio quebrado |
+| Torque acima do câmbio | 1,0 × max(0, (torque na caixa + tranco)/capacidade − 0,90)^2,6 + fadiga | câmbio quebrado |
 
 ```
 índice de detonação (graus) = ponto + tendência do motor − margem do combustível
                               + 4° por bar de turbo + 25° × mistura pobre
 ```
 
-O "tranco" é a largada com pneu que gruda: até +35% de esforço no câmbio nos primeiros 0,6 s. Pneu
-de rua patinando protege o câmbio; slick em pista tratada o destrói.
+O "tranco" é a largada com pneu que gruda: a inércia do motor girando no giro da largada parando
+contra o câmbio. Na 1ª, nos primeiros 0,6 s e sem patinar, soma ao torque da caixa
+
+```
+tranco = 0,3 × tranco da embreagem × I_motor × ω_largada / 0,15 s × e^(−t / 0,15 s)
+         limitado ao que o pneu segura acima do torque da caixa
+```
+
+Então ele cresce com o giro da largada e com o atrito: pneu de rua patinando protege o câmbio; slick
+em pista tratada o castiga, e a embreagem de cerâmica (1,5×) mais ainda. "Torque na caixa" é o que a
+embreagem passa enquanto patina e o do motor depois que ela fecha.
 
 O sorteio é determinístico: a semente gera um limite para o motor e outro para o câmbio; quando o
 risco acumulado passa do limite, a peça quebra naquele ponto da pista e a puxada vira DNF.

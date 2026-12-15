@@ -34,6 +34,7 @@ namespace RachaBrasil.Career
     /// <summary>Monta carros preparados a partir do carro de fábrica.</summary>
     public static class BuildPresets
     {
+
         public static string ToLabel(this CarPrep prep)
         {
             switch (prep)
@@ -115,7 +116,7 @@ namespace RachaBrasil.Career
 
                 case CarPrep.TurboDeRua:
                     Install(database, build, "injecao_programavel", "miolo_forjado", "cambio_forjado",
-                        "suspensao_rosca", "pneu_radial_largo");
+                        "suspensao_rosca", "pneu_radial_largo", ClutchFor(car, prep));
                     if (!factoryTurbo) Install(database, build, liters < 1.2f ? "turbina_pequena" : "turbina_media");
                     build.fuel = FuelType.Etanol;
                     boost = factoryTurbo ? car.engine.factoryBoostBar + 0.3f : 1.0f;
@@ -123,7 +124,7 @@ namespace RachaBrasil.Career
 
                 case CarPrep.TurboForte:
                     Install(database, build, "injecao_programavel_pro", "miolo_forjado", "cabecote_trabalhado",
-                        "cambio_forjado", "suspensao_rosca", "pneu_radial_largo");
+                        "cambio_forjado", "suspensao_rosca", "pneu_radial_largo", ClutchFor(car, prep));
                     if (!factoryTurbo) Install(database, build, liters < 1.2f ? "turbina_pequena" : "turbina_media");
                     build.fuel = FuelType.Etanol;
                     boost = factoryTurbo ? car.engine.factoryBoostBar + 0.6f : 1.7f;
@@ -132,7 +133,7 @@ namespace RachaBrasil.Career
 
                 case CarPrep.Bolido:
                     Install(database, build, "miolo_forjado_pro", "cabecote_competicao", "injecao_programavel_pro",
-                        "cambio_engate_rapido", "suspensao_drag", "pneu_slick");
+                        "cambio_engate_rapido", "suspensao_drag", "pneu_slick", ClutchFor(car, prep));
                     Install(database, build, liters < 1.5f ? "turbina_media" : "turbina_grande_roletada");
                     build.fuel = FuelType.Metanol;
                     boost = 2.4f;
@@ -151,6 +152,17 @@ namespace RachaBrasil.Career
 
             // Quem anda rápido de verdade corre com paraquedas (ele abre sozinho na chegada).
             if (prep >= CarPrep.TurboForte) Install(database, build, "paraquedas_arrancada");
+        }
+
+        /// <summary>
+        /// Embreagem do pacote, como um preparador escolheria: no turbo de rua de tração traseira a
+        /// cerâmica (gruda e aproveita o pneu); quando a força passa da tração (tração dianteira,
+        /// turbo forte, bólido) a multidisco, que desliza e segura o giro com a turbina cheia.
+        /// </summary>
+        public static string ClutchFor(CarData car, CarPrep prep)
+        {
+            if (prep == CarPrep.TurboDeRua && car.Drivetrain != DrivetrainType.FWD) return "embreagem_ceramica";
+            return prep >= CarPrep.TurboDeRua ? "embreagem_multidisco" : "embreagem_original";
         }
 
         /// <summary>

@@ -217,6 +217,13 @@ namespace RachaBrasil.Physics
             if (gearbox != null && gearbox.shiftTimeSec > 0f)
                 s.shiftTimeSec = Mathf.Min(s.shiftTimeSec, gearbox.shiftTimeSec);
             s.powerShift = gearbox != null && gearbox.powerShift;
+
+            // Embreagem: gasta, ela pega menos (desliza mais) e fecha mais devagar.
+            PartData clutch = build.GetPart(PartSlot.Embreagem);
+            float clutchCondition = build.GetCondition(PartSlot.Embreagem);
+            s.clutchGrab = (clutch != null ? clutch.clutchGrab : 1f) * WornCapacity(clutchCondition);
+            s.clutchClampPerSec = (clutch != null ? clutch.clutchClampPerSec : 1f) * WornCapacity(clutchCondition);
+            s.clutchShockMult = clutch != null ? clutch.clutchShockMult : 1f;
             switch (s.drivetrain)
             {
                 case DrivetrainType.FWD: s.drivetrainEfficiency = PhysicsConstants.DrivetrainEfficiencyFwd; break;
