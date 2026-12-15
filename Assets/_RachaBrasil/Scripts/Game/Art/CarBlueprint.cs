@@ -198,6 +198,7 @@ namespace RachaBrasil.Game
                 Register(DodjaoChargerArt.Create());
                 Register(KadettaoGsiArt.Create());
                 Register(GolzeraQuadradoArt.Create());
+                Register(UninhoBotaArt.Create());
                 return byId;
             }
         }
