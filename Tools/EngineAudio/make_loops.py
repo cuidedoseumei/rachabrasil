@@ -22,7 +22,9 @@ for b, rpm in enumerate(BANDS):
     for load in (True, False):
         tag = 'carga' if load else 'solto'
         tmp = f"{OUT}/_raw.wav"
-        subprocess.run([E, "-h", "-c", f"{ESC}/{CAR}_{VARIANT}_{tag}.esc", "-o", tmp, "-r", f"{actual:.4f}",
+        esc = f"{ESC}/{CAR}_{VARIANT}_{tag}_b{b}.esc"           # config própria da faixa (ex.: VTEC)
+        if not os.path.exists(esc): esc = f"{ESC}/{CAR}_{VARIANT}_{tag}.esc"
+        subprocess.run([E, "-h", "-c", esc, "-o", tmp, "-r", f"{actual:.4f}",
                         "-l", "2.5", "-w", "1.5", "-q", str(SR), "-v", "0.25"], check=True, capture_output=True)
         raw, _ = sf.read(tmp)
         raw = raw - np.mean(raw)
