@@ -85,7 +85,8 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 | Arquivo | Responsabilidade |
 |---------|------------------|
 | `CarBuild.cs` | O carro **do jogador**: carro base + peça instalada por slot com durabilidade (0–1) + combustível + acerto. Instalar/remover peça, aplicar desgaste e quebra, custo e execução de reparo, clonar (para "testar antes de comprar"). |
-| `TuneSetup.cs` | Acerto fino (Nível 2): pressão de turbo, corte de giro, two-step, pressão de largada, ponto, relações, diferencial, calibragem. `TuningRules` diz o que cada peça libera e os limites (`GetLimits`, `ClampTune`). |
+| `TuneSetup.cs` | Acerto fino (Nível 2): pressão de turbo, corte de giro, two-step, pressão de largada, ponto, relações, diferencial, calibragem, e os mapas da injeção (`ecu`). `TuningRules` diz o que cada peça libera e os limites (`GetLimits`, `ClampTune`, `ClampEcu`). |
+| `EcuMap.cs` | Os mapas da injeção programável (seção 5.8): injeção e ignição por rotação e por pressão, 2-step (ponto e enriquecimento), ponto e rotação por tempo depois da largada, pressão por marcha, shift light por marcha. Eixos (`RpmAxis`, `BoostAxis`), limites, `Sanitize`, mapa padrão e o nível do módulo (`Tier`). |
 
 ### 3.3 Física — `Scripts/Core/Physics` (namespace `RachaBrasil.Physics`)
 
@@ -97,6 +98,7 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 | `CarPhysicsCalculator.Traction.cs` | Atrito do pneu, temperatura (burnout), transferência de peso, limite de tração, frenagem e paraquedas. |
 | `CarPhysicsCalculator.Simulation.cs` | `CreateRunState` + `Step` (um passo da puxada, usado em tempo real), piloto automático, `SimulateRun` (puxada inteira: IA, previsão, fantasma). |
 | `CarPhysicsCalculator.Reliability.cs` | Risco de quebra por causa, sorteio determinístico, `EstimateBreakdown`, `ComputeWear`. |
+| `CarPhysicsCalculator.Ecu.cs` | Os mapas da injeção programável (seção 5.8): mistura (lambda), ponto total, compensações por tempo, corte progressivo, calor do 2-step, `ReadEcu` (a leitura que a tela dos mapas mostra). |
 | `CarPhysicsCalculator.Diagnostics.cs` | `Diagnose` (avisos da oficina em pt-BR) e `Evaluate` (resumo completo para a UI). |
 | `PhysicsTypes.cs` | `VehicleSpec`, `DriverInput`, `RunState`, `RunResult`, `DynoResult`, `BreakdownReport`, `WearReport`, `BuildWarning`, `PerformanceSummary`, `DriverProfile`, `RunOptions`. |
 | `PhysicsConstants.cs` | Todos os números de balanceamento em um só lugar. |
@@ -143,7 +145,7 @@ As regras da corrida, sem cena e sem MonoBehaviour (seção 6).
 
 | Arquivo | Responsabilidade |
 |---------|------------------|
-| `TuningManager.cs` | Uma sessão de oficina sobre um `CarBuild`. Com `PlayerProfile` é a carreira (cobra, guarda a peça tirada, vende usada, conserta); sem perfil é o modo livre (tudo de graça, nada gasta). `GetOffers(slot)` lista as peças com preço e motivo de bloqueio; `Preview(peça ou combustível)` devolve um `BuildComparison` (cv, kgfm, tempo e risco antes/depois) sem mexer no carro; `Set*` são o acerto (Nível 2), sempre dentro de `Limits`; `AutoTuneLaunch` acerta o giro do two-step e, com turbina e injeção programável, a pressão de largada; `Repair`/`RepairAll`; `Summary` é o `PerformanceSummary` do carro na pista de referência; o evento `Changed` avisa a tela. |
+| `TuningManager.cs` | Uma sessão de oficina sobre um `CarBuild`. Com `PlayerProfile` é a carreira (cobra, guarda a peça tirada, vende usada, conserta); sem perfil é o modo livre (tudo de graça, nada gasta). `GetOffers(slot)` lista as peças com preço e motivo de bloqueio; `Preview(peça ou combustível)` devolve um `BuildComparison` (cv, kgfm, tempo e risco antes/depois) sem mexer no carro; `Set*` são o acerto (Nível 2), sempre dentro de `Limits`; `AutoTuneLaunch` acerta o giro do two-step e, com turbina e injeção programável, a pressão de largada; `Ecu`/`ApplyEcu`/`ResetEcu` editam os mapas da injeção e `SnapshotTune`/`RestoreTune` dão o "cancelar" da tela dos mapas; `Repair`/`RepairAll`; `Summary` é o `PerformanceSummary` do carro na pista de referência; o evento `Changed` avisa a tela. |
 
 ### 3.6 Carreira — `Scripts/Core/Career` (namespace `RachaBrasil.Career`)
 
@@ -188,6 +190,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `UI/Screens/MenuScreens.cs` | `MainMenuScreen`, `NewCareerScreen`, `SettingsScreen`. |
 | `UI/Screens/CareerScreens.cs` | `CareerHubScreen` (garagem), `DealershipScreen`, `GarageScreen`, `EventsScreen`, `PostRaceScreen`. |
 | `UI/Screens/WorkshopScreen.cs` | A oficina: peças, acerto, combustível e reparos, com o resumo do carro ao lado. Serve à carreira e ao modo livre. |
+| `UI/Screens/EcuScreen.cs` | A tela da injeção programável (seção 9.1), aberta pelo acerto: menu de mapas, tabelas com gráfico de barras, parâmetros, salvar/cancelar. |
 | `UI/Screens/DynoScreen.cs` | O dinamômetro (seção 10). |
 | `UI/Screens/RaceScreens.cs` | `QuickRaceScreen` (montar a Corrida Rápida) e `RaceScreen` (a corrida em si para carreira, corrida rápida e desafio: pausa, resultado e o que acontece depois). |
 | `UI/Screens/MultiplayerScreen.cs` | A aba Multiplayer: desafios, ranking e tempo real. |
@@ -213,6 +216,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `Tests/EditMode/CareerAndSaveTests.cs` | 27 testes da Etapa 3: oficina (8), carreira (10), save (6), fantasma e multiplayer (3). |
 | `Tests/EditMode/SoundSynthTests.cs` | 12 testes do som: duração, pico e volume de cada efeito, laços sem estalo na emenda, motor com número inteiro de ciclos, faixa de frequência audível em alto-falante pequeno, mistura do motor. |
 | `Tests/EditMode/RecordedEngineSoundTests.cs` | Laços de motor gerados por carro: escolha entre som original e esportivo, leitura do WAV, e cada arquivo de `Resources/Audio/Motores` presente, no giro certo e sem estalo na emenda. |
+| `Tests/EditMode/EcuMapTests.cs` | 17 testes dos mapas da injeção: mapa padrão não muda nada, injeção original ignora os mapas, mistura pobre/rica, ponto por rotação e por pressão, calor do 2-step, compensações por tempo, pressão por marcha, shift light, save. |
 | `Tests/EditMode/TestGarage.cs` | Atalhos para montar carros nos testes. |
 
 ## 4. Modelos de dados e regras
@@ -254,7 +258,7 @@ O teste `Dyno_EveryStockCar_MatchesFactorySheet` garante isso para os 17 carros 
 | **Miolo** | Original · Forjado · Forjado Pro | Torque que pistão/biela aguentam (1× / 1,8× / 4×), pressão segura (1× / 2,4× / 4×), giro seguro (+0 / +600 / +1200 rpm). |
 | **Cabeçote/Comando** | Original · Comando Bravo · Trabalhado · Competição | Fluxo (+10% / +22% / +34%), desloca a faixa de potência para cima (+500 / +1000 / +1500 rpm), perde torque em baixa, sobe o giro seguro. |
 | **Turbina** | Original (só carro turbo de fábrica) · Pequena · Média · Grande Roletada | Pressão máxima (1,6 / 2,4 / 3,6 bar), vazão máxima em cv (300 / 560 / 1150), fluxo de escape para encher (5000 / 8000 / 11500), tempo de resposta. |
-| **Injeção** | Original · Programável "FuelTéqui FT-300" · Programável Pro | Libera pressão (inclusive a de largada), ponto, corte e two-step; vazão dos bicos (≈135% da potência original / 520 cv / 2600 cv). |
+| **Injeção** | Original · Programável "FuelTéqui FT-300" · Programável Pro "FT-600" | Libera pressão (inclusive a de largada), ponto, corte, two-step e os mapas (seção 5.8); a Pro soma as compensações por tempo e a pressão por marcha; vazão dos bicos (≈135% da potência original / 520 cv / 2600 cv). |
 | **Câmbio** | Original · Forjado · Engate Rápido | Torque que aguenta (1× / 2,6× / 4,5×), tempo de troca (original / 0,32 s / 0,09 s sem tirar o pé), libera editar relações. |
 | **Suspensão** | Original · Rosca · Drag com Wheelie Bar | Uso da transferência de peso, o quanto copia pista irregular, barra anti-empinada. |
 | **Pneus** | Rua · Radial · Radial Largo · Slick | Atrito base (rua = do carro / 1,50 / 1,50 / 2,30), dependência do tratamento da pista, largura, pressão ideal, janela de temperatura do burnout, perda ao patinar. |
@@ -263,7 +267,8 @@ Nível 2 (acerto fino, `TuneSetup`): pressão de turbo, corte de giro e two-step
 ponto de ignição (±10°), relações de marcha e diferencial, calibragem dos pneus. `TuningRules.GetLimits`
 informa o que está liberado: sem injeção programável a pressão fica na mola da wastegate e não há
 two-step nem pressão de largada (carro com launch control de fábrica tem two-step, mas não fixa a
-pressão); sem câmbio forjado as relações são as de fábrica.
+pressão); sem câmbio forjado as relações são as de fábrica. Com injeção programável o acerto também
+leva os mapas (`EcuMap`, seção 5.8).
 
 ### 4.3 Combustíveis
 
@@ -546,6 +551,43 @@ um). Sem ele, carro rápido demais não tem como abrir e leva a falta.
 `IsParachuteRequired` obriga o paraquedas quando a velocidade final passa do limite da pista ou quando,
 só no freio, o carro não para em 85% da área de escape.
 
+### 5.8 Mapas da injeção programável (`EcuMap`, `CarPhysicsCalculator.Ecu.cs`)
+
+Modelado a partir do manual de uma injeção programável de verdade (mapa principal por rotação com
+compensação por pressão, mapa de ignição por rotação com compensação por pressão, 2-step, compensações
+por tempo, controle de pressão por marcha e shift light). Os nomes no jogo continuam paródia. Só vale
+com injeção programável instalada (`EcuMap.Tier`): a "FT-300" (nível 1) tem os mapas, o 2-step e o
+shift light; a "FT-600" (nível 2) soma ponto e rotação por tempo e pressão por marcha. **O mapa padrão
+não muda nada**: com ele a física dá exatamente os mesmos números de antes (testado).
+
+Eixos: 10 pontos de rotação, de 1500 rpm até o corte arredondado para cima (mínimo 4500); 6 pontos de
+pressão, de 0 até a pressão máxima da turbina. Os valores entre pontos são interpolados.
+
+- **Injeção (% sobre o mapa base).** Lambda = λ base ÷ (1 + %/100), com λ base 0,85 no aspirado e 0,78
+  no turbo. Potência × (1 − 3 (λ − 0,87)²), ou seja, o melhor fica perto de λ 0,87. Mistura pobre soma
+  detonação (25° para cada 100% pobre); rica esfria (0,15° por %, até 3°) mas gasta mais bico (a vazão
+  pedida sobe na mesma proporção, e passar dos bicos continua sendo o aviso de combustível). Avisos
+  novos: "mistura pobre no mapa" (≤ −6%, crítico ≤ −15%) e "mistura rica no mapa" (≥ +15% e perda > 3%).
+- **Ignição.** Ponto total = ajuste rápido (o antigo "ponto") + tabela por rotação + compensação por
+  pressão + ponto por tempo, limitado a −30°..+16°. Cada grau adiantado vale +0,6% (até 6°), cada grau
+  atrasado −1,2%, e o avanço soma detonação como antes.
+- **2-step.** Ponto atrasado (0–25°, padrão 10°) e enriquecimento (0–50%, padrão 20%). Bônus de fluxo
+  parado = 1 + 0,035 × atraso (o padrão dá os mesmos 35% de antes). Calor = atraso ÷ 10 × (1 − metade do
+  enriquecimento até 40%); acima do padrão, o desgaste da turbina sobe 30% por segundo de 2-step por
+  unidade de calor a mais.
+- **Ponto por tempo** (FT-600): atraso de 0 a −25° nos primeiros 3 s depois de soltar o freio. Tira
+  torque e detonação e também baixa o giro em que a embreagem patina na saída.
+- **Rotação por tempo** (FT-600): um teto de giro que sobe com o tempo depois da largada. O corte é
+  progressivo (200 rpm) e também segura o giro da embreagem. Serve para domar o carro forte nos
+  primeiros 60 pés sem baixar a pressão.
+- **Pressão por marcha** (FT-600): teto de pressão da 2ª marcha em diante (0 = cheia). Junta-se à
+  pressão de largada, que vale para o 2-step e a 1ª.
+- **Shift light por marcha**: giro de troca escolhido (0 = automático, o ponto ideal calculado). O
+  piloto automático e a luz do conta-giros passam a usar esse giro.
+
+`ReadEcu(spec, rpm, pressão)` devolve lambda, ponto total, uso dos bicos, detonação e fator de potência
+para a tela mostrar o efeito de cada célula.
+
 ## 6. A corrida (Etapa 2)
 
 ### 6.1 Quem faz o quê
@@ -738,6 +780,26 @@ torque demais.
 
 Regras de dinheiro: peça usada vende por 50% do preço vezes a condição; o conserto custa conforme o
 preço da peça e o quanto ela gastou; no modo livre tudo é de graça.
+
+### 9.1 Injeção programável (`EcuScreen`)
+
+O acerto mostra no topo um bloco "INJEÇÃO PROGRAMÁVEL" com o botão **ABRIR OS MAPAS** (sem a peça,
+explica o que ela libera). A tela imita o jeito de um módulo de verdade:
+
+- **Menu** com seis blocos: Mapas de injeção, Mapas de ignição, Funções de arrancada, Controle de
+  pressão, Limitador e shift, Dinamômetro; mais **Gerar mapa padrão** (pede confirmação).
+- **Tabelas** em gráfico de barras: a célula selecionada fica em vermelho e um marcador amarelo mostra
+  onde o motor trabalha (pico de potência ou pressão do mapa). Botões `<` `−` valor `+` `>`, e
+  "− tudo / + tudo". Embaixo, a leitura da célula: lambda, uso dos bicos, diferença para o padrão,
+  detonação. A ignição aparece em graus absolutos.
+- **Parâmetros**: ajuste rápido de ignição, 2-step (giro, ponto, enriquecimento, pressão de largada),
+  pressão do mapa, limitador.
+- Funções que o módulo não tem aparecem travadas com o motivo (aspirado, FT-300).
+- **SALVAR** grava; **CANCELAR** volta ao que estava ao abrir. Sair com mudança pede "Sair sem salvar?".
+  A barra de status mostra o módulo, onde se está, SALVO/NÃO SALVO e MAPA PADRÃO/PRÓPRIO; o painel da
+  direita mostra cv, tempo e risco e a diferença desde que a tela abriu.
+
+Os mapas vão no save (`SavedCar.ecu`); save antigo, sem mapas, recebe o mapa padrão.
 
 ## 10. Dinamômetro (`DynoScreen`)
 

@@ -36,6 +36,10 @@ namespace RachaBrasil.Garage
         [Tooltip("Calibragem dos pneus de tração (psi).")]
         public float tirePressurePsi = 26f;
 
+        [Tooltip("Mapas da injeção programável (injeção, ignição, 2-step, compensações por tempo, pressão por " +
+                 "marcha e shift light). Só têm efeito com injeção programável montada.")]
+        public EcuMap ecu;
+
         /// <summary>Pressão de largada em vigor (bar): a configurada, ou a do mapa se não houver.</summary>
         public float EffectiveLaunchBoostBar
         {
@@ -46,6 +50,7 @@ namespace RachaBrasil.Garage
         {
             var copy = (TuneSetup)MemberwiseClone();
             copy.gearRatios = gearRatios != null ? (float[])gearRatios.Clone() : null;
+            copy.ecu = ecu != null ? ecu.Clone() : null;
             return copy;
         }
 
@@ -60,7 +65,8 @@ namespace RachaBrasil.Garage
                 ignitionTimingDeg = 0f,
                 gearRatios = (float[])car.gearbox.gearRatios.Clone(),
                 finalDrive = car.gearbox.finalDrive,
-                tirePressurePsi = tire != null ? tire.optimalPressurePsi : 26f
+                tirePressurePsi = tire != null ? tire.optimalPressurePsi : 26f,
+                ecu = EcuMap.CreateDefault(car.GearCount)
             };
             return tune;
         }
@@ -105,6 +111,21 @@ namespace RachaBrasil.Garage
 
         public float pressureMin;
         public float pressureMax;
+
+        /// <summary>Nível da injeção programável: 0 = sem mapas, 1 = básico, 2 = completo (ver <see cref="EcuMap.Tier"/>).</summary>
+        public int ecuTier;
+
+        /// <summary>Tem mapas de injeção e ignição para editar.</summary>
+        public bool HasEcu
+        {
+            get { return ecuTier >= 1; }
+        }
+
+        /// <summary>Compensações por tempo depois da largada e pressão por marcha.</summary>
+        public bool HasAdvancedEcu
+        {
+            get { return ecuTier >= 2; }
+        }
     }
 
     /// <summary>
@@ -210,7 +231,8 @@ namespace RachaBrasil.Garage
                 timingMax = TimingMaxDeg,
                 canEditRatios = gearbox != null && gearbox.allowsCustomRatios,
                 pressureMin = PressureMinPsi,
-                pressureMax = PressureMaxPsi
+                pressureMax = PressureMaxPsi,
+                ecuTier = EcuMap.Tier(injection)
             };
             limits.twoStepMax = limits.revLimitMax - 200f;
             limits.canEditLaunchBoost = CanEditLaunchBoost(build);
@@ -261,6 +283,61 @@ namespace RachaBrasil.Garage
             for (int i = 0; i < tune.gearRatios.Length; i++)
                 tune.gearRatios[i] = Mathf.Clamp(tune.gearRatios[i], GearRatioMin, GearRatioMax);
             tune.finalDrive = Mathf.Clamp(tune.finalDrive, FinalDriveMin, FinalDriveMax);
+
+            ClampEcu(build, limits);
+        }
+
+        /// <summary>
+        /// Mapas da injeção nas faixas válidas. O mapa continua guardado mesmo sem injeção
+        /// programável (é só não usar): ao voltar a montar o módulo ele está lá.
+        /// </summary>
+        private static void ClampEcu(CarBuild build, TuneLimits limits)
+        {
+            TuneSetup tune = build.tune;
+            if (tune.ecu == null) tune.ecu = EcuMap.CreateDefault(build.car.GearCount);
+            EcuMap ecu = tune.ecu;
+            ecu.Sanitize(build.car.GearCount);
+
+            // Pressão por marcha: nunca acima da pressão do mapa; igual a ela = "cheia" (0).
+            for (int i = 0; i < ecu.boostByGearBar.Length; i++)
+            {
+                float bar = ecu.boostByGearBar[i];
+                if (!build.HasTurbo || bar <= 0f || bar >= tune.boostBar - 0.001f) ecu.boostByGearBar[i] = 0f;
+                else ecu.boostByGearBar[i] = Mathf.Max(bar, BoostMinBar);
+            }
+
+            // Shift light: 0 = automático; senão entre o giro de torque e o corte.
+            float shiftMin = ShiftLightMinRpm(build);
+            for (int i = 0; i < ecu.shiftRpm.Length; i++)
+            {
+                if (ecu.shiftRpm[i] <= 0f) continue;
+                ecu.shiftRpm[i] = Mathf.Clamp(ecu.shiftRpm[i], shiftMin, tune.revLimitRpm);
+            }
+
+            // Rotação por tempo: entre o giro mínimo do two-step e o corte.
+            for (int i = 0; i < ecu.rpmByTime.Length; i++)
+            {
+                if (ecu.rpmByTime[i] <= 0f) ecu.rpmByTime[i] = tune.revLimitRpm;
+                ecu.rpmByTime[i] = Mathf.Clamp(ecu.rpmByTime[i], limits.twoStepMin, tune.revLimitRpm);
+            }
+        }
+
+        /// <summary>Menor giro que o shift light aceita (abaixo disso o motor nem fez força ainda).</summary>
+        public static float ShiftLightMinRpm(CarBuild build)
+        {
+            return Mathf.Round(Mathf.Max(build.car.engine.idleRpm + 1500f, build.car.engine.naPeakTorqueRpm) / 100f) * 100f;
+        }
+
+        /// <summary>Eixo de rotação dos mapas da injeção para as peças montadas.</summary>
+        public static float[] EcuRpmAxis(CarBuild build)
+        {
+            return EcuMap.RpmAxis(GetLimits(build).revLimitMax);
+        }
+
+        /// <summary>Eixo de pressão dos mapas da injeção (bar) para a turbina montada.</summary>
+        public static float[] EcuBoostAxis(CarBuild build)
+        {
+            return EcuMap.BoostAxis(Mathf.Max(GetTurboMaxBoostBar(build), 0.5f));
         }
     }
 }

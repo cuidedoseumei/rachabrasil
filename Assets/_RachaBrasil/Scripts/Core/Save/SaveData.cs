@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using RachaBrasil.Career;
+using RachaBrasil.Garage;
 using RachaBrasil.Network;
 
 namespace RachaBrasil.Save
@@ -33,6 +34,11 @@ namespace RachaBrasil.Save
         public float[] gearRatios;
         public float finalDrive;
         public float tirePressurePsi;
+        /// <summary>
+        /// Mapas da injeção programável. Save antigo não tem: o JsonUtility devolve um mapa com
+        /// <c>generated</c> falso e o acerto gera o mapa padrão.
+        /// </summary>
+        public EcuMap ecu;
         public List<SavedPart> parts = new List<SavedPart>();
     }
 

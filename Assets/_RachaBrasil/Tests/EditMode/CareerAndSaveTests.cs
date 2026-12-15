@@ -224,7 +224,7 @@ namespace RachaBrasil.Tests
             Assert.IsFalse(career.CanBuyCar(Db.GetCar("opalao_4100"), out reason), "Opala é do degrau 3");
             Assert.IsFalse(career.CanBuyCar(Db.GetCar("golzera_quadrado_ap"), out reason), "Gol é do degrau 2");
 
-            Assert.IsFalse(career.CanBuyCar(Db.GetCar("uninho_bota"), out reason), "Uninho está bloqueado (sem som próprio)");
+            Assert.IsFalse(career.CanBuyCar(Db.GetCar("corsinha_wind"), out reason), "Corsinha está bloqueado (sem som próprio)");
 
             CarBuild car = career.BuyCar(Db.GetCar("chevettao_tubarao"), out reason);
             Assert.IsNotNull(car, reason);

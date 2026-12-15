@@ -155,9 +155,8 @@ namespace RachaBrasil.Physics
             float timing = limits.canEditTiming
                 ? Mathf.Clamp(tune.ignitionTimingDeg, limits.timingMin, limits.timingMax)
                 : 0f;
-            s.timingPowerMult = timing >= 0f
-                ? 1f + PhysicsConstants.TimingGainPerDeg * Mathf.Min(timing, PhysicsConstants.TimingGainMaxDeg)
-                : 1f + PhysicsConstants.TimingLossPerDeg * timing;
+            s.timingDeg = timing;
+            s.timingPowerMult = TimingMult(timing);
             s.fuelPowerMult = fuel.powerMultiplier;
             s.chargeCoolingExponent = fuel.chargeCoolingExponent;
             s.fuelFlowFactor = fuel.flowFactor;
@@ -253,9 +252,13 @@ namespace RachaBrasil.Physics
 
             s.hasParachute = build.HasParachute;
 
+            // ------------------------------------------- mapas da injeção programável
+            ResolveEcu(s, build, limits);
+
             // ---------------------------------- derivados: pico de potência e trocas
             ResolvePowerBand(s);
             s.shiftRpm = ComputeShiftPoints(s);
+            ApplyShiftLightOverrides(s, build);
             return s;
         }
 
@@ -315,7 +318,9 @@ namespace RachaBrasil.Physics
         ///       × combustível × ponto × saúde do motor × acelerador
         /// </summary>
         /// <param name="leanSeverity">0 = mistura correta; 1 = sem combustível nenhum.</param>
-        public static float EngineTorqueKgfm(VehicleSpec s, float rpm, float boostBar, float throttle, out float leanSeverity)
+        /// <param name="extraTimingDeg">Graus somados ao ponto (ponto por tempo depois da largada).</param>
+        public static float EngineTorqueKgfm(VehicleSpec s, float rpm, float boostBar, float throttle, out float leanSeverity,
+            float extraTimingDeg = 0f)
         {
             leanSeverity = 0f;
             float torque = NaturalTorqueKgfm(s, rpm);
@@ -334,7 +339,9 @@ namespace RachaBrasil.Physics
                 airPowerCv = s.turboFlowCapCv;
             }
 
-            float fuelDemandCv = airPowerCv * s.fuelFlowFactor;
+            // Mapa de injeção: mais rico pede mais vazão dos bicos.
+            float fuelPct = s.ecuActive ? EcuFuelPct(s, rpm, boostBar) : 0f;
+            float fuelDemandCv = airPowerCv * s.fuelFlowFactor * (1f + fuelPct * 0.01f);
             if (fuelDemandCv > s.fuelFlowCapCv)
             {
                 float delivered = s.fuelFlowCapCv / fuelDemandCv;
@@ -350,7 +357,18 @@ namespace RachaBrasil.Physics
                 leanSeverity = Mathf.Max(leanSeverity, s.injectorWornLean);
             }
 
-            torque *= s.fuelPowerMult * s.timingPowerMult * s.engineHealthMult;
+            float timingMult = s.timingPowerMult;
+            if (s.ecuActive)
+            {
+                timingMult = TimingMult(EcuTimingDeg(s, rpm, boostBar, extraTimingDeg));
+                torque *= MixturePowerMult(s, fuelPct);
+            }
+            else if (extraTimingDeg != 0f)
+            {
+                timingMult = TimingMult(s.timingDeg + extraTimingDeg);
+            }
+
+            torque *= s.fuelPowerMult * timingMult * s.engineHealthMult;
 
             float t = Mathf.Clamp01(throttle);
             float engineBrake = PhysicsConstants.EngineBrakeFraction * s.peakTorqueKgfmNa *
@@ -364,6 +382,26 @@ namespace RachaBrasil.Physics
             return s.knockBaseDeg +
                    (s.hasTurbo ? boostBar * PhysicsConstants.KnockDegPerBar : 0f) +
                    leanSeverity * PhysicsConstants.LeanKnockDeg;
+        }
+
+        /// <summary>
+        /// Índice de detonação num giro, com os mapas da injeção: ponto do mapa e da compensação por
+        /// pressão, ponto por tempo (<paramref name="extraTimingDeg"/>) e mistura (pobre soma, rica esfria).
+        /// </summary>
+        public static float KnockIndexDeg(VehicleSpec s, float rpm, float boostBar, float leanSeverity, float extraTimingDeg)
+        {
+            float knock = KnockIndexDeg(s, boostBar, leanSeverity);
+            if (s.ecuActive)
+            {
+                knock += EcuTimingDeg(s, rpm, boostBar, extraTimingDeg) - s.timingDeg;
+                knock += MixtureKnockDeg(EcuFuelPct(s, rpm, boostBar));
+            }
+            else
+            {
+                knock += extraTimingDeg;
+            }
+
+            return knock;
         }
 
         // =====================================================================
@@ -391,13 +429,16 @@ namespace RachaBrasil.Physics
         /// </summary>
         /// <param name="capBar">Teto da injeção (pressão de largada); sem teto = <see cref="float.MaxValue"/>.</param>
         /// <summary>
-        /// Teto de pressão que a injeção programável impõe na largada: no two-step e na 1ª marcha a
-        /// turbina fica na pressão de largada; da 2ª em diante vale a pressão do mapa.
+        /// Teto de pressão que a injeção programável impõe: no two-step e na 1ª marcha a turbina fica
+        /// na pressão de largada; da 2ª em diante vale a pressão por marcha (se houver) ou a do mapa.
         /// </summary>
         public static float LaunchBoostCap(VehicleSpec s, RunState st)
         {
-            if (!s.hasTurbo || !s.hasLaunchBoost) return float.MaxValue;
-            return !st.launched || st.gear <= 1 ? s.launchBoostBar : float.MaxValue;
+            if (!s.hasTurbo) return float.MaxValue;
+            if (!st.launched || st.gear <= 1) return s.hasLaunchBoost ? s.launchBoostBar : float.MaxValue;
+            // BoostController por marcha (injeção completa): da 2ª em diante.
+            if (s.boostCapByGear != null && st.gear - 1 < s.boostCapByGear.Length) return s.boostCapByGear[st.gear - 1];
+            return float.MaxValue;
         }
 
         public static float UpdateBoost(VehicleSpec s, float currentBoostBar, float rpm, float throttle, float flowBonus, float dt,

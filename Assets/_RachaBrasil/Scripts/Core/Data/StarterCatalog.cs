@@ -181,7 +181,9 @@ namespace RachaBrasil.Data
             "opalao_4100",
             "mavericao_v8",
             "dodjao_charger",
-            "golzera_quadrado_ap"
+            "golzera_quadrado_ap",
+            "uninho_bota",
+            "kadettao_gsi"
         };
 
         private static void Look(List<CarData> cars, string id, CarBodyStyle style, float r, float g, float b)
@@ -384,16 +386,18 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("injecao_programavel", "FuelTéqui FT-300 + Bicos 80 lb", PartSlot.Injecao, 1, 6500, 0.002f,
-                "Injeção programável: mapa de ponto, controle de pressão e two-step. Bicos para ~520 cv na gasolina.");
+                "Injeção programável: mapas de injeção e ignição, 2-step, controle de pressão e shift light. Bicos para ~520 cv na gasolina.");
             p.isProgrammable = true;
+            p.ecuTier = 1;
             p.hasTwoStep = true;
             p.hasBoostControl = true;
             p.maxFuelFlowCv = 520f;
             parts.Add(p);
 
             p = Part("injecao_programavel_pro", "FuelTéqui FT-600 + Bicos de Alta Vazão", PartSlot.Injecao, 2, 16000, 0.002f,
-                "Topo de linha com bicos de 225 lb: vazão de sobra para metanol e nitrometano.");
+                "Topo de linha com bicos de 225 lb: vazão de sobra para metanol e nitrometano. Soma compensações por tempo depois da largada e pressão por marcha.");
             p.isProgrammable = true;
+            p.ecuTier = 2;
             p.hasTwoStep = true;
             p.hasBoostControl = true;
             p.maxFuelFlowCv = 2600f;
