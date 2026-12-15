@@ -511,7 +511,11 @@ consumido (`RunState.Distress`). Aos 60% o carro dá um aviso (batida de pino, f
 câmbio rangendo… conforme a causa que mais acumulou) e aos 85% fica crítico: o HUD mostra a barra de
 saúde, o escape solta fumaça e a carroceria vibra. Tirar o pé zera torque e pressão, e com eles o risco,
 então salvar o motor (e perder a puxada) vira decisão do piloto: com o sintoma na tela, o FREIO
-(espaço, S, seta para baixo ou o botão "TIRAR O PÉ") tira o pé e a puxada conta como desistência. Previsões não têm sintoma. Em 4000
+(espaço, S, seta para baixo ou o botão "TIRAR O PÉ") tira o pé e a puxada conta como desistência. Previsões não têm sintoma.
+Ainda no alinhamento, se o two-step (ou o pé) encher a turbina acima da pressão segura do miolo, o jogo
+avisa uma vez (`RaceEventType.LaunchBoostOverSafe`): a junta já corre risco parada e logo na largada,
+onde mal dá tempo de tirar o pé. O HUD mostra a pressão em laranja, marca a pressão segura na barra do
+turbo e lembra que desligar o two-step ([T] ou o botão 2-STEP) alivia. Em 4000
 puxadas do Golzera de miolo original a 1,6 bar, toda quebra teve aviso antes (mediana de 2,4 s / 57 m);
 quem tira o pé 0,4 s depois do aviso quebra 1,9% em vez de 12,8%, e quem espera o crítico, 4,4%.
 

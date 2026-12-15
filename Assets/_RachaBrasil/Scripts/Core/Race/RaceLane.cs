@@ -56,6 +56,8 @@ namespace RachaBrasil.Race
         public bool stopped;
         /// <summary>O piloto desistiu: tira o pé, freia e a puxada não vale.</summary>
         public bool gaveUp;
+        /// <summary>Já avisou, no alinhamento, que a pressão passou da segura do miolo.</summary>
+        public bool launchBoostWarned;
 
         // ---- IA
         internal float aiBurnoutTarget;
@@ -90,6 +92,16 @@ namespace RachaBrasil.Race
         public float BoostBar
         {
             get { return state != null ? state.boostBar : 0f; }
+        }
+
+        /// <summary>A pressão da turbina agora está acima da segura do miolo (risco de queimar a junta).</summary>
+        public bool BoostOverSafe
+        {
+            get
+            {
+                return spec != null && spec.hasTurbo && state != null &&
+                       state.boostBar > spec.safeBoostBar + RaceConstants.BoostOverSafeMarginBar;
+            }
         }
 
         public int Gear
