@@ -46,7 +46,7 @@ rachabrasil/
 │  │  │  │  └─ Screens/                as telas: menu, carreira, oficina, dinamômetro, corrida, multiplayer
 │  │  │  └─ Art/                       PixelCanvas, PlaceholderArt (pixel art provisória por código)
 │  │  │     ├─ CarBlueprint.cs         projeto de um carro em metros (CarBlueprints, BlueprintPainter)
-│  │  │     └─ Cars/                   um arquivo por carro com projeto (FusquetaArt, ChevettaoTubaraoArt, OpalaoArt...)
+│  │  │     └─ Cars/                   um arquivo por carro com projeto (FusquetaArt, ChevettaoTubaraoArt, OpalaoArt, MavericaoArt...)
 │  │  └─ Editor/                       RachaBrasil.Editor.asmdef (só no editor)
 │  ├─ Data/                            assets gerados: Cars/, Parts/, Tracks/
 │  ├─ Resources/                       GameDatabase.asset (gerado)
@@ -78,7 +78,7 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 | `FuelType.cs` | Enum + tabela fixa `FuelDatabase` dos 4 combustíveis. |
 | `CategoryRules.cs` | Regras de DA/TA/DTR/TTR/DTS/TTS/Livre: classificar e validar inscrição. |
 | `GameDatabase.cs` | Registro central (listas + busca por ID). O save guarda só IDs. |
-| `StarterCatalog.cs` | Catálogo inicial em código: 17 carros, 24 peças, 7 pistas. |
+| `StarterCatalog.cs` | Catálogo inicial em código: 17 carros, 24 peças, 7 pistas. Só os carros de `CarsWithEngineSound` (com som de motor próprio) ficam liberados; os outros ficam bloqueados (`CarData.locked`): fora das listas e trocados nos adversários pelo liberado mais parecido. |
 
 ### 3.2 Garagem — `Scripts/Core/Garage` (namespace `RachaBrasil.Garage`)
 
@@ -1081,7 +1081,7 @@ sintetizados: sem compressão, o laço fecha sem falha também no WebGL).
 - O laço tem um número inteiro de ciclos do motor, e a rotação em que foi gerado sai do tamanho dele
   (`RecordedEngineSound.LoopRpm`); por isso o `EngineSoundModel` mistura e afina igual ao sintetizado.
 - Carro sem laços (ou com arquivo faltando) continua com o som sintetizado.
-- Hoje têm laços gerados o Fusqueta 1600, o Chevettão Tubarão, o Opalão 4100, o Mavericão V8, o Dodjão Charger e o Golzera Quadrado AP.
+- Hoje têm laços gerados o Fusqueta 1600, o Chevettão Tubarão, o Opalão 4100, o Mavericão V8, o Dodjão Charger, o Golzera Quadrado AP, o Uninho Bota e o Kadettão GSi.
 
 ### 16.3 Sensação (`GameFeel`)
 

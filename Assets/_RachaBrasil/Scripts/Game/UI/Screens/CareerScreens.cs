@@ -238,8 +238,7 @@ namespace RachaBrasil.Game
         public override void OnShow()
         {
             cars.Clear();
-            for (int i = 0; i < Database.cars.Count; i++)
-                if (Database.cars[i] != null) cars.Add(Database.cars[i]);
+            cars.AddRange(Database.AvailableCars);
             cars.Sort((a, b) => a.careerTier != b.careerTier ? a.careerTier.CompareTo(b.careerTier) : a.priceBRL.CompareTo(b.priceBRL));
         }
 

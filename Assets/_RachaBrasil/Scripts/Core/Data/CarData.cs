@@ -150,6 +150,11 @@ namespace RachaBrasil.Data
         [TextArea(2, 4)]
         public string description = "";
 
+        [Tooltip("Bloqueado: fica fora da concessionária, da escolha de carro e dos adversários " +
+                 "(hoje, os carros que ainda não ganharam som de motor próprio). Quem já tem o carro " +
+                 "na garagem continua com ele.")]
+        public bool locked;
+
         [Header("Economia / Carreira")]
         [Tooltip("Preço na concessionária (R$).")]
         public int priceBRL = 10000;

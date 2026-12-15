@@ -188,6 +188,12 @@ namespace RachaBrasil.Career
                 return false;
             }
 
+            if (car.locked)
+            {
+                reason = "Carro bloqueado por enquanto.";
+                return false;
+            }
+
             if (!IsCarUnlocked(car))
             {
                 reason = "Liberado no degrau " + car.careerTier + " (" + CareerEvents.TierName(car.careerTier) + ").";

@@ -194,6 +194,7 @@ namespace RachaBrasil.Game
                 Register(FusquetaArt.Create());
                 Register(ChevettaoTubaraoArt.Create());
                 Register(OpalaoArt.Create());
+                Register(MavericaoArt.Create());
                 return byId;
             }
         }

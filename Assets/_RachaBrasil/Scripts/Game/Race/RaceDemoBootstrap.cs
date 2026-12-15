@@ -174,8 +174,8 @@ namespace RachaBrasil.Game
         public void StartRace()
         {
             TrackData track = database.GetTrack(trackId) ?? database.tracks[0];
-            CarData playerCar = database.GetCar(playerCarId) ?? database.cars[0];
-            CarData opponentCar = database.GetCar(opponentCarId) ?? database.cars[0];
+            CarData playerCar = database.GetAvailableCar(playerCarId);
+            CarData opponentCar = database.GetAvailableCar(opponentCarId);
             trackId = track.id;
             playerCarId = playerCar.id;
             opponentCarId = opponentCar.id;
@@ -232,8 +232,8 @@ namespace RachaBrasil.Game
 
         private string NextCarId(string current)
         {
-            List<CarData> cars = database.cars;
-            int index = cars.FindIndex(c => c != null && c.id == current);
+            List<CarData> cars = database.AvailableCars;
+            int index = cars.FindIndex(c => c.id == current);
             return cars[(index + 1 + cars.Count) % cars.Count].id;
         }
 

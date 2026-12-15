@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using RachaBrasil.Career;
 using RachaBrasil.Data;
 using RachaBrasil.Garage;
@@ -33,8 +34,8 @@ namespace RachaBrasil.Game
         public override void OnShow()
         {
             SavedQuickRace choice = Choice;
-            if (Database.GetCar(choice.carId) == null) choice.carId = Database.cars[0].id;
-            if (Database.GetCar(choice.opponentCarId) == null) choice.opponentCarId = Database.cars[0].id;
+            choice.carId = Database.GetAvailableCar(choice.carId).id;
+            choice.opponentCarId = Database.GetAvailableCar(choice.opponentCarId).id;
             if (Database.GetTrack(choice.trackId) == null) choice.trackId = Database.tracks[0].id;
             choice.distance = Mathf.Clamp(choice.distance, 0, 1);
             choice.opponentPrep = Mathf.Clamp(choice.opponentPrep, 0, Preps.Length - 1);
@@ -263,8 +264,9 @@ namespace RachaBrasil.Game
 
         private string NextCar(string carId, int step)
         {
-            int index = Database.cars.FindIndex(c => c != null && c.id == carId);
-            return Database.cars[(index + step + Database.cars.Count) % Database.cars.Count].id;
+            List<CarData> cars = Database.AvailableCars;
+            int index = cars.FindIndex(c => c.id == carId);
+            return cars[(index + step + cars.Count) % cars.Count].id;
         }
 
         private static string SkillName(float skill)

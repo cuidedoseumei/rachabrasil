@@ -47,7 +47,7 @@ namespace RachaBrasil.Game
         public override void OnShow()
         {
             SavedQuickRace choice = Choice;
-            if (Database.GetCar(choice.carId) == null) choice.carId = Database.cars[0].id;
+            choice.carId = Database.GetAvailableCar(choice.carId).id;
             TrackData track = Database.GetTrack(choice.trackId);
             if (track == null)
             {
@@ -136,8 +136,9 @@ namespace RachaBrasil.Game
             step = Ui.Stepper(new Rect(carX, area.y, carWidth, 42f), "Seu carro: " + car.car.NameWithYear, true, 14);
             if (step != 0)
             {
-                int index = Database.cars.FindIndex(c => c != null && c.id == choice.carId);
-                choice.carId = Database.cars[(index + step + Database.cars.Count) % Database.cars.Count].id;
+                List<CarData> cars = Database.AvailableCars;
+                int index = cars.FindIndex(c => c.id == choice.carId);
+                choice.carId = cars[(index + step + cars.Count) % cars.Count].id;
                 App.MarkDirty();
             }
 

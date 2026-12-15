@@ -162,8 +162,29 @@ namespace RachaBrasil.Data
             Look(cars, "porschao_nove_onze_turbo", CarBodyStyle.Esportivo, 0.95f, 0.80f, 0.10f);
             Look(cars, "godzilla_gt_erre", CarBodyStyle.Esportivo, 0.35f, 0.38f, 0.42f);
 
+            for (int i = 0; i < cars.Count; i++)
+                cars[i].locked = System.Array.IndexOf(CarsWithEngineSound, cars[i].id) < 0;
+
             return cars;
         }
+
+        /// <summary>
+        /// Carros liberados no jogo: só os que já têm som de motor próprio (enginesound, em
+        /// Resources/Audio/Motores/&lt;id&gt;). Os demais ficam bloqueados (<see cref="CarData.locked"/>):
+        /// não aparecem nas listas nem como adversários. Quando outro carro ganhar som, é só pôr o
+        /// ID dele aqui.
+        /// </summary>
+        public static readonly string[] CarsWithEngineSound =
+        {
+            "fusqueta_1600",
+            "chevettao_tubarao",
+            "opalao_4100",
+            "mavericao_v8",
+            "dodjao_charger",
+            "golzera_quadrado_ap",
+            "uninho_bota",
+            "kadettao_gsi"
+        };
 
         private static void Look(List<CarData> cars, string id, CarBodyStyle style, float r, float g, float b)
         {

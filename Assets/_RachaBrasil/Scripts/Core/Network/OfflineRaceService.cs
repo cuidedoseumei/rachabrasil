@@ -273,7 +273,7 @@ namespace RachaBrasil.Network
         /// </summary>
         private GhostRun SimulateBot(BotSpec bot, TrackData track, RaceDistance distance, int index)
         {
-            CarData car = database.GetCar(bot.carId);
+            CarData car = database.GetStandInCar(bot.carId);
             if (car == null) return null;
 
             int seed = 4001 + index * 131 + (int)distance * 17 + StableHash(track.id);

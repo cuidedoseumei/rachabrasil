@@ -224,9 +224,11 @@ namespace RachaBrasil.Tests
             Assert.IsFalse(career.CanBuyCar(Db.GetCar("opalao_4100"), out reason), "Opala é do degrau 3");
             Assert.IsFalse(career.CanBuyCar(Db.GetCar("golzera_quadrado_ap"), out reason), "Gol é do degrau 2");
 
-            CarBuild car = career.BuyCar(Db.GetCar("uninho_bota"), out reason);
+            Assert.IsFalse(career.CanBuyCar(Db.GetCar("corsinha_wind"), out reason), "Corsinha está bloqueado (sem som próprio)");
+
+            CarBuild car = career.BuyCar(Db.GetCar("chevettao_tubarao"), out reason);
             Assert.IsNotNull(car, reason);
-            Assert.AreEqual(EconomyRules.StartingMoney - 12000, profile.money);
+            Assert.AreEqual(EconomyRules.StartingMoney - 8000, profile.money);
             Assert.AreSame(car, profile.ActiveCar);
 
             Assert.IsFalse(career.SellCar(car, out reason), "Não pode vender o único carro");
@@ -463,6 +465,7 @@ namespace RachaBrasil.Tests
                 {
                     CarData car = Db.GetCar(rival.carId);
                     Assert.IsNotNull(car, careerEvent.id + ": " + rival.carId);
+                    Assert.IsFalse(car.locked, careerEvent.id + " / " + rival.name + ": carro bloqueado como adversário");
                     CarBuild build = BuildPresets.Create(Db, car, rival.prep, careerEvent.eventClass, track);
                     RaceCategory category = CareerManager.ResolveCategory(careerEvent, build);
 

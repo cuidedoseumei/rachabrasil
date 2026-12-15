@@ -20,6 +20,7 @@ namespace RachaBrasil.Data
         private Dictionary<string, CarData> carsById;
         private Dictionary<string, PartData> partsById;
         private Dictionary<string, TrackData> tracksById;
+        private List<CarData> availableCars;
 
         /// <summary>Carrega o banco salvo em Resources; se não existir, monta o catálogo inicial em memória.</summary>
         public static GameDatabase LoadOrCreateDefault()
@@ -33,6 +34,65 @@ namespace RachaBrasil.Data
             EnsureIndex();
             CarData car;
             return id != null && carsById.TryGetValue(id, out car) ? car : null;
+        }
+
+        /// <summary>
+        /// Carros que aparecem no jogo (concessionária, escolha de carro, adversários): todos menos
+        /// os bloqueados. <see cref="cars"/> continua com o catálogo inteiro, para o save achar um
+        /// carro bloqueado que o jogador já tinha.
+        /// </summary>
+        public List<CarData> AvailableCars
+        {
+            get
+            {
+                EnsureIndex();
+                return availableCars;
+            }
+        }
+
+        public static bool IsAvailable(CarData car)
+        {
+            return car != null && !car.locked;
+        }
+
+        /// <summary>O carro do ID, se liberado; senão (ou se não existir) o primeiro carro liberado.</summary>
+        public CarData GetAvailableCar(string id)
+        {
+            CarData car = GetCar(id);
+            if (IsAvailable(car)) return car;
+            List<CarData> available = AvailableCars;
+            return available.Count > 0 ? available[0] : car;
+        }
+
+        /// <summary>
+        /// Carro que um adversário usa no lugar de um bloqueado: o liberado de mesma tração (para
+        /// a categoria da prova continuar valendo) com o preço mais perto, que é o que mais se
+        /// aproxima do nível do carro original. Carro liberado volta como ele mesmo.
+        /// </summary>
+        public CarData GetStandInCar(string id)
+        {
+            CarData car = GetCar(id);
+            if (car == null || IsAvailable(car)) return car;
+
+            CarData best = null;
+            bool bestSameDrive = false;
+            float bestGap = float.MaxValue;
+            List<CarData> available = AvailableCars;
+            for (int i = 0; i < available.Count; i++)
+            {
+                CarData candidate = available[i];
+                bool sameDrive = candidate.Drivetrain == car.Drivetrain;
+                float gap = (float)System.Math.Abs(System.Math.Log(System.Math.Max(1, candidate.priceBRL)) -
+                                                   System.Math.Log(System.Math.Max(1, car.priceBRL)));
+                if (best == null || (sameDrive && !bestSameDrive) || (sameDrive == bestSameDrive && gap < bestGap))
+                {
+                    best = candidate;
+                    bestSameDrive = sameDrive;
+                    bestGap = gap;
+                }
+            }
+
+            return best ?? car;
         }
 
         public PartData GetPart(string id)
@@ -87,9 +147,14 @@ namespace RachaBrasil.Data
             carsById = new Dictionary<string, CarData>();
             partsById = new Dictionary<string, PartData>();
             tracksById = new Dictionary<string, TrackData>();
+            availableCars = new List<CarData>();
 
             for (int i = 0; i < cars.Count; i++)
-                if (cars[i] != null) carsById[cars[i].id] = cars[i];
+            {
+                if (cars[i] == null) continue;
+                carsById[cars[i].id] = cars[i];
+                if (IsAvailable(cars[i])) availableCars.Add(cars[i]);
+            }
             for (int i = 0; i < parts.Count; i++)
                 if (parts[i] != null) partsById[parts[i].id] = parts[i];
             for (int i = 0; i < tracks.Count; i++)

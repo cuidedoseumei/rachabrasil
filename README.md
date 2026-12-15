@@ -194,9 +194,13 @@ Sai um PNG por carro (perfil original e perfil com slick) e `todos.png` com o pe
 O terminal lista quais carros já têm projeto. O passo a passo para fazer um carro está na seção 14.1 de
 `docs/ARQUITETURA.md`.
 
-| Fusqueta 1600 (1974) | Chevettão Tubarão (1974) | Opalão 4100 (1975) |
-|---|---|---|
-| ![Fusqueta](docs/previa/14_fusqueta_projeto.png) | ![Chevettão](docs/previa/13_chevettao_projeto.png) | ![Opalão](docs/previa/15_opalao_projeto.png) |
+| Fusqueta 1600 (1974) | Chevettão Tubarão (1974) |
+|---|---|
+| ![Fusqueta](docs/previa/14_fusqueta_projeto.png) | ![Chevettão](docs/previa/13_chevettao_projeto.png) |
+
+| Opalão 4100 (1975) | Mavericão V8 (1974) |
+|---|---|
+| ![Opalão](docs/previa/15_opalao_projeto.png) | ![Mavericão](docs/previa/16_mavericao_projeto.png) |
 
 ## Exemplo de uso do motor de física
 
