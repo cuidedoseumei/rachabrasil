@@ -36,6 +36,52 @@ namespace RachaBrasil.Game
         }
     }
 
+    /// <summary>
+    /// Fonte dos menus e do HUD: Liberation Sans (mesmas medidas da Arial; licença SIL OFL, ver
+    /// <c>Resources/Fonts/OFL.txt</c>). A fonte padrão do Unity, no build WebGL, não tem "—", "−" e
+    /// outros sinais fora do Latin-1 e não há fonte do sistema para cair: eles saíam em branco.
+    /// </summary>
+    public static class UiFonts
+    {
+        private static Font regular;
+        private static Font bold;
+        private static bool loaded;
+
+        public static Font Regular
+        {
+            get { Load(); return regular; }
+        }
+
+        public static Font Bold
+        {
+            get { Load(); return bold; }
+        }
+
+        /// <summary>Põe a fonte no estilo. Com a variante negrito própria, o Unity não precisa engrossar a regular.</summary>
+        public static void Apply(GUIStyle style, bool isBold)
+        {
+            Font font = isBold ? Bold : Regular;
+            if (font == null)
+            {
+                style.fontStyle = isBold ? FontStyle.Bold : FontStyle.Normal;
+                return;
+            }
+
+            style.font = font;
+            style.fontStyle = FontStyle.Normal;
+        }
+
+        private static void Load()
+        {
+            if (loaded) return;
+            loaded = true;
+            regular = Resources.Load<Font>("Fonts/LiberationSans-Regular");
+            bold = Resources.Load<Font>("Fonts/LiberationSans-Bold");
+            if (regular == null || bold == null)
+                Debug.LogWarning("[Ui] Fonte Liberation Sans não encontrada em Resources/Fonts; usando a padrão.");
+        }
+    }
+
     public enum ButtonKind
     {
         Normal = 0,
@@ -587,7 +633,6 @@ namespace RachaBrasil.Game
             if (boldStyle == null)
             {
                 boldStyle = new GUIStyle(GUI.skin.label);
-                boldStyle.fontStyle = FontStyle.Bold;
                 boldStyle.wordWrap = true;
                 boldStyle.richText = false;
                 boldStyle.clipping = TextClipping.Overflow;
@@ -595,7 +640,8 @@ namespace RachaBrasil.Game
                 boldStyle.margin = new RectOffset(0, 0, 0, 0);
 
                 regularStyle = new GUIStyle(boldStyle);
-                regularStyle.fontStyle = FontStyle.Normal;
+                UiFonts.Apply(boldStyle, true);
+                UiFonts.Apply(regularStyle, false);
             }
         }
 

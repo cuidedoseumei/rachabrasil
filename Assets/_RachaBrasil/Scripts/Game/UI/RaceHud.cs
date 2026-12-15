@@ -679,7 +679,7 @@ namespace RachaBrasil.Game
             if (labelStyle == null)
             {
                 labelStyle = new GUIStyle(GUI.skin.label);
-                labelStyle.fontStyle = FontStyle.Bold;
+                UiFonts.Apply(labelStyle, true);
                 labelStyle.wordWrap = true;
                 labelStyle.richText = false;
             }
