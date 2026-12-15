@@ -182,6 +182,14 @@ namespace RachaBrasil.Career
             TrackData track = database.GetTrack(trackId);
             if (track == null) return;
 
+            // Carro bloqueado (ainda sem som próprio) não entra como adversário: vai o liberado
+            // mais parecido, de mesma tração.
+            for (int i = 0; i < rivals.Length; i++)
+            {
+                CarData standIn = database.GetStandInCar(rivals[i].carId);
+                if (standIn != null) rivals[i].carId = standIn.id;
+            }
+
             float money = TierMoney[tier - 1];
             var careerEvent = new CareerEvent
             {

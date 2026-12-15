@@ -15,8 +15,7 @@ namespace RachaBrasil.Game
         public override void OnShow()
         {
             CarBuild active = Profile != null ? Profile.ActiveCar : null;
-            showcase = active != null ? active.car : Database.GetCar(App.Data.quickRace.carId);
-            if (showcase == null && Database.cars.Count > 0) showcase = Database.cars[0];
+            showcase = active != null ? active.car : Database.GetAvailableCar(App.Data.quickRace.carId);
         }
 
         public override void OnBack()
