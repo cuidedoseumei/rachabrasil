@@ -16,6 +16,10 @@ namespace RachaBrasil.Physics
         /// - largura: pneu fino tem menos área de contato → menos atrito.
         /// - calibragem: perde até 35% longe da pressão ideal do composto.
         /// - piso: pista irregular (No Prep) castiga suspensão que não copia o chão.
+        ///
+        /// O outro lado da aderência: pneu mais largo que o original e calibragem baixa aumentam a
+        /// resistência ao rolamento, e roda larga pesa mais. Carro forte troca isso por tração;
+        /// carro fraco, que não patina nem com pneu de rua, só perde velocidade.
         /// </summary>
         private static void ResolveTraction(VehicleSpec s, CarBuild build, ChassisSpec chassis, TuneSetup tune,
             PartData tire, PartData suspension, float trackGrip)
@@ -60,10 +64,20 @@ namespace RachaBrasil.Physics
             float pressureDeviation = (tune.tirePressurePsi - s.optimalTirePressurePsi) / s.optimalTirePressurePsi;
             float pressureFactor = Mathf.Max(PhysicsConstants.MinPressureGripFactor,
                 1f - PhysicsConstants.PressureGripLoss * pressureDeviation * pressureDeviation);
-            // Pneu murcho demais arrasta mais.
-            s.rollingResistance *= 1f + 0.6f * Mathf.Max(0f, -pressureDeviation);
+            // Largura e calibragem mudam a área de contato: mais área, mais atrito e mais arrasto.
+            float stockWidth = Mathf.Max(100f, chassis.stockTireWidthMm);
+            float widthRatio = s.tireWidthMm / stockWidth;
+            float pressure = Mathf.Max(1f, tune.tirePressurePsi);
+            s.rollingResistance *= Mathf.Pow(widthRatio, PhysicsConstants.RollingWidthExponent) *
+                                   Mathf.Pow(s.optimalTirePressurePsi / pressure, PhysicsConstants.RollingPressureExponent);
+            s.driveWheelInertia = PhysicsConstants.WheelInertiaKgM2 *
+                                  Mathf.Pow(widthRatio, PhysicsConstants.WheelInertiaWidthExponent);
 
-            float compliance = suspension != null ? suspension.bumpCompliance : 0.5f;
+            // Suspensão gasta (amortecedor batido, buchas folgadas): copia pior o piso e controla
+            // pior a transferência de peso.
+            float suspensionCondition = build.GetCondition(PartSlot.Suspensao);
+            float compliance = (suspension != null ? suspension.bumpCompliance : 0.5f) *
+                               WornFactor(PhysicsConstants.WornSuspensionComplianceFloor, suspensionCondition);
             float bumpFactor = 1f - s.trackBumpiness * (1f - compliance) * PhysicsConstants.BumpGripLoss;
             float tireCondition = build.GetCondition(PartSlot.Pneus);
             float wearFactor = 0.75f + 0.25f * tireCondition;
@@ -73,7 +87,8 @@ namespace RachaBrasil.Physics
             s.brakingMu *= Mathf.Pow(trackGrip, 0.25f);
 
             // Suspensão: quanto da transferência de peso o carro consegue aproveitar (ou evitar).
-            float control = suspension != null ? suspension.weightTransferControl : 0f;
+            float control = (suspension != null ? suspension.weightTransferControl : 0f) *
+                            WornFactor(PhysicsConstants.WornSuspensionControlFloor, suspensionCondition);
             s.hasWheelieBar = suspension != null && suspension.hasWheelieBar;
             switch (s.drivetrain)
             {
@@ -114,6 +129,20 @@ namespace RachaBrasil.Physics
             }
 
             return 1f;
+        }
+
+        /// <summary>
+        /// Temperatura do pneu rodando na corrida: patinar esquenta (mais quanto maior o
+        /// escorregamento), rodar colado esfria devagar. Pneu que passa da zona ideal perde
+        /// aderência e patina mais — o carro forte com pouco pneu fica queimando a puxada inteira.
+        /// </summary>
+        public static float UpdateRunningTireTemp(VehicleSpec s, float temp01, float slip, float dt)
+        {
+            float heating = slip > 0f
+                ? s.tireHeatRate * PhysicsConstants.SpinHeatFactor * Mathf.Clamp01(slip / PhysicsConstants.SlipSaturation)
+                : 0f;
+            float cooling = PhysicsConstants.RunningTireCoolRate * temp01;
+            return Mathf.Clamp01(temp01 + (heating - cooling) * dt);
         }
 
         /// <summary>

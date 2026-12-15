@@ -227,7 +227,7 @@ namespace RachaBrasil.Game
 
         private void DrawParts(Rect rect)
         {
-            // ---- os sete lugares do carro
+            // ---- os lugares do carro
             const float chipHeight = 46f;
             float chipWidth = (rect.width - 6f * (GameEnumExtensions.PartSlotCount - 1)) / GameEnumExtensions.PartSlotCount;
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
@@ -251,7 +251,8 @@ namespace RachaBrasil.Game
 
             var view = new Rect(rect.x, rect.y + chipHeight + 10f, rect.width, rect.height - chipHeight - 10f);
             const float rowHeight = 104f;
-            bool removable = slot == PartSlot.Turbina && build.HasTurbo;
+            bool removable = (slot == PartSlot.Turbina && build.HasTurbo) ||
+                             (slot == PartSlot.Paraquedas && build.HasParachute);
             int rows = offers.Count + (removable ? 1 : 0);
 
             Ui.BeginScroll(view, ref partsScroll, rows * (rowHeight + 8f));
@@ -259,7 +260,8 @@ namespace RachaBrasil.Game
             float width = view.width - 12f;
             if (removable)
             {
-                DrawRemoveTurbo(new Rect(0f, y, width, rowHeight));
+                if (slot == PartSlot.Turbina) DrawRemoveTurbo(new Rect(0f, y, width, rowHeight));
+                else DrawRemoveParachute(new Rect(0f, y, width, rowHeight));
                 y += rowHeight + 8f;
             }
 
@@ -283,6 +285,7 @@ namespace RachaBrasil.Game
                 case PartSlot.Injecao: return "INJEÇÃO";
                 case PartSlot.Cambio: return "CÂMBIO";
                 case PartSlot.Suspensao: return "SUSPENSÃO";
+                case PartSlot.Paraquedas: return "PARAQUEDAS";
                 default: return "PNEUS";
             }
         }
@@ -366,6 +369,29 @@ namespace RachaBrasil.Game
             }
         }
 
+        private void DrawRemoveParachute(Rect rect)
+        {
+            Ui.Box(rect, UiTheme.Panel);
+            Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), UiTheme.Line);
+            float x = rect.x + 18f;
+            float width = rect.width - 250f;
+            Ui.Label(new Rect(x, rect.y + 8f, width, 24f), "Sem paraquedas", 17, UiTheme.Text);
+            Ui.Label(new Rect(x, rect.y + 32f, width, 38f),
+                "Tira o paraquedas e guarda. Carro rápido sem paraquedas não para na área de escape e perde a puxada em pista oficial.", 12,
+                UiTheme.TextDim, TextAnchor.UpperLeft, false);
+
+            if (Ui.Button(new Rect(rect.xMax - 220f, rect.y + 52f, 208f, 42f), "TIRAR O PARAQUEDAS", ButtonKind.Normal, true, 14))
+            {
+                string reason;
+                if (workshop.RemoveParachute(out reason))
+                {
+                    offers = null;
+                    App.Toast("Paraquedas desmontado e guardado.", UiTheme.Text);
+                }
+                else App.Toast(reason, UiTheme.Red);
+            }
+        }
+
         private BuildComparison GetPreview(PartData part)
         {
             BuildComparison comparison;
@@ -422,7 +448,7 @@ namespace RachaBrasil.Game
             PerformanceSummary summary = workshop.Summary;
             int gears = tune.gearRatios != null ? tune.gearRatios.Length : 0;
             const float rowHeight = 58f;
-            float contentHeight = (6 + gears) * rowHeight + 74f;
+            float contentHeight = (7 + gears) * rowHeight + 74f;
 
             Ui.BeginScroll(rect, ref tuneScroll, contentHeight);
             float y = 0f;
@@ -446,9 +472,22 @@ namespace RachaBrasil.Game
             y += rowHeight;
 
             if (TuneRow(new Rect(0f, y, width, rowHeight), "Two-step (giro de largada)", Mathf.RoundToInt(tune.twoStepRpm) + " rpm",
-                    "Segura o giro na largada com o pé embaixo e enche a turbina", tune.twoStepRpm, limits.twoStepMin, limits.twoStepMax, 100f,
-                    limits.hasTwoStep, "Precisa de injeção programável.", out value))
+                    "Alinhado, o carro segura esse giro sozinho e enche a turbina: é só soltar o freio no verde", tune.twoStepRpm,
+                    limits.twoStepMin, limits.twoStepMax, 100f, limits.hasTwoStep, "Precisa de injeção programável.", out value))
                 workshop.SetTwoStep(value);
+            y += rowHeight;
+
+            string launchBoostWhy = !build.HasTurbo
+                ? "Carro aspirado: não há pressão para regular."
+                : "Precisa de injeção programável (two-step e controle de pressão).";
+            float launchBoost = tune.EffectiveLaunchBoostBar;
+            if (TuneRow(new Rect(0f, y, width, rowHeight), "Pressão de largada", Num(launchBoost, 2) + " bar",
+                    tune.launchBoostBar > 0f
+                        ? "Segura essa pressão no two-step e na 1ª marcha; da 2ª em diante vai para " + Num(tune.boostBar, 2) + " bar"
+                        : "Cheia (a mesma do mapa). Baixe para o carro patinar menos na saída",
+                    launchBoost, limits.launchBoostMin, Mathf.Max(limits.launchBoostMin, limits.launchBoostMax), 0.05f,
+                    limits.canEditLaunchBoost, launchBoostWhy, out value))
+                workshop.SetLaunchBoost(value);
             y += rowHeight;
 
             if (TuneRow(new Rect(0f, y, width, rowHeight), "Ponto de ignição", Signed(tune.ignitionTimingDeg, 1, "°"),
@@ -483,8 +522,11 @@ namespace RachaBrasil.Game
             if (Ui.Button(new Rect(0f, y, half, 48f), "ACERTAR A LARGADA SOZINHO", ButtonKind.Success, true, 15))
             {
                 if (workshop.AutoTuneLaunch())
-                    App.Toast("Two-step regulado em " + Mathf.RoundToInt(build.tune.twoStepRpm) + " rpm para " +
-                              workshop.ReferenceTrack.displayName + ".", UiTheme.Green);
+                    App.Toast("Two-step regulado em " + Mathf.RoundToInt(build.tune.twoStepRpm) + " rpm" +
+                              (workshop.Limits.canEditLaunchBoost
+                                  ? " e pressão de largada em " + Num(build.tune.EffectiveLaunchBoostBar, 2) + " bar"
+                                  : "") +
+                              " para " + workshop.ReferenceTrack.displayName + ".", UiTheme.Green, 4f);
                 else
                     App.Toast("Sem two-step: nesta pista, largue perto de " +
                               Mathf.RoundToInt(workshop.RecommendedLaunchRpm() / 100f) * 100 + " rpm.", UiTheme.Yellow, 4f);

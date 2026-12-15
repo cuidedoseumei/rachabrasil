@@ -347,7 +347,6 @@ namespace RachaBrasil.Game
         public override void OnShow()
         {
             App.SetRaceComponentsActive(true);
-            App.Cameras.SetMode(Settings.startCamera == 1 ? CameraViewMode.Traseira : CameraViewMode.Lateral);
             StartRace();
         }
 
@@ -469,7 +468,7 @@ namespace RachaBrasil.Game
             else App.Back();
         }
 
-        /// <summary>Largar a corrida no meio. Na carreira ela continua sem piloto e vale o resultado.</summary>
+        /// <summary>Largar a corrida no meio. Na carreira ela termina sem o jogador e conta como derrota (perde a aposta).</summary>
         private void GiveUp()
         {
             paused = false;
@@ -480,7 +479,7 @@ namespace RachaBrasil.Game
             }
 
             App.Race.Paused = false;
-            App.Race.SkipToResult();
+            App.Race.GiveUp();
         }
 
         // =====================================================================

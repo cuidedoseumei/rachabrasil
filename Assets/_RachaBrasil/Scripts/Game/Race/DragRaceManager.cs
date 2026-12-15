@@ -35,7 +35,7 @@ namespace RachaBrasil.Game
 
         private float accumulator;
         private bool pendingShift;
-        private bool pendingParachute;
+        private bool pendingLift;
         private bool pendingAdvance;
 
         public DragRaceSession Session { get; private set; }
@@ -102,7 +102,7 @@ namespace RachaBrasil.Game
             Session.PhaseChanged += OnPhaseChanged;
             Session.EventRaised += OnEventRaised;
             accumulator = 0f;
-            pendingShift = pendingParachute = pendingAdvance = false;
+            pendingShift = pendingAdvance = pendingLift = false;
             Pedal = 0f;
             Paused = false;
 
@@ -135,6 +135,14 @@ namespace RachaBrasil.Game
             accumulator = 0f;
         }
 
+        /// <summary>O jogador desistiu: a corrida roda até o fim sem ele e conta como derrota.</summary>
+        public void GiveUp()
+        {
+            if (!IsRacing) return;
+            Session.GiveUp();
+            accumulator = 0f;
+        }
+
         /// <summary>
         /// Posição do carro para desenhar (m). A física anda em passos de 1/120 s; isto soma o
         /// pedacinho de tempo que ainda não virou passo, para a imagem não dar soquinhos.
@@ -153,7 +161,7 @@ namespace RachaBrasil.Game
 
             RaceInputFrame frame = input != null ? input.Frame : default(RaceInputFrame);
             pendingShift |= frame.shiftUp;
-            pendingParachute |= frame.parachute;
+            pendingLift |= frame.liftToSave;
             pendingAdvance |= frame.advance;
             if (frame.skip && CanSkip)
             {
@@ -187,14 +195,13 @@ namespace RachaBrasil.Game
                 var command = new PlayerCommand
                 {
                     throttle = Pedal,
-                    brake = frame.brake ? 1f : 0f,
                     clutchHeld = frame.brake,
                     twoStep = frame.twoStep,
                     shiftUp = pendingShift,
-                    parachute = pendingParachute,
-                    advance = pendingAdvance
+                    advance = pendingAdvance,
+                    liftToSave = pendingLift
                 };
-                pendingShift = pendingParachute = pendingAdvance = false;
+                pendingShift = pendingAdvance = pendingLift = false;
 
                 Session.Tick(command);
                 accumulator -= dt;

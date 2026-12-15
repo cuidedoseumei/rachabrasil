@@ -287,8 +287,8 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("miolo_forjado", "Pistões e Bielas Forjados", PartSlot.Miolo, 1, 9000, 0.006f,
-                "Miolo forjado: aguenta 2,2× o torque e bem mais pressão. Obrigatório para turbo de verdade.");
-            p.torqueCapacityMult = 2.2f;
+                "Miolo forjado: aguenta 1,8× o torque e bem mais pressão. Obrigatório para turbo de verdade, mas gasto também cansa.");
+            p.torqueCapacityMult = 1.8f;
             p.boostToleranceMult = 2.4f;
             p.revLimitBonusRpm = 600f;
             parts.Add(p);
@@ -487,6 +487,12 @@ namespace RachaBrasil.Data
             p.burnoutHeatRate = 0.20f;
             p.rollingResistance = 0.022f;
             p.brakingMu = 0.60f;
+            parts.Add(p);
+
+            // ------------------------------------------------------ PARAQUEDAS
+            // Não existe "paraquedas original": o lugar começa vazio.
+            p = Part("paraquedas_arrancada", "Paraquedas de Arrancada", PartSlot.Paraquedas, 1, 3500, 0.010f,
+                "Abre sozinho logo depois da linha de chegada. Obrigatório para quem passa rápido demais para parar só no freio.");
             parts.Add(p);
 
             return parts;

@@ -11,7 +11,7 @@ paraquedas, preparação de motor e peça que quebra quando o acerto está errad
 | Etapa | Conteúdo | Estado |
 |-------|----------|--------|
 | **1** | Arquitetura, modelos de dados (carros, peças, pistas, combustíveis, categorias) e motor de física/penalidades | **Entregue** |
-| **2** | Controlador da corrida (`DragRaceManager`), pinheirinho, burnout, câmeras lateral/traseira (`CameraManager`), cena de demonstração jogável | **Entregue** |
+| **2** | Controlador da corrida (`DragRaceManager`), pinheirinho, burnout, câmera lateral (`CameraManager`), cena de demonstração jogável | **Entregue** |
 | **3** | Menus, oficina (`TuningManager`), dinamômetro, carreira, save e a aba Multiplayer (`INetworkRaceService`) | **Entregue** |
 | **4** | Som sintetizado por código (`GameAudio`: motor, pneus, pinheirinho, menus, vitória), volumes nas Opções e animações de resposta (`GameFeel`) | **Entregue** |
 
@@ -73,7 +73,7 @@ inicial em memória.
 | **Corrida Rápida** | Qualquer carro, pista, distância e adversário, com seis preparações prontas ou a oficina livre. Nada custa, nada gasta. |
 | **Dinamômetro** | Oficina livre + curva de potência (cv) e torque (kgfm). Dá para fixar uma curva e comparar depois de mexer no carro. |
 | **Multiplayer** | Desafios contra fantasmas e ranking, rodando num serviço local de exemplo atrás de `INetworkRaceService`. O tempo real tem o contrato pronto e responde "sem conexão". |
-| **Opções** | Câmbio automático, dica do giro de largada, pinheirinho Pro, câmera inicial, botões de toque no computador, apagar o save. |
+| **Opções** | Câmbio automático, dica do giro de largada, pinheirinho Pro, botões de toque no computador, apagar o save. |
 
 Nos menus: clique ou toque; listas rolam com a rodinha ou arrastando; `Esc` (o botão de voltar do
 Android) volta uma tela e, na corrida, pausa; `Enter` confirma o botão principal.
@@ -97,32 +97,29 @@ O que conferir no editor:
 
 1. Menu **Racha Brasil > Criar Cena de Corrida (Demo)**. Ele cria e abre
    `Assets/_RachaBrasil/Scenes/CorridaDemo.unity` com um único objeto, `Corrida (Demo)`.
-2. Aperte **Play**. Pista, carros, câmeras, pinheirinho e HUD são montados por código; não há prefab
+2. Aperte **Play**. Pista, carros, câmera, pinheirinho e HUD são montados por código; não há prefab
    nem sprite para importar (a arte é pixel art provisória desenhada em tempo de execução).
 3. No objeto `Corrida (Demo)` (componente `RaceDemoBootstrap`) dá para escolher no Inspector o carro,
-   o adversário, a pista, a distância, a preparação e a câmera inicial.
+   o adversário, a pista, a distância e a preparação.
 
-Prévia das duas câmeras (imagens geradas fora do Unity, rodando o mesmo código de cena em um
+Prévia da corrida (imagens geradas fora do Unity, rodando o mesmo código de cena em um
 simulador; no editor a fonte do HUD e a filtragem podem mudar um pouco):
 
-| Burnout, câmera lateral | Pinheirinho, câmera lateral |
-|---|---|
-| ![Burnout](docs/previa/1_burnout_lateral.png) | ![Pinheirinho](docs/previa/2_pinheirinho_lateral.png) |
-| **Puxada, câmera traseira (No Prep)** | **Resultado** |
-| ![Puxada](docs/previa/3_puxada_traseira.png) | ![Resultado](docs/previa/4_resultado.png) |
+| Burnout | Pinheirinho | Resultado |
+|---|---|---|
+| ![Burnout](docs/previa/1_burnout_lateral.png) | ![Pinheirinho](docs/previa/2_pinheirinho_lateral.png) | ![Resultado](docs/previa/4_resultado.png) |
 
 A corrida tem quatro fases, e a caixa no alto da tela diz o que fazer em cada uma:
 
 | Fase | O que fazer | Teclado | Toque |
 |------|-------------|---------|-------|
 | 1 · Burnout | Segure o acelerador até a barra do pneu entrar na **Zona Ideal** (verde) e vá alinhar. Frio perde tração; passado gasta pneu. | `W` ou `↑` acelera · `Enter` alinha | ACELERA · ALINHAR |
-| 2 · Pinheirinho | O carro rola até o Pre-Stage. **Segure** o freio/embreagem para acender o Stage, suba o giro e **solte no verde**. | `Espaço` segura e solta · `W` giro · `T` two-step | FREIO · ACELERA · 2-STEP |
-| 3 · Puxada | Troque de marcha quando a luz de troca acender. Se patinar, alivie o pé. | `E`, `→` ou `Shift` troca | TROCA |
-| 4 · Frenagem | Freie depois da linha. Se o aviso aparecer, abra o paraquedas. | `Espaço` freia · `P` paraquedas | FREIO · PARAQUEDAS |
+| 2 · Pinheirinho | O carro rola até o Pre-Stage. **Segure** o freio/embreagem para acender o Stage, suba o giro e **solte no verde**. Com **two-step** (injeção programável) o carro segura sozinho o giro do acerto: é só soltar no verde. | `Espaço` segura e solta · `W` giro · `T` two-step | FREIO · ACELERA · 2-STEP |
+| 3 · Puxada | O acelerador vai a **100% sozinho**: você só troca de marcha quando a luz acender. Carro forte com pouco pneu fica queimando pneu — o remédio é na oficina (pneu, largura, calibragem, suspensão, pressão do turbo). | `E`, `→` ou `Shift` troca | TROCA |
+| 4 · Frenagem | Automática: depois da linha o carro freia sozinho e, se tiver **paraquedas instalado**, ele abre sozinho. | — | — |
 
-Outros comandos: `C` ou `Tab` (botão CAM) troca a câmera lateral / traseira a qualquer momento; `Enter`
-(botão PULAR) vai direto para o resultado depois que você parou; `R` corre de novo. No toque, o mouse
-também vale como dedo, então dá para testar os botões no editor.
+Outros comandos: `Enter` (botão PULAR) vai direto para o resultado depois que você parou; `R` corre de
+novo. No toque, o mouse também vale como dedo, então dá para testar os botões no editor.
 
 Atalhos só da demonstração: `B` carro · `G` preparação (original, turbo de rua, bólido) · `V` adversário ·
 `N` pista · `M` 201/402 m · `K` câmbio automático · `O` puxada solo.
@@ -131,9 +128,17 @@ O que conferir:
 
 - Queimar a largada no Velopark desclassifica; na Reta 011 (largada na lanterna) vale quem chega na frente.
 - Carro de tração integral só entra nas pistas No Prep; em pista oficial a tela mostra o motivo.
-- Com o bólido no Aeroporto Abandonado (402 m) o paraquedas é obrigatório.
-- Alinhado, o pedal é progressivo: segurar `W` sobe o giro aos poucos e soltar desce. O painel mostra
-  o giro bom para largar ("Largar a ~N rpm") quando o carro não tem two-step.
+- Com o bólido no Aeroporto Abandonado (402 m) o paraquedas é obrigatório (a preparação bólido já vem
+  com um; sem ele a puxada é invalidada).
+- Carro fraco não ganha nada com pneu grudento: slick e pneu largo só aumentam o arrasto e o peso da
+  roda, e um pneu um pouco mais cheio rola mais solto. Carro forte precisa da aderência.
+- Desistir pelo menu de pausa (carreira) é derrota sempre, e perde a aposta.
+- Alinhado sem two-step, o pedal é progressivo: segurar `W` sobe o giro aos poucos e soltar desce. O
+  painel mostra o giro bom para largar ("Largar a ~N rpm").
+- Com injeção programável, o giro de largada (two-step) e, se o carro tiver turbina, a **pressão de
+  largada** ficam fixos no Acerto da oficina. A pressão de largada vale no two-step e na 1ª marcha (da
+  2ª em diante vale a do mapa) e serve para o carro forte patinar menos na saída. "Acertar a largada
+  sozinho" procura os dois.
 
 ## Build de teste para navegador (WebGL)
 
@@ -164,7 +169,9 @@ dotnet run --project Tools/BalanceSim
 ```
 
 `BalanceSim` aceita os comandos `scen` (cenários de peças erradas, combustíveis, pistas), `stockwarn`
-(avisos da oficina para os carros originais), `floor` (pé no fundo x dosando), `trace <id_do_carro>`
+(avisos da oficina para os carros originais), `floor` (telemetria de um turbo patinando), `launch`
+(pressão de largada cheia contra a acertada, em pista com e sem preparo), `grip`
+(cada pneu e calibragem em carros fracos e fortes, com o acelerador a 100%), `trace <id_do_carro>`
 (telemetria passo a passo), `catalog` (tabela de carros e peças) e `career` (eventos, adversários,
 prêmios e custo por puxada da carreira). Exemplo: `dotnet run --project Tools/BalanceSim -- trace opalao_4100`.
 
@@ -178,7 +185,7 @@ genérica. O estúdio desenha todos os carros como o jogo desenha e grava em PNG
 dotnet run --project Tools/CarStudio -- car-studio
 ```
 
-Sai um PNG por carro (perfil original, perfil com slick e traseira) e `todos.png` com o perfil de todos.
+Sai um PNG por carro (perfil original e perfil com slick) e `todos.png` com o perfil de todos.
 O terminal lista quais carros já têm projeto. O passo a passo para fazer um carro está na seção 14.1 de
 `docs/ARQUITETURA.md`.
 

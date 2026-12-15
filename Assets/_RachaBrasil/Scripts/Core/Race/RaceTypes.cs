@@ -57,7 +57,9 @@ namespace RachaBrasil.Race
         /// <summary>O paraquedas era obrigatório e não foi aberto.</summary>
         SemParaquedas = 5,
         /// <summary>Não parou dentro da área de escape.</summary>
-        PassouDaAreaDeEscape = 6
+        PassouDaAreaDeEscape = 6,
+        /// <summary>Desistiu da corrida (perde sempre, inclusive a aposta).</summary>
+        Desistiu = 7
     }
 
     public enum RaceEventType
@@ -74,7 +76,11 @@ namespace RachaBrasil.Race
         Broke = 9,
         ParachuteOpened = 10,
         Stopped = 11,
-        Overran = 12
+        Overran = 12,
+        /// <summary>O carro deu sinal de que vai quebrar. Valor: ver <see cref="RaceEvent.SymptomLevel"/>.</summary>
+        Symptom = 13,
+        /// <summary>O piloto tirou o pé para salvar o carro (a puxada vira desistência). Valor: causa do sintoma.</summary>
+        LiftedToSave = 14
     }
 
     /// <summary>Acontecimento da corrida, para áudio, câmeras e HUD reagirem.</summary>
@@ -92,18 +98,37 @@ namespace RachaBrasil.Race
             this.lane = lane;
             this.value = value;
         }
+
+        /// <summary>Empacota nível (1 aviso, 2 crítico) e causa do sintoma no <see cref="value"/>.</summary>
+        public static int PackSymptom(int level, FailureType cause)
+        {
+            return level * 16 + (int)cause;
+        }
+
+        /// <summary>Nível do sintoma de um evento <see cref="RaceEventType.Symptom"/>.</summary>
+        public int SymptomLevel
+        {
+            get { return value / 16; }
+        }
+
+        /// <summary>Causa provável do sintoma de um evento <see cref="RaceEventType.Symptom"/>.</summary>
+        public FailureType SymptomCause
+        {
+            get { return (FailureType)(value % 16); }
+        }
     }
 
     /// <summary>
     /// Comandos do jogador em um passo da corrida. Vêm do teclado/toque (<c>RaceInput</c>) e valem
     /// para todas as fases: cada fase lê só o que interessa.
+    ///
+    /// Depois da largada o jogador só troca de marcha: o acelerador vai a 100% sozinho e, na
+    /// chegada, o carro freia e abre o paraquedas (se tiver) sozinho.
     /// </summary>
     public struct PlayerCommand
     {
-        /// <summary>Acelerador, 0..1.</summary>
+        /// <summary>Acelerador, 0..1. Só vale no burnout e alinhado (para escolher o giro de largada).</summary>
         public float throttle;
-        /// <summary>Freio, 0..1 (fase 4).</summary>
-        public float brake;
         /// <summary>
         /// Segurando o freio/embreagem. Alinhado: segura o carro no Stage; SOLTAR é largar.
         /// </summary>
@@ -112,10 +137,13 @@ namespace RachaBrasil.Race
         public bool twoStep;
         /// <summary>Pulso: subir marcha.</summary>
         public bool shiftUp;
-        /// <summary>Pulso: abrir o paraquedas.</summary>
-        public bool parachute;
         /// <summary>Pulso: terminar o burnout e ir alinhar.</summary>
         public bool advance;
+        /// <summary>
+        /// Pulso: tirar o pé para salvar o carro. Só vale na puxada, com o carro dando sintoma de
+        /// quebra; a puxada vira desistência.
+        /// </summary>
+        public bool liftToSave;
     }
 
     /// <summary>Tudo que define uma corrida antes de ela começar.</summary>
@@ -232,6 +260,8 @@ namespace RachaBrasil.Race
         public bool parachuteRequired;
         public bool parachuteDeployed;
         public bool overran;
+        /// <summary>O piloto desistiu da corrida: não vence, e na carreira perde a aposta.</summary>
+        public bool gaveUp;
         public float tireTempAtLaunch;
 
         /// <summary>Desgaste da puxada (já com o dano de sair da pista). A carreira aplica no carro.</summary>
@@ -289,7 +319,8 @@ namespace RachaBrasil.Race
         public const float AiReactionJitterSec = 0.05f;
         /// <summary>Chance de a IA queimar a largada em pista oficial.</summary>
         public const float AiRedLightChance = 0.04f;
-        public const float AiChuteDelaySec = 0.35f;
+        /// <summary>O paraquedas abre sozinho este tempo depois de cruzar a linha (ou de quebrar).</summary>
+        public const float AutoChuteDelaySec = 0.35f;
 
         /// <summary>Quem não larga neste tempo depois do verde perde a puxada.</summary>
         public const float NoLaunchTimeoutSec = 12f;

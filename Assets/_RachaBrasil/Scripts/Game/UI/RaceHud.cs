@@ -8,7 +8,7 @@ namespace RachaBrasil.Game
     /// <summary>
     /// Painel provisório da corrida, desenhado com IMGUI: pinheirinho, barra de temperatura do
     /// burnout com a Zona Ideal, conta-giros de LEDs com shift light, marcha, velocidade, pressão
-    /// de turbo, instruções de cada fase, avisos de freio/paraquedas e o resultado.
+    /// de turbo, instruções de cada fase, avisos da frenagem automática e o resultado.
     ///
     /// Este HUD só desenha — os botões de toque são lidos pelo <see cref="RaceInput"/>. No jogo
     /// completo os menus em volta da corrida (pausa, continuar, de novo) são da <see cref="RaceScreen"/>;
@@ -20,7 +20,6 @@ namespace RachaBrasil.Game
 
         [SerializeField] private DragRaceManager raceManager;
         [SerializeField] private RaceInput input;
-        [SerializeField] private CameraManager cameras;
 
         /// <summary>Texto de rodapé do painel de resultado (atalhos da cena de demonstração).</summary>
         [HideInInspector] public string resultHint = "[R] De novo";
@@ -47,19 +46,18 @@ namespace RachaBrasil.Game
         private DragRaceManager boundManager;
         private float launchHintRpm;
 
-        public void Bind(DragRaceManager manager, RaceInput raceInput, CameraManager cameraManager)
+        public void Bind(DragRaceManager manager, RaceInput raceInput)
         {
             Unbind();
             raceManager = manager;
             input = raceInput;
-            cameras = cameraManager;
             boundManager = manager;
             if (boundManager != null) boundManager.RaceEventRaised += OnRaceEvent;
         }
 
         private void OnEnable()
         {
-            if (raceManager != null && boundManager == null) Bind(raceManager, input, cameras);
+            if (raceManager != null && boundManager == null) Bind(raceManager, input);
         }
 
         private void OnDisable()
@@ -84,12 +82,10 @@ namespace RachaBrasil.Game
                 // Giro ideal de largada com o pneu na temperatura em que saiu do burnout
                 // (pé embaixo depois de soltar, que é como se pilota no teclado).
                 RaceLane player = session.Player;
-                DriverProfile flatOut = DriverProfile.Ideal();
-                flatOut.throttleControl = 0f;
                 bool twoStep = player.spec.hasTwoStep && (input == null || input.TwoStepOn);
                 launchHintRpm = twoStep || !showLaunchHint
                     ? 0f
-                    : CarPhysicsCalculator.FindBestLaunchRpm(player.spec, flatOut, player.tireTemp01);
+                    : CarPhysicsCalculator.FindBestLaunchRpm(player.spec, DriverProfile.Ideal(), player.tireTemp01);
             }
 
             switch (raceEvent.type)
@@ -103,6 +99,20 @@ namespace RachaBrasil.Game
                 case RaceEventType.Launched:
                     if (mine && !session.Player.redLight)
                         Toast("Reação " + Seconds(session.Player.reactionTime, 3) + " s", Color.white, 1.6f);
+                    break;
+                case RaceEventType.Symptom:
+                {
+                    string label = raceEvent.SymptomCause.SymptomLabel(raceEvent.SymptomLevel);
+                    if (mine && raceEvent.SymptomLevel >= 2)
+                        Toast(label.ToUpperInvariant() + " FREIO = tirar o pé", Color.red, 2.2f);
+                    else if (mine)
+                        Toast(label + " — FREIO tira o pé e salva o motor", new Color(1f, 0.6f, 0.15f), 2.2f);
+                    else if (raceEvent.SymptomLevel >= 2)
+                        Toast("O carro do adversário está soltando fumaça!", Color.yellow, 1.8f);
+                    break;
+                }
+                case RaceEventType.LiftedToSave:
+                    if (mine) Toast("Tirou o pé: carro salvo, puxada perdida", Color.white, 2.5f);
                     break;
                 case RaceEventType.Broke:
                     if (mine) Toast("QUEBROU: " + ((FailureType)raceEvent.value).ToLabel(), Color.red, 3f);
@@ -167,6 +177,7 @@ namespace RachaBrasil.Game
                     DrawInstruction(session);
                     DrawDashboard(session);
                     DrawTireBar(session);
+                    DrawHealthBar(session);
                     DrawShutdown(session);
                     DrawTouchButtons(session);
                     if (!string.IsNullOrEmpty(footerHint) && (input == null || !input.TouchUiVisible))
@@ -193,10 +204,6 @@ namespace RachaBrasil.Game
             Text(new Rect(safeLeft + 22f, 38f, 320f, 20f), category, 13, new Color(0.85f, 0.85f, 0.85f), TextAnchor.MiddleLeft);
             Text(new Rect(safeLeft + 22f, 54f, 320f, 16f), setup.playerBuild.car.displayName +
                 (setup.IsSolo ? "  (solo)" : "  ×  " + setup.opponentBuild.car.displayName), 12, new Color(0.75f, 0.85f, 1f), TextAnchor.MiddleLeft);
-
-            string cameraName = cameras != null && cameras.Mode == CameraViewMode.Traseira ? "TRASEIRA" : "LATERAL";
-            if (input == null || !input.TouchUiVisible)
-                Text(new Rect(virtualWidth - safeRight - 232f, 12f, 220f, 22f), "Câmera: " + cameraName + "  [C]", 14, Color.white, TextAnchor.MiddleRight);
         }
 
         /// <summary>Tira no alto com a posição dos dois carros até a linha de chegada.</summary>
@@ -224,7 +231,7 @@ namespace RachaBrasil.Game
                         (session.Phase == RacePhase.Running && session.PhaseClock < 1.2f);
             if (!show) return;
 
-            // Fica no canto superior direito, fora do caminho dos carros nas duas câmeras.
+            // Fica no canto superior direito, fora do caminho dos carros.
             ChristmasTree tree = session.Tree;
             float cx = virtualWidth - safeRight - 74f;
             const float top = 112f;
@@ -278,27 +285,35 @@ namespace RachaBrasil.Game
                     if (player.stage == LaneStage.RollingToLine) line = "Indo para a linha de largada...";
                     else if (player.stage == LaneStage.PreStaged)
                         line = touch ? "PRE-STAGE: segure o FREIO para entrar no Stage" : "PRE-STAGE: segure [ESPAÇO] para entrar no Stage";
+                    else if (player.spec.hasTwoStep && (input == null || input.TwoStepOn))
+                        line = "Alinhado! O 2-step segura " + Mathf.RoundToInt(player.spec.twoStepRpm) + " rpm sozinho";
                     else if (launchHintRpm > 0f)
                         line = "Alinhado! Suba o giro para perto de " + Mathf.RoundToInt(launchHintRpm / 100f) * 100 + " rpm";
                     else line = session.Setup.IsSolo ? "Alinhado! Segure firme..." : "Alinhado! Esperando o adversário...";
                     break;
                 case RacePhase.Tree:
                     title = session.Tree.Mode == TreeMode.Lanterna ? "FASE 2 · LANTERNA" : "FASE 2 · PINHEIRINHO";
-                    line = touch
-                        ? "Segure FREIO + ACELERADOR e SOLTE o freio no verde!"
-                        : "Suba o giro com [W], segurando [ESPAÇO] — SOLTE o espaço no verde!";
+                    if (player.spec.hasTwoStep && (input == null || input.TwoStepOn))
+                        line = touch
+                            ? "O 2-step segura o giro: SOLTE o FREIO no verde!"
+                            : "O 2-step segura o giro: SOLTE o [ESPAÇO] no verde!";
+                    else
+                        line = touch
+                            ? "Segure FREIO + ACELERADOR e SOLTE o freio no verde!"
+                            : "Suba o giro com [W], segurando [ESPAÇO] — SOLTE o espaço no verde!";
                     break;
                 case RacePhase.Running:
                     title = "FASE 3 · PUXADA";
                     line = session.Setup.autoShift
-                        ? "Pé embaixo! (câmbio automático)"
-                        : (touch ? "Troque de marcha quando a luz acender" : "Troque de marcha com [E] quando a luz acender");
+                        ? "Acelerador a 100% e câmbio automático"
+                        : (touch ? "Acelerador a 100%: troque de marcha quando a luz acender"
+                                 : "Acelerador a 100%: troque de marcha com [E] quando a luz acender");
                     break;
                 default:
                     title = "FASE 4 · FRENAGEM";
                     line = player.stage == LaneStage.Done
                         ? (touch ? "Aguardando o adversário... toque em PULAR" : "Aguardando o adversário... [ENTER] pula")
-                        : (touch ? "Freie antes do fim da área de escape" : "Freie com [ESPAÇO] antes do fim da área de escape");
+                        : (player.spec.hasParachute ? "Freio e paraquedas automáticos" : "Freio automático");
                     break;
             }
 
@@ -350,8 +365,11 @@ namespace RachaBrasil.Game
             float right = panel.x + 300f;
             if (spec.hasTurbo)
             {
-                Text(new Rect(right, panel.y + 36f, 190f, 22f), "Turbo " + Seconds(Mathf.Max(0f, player.BoostBar), 2) + " bar", 16,
-                    new Color(0.6f, 0.9f, 1f), TextAnchor.MiddleLeft);
+                // Pressão de largada (injeção programável): vale no two-step e na 1ª marcha.
+                bool launchCap = spec.hasLaunchBoost && spec.launchBoostBar < spec.targetBoostBar - 0.01f &&
+                                 (player.state == null || !player.state.launched || player.state.gear <= 1);
+                Text(new Rect(right, panel.y + 36f, 190f, 22f), "Turbo " + Seconds(Mathf.Max(0f, player.BoostBar), 2) +
+                    (launchCap ? " · larg." : " bar"), 16, new Color(0.6f, 0.9f, 1f), TextAnchor.MiddleLeft);
                 float maxBoost = Mathf.Max(0.3f, spec.targetBoostBar);
                 Box(new Rect(right, panel.y + 60f, 186f, 8f), new Color(0.16f, 0.16f, 0.18f));
                 Box(new Rect(right, panel.y + 60f, 186f * Mathf.Clamp01(player.BoostBar / maxBoost), 8f), new Color(0.35f, 0.8f, 1f));
@@ -361,7 +379,8 @@ namespace RachaBrasil.Game
             {
                 bool on = input == null || input.TwoStepOn;
                 bool active = player.state != null && player.state.twoStepActive;
-                Text(new Rect(right, panel.y + 72f, 190f, 20f), "2-step " + (on ? "LIGADO" : "desligado") + "  [T]", 14,
+                Text(new Rect(right, panel.y + 72f, 190f, 20f), "2-step " + Mathf.RoundToInt(spec.twoStepRpm) + " · " +
+                    (on ? "LIGADO" : "desligado") + " [T]", 14,
                     active ? new Color(1f, 0.6f, 0.15f) : (on ? Color.white : new Color(0.6f, 0.6f, 0.6f)), TextAnchor.MiddleLeft);
             }
 
@@ -381,7 +400,7 @@ namespace RachaBrasil.Game
             if (shiftLight && session.Phase == RacePhase.Running && !session.Setup.autoShift && blink)
                 Text(new Rect(cx - 150f, panel.y - 54f, 300f, 46f), "TROCA!", 40, new Color(0.35f, 0.8f, 1f), TextAnchor.MiddleCenter);
             if (player.state != null && player.state.wheelSpinning && session.Phase == RacePhase.Running)
-                Text(new Rect(cx - 250f, 100f, 500f, 26f), "PATINANDO — alivia o pé!", 20, new Color(1f, 0.8f, 0.2f), TextAnchor.MiddleCenter);
+                Text(new Rect(cx - 250f, 100f, 500f, 26f), "PATINANDO!", 20, new Color(1f, 0.8f, 0.2f), TextAnchor.MiddleCenter);
         }
 
         /// <summary>Barra de temperatura dos pneus, com a Zona Ideal em verde.</summary>
@@ -425,6 +444,31 @@ namespace RachaBrasil.Game
             Text(new Rect(bar.x, bar.y - 25f, bar.width, 20f), "PNEUS · " + status, 13, color, TextAnchor.MiddleLeft);
         }
 
+        /// <summary>
+        /// Saúde do motor/câmbio durante a puxada: aparece só quando o carro começa a dar sinal
+        /// (60% do limiar de quebra) e pisca no crítico. A barra mostra quanto já foi consumido.
+        /// </summary>
+        private void DrawHealthBar(DragRaceSession session)
+        {
+            RunState st = session.Player.state;
+            if (st == null || st.symptomLevel <= 0 || st.broken || st.finished || session.Player.gaveUp) return;
+
+            bool critical = st.symptomLevel >= 2;
+            bool blink = Mathf.FloorToInt(Time.unscaledTime * 8f) % 2 == 0;
+            Color orange = new Color(1f, 0.6f, 0.15f);
+            Color red = new Color(1f, 0.22f, 0.16f);
+            Color fill = critical ? (blink ? red : new Color(0.55f, 0.1f, 0.08f)) : orange;
+
+            var bar = new Rect(safeLeft + 22f, 108f, 310f, 20f);
+            Box(new Rect(safeLeft + 12f, 80f, 330f, 58f), new Color(0f, 0f, 0f, 0.6f));
+            Box(bar, new Color(0.18f, 0.18f, 0.2f));
+            Box(new Rect(bar.x, bar.y, bar.width * st.Distress, bar.height), fill);
+
+            string part = st.symptomCause.IsGearbox() ? "CÂMBIO" : "MOTOR";
+            Text(new Rect(bar.x, bar.y - 25f, bar.width, 20f), part + " · " + st.symptomCause.SymptomLabel(st.symptomLevel), 13,
+                critical ? red : orange, TextAnchor.MiddleLeft);
+        }
+
         private void DrawShutdown(DragRaceSession session)
         {
             if (session.Phase != RacePhase.Shutdown) return;
@@ -436,9 +480,9 @@ namespace RachaBrasil.Game
             float past = player.state.distanceM - player.state.targetDistanceM;
             float remaining = Mathf.Max(0f, session.ShutdownLengthM - past);
 
-            Text(new Rect(cx - 300f, 130f, 600f, 54f), "FREIE!", 46, blink ? Color.white : new Color(1f, 0.3f, 0.2f), TextAnchor.MiddleCenter);
-            if (player.parachuteRequired && !player.state.parachuteDeployed && blink)
-                Text(new Rect(cx - 400f, 186f, 800f, 40f), "ABRA O PARAQUEDAS!  [P]", 30, new Color(1f, 0.85f, 0.2f), TextAnchor.MiddleCenter);
+            Text(new Rect(cx - 300f, 130f, 600f, 54f), "FREANDO", 46, blink ? Color.white : new Color(1f, 0.3f, 0.2f), TextAnchor.MiddleCenter);
+            if (player.parachuteRequired && !player.spec.hasParachute && blink)
+                Text(new Rect(cx - 400f, 186f, 800f, 40f), "SEM PARAQUEDAS!", 30, new Color(1f, 0.85f, 0.2f), TextAnchor.MiddleCenter);
 
             // Quanto resta de área de escape.
             var bar = new Rect(safeLeft + 22f, 108f, 310f, 14f);
@@ -454,21 +498,25 @@ namespace RachaBrasil.Game
             if (input == null || !input.TouchUiVisible) return;
 
             RacePhase phase = session.Phase;
-            TouchButton(RaceTouchLayout.Camera, "CAM", false);
             if (session.Player.spec.hasTwoStep)
                 TouchButton(RaceTouchLayout.TwoStep, input.TwoStepOn ? "2-STEP\nON" : "2-STEP\nOFF", input.TwoStepOn);
 
-            if (phase != RacePhase.Shutdown)
+            // Depois da largada acelerador e freio são automáticos: os pedais somem.
+            bool beforeLaunch = phase == RacePhase.Burnout || phase == RacePhase.Staging || phase == RacePhase.Tree;
+            if (beforeLaunch)
                 TouchButton(RaceTouchLayout.Throttle, "ACELERA", input.IsHeld(RaceTouchLayout.Throttle));
-            if (phase != RacePhase.Burnout)
-                TouchButton(RaceTouchLayout.Brake, phase == RacePhase.Staging || phase == RacePhase.Tree ? "FREIO\n(solte para largar)" : "FREIO",
-                    input.IsHeld(RaceTouchLayout.Brake));
+            if (phase == RacePhase.Staging || phase == RacePhase.Tree)
+                TouchButton(RaceTouchLayout.Brake, "FREIO\n(solte para largar)", input.IsHeld(RaceTouchLayout.Brake));
             if (phase == RacePhase.Running && !session.Setup.autoShift)
                 TouchButton(RaceTouchLayout.Shift, "TROCA", session.Player.ShiftLight);
+            // Carro dando sinal de quebra: o freio volta como "tirar o pé" (desiste e salva o carro).
+            RunState st = session.Player.state;
+            if (phase == RacePhase.Running && st != null && st.symptomLevel >= 1 && !st.broken && !st.finished &&
+                !session.Player.gaveUp)
+                TouchButton(RaceTouchLayout.Brake, "TIRAR\nO PÉ", st.symptomLevel >= 2);
 
             if (phase == RacePhase.Burnout) TouchButton(RaceTouchLayout.Action, "ALINHAR", session.Player.TireInIdealZone);
             else if (phase == RacePhase.Shutdown && session.Player.stage == LaneStage.Done) TouchButton(RaceTouchLayout.Action, "PULAR", false);
-            else if (phase == RacePhase.Running || phase == RacePhase.Shutdown) TouchButton(RaceTouchLayout.Action, "PARA-\nQUEDAS", session.Player.parachuteRequired);
         }
 
         private void TouchButton(Rect normalized, string label, bool highlighted)
@@ -535,7 +583,6 @@ namespace RachaBrasil.Game
                 TouchButton(RaceTouchLayout.Restart, "DE NOVO", false);
                 TouchButton(RaceTouchLayout.NextCar, "TROCAR\nCARRO", false);
                 TouchButton(RaceTouchLayout.NextTrack, "TROCAR\nPISTA", false);
-                TouchButton(RaceTouchLayout.Camera, "CAM", false);
             }
         }
 
@@ -624,7 +671,7 @@ namespace RachaBrasil.Game
             if (labelStyle == null)
             {
                 labelStyle = new GUIStyle(GUI.skin.label);
-                labelStyle.fontStyle = FontStyle.Bold;
+                UiFonts.Apply(labelStyle, true);
                 labelStyle.wordWrap = true;
                 labelStyle.richText = false;
             }

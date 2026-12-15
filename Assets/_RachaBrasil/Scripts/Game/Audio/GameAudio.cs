@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RachaBrasil.Audio;
+using RachaBrasil.Garage;
 using RachaBrasil.Physics;
 using RachaBrasil.Race;
 using UnityEngine;
@@ -17,8 +18,9 @@ namespace RachaBrasil.Game
     }
 
     /// <summary>
-    /// Todo o som do jogo. Não usa nenhum arquivo de áudio: os sons são sintetizados por código pelo
-    /// <see cref="SoundSynth"/> na primeira vez em que são pedidos e ficam guardados.
+    /// Todo o som do jogo. Quase tudo é sintetizado por código pelo <see cref="SoundSynth"/> na
+    /// primeira vez em que é pedido e fica guardado. A exceção são os motores que já têm laços
+    /// gerados para o carro (ver <see cref="RecordedEngineSound"/>), lidos de Resources.
     ///
     /// O motor de cada carro é feito de três laços (giro baixo, médio e alto) que se revezam e são
     /// afinados pela rotação de verdade — as contas estão em <see cref="EngineSoundModel"/>. Os
@@ -86,11 +88,18 @@ namespace RachaBrasil.Game
             public AudioSource turbo;
             public AudioSource tire;
             public int cylinders;
+            /// <summary>Carro com laços gerados (ou null: som sintetizado pelos cilindros).</summary>
+            public string carId;
+            public EngineSoundVariant variant;
+            /// <summary>Identifica o som que está carregado; mudou, os laços são trocados.</summary>
+            public string soundKey;
             public float load01;
         }
 
         private readonly Dictionary<int, AudioClip> clips = new Dictionary<int, AudioClip>();
-        private readonly Dictionary<int, float> engineClipRpm = new Dictionary<int, float>();
+        private readonly Dictionary<string, AudioClip> engineClips = new Dictionary<string, AudioClip>();
+        private readonly Dictionary<string, float> engineClipRpm = new Dictionary<string, float>();
+        private readonly Dictionary<string, bool> hasRecorded = new Dictionary<string, bool>();
         private readonly Shot[] pool = new Shot[PoolSize];
         private readonly float[] lastPlayed = new float[32];
         private readonly EngineVoice[] voices = new EngineVoice[2];
@@ -153,6 +162,8 @@ namespace RachaBrasil.Game
             Unbind();
             foreach (AudioClip clip in clips.Values) Destroy(clip);
             clips.Clear();
+            foreach (AudioClip clip in engineClips.Values) Destroy(clip);
+            engineClips.Clear();
         }
 
         private AudioSource NewSource(bool loop)
@@ -245,26 +256,69 @@ namespace RachaBrasil.Game
             return clip;
         }
 
-        private AudioClip GetEngineClip(int cylinders, int band, bool load, out float recordedRpm)
+        private AudioClip GetEngineClip(EngineVoice voice, int band, bool load, out float recordedRpm)
         {
-            int key = 1000 + cylinders * 10 + band * 2 + (load ? 1 : 0);
+            string key = voice.soundKey + "/b" + band + (load ? "_carga" : "_solto");
             AudioClip clip;
-            if (clips.TryGetValue(key, out clip))
+            if (engineClips.TryGetValue(key, out clip))
             {
                 recordedRpm = engineClipRpm[key];
                 return clip;
             }
 
-            float[] data = SoundSynth.CreateEngineLoop(cylinders, EngineSoundModel.BandRpm(band), load, out recordedRpm);
-            clip = MakeClip("Motor " + cylinders + "c faixa " + band + (load ? " carga" : " solto"), data);
-            clips[key] = clip;
+            recordedRpm = 0f;
+            clip = voice.carId != null ? LoadRecordedLoop(voice, band, load, out recordedRpm) : null;
+            if (clip == null)
+            {
+                float[] data = SoundSynth.CreateEngineLoop(voice.cylinders, EngineSoundModel.BandRpm(band), load, out recordedRpm);
+                clip = MakeClip("Motor " + voice.cylinders + "c faixa " + band + (load ? " carga" : " solto"), data);
+            }
+
+            engineClips[key] = clip;
             engineClipRpm[key] = recordedRpm;
             return clip;
         }
 
-        private static AudioClip MakeClip(string clipName, float[] data)
+        /// <summary>Lê de Resources um laço gerado para o carro. Null se faltar ou não abrir.</summary>
+        private static AudioClip LoadRecordedLoop(EngineVoice voice, int band, bool load, out float recordedRpm)
         {
-            AudioClip clip = AudioClip.Create(clipName, data.Length, 1, SoundSynth.SampleRate, false);
+            recordedRpm = 0f;
+            string path = RecordedEngineSound.ResourcePath(voice.carId, voice.variant, band, load);
+            TextAsset asset = Resources.Load<TextAsset>(path);
+            if (asset == null) return null;
+
+            float[] data;
+            int sampleRate;
+            bool ok = RecordedEngineSound.TryReadWav(asset.bytes, out data, out sampleRate);
+            Resources.UnloadAsset(asset);
+            if (!ok)
+            {
+                Debug.LogWarning("Som do motor: não deu para ler " + path + "; fica o sintetizado.");
+                return null;
+            }
+
+            recordedRpm = RecordedEngineSound.LoopRpm(data.Length, sampleRate, EngineSoundModel.BandRpm(band));
+            return MakeClip(path, data, sampleRate);
+        }
+
+        /// <summary>O carro tem os laços gerados dessa variante? (Confere o primeiro e guarda a resposta.)</summary>
+        private bool HasRecordedLoops(string carId, EngineSoundVariant variant)
+        {
+            if (string.IsNullOrEmpty(carId)) return false;
+            string key = carId + "/" + RecordedEngineSound.VariantFolder(variant);
+            bool found;
+            if (hasRecorded.TryGetValue(key, out found)) return found;
+
+            TextAsset asset = Resources.Load<TextAsset>(RecordedEngineSound.ResourcePath(carId, variant, 0, true));
+            found = asset != null;
+            if (found) Resources.UnloadAsset(asset);
+            hasRecorded[key] = found;
+            return found;
+        }
+
+        private static AudioClip MakeClip(string clipName, float[] data, int sampleRate = SoundSynth.SampleRate)
+        {
+            AudioClip clip = AudioClip.Create(clipName, data.Length, 1, sampleRate, false);
             clip.SetData(data, 0);
             return clip;
         }
@@ -286,13 +340,22 @@ namespace RachaBrasil.Game
                 }
 
                 if (voices[i] == null) voices[i] = NewVoice(i == 0);
-                int cylinders = Mathf.Clamp(session.Lanes[i].build.car.engine.cylinders, 1, 12);
-                if (voices[i].cylinders != cylinders)
+                CarBuild build = session.Lanes[i].build;
+                int cylinders = Mathf.Clamp(build.car.engine.cylinders, 1, 12);
+                EngineSoundVariant variant = RecordedEngineSound.VariantOf(build);
+                string carId = HasRecordedLoops(build.car.id, variant) ? build.car.id : null;
+                string soundKey = carId != null
+                    ? carId + "/" + RecordedEngineSound.VariantFolder(variant)
+                    : "sintetizado/" + cylinders + "c";
+                if (voices[i].soundKey != soundKey)
                 {
-                    // Outro motor: os laços são sintetizados de novo (um por quadro, em UpdateVoice).
+                    // Outro motor: os laços são carregados de novo (um por quadro, em UpdateVoice).
                     StopVoice(voices[i]);
                     ClearEngineClips(voices[i]);
                     voices[i].cylinders = cylinders;
+                    voices[i].carId = carId;
+                    voices[i].variant = variant;
+                    voices[i].soundKey = soundKey;
                 }
 
                 voices[i].load01 = 0f;
@@ -529,7 +592,7 @@ namespace RachaBrasil.Game
                 if (load.clip == null && clipBudget > 0)
                 {
                     clipBudget--;
-                    load.clip = GetEngineClip(voice.cylinders, band, true, out voice.recordedRpm[band]);
+                    load.clip = GetEngineClip(voice, band, true, out voice.recordedRpm[band]);
                 }
 
                 float pitch = voice.recordedRpm[band] > 0f ? Mathf.Clamp(rpmNow / voice.recordedRpm[band], 0.1f, 3f) : 1f;
@@ -541,7 +604,7 @@ namespace RachaBrasil.Game
                 {
                     clipBudget--;
                     float unused;
-                    coast.clip = GetEngineClip(voice.cylinders, band, false, out unused);
+                    coast.clip = GetEngineClip(voice, band, false, out unused);
                 }
 
                 SetEngineLoop(coast, load, bandVolume * coastGain * engine, pitch, pan);

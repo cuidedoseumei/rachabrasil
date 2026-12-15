@@ -37,7 +37,9 @@ namespace RachaBrasil.Data
         Injecao = 3,
         Cambio = 4,
         Suspensao = 5,
-        Pneus = 6
+        Pneus = 6,
+        /// <summary>Opcional (pode ficar vazio). Abre sozinho depois da chegada.</summary>
+        Paraquedas = 7
     }
 
     /// <summary>Composto do pneu de tração.</summary>
@@ -87,7 +89,8 @@ namespace RachaBrasil.Data
         JuntaQueimada = 3,      // pressão de turbo acima do limite do motor
         ValvulaFlutuou = 4,     // giro acima do limite seguro
         MotorExplodiu = 5,      // risco inerente do combustível (nitrometano)
-        CambioQuebrado = 6      // torque/tranco acima do que o câmbio aguenta
+        CambioQuebrado = 6,     // torque/tranco acima do que o câmbio aguenta
+        TurbinaEstourou = 7     // turbina gasta trabalhando perto da pressão máxima
     }
 
     /// <summary>Modos de jogo (os menus da Etapa 3 usam este enum).</summary>
@@ -102,7 +105,7 @@ namespace RachaBrasil.Data
     /// <summary>Textos de exibição (pt-BR) e utilidades dos enums.</summary>
     public static class GameEnumExtensions
     {
-        public const int PartSlotCount = 7;
+        public const int PartSlotCount = 8;
 
         /// <summary>Distância em metros (1/8 e 1/4 de milha: 201 m e 402 m).</summary>
         public static float Meters(this RaceDistance distance)
@@ -135,6 +138,7 @@ namespace RachaBrasil.Data
                 case PartSlot.Injecao: return "Injeção";
                 case PartSlot.Cambio: return "Câmbio";
                 case PartSlot.Suspensao: return "Suspensão";
+                case PartSlot.Paraquedas: return "Paraquedas";
                 default: return "Pneus";
             }
         }
@@ -173,8 +177,35 @@ namespace RachaBrasil.Data
                 case FailureType.ValvulaFlutuou: return "Válvula flutuou e bateu no pistão";
                 case FailureType.MotorExplodiu: return "Motor explodiu";
                 case FailureType.CambioQuebrado: return "Câmbio quebrado";
+                case FailureType.TurbinaEstourou: return "Turbina estourou";
                 default: return "Sem quebra";
             }
+        }
+
+        /// <summary>
+        /// O que o piloto percebe antes da quebra. Nível 1 = aviso (ainda dá para salvar tirando o pé),
+        /// nível 2 = crítico (está para quebrar).
+        /// </summary>
+        public static string SymptomLabel(this FailureType cause, int level)
+        {
+            bool critical = level >= 2;
+            switch (cause)
+            {
+                case FailureType.BielaQuebrada: return critical ? "Biela batendo forte!" : "Barulho de batida no motor";
+                case FailureType.PistaoFurado: return critical ? "Detonando forte!" : "Batida de pino (detonação)";
+                case FailureType.JuntaQueimada: return critical ? "Junta cedendo, fumaça branca!" : "Pressão vazando pela junta";
+                case FailureType.ValvulaFlutuou: return critical ? "Válvula flutuando!" : "Motor falhando no alto giro";
+                case FailureType.MotorExplodiu: return critical ? "Motor no limite!" : "Motor esquentando demais";
+                case FailureType.CambioQuebrado: return critical ? "Câmbio estalando!" : "Câmbio rangendo";
+                case FailureType.TurbinaEstourou: return critical ? "Turbina chiando alto!" : "Fumaça azul da turbina";
+                default: return critical ? "Carro no limite!" : "Barulho estranho";
+            }
+        }
+
+        /// <summary>A quebra é do câmbio (e não do motor)?</summary>
+        public static bool IsGearbox(this FailureType failure)
+        {
+            return failure == FailureType.CambioQuebrado;
         }
 
         /// <summary>Slot da peça destruída por cada tipo de quebra.</summary>
@@ -185,6 +216,7 @@ namespace RachaBrasil.Data
                 case FailureType.CambioQuebrado: return PartSlot.Cambio;
                 case FailureType.ValvulaFlutuou: return PartSlot.Cabecote;
                 case FailureType.JuntaQueimada: return PartSlot.Cabecote;
+                case FailureType.TurbinaEstourou: return PartSlot.Turbina;
                 default: return PartSlot.Miolo;
             }
         }

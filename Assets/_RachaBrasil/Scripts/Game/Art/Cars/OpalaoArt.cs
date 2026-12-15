@@ -18,10 +18,8 @@ namespace RachaBrasil.Game
         private static readonly Color32 Well = new Color32(16, 16, 20, 255);
         private static readonly Color32 Black = new Color32(22, 22, 26, 255);
         private static readonly Color32 LampRed = new Color32(160, 20, 24, 255);
-        private static readonly Color32 LampRedLight = new Color32(226, 62, 52, 255);
         private static readonly Color32 LampAmber = new Color32(240, 150, 40, 255);
         private static readonly Color32 HeadLamp = new Color32(250, 240, 190, 255);
-        private static readonly Color32 PlateYellow = new Color32(232, 196, 44, 255);
 
         public static CarBlueprint Create()
         {
@@ -34,10 +32,7 @@ namespace RachaBrasil.Game
                 wheelbaseM = 2.67f,
                 rearOverhangM = 1.22f,
                 frontOverhangM = 0.69f,
-                rearSideMarginM = 0.06f,
-                liveRearAxle = true,
                 drawSide = DrawSide,
-                drawRear = DrawRear,
                 drawWheel = CarWheelArt.Hubcap
             };
         }
@@ -132,76 +127,6 @@ namespace RachaBrasil.Game
             // Ponteira do escapamento saindo por baixo da traseira.
             p.Rect(ChromeDark, 0.05f, 0.26f, 0.28f, 0.30f);
             p.Rect(Black, 0.05f, 0.26f, 0.05f + px, 0.30f);
-        }
-
-        // =====================================================================
-        //  TRASEIRA
-        // =====================================================================
-
-        private static void DrawRear(BlueprintPainter p, CarPaint c)
-        {
-            float px = p.Pixel;
-
-            // Traseira larga e reta, tampa do porta-malas com quinas arredondadas e as colunas
-            // largas subindo até o teto estreito.
-            p.PolySym(c.Base,
-                0.00f, 0.34f, 0.74f, 0.34f, 0.80f, 0.37f, 0.85f, 0.42f, 0.875f, 0.50f, 0.88f, 0.80f,
-                0.87f, 0.88f, 0.84f, 0.93f, 0.70f, 0.965f, 0.57f, 1.00f, 0.52f, 1.08f, 0.48f, 1.20f,
-                0.445f, 1.30f, 0.40f, 1.355f, 0.30f, 1.368f, 0.00f, 1.37f);
-            p.SealBody();
-
-            // Teto e tampa do porta-malas (vista um pouco de cima) na luz; painel traseiro na sombra.
-            p.RectSym(c.Light, 0f, 1.30f, 0.90f, 1.40f);
-            p.RectSym(c.Light, 0f, 0.89f, 0.90f, 1.00f);
-            p.RectSym(c.Lighter, 0f, 0.885f, 0.86f, 0.885f + px); // borda da tampa
-            p.RectSym(c.Darker, 0f, 0.875f - px, 0.86f, 0.875f);
-            p.RectSym(c.Dark, 0f, 0.34f, 0.90f, 0.45f);
-            p.RectSym(c.Darker, 0f, 0.34f, 0.90f, 0.37f);
-            p.RectSym(c.Darker, 0f, 0.57f, 0.86f, 0.57f + px); // vinco abaixo das lanternas
-            p.TopLight(c.Lighter, 1.20f);
-
-            // Vidro traseiro largo, com o topo refletindo o céu e os bancos lá dentro.
-            p.PolySym(Chrome, 0.00f, 0.99f, 0.50f, 0.99f, 0.45f, 1.21f, 0.40f, 1.33f, 0.00f, 1.33f);
-            p.PolySym(Glass, 0.00f, 1.005f, 0.48f, 1.005f, 0.435f, 1.21f, 0.39f, 1.315f, 0.00f, 1.315f);
-            p.PolySym(GlassMid, 0.00f, 1.23f, 0.43f, 1.23f, 0.39f, 1.315f, 0.00f, 1.315f);
-            p.PolySym(GlassLight, 0.00f, 1.29f, 0.40f, 1.29f, 0.39f, 1.315f, 0.00f, 1.315f);
-            p.RectSym(Black, 0.10f, 1.005f, 0.40f, 1.08f);
-            p.RectSym(Black, 0f, 1.20f, 0.08f, 1.23f); // retrovisor interno
-
-            // Quatro lanternas redondas com aro cromado.
-            for (int s = -1; s <= 1; s += 2)
-            {
-                for (int i = 0; i < 2; i++)
-                {
-                    float x = s * (i == 0 ? 0.53f : 0.72f);
-                    p.Ellipse(Chrome, x, 0.70f, 0.082f, 0.082f);
-                    p.Ellipse(LampRed, x, 0.70f, 0.068f, 0.068f);
-                    p.Ellipse(LampRedLight, x - 0.02f, 0.72f, 0.03f, 0.03f);
-                }
-            }
-
-            // Emblema redondo no meio e o brasão logo acima.
-            p.Ellipse(ChromeDark, 0f, 0.675f, 0.055f, 0.055f);
-            p.Ellipse(Chrome, 0f, 0.675f, 0.042f, 0.042f);
-            p.Ellipse(ChromeLight, -0.012f, 0.69f, 0.015f, 0.015f);
-            p.RectSym(Chrome, 0f, 0.78f, 0.022f, 0.82f);
-
-            p.ClipToBody();
-
-            // Para-choque de lâmina cromada que dobra nos cantos.
-            p.RectSym(Chrome, 0f, 0.45f, 0.905f, 0.53f);
-            p.RectSym(ChromeLight, 0f, 0.53f - px, 0.905f, 0.53f);
-            p.RectSym(ChromeDark, 0f, 0.45f, 0.905f, 0.45f + px);
-
-            // Placa amarela da época, pendurada abaixo do para-choque.
-            p.RectSym(Black, 0f, 0.28f, 0.21f, 0.44f);
-            p.RectSym(PlateYellow, 0f, 0.29f, 0.20f, 0.43f);
-            for (int i = 0; i < 3; i++)
-                p.RectSym(Black, 0.025f + i * 0.055f, 0.335f, 0.055f + i * 0.055f, 0.385f);
-
-            // Ponteira do escapamento à esquerda da placa.
-            p.Ellipse(ChromeDark, -0.36f, 0.27f, 0.042f, 0.042f);
-            p.Ellipse(Black, -0.36f, 0.27f, 0.024f, 0.024f);
         }
     }
 }

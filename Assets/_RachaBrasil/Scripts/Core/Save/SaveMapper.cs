@@ -25,6 +25,7 @@ namespace RachaBrasil.Save
                 boostBar = build.tune.boostBar,
                 revLimitRpm = build.tune.revLimitRpm,
                 twoStepRpm = build.tune.twoStepRpm,
+                launchBoostBar = build.tune.launchBoostBar,
                 ignitionTimingDeg = build.tune.ignitionTimingDeg,
                 gearRatios = build.tune.gearRatios != null ? (float[])build.tune.gearRatios.Clone() : null,
                 finalDrive = build.tune.finalDrive,
@@ -56,6 +57,7 @@ namespace RachaBrasil.Save
             if (!string.IsNullOrEmpty(saved.instanceId)) build.instanceId = saved.instanceId;
 
             bool hasTurbo = false;
+            bool hasParachute = false;
             if (saved.parts != null)
             {
                 for (int i = 0; i < saved.parts.Count; i++)
@@ -69,18 +71,21 @@ namespace RachaBrasil.Save
                     }
 
                     if (part.slot == PartSlot.Turbina) hasTurbo = true;
+                    if (part.slot == PartSlot.Paraquedas) hasParachute = true;
                     build.Install(part, savedPart.condition);
                 }
             }
 
             // Carro turbo de fábrica que o jogador deixou aspirado.
             if (!hasTurbo && build.HasTurbo) build.RemoveTurbo();
+            if (!hasParachute && build.HasParachute) build.RemoveParachute();
 
             build.fuel = System.Enum.IsDefined(typeof(FuelType), saved.fuel) ? (FuelType)saved.fuel : FuelType.GasolinaPremium;
             TuneSetup tune = build.tune;
             tune.boostBar = saved.boostBar;
             if (saved.revLimitRpm > 0f) tune.revLimitRpm = saved.revLimitRpm;
             if (saved.twoStepRpm > 0f) tune.twoStepRpm = saved.twoStepRpm;
+            tune.launchBoostBar = saved.launchBoostBar;
             tune.ignitionTimingDeg = saved.ignitionTimingDeg;
             if (saved.gearRatios != null && saved.gearRatios.Length == car.GearCount)
                 tune.gearRatios = (float[])saved.gearRatios.Clone();

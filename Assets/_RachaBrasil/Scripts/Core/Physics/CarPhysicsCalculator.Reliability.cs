@@ -11,21 +11,29 @@ namespace RachaBrasil.Physics
         // =====================================================================
 
         /// <summary>
-        /// Acumula o risco de quebra λ·dt do passo e a telemetria usada no desgaste.
+        /// Acumula o risco de quebra λ·dt do passo, os sintomas e a telemetria usada no desgaste.
         ///
-        /// MOTOR (soma de 5 causas, × fator de peça gasta):
-        ///   biela      λ = 3,5   × max(0, torque/capacidade_do_miolo − 0,85)^2,62
+        /// MOTOR (soma de 6 causas; as 5 primeiras × fator de peça gasta):
+        ///   biela      λ = 3,56  × max(0, torque/capacidade_do_miolo − 0,70)^4,1  + fadiga
         ///   válvula    λ = 1,5   × max(0, rpm/giro_seguro − 1)²
         ///   detonação  λ = 0,006 × max(0, índice_de_detonação)² × acelerador
         ///   junta      λ = 0,30  × max(0, pressão/pressão_segura − 1)²
-        ///   combustível λ = risco inerente (nitrometano) × acelerador
+        ///   combustível λ = risco inerente (metanol, nitrometano) × acelerador
+        ///   turbina    λ = 0,15 × (1 − durabilidade)³ × (pressão/pressão_máx_da_turbina)²
         /// CÂMBIO:
-        ///   λ = 2,0 × max(0, torque×tranco/capacidade − 0,90)^2,6
+        ///   λ = 2,0 × max(0, torque×tranco/capacidade − 0,90)^2,6  + fadiga
+        /// FADIGA (peça gasta quebra mesmo sem abuso):
+        ///   λ = 0,04 × (1 − durabilidade)² × esforço²
         ///
         /// (constantes em <see cref="PhysicsConstants"/>; probabilidade na puxada = 1 − e^(−∫λ dt))
         ///
+        /// SINTOMAS: o limiar de quebra é sorteado na largada, então dá para saber quanto dele já foi
+        /// consumido. Ao passar de 60% o carro dá um aviso (batida, fumaça, chiado) e a 85% fica crítico.
+        /// Tirar o pé zera o torque e a pressão, e com eles o risco: salvar o motor vira decisão do piloto.
+        ///
         /// Referência do balanceamento (Golzera AP turbo, miolo original, etanol, 201 m):
-        /// 1,0 bar ≈ 0% de quebra, 1,4 bar ≈ 3%, 1,8 bar ≈ 35%, 2,2 bar ≈ 74%. Com miolo forjado ≈ 0%.
+        /// 1,0 bar ≈ 0% de quebra, 1,4 bar ≈ 3%, 1,8 bar ≈ 35%, 2,2 bar ≈ 74%. Com miolo forjado novo ≈ 0%;
+        /// forjado gasto volta a correr risco.
         /// </summary>
         private static void AccumulateStress(VehicleSpec s, RunState st, float rpm, float torque, float lean,
             float mu, bool spinning, float throttle, float dt)
@@ -55,12 +63,24 @@ namespace RachaBrasil.Physics
             boostHazard *= wornMult;
             fuelHazard *= wornMult;
 
+            // Fadiga do miolo gasto (já leva o desgaste no fator) entra como biela.
+            torqueHazard += s.engineFatigueK * engineStress * engineStress;
+
+            float turboHazard = 0f;
+            if (s.hasTurbo && s.turboWornK > 0f && st.boostBar > 0f)
+            {
+                float boostRatio = st.boostBar / Mathf.Max(s.turboMaxBoostBar, 0.1f);
+                turboHazard = s.turboWornK * boostRatio * boostRatio;
+            }
+
             st.hazardTorque += torqueHazard * dt;
             st.hazardRpm += rpmHazard * dt;
             st.hazardKnock += knockHazard * dt;
             st.hazardBoost += boostHazard * dt;
             st.hazardFuel += fuelHazard * dt;
-            st.engineHazard = st.hazardTorque + st.hazardRpm + st.hazardKnock + st.hazardBoost + st.hazardFuel;
+            st.hazardTurbo += turboHazard * dt;
+            st.engineHazard = st.hazardTorque + st.hazardRpm + st.hazardKnock + st.hazardBoost + st.hazardFuel +
+                              st.hazardTurbo;
 
             // ---- câmbio (pneu grudando na largada dá tranco; patinando alivia)
             float shock = 1f;
@@ -70,6 +90,7 @@ namespace RachaBrasil.Physics
             float gearboxHazard = PhysicsConstants.GearboxOverloadK * Mathf.Pow(
                 Mathf.Max(0f, gearboxStress - PhysicsConstants.GearboxOverloadStart),
                 PhysicsConstants.GearboxOverloadExp) * s.gearboxHazardMult;
+            gearboxHazard += s.gearboxFatigueK * gearboxStress * gearboxStress;
             st.gearboxHazard += gearboxHazard * dt;
 
             // ---- telemetria
@@ -93,8 +114,10 @@ namespace RachaBrasil.Physics
                 if (st.wheelSpinning) st.spinTimeLowGears += dt;
             }
 
-            // ---- quebra
+            // ---- sintomas e quebra
             if (!st.allowFailures) return;
+            UpdateSymptoms(st);
+
             if (st.engineHazard >= st.engineFailThreshold)
             {
                 FailureType cause = FailureType.BielaQuebrada;
@@ -102,13 +125,44 @@ namespace RachaBrasil.Physics
                 if (rpmHazard > worst) { worst = rpmHazard; cause = FailureType.ValvulaFlutuou; }
                 if (knockHazard > worst) { worst = knockHazard; cause = FailureType.PistaoFurado; }
                 if (boostHazard > worst) { worst = boostHazard; cause = FailureType.JuntaQueimada; }
-                if (fuelHazard > worst) { cause = FailureType.MotorExplodiu; }
+                if (fuelHazard > worst) { worst = fuelHazard; cause = FailureType.MotorExplodiu; }
+                if (turboHazard > worst) { cause = FailureType.TurbinaEstourou; }
                 Break(st, cause);
             }
             else if (st.gearboxHazard >= st.gearboxFailThreshold)
             {
                 Break(st, FailureType.CambioQuebrado);
             }
+        }
+
+        /// <summary>
+        /// Sobe o nível do sintoma quando o risco acumulado passa de 60% / 85% do limiar sorteado.
+        /// A causa mostrada é a que mais acumulou risco até agora (do motor ou do câmbio, o que estiver
+        /// mais perto de quebrar). O nível nunca desce durante a puxada.
+        /// </summary>
+        private static void UpdateSymptoms(RunState st)
+        {
+            float engine = st.EngineDistress;
+            float gearbox = st.GearboxDistress;
+            float distress = Mathf.Max(engine, gearbox);
+            int level = distress >= PhysicsConstants.SymptomCriticalDistress ? 2
+                : distress >= PhysicsConstants.SymptomWarnDistress ? 1 : 0;
+            if (level <= st.symptomLevel) return;
+
+            st.symptomLevel = level;
+            st.symptomCause = gearbox > engine ? FailureType.CambioQuebrado : DominantEngineCause(st);
+        }
+
+        private static FailureType DominantEngineCause(RunState st)
+        {
+            FailureType cause = FailureType.BielaQuebrada;
+            float worst = st.hazardTorque;
+            if (st.hazardRpm > worst) { worst = st.hazardRpm; cause = FailureType.ValvulaFlutuou; }
+            if (st.hazardKnock > worst) { worst = st.hazardKnock; cause = FailureType.PistaoFurado; }
+            if (st.hazardBoost > worst) { worst = st.hazardBoost; cause = FailureType.JuntaQueimada; }
+            if (st.hazardFuel > worst) { worst = st.hazardFuel; cause = FailureType.MotorExplodiu; }
+            if (st.hazardTurbo > worst) { cause = FailureType.TurbinaEstourou; }
+            return cause;
         }
 
         private static void Break(RunState st, FailureType cause)
@@ -144,6 +198,7 @@ namespace RachaBrasil.Physics
                 knockRisk = HazardToProbability(st.hazardKnock),
                 overBoostRisk = HazardToProbability(st.hazardBoost),
                 fuelRisk = HazardToProbability(st.hazardFuel),
+                turboRisk = HazardToProbability(st.hazardTurbo),
                 peakEngineStress = st.peakEngineStress,
                 peakGearboxStress = st.peakGearboxStress
             };
@@ -156,6 +211,7 @@ namespace RachaBrasil.Physics
             if (st.hazardKnock > worst) { worst = st.hazardKnock; report.mostLikelyFailure = FailureType.PistaoFurado; }
             if (st.hazardBoost > worst) { worst = st.hazardBoost; report.mostLikelyFailure = FailureType.JuntaQueimada; }
             if (st.hazardFuel > worst) { worst = st.hazardFuel; report.mostLikelyFailure = FailureType.MotorExplodiu; }
+            if (st.hazardTurbo > worst) { worst = st.hazardTurbo; report.mostLikelyFailure = FailureType.TurbinaEstourou; }
             if (st.gearboxHazard > worst) { report.mostLikelyFailure = FailureType.CambioQuebrado; }
             return report;
         }
@@ -176,10 +232,14 @@ namespace RachaBrasil.Physics
         ///   Miolo     × combustível × (1 + 2,5·esforço acima de 60%) × detonação × tempo no corte
         ///   Cabeçote  × √combustível × giro acima do seguro × tempo no corte
         ///   Turbina   × √combustível × pressão acima de 70% do máximo da turbina
+        ///             (gasta: sopra menos, enche devagar e pode estourar)
         ///   Injeção   × combustível corrosivo (metanol / nitrometano)
+        ///             (gasta: vazão menor → mistura pobre → detonação)
         ///   Câmbio    × esforço acima de 60% × número de trocas
         ///   Suspensão × piso irregular × empinadas
+        ///             (gasta: controla pior a transferência de peso e copia pior o piso)
         ///   Pneus     × tempo patinando × burnout superaquecido × pista No Prep
+        ///   Paraquedas  só quando abre
         ///
         /// Em caso de quebra, a peça quebrada vai a zero (em <c>CarBuild.ApplyWear</c>) e as
         /// vizinhas sofrem dano colateral. No modo Corrida Rápida/Dinamômetro simplesmente não se
@@ -224,6 +284,8 @@ namespace RachaBrasil.Physics
                                         (1f + 0.5f * st.spinTime) * (1f + 0.6f * st.burnoutOverheatSec) *
                                         (s.isNoPrep ? 1.3f : 1f);
 
+            wear[(int)PartSlot.Paraquedas] = st.parachuteDeployed ? baseWear[(int)PartSlot.Paraquedas] : 0f;
+
             for (int i = 0; i < wear.Length; i++)
                 wear[i] *= completed;
 
@@ -241,6 +303,11 @@ namespace RachaBrasil.Physics
                 case FailureType.ValvulaFlutuou:
                 case FailureType.JuntaQueimada:
                     wear[(int)PartSlot.Miolo] += 0.25f;
+                    break;
+                case FailureType.TurbinaEstourou:
+                    // Pedaço do rotor engolido pela admissão.
+                    wear[(int)PartSlot.Miolo] += 0.15f;
+                    wear[(int)PartSlot.Cabecote] += 0.10f;
                     break;
             }
 

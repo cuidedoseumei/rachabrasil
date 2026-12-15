@@ -32,7 +32,6 @@ namespace RachaBrasil.Game
     /// rasterizado em qualquer resolução (pixels por metro).
     ///
     /// Vista lateral: x = 0 na ponta do para-choque traseiro, crescendo para a frente; y = 0 no chão.
-    /// Vista traseira: x = 0 no meio do carro; y = 0 no chão.
     /// </summary>
     public sealed class CarBlueprint
     {
@@ -48,14 +47,7 @@ namespace RachaBrasil.Game
         public float rearOverhangM;
         public float frontOverhangM;
 
-        /// <summary>Folga de cada lado na vista traseira para o que passa da lataria (retrovisor, para-choque).</summary>
-        public float rearSideMarginM = 0.06f;
-
-        /// <summary>Eixo rígido com diferencial aparecendo por baixo, na vista traseira.</summary>
-        public bool liveRearAxle;
-
         public Action<BlueprintPainter, CarPaint> drawSide;
-        public Action<BlueprintPainter, CarPaint> drawRear;
 
         /// <summary>Roda de lado: (diâmetro do pneu em metros, slick, pixels por metro).</summary>
         public Func<float, bool, float, PixelCanvas> drawWheel;
@@ -122,26 +114,6 @@ namespace RachaBrasil.Game
             Canvas.FillPolygon(color, px);
         }
 
-        /// <summary>
-        /// Polígono espelhado em torno de x = 0 (vista traseira). Passe só a metade direita, de
-        /// baixo para cima, começando e terminando no eixo ou perto dele.
-        /// </summary>
-        public void PolySym(Color32 color, params float[] rightHalfM)
-        {
-            int count = rightHalfM.Length / 2;
-            var all = new float[count * 4];
-            for (int i = 0; i < count; i++)
-            {
-                all[i * 2] = rightHalfM[i * 2];
-                all[i * 2 + 1] = rightHalfM[i * 2 + 1];
-                int mirror = (count * 2 - 1 - i) * 2;
-                all[mirror] = -rightHalfM[i * 2];
-                all[mirror + 1] = rightHalfM[i * 2 + 1];
-            }
-
-            Poly(color, all);
-        }
-
         /// <summary>Retângulo em metros. Nunca some: tem pelo menos 1 pixel em cada direção.</summary>
         public void Rect(Color32 color, float x0, float y0, float x1, float y1)
         {
@@ -152,19 +124,6 @@ namespace RachaBrasil.Game
             if (px1 <= px0) px1 = px0 + 1;
             if (py1 <= py0) py1 = py0 + 1;
             Canvas.FillRect(px0, py0, px1 - px0, py1 - py0, color);
-        }
-
-        /// <summary>Dois retângulos espelhados em torno de x = 0 (vista traseira).</summary>
-        public void RectSym(Color32 color, float xInner, float y0, float xOuter, float y1)
-        {
-            int px0 = Mathf.RoundToInt(Px(Mathf.Min(xInner, xOuter)));
-            int px1 = Mathf.RoundToInt(Px(Mathf.Max(xInner, xOuter)));
-            int py0 = Mathf.RoundToInt(Py(Mathf.Min(y0, y1)));
-            int py1 = Mathf.RoundToInt(Py(Mathf.Max(y0, y1)));
-            if (px1 <= px0) px1 = px0 + 1;
-            if (py1 <= py0) py1 = py0 + 1;
-            Canvas.FillRect(px0, py0, px1 - px0, py1 - py0, color);
-            Canvas.FillRect(Canvas.Width - px1, py0, px1 - px0, py1 - py0, color);
         }
 
         public void Ellipse(Color32 color, float cx, float cy, float rx, float ry)
@@ -220,9 +179,8 @@ namespace RachaBrasil.Game
     /// <summary>Catálogo dos projetos de carro. Carro sem projeto usa a silhueta genérica.</summary>
     public static class CarBlueprints
     {
-        /// <summary>Resolução dos carros com projeto na vista lateral e na traseira (pixels por metro).</summary>
+        /// <summary>Resolução dos carros com projeto na vista lateral (pixels por metro).</summary>
         public const float SidePpu = 48f;
-        public const float RearPpu = 80f;
 
         private static readonly Color32 OutlineColor = new Color32(14, 14, 20, 255);
         private static Dictionary<string, CarBlueprint> byId;
@@ -291,23 +249,6 @@ namespace RachaBrasil.Game
                 lengthM = lengthPx / ppu,
                 heightM = heightPx / ppu
             };
-            return canvas;
-        }
-
-        /// <summary>
-        /// Desenha a traseira (sem os pneus). O chão fica na linha <paramref name="groundRow"/> e o
-        /// meio do carro no meio da tela de pixels.
-        /// </summary>
-        public static PixelCanvas DrawRear(CarBlueprint blueprint, Color32 paint, float ppu, out int groundRow)
-        {
-            const int ground = 1;
-            int halfPx = Mathf.CeilToInt((blueprint.widthM * 0.5f + blueprint.rearSideMarginM) * ppu) + 1;
-            int heightPx = Mathf.CeilToInt(blueprint.heightM * ppu);
-            var canvas = new PixelCanvas(halfPx * 2, ground + heightPx + 3);
-            var painter = new BlueprintPainter(canvas, ppu, halfPx, ground);
-            blueprint.drawRear(painter, new CarPaint(paint));
-            canvas.Outline(OutlineColor);
-            groundRow = ground;
             return canvas;
         }
     }

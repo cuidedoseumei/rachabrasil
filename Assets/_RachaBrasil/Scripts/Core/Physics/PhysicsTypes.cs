@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RachaBrasil.Data;
+using UnityEngine;
 
 namespace RachaBrasil.Physics
 {
@@ -59,12 +60,18 @@ namespace RachaBrasil.Physics
         public float spoolFullFlow;
         public float spoolStartFlow;
         public float spoolTimeSec;
+        /// <summary>A injeção limita a pressão na largada (two-step e 1ª marcha) em <see cref="launchBoostBar"/>.</summary>
+        public bool hasLaunchBoost;
+        /// <summary>Pressão de largada (bar). Só vale com <see cref="hasLaunchBoost"/>.</summary>
+        public float launchBoostBar;
 
         // ---- combustível
         public float fuelFlowCapCv;
         public float fuelFlowFactor;
         public float knockBaseDeg;
         public float fuelBaseHazard;
+        /// <summary>Mistura pobre permanente causada por bicos gastos (0 com injeção nova).</summary>
+        public float injectorWornLean;
         public float fuelWearMult;
 
         // ---- transmissão
@@ -83,7 +90,13 @@ namespace RachaBrasil.Physics
         /// <summary>Atrito de pico com pneu na temperatura ideal (pista, largura, calibragem e desgaste inclusos).</summary>
         public float muPeak;
         public float spinLoss;
+        /// <summary>
+        /// Resistência ao rolamento (fração do peso). Cresce com pneu mais largo que o original e
+        /// com calibragem mais baixa: aderência sobrando custa velocidade em carro fraco.
+        /// </summary>
         public float rollingResistance;
+        /// <summary>Inércia de cada roda+pneu de tração (kg·m²). Pneu mais largo pesa mais.</summary>
+        public float driveWheelInertia;
         public float brakingMu;
         public float tireOptTempMin;
         public float tireOptTempMax;
@@ -95,6 +108,8 @@ namespace RachaBrasil.Physics
         public float frontLiftLimit;
         public float awdTractionEfficiency;
         public bool hasWheelieBar;
+        /// <summary>Paraquedas instalado: abre sozinho depois da chegada.</summary>
+        public bool hasParachute;
         public float trackGrip;
         /// <summary>Calibragem ideal do pneu nesta pista (psi).</summary>
         public float optimalTirePressurePsi;
@@ -113,6 +128,11 @@ namespace RachaBrasil.Physics
         public float gearboxTorqueCapacityKgfm;
         public float engineHazardMult;
         public float gearboxHazardMult;
+        /// <summary>Fadiga das peças gastas (já com o fator de desgaste): λ = k × esforço².</summary>
+        public float engineFatigueK;
+        public float gearboxFatigueK;
+        /// <summary>Risco da turbina gasta (já com o fator de desgaste): λ = k × (pressão / máxima)².</summary>
+        public float turboWornK;
 
         // ---- pista
         public float trackBumpiness;
@@ -141,7 +161,10 @@ namespace RachaBrasil.Physics
     {
         /// <summary>Tempo de reação no pinheirinho (s). Não entra no ET, só decide a corrida.</summary>
         public float reactionTimeSec = 0.20f;
-        /// <summary>Controle de pé: 0 = pé no fundo sempre; 1 = dosa perfeitamente no limite da tração.</summary>
+        /// <summary>
+        /// Controle de pé no burnout (só a IA usa): 1 = para o burnout no meio da zona ideal; menos que
+        /// isso erra o ponto. Na puxada ninguém dosa: o acelerador vai a 100% sozinho.
+        /// </summary>
         public float throttleControl = 1f;
         /// <summary>Erro na troca (rpm): positivo = troca tarde, negativo = troca cedo.</summary>
         public float shiftErrorRpm;
@@ -232,7 +255,7 @@ namespace RachaBrasil.Physics
         public bool onLimiter;
         public bool twoStepActive;
         public bool wheelSpinning;
-        /// <summary>Frente levantando (empinada) — a câmera traseira usa para o balanço da carroceria.</summary>
+        /// <summary>Frente levantando (empinada) — a câmera usa para empinar a carroceria.</summary>
         public bool frontLifting;
         public bool parachuteDeployed;
         public FailureType failure;
@@ -263,6 +286,29 @@ namespace RachaBrasil.Physics
         public float hazardKnock;
         public float hazardBoost;
         public float hazardFuel;
+        public float hazardTurbo;
+
+        // ---- sintomas antes da quebra (0 = nenhum, 1 = aviso, 2 = crítico)
+        public int symptomLevel;
+        public FailureType symptomCause;
+
+        /// <summary>Quanto do limiar sorteado do motor já foi consumido (0..1). Zero em previsões.</summary>
+        public float EngineDistress
+        {
+            get { return engineFailThreshold < float.MaxValue ? Mathf.Clamp01(engineHazard / engineFailThreshold) : 0f; }
+        }
+
+        /// <summary>Quanto do limiar sorteado do câmbio já foi consumido (0..1). Zero em previsões.</summary>
+        public float GearboxDistress
+        {
+            get { return gearboxFailThreshold < float.MaxValue ? Mathf.Clamp01(gearboxHazard / gearboxFailThreshold) : 0f; }
+        }
+
+        /// <summary>O pior dos dois: o que o painel mostra como "saúde" durante a puxada.</summary>
+        public float Distress
+        {
+            get { return Mathf.Max(EngineDistress, GearboxDistress); }
+        }
 
         // ---- telemetria (desgaste e diagnóstico)
         public float maxBoostBar;
@@ -366,6 +412,7 @@ namespace RachaBrasil.Physics
         public float knockRisk;
         public float overBoostRisk;
         public float fuelRisk;
+        public float turboRisk;
         public FailureType mostLikelyFailure;
         public float peakEngineStress;
         public float peakGearboxStress;

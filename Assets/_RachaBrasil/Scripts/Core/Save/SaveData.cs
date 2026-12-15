@@ -27,6 +27,8 @@ namespace RachaBrasil.Save
         public float boostBar;
         public float revLimitRpm;
         public float twoStepRpm;
+        /// <summary>Pressão de largada (bar); 0 em saves antigos = a mesma do mapa.</summary>
+        public float launchBoostBar;
         public float ignitionTimingDeg;
         public float[] gearRatios;
         public float finalDrive;
@@ -67,8 +69,6 @@ namespace RachaBrasil.Save
     {
         /// <summary>Câmbio automático: o jogo troca as marchas no ponto.</summary>
         public bool autoShift;
-        /// <summary>0 = lateral, 1 = traseira.</summary>
-        public int startCamera;
         /// <summary>Mostrar os botões de toque também no computador.</summary>
         public bool alwaysShowTouchButtons;
         /// <summary>Pinheirinho Pro (os três âmbares juntos) nas pistas oficiais da Corrida Rápida.</summary>

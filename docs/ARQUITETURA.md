@@ -1,13 +1,13 @@
 # Racha Brasil — Arquitetura (Etapas 1 a 3)
 
 Este documento descreve a organização do projeto Unity, os modelos de dados, o motor de física e
-penalidades (Etapa 1), a corrida com suas câmeras (Etapa 2) e o jogo em volta dela: menus, oficina,
+penalidades (Etapa 1), a corrida e sua câmera (Etapa 2) e o jogo em volta dela: menus, oficina,
 dinamômetro, carreira, save e multiplayer (Etapa 3, seções 8 a 12).
 
 ## 1. Princípios
 
 1. **Núcleo sem Unity "vivo".** Toda a regra de jogo (dados, oficina, física, quebra) fica em
-   `Scripts/Core`, sem MonoBehaviour, sem cena e sem `Time.deltaTime`. A corrida, as câmeras e a UI
+   `Scripts/Core`, sem MonoBehaviour, sem cena e sem `Time.deltaTime`. A corrida, a câmera e a UI
    apenas leem e alimentam esse núcleo. Consequências: testável no terminal, igual em PC/Android/iOS.
 2. **Determinismo.** A simulação anda em passo fixo de 1/120 s e a quebra é sorteada a partir de uma
    semente. Mesma montagem + mesmas entradas + mesma semente = mesma puxada. É a base do PvP
@@ -33,12 +33,12 @@ rachabrasil/
 │  │  │  ├─ Tuning/                    TuningManager (oficina: compra, instalação, acerto, conserto)
 │  │  │  ├─ Career/                    PlayerProfile, CareerManager, CareerEvents, EconomyRules, BuildPresets
 │  │  │  ├─ Save/                      SaveData, SaveMapper, SaveSystem (JSON por IDs)
-│  │  │  ├─ Audio/                     SoundSynth (síntese dos sons), EngineSoundModel (mistura do motor)
+│  │  │  ├─ Audio/                     SoundSynth (síntese dos sons), EngineSoundModel (mistura do motor), RecordedEngineSound (laços gerados por carro)
 │  │  │  └─ Network/                   INetworkRaceService, GhostRun, OfflineRaceService (serviço local de exemplo)
 │  │  ├─ Game/                         RachaBrasil.Game.asmdef → Core (+ Input System, se instalado)
 │  │  │  ├─ App/                       GameApp (raiz do jogo e pilha de telas), GameScreen
 │  │  │  ├─ Race/                      DragRaceManager, RaceDemoBootstrap
-│  │  │  ├─ Cameras/                   CameraManager, SideViewRig, RearViewRig (pseudo-3D), fumaça, pinheirinho
+│  │  │  ├─ Cameras/                   CameraManager, SideViewRig (visão lateral), fumaça, pinheirinho
 │  │  │  ├─ Input/                     RaceInput (pilotagem: toque + teclado), UiPointer (ponteiro dos menus)
 │  │  │  ├─ Audio/                     GameAudio (todo o som do jogo, sem arquivos de áudio)
 │  │  │  ├─ Feel/                      GameFeel (pulo da marcha, clarões, resultado), Ease (curvas)
@@ -85,7 +85,7 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 | Arquivo | Responsabilidade |
 |---------|------------------|
 | `CarBuild.cs` | O carro **do jogador**: carro base + peça instalada por slot com durabilidade (0–1) + combustível + acerto. Instalar/remover peça, aplicar desgaste e quebra, custo e execução de reparo, clonar (para "testar antes de comprar"). |
-| `TuneSetup.cs` | Acerto fino (Nível 2): pressão de turbo, corte de giro, two-step, ponto, relações, diferencial, calibragem. `TuningRules` diz o que cada peça libera e os limites (`GetLimits`, `ClampTune`). |
+| `TuneSetup.cs` | Acerto fino (Nível 2): pressão de turbo, corte de giro, two-step, pressão de largada, ponto, relações, diferencial, calibragem. `TuningRules` diz o que cada peça libera e os limites (`GetLimits`, `ClampTune`). |
 
 ### 3.3 Física — `Scripts/Core/Physics` (namespace `RachaBrasil.Physics`)
 
@@ -143,7 +143,7 @@ As regras da corrida, sem cena e sem MonoBehaviour (seção 6).
 
 | Arquivo | Responsabilidade |
 |---------|------------------|
-| `TuningManager.cs` | Uma sessão de oficina sobre um `CarBuild`. Com `PlayerProfile` é a carreira (cobra, guarda a peça tirada, vende usada, conserta); sem perfil é o modo livre (tudo de graça, nada gasta). `GetOffers(slot)` lista as peças com preço e motivo de bloqueio; `Preview(peça ou combustível)` devolve um `BuildComparison` (cv, kgfm, tempo e risco antes/depois) sem mexer no carro; `Set*` são o acerto (Nível 2), sempre dentro de `Limits`; `AutoTuneLaunch` acerta two-step e calibragem; `Repair`/`RepairAll`; `Summary` é o `PerformanceSummary` do carro na pista de referência; o evento `Changed` avisa a tela. |
+| `TuningManager.cs` | Uma sessão de oficina sobre um `CarBuild`. Com `PlayerProfile` é a carreira (cobra, guarda a peça tirada, vende usada, conserta); sem perfil é o modo livre (tudo de graça, nada gasta). `GetOffers(slot)` lista as peças com preço e motivo de bloqueio; `Preview(peça ou combustível)` devolve um `BuildComparison` (cv, kgfm, tempo e risco antes/depois) sem mexer no carro; `Set*` são o acerto (Nível 2), sempre dentro de `Limits`; `AutoTuneLaunch` acerta o giro do two-step e, com turbina e injeção programável, a pressão de largada; `Repair`/`RepairAll`; `Summary` é o `PerformanceSummary` do carro na pista de referência; o evento `Changed` avisa a tela. |
 
 ### 3.6 Carreira — `Scripts/Core/Career` (namespace `RachaBrasil.Career`)
 
@@ -191,16 +191,15 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `UI/Screens/DynoScreen.cs` | O dinamômetro (seção 10). |
 | `UI/Screens/RaceScreens.cs` | `QuickRaceScreen` (montar a Corrida Rápida) e `RaceScreen` (a corrida em si para carreira, corrida rápida e desafio: pausa, resultado e o que acontece depois). |
 | `UI/Screens/MultiplayerScreen.cs` | A aba Multiplayer: desafios, ranking e tempo real. |
-| `Cameras/CameraManager.cs` | Alterna as duas câmeras em tempo real, calcula os efeitos comuns (giro das rodas, squat, empinada, tremor, chama, fumaça) e desenha só a câmera ativa. |
+| `Cameras/CameraManager.cs` | Liga a câmera à corrida e calcula os efeitos de cada carro (giro das rodas, squat, empinada, tremor, chama, fumaça) antes de o `SideViewRig` desenhar. |
 | `Cameras/SideViewRig.cs` | Câmera lateral: os dois carros lado a lado, paralaxe, fumaça, pinheirinho, placas, linha de chegada. |
-| `Cameras/RearViewRig.cs` + `RearRoadRenderer.cs` | Câmera traseira pseudo-3D: a pista é desenhada pixel a pixel em perspectiva e os sprites são projetados sobre ela. |
 | `Cameras/RaceVisuals.cs` | `LaneVisual` (estado visual de um carro), `SmokeSystem`, `TreeView` (o pinheirinho na cena). |
 | `Cameras/TrackLayout.cs` | Medidas da pista em metros (raias, muro, pinheirinho, caixa d'água do burnout). |
 | `UI/RaceHud.cs` | HUD da corrida: instrução da fase, barra do pneu, conta-giros com luz de troca, turbo, pinheirinho, botões de toque, avisos e painel de resultado. Respeita a área segura (entalhe). |
 | `Audio/GameAudio.cs` | Todo o som (seção 16): motores em três faixas de giro, pneus, vento, ambiente, efeitos da corrida e cliques dos menus, com os dois volumes das Opções. |
 | `Feel/GameFeel.cs`, `Feel/Ease.cs` | As animações de resposta e os seus ajustes (seção 16.3): pulo da marcha, clarões, manchete e números do resultado, dinheiro contando. |
 | `Art/PixelCanvas.cs`, `Art/PlaceholderArt.cs` | Desenho de pixel art por código (carros por tipo de carroceria e cor, rodas, pista, arquibancada, fumaça, paraquedas). Cada `CarData` aceita sprites prontos que substituem o provisório. |
-| `Art/CarBlueprint.cs`, `Art/Cars/*.cs` | Projeto de um carro específico, desenhado em **metros** com as medidas do carro de verdade (perfil, traseira e roda). Tem prioridade sobre a silhueta genérica de `bodyStyle`. Ver seção 14.1. |
+| `Art/CarBlueprint.cs`, `Art/Cars/*.cs` | Projeto de um carro específico, desenhado em **metros** com as medidas do carro de verdade (perfil e roda). Tem prioridade sobre a silhueta genérica de `bodyStyle`. Ver seção 14.1. |
 
 ### 3.10 Editor e testes
 
@@ -208,11 +207,12 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 |---------|------------------|
 | `Scripts/Editor/DatabaseGenerator.cs` | Menu **Racha Brasil**: gerar os assets do catálogo, validar o banco, relatório de balanceamento no Console. Regerar mantém os GUIDs. |
 | `Scripts/Editor/RaceSceneBuilder.cs` | Menu **Racha Brasil > Criar Cena do Jogo** (cria `Jogo.unity` com o `GameApp` e a coloca como primeira cena do build) e **Criar Cena de Corrida (Demo)** (a cena da Etapa 2). |
-| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 34 testes do motor de física: uma garantia de design por teste. |
+| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 40 testes do motor de física: uma garantia de design por teste. |
 | `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
-| `Tests/EditMode/DragRaceSessionTests.cs` | 22 testes da corrida: fases, pinheirinho, queimada, No Prep, paraquedas, área de escape, desgaste, determinismo. |
+| `Tests/EditMode/DragRaceSessionTests.cs` | Testes da corrida: fases, pinheirinho, queimada, No Prep, acelerador/freio/paraquedas automáticos, desistência, sintomas de quebra e tirar o pé, desgaste, determinismo. |
 | `Tests/EditMode/CareerAndSaveTests.cs` | 27 testes da Etapa 3: oficina (8), carreira (10), save (6), fantasma e multiplayer (3). |
 | `Tests/EditMode/SoundSynthTests.cs` | 12 testes do som: duração, pico e volume de cada efeito, laços sem estalo na emenda, motor com número inteiro de ciclos, faixa de frequência audível em alto-falante pequeno, mistura do motor. |
+| `Tests/EditMode/RecordedEngineSoundTests.cs` | Laços de motor gerados por carro: escolha entre som original e esportivo, leitura do WAV, e cada arquivo de `Resources/Audio/Motores` presente, no giro certo e sem estalo na emenda. |
 | `Tests/EditMode/TestGarage.cs` | Atalhos para montar carros nos testes. |
 
 ## 4. Modelos de dados e regras
@@ -251,18 +251,19 @@ O teste `Dyno_EveryStockCar_MatchesFactorySheet` garante isso para os 17 carros 
 
 | Slot | Opções | O que muda na física |
 |------|--------|----------------------|
-| **Miolo** | Original · Forjado · Forjado Pro | Torque que pistão/biela aguentam (1× / 2,2× / 4×), pressão segura (1× / 2,4× / 4×), giro seguro (+0 / +600 / +1200 rpm). |
+| **Miolo** | Original · Forjado · Forjado Pro | Torque que pistão/biela aguentam (1× / 1,8× / 4×), pressão segura (1× / 2,4× / 4×), giro seguro (+0 / +600 / +1200 rpm). |
 | **Cabeçote/Comando** | Original · Comando Bravo · Trabalhado · Competição | Fluxo (+10% / +22% / +34%), desloca a faixa de potência para cima (+500 / +1000 / +1500 rpm), perde torque em baixa, sobe o giro seguro. |
 | **Turbina** | Original (só carro turbo de fábrica) · Pequena · Média · Grande Roletada | Pressão máxima (1,6 / 2,4 / 3,6 bar), vazão máxima em cv (300 / 560 / 1150), fluxo de escape para encher (5000 / 8000 / 11500), tempo de resposta. |
-| **Injeção** | Original · Programável "FuelTéqui FT-300" · Programável Pro | Libera pressão, ponto, corte e two-step; vazão dos bicos (≈135% da potência original / 520 cv / 2600 cv). |
+| **Injeção** | Original · Programável "FuelTéqui FT-300" · Programável Pro | Libera pressão (inclusive a de largada), ponto, corte e two-step; vazão dos bicos (≈135% da potência original / 520 cv / 2600 cv). |
 | **Câmbio** | Original · Forjado · Engate Rápido | Torque que aguenta (1× / 2,6× / 4,5×), tempo de troca (original / 0,32 s / 0,09 s sem tirar o pé), libera editar relações. |
 | **Suspensão** | Original · Rosca · Drag com Wheelie Bar | Uso da transferência de peso, o quanto copia pista irregular, barra anti-empinada. |
 | **Pneus** | Rua · Radial · Radial Largo · Slick | Atrito base (rua = do carro / 1,50 / 1,50 / 2,30), dependência do tratamento da pista, largura, pressão ideal, janela de temperatura do burnout, perda ao patinar. |
 
-Nível 2 (acerto fino, `TuneSetup`): pressão de turbo, corte de giro e two-step, ponto de ignição
-(±10°), relações de marcha e diferencial, calibragem dos pneus. `TuningRules.GetLimits` informa o que
-está liberado: sem injeção programável a pressão fica na mola da wastegate e não há two-step; sem
-câmbio forjado as relações são as de fábrica.
+Nível 2 (acerto fino, `TuneSetup`): pressão de turbo, corte de giro e two-step, pressão de largada,
+ponto de ignição (±10°), relações de marcha e diferencial, calibragem dos pneus. `TuningRules.GetLimits`
+informa o que está liberado: sem injeção programável a pressão fica na mola da wastegate e não há
+two-step nem pressão de largada (carro com launch control de fábrica tem two-step, mas não fixa a
+pressão); sem câmbio forjado as relações são as de fábrica.
 
 ### 4.3 Combustíveis
 
@@ -333,7 +334,21 @@ aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em toda
 - Peça gasta **rende menos e quebra mais**: capacidade × (0,70 + 0,30 × durabilidade) e risco ×
   (1 + 3 × (1 − durabilidade)²); motor gasto perde potência; pneu gasto perde até 25% de atrito.
   Abaixo de 35% a oficina avisa.
-- Quebra zera a peça culpada e causa dano colateral (biela quebrada leva 35% do cabeçote e 20% da turbina).
+- **Fadiga**: miolo e câmbio gastos quebram mesmo sem abuso, λ = 0,04 × (1 − durabilidade)² × esforço².
+  Por isso nem o forjado é eterno: sem manutenção ele acaba quebrando.
+- Toda peça gasta tem efeito na pista:
+
+| Peça gasta | Efeito |
+|------------|--------|
+| Miolo / cabeçote | menos potência (até −12%), menos capacidade, mais risco e fadiga |
+| Turbina | vazão × (0,75 + 0,25d), enche até 60% mais devagar, pode **estourar**: λ = 0,15 × (1 − d)³ × (pressão / pressão máxima)² |
+| Injeção | vazão × (0,80 + 0,20d) e um cilindro sempre pobre (até 0,08 → +2° de detonação, −4% de torque) |
+| Câmbio | menos capacidade, mais risco e fadiga |
+| Suspensão | controle da transferência de peso × (0,5 + 0,5d), cópia do piso × (0,7 + 0,3d) |
+| Pneus | até −25% de atrito |
+
+- Quebra zera a peça culpada e causa dano colateral (biela quebrada leva 35% do cabeçote e 20% da turbina;
+  turbina estourada leva 15% do miolo e 10% do cabeçote).
 - Reparo custa `preço × fator de reparo × (1 − durabilidade)`; peça de importado custa mais
   (`partsCostMultiplier`).
 
@@ -386,6 +401,24 @@ pressão real: atraso de 1ª ordem com o tempo de resposta da turbina (cai devag
 O two-step aumenta o fluxo em 35% com o carro parado (ponto atrasado joga calor no escape), então dá
 para largar com pressão. Sem two-step, acelerando parado, o fluxo vale só 40%.
 
+**Pressão de largada** (`TuneSetup.launchBoostBar`, turbina + injeção programável): a injeção põe um
+teto na pressão no two-step e na 1ª marcha (`LaunchBoostCap`); da 2ª em diante vale a do mapa. 0 quer
+dizer "cheia" (a do mapa, e acompanha o mapa). Serve para o carro forte não virar fumaça na saída, já
+que depois da largada o acelerador é sempre 100%. `FindBestLaunchBoost` procura, da pressão cheia para
+baixo, a pressão (e o giro do two-step para cada uma) que dá a puxada mais rápida, e só baixa se ganhar
+tempo. Medido nos 201 m (`dotnet run -- launch` no BalanceSim):
+
+| Carro | Pista e pneu | Pressão cheia | Pressão de largada acertada |
+|-------|--------------|---------------|-----------------------------|
+| Golzera turbo 1,8 bar | Velopark, radial | 8,88 s, 60 pés 2,34 s, patina 12% | 0,90 bar: 8,88 s, 60 pés 2,31 s, patina 0% |
+| Golzera turbo 1,8 bar | Reta 011, radial | 10,52 s, patina 76% | 0,55 bar: 10,39 s, patina 69% |
+| Opalão bólido 2,5 bar | Velopark, radial largo | 7,22 s, patina 89% | 0,75 bar: 7,09 s, patina 78% |
+| Opalão bólido 2,5 bar | Reta 011, slick | 7,25 s, patina 90% | 0,75 bar: 7,14 s, patina 79% |
+| Golzera turbo 1,8 bar | Velopark, radial largo | 8,85 s, patina 6% | fica cheia |
+
+O ganho é de até ~0,13 s: a pressão de largada ajuda a sair, mas não substitui pneu. Os adversários
+com injeção programável também saem com a largada acertada (`BuildPresets.TuneLaunch`).
+
 Resultado medido (Corsinha 1.0, etanol, 1,2 bar, 201 m): turbina pequena enche a 4500 rpm, 129 cv,
 10,39 s; média não enche, 108 cv, 11,91 s; grande roletada 68 cv, 12,68 s. As mesmas três turbinas no
 Opalão 4.1 enchem a 1250 / 1750 / 2750 rpm e dão praticamente o mesmo tempo.
@@ -417,9 +450,19 @@ Tração traseira sem wheelie bar é limitada antes de usar 100% do peso (a fren
 
 **Patinação.** O carro e o conjunto rodas+motor são dois corpos. Se a força pedida passa do limite, a
 roda dispara (o giro sobe até o corte), o atrito cai para o cinético (`spinLoss` do pneu) e o carro
-anda menos. Dosar o acelerador recupera. Medido no Golzera turbo de 256 cv com pneu de rua: 60 pés de
-2,50 s dosando e 2,88 s com o pé no fundo (patinando 79% do tempo nas 3 primeiras marchas); com
-radial 2,07 s; com slick 1,82 s.
+anda menos. Ninguém dosa o acelerador: depois da largada ele fica a 100% (jogador, IA e previsões da
+oficina), então quem tem potência demais para o pneu patina, e o remédio é de oficina. Patinando, o pneu
+também **esquenta** (`UpdateRunningTireTemp`, taxa do burnout × `SpinHeatFactor` × escorregamento);
+passando da zona ideal ele perde aderência e patina mais: o carro forte com pouco pneu fica queimando
+pneu a puxada inteira.
+
+O outro lado da aderência: pneu mais largo que o original e calibragem baixa aumentam a resistência ao
+rolamento (`RollingWidthExponent`, `RollingPressureExponent`), e roda larga pesa mais
+(`WheelInertiaWidthExponent`). Carro forte troca isso por tração; carro fraco, que não patina nem com
+pneu de rua, só perde velocidade — e para ele um pneu um pouco mais cheio que o ideal rola mais solto.
+Medido nos 201 m do Velopark (`dotnet run -- grip` no BalanceSim): Fusqueta original 12,72 s com pneu
+de rua, 12,79 s com radial, 12,84 s com radial largo e 12,99 s com slick; Golzera turbo de 1,8 bar
+11,39 s com pneu de rua (patinando 85% da puxada), 8,93 s com radial largo e 8,29 s com slick.
 
 ### 5.4 Cronometragem
 
@@ -433,12 +476,13 @@ Cada causa gera um risco por segundo (λ). A chance na puxada é `P = 1 − e^(�
 
 | Causa | λ por segundo | Falha |
 |-------|---------------|-------|
-| Torque acima do miolo | 3,5 × max(0, torque/capacidade − 0,85)^2,62 | biela quebrada |
+| Torque acima do miolo | 3,56 × max(0, torque/capacidade − 0,70)^4,1 + fadiga | biela quebrada |
 | Giro acima do seguro | 1,5 × (rpm/seguro − 1)² | válvula flutuou |
 | Detonação | 0,006 × índice² × acelerador | pistão furado |
 | Pressão acima da segura | 0,30 × (pressão/segura − 1)² | junta queimada |
 | Combustível | risco próprio (metanol 0,0008; nitrometano 0,020) | motor explodiu |
-| Torque acima do câmbio | 2,0 × max(0, torque × tranco/capacidade − 0,90)^2,6 | câmbio quebrado |
+| Turbina gasta | 0,15 × (1 − durabilidade)³ × (pressão / pressão máxima da turbina)² | turbina estourou |
+| Torque acima do câmbio | 2,0 × max(0, torque × tranco/capacidade − 0,90)^2,6 + fadiga | câmbio quebrado |
 
 ```
 índice de detonação (graus) = ponto + tendência do motor − margem do combustível
@@ -453,15 +497,25 @@ risco acumulado passa do limite, a peça quebra naquele ponto da pista e a puxad
 `EstimateBreakdown` devolve a mesma probabilidade sem sortear (é o que a oficina mostra). Em 2000
 puxadas simuladas, a frequência de quebra bate com a estimativa (3,3% contra 3,3%).
 
+**Sintomas antes da quebra.** Como o limite é sorteado na largada, a simulação sabe quanto dele já foi
+consumido (`RunState.Distress`). Aos 60% o carro dá um aviso (batida de pino, fumaça azul da turbina,
+câmbio rangendo… conforme a causa que mais acumulou) e aos 85% fica crítico: o HUD mostra a barra de
+saúde, o escape solta fumaça e a carroceria vibra. Tirar o pé zera torque e pressão, e com eles o risco,
+então salvar o motor (e perder a puxada) vira decisão do piloto: com o sintoma na tela, o FREIO
+(espaço, S, seta para baixo ou o botão "TIRAR O PÉ") tira o pé e a puxada conta como desistência. Previsões não têm sintoma. Em 4000
+puxadas do Golzera de miolo original a 1,6 bar, toda quebra teve aviso antes (mediana de 1 s / 28 m);
+quem tira o pé 0,4 s depois do aviso quebra 2,8% em vez de 16,5%, e quem espera o crítico, 9,4%.
+
 Referência (Golzera AP turbo, etanol, 201 m):
 
 | Pressão | Miolo original | Miolo forjado |
 |---------|----------------|---------------|
 | 0,6 bar — 154 cv | 0% | 0% |
 | 1,0 bar — 188 cv | 0% | 0% |
-| 1,4 bar — 223 cv | 3% | 0% |
+| 1,2 bar — 206 cv | 1% | 0% |
+| 1,4 bar — 223 cv | 5% | 0% |
 | 1,8 bar — 256 cv | 35% | 0% |
-| 2,2 bar — 290 cv | 74% | 0% |
+| 2,2 bar — 290 cv | 73% | 0% (com o miolo a 10%: risco volta) |
 
 ### 5.6 "Peças erradas" — resumo do que acontece
 
@@ -485,6 +539,10 @@ Todos viram **avisos na oficina** (`Diagnose`), com o número e a sugestão de c
 ### 5.7 Frenagem e paraquedas
 
 Depois da linha, `Step` continua simulando com freio e paraquedas (Cx × área = 3,0 m², abre em 0,5 s).
+Os dois são automáticos: o carro freia sozinho depois de cruzar (ou quebrar), e o paraquedas abre
+sozinho 0,35 s depois — mas só se houver um instalado. O paraquedas é uma peça opcional
+(`PartSlot.Paraquedas`, sem original de fábrica; a preparação "turbo forte" e a "bólido" já vêm com
+um). Sem ele, carro rápido demais não tem como abrir e leva a falta.
 `IsParachuteRequired` obriga o paraquedas quando a velocidade final passa do limite da pista ou quando,
 só no freio, o carro não para em 85% da área de escape.
 
@@ -497,12 +555,12 @@ RaceInput ──RaceInputFrame──▶ DragRaceManager ──PlayerCommand, 120
  (teclado/toque)               (MonoBehaviour)                                          (regras, núcleo)
                                      │ eventos                                               │ estado
                                      ▼                                                       ▼
-                         RaceHud (avisos, resultado)              CameraManager ─▶ SideViewRig | RearViewRig
+                         RaceHud (avisos, resultado)              CameraManager ─▶ SideViewRig
 ```
 
 `DragRaceManager` não decide nada: junta o tempo do quadro, chama `Tick` quantas vezes couberem
 (no máximo 16 por quadro, para um engasgo não virar câmera lenta infinita) e guarda os pulsos
-(trocar, paraquedas, alinhar) até o próximo passo, para nenhum toque se perder. Como as regras estão
+(trocar, alinhar) até o próximo passo, para nenhum toque se perder. Como as regras estão
 no núcleo, a mesma corrida roda no terminal e nos testes, e pode ser refeita a partir da semente.
 
 ### 6.2 As quatro fases
@@ -511,8 +569,8 @@ no núcleo, a mesma corrida roda no terminal e nos testes, e pode ser refeita a 
 |------|-------------|----------------|
 | 1 | `Burnout` | Carro na caixa d'água (12 m antes da linha). Acelerar esquenta o pneu; parado ele esfria. A barra tem a **Zona Ideal** do composto. Termina quando o jogador manda alinhar, ou sozinho em 15 s. |
 | 2 | `Staging` → `Tree` | O carro rola sozinho até o **Pre-Stage**. Segurar o freio/embreagem avança até o **Stage**. Com os dois alinhados o pinheirinho arma, espera um tempo sorteado e conta. **Soltar** o freio/embreagem é largar. |
-| 3 | `Running` | Acelerador e troca de marcha (manual ou automática). Conta-giros, luz de troca, turbo. |
-| 4 | `Shutdown` | Depois da linha: freio e paraquedas até parar dentro da área de escape. |
+| 3 | `Running` | Acelerador a 100% sozinho; o jogador só troca de marcha (ou liga o câmbio automático). Conta-giros, luz de troca, turbo. |
+| 4 | `Shutdown` | Depois da linha: freio e paraquedas (se instalado) automáticos até parar dentro da área de escape. |
 
 Detalhes que valem a pena saber:
 
@@ -523,14 +581,16 @@ Detalhes que valem a pena saber:
   cerca de 2 s e soltar desce. É o que permite escolher o giro de largada com um botão digital.
   Depois da largada o pedal é imediato. Largar com o giro no corte faz patinar; o painel sugere o
   giro (`FindBestLaunchRpm`) quando o carro não tem two-step.
-- **Two-step.** Com injeção programável, o two-step segura o giro no valor do acerto com o pé no
-  fundo e enche a turbina parado.
+- **Two-step.** Com injeção programável (ou launch control de fábrica), o giro de largada fica fixo no
+  acerto: alinhado e com o two-step ligado (`T`), o carro segura esse giro sozinho, sem o jogador
+  pisar, e enche a turbina parado. O jogador só solta o freio no verde. Desligado, o giro volta a ser
+  no pé.
 - **Tipos de largada (`TreeMode`).** Completo: três âmbares, um a cada 0,5 s, e o verde. Pro: os três
   âmbares juntos e o verde 0,4 s depois. Lanterna (No Prep): sem contagem, a luz acende entre 1,0 e
   3,5 s depois de os dois alinharem.
 - **Reação.** Tempo do verde até o jogador soltar. Negativo = saiu antes do verde.
 - **Adversário.** Usa o mesmo motor de física com um `DriverProfile` (habilidade de 0 a 1): reação,
-  giro de largada, controle de patinação e ponto de troca. Em pista oficial ele queima a largada em
+  giro de largada e ponto de troca (depois da largada o acelerador dele também é 100%). Em pista oficial ele queima a largada em
   4% das vezes.
 
 ### 6.3 Faltas e vencedor
@@ -556,28 +616,25 @@ Detalhes que valem a pena saber:
   falta, temperatura do pneu na largada e o `WearReport`. Só a carreira aplica o desgaste
   (`RaceSetup.AppliesWear`); Corrida Rápida e Dinamômetro não gastam nada.
 
-## 7. Câmeras (Etapa 2)
+## 7. Câmera (Etapa 2)
 
 Convenção de mundo: 1 unidade = 1 metro. A posição de um carro é a do bico; a raia do jogador fica
 2 m para um lado do eixo da pista e a do adversário 2 m para o outro.
 
-| | Lateral (`SideViewRig`) | Traseira (`RearViewRig`) |
-|---|---|---|
-| Projeção | ortográfica 2D, 24 pixels por metro | pseudo-3D desenhado em uma textura de 180 linhas e ampliado sem filtro |
-| Mostra | os dois carros lado a lado, pinheirinho, placas de 100/201/402 m, chegada | o carro do jogador por trás, a pista em perspectiva, o adversário ao lado |
-| Fundo | céu, prédios e arquibancada em paralaxe (camadas com velocidades diferentes) | muros, arquibancada ou árvores e o horizonte, com neblina de dia e farol à noite |
-| Efeitos | rodas girando, squat/empinada em torno do eixo traseiro, fumaça do burnout, chama na troca, paraquedas | escala dinâmica (o campo de visão abre com aceleração e velocidade), carroceria que afunda a traseira, tremor, paraquedas abrindo |
-| Enquadramento | abre o zoom para caber os dois carros; quando a diferença passa de ~20 m segue só o jogador | segue 3,4 m atrás e 1,15 m acima do carro do jogador |
+A corrida tem uma câmera só, a lateral (`SideViewRig`):
 
-- `CameraManager.Toggle()` (tecla `C`, botão CAM) troca na hora, em qualquer fase. As duas montagens
-  existem ao mesmo tempo, em lugares separados do mundo; trocar é ligar uma câmera e desligar a outra,
-  e só a ativa é atualizada.
-- Os efeitos comuns são calculados uma vez em `LaneVisual` e as duas câmeras desenham o mesmo estado,
-  então a troca não tem salto.
+| | |
+|---|---|
+| Projeção | ortográfica 2D, 24 pixels por metro |
+| Mostra | os dois carros lado a lado, pinheirinho, placas de 100/201/402 m, chegada |
+| Fundo | céu, prédios e arquibancada em paralaxe (camadas com velocidades diferentes) |
+| Efeitos | rodas girando, squat/empinada em torno do eixo traseiro, fumaça do burnout, chama na troca, paraquedas |
+| Enquadramento | abre o zoom para caber os dois carros; quando a diferença passa de ~20 m segue só o jogador |
+
+- Os efeitos de cada carro são calculados uma vez por quadro em `LaneVisual` pelo `CameraManager`.
 - Pistas No Prep são noturnas e sem arquibancada; as oficiais são de dia.
-- A traseira é desenhada por software (um raio por pixel contra chão, muro e fundo). Em 180 linhas o
-  custo é baixo, mas é o primeiro lugar a medir em celular antigo; a altura da textura é uma constante
-  (`RearViewRig.ViewHeight`).
+- A visão traseira (pseudo-3D) existiu até dezembro de 2026 e foi retirada do jogo; está no
+  histórico do git se um dia for útil.
 
 ## 8. Jogo completo: `GameApp`, telas e interface (Etapa 3)
 
@@ -661,15 +718,15 @@ as telas só chamam `CareerManager`, `TuningManager`, `SaveSystem` e `INetworkRa
 
 Regras que valem em qualquer modo: categoria obrigatória nas pistas oficiais, livre na No Prep; tração
 integral só entra na No Prep; queimar a largada desclassifica na pista oficial e, na No Prep, vale o
-acordo da puxada. As opções (câmbio automático, dica do giro de largada, pinheirinho Pro, câmera
-inicial, botões de toque no computador) ficam em `SettingsScreen` e no save.
+acordo da puxada. As opções (câmbio automático, dica do giro de largada, pinheirinho Pro, botões de
+toque no computador) ficam em `SettingsScreen` e no save.
 
 ## 9. Oficina (`TuningManager` e `WorkshopScreen`)
 
 | Aba | O que faz |
 |-----|-----------|
 | **Peças** (Nível 1) | Sete slots: miolo, cabeçote, turbina, injeção, câmbio, suspensão, pneus. Cada oferta mostra o preço e, antes de comprar, a diferença que ela faz **neste carro**: cv, kgfm, tempo na pista de referência e risco. Comprar monta na hora; a peça que sai fica guardada e pode ser remontada de graça ou vendida usada. "Tirar a turbina" devolve o carro às categorias de aspirado. |
-| **Acerto** (Nível 2) | Pressão do turbo, corte de giro, two-step, ponto de ignição, pressão dos pneus, diferencial e cada marcha. Cada controle só aparece ativo se o carro tem a peça que o permite (injeção programável para pressão, ponto e two-step; câmbio que aceite engrenagens sob medida para as relações). "Acertar a largada sozinho" procura two-step e calibragem. |
+| **Acerto** (Nível 2) | Pressão do turbo, corte de giro, two-step, ponto de ignição, pressão dos pneus, diferencial e cada marcha. Cada controle só aparece ativo se o carro tem a peça que o permite (injeção programável para pressão, ponto e two-step; câmbio que aceite engrenagens sob medida para as relações). A pressão de largada aparece com turbina e injeção programável. "Acertar a largada sozinho" procura o giro do two-step e a pressão de largada. |
 | **Combustível** | Gasolina, álcool, metanol e nitrometano, com o ganho previsto e o custo por puxada. Metanol e nitrometano exigem injeção programável. |
 | **Reparos** | Condição de cada peça e o preço do conserto; "Revisão completa" conserta tudo. |
 
@@ -798,31 +855,31 @@ anda a sua raia e recebe a do outro. O serviço local responde que não há cone
 
 ## 13. Números de referência (carros originais, 402 m)
 
-Velopark, piloto ideal (larga no giro certo, dosa o acelerador e troca no ponto).
+Pista padrão de aderência 0,90, piloto ideal (larga no giro certo e troca no ponto), acelerador a 100%
+depois da largada. Os originais de mais potência patinam no pneu de rua.
 
 | Carro | 60 pés | 402 m | km/h |
 |-------|--------|-------|------|
-| Fusqueta 1600 | 2,70 | 20,02 | 106 |
-| Chevettão Tubarão | 2,89 | 20,05 | 111 |
-| Opalão 4100 | 2,64 | 16,86 | 133 |
-| Mavericão V8 | 2,63 | 17,00 | 132 |
-| Dodjão Charger | 2,64 | 16,82 | 134 |
-| Golzera Quadrado AP | 2,58 | 17,27 | 128 |
-| Voyageira GL | 2,70 | 18,45 | 121 |
-| Uninho Bota | 2,63 | 17,69 | 126 |
-| Kadettão GSi | 2,53 | 16,66 | 136 |
-| Civiczão VTi | 2,61 | 16,11 | 143 |
-| Golzera G4 | 2,52 | 17,10 | 130 |
-| Corsinha Wind | 2,84 | 20,12 | 111 |
-| Lancerão Evo | 1,89 | 13,34 | 168 |
-| Bêeme M-Três | 2,03 | 12,05 | 195 |
-| Audizão RS-Três | 1,72 | 12,09 | 184 |
-| Porschão Nove-Onze Turbo | 1,54 | 10,36 | 215 |
-| Godzilla GT-Erre | 1,66 | 11,34 | 201 |
+| Fusqueta 1600 | 2,68 | 19,94 | 107 |
+| Chevettão Tubarão | 3,00 | 20,12 | 111 |
+| Opalão 4100 | 3,16 | 18,11 | 132 |
+| Mavericão V8 | 3,07 | 18,17 | 131 |
+| Dodjão Charger | 3,06 | 17,99 | 133 |
+| Golzera Quadrado AP | 3,03 | 17,99 | 128 |
+| Voyageira GL | 3,08 | 18,96 | 121 |
+| Uninho Bota | 3,07 | 18,38 | 126 |
+| Kadettão GSi | 2,98 | 17,46 | 136 |
+| Civiczão VTi | 2,70 | 16,18 | 144 |
+| Golzera G4 | 2,96 | 17,76 | 130 |
+| Corsinha Wind | 2,87 | 20,05 | 111 |
+| Lancerão Evo | 1,88 | 13,30 | 168 |
+| Bêeme M-Três | 2,39 | 12,90 | 194 |
+| Audizão RS-Três | 1,80 | 12,16 | 184 |
+| Porschão Nove-Onze Turbo | 1,69 | 10,52 | 215 |
+| Godzilla GT-Erre | 1,76 | 11,46 | 201 |
 
-Bólidos de exemplo (Velopark): Golzera AP dianteira slick a metanol, 690 cv — 6,06 s nos 201 m a
-207 km/h; Opalão traseira slick a metanol, 957 cv — 5,19 s a 220 km/h; Godzilla a etanol, 1273 cv —
-8,82 s nos 402 m a 253 km/h (paraquedas obrigatório).
+Bólido de exemplo (Velopark): Opalão traseira slick a metanol, 2,5 bar — 5,29 s nos 201 m a 219 km/h;
+com radial largo o mesmo carro patina 89% da puxada e faz 7,22 s.
 
 ## 14. Como adicionar conteúdo
 
@@ -832,7 +889,7 @@ Bólidos de exemplo (Velopark): Golzera AP dianteira slick a metanol, 690 cv —
 - **Peça nova:** `Create > Racha Brasil > Peça`, escolha o slot e preencha só o bloco daquele slot.
 - **Pista nova:** `Create > Racha Brasil > Pista`.
 - **Arte de um carro:** crie o projeto do carro (seção 14.1). Quem preferir desenhar à mão preenche
-  `sideSprite`, `wheelSprite` e `rearSprite` no `CarData`. Sem nenhum dos dois o jogo desenha a
+  `sideSprite` e `wheelSprite` no `CarData`. Sem nenhum dos dois o jogo desenha a
   silhueta genérica de `bodyStyle` com a cor de `paintColor`.
 - **Evento da carreira:** uma linha em `CareerEvents.cs` (degrau, pista, distância, classe, prêmio).
 - **Tela nova:** herde de `GameScreen` (seção 8.2).
@@ -844,14 +901,14 @@ Bólidos de exemplo (Velopark): Golzera AP dianteira slick a metanol, 690 cv —
 
 ### 14.1 Projeto de um carro (semelhança com o carro real)
 
-A ordem de escolha da arte em `PlaceholderArt.CreateCarSide`/`CreateCarRear` é: sprite pronto no
+A ordem de escolha da arte em `PlaceholderArt.CreateCarSide` é: sprite pronto no
 `CarData`, depois o projeto em `CarBlueprints`, depois a silhueta genérica.
 
 Um projeto (`CarBlueprint`) descreve um único carro em metros: largura, altura, entre-eixos, balanços
-e três funções de desenho (perfil, traseira, roda). No perfil, x = 0 é a ponta do para-choque
-traseiro e y = 0 é o chão; na traseira, x = 0 é o meio do carro. O `BlueprintPainter` converte metros
+e duas funções de desenho (perfil e roda). No perfil, x = 0 é a ponta do para-choque traseiro e
+y = 0 é o chão. O `BlueprintPainter` converte metros
 em pixels, então o mesmo projeto serve em qualquer resolução. Os carros com projeto são rasterizados a
-`CarBlueprints.SidePpu` (48 px/m) e `RearPpu` (80 px/m), o dobro da arte genérica, para caber farol,
+`CarBlueprints.SidePpu` (48 px/m), o dobro da arte genérica, para caber farol,
 maçaneta, frisos e calota. Enquanto houver carro sem projeto, os dois níveis de detalhe aparecem
 juntos na pista.
 
@@ -910,7 +967,7 @@ Os nomes continuam paródias: o projeto copia proporção e desenho, não emblem
 
 ### 16.1 De onde vem o som
 
-Não há arquivos de áudio no projeto. `SoundSynth` (núcleo, C# puro) gera cada som como um vetor de
+Quase todo som é sintetizado: a exceção são os motores com laços gerados (16.3). `SoundSynth` (núcleo, C# puro) gera cada som como um vetor de
 amostras a 44,1 kHz, sempre igual (gerador de números próprio, com semente fixa), e o `GameAudio`
 transforma o vetor em `AudioClip` na primeira vez em que o som é pedido.
 
@@ -945,8 +1002,24 @@ chiado.
   `ambienceVolume`. Na pausa os sons da pista calam; com o resultado na tela, baixam.
 - Para o jogo não engasgar, no máximo um laço de motor é sintetizado por quadro.
 
-Quando houver áudio gravado, o lugar de trocar é `GameAudio.GetClip`/`GetEngineClip`; um
+Para trocar mais sons por arquivos, o lugar é `GameAudio.GetClip`/`GetEngineClip`; um
 `AudioMixer` com as mesmas duas vias substitui os dois multiplicadores.
+
+### 16.3 Motores com laços gerados
+
+Um carro pode ter os seus 6 laços de motor (3 faixas × pé embaixo/pé fora) gerados fora do jogo,
+com o [enginesound](https://github.com/DasEtwas/enginesound) (scripts em `Tools/EngineAudio`). Ficam em
+`Assets/_RachaBrasil/Resources/Audio/Motores/<id do carro>/<variante>/b0_carga.bytes` (WAV PCM de 16 bits
+renomeado para `.bytes`, lido como `TextAsset` e virado em `AudioClip` pelo mesmo caminho dos sons
+sintetizados: sem compressão, o laço fecha sem falha também no WebGL).
+
+- **Variantes**: `original` com o motor de fábrica e `esportivo` com cabeçote, injeção ou turbina
+  acima da peça de fábrica (`RecordedEngineSound.VariantOf`). Miolo, câmbio, suspensão e pneus não
+  mudam o ronco.
+- O laço tem um número inteiro de ciclos do motor, e a rotação em que foi gerado sai do tamanho dele
+  (`RecordedEngineSound.LoopRpm`); por isso o `EngineSoundModel` mistura e afina igual ao sintetizado.
+- Carro sem laços (ou com arquivo faltando) continua com o som sintetizado.
+- Hoje têm laços gerados o Fusqueta 1600, o Chevettão Tubarão, o Opalão 4100, o Mavericão V8, o Dodjão Charger e o Golzera Quadrado AP.
 
 ### 16.3 Sensação (`GameFeel`)
 

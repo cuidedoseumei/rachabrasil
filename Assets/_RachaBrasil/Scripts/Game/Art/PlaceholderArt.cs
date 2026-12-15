@@ -31,29 +31,19 @@ namespace RachaBrasil.Game
         public float heightM;
     }
 
-    /// <summary>Sprites da vista traseira de um carro.</summary>
-    public sealed class CarRearArt
-    {
-        public Sprite body;
-        public Sprite tires;
-        public float widthM;
-        public float heightM;
-    }
-
     /// <summary>
     /// Arte provisória desenhada por código, para o jogo rodar antes de existir pixel art de
     /// verdade. Cada carro ganha uma silhueta conforme <see cref="CarBodyStyle"/> e a cor de
     /// <see cref="CarData.paintColor"/>. Quando o <see cref="CarData"/> tiver sprites próprios
-    /// (<c>sideSprite</c>, <c>wheelSprite</c>, <c>rearSprite</c>), eles são usados no lugar.
+    /// (<c>sideSprite</c>, <c>wheelSprite</c>), eles são usados no lugar.
     ///
-    /// Convenção: 1 unidade do mundo = 1 metro. Vista lateral a 24 px/m; vista traseira a 40 px/m.
+    /// Convenção: 1 unidade do mundo = 1 metro. Vista lateral a 24 px/m.
     /// Os métodos <c>Draw...</c> só pintam pixels (testáveis fora do Unity); os <c>Create...</c>
     /// transformam em sprites.
     /// </summary>
     public static class PlaceholderArt
     {
         public const float SidePpu = 24f;
-        public const float RearPpu = 40f;
 
         private static readonly Color32 Clear = new Color32(0, 0, 0, 0);
         private static readonly Color32 OutlineColor = new Color32(14, 14, 20, 255);
@@ -407,235 +397,6 @@ namespace RachaBrasil.Game
         }
 
         // =====================================================================
-        //  CARRO — VISTA TRASEIRA
-        // =====================================================================
-
-        public static void GetRearSize(CarBodyStyle style, out float widthM, out float heightM)
-        {
-            switch (style)
-            {
-                case CarBodyStyle.Seda:
-                    widthM = 1.70f;
-                    heightM = 1.38f;
-                    break;
-                case CarBodyStyle.Fastback:
-                    widthM = 1.78f;
-                    heightM = 1.34f;
-                    break;
-                case CarBodyStyle.Besouro:
-                    widthM = 1.56f;
-                    heightM = 1.50f;
-                    break;
-                case CarBodyStyle.Esportivo:
-                    widthM = 1.88f;
-                    heightM = 1.26f;
-                    break;
-                default:
-                    widthM = 1.62f;
-                    heightM = 1.40f;
-                    break;
-            }
-        }
-
-        /// <summary>Desenha a traseira do carro (sem os pneus).</summary>
-        public static PixelCanvas DrawCarRear(CarBodyStyle style, Color32 paint)
-        {
-            float widthM, heightM;
-            GetRearSize(style, out widthM, out heightM);
-            int w = Mathf.RoundToInt(widthM * RearPpu);
-            int h = Mathf.RoundToInt(heightM * RearPpu);
-            var canvas = new PixelCanvas(w + 2, h + 2);
-
-            int clearance = style == CarBodyStyle.Esportivo ? 6 : 8;
-            float beltFraction = style == CarBodyStyle.Esportivo ? 0.62f : (style == CarBodyStyle.Besouro ? 0.50f : 0.57f);
-            int belt = Mathf.RoundToInt(h * beltFraction);
-            float left = 1f;
-            float right = 1f + w;
-            float mid = 1f + w * 0.5f;
-            float bottom = 1f + clearance;
-            float top = 1f + h;
-
-            float topWidth;
-            float windowBottom;
-            switch (style)
-            {
-                case CarBodyStyle.Seda:
-                    topWidth = 0.70f;
-                    windowBottom = 0.30f;
-                    break;
-                case CarBodyStyle.Fastback:
-                    topWidth = 0.66f;
-                    windowBottom = 0.14f;
-                    break;
-                case CarBodyStyle.Esportivo:
-                    topWidth = 0.58f;
-                    windowBottom = 0.18f;
-                    break;
-                case CarBodyStyle.Besouro:
-                    topWidth = 0.50f;
-                    windowBottom = 0.42f;
-                    break;
-                default:
-                    topWidth = 0.80f;
-                    windowBottom = 0.10f;
-                    break;
-            }
-
-            if (style == CarBodyStyle.Besouro)
-            {
-                // Para-lamas abaulados e teto em cúpula.
-                canvas.FillEllipse(mid, bottom + (belt - clearance) * 0.55f, w * 0.50f, (belt - clearance) * 0.62f, paint);
-                canvas.FillEllipse(mid, 1f + belt + (h - belt) * 0.25f, w * 0.36f, (h - belt) * 0.76f, paint);
-                canvas.FillRect(Mathf.RoundToInt(left) + 4, Mathf.RoundToInt(bottom), w - 8, 6, paint);
-            }
-            else
-            {
-                canvas.FillPolygon(paint,
-                    left + 2f, bottom, left, bottom + 3f, left, 1f + belt - 2f, left + 2f, 1f + belt,
-                    right - 2f, 1f + belt, right, 1f + belt - 2f, right, bottom + 3f, right - 2f, bottom);
-                float halfBottom = w * 0.47f;
-                float halfTop = w * topWidth * 0.5f;
-                canvas.FillPolygon(paint,
-                    mid - halfBottom, 1f + belt, mid - halfTop, top - 2f, mid - halfTop + 3f, top,
-                    mid + halfTop - 3f, top, mid + halfTop, top - 2f, mid + halfBottom, 1f + belt);
-            }
-
-            int width = canvas.Width;
-            int height = canvas.Height;
-            var mask = new bool[width * height];
-            for (int i = 0; i < mask.Length; i++) mask[i] = canvas.Pixels[i].a != 0;
-
-            // Sombreado.
-            for (int y = 0; y < height; y++)
-            {
-                for (int x = 0; x < width; x++)
-                {
-                    if (!mask[y * width + x]) continue;
-                    Color32 color = paint;
-                    if (y < bottom + 5f) color = Shade(paint, 0.60f);
-                    else if (y < bottom + 9f) color = Shade(paint, 0.80f);
-                    else if (y == belt) color = Shade(paint, 1.28f);
-                    else if (y > belt + 1) color = Shade(paint, 0.90f);
-                    bool topEdge = y + 1 >= height || !mask[(y + 1) * width + x];
-                    if (topEdge && y > belt) color = Mix(Shade(paint, 1.2f), new Color32(255, 255, 255, 255), 0.25f);
-                    canvas.Pixels[y * width + x] = color;
-                }
-            }
-
-            // Vidro traseiro.
-            int glassY0 = 1 + belt + Mathf.RoundToInt((h - belt) * windowBottom) + 2;
-            int glassY1 = 1 + h - 4;
-            for (int y = glassY0; y <= glassY1; y++)
-            {
-                for (int x = 4; x < width - 4; x++)
-                {
-                    if (!Inside(mask, width, height, x, y)) continue;
-                    if (!Inside(mask, width, height, x - 4, y) || !Inside(mask, width, height, x + 4, y)) continue;
-                    if (!Inside(mask, width, height, x, y + 3)) continue;
-                    canvas.Pixels[y * width + x] = y >= glassY1 - 1 ? GlassLight : Glass;
-                }
-            }
-
-            // Lanternas.
-            var red = new Color32(204, 28, 28, 255);
-            var redLight = new Color32(255, 104, 72, 255);
-            int lampY = Mathf.RoundToInt(bottom + (belt - clearance) * 0.58f);
-            if (style == CarBodyStyle.Besouro)
-            {
-                canvas.FillCircle(left + 6f, lampY - 3f, 3f, red);
-                canvas.FillCircle(right - 6f, lampY - 3f, 3f, red);
-            }
-            else
-            {
-                int lampWidth = style == CarBodyStyle.Esportivo ? 16 : 11;
-                int lampHeight = style == CarBodyStyle.Fastback || style == CarBodyStyle.Esportivo ? 5 : 7;
-                canvas.FillRect(Mathf.RoundToInt(left) + 2, lampY, lampWidth, lampHeight, red);
-                canvas.FillRect(Mathf.RoundToInt(right) - 2 - lampWidth, lampY, lampWidth, lampHeight, red);
-                canvas.FillRect(Mathf.RoundToInt(left) + 4, lampY + 2, lampWidth - 6, lampHeight - 4, redLight);
-                canvas.FillRect(Mathf.RoundToInt(right) + 2 - lampWidth, lampY + 2, lampWidth - 6, lampHeight - 4, redLight);
-            }
-
-            // Para-choque (ou difusor nos esportivos) e placa.
-            int bumperY = Mathf.RoundToInt(bottom) + 4;
-            if (style == CarBodyStyle.Esportivo)
-            {
-                canvas.FillRect(Mathf.RoundToInt(left) + 6, Mathf.RoundToInt(bottom), w - 12, 5, new Color32(24, 24, 28, 255));
-                // Aerofólio.
-                canvas.FillRect(Mathf.RoundToInt(left) + 3, 1 + belt + 3, w - 6, 3, Shade(paint, 0.70f));
-                canvas.FillRect(Mathf.RoundToInt(left) + 9, 1 + belt, 2, 4, Shade(paint, 0.55f));
-                canvas.FillRect(Mathf.RoundToInt(right) - 11, 1 + belt, 2, 4, Shade(paint, 0.55f));
-            }
-            else
-            {
-                canvas.FillRect(Mathf.RoundToInt(left), bumperY, w, 4, Chrome);
-                canvas.FillRect(Mathf.RoundToInt(left), bumperY + 3, w, 1, Shade(Chrome, 1.25f));
-            }
-
-            int plateY = bumperY + 6;
-            canvas.FillRect(Mathf.RoundToInt(mid) - 9, plateY, 18, 6, new Color32(214, 214, 204, 255));
-            for (int x = -6; x <= 6; x += 3)
-                canvas.FillRect(Mathf.RoundToInt(mid) + x, plateY + 2, 2, 2, new Color32(40, 40, 46, 255));
-
-            // Escapamento.
-            canvas.FillCircle(mid + w * 0.26f, bottom + 1.5f, 2.5f, new Color32(120, 120, 126, 255));
-            canvas.FillCircle(mid + w * 0.26f, bottom + 1.5f, 1.4f, new Color32(12, 12, 14, 255));
-
-            canvas.Outline(OutlineColor);
-            return canvas;
-        }
-
-        /// <summary>Pneus vistos por trás (ficam atrás da carroceria; pneu largo aparece mais).</summary>
-        public static PixelCanvas DrawRearTires(float bodyWidthM, float tireWidthMm, float tireDiameterM, bool slick)
-        {
-            return DrawRearTires(bodyWidthM, tireWidthMm, tireDiameterM, slick, RearPpu, false);
-        }
-
-        /// <param name="ppu">Pixels por metro do desenho.</param>
-        /// <param name="liveAxle">Desenha o eixo rígido e o diferencial entre os pneus.</param>
-        public static PixelCanvas DrawRearTires(float bodyWidthM, float tireWidthMm, float tireDiameterM, bool slick,
-            float ppu, bool liveAxle)
-        {
-            float k = ppu / RearPpu;
-            int w = Mathf.RoundToInt(bodyWidthM * ppu);
-            int tireWidth = Mathf.Clamp(Mathf.RoundToInt(tireWidthMm / 1000f * ppu), Mathf.RoundToInt(6 * k), Mathf.RoundToInt(18 * k));
-            int tireHeight = Mathf.Max(Mathf.RoundToInt(10 * k), Mathf.RoundToInt(tireDiameterM * ppu * 0.72f));
-            int overhang = slick ? Mathf.RoundToInt(2 * k) : 0;
-            int groove = Mathf.Max(1, Mathf.RoundToInt(k));
-            var canvas = new PixelCanvas(w + 2 + overhang * 2, tireHeight + 1);
-            int leftX = 1;
-            int rightX = canvas.Width - 1 - tireWidth;
-
-            if (liveAxle)
-            {
-                var iron = new Color32(40, 40, 46, 255);
-                var ironLight = new Color32(62, 62, 70, 255);
-                float axleY = tireDiameterM * 0.5f * ppu;
-                int tube = Mathf.Max(2, Mathf.RoundToInt(0.06f * ppu));
-                canvas.FillRect(leftX, Mathf.RoundToInt(axleY) - tube / 2, canvas.Width - 2, tube, iron);
-                canvas.FillEllipse(canvas.Width * 0.5f, axleY, 0.125f * ppu, 0.105f * ppu, iron);
-                canvas.FillEllipse(canvas.Width * 0.5f, axleY, 0.075f * ppu, 0.06f * ppu, ironLight);
-            }
-
-            for (int side = 0; side < 2; side++)
-            {
-                int x = side == 0 ? leftX : rightX;
-                canvas.FillRect(x, 0, tireWidth, tireHeight, Rubber);
-                for (int corner = 0; corner < groove; corner++)
-                {
-                    canvas.FillRect(x, corner, groove - corner, 1, Clear);
-                    canvas.FillRect(x + tireWidth - (groove - corner), corner, groove - corner, 1, Clear);
-                }
-
-                if (!slick)
-                    for (int tx = x + 2 * groove; tx < x + tireWidth - groove; tx += 3 * groove)
-                        canvas.FillRect(tx, 0, groove, tireHeight, new Color32(44, 44, 50, 255));
-                canvas.FillRect(x, tireHeight - 2 * groove, tireWidth, groove, new Color32(48, 48, 54, 255));
-            }
-
-            return canvas;
-        }
-
-        // =====================================================================
         //  EFEITOS
         // =====================================================================
 
@@ -689,37 +450,6 @@ namespace RachaBrasil.Game
             canvas.Line(19, 34, 43, 18, cord);
             canvas.Line(15, 10, 43, 17, cord);
             canvas.Line(15, 25, 43, 18, cord);
-            return canvas;
-        }
-
-        /// <summary>Paraquedas visto por trás: a copa redonda, em gomos.</summary>
-        public static PixelCanvas DrawChuteRear()
-        {
-            var canvas = new PixelCanvas(48, 48);
-            var red = new Color32(214, 40, 40, 255);
-            var white = new Color32(236, 236, 228, 255);
-            for (int y = 0; y < 48; y++)
-            {
-                for (int x = 0; x < 48; x++)
-                {
-                    float dx = x + 0.5f - 24f;
-                    float dy = y + 0.5f - 24f;
-                    float distance = Mathf.Sqrt(dx * dx + dy * dy);
-                    if (distance > 23f) continue;
-                    if (distance < 3.5f)
-                    {
-                        canvas.SetPixel(x, y, new Color32(30, 30, 36, 255));
-                        continue;
-                    }
-
-                    float angle = Mathf.Atan2(dy, dx) / (Mathf.PI * 2f) + 0.5f;
-                    int gore = Mathf.FloorToInt(angle * 8f);
-                    Color32 color = gore % 2 == 0 ? red : white;
-                    if (distance > 20f) color = Shade(color, 0.78f);
-                    canvas.SetPixel(x, y, color);
-                }
-            }
-
             return canvas;
         }
 
@@ -986,26 +716,6 @@ namespace RachaBrasil.Game
             return canvas;
         }
 
-        /// <summary>Pórtico da chegada: dois postes e a faixa quadriculada (12 px por metro).</summary>
-        public static PixelCanvas DrawGantry(float spanM)
-        {
-            int width = Mathf.RoundToInt(spanM * 12f);
-            const int height = 66;
-            var canvas = new PixelCanvas(width + 2, height + 2);
-            var steel = new Color32(110, 112, 122, 255);
-            canvas.FillRect(1, 1, 4, height, steel);
-            canvas.FillRect(width - 3, 1, 4, height, steel);
-            for (int y = 48; y < 64; y++)
-                for (int x = 1; x <= width; x++)
-                    canvas.SetPixel(x, y, ((x / 4) + (y / 4)) % 2 == 0
-                        ? new Color32(236, 236, 230, 255)
-                        : new Color32(20, 20, 24, 255));
-            canvas.FillRect(1, 46, width, 2, steel);
-            canvas.FillRect(1, 64, width, 2, steel);
-            canvas.Outline(OutlineColor);
-            return canvas;
-        }
-
         /// <summary>Poça do box de burnout.</summary>
         public static PixelCanvas DrawWaterBox()
         {
@@ -1172,64 +882,6 @@ namespace RachaBrasil.Game
                     () => blueprint.drawWheel(tireDiameter, slick, ppu), ppu, new Vector2(0.5f, 0.5f));
             else
                 art.wheel = Cached("wheel_" + wheelKey, () => DrawWheel(tireDiameter, slick), SidePpu, new Vector2(0.5f, 0.5f));
-            return art;
-        }
-
-        /// <summary>
-        /// Arte traseira do carro. Usa <see cref="CarData.rearSprite"/> se existir; senão o projeto do
-        /// carro em <see cref="CarBlueprints"/>; senão a silhueta genérica de <c>bodyStyle</c>.
-        /// </summary>
-        public static CarRearArt CreateCarRear(CarData car, float tireWidthMm, bool slick)
-        {
-            CarBlueprint blueprint = CarBlueprints.Find(car.id);
-            CarBodyStyle style = car.bodyStyle;
-            Color32 paint = ToColor32(car.paintColor);
-            float widthM, heightM;
-            GetRearSize(style, out widthM, out heightM);
-            float ppu = RearPpu;
-            if (blueprint != null)
-            {
-                widthM = blueprint.widthM;
-                heightM = blueprint.heightM;
-                ppu = CarBlueprints.RearPpu;
-            }
-
-            float tireDiameter = car.chassis.tireDiameterM;
-
-            var art = new CarRearArt { widthM = widthM, heightM = heightM };
-            if (car.rearSprite != null)
-            {
-                art.body = car.rearSprite;
-                art.widthM = car.rearSprite.bounds.size.x;
-                art.heightM = car.rearSprite.bounds.size.y;
-            }
-            else if (blueprint != null)
-            {
-                string key = "rear_bp_" + blueprint.carId + "_" + paint.r + "_" + paint.g + "_" + paint.b;
-                Sprite cached;
-                if (!SpriteCache.TryGetValue(key, out cached) || cached == null)
-                {
-                    int groundRow;
-                    PixelCanvas canvas = CarBlueprints.DrawRear(blueprint, paint, ppu, out groundRow);
-                    cached = canvas.ToSprite(ppu, new Vector2(0.5f, groundRow / (float)canvas.Height));
-                    cached.name = key;
-                    SpriteCache[key] = cached;
-                }
-
-                art.body = cached;
-            }
-            else
-            {
-                art.body = Cached("rear_" + style + "_" + paint.r + "_" + paint.g + "_" + paint.b,
-                    () => DrawCarRear(style, paint), RearPpu, new Vector2(0.5f, 1f / (heightM * RearPpu + 2f)));
-            }
-
-            float bodyWidth = art.widthM;
-            bool liveAxle = blueprint != null && blueprint.liveRearAxle;
-            art.tires = Cached("reartires_" + Mathf.RoundToInt(bodyWidth * 100f) + "_" + Mathf.RoundToInt(tireWidthMm) + "_" +
-                               Mathf.RoundToInt(tireDiameter * 100f) + (slick ? "_s" : "_r") + "_" +
-                               Mathf.RoundToInt(ppu) + (liveAxle ? "_eixo" : ""),
-                () => DrawRearTires(bodyWidth, tireWidthMm, tireDiameter, slick, ppu, liveAxle), ppu, new Vector2(0.5f, 0f));
             return art;
         }
     }
