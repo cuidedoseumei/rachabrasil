@@ -430,26 +430,31 @@ namespace RachaBrasil.Data
             p = Part("comando_260", "Comando 260°", PartSlot.Comando, 1, 1200, 0.002f,
                 "Comando leve de rua: +4% de fluxo quase sem perder em baixa.");
             Flow(p, 1.04f, 250f, 0.02f);
+            p.camDurationDeg = 260f;
             parts.Add(p);
 
             p = Part("comando_272", "Comando 272°", PartSlot.Comando, 2, 1800, 0.003f,
                 "Comando bravo: +10% de fluxo e a potência 500 rpm mais alta. Perde um pouco em baixa.");
             Flow(p, 1.10f, 500f, 0.05f);
+            p.camDurationDeg = 272f;
             parts.Add(p);
 
             p = Part("comando_284", "Comando 284°", PartSlot.Comando, 3, 2600, 0.003f,
                 "Comando de pista: +13% de fluxo e potência 1000 rpm mais alta. Lenta galopando.");
             Flow(p, 1.13f, 1000f, 0.12f);
+            p.camDurationDeg = 284f;
             parts.Add(p);
 
             p = Part("comando_296", "Comando 296°", PartSlot.Comando, 4, 3800, 0.004f,
                 "Comando de competição: +16% de fluxo, potência 1500 rpm mais alta e quase nada em baixa.");
             Flow(p, 1.16f, 1500f, 0.20f);
+            p.camDurationDeg = 296f;
             parts.Add(p);
 
             p = Part("comando_310_roletado", "Comando 310° Roletado", PartSlot.Comando, 5, 7500, 0.004f,
                 "Tuchos roletados e perfil agressivo: +20% de fluxo, potência 2000 rpm mais alta. Marcha lenta? Que marcha lenta?");
             Flow(p, 1.20f, 2000f, 0.28f);
+            p.camDurationDeg = 310f;
             parts.Add(p);
 
             // ---- molas e válvulas

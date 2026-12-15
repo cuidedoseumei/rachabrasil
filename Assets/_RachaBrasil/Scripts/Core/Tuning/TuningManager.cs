@@ -20,6 +20,8 @@ namespace RachaBrasil.Tuning
         public bool canInstall;
         /// <summary>Por que não dá para montar ou comprar (null se dá).</summary>
         public string blockedReason;
+        /// <summary>Dá para encomendar esta peça sob medida (<see cref="TuningManager.BuySpecialOrder"/>)?</summary>
+        public bool allowsSpecialOrder;
     }
 
     /// <summary>Antes e depois de uma mudança: o que a oficina mostra antes de o jogador gastar.</summary>
@@ -159,12 +161,36 @@ namespace RachaBrasil.Tuning
         //  NÍVEL 1 · PEÇAS
         // =====================================================================
 
-        /// <summary>Opções de um slot, da original à mais preparada.</summary>
+        /// <summary>
+        /// Opções de um slot, da original à mais preparada. As peças sob medida deste carro (montada ou
+        /// guardadas) aparecem logo depois da peça base delas.
+        /// </summary>
         public List<PartOffer> GetOffers(PartSlot slot)
         {
             var offers = new List<PartOffer>();
-            List<PartData> parts = database.GetParts(slot);
+            List<PartData> catalog = database.GetParts(slot);
             PartData current = Build.GetPart(slot);
+            var specials = new List<PartData>();
+            if (current != null && current.IsSpecialOrder) specials.Add(current);
+            if (profile != null)
+            {
+                for (int i = 0; i < profile.storedParts.Count; i++)
+                {
+                    StoredPart stored = profile.storedParts[i];
+                    if (stored.carInstanceId == Build.instanceId && stored.part != null && stored.part.slot == slot &&
+                        stored.part.IsSpecialOrder && !specials.Contains(stored.part))
+                        specials.Add(stored.part);
+                }
+            }
+
+            var parts = new List<PartData>();
+            for (int i = 0; i < catalog.Count; i++)
+            {
+                parts.Add(catalog[i]);
+                for (int j = 0; j < specials.Count; j++)
+                    if (specials[j].BasePart == catalog[i]) parts.Add(specials[j]);
+            }
+
             for (int i = 0; i < parts.Count; i++)
             {
                 PartData part = parts[i];
@@ -172,7 +198,8 @@ namespace RachaBrasil.Tuning
                 {
                     part = part,
                     installed = part == current,
-                    price = part.GetPrice(Build.car)
+                    price = part.GetPrice(Build.car),
+                    allowsSpecialOrder = SpecialOrders.Allows(part)
                 };
 
                 string reason;
@@ -210,6 +237,35 @@ namespace RachaBrasil.Tuning
             CarPhysicsCalculator.RefreshDefaultEcuMap(copy, injectionInstalled);
             TuneLaunchIfNew(copy, hadTwoStep, hadLaunchBoost);
             return new BuildComparison { before = Summary, after = Evaluate(copy) };
+        }
+
+        // ------------------------------------------------------------ sob medida
+
+        /// <summary>A peça sob medida com estas medidas (null se a base não aceita encomenda).</summary>
+        public PartData GetSpecialOrder(PartData basePart, float a, float b)
+        {
+            return database.GetSpecialOrder(basePart, a, b);
+        }
+
+        /// <summary>Preço da encomenda para este carro (a base + 60%; de graça no modo livre).</summary>
+        public int GetSpecialOrderPrice(PartData basePart)
+        {
+            if (IsSandbox || basePart == null) return 0;
+            PartData part = database.GetSpecialOrder(basePart, 0f, 0f);
+            return part != null ? part.GetPrice(Build.car) : 0;
+        }
+
+        /// <summary>Encomenda a peça sob medida e monta na hora (paga +60% sobre a base).</summary>
+        public bool BuySpecialOrder(PartData basePart, float a, float b, out string reason)
+        {
+            PartData part = database.GetSpecialOrder(basePart, a, b);
+            if (part == null)
+            {
+                reason = "Esta peça não tem versão sob medida.";
+                return false;
+            }
+
+            return BuyOrInstall(part, out reason);
         }
 
         /// <summary>"E se eu tirar a turbina?"</summary>

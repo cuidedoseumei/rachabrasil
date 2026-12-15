@@ -187,6 +187,9 @@ namespace RachaBrasil.Garage
             float rpm = build.car.engine.redlineRpm;
             PartData springs = build.GetPart(PartSlot.Molas);
             if (springs != null) rpm += springs.revLimitBonusRpm;
+            // Virabrequim de curso longo: o pistão anda mais rápido no mesmo giro.
+            PartData crank = build.GetPart(PartSlot.Virabrequim);
+            if (crank != null) rpm -= crank.strokeDeltaMm * SpecialOrders.StrokeRpmPerMm;
             return rpm + BottomEndRevBonus(build);
         }
 

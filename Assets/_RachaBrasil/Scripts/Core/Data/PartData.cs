@@ -54,6 +54,17 @@ namespace RachaBrasil.Data
                  "dos três (parte de baixo). Molas e válvulas: soma (parte de cima).")]
         public float revLimitBonusRpm;
 
+        [Tooltip("Pistões sob medida: pontos de taxa de compressão sobre a original. Mais taxa = mais torque, " +
+                 "mais detonação e menos pressão de turbo segura.")]
+        public float compressionDelta;
+
+        [Tooltip("Pistões sob medida: sobremedida do diâmetro (mm). Aumenta a cilindrada.")]
+        public float boreOversizeMm;
+
+        [Tooltip("Virabrequim sob medida: curso a mais (mm; negativo = curso menor). Aumenta a cilindrada " +
+                 "e o torque, mas baixa o giro seguro (pistão mais rápido).")]
+        public float strokeDeltaMm;
+
         // --------------------------------------------------------------- CABEÇOTE
         [Header("Cabeçote, comando, admissão e escape")]
         [Tooltip("Multiplicador de fluxo de ar (torque em toda a curva). Cabeçote, comando, admissão e escape se multiplicam.")]
@@ -68,6 +79,9 @@ namespace RachaBrasil.Data
 
         [Tooltip("Escape: multiplica o fluxo de escape que a turbina precisa para encher (0,9 = enche 10% antes). 1 = neutro.")]
         public float spoolFlowMult = 1f;
+
+        [Tooltip("Comando: duração (graus). Só informativo; base das medidas do comando sob medida.")]
+        public float camDurationDeg;
 
         // ---------------------------------------------------------------- TURBINA
         [Header("Turbina")]
@@ -218,6 +232,38 @@ namespace RachaBrasil.Data
 
         [Tooltip("Atrito disponível para frenagem após a chegada (slick de arrancada freia mal).")]
         public float brakingMu = 0.9f;
+
+        // ----------------------------------------------------------- SOB MEDIDA
+        /// <summary>
+        /// As medidas, se esta peça é uma encomenda sob medida (special order); null nas peças do catálogo.
+        /// Uma peça sob medida é uma cópia da peça base com os números ajustados (<see cref="SpecialOrders"/>).
+        /// </summary>
+        [System.NonSerialized] public SpecialOrder specialOrder;
+
+        /// <summary>Peça do catálogo de onde a sob medida saiu (ela mesma, se for do catálogo).</summary>
+        public PartData BasePart
+        {
+            get { return specialOrder != null && specialOrder.basePart != null ? specialOrder.basePart : this; }
+        }
+
+        public bool IsSpecialOrder
+        {
+            get { return specialOrder != null; }
+        }
+
+        /// <summary>Cópia campo a campo (a base de uma peça sob medida).</summary>
+        public PartData CreateCopy()
+        {
+            var copy = CreateInstance<PartData>();
+            System.Reflection.FieldInfo[] fields = typeof(PartData).GetFields(
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.DeclaredOnly);
+            for (int i = 0; i < fields.Length; i++)
+                if (!fields[i].IsLiteral && !fields[i].IsInitOnly) fields[i].SetValue(copy, fields[i].GetValue(this));
+            copy.specialOrder = null;
+            copy.name = name;
+            return copy;
+        }
 
         /// <summary>
         /// Nome na loja para este carro. As peças são universais, mas as do motor mostram o motor:
