@@ -14,16 +14,16 @@ namespace RachaBrasil.Physics
         /// Acumula o risco de quebra λ·dt do passo, os sintomas e a telemetria usada no desgaste.
         ///
         /// MOTOR (soma de 6 causas; as 5 primeiras × fator de peça gasta):
-        ///   biela      λ = 3,56  × max(0, torque/capacidade_do_miolo − 0,70)^4,1  + fadiga
-        ///   válvula    λ = 1,5   × max(0, rpm/giro_seguro − 1)²
-        ///   detonação  λ = 0,006 × max(0, índice_de_detonação)² × acelerador
-        ///   junta      λ = 0,30  × max(0, pressão/pressão_segura − 1)²
+        ///   biela      λ = 1,78  × max(0, torque/capacidade_do_miolo − 0,70)^4,1  + fadiga
+        ///   válvula    λ = 0,75  × max(0, rpm/giro_seguro − 1)²
+        ///   detonação  λ = 0,003 × max(0, índice_de_detonação)² × acelerador
+        ///   junta      λ = 0,15  × max(0, pressão/pressão_segura − 1)²
         ///   combustível λ = risco inerente (metanol, nitrometano) × acelerador
-        ///   turbina    λ = 0,15 × (1 − durabilidade)³ × (pressão/pressão_máx_da_turbina)²
+        ///   turbina    λ = 0,075 × (1 − durabilidade)³ × (pressão/pressão_máx_da_turbina)²
         /// CÂMBIO:
-        ///   λ = 2,0 × max(0, torque×tranco/capacidade − 0,90)^2,6  + fadiga
+        ///   λ = 1,0 × max(0, torque×tranco/capacidade − 0,90)^2,6  + fadiga
         /// FADIGA (peça gasta quebra mesmo sem abuso):
-        ///   λ = 0,04 × (1 − durabilidade)² × esforço²
+        ///   λ = 0,02 × (1 − durabilidade)² × esforço²
         ///
         /// (constantes em <see cref="PhysicsConstants"/>; probabilidade na puxada = 1 − e^(−∫λ dt))
         ///
@@ -32,7 +32,7 @@ namespace RachaBrasil.Physics
         /// Tirar o pé zera o torque e a pressão, e com eles o risco: salvar o motor vira decisão do piloto.
         ///
         /// Referência do balanceamento (Golzera AP turbo, miolo original, etanol, 201 m):
-        /// 1,0 bar ≈ 0% de quebra, 1,4 bar ≈ 3%, 1,8 bar ≈ 35%, 2,2 bar ≈ 74%. Com miolo forjado novo ≈ 0%;
+        /// 1,0 bar ≈ 0% de quebra, 1,4 bar ≈ 4%, 1,8 bar ≈ 28%, 2,2 bar ≈ 65%. Com miolo forjado novo ≈ 0%;
         /// forjado gasto volta a correr risco.
         /// </summary>
         private static void AccumulateStress(VehicleSpec s, RunState st, float rpm, float torque, float lean,
@@ -289,7 +289,7 @@ namespace RachaBrasil.Physics
             wear[(int)PartSlot.Paraquedas] = st.parachuteDeployed ? baseWear[(int)PartSlot.Paraquedas] : 0f;
 
             for (int i = 0; i < wear.Length; i++)
-                wear[i] *= completed;
+                wear[i] *= completed * PhysicsConstants.WearScale;
 
             // Dano colateral da quebra.
             switch (run.failure)

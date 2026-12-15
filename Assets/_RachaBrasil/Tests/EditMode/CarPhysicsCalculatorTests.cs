@@ -412,7 +412,7 @@ namespace RachaBrasil.Tests
             VehicleSpec ethanolSpec = CarPhysicsCalculator.BuildSpec(FuelTestCar(FuelType.Etanol), TestGarage.Velopark);
             BreakdownReport ethanolRisk = CarPhysicsCalculator.EstimateBreakdown(ethanolSpec, RaceDistance.M201);
 
-            Assert.Greater(nitroRisk.fuelRisk, 0.08f, "Nitrometano tem risco próprio alto mesmo com tudo forjado");
+            Assert.Greater(nitroRisk.fuelRisk, 0.04f, "Nitrometano tem risco próprio alto mesmo com tudo forjado");
             Assert.Less(ethanolRisk.totalRisk, 0.01f);
         }
 
