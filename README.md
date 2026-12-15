@@ -139,6 +139,11 @@ O que conferir:
   largada** ficam fixos no Acerto da oficina. A pressão de largada vale no two-step e na 1ª marcha (da
   2ª em diante vale a do mapa) e serve para o carro forte patinar menos na saída. "Acertar a largada
   sozinho" procura os dois.
+- Ainda com injeção programável, **Acerto > ABRIR OS MAPAS** abre a tela da injeção: mapas de injeção
+  e de ignição por rotação e por pressão, ponto e enriquecimento do 2-step, shift light por marcha e,
+  na FT-600, ponto e rotação por tempo depois da largada e pressão por marcha. Mistura pobre dá
+  potência e detonação, rica protege e perde força. "Gerar mapa padrão" volta tudo ao começo, que anda
+  igual ao carro sem mexer nos mapas.
 
 ## Build de teste para navegador (WebGL)
 

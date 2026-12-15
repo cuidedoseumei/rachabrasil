@@ -86,6 +86,10 @@ namespace RachaBrasil.Data
         [Tooltip("Injeção programável (libera mapa de ponto, metanol e nitrometano).")]
         public bool isProgrammable;
 
+        [Tooltip("Nível do módulo programável: 1 = básico (mapas, 2-step, shift light), 2 = completo " +
+                 "(soma compensações por tempo e pressão por marcha). 0 com isProgrammable = básico.")]
+        public int ecuTier;
+
         [Tooltip("Libera o Two-Step (corte de giro de largada).")]
         public bool hasTwoStep;
 
