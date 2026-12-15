@@ -164,15 +164,39 @@ CARS = {
                           "extractor": {1: 0.48, 2: 0.48, 3: 0.48, 4: 0.48}},
         },
     },
+    # Honda B16A 1.6 16V DOHC VTEC (Civic VTi 1994): 4 em linha transversal, ordem 1-3-4-2, corte
+    # 8200. Coletor de escape de fábrica em aço inox já 4-2-1, virado para a frente do carro, cano
+    # comprido até o silencioso traseiro; admissão com dutos individuais longos saindo de um plenum
+    # (injeção multiponto). Motor liso e de giro alto, pouco ruído mecânico. A marca dele é o VTEC:
+    # acima de ~5500 rpm entra o comando de alta (mais levante e duração), a admissão abre mais e o
+    # ronco fica rasgado; isso vai na faixa de 7000 rpm ("comando_alto"). No esportivo, coletor 4-2-1
+    # de tubo longo e abafador direto.
+    "civiczao_vti": {
+        "firing": [(1, 0.0), (3, 0.25), (4, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.40, 2: 0.38, 3: 0.38, 4: 0.40},
+        "extractor": {1: 0.34, 2: 0.34, 3: 0.34, 4: 0.34},
+        "intake": {1: 0.34, 2: 0.34, 3: 0.34, 4: 0.34},
+        "vibration": (0.04, 0.05),
+        "high_cam": {"from_band": 2, "intake_volume": 0.46, "intake_noise_factor": 0.36,
+                     "intake_valve_shift": -0.07, "exhaust_valve_shift": -0.012, "ignition_factor": 5.6},
+        "variants": {
+            "original": {"straight": 3.0, "muffler": (0.06, 0.08, 0.10, 0.12), "muffler_beta": -0.29},
+            "esportivo": {"straight": 2.4, "muffler": (0.05, 0.065), "muffler_beta": -0.05,
+                          "exhaust": {1: 0.64, 2: 0.62, 3: 0.62, 4: 0.64},
+                          "extractor": {1: 0.46, 2: 0.46, 3: 0.46, 4: 0.46}},
+        },
+    },
 }
 
 
-def config(car_id, variant, load):
+def config(car_id, variant, load, high_cam=False):
+    """Config de uma variante. Com high_cam, aplica o "high_cam" do carro (comando de alta, VTEC)."""
     car = CARS[car_id]
     v = car["variants"][variant]
+    cam = car["high_cam"] if high_cam else {}
     exhaust = v.get("exhaust", car["exhaust"])
     extractor = v.get("extractor", car["extractor"])
-    ign = 5.0 if load else 1.1
+    ign = (cam.get("ignition_factor", 5.0) if load else 1.1)
     piston = 2.4 if load else 2.0
     ex_closed = 0.70
     cyls = []
@@ -188,16 +212,16 @@ def config(car_id, variant, load):
     vib_load, vib_coast = car["vibration"]
     return f"""(
  rpm:1000.0,
- intake_volume:{0.30 if load else 0.40},
+ intake_volume:{cam.get("intake_volume", 0.30) if load else 0.40},
  exhaust_volume:{0.62 if load else 0.50},
  engine_vibrations_volume:{vib_load if load else vib_coast},
  cylinders:[{''.join(cyls)}],
- intake_noise_factor:{0.22 if load else 0.12},
+ intake_noise_factor:{cam.get("intake_noise_factor", 0.22) if load else 0.12},
  intake_noise_lp:(delay:0.00009,),
  engine_vibration_filter:(delay:0.008,),
  muffler:(straight_pipe:{wg(v["straight"] / C, 0.06, 0.002)}, muffler_elements:[{mufflers}],),
- intake_valve_shift:-0.04,
- exhaust_valve_shift:-0.004,
+ intake_valve_shift:{cam.get("intake_valve_shift", -0.04)},
+ exhaust_valve_shift:{cam.get("exhaust_valve_shift", -0.004)},
  crankshaft_fluctuation:{0.22 if load else 0.30},
  crankshaft_fluctuation_lp:(delay:0.0175,),
 )"""
@@ -208,5 +232,13 @@ if __name__ == "__main__":
     for car_id in sys.argv[2:] or list(CARS):
         for variant in CARS[car_id]["variants"]:
             for load in (True, False):
-                with open(f"{out}/{car_id}_{variant}_{'carga' if load else 'solto'}.esc", "w") as f:
+                tag = 'carga' if load else 'solto'
+                with open(f"{out}/{car_id}_{variant}_{tag}.esc", "w") as f:
                     f.write(config(car_id, variant, load))
+                # Comando de alta (VTEC): as faixas a partir de from_band usam outra config, que o
+                # make_loops.py procura antes da comum (<id>_<variante>_<carga|solto>_b<faixa>.esc).
+                cam = CARS[car_id].get("high_cam")
+                if cam:
+                    for band in range(cam["from_band"], 3):
+                        with open(f"{out}/{car_id}_{variant}_{tag}_b{band}.esc", "w") as f:
+                            f.write(config(car_id, variant, load, high_cam=True))
