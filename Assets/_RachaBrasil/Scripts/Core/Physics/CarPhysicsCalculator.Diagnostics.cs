@@ -136,7 +136,7 @@ namespace RachaBrasil.Physics
             }
 
             // Só avisa quando a detonação já pesa no risco (>= 0,5% por puxada).
-            float knock = KnockIndexDeg(s, s.targetBoostBar, 0f);
+            float knock = MaxKnockIndexDeg(s);
             if (knock > 0f && risk.knockRisk >= 0.005f)
             {
                 warnings.Add(new BuildWarning(BuildWarningType.Detonacao,
@@ -180,6 +180,28 @@ namespace RachaBrasil.Physics
                     "Os bicos não dão conta: falta " + F0(lean * 100f) + "% de combustível em alta. " +
                     fuel.displayName + " consome " + F1(fuel.flowFactor) +
                     "× o volume da gasolina — instale bicos de alta vazão."));
+            }
+
+            // Mapa de injeção mexido: pobre esquenta e detona, rico demais perde potência.
+            if (s.ecuActive)
+            {
+                float leanest = MinFuelPctUnderLoad(s);
+                float richest = MaxFuelPctUnderLoad(s);
+                if (leanest <= -6f)
+                {
+                    warnings.Add(new BuildWarning(BuildWarningType.MisturaPobreNoMapa,
+                        leanest <= -15f ? WarningSeverity.Critico : WarningSeverity.Atencao,
+                        "Mapa de injeção " + F0(-leanest) + "% mais pobre que o padrão em carga total (lambda " +
+                        F2(LambdaFor(s, leanest)) + "). Rende um pouco mais, mas esquenta a câmara e chama detonação."));
+                }
+
+                if (richest >= 15f && MixturePowerMult(s, richest) < 0.97f)
+                {
+                    warnings.Add(new BuildWarning(BuildWarningType.MisturaRicaNoMapa, WarningSeverity.Info,
+                        "Mapa de injeção " + F0(richest) + "% mais rico que o padrão (lambda " + F2(LambdaFor(s, richest)) +
+                        "): seguro, mas afoga o motor e perde " + F0((1f - MixturePowerMult(s, richest)) * 100f) +
+                        "% de potência nessa faixa."));
+                }
             }
 
             if (risk.fuelRisk > 0.02f)

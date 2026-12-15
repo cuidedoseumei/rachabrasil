@@ -1,0 +1,274 @@
+using RachaBrasil.Garage;
+using UnityEngine;
+
+namespace RachaBrasil.Physics
+{
+    /// <summary>Leitura dos mapas da injeção num giro e pressão (o que a tela da injeção mostra).</summary>
+    public struct EcuReadout
+    {
+        /// <summary>Lambda da mistura em carga total (1 = estequiométrica; menor = mais rica).</summary>
+        public float lambda;
+        /// <summary>Ponto de ignição em relação ao mapa padrão (graus), já somadas todas as tabelas.</summary>
+        public float timingDeg;
+        /// <summary>Quanto da vazão dos bicos está sendo usada (1 = no limite).</summary>
+        public float injectorDuty;
+        /// <summary>Índice de detonação (graus; &gt; 0 = detonando).</summary>
+        public float knockDeg;
+        /// <summary>Potência relativa ao mapa padrão (1 = igual).</summary>
+        public float powerFactor;
+    }
+
+    /// <summary>
+    /// Injeção programável: como os mapas mexem no motor.
+    ///
+    /// MISTURA. O mapa padrão entrega lambda 0,85 no aspirado e 0,78 no turbo (rico, seguro). A
+    /// compensação de combustível (%) muda o lambda:  λ = λ_padrão / (1 + comp/100).
+    ///   Potência ∝ 1 − 3·(λ − 0,87)²   (o máximo fica perto de λ 0,87)
+    ///   Mais pobre que o padrão: soma detonação como bico faltando (25° a cada 100%)
+    ///   Mais rico: esfria a câmara (−0,15° por %, até −3°) e gasta mais vazão de bico
+    ///
+    /// PONTO. Ponto total = ajuste rápido + mapa por rotação + compensação por pressão + ponto por tempo,
+    /// com o mesmo efeito do ajuste antigo: +0,6% de torque por grau adiantado (até 6°), −1,2% por grau
+    /// atrasado, e cada grau entra inteiro no índice de detonação.
+    ///
+    /// 2-STEP. O atraso do ponto joga calor no escape: fluxo para encher a turbina × (1 + 0,035 × atraso).
+    /// O enriquecimento esfria. Calor acima do padrão gasta a turbina pelo tempo segurando no 2-step.
+    ///
+    /// POR TEMPO. Depois da largada, o ponto por tempo atrasa e a rotação por tempo corta a ignição se o
+    /// giro passar da curva (o pneu patinando faz o giro subir): controle de tração passivo, como na pista.
+    /// </summary>
+    public static partial class CarPhysicsCalculator
+    {
+        /// <summary>Ganho/perda de torque por grau de ponto em relação ao mapa padrão.</summary>
+        public static float TimingMult(float timingDeg)
+        {
+            return timingDeg >= 0f
+                ? 1f + PhysicsConstants.TimingGainPerDeg * Mathf.Min(timingDeg, PhysicsConstants.TimingGainMaxDeg)
+                : 1f + PhysicsConstants.TimingLossPerDeg * timingDeg;
+        }
+
+        /// <summary>Copia os mapas do acerto para o spec (só com injeção programável).</summary>
+        private static void ResolveEcu(VehicleSpec s, CarBuild build, TuneLimits limits)
+        {
+            s.baseLambda = s.hasTurbo ? PhysicsConstants.BaseLambdaTurbo : PhysicsConstants.BaseLambdaNa;
+            s.twoStepSpoolBonus = PhysicsConstants.TwoStepSpoolBonus;
+            s.twoStepHeat = 1f;
+            s.ecuActive = false;
+            s.ecuTimingByTimeDeg = null;
+            s.ecuRpmByTime = null;
+            s.boostCapByGear = null;
+
+            EcuMap ecu = build.tune.ecu;
+            if (!limits.HasEcu || ecu == null || !ecu.generated) return;
+
+            s.ecuActive = true;
+            s.ecuRpmAxis = EcuMap.RpmAxis(limits.revLimitMax);
+            s.ecuBoostAxis = EcuMap.BoostAxis(Mathf.Max(s.hasTurbo ? s.turboMaxBoostBar : 0f, 0.5f));
+            s.ecuFuelByRpmPct = AnyNonZero(ecu.fuelByRpmPct) ? (float[])ecu.fuelByRpmPct.Clone() : null;
+            s.ecuIgnitionByRpmDeg = AnyNonZero(ecu.ignitionByRpmDeg) ? (float[])ecu.ignitionByRpmDeg.Clone() : null;
+            s.ecuFuelByBoostPct = s.hasTurbo && AnyNonZero(ecu.fuelByBoostPct) ? (float[])ecu.fuelByBoostPct.Clone() : null;
+            s.ecuIgnitionByBoostDeg = s.hasTurbo && AnyNonZero(ecu.ignitionByBoostDeg)
+                ? (float[])ecu.ignitionByBoostDeg.Clone()
+                : null;
+
+            // 2-step: atraso enche a turbina; calor sem enriquecimento gasta a turbina.
+            if (s.hasTwoStep)
+            {
+                s.twoStepSpoolBonus = Mathf.Abs(ecu.twoStepRetardDeg - EcuMap.DefaultTwoStepRetardDeg) < 0.001f
+                    ? PhysicsConstants.TwoStepSpoolBonus
+                    : 1f + PhysicsConstants.TwoStepSpoolPerRetardDeg * ecu.twoStepRetardDeg;
+                s.twoStepHeat = TwoStepHeat(ecu.twoStepRetardDeg, ecu.twoStepEnrichPct) /
+                                TwoStepHeat(EcuMap.DefaultTwoStepRetardDeg, EcuMap.DefaultTwoStepEnrichPct);
+            }
+
+            if (limits.HasAdvancedEcu)
+            {
+                if (ecu.timeTimingEnabled && AnyNonZero(ecu.timingByTimeDeg))
+                    s.ecuTimingByTimeDeg = (float[])ecu.timingByTimeDeg.Clone();
+                if (ecu.timeRpmEnabled)
+                    s.ecuRpmByTime = (float[])ecu.rpmByTime.Clone();
+
+                if (s.hasTurbo)
+                {
+                    s.boostCapByGear = new float[s.gearCount];
+                    s.boostCapByGear[0] = float.MaxValue; // 1ª: pressão de largada (hasLaunchBoost)
+                    for (int g = 1; g < s.gearCount; g++)
+                    {
+                        float bar = g - 1 < ecu.boostByGearBar.Length ? ecu.boostByGearBar[g - 1] : 0f;
+                        s.boostCapByGear[g] = bar > 0f ? Mathf.Clamp(bar, TuningRules.BoostMinBar, s.targetBoostBar) : float.MaxValue;
+                    }
+                }
+            }
+        }
+
+        /// <summary>Shift light por marcha: troca os giros ideais pelos que o jogador gravou.</summary>
+        private static void ApplyShiftLightOverrides(VehicleSpec s, CarBuild build)
+        {
+            EcuMap ecu = build.tune.ecu;
+            if (!s.ecuActive || ecu == null || ecu.shiftRpm == null) return;
+            for (int g = 0; g < s.gearCount - 1 && g < ecu.shiftRpm.Length; g++)
+                if (ecu.shiftRpm[g] > 0f)
+                    s.shiftRpm[g] = Mathf.Min(ecu.shiftRpm[g], s.revLimitRpm - 50f);
+        }
+
+        private static float TwoStepHeat(float retardDeg, float enrichPct)
+        {
+            return Mathf.Max(0.05f, retardDeg / 10f) * (1f - 0.5f * Mathf.Clamp01(enrichPct / 40f));
+        }
+
+        private static bool AnyNonZero(float[] values)
+        {
+            if (values == null) return false;
+            for (int i = 0; i < values.Length; i++)
+                if (Mathf.Abs(values[i]) > 0.0001f) return true;
+            return false;
+        }
+
+        // =====================================================================
+        //  MISTURA
+        // =====================================================================
+
+        /// <summary>Compensação total de combustível (%) num giro e pressão: rotação + pressão.</summary>
+        public static float EcuFuelPct(VehicleSpec s, float rpm, float boostBar)
+        {
+            if (!s.ecuActive) return 0f;
+            float pct = 0f;
+            if (s.ecuFuelByRpmPct != null) pct += EcuMap.Interpolate(s.ecuRpmAxis, s.ecuFuelByRpmPct, rpm);
+            if (s.ecuFuelByBoostPct != null) pct += EcuMap.Interpolate(s.ecuBoostAxis, s.ecuFuelByBoostPct, Mathf.Max(0f, boostBar));
+            return Mathf.Clamp(pct, -60f, 80f);
+        }
+
+        /// <summary>Lambda em carga total para uma compensação de combustível.</summary>
+        public static float LambdaFor(VehicleSpec s, float fuelPct)
+        {
+            return s.baseLambda / Mathf.Max(0.2f, 1f + fuelPct * 0.01f);
+        }
+
+        /// <summary>Potência relativa por lambda: 1 − 3·(λ − 0,87)², com piso.</summary>
+        public static float LambdaPowerFactor(float lambda)
+        {
+            float d = lambda - PhysicsConstants.BestPowerLambda;
+            return Mathf.Max(0.3f, 1f - PhysicsConstants.LambdaPowerK * d * d);
+        }
+
+        /// <summary>Potência relativa ao mapa padrão para uma compensação de combustível.</summary>
+        public static float MixturePowerMult(VehicleSpec s, float fuelPct)
+        {
+            if (fuelPct == 0f) return 1f;
+            return LambdaPowerFactor(LambdaFor(s, fuelPct)) / LambdaPowerFactor(s.baseLambda);
+        }
+
+        /// <summary>Graus de detonação da mistura: pobre soma, rica esfria (até −3°).</summary>
+        public static float MixtureKnockDeg(float fuelPct)
+        {
+            if (fuelPct < 0f) return -fuelPct * 0.01f * PhysicsConstants.LeanKnockDeg;
+            return -Mathf.Min(PhysicsConstants.RichCoolingMaxDeg, fuelPct * PhysicsConstants.RichCoolingDegPerPct);
+        }
+
+        // =====================================================================
+        //  PONTO
+        // =====================================================================
+
+        /// <summary>
+        /// Ponto total em relação ao mapa padrão (graus): ajuste rápido + mapa por rotação +
+        /// compensação por pressão + <paramref name="extraDeg"/> (ponto por tempo).
+        /// </summary>
+        public static float EcuTimingDeg(VehicleSpec s, float rpm, float boostBar, float extraDeg = 0f)
+        {
+            float timing = s.timingDeg + extraDeg;
+            if (s.ecuActive)
+            {
+                if (s.ecuIgnitionByRpmDeg != null) timing += EcuMap.Interpolate(s.ecuRpmAxis, s.ecuIgnitionByRpmDeg, rpm);
+                if (s.ecuIgnitionByBoostDeg != null)
+                    timing += EcuMap.Interpolate(s.ecuBoostAxis, s.ecuIgnitionByBoostDeg, Mathf.Max(0f, boostBar));
+            }
+
+            return Mathf.Clamp(timing, PhysicsConstants.EcuTimingMinDeg, PhysicsConstants.EcuTimingMaxDeg);
+        }
+
+        /// <summary>Graus do ponto por tempo no instante <paramref name="timeSec"/> depois da largada.</summary>
+        public static float TimeTimingDeg(VehicleSpec s, float timeSec)
+        {
+            return s.ecuTimingByTimeDeg != null ? EcuMap.Interpolate(EcuMap.TimeAxisSec, s.ecuTimingByTimeDeg, timeSec) : 0f;
+        }
+
+        /// <summary>Rotação máxima da rotação por tempo (ou <see cref="float.MaxValue"/> desligada).</summary>
+        public static float TimeRpmLimit(VehicleSpec s, float timeSec)
+        {
+            return s.ecuRpmByTime != null ? EcuMap.Interpolate(EcuMap.TimeAxisSec, s.ecuRpmByTime, timeSec) : float.MaxValue;
+        }
+
+        /// <summary>Fração do torque que sobra com o corte da rotação por tempo (progressivo em 200 rpm).</summary>
+        public static float TractionCutFactor(VehicleSpec s, float rpm, float timeSec)
+        {
+            float limit = TimeRpmLimit(s, timeSec);
+            if (rpm <= limit) return 1f;
+            float t = Mathf.Clamp01((rpm - limit) / PhysicsConstants.TractionCutProgressionRpm);
+            return Mathf.Lerp(1f, PhysicsConstants.LimiterTorqueFactor, t);
+        }
+
+        // =====================================================================
+        //  LEITURA (tela da injeção)
+        // =====================================================================
+
+        /// <summary>
+        /// O que a "sonda" e o módulo mostrariam em carga total num giro e pressão: lambda, ponto,
+        /// uso dos bicos, detonação e potência relativa ao mapa padrão.
+        /// </summary>
+        public static EcuReadout ReadEcu(VehicleSpec s, float rpm, float boostBar)
+        {
+            float lean;
+            EngineTorqueKgfm(s, rpm, boostBar, 1f, out lean);
+            float fuelPct = EcuFuelPct(s, rpm, boostBar);
+
+            float airTorque = NaturalTorqueKgfm(s, rpm);
+            float manifoldBar = s.ambientPressureBar + (s.hasTurbo ? Mathf.Max(0f, boostBar) : 0f);
+            float pressureRatio = manifoldBar / PhysicsConstants.SeaLevelPressureBar;
+            airTorque *= (pressureRatio <= 1f ? pressureRatio : Mathf.Pow(pressureRatio, s.chargeCoolingExponent)) * s.intakeTempFactor;
+            if (s.hasTurbo) airTorque *= PhysicsConstants.TurboBackpressureMult;
+            float airPowerCv = PowerCv(airTorque, rpm);
+            if (s.hasTurbo) airPowerCv = Mathf.Min(airPowerCv, s.turboFlowCapCv);
+            float demand = airPowerCv * s.fuelFlowFactor * (1f + fuelPct * 0.01f);
+
+            float timing = EcuTimingDeg(s, rpm, boostBar);
+            return new EcuReadout
+            {
+                lambda = LambdaFor(s, fuelPct) / Mathf.Max(0.05f, 1f - lean),
+                timingDeg = timing,
+                injectorDuty = s.fuelFlowCapCv > 0f ? demand / s.fuelFlowCapCv : 0f,
+                knockDeg = KnockIndexDeg(s, rpm, boostBar, lean, 0f),
+                powerFactor = MixturePowerMult(s, fuelPct) * TimingMult(timing)
+            };
+        }
+
+        /// <summary>Pior índice de detonação ao longo do giro com a pressão do mapa cheia.</summary>
+        public static float MaxKnockIndexDeg(VehicleSpec s)
+        {
+            if (!s.ecuActive) return KnockIndexDeg(s, s.targetBoostBar, 0f);
+            float worst = float.MinValue;
+            for (float rpm = s.peakTorqueRpm; rpm <= s.revLimitRpm; rpm += 250f)
+                worst = Mathf.Max(worst, KnockIndexDeg(s, rpm, s.targetBoostBar, 0f, 0f));
+            return worst;
+        }
+
+        /// <summary>Compensação de combustível mais pobre (mais negativa) usada em carga total.</summary>
+        public static float MinFuelPctUnderLoad(VehicleSpec s)
+        {
+            if (!s.ecuActive) return 0f;
+            float worst = 0f;
+            for (float rpm = s.peakTorqueRpm; rpm <= s.revLimitRpm; rpm += 250f)
+                worst = Mathf.Min(worst, EcuFuelPct(s, rpm, SteadyBoostBar(s, rpm, 1f)));
+            return worst;
+        }
+
+        /// <summary>Compensação de combustível mais rica usada em carga total.</summary>
+        public static float MaxFuelPctUnderLoad(VehicleSpec s)
+        {
+            if (!s.ecuActive) return 0f;
+            float worst = 0f;
+            for (float rpm = s.peakTorqueRpm; rpm <= s.revLimitRpm; rpm += 250f)
+                worst = Mathf.Max(worst, EcuFuelPct(s, rpm, SteadyBoostBar(s, rpm, 1f)));
+            return worst;
+        }
+    }
+}

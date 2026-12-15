@@ -424,6 +424,45 @@ namespace RachaBrasil.Tuning
             ApplyTune();
         }
 
+        // ------------------------------------------------- injeção programável
+
+        /// <summary>Os mapas da injeção do carro (sempre existe; só valem com injeção programável).</summary>
+        public EcuMap Ecu
+        {
+            get
+            {
+                if (Build.tune.ecu == null) TuningRules.ClampTune(Build);
+                return Build.tune.ecu;
+            }
+        }
+
+        /// <summary>Avisa que um valor dos mapas mudou: confere as faixas e recalcula o resumo.</summary>
+        public void ApplyEcu()
+        {
+            ApplyTune();
+        }
+
+        /// <summary>Cópia do acerto inteiro, para o "cancelar" da tela da injeção.</summary>
+        public TuneSetup SnapshotTune()
+        {
+            return Build.tune.Clone();
+        }
+
+        /// <summary>Volta o acerto para uma cópia tirada antes (descarta o que foi mexido).</summary>
+        public void RestoreTune(TuneSetup snapshot)
+        {
+            if (snapshot == null) return;
+            Build.tune = snapshot.Clone();
+            ApplyTune();
+        }
+
+        /// <summary>Gera de novo o mapa padrão da injeção (não mexe em corte, two-step, pressão nem relações).</summary>
+        public void ResetEcu()
+        {
+            Build.tune.ecu = EcuMap.CreateDefault(Build.car.GearCount);
+            ApplyTune();
+        }
+
         /// <summary>Volta o acerto para o de fábrica das peças montadas.</summary>
         public void ResetTune()
         {

@@ -13,6 +13,7 @@ namespace RachaBrasil.Game
     ///
     ///   PEÇAS ........ Nível 1 (hardware): miolo, cabeçote, turbina, injeção, câmbio, suspensão, pneus
     ///   ACERTO ....... Nível 2 (tune): pressão, corte, two-step, ponto, calibragem, relações
+    ///                  e a entrada da injeção programável (<see cref="EcuScreen"/>: os mapas)
     ///   COMBUSTÍVEL .. gasolina, etanol, metanol, nitrometano
     ///   REPAROS ...... condição de cada peça e o conserto
     ///
@@ -448,12 +449,16 @@ namespace RachaBrasil.Game
             PerformanceSummary summary = workshop.Summary;
             int gears = tune.gearRatios != null ? tune.gearRatios.Length : 0;
             const float rowHeight = 58f;
-            float contentHeight = (7 + gears) * rowHeight + 74f;
+            const float ecuHeight = 66f;
+            float contentHeight = (7 + gears) * rowHeight + 74f + ecuHeight;
 
             Ui.BeginScroll(rect, ref tuneScroll, contentHeight);
             float y = 0f;
             float width = rect.width - 12f;
             float value;
+
+            DrawEcuEntry(new Rect(0f, y, width, ecuHeight - 8f), limits);
+            y += ecuHeight;
 
             string boostWhy = !build.HasTurbo ? "Carro aspirado: não há pressão para regular." : "Precisa de injeção programável para regular a pressão.";
             if (TuneRow(new Rect(0f, y, width, rowHeight), "Pressão do turbo", Num(tune.boostBar, 2) + " bar",
@@ -539,6 +544,37 @@ namespace RachaBrasil.Game
             }
 
             Ui.EndScroll();
+        }
+
+        /// <summary>
+        /// Entrada da tela da injeção programável (mapas de injeção e ignição, funções de arrancada,
+        /// pressão por marcha e shift light). Sem injeção programável, explica o que ela libera.
+        /// </summary>
+        private void DrawEcuEntry(Rect rect, TuneLimits limits)
+        {
+            Ui.Box(rect, limits.HasEcu ? new Color(0.20f, 0.10f, 0.10f, 1f) : UiTheme.Panel);
+            Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), limits.HasEcu ? UiTheme.Red : UiTheme.Line);
+            float textWidth = rect.width - 300f;
+            if (limits.HasEcu)
+            {
+                EcuMap ecu = workshop.Ecu;
+                Ui.Label(new Rect(rect.x + 18f, rect.y + 6f, textWidth, 24f), "INJEÇÃO PROGRAMÁVEL", 16, UiTheme.Text);
+                Ui.Label(new Rect(rect.x + 18f, rect.y + 30f, textWidth, 24f),
+                    (ecu.IsDefault ? "Mapa padrão. " : "Mapa próprio. ") +
+                    (limits.HasAdvancedEcu
+                        ? "Injeção, ignição, 2-step, compensações por tempo, pressão por marcha e shift light."
+                        : "Injeção, ignição, 2-step, pressão de largada e shift light."), 12, UiTheme.TextDim, TextAnchor.MiddleLeft,
+                    false);
+                if (Ui.Button(new Rect(rect.xMax - 282f, rect.y + 7f, 270f, rect.height - 14f), "ABRIR OS MAPAS", ButtonKind.Primary, true, 15))
+                    App.Push(new EcuScreen(workshop));
+            }
+            else
+            {
+                Ui.Label(new Rect(rect.x + 18f, rect.y + 6f, rect.width - 36f, 24f), "Injeção programável", 16, UiTheme.TextFaint);
+                Ui.Label(new Rect(rect.x + 18f, rect.y + 30f, rect.width - 36f, 24f),
+                    "Monte uma injeção programável (PEÇAS > INJEÇÃO) para editar mapas de injeção e ignição, 2-step e shift light.", 12,
+                    UiTheme.Orange, TextAnchor.MiddleLeft, false);
+            }
         }
 
         /// <summary>

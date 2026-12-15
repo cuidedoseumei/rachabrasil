@@ -29,7 +29,8 @@ namespace RachaBrasil.Save
                 ignitionTimingDeg = build.tune.ignitionTimingDeg,
                 gearRatios = build.tune.gearRatios != null ? (float[])build.tune.gearRatios.Clone() : null,
                 finalDrive = build.tune.finalDrive,
-                tirePressurePsi = build.tune.tirePressurePsi
+                tirePressurePsi = build.tune.tirePressurePsi,
+                ecu = build.tune.ecu != null ? build.tune.ecu.Clone() : null
             };
 
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
@@ -91,6 +92,7 @@ namespace RachaBrasil.Save
                 tune.gearRatios = (float[])saved.gearRatios.Clone();
             if (saved.finalDrive > 0f) tune.finalDrive = saved.finalDrive;
             if (saved.tirePressurePsi > 0f) tune.tirePressurePsi = saved.tirePressurePsi;
+            if (saved.ecu != null && saved.ecu.generated) tune.ecu = saved.ecu.Clone();
             TuningRules.ClampTune(build);
             return build;
         }

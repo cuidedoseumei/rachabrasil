@@ -69,10 +69,34 @@ namespace RachaBrasil.Physics
         public float fuelFlowCapCv;
         public float fuelFlowFactor;
         public float knockBaseDeg;
+        /// <summary>Ajuste rápido de ignição do acerto (graus sobre o mapa padrão), já dentro da faixa.</summary>
+        public float timingDeg;
         public float fuelBaseHazard;
         /// <summary>Mistura pobre permanente causada por bicos gastos (0 com injeção nova).</summary>
         public float injectorWornLean;
         public float fuelWearMult;
+
+        // ---- injeção programável (mapas; ver CarPhysicsCalculator.Ecu.cs)
+        /// <summary>Os mapas de rotação/pressão valem (injeção programável montada).</summary>
+        public bool ecuActive;
+        public float[] ecuRpmAxis;
+        public float[] ecuBoostAxis;
+        public float[] ecuFuelByRpmPct;
+        public float[] ecuFuelByBoostPct;
+        public float[] ecuIgnitionByRpmDeg;
+        public float[] ecuIgnitionByBoostDeg;
+        /// <summary>Lambda que o mapa padrão entrega em carga total (o "alvo" do gerenciador de ajustes).</summary>
+        public float baseLambda = 0.85f;
+        /// <summary>Ponto por tempo depois da largada (graus) ou nulo se desligado.</summary>
+        public float[] ecuTimingByTimeDeg;
+        /// <summary>Rotação máxima por tempo depois da largada (rpm) ou nulo se desligada.</summary>
+        public float[] ecuRpmByTime;
+        /// <summary>Fluxo extra de escape no two-step (ponto atrasado). 1,35 no mapa padrão.</summary>
+        public float twoStepSpoolBonus = PhysicsConstants.TwoStepSpoolBonus;
+        /// <summary>Calor no escape durante o two-step (1 = mapa padrão). Acima disso gasta a turbina.</summary>
+        public float twoStepHeat = 1f;
+        /// <summary>Teto de pressão de cada marcha (índice 0 = 1ª); <see cref="float.MaxValue"/> = cheia.</summary>
+        public float[] boostCapByGear;
 
         // ---- transmissão
         public float[] gearRatios;
@@ -247,6 +271,12 @@ namespace RachaBrasil.Physics
         public float tireTemp01;
         public float launchRpm;
         public float parachuteTimer;
+        /// <summary>Graus que a compensação de ponto por tempo está aplicando agora.</summary>
+        public float ecuTimeTimingDeg;
+        /// <summary>A rotação por tempo (controle de tração da injeção) está cortando agora.</summary>
+        public bool ecuTractionCut;
+        /// <summary>Tempo segurando no two-step antes de largar (s): calor no escape.</summary>
+        public float twoStepTime;
 
         // ---- flags (HUD, áudio e câmeras leem daqui)
         public bool launched;
@@ -455,7 +485,9 @@ namespace RachaBrasil.Physics
         PecaGasta = 16,
         RiscoCombustivel = 17,
         ParaquedasObrigatorio = 18,
-        CorteBaixo = 19
+        CorteBaixo = 19,
+        MisturaPobreNoMapa = 20,
+        MisturaRicaNoMapa = 21
     }
 
     /// <summary>Um aviso do diagnóstico, pronto para a UI da oficina.</summary>

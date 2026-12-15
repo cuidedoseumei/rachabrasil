@@ -97,6 +97,14 @@ namespace RachaBrasil.Physics
             if (st.wheelSpeedMs < speed) st.wheelSpeedMs = speed;
 
             float floorRpm = ClutchFloorRpm(s, st);
+            // Ponto por tempo atrasado: o motor perde força contra a embreagem e o giro cai mais rápido.
+            float timeTiming = TimeTimingDeg(s, st.time);
+            if (timeTiming < 0f && floorRpm > s.idleRpm)
+                floorRpm = s.idleRpm + (floorRpm - s.idleRpm) * TimingMult(timeTiming);
+            // Rotação por tempo: a injeção corta ignição e segura o giro do motor na curva, então a
+            // embreagem patinando arrasta a roda mais devagar (menos patinação logo depois da largada).
+            if (s.ecuRpmByTime != null)
+                floorRpm = Mathf.Max(s.idleRpm, Mathf.Min(floorRpm, TimeRpmLimit(s, st.time)));
             float coupledRpm = st.wheelSpeedMs * rpmPerMs;
             bool clutchSlipping = coupledRpm < floorRpm;
             float rpm = Mathf.Max(coupledRpm, floorRpm);
@@ -111,9 +119,21 @@ namespace RachaBrasil.Physics
             st.boostBar = UpdateBoost(s, st.boostBar, rpm, boostThrottle, 1f, dt, LaunchBoostCap(s, st));
 
             // ------------------------------------------------------------- motor
+            // Compensações por tempo da injeção: ponto por tempo e rotação por tempo (corte).
+            st.ecuTimeTimingDeg = timeTiming;
             float lean = 0f;
-            float torque = st.broken ? 0f : EngineTorqueKgfm(s, rpm, st.boostBar, throttle, out lean);
+            float torque = st.broken ? 0f : EngineTorqueKgfm(s, rpm, st.boostBar, throttle, out lean, st.ecuTimeTimingDeg);
             if (st.onLimiter && torque > 0f) torque *= PhysicsConstants.LimiterTorqueFactor;
+            st.ecuTractionCut = false;
+            if (s.ecuRpmByTime != null && torque > 0f && !st.onLimiter)
+            {
+                float cut = TractionCutFactor(s, rpm, st.time);
+                if (cut < 1f)
+                {
+                    torque *= cut;
+                    st.ecuTractionCut = true;
+                }
+            }
 
             float driveTorque = torque;
             if (shifting) driveTorque = s.powerShift ? torque * PhysicsConstants.PowerShiftTorqueFactor : 0f;
@@ -239,7 +259,8 @@ namespace RachaBrasil.Physics
             if (st.onLimiter) st.limiterTime += dt;
             if (st.rpm > st.maxRpm) st.maxRpm = st.rpm;
 
-            float flowBonus = twoStep ? PhysicsConstants.TwoStepSpoolBonus : PhysicsConstants.NoLoadSpoolFactor;
+            if (twoStep) st.twoStepTime += dt;
+            float flowBonus = twoStep ? s.twoStepSpoolBonus : PhysicsConstants.NoLoadSpoolFactor;
             st.boostBar = UpdateBoost(s, st.boostBar, st.rpm, throttle, flowBonus, dt, LaunchBoostCap(s, st));
 
             if (input.launch)

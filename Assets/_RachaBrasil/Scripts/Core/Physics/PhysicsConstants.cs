@@ -62,6 +62,26 @@ namespace RachaBrasil.Physics
         /// <summary>Mistura 100% pobre equivale a estes graus de detonação.</summary>
         public const float LeanKnockDeg = 25f;
 
+        // ------------------------------------------------------- injeção programável
+        /// <summary>Lambda do mapa padrão em carga total: aspirado e turbo (turbo vem mais rico, por segurança).</summary>
+        public const float BaseLambdaNa = 0.85f;
+        public const float BaseLambdaTurbo = 0.78f;
+        /// <summary>Lambda de máxima potência e a queda em volta dele: potência ∝ 1 − k·(λ − λ_max)².</summary>
+        public const float BestPowerLambda = 0.87f;
+        public const float LambdaPowerK = 3f;
+        /// <summary>Mistura mais rica esfria a câmara: graus de detonação a menos por % de enriquecimento, até um teto.</summary>
+        public const float RichCoolingDegPerPct = 0.15f;
+        public const float RichCoolingMaxDeg = 3f;
+        /// <summary>Faixa do ponto total (ajuste rápido + mapas + tempo) em relação ao mapa padrão.</summary>
+        public const float EcuTimingMinDeg = -30f;
+        public const float EcuTimingMaxDeg = 16f;
+        /// <summary>Fluxo extra de escape por grau de atraso no 2-step (10° = +35%, o padrão).</summary>
+        public const float TwoStepSpoolPerRetardDeg = 0.035f;
+        /// <summary>Desgaste extra da turbina por segundo no 2-step e por unidade de calor acima do padrão.</summary>
+        public const float TwoStepHeatWearK = 0.30f;
+        /// <summary>Faixa de progressão do corte da rotação por tempo (rpm).</summary>
+        public const float TractionCutProgressionRpm = 200f;
+
         // --------------------------------------------------------------------- turbo
         /// <summary>A turbina começa a encher nesta fração do fluxo de pressão total.</summary>
         public const float SpoolStartFraction = 0.45f;

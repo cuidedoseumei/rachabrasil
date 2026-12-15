@@ -48,7 +48,7 @@ namespace RachaBrasil.Physics
             float overRev = rpm / s.safeRpm - 1f;
             float rpmHazard = overRev > 0f ? PhysicsConstants.OverRevK * overRev * overRev : 0f;
 
-            float knock = KnockIndexDeg(s, st.boostBar, lean);
+            float knock = KnockIndexDeg(s, rpm, st.boostBar, lean, st.ecuTimeTimingDeg);
             float knockHazard = knock > 0f ? PhysicsConstants.KnockK * knock * knock * throttle : 0f;
 
             float overBoost = s.hasTurbo ? st.boostBar / s.safeBoostBar - 1f : 0f;
@@ -232,6 +232,7 @@ namespace RachaBrasil.Physics
         ///   Miolo     × combustível × (1 + 2,5·esforço acima de 60%) × detonação × tempo no corte
         ///   Cabeçote  × √combustível × giro acima do seguro × tempo no corte
         ///   Turbina   × √combustível × pressão acima de 70% do máximo da turbina
+        ///             × calor do 2-step acima do padrão (muito atraso, pouco enriquecimento) × tempo no 2-step
         ///             (gasta: sopra menos, enche devagar e pode estourar)
         ///   Injeção   × combustível corrosivo (metanol / nitrometano)
         ///             (gasta: vazão menor → mistura pobre → detonação)
@@ -268,7 +269,8 @@ namespace RachaBrasil.Physics
             if (s.hasTurbo)
             {
                 wear[(int)PartSlot.Turbina] = baseWear[(int)PartSlot.Turbina] * sqrtFuel *
-                                              (1f + 2f * Mathf.Max(0f, st.maxBoostBar / Mathf.Max(s.turboMaxBoostBar, 0.1f) - 0.7f));
+                                              (1f + 2f * Mathf.Max(0f, st.maxBoostBar / Mathf.Max(s.turboMaxBoostBar, 0.1f) - 0.7f)) *
+                                              (1f + PhysicsConstants.TwoStepHeatWearK * st.twoStepTime * Mathf.Max(0f, s.twoStepHeat - 1f));
             }
 
             wear[(int)PartSlot.Injecao] = baseWear[(int)PartSlot.Injecao] * (fuel > 1.5f ? fuel : 1f);
