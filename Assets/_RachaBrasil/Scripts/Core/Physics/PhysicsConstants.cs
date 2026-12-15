@@ -126,19 +126,20 @@ namespace RachaBrasil.Physics
 
         // -------------------------------------------------------------------- quebra
         // Risco por segundo λ; probabilidade na puxada = 1 - exp(-∫λ dt).
+        // Todas as constantes de risco abaixo foram cortadas pela metade (menos quebra, menos conserto).
         /// <summary>
         /// Esforço (torque / capacidade do miolo) em que o risco de biela começa. A curva sobe devagar
-        /// a partir de 70% e fica íngreme acima de 100%: o miolo original a 1,4 bar continua em ~3%,
+        /// a partir de 70% e fica íngreme acima de 100%: o miolo original a 1,4 bar fica em ~4%,
         /// mas um forjado gasto ou muito exigido também passa a correr risco.
         /// </summary>
         public const float EngineOverloadStart = 0.70f;
-        public const float EngineOverloadK = 3.56f;
+        public const float EngineOverloadK = 1.78f;
         public const float EngineOverloadExp = 4.1f;
-        public const float OverRevK = 1.5f;
-        public const float KnockK = 0.006f;
-        public const float OverBoostK = 0.30f;
+        public const float OverRevK = 0.75f;
+        public const float KnockK = 0.003f;
+        public const float OverBoostK = 0.15f;
         public const float GearboxOverloadStart = 0.90f;
-        public const float GearboxOverloadK = 2.0f;
+        public const float GearboxOverloadK = 1.0f;
         public const float GearboxOverloadExp = 2.60f;
         /// <summary>Tranco de largada com pneu grudando: multiplica o esforço do câmbio.</summary>
         public const float LaunchShockMax = 0.35f;
@@ -151,10 +152,10 @@ namespace RachaBrasil.Physics
         /// Fadiga: peça gasta quebra mesmo sem abuso. λ = k × (1 − durabilidade)² × esforço²,
         /// somado ao risco de biela (miolo) e ao do câmbio.
         /// </summary>
-        public const float EngineFatigueK = 0.04f;
-        public const float GearboxFatigueK = 0.04f;
+        public const float EngineFatigueK = 0.02f;
+        public const float GearboxFatigueK = 0.02f;
         /// <summary>Turbina gasta estoura: λ = k × (1 − durabilidade)³ × (pressão / pressão máxima da turbina)².</summary>
-        public const float TurboWornK = 0.15f;
+        public const float TurboWornK = 0.075f;
         /// <summary>Turbina gasta sopra menos: vazão × (0,75 + 0,25 × durabilidade) e enche mais devagar.</summary>
         public const float WornTurboFlowFloor = 0.75f;
         public const float WornTurboSpoolPenalty = 0.6f;
@@ -165,6 +166,13 @@ namespace RachaBrasil.Physics
         /// <summary>Suspensão gasta: controle da transferência × (0,5 + 0,5d) e cópia do piso × (0,7 + 0,3d).</summary>
         public const float WornSuspensionControlFloor = 0.50f;
         public const float WornSuspensionComplianceFloor = 0.70f;
+
+        // ------------------------------------------------------------------ desgaste
+        /// <summary>
+        /// Escala geral do desgaste de toda puxada (não do dano colateral de uma quebra). 0,5 = metade do
+        /// desgaste original: menos visitas à oficina entre corridas.
+        /// </summary>
+        public const float WearScale = 0.5f;
 
         // ------------------------------------------------------------------ sintomas
         /// <summary>
