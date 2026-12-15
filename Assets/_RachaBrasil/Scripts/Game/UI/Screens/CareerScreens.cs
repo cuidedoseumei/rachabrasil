@@ -718,12 +718,13 @@ namespace RachaBrasil.Game
             // ---- carro
             inner = Ui.Panel(carRect, "O QUE A PUXADA GASTOU");
             y = inner.y;
-            for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
+            // Um grupo por linha (motor, cabeçote...), mostrando o componente mais gasto dele.
+            for (int i = 0; i < GameEnumExtensions.PartGroupCount; i++)
             {
-                var slot = (PartSlot)i;
-                float before = outcome.conditionBefore[i];
-                float after = outcome.conditionAfter[i];
-                Ui.Label(new Rect(inner.x, y, inner.width * 0.34f, 26f), UiWidgets.ShortSlot(slot), 14, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                var partGroup = (PartGroup)i;
+                float before = UiWidgets.GroupCondition(partGroup, s => outcome.conditionBefore[(int)s]);
+                float after = UiWidgets.GroupCondition(partGroup, s => outcome.conditionAfter[(int)s]);
+                Ui.Label(new Rect(inner.x, y, inner.width * 0.34f, 26f), partGroup.ToLabel(), 14, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
                 var bar = new Rect(inner.x + inner.width * 0.34f, y + 8f, inner.width * 0.36f, 10f);
                 Ui.Bar(bar, before, UiTheme.WithAlpha(UiTheme.Red, 0.8f)); // a ponta vermelha é o que se perdeu
                 Ui.Box(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(after), bar.height), UiTheme.Health(after));
