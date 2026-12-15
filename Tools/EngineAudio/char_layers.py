@@ -223,6 +223,32 @@ CHARS = {
             },
         },
     },
+    # Fiat/Sevel 1.5 do Uno 1.5R 1990: 4 em linha transversal, ordem 1-3-4-2, comando no cabeçote
+    # tocado por correia dentada, tuchos mecânicos (os do Fiasa; a ficha do Sevel não diz) e Weber
+    # 32 ICEV de corpo simples. Ventoinha elétrica, que não acompanha o giro: fica de fora.
+    "uninho_bota": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        # correia dentada: motor pequeno e zumbidor (20 dentes na polia: estimativa)
+        "belt": {"teeth": 20, "db": (-29, -27, -26), "noise": 0.5},
+        "variants": {
+            "original": {
+                # tuchos mecânicos de copo: tique seco, mais agudo que o do AP (motor menor)
+                "valves": {"db": (-33, -35, -37), "tone": (3000, 5200)},
+                # Weber 32 ICEV de corpo simples com filtro: chiado de ar com o pé embaixo
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.24, "honk": 0.5, "hiss": 0.55,
+                          "hiss_lp": 4000, "db_load": (-30, -27, -26), "db_coast": (-44, -42, -40)},
+            },
+            "esportivo": {
+                "valves": {"db": (-29, -31, -33), "tone": (3400, 6000)},
+                # dois Weber 40 de corpo duplo com cornetas, um corpo por cilindro (1-2 e 3-4):
+                # ronco mais agudo e rasgado que o do AP (dutos mais curtos)
+                "carbs": {"pairs": [(1, 2), (3, 4)], "runner_m": 0.34, "honk": 2.8, "hiss": 0.30,
+                          "hiss_lp": 3800, "db_load": (-18, -13, -11), "db_coast": (-40, -38, -36)},
+                "lope": {"depth_load": 0.14, "depth_coast": 0.30, "miss": 0.45, "timing": 0.05},
+            },
+        },
+    },
 }
 
 
