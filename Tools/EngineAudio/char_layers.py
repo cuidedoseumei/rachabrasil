@@ -8,7 +8,9 @@ fica aqui, em camadas somadas aos 6 laços já prontos de uma variante:
 - assobio das ponteiras: o "fiiu" das ponteiras finas do silencioso original do Fusca;
 - dupla carburação: o ronco de admissão dos carburadores abertos (só com o pé embaixo);
 - comando bravo: a marcha lenta irregular, um ciclo mais forte que o outro;
-- correia dentada: o zumbido do comando no cabeçote tocado por correia (Chevette).
+- correia dentada: o zumbido do comando no cabeçote tocado por correia (Chevette);
+- engrenagens de distribuição: o mesmo zumbido de engrenamento, do comando no bloco tocado por
+  engrenagens (Opala 6 cilindros); a variante pode trocar o nível (engrenagem de fibra × alumínio).
 
 Tudo é preso ao giro: cada laço tem um número inteiro de ciclos do motor e de voltas da
 ventoinha, e o ruído é gerado periódico (fase aleatória numa FFT do tamanho do laço). Por isso o
@@ -87,6 +89,41 @@ CHARS = {
                           "hiss_lp": 3000, "db_load": (-18, -14, -13), "db_coast": (-40, -38, -36)},
                 # comando mais bravo: lenta irregular, um pouco menos que a do Fusca preparado
                 "lope": {"depth_load": 0.14, "depth_coast": 0.32, "miss": 0.45, "timing": 0.05},
+            },
+        },
+    },
+    # GM 250 do Opala 4100 1975: 6 em linha, ordem 1-5-3-6-2-4, comando no bloco tocado por
+    # engrenagens (sem corrente nem correia), tuchos hidráulicos (quase sem tique) e carburador de
+    # corpo simples (Rochester BV/Solex H40). Ventoinha mecânica grande na bomba d'água.
+    "opalao_4100": {
+        "firing": {1: 0.0, 5: 1 / 6, 3: 2 / 6, 6: 3 / 6, 2: 4 / 6, 4: 5 / 6},
+        # a lenta irregular do preparado faz picos isolados: arredondar em vez de baixar o laço
+        "soft_peak": True,
+        # ventoinha grande na polia da bomba d'água (relação e número de pás: estimativas)
+        "fan": {"ratio": 1.0, "blades": 5, "db": (-28, -26, -25), "hp": 120.0, "lp": 1600.0,
+                "whine": 0.3, "shroud": [(450, 2.0)]},
+        # engrenagens de distribuição: engrenagem do comando de fibra, quieta (20 dentes na do
+        # virabrequim: estimativa)
+        "gears": {"teeth": 20, "db": (-37, -35, -34), "noise": 0.9},
+        "variants": {
+            "original": {
+                # tuchos hidráulicos: sem folga, só um tique bem baixo e mais grave
+                "valves": {"db": (-39, -41, -43), "tone": (2200, 3800)},
+                # um carburador de corpo simples para os 6: chiado de ar com o pé embaixo
+                "carbs": {"pairs": [(1, 2, 3, 4, 5, 6)], "runner_m": 0.40, "honk": 0.6, "hiss": 0.5,
+                          "hiss_lp": 3000, "db_load": (-30, -27, -26), "db_coast": (-44, -42, -40)},
+            },
+            "esportivo": {
+                # como no 250-S: tuchos mecânicos e comando mais bravo, tique bem mais presente
+                "valves": {"db": (-30, -32, -34), "tone": (3000, 5200)},
+                # engrenagem do comando de alumínio, a indicada para motor preparado: zumbe mais
+                "gears": {"db": (-31, -29, -28), "noise": 0.4},
+                # três Weber 40 IDF de corpo duplo com cornetas, cada um para dois cilindros
+                # (1-2, 3-4, 5-6): ronco de admissão grave com o pé embaixo
+                "carbs": {"pairs": [(1, 2), (3, 4), (5, 6)], "runner_m": 0.42, "honk": 3.0, "hiss": 0.22,
+                          "hiss_lp": 3000, "db_load": (-18, -14, -13), "db_coast": (-40, -38, -36)},
+                # comando bravo (278°): lenta irregular, mas o 6 em linha é equilibrado e disfarça
+                "lope": {"depth_load": 0.12, "depth_coast": 0.28, "miss": 0.40, "timing": 0.04},
             },
         },
     },
@@ -179,8 +216,8 @@ def valve_layer(n, cycles, firing, cfg, rng):
 
 
 def belt_layer(n, crank_revs, cfg, rng):
-    """Correia dentada do comando no cabeçote: zumbido no engrenamento dos dentes da polia do
-    virabrequim, que oscila um pouco a cada volta do comando (metade do giro)."""
+    """Correia dentada (ou engrenagens) do comando: zumbido no engrenamento dos dentes da polia ou
+    engrenagem do virabrequim, que oscila um pouco a cada volta do comando (metade do giro)."""
     t = np.arange(n)
     teeth = crank_revs * cfg["teeth"]                  # dentes que passam no laço (inteiro)
     cam = crank_revs // 2 if crank_revs % 2 == 0 else crank_revs
@@ -294,8 +331,11 @@ def main(src, out, car_id, variant):
                 y *= lope_gain(n, cycles, lope["depth_load" if load else "depth_coast"], rng, lope.get("miss", 0.6))
             y += fan_layer(n, fan_revs, car["fan"], rng) * ref * db(car["fan"]["db"][b])
             y += valve_layer(n, cycles, car["firing"], v["valves"], rng) * ref * db(v["valves"]["db"][b])
-            if "belt" in car:
-                y += belt_layer(n, 2 * cycles, car["belt"], rng) * ref * db(car["belt"]["db"][b])
+            timing = car.get("belt") or car.get("gears")
+            if "gears" in v:
+                timing = {**timing, **v["gears"]}
+            if timing:
+                y += belt_layer(n, 2 * cycles, timing, rng) * ref * db(timing["db"][b])
             if "whistle" in v:
                 w = v["whistle"]
                 lvl = w["db_load" if load else "db_coast"][b]
@@ -309,6 +349,16 @@ def main(src, out, car_id, variant):
 
             y -= np.mean(y)
             y *= rms(x) / rms(y)                        # mesmo volume médio do laço de entrada
+            if car.get("soft_peak"):
+                # picos raros (a lenta irregular soma com o escape) arredondados em vez de baixar o
+                # laço inteiro para caber: o volume médio fica o mesmo
+                for _ in range(4):
+                    a = np.abs(y)
+                    if a.max() <= 0.98:
+                        break
+                    over = a > 0.9
+                    y[over] = np.sign(y[over]) * (0.9 + 0.08 * np.tanh((a[over] - 0.9) / 0.08))
+                    y *= rms(x) / rms(y)
             peak = float(np.max(np.abs(y)))
             if peak > 0.98:
                 y *= 0.98 / peak
