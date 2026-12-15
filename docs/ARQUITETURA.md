@@ -198,7 +198,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `Cameras/SideViewRig.cs` | Câmera lateral: os dois carros lado a lado, paralaxe, fumaça, pinheirinho, placas, linha de chegada. |
 | `Cameras/RaceVisuals.cs` | `LaneVisual` (estado visual de um carro), `SmokeSystem`, `TreeView` (o pinheirinho na cena). |
 | `Cameras/TrackLayout.cs` | Medidas da pista em metros (raias, muro, pinheirinho, caixa d'água do burnout). |
-| `UI/RaceHud.cs` | HUD da corrida: instrução da fase, barra do pneu, conta-giros com luz de troca, turbo, pinheirinho, botões de toque, avisos e painel de resultado. Respeita a área segura (entalhe). |
+| `UI/RaceHud.cs`, `UI/TachometerArt.cs` | HUD da corrida: instrução da fase, barra do pneu, conta-giros redondo de arrancada (mostrador branco, ponteiro vermelho, escala até um pouco além do corte, faixa vermelha a partir dele, marca verde do giro de largada e shift light na haste), turbo, pinheirinho, botões de toque, avisos e painel de resultado. Respeita a área segura (entalhe). |
 | `Audio/GameAudio.cs` | Todo o som (seção 16): motores em três faixas de giro, pneus, vento, ambiente, efeitos da corrida e cliques dos menus, com os dois volumes das Opções. |
 | `Feel/GameFeel.cs`, `Feel/Ease.cs` | As animações de resposta e os seus ajustes (seção 16.3): pulo da marcha, clarões, manchete e números do resultado, dinheiro contando. |
 | `Art/PixelCanvas.cs`, `Art/PlaceholderArt.cs` | Desenho de pixel art por código (carros por tipo de carroceria e cor, rodas, pista, arquibancada, fumaça, paraquedas). Cada `CarData` aceita sprites prontos que substituem o provisório. |

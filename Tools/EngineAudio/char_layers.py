@@ -223,6 +223,90 @@ CHARS = {
             },
         },
     },
+    # Fiat/Sevel 1.5 do Uno 1.5R 1990: 4 em linha transversal, ordem 1-3-4-2, comando no cabeçote
+    # tocado por correia dentada, tuchos mecânicos (os do Fiasa; a ficha do Sevel não diz) e Weber
+    # 32 ICEV de corpo simples. Ventoinha elétrica, que não acompanha o giro: fica de fora.
+    "uninho_bota": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        # correia dentada: motor pequeno e zumbidor (20 dentes na polia: estimativa)
+        "belt": {"teeth": 20, "db": (-29, -27, -26), "noise": 0.5},
+        "variants": {
+            "original": {
+                # tuchos mecânicos de copo: tique seco, mais agudo que o do AP (motor menor)
+                "valves": {"db": (-33, -35, -37), "tone": (3000, 5200)},
+                # Weber 32 ICEV de corpo simples com filtro: chiado de ar com o pé embaixo
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.24, "honk": 0.5, "hiss": 0.55,
+                          "hiss_lp": 4000, "db_load": (-30, -27, -26), "db_coast": (-44, -42, -40)},
+            },
+            "esportivo": {
+                "valves": {"db": (-29, -31, -33), "tone": (3400, 6000)},
+                # dois Weber 40 de corpo duplo com cornetas, um corpo por cilindro (1-2 e 3-4):
+                # ronco mais agudo e rasgado que o do AP (dutos mais curtos)
+                "carbs": {"pairs": [(1, 2), (3, 4)], "runner_m": 0.34, "honk": 2.8, "hiss": 0.30,
+                          "hiss_lp": 3800, "db_load": (-18, -13, -11), "db_coast": (-40, -38, -36)},
+                "lope": {"depth_load": 0.14, "depth_coast": 0.30, "miss": 0.45, "timing": 0.05},
+            },
+        },
+    },
+    # Kadett GSi 2.0 (GM Família II, 1998 cc): injeção multiponto Bosch LE-Jetronic (sem
+    # carburador), comando no cabeçote por correia dentada, ventoinha elétrica (nada preso ao giro)
+    "kadettao_gsi": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        # correia dentada: motor maior e mais calmo que o AP e o Fiasa (20 dentes: estimativa)
+        "belt": {"teeth": 20, "db": (-31, -29, -28), "noise": 0.5},
+        "variants": {
+            "original": {
+                # tuchos hidráulicos (ficha técnica): tique bem baixo e abafado
+                "valves": {"db": (-37, -39, -41), "tone": (2400, 4200)},
+                # injeção: um corpo de borboleta, câmara de ar e dutos longos e iguais.
+                # Quase nada do ronco de carburador, só o ar passando pela borboleta
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.40, "honk": 0.35, "hiss": 0.45,
+                          "hiss_lp": 3200, "db_load": (-32, -29, -28), "db_coast": (-46, -44, -42)},
+            },
+            "esportivo": {
+                # preparação escolhida por nós (não achei fonte de preparação do GSi):
+                # comando bravo e regulagem mais aberta, tique um pouco mais presente
+                "valves": {"db": (-32, -34, -36), "tone": (2800, 4800)},
+                # quatro borboletas individuais com cornetas, uma por cilindro, com injeção:
+                # ronco de admissão forte e limpo, sem o chiado de carburador
+                "carbs": {"pairs": [(1,), (2,), (3,), (4,)], "runner_m": 0.36, "honk": 2.6,
+                          "hiss": 0.28, "hiss_lp": 3600, "db_load": (-18, -13, -11),
+                          "db_coast": (-40, -38, -36)},
+                "lope": {"depth_load": 0.12, "depth_coast": 0.28, "miss": 0.35, "timing": 0.04},
+            },
+        },
+    },
+    # Civic VTi 1.6 (Honda B16A): DOHC 16V com VTEC, comandos por correia dentada, balancins com
+    # regulagem de válvula, injeção multiponto, ventoinha elétrica. Os laços da faixa de 7000 rpm
+    # já vêm do enginesound com o comando de alta (VTEC); aqui a admissão também "abre" nessa faixa
+    "civiczao_vti": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        # correia dentada dos dois comandos: chiado fino e liso (20 dentes: estimativa)
+        "belt": {"teeth": 20, "db": (-32, -30, -28), "noise": 0.5},
+        "variants": {
+            "original": {
+                # balancins com parafuso de regulagem: tique leve e agudo (16 válvulas, motor liso)
+                "valves": {"db": (-35, -37, -37), "tone": (3000, 5400)},
+                # injeção: dutos longos saindo do plenum, caixa de ar fechada. Quase mudo até o
+                # VTEC; na faixa de 7000 rpm (comando de alta) o ronco de admissão aparece
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.34, "honk": 0.8, "hiss": 0.40,
+                          "hiss_lp": 4200, "db_load": (-34, -31, -22), "db_coast": (-46, -44, -40)},
+            },
+            "esportivo": {
+                "valves": {"db": (-31, -33, -33), "tone": (3400, 6000)},
+                # quatro borboletas individuais com cornetas (há kit para o B16A, ex. Toda):
+                # ronco forte e agudo que explode quando entra o VTEC
+                "carbs": {"pairs": [(1,), (2,), (3,), (4,)], "runner_m": 0.30, "honk": 2.6,
+                          "hiss": 0.30, "hiss_lp": 4500, "db_load": (-20, -16, -9),
+                          "db_coast": (-40, -38, -34)},
+                # comando mais bravo, mas a lenta de um Honda preparado ainda fica bem comportada
+                "lope": {"depth_load": 0.10, "depth_coast": 0.22, "miss": 0.30, "timing": 0.03},
+            },
+        },
+    },
 }
 
 
