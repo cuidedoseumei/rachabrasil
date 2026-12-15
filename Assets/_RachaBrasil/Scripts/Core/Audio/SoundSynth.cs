@@ -40,13 +40,17 @@ namespace RachaBrasil.Audio
     {
         /// <summary>Fundo dos menus: oficina vazia, com o zumbido da rede elétrica.</summary>
         GarageAmbience = 0,
-        /// <summary>Fundo da pista: arquibancada e vento.</summary>
+        /// <summary>Fundo da pista: arquibancada ao longe e vento.</summary>
         TrackAmbience = 1,
         TireScreech = 2,
         Wind = 3,
         /// <summary>Estouros do corte de giro e do two-step.</summary>
         LimiterPops = 4,
-        TurboWhistle = 5
+        TurboWhistle = 5,
+        /// <summary>Plateia conversando na arquibancada.</summary>
+        CrowdMurmur = 6,
+        /// <summary>Plateia torcendo: gritos, assobios e palmas.</summary>
+        CrowdCheer = 7
     }
 
     /// <summary>
@@ -448,9 +452,156 @@ namespace RachaBrasil.Audio
                     return data;
                 }
 
+                case SoundLoop.CrowdMurmur:
+                {
+                    // Arquibancada conversando: muitas vozes falando sílabas curtas, cada uma no seu
+                    // tom, com pausas, e por baixo o "mar" de vozes longe demais para separar.
+                    const float seconds = 8f;
+                    float[] raw = Buffer(seconds + 0.6f);
+                    for (int v = 0; v < 14; v++)
+                        AddVoice(raw, ref rng, 95f, 240f, 0.09f, 0.22f, 0.03f, 0.12f, 0.18f, 0.3f, 1.2f, false,
+                            rng.Range(0.45f, 1f));
+                    Normalize(raw, 0.8f);
+
+                    float[] far = White(seconds + 0.6f, ref rng);
+                    Sweep(far, Filter.BandPass, 700f, 700f, 0.8f);
+                    Normalize(far, 0.22f);
+                    for (int i = 0; i < raw.Length; i++) raw[i] += far[i];
+
+                    LowPass(raw, 4200f); // está longe, na arquibancada: dois polos tiram o chiado
+                    LowPass(raw, 4200f);
+                    data = MakeLoop(raw, Samples(seconds));
+                    RemoveDc(data);
+                    Normalize(data, 0.7f);
+                    return data;
+                }
+
+                case SoundLoop.CrowdCheer:
+                {
+                    // Torcida: vozes gritando vogais longas e subindo o tom ("êêê", "uhuu"), palmas
+                    // desencontradas, alguns assobios de fiu-fiu e o rugido de fundo.
+                    const float seconds = 8f;
+                    float[] raw = Buffer(seconds + 0.6f);
+                    for (int v = 0; v < 16; v++)
+                        AddVoice(raw, ref rng, 170f, 380f, 0.35f, 1.3f, 0.05f, 0.4f, 0.1f, 0.2f, 0.6f, true,
+                            rng.Range(0.5f, 1f));
+                    Normalize(raw, 0.75f);
+
+                    for (int c = 0; c < 7; c++)
+                    {
+                        float period = rng.Range(0.22f, 0.33f);
+                        float loud = rng.Range(0.08f, 0.18f);
+                        for (float t = rng.Range(0f, period); t < seconds + 0.5f; t += period + rng.Range(-0.03f, 0.03f))
+                            AddNoise(raw, t, 0.05f, loud * rng.Range(0.7f, 1f), 70f, Filter.BandPass, 1500f, 1500f, 1.4f, ref rng);
+                    }
+
+                    for (int w = 0; w < 5; w++)
+                        AddWolfWhistle(raw, rng.Range(0.2f, seconds - 0.8f), rng.Range(0.9f, 1.15f), rng.Range(0.08f, 0.14f));
+
+                    float[] bed = White(seconds + 0.6f, ref rng);
+                    Sweep(bed, Filter.BandPass, 900f, 900f, 0.6f);
+                    Normalize(bed, 0.3f);
+                    for (int i = 0; i < raw.Length; i++)
+                    {
+                        float roar = 0.85f + 0.15f * (float)Math.Sin(TwoPi * 0.4 * i / SampleRate);
+                        raw[i] += bed[i] * roar;
+                    }
+
+                    LowPass(raw, 5200f);
+                    LowPass(raw, 5200f);
+                    data = MakeLoop(raw, Samples(seconds));
+                    RemoveDc(data);
+                    Normalize(data, 0.7f);
+                    return data;
+                }
+
                 default:
                     return new float[Samples(0.1f)];
             }
+        }
+
+        // =====================================================================
+        //  PLATEIA
+        // =====================================================================
+
+        /// <summary>Primeiro e segundo formante (Hz) das vogais: a, é, ê, i, ó, ô, u.</summary>
+        private static readonly float[,] Vowels =
+        {
+            { 750f, 1250f }, { 600f, 1800f }, { 450f, 1950f }, { 300f, 2250f },
+            { 550f, 900f }, { 450f, 800f }, { 320f, 700f }
+        };
+
+        /// <summary>Filtro passa-faixa de estado variável, que guarda o estado entre amostras.</summary>
+        private struct Formant
+        {
+            private float low;
+            private float band;
+
+            public float Next(float input, float coefficient, float damping)
+            {
+                low += coefficient * band;
+                float high = input - low - damping * band;
+                band += coefficient * high;
+                return band;
+            }
+        }
+
+        /// <summary>
+        /// Soma uma pessoa da plateia: pregas vocais (dente de serra com um pouco de sopro) passando
+        /// por dois formantes de vogal, em sílabas com pausas. Falando, as sílabas são curtas; gritando
+        /// (<paramref name="shout"/>), as vogais são longas, com ataque forte e o tom subindo.
+        /// </summary>
+        private static void AddVoice(float[] data, ref Rng rng, float f0Min, float f0Max, float syllableMin,
+            float syllableMax, float gapMin, float gapMax, float pauseChance, float pauseMin, float pauseMax,
+            bool shout, float amp)
+        {
+            int n = data.Length;
+            float f0 = rng.Range(f0Min, f0Max);
+            double phase = rng.Next01();
+            var first = new Formant();
+            var second = new Formant();
+            int attack = Samples(shout ? 0.05f : 0.02f);
+            int index = Samples(rng.Range(0f, 0.6f));
+            while (index < n)
+            {
+                int length = Samples(rng.Range(syllableMin, syllableMax));
+                int vowel = Math.Min(Vowels.GetLength(0) - 1, (int)(rng.Next01() * Vowels.GetLength(0)));
+                float bright = shout ? 1.12f : 1f; // grito abre a boca: formantes mais altos
+                float f1 = Vowels[vowel, 0] * bright * rng.Range(0.92f, 1.08f);
+                float f2 = Vowels[vowel, 1] * bright * rng.Range(0.92f, 1.08f);
+                float c1 = (float)(2.0 * Math.Sin(Math.PI * f1 / SampleRate));
+                float c2 = (float)(2.0 * Math.Sin(Math.PI * f2 / SampleRate));
+                float loud = amp * rng.Range(0.6f, 1f);
+                float glide = shout ? rng.Range(0.08f, 0.35f) : rng.Range(-0.12f, 0.15f);
+                float drift = rng.Range(0.97f, 1.03f); // cada sílaba num tom um pouco diferente
+
+                for (int k = 0; k < length; k++)
+                {
+                    int i = index + k;
+                    if (i >= n) break;
+                    double t = (double)k / length;
+                    double envelope = shout
+                        ? Math.Min(1.0, (double)k / attack) * (1.0 - Math.Pow(t, 4.0))
+                        : Math.Pow(Math.Sin(Math.PI * t), 0.6);
+                    double hz = f0 * drift * (1.0 + glide * Math.Sin(Math.PI * t));
+                    phase += hz / SampleRate;
+                    if (phase >= 1.0) phase -= 1.0;
+                    float source = (float)(2.0 * phase - 1.0) * 0.8f + rng.Signed() * 0.25f;
+                    float voice = first.Next(source, c1, 0.22f) + 0.6f * second.Next(source, c2, 0.28f);
+                    data[i] += (float)(voice * envelope * loud);
+                }
+
+                index += length + Samples(rng.Range(gapMin, gapMax));
+                if (rng.Next01() < pauseChance) index += Samples(rng.Range(pauseMin, pauseMax));
+            }
+        }
+
+        /// <summary>Assobio de "fiu-fiu": uma subida curta e outra longa que sobe e cai.</summary>
+        private static void AddWolfWhistle(float[] data, float startSec, float pitch, float amp)
+        {
+            AddTone(data, startSec, 0.16f, 1700f * pitch, 2700f * pitch, amp, 1f, Wave.Sine);
+            AddTone(data, startSec + 0.26f, 0.22f, 1600f * pitch, 3000f * pitch, amp, 0.5f, Wave.Sine);
+            AddTone(data, startSec + 0.48f, 0.30f, 3000f * pitch, 1900f * pitch, amp, 3f, Wave.Sine);
         }
 
         // =====================================================================
