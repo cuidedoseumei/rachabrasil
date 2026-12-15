@@ -10,6 +10,40 @@ namespace RachaBrasil.Tests
     public class DataRulesTests
     {
         [Test]
+        public void OnlyCarsWithTheirOwnEngineSound_AreAvailable()
+        {
+            GameDatabase db = TestGarage.Database;
+            var expected = new HashSet<string>(StarterCatalog.CarsWithEngineSound);
+            var available = new HashSet<string>();
+            foreach (CarData car in db.AvailableCars) available.Add(car.id);
+            Assert.IsTrue(expected.SetEquals(available), "Liberados: " + string.Join(", ", available));
+
+            foreach (CarData car in db.cars)
+                Assert.AreEqual(!expected.Contains(car.id), car.locked, car.id);
+
+            // O catálogo inteiro continua lá, para o save achar um carro bloqueado que já era do jogador.
+            Assert.IsNotNull(db.GetCar("uninho_bota"));
+            Assert.AreEqual("fusqueta_1600", db.GetAvailableCar("uninho_bota").id);
+            Assert.AreEqual("opalao_4100", db.GetAvailableCar("opalao_4100").id);
+        }
+
+        [Test]
+        public void LockedRivalCar_IsReplacedByAnAvailableOne_WithTheSameDrivetrain()
+        {
+            GameDatabase db = TestGarage.Database;
+            foreach (CarData car in db.cars)
+            {
+                CarData standIn = db.GetStandInCar(car.id);
+                Assert.IsFalse(standIn.locked, car.id);
+                if (!car.locked) Assert.AreSame(car, standIn, car.id);
+                else if (car.Drivetrain != DrivetrainType.AWD) Assert.AreEqual(car.Drivetrain, standIn.Drivetrain, car.id);
+            }
+
+            Assert.AreEqual("golzera_quadrado_ap", db.GetStandInCar("golzera_g4").id);
+            Assert.AreEqual("dodjao_charger", db.GetStandInCar("godzilla_gt_erre").id);
+        }
+
+        [Test]
         public void Catalog_HasUniqueIds_AndCompleteStockCars()
         {
             GameDatabase db = TestGarage.Database;

@@ -78,7 +78,7 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 | `FuelType.cs` | Enum + tabela fixa `FuelDatabase` dos 4 combustíveis. |
 | `CategoryRules.cs` | Regras de DA/TA/DTR/TTR/DTS/TTS/Livre: classificar e validar inscrição. |
 | `GameDatabase.cs` | Registro central (listas + busca por ID). O save guarda só IDs. |
-| `StarterCatalog.cs` | Catálogo inicial em código: 17 carros, 24 peças, 7 pistas. |
+| `StarterCatalog.cs` | Catálogo inicial em código: 17 carros, 24 peças, 7 pistas. Só os carros de `CarsWithEngineSound` (com som de motor próprio) ficam liberados; os outros ficam bloqueados (`CarData.locked`): fora das listas e trocados nos adversários pelo liberado mais parecido. |
 
 ### 3.2 Garagem — `Scripts/Core/Garage` (namespace `RachaBrasil.Garage`)
 
