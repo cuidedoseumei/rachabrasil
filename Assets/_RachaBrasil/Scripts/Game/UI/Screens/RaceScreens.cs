@@ -130,8 +130,10 @@ namespace RachaBrasil.Game
             UiWidgets.DrawCar(Ui, new Rect(inner.x + 30f, y + 14f, w - 60f, previewHeight - 28f), build);
             y += previewHeight + 6f;
 
-            if (UiWidgets.PaintStepper(Ui, new Rect(inner.x, y, w, 32f), build))
+            int paintStep = UiWidgets.PaintStepper(Ui, new Rect(inner.x, y, w, 32f), build.car, build.paintId);
+            if (paintStep != 0)
             {
+                build.paintId = CarPaints.Step(build.paintId, paintStep); // modo livre: pintura de graça
                 Changed();
                 return;
             }

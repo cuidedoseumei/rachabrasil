@@ -499,6 +499,38 @@ namespace RachaBrasil.Tuning
         }
 
         // =====================================================================
+        //  PINTURA
+        // =====================================================================
+
+        /// <summary>Quanto custa pintar o carro: de graça no modo livre, preço de funilaria na carreira.</summary>
+        public int PaintCost
+        {
+            get { return IsSandbox ? 0 : EconomyRules.PaintJobPrice; }
+        }
+
+        /// <summary>Pinta o carro com a cor (id de <c>CarPaints</c>; vazio = volta à cor de fábrica).</summary>
+        public bool Paint(string paintId, out string reason)
+        {
+            reason = null;
+            if (!string.IsNullOrEmpty(paintId) && CarPaints.Find(paintId) == null)
+            {
+                reason = "Cor desconhecida.";
+                return false;
+            }
+
+            if ((paintId ?? "") == (Build.paintId ?? ""))
+            {
+                reason = "O carro já está desta cor.";
+                return false;
+            }
+
+            if (!Pay(PaintCost, out reason)) return false;
+            Build.paintId = paintId ?? "";
+            Invalidate();
+            return true;
+        }
+
+        // =====================================================================
         //  REPARO
         // =====================================================================
 

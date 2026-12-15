@@ -18,6 +18,9 @@ namespace RachaBrasil.Career
         /// <summary>Prêmio de um evento que o jogador já venceu (revanche).</summary>
         public const float RematchPrizeFraction = 0.40f;
 
+        /// <summary>Pintura do carro inteiro na funilaria (carreira; no modo livre é de graça).</summary>
+        public const int PaintJobPrice = 1200;
+
         /// <summary>Bico na oficina do Seu Zé: só aparece quando o dinheiro está abaixo do limite.</summary>
         public const int OddJobPay = 400;
         public const int OddJobMoneyLimit = 800;

@@ -124,6 +124,40 @@ namespace RachaBrasil.Game
         //  RESUMO (lado direito)
         // =====================================================================
 
+        /// <summary>Cor escolhida nas setas e ainda não paga (carreira); null = nenhuma.</summary>
+        private string paintPreview;
+
+        private void DrawPaint(Rect rect, string shownPaint)
+        {
+            bool pending = paintPreview != null && paintPreview != build.paintId;
+            float buttonWidth = pending ? 150f : 0f;
+            int step = UiWidgets.PaintStepper(Ui, new Rect(rect.x, rect.y, rect.width - (pending ? buttonWidth + 6f : 0f), rect.height),
+                build.car, shownPaint);
+            if (step != 0)
+            {
+                string next = CarPaints.Step(shownPaint, step);
+                string reason;
+                if (workshop.IsSandbox) workshop.Paint(next, out reason);
+                else paintPreview = next == build.paintId ? null : next;
+                return;
+            }
+
+            if (!pending) return;
+            int cost = workshop.PaintCost;
+            if (Ui.Button(new Rect(rect.xMax - buttonWidth, rect.y, buttonWidth, rect.height), "PINTAR · " + Money(cost),
+                    ButtonKind.Primary, workshop.Money >= cost, 12))
+            {
+                string reason;
+                string name = CarPaints.NameOf(paintPreview);
+                if (workshop.Paint(paintPreview, out reason))
+                {
+                    paintPreview = null;
+                    App.Toast("Carro pintado: " + name + ".", UiTheme.Text);
+                }
+                else App.Toast(reason, UiTheme.Red);
+            }
+        }
+
         private void DrawSummary(Rect rect)
         {
             PerformanceSummary summary = workshop.Summary;
@@ -132,9 +166,12 @@ namespace RachaBrasil.Game
             float w = inner.width;
 
             Ui.Box(new Rect(inner.x, y, w, 78f), UiTheme.PanelDark);
-            UiWidgets.DrawCar(Ui, new Rect(inner.x + 40f, y + 8f, w - 80f, 62f), build);
+            // Na carreira as setas só mostram a cor; a funilaria cobra no PINTAR.
+            string shownPaint = paintPreview ?? build.paintId;
+            UiWidgets.DrawCar(Ui, new Rect(inner.x + 40f, y + 8f, w - 80f, 62f), build.car, build.TireType == TireType.Slick,
+                UiWidgets.PaintColorOf(build.car, shownPaint));
             y += 84f;
-            if (UiWidgets.PaintStepper(Ui, new Rect(inner.x, y, w, 30f), build)) OnChanged();
+            DrawPaint(new Rect(inner.x, y, w, 30f), shownPaint);
             y += 36f;
 
             DynoResult dyno = summary.dyno;

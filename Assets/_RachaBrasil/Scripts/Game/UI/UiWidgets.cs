@@ -45,21 +45,25 @@ namespace RachaBrasil.Game
             DrawCar(ui, rect, build.car, build.TireType == TireType.Slick, build.PaintColor);
         }
 
-        /// <summary>
-        /// Seletor "&lt; Cor: Preto &gt;" com uma amostra da cor. Troca a pintura do carro e
-        /// retorna true quando o jogador mudou a cor (para a tela salvar).
-        /// </summary>
-        public static bool PaintStepper(Ui ui, Rect rect, CarBuild build)
+        /// <summary>A cor da pintura (id de <see cref="CarPaints"/>; vazio = a de fábrica do modelo).</summary>
+        public static Color PaintColorOf(CarData car, string paintId)
         {
-            if (build == null) return false;
+            PaintChoice paint = CarPaints.Find(paintId);
+            return paint != null ? paint.color : car.paintColor;
+        }
+
+        /// <summary>
+        /// Seletor "&lt; Cor: Preto &gt;" com uma amostra da cor. Retorna o passo que o jogador
+        /// deu (-1, 0 ou +1); quem chama decide se pinta na hora ou só mostra a cor.
+        /// </summary>
+        public static int PaintStepper(Ui ui, Rect rect, CarData car, string paintId)
+        {
+            if (car == null) return 0;
             float swatch = rect.height - 8f;
             ui.Box(new Rect(rect.x, rect.y + 4f, swatch, swatch), new Color(0f, 0f, 0f, 0.6f));
-            ui.Box(new Rect(rect.x + 2f, rect.y + 6f, swatch - 4f, swatch - 4f), build.PaintColor);
-            int step = ui.Stepper(new Rect(rect.x + swatch + 8f, rect.y, rect.width - swatch - 8f, rect.height),
-                "Cor: " + CarPaints.NameOf(build.paintId), true, 14);
-            if (step == 0) return false;
-            build.paintId = CarPaints.Step(build.paintId, step);
-            return true;
+            ui.Box(new Rect(rect.x + 2f, rect.y + 6f, swatch - 4f, swatch - 4f), PaintColorOf(car, paintId));
+            return ui.Stepper(new Rect(rect.x + swatch + 8f, rect.y, rect.width - swatch - 8f, rect.height),
+                "Cor: " + CarPaints.NameOf(paintId), true, 14);
         }
 
         private static void DrawWheel(Ui ui, Sprite wheel, float cx, float cy, float width, float height)
