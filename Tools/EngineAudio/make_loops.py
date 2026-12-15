@@ -5,7 +5,7 @@ from scipy.signal import butter, sosfiltfilt
 
 SR = 44100
 BANDS = [1500.0, 3500.0, 7000.0]
-E, ESC, OUT, VARIANT, SYNTH = sys.argv[1:6]
+E, ESC, OUT, CAR, VARIANT, SYNTH = sys.argv[1:7]
 
 def synth_rms(band, load):
     d, _ = sf.read(f"{SYNTH}/b{band}_{'carga' if load else 'solto'}.wav")
@@ -21,7 +21,7 @@ for b, rpm in enumerate(BANDS):
     for load in (True, False):
         tag = 'carga' if load else 'solto'
         tmp = f"{OUT}/_raw.wav"
-        subprocess.run([E, "-h", "-c", f"{ESC}/fusca_{VARIANT}_{tag}.esc", "-o", tmp, "-r", f"{actual:.4f}",
+        subprocess.run([E, "-h", "-c", f"{ESC}/{CAR}_{VARIANT}_{tag}.esc", "-o", tmp, "-r", f"{actual:.4f}",
                         "-l", "2.5", "-w", "1.5", "-q", str(SR), "-v", "0.25"], check=True, capture_output=True)
         raw, _ = sf.read(tmp)
         raw = raw - np.mean(raw)

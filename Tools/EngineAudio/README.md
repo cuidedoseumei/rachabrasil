@@ -4,7 +4,8 @@ Experimentos para trocar o som de motor sintetizado do jogo (`SoundSynth.CreateE
 gerados ou gravados. O jogo usa 6 laços por motor: faixas de 1500, 3500 e 7000 rpm, cada uma com pé
 embaixo (`carga`) e pé fora (`solto`). Os scripts geram esses mesmos 6 laços, no mesmo giro e duração.
 
-Primeiro teste (2026-12-14): Fusqueta 1600 com o [enginesound](https://github.com/DasEtwas/enginesound) (MIT).
+Carros feitos com o [enginesound](https://github.com/DasEtwas/enginesound) (MIT): Fusqueta 1600 e Chevettão Tubarão,
+cada um nas variantes `original` e `esportivo`. As medidas de cada motor estão em `esc_configs.py`.
 
 ## Como refazer
 
@@ -17,12 +18,13 @@ python3 -m venv /tmp/ea && /tmp/ea/bin/pip install numpy scipy soundfile librosa
 
 # 1. laços atuais do jogo (referência de volume e comparação)
 dotnet run -c Release --project Tools/EngineAudio/SynthDump -- /tmp/ea_out/synth 4
-# 2. configs do Fusca (variantes "original" e "esportivo", carga e solto)
-python3 Tools/EngineAudio/fusca_esc.py /tmp/ea_esc
+# 2. configs .esc (todos os carros de esc_configs.py, ou só os ids passados)
+python3 Tools/EngineAudio/esc_configs.py /tmp/ea_esc chevettao_tubarao
 # 3. laços do enginesound
-/tmp/ea/bin/python Tools/EngineAudio/make_loops.py /tmp/enginesound/target/release/enginesound /tmp/ea_esc /tmp/ea_out/es_original original /tmp/ea_out/synth
+/tmp/ea/bin/python Tools/EngineAudio/make_loops.py /tmp/enginesound/target/release/enginesound /tmp/ea_esc /tmp/ea_out/es_original chevettao_tubarao original /tmp/ea_out/synth
 # 4. arrancada simulada com a mesma mistura do GameAudio
-/tmp/ea/bin/python Tools/EngineAudio/render_run.py /tmp/ea_out/es_original /tmp/arrancada.wav
+# (corte de giro e relações das marchas do carro; sem eles vale o Fusca)
+/tmp/ea/bin/python Tools/EngineAudio/render_run.py /tmp/ea_out/es_original /tmp/arrancada.wav 6000 3.75,2.16,1.38,1.00
 # conferência: emenda, volume e picos do espectro
 /tmp/ea/bin/python Tools/EngineAudio/check.py /tmp/ea_out/synth /tmp/ea_out/es_original
 ```
@@ -32,7 +34,7 @@ python3 Tools/EngineAudio/fusca_esc.py /tmp/ea_esc
 ## Limites conhecidos do enginesound
 
 - Não tem parâmetro de carga: o laço `solto` sai com explosão mais fraca e um passa-baixa de 1600 Hz.
-- Não faz ventoinha nem batida de válvulas (parte importante do som do motor a ar).
+- Não faz ruído mecânico: ventoinha e válvulas (parte importante do som do motor a ar do Fusca), correia e comando.
 - Cada laço é normalizado para o mesmo RMS do laço sintetizado correspondente, para encaixar na mistura atual.
 
 ## Levar para o jogo

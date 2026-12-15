@@ -1,20 +1,24 @@
-"""Toca uma arrancada do Fusca com os laços de uma pasta, misturados como o GameAudio faz no jogo
-(3 faixas afinadas pelo giro, passagem pé fora/pé embaixo). Gira de 900 (lenta) a 4800 (corte)."""
+"""Toca uma arrancada com os laços de uma pasta, misturados como o GameAudio faz no jogo
+(3 faixas afinadas pelo giro, passagem pé fora/pé embaixo).
+
+Uso: render_run.py <pasta dos laços> <saída.wav> [corte rpm] [relações das marchas, ex. 3.80,2.06,1.32,0.89]
+O padrão é o Fusqueta 1600 (corte 4800)."""
 import sys, math, numpy as np, soundfile as sf
 
 SR = 44100
 BANDS = [1500.0, 3500.0, 7000.0]
-IDLE, LIMIT = 900.0, 4800.0
-GEARS = [3.80, 2.06, 1.32, 0.89]
+IDLE = 900.0
+LIMIT = float(sys.argv[3]) if len(sys.argv) > 3 else 4800.0
+GEARS = [float(g) for g in sys.argv[4].split(",")] if len(sys.argv) > 4 else [3.80, 2.06, 1.32, 0.89]
 
 def profile():
     """(rpm, acelerador) a cada amostra: lenta, duas aceleradas, largada, 4 marchas, tirar o pé."""
     keys = [  # tempo (s), rpm, acelerador
         (0.0, 900, 0), (1.8, 900, 0), (2.3, 3000, 1), (2.6, 2600, 0), (3.6, 950, 0),
-        (4.1, 950, 0), (4.6, 4200, 1), (4.9, 3800, 0), (6.0, 950, 0), (6.6, 950, 0),
-        (7.2, 3300, 1), (8.2, 3300, 1)]  # segura o giro para largar
-    t, rpm = 8.2, 3300.0
-    keys.append((t + 0.25, 2600, 1)); t += 0.25; rpm = 2600  # embreagem: o giro cai na largada
+        (4.1, 950, 0), (4.6, LIMIT * 0.875, 1), (4.9, LIMIT * 0.79, 0), (6.0, 950, 0), (6.6, 950, 0),
+        (7.2, LIMIT * 0.69, 1), (8.2, LIMIT * 0.69, 1)]  # segura o giro para largar
+    t = 8.2
+    keys.append((t + 0.25, LIMIT * 0.54, 1)); t += 0.25  # embreagem: o giro cai na largada
     for g, ratio in enumerate(GEARS):
         pull = [1.7, 2.3, 3.0, 4.0][g]
         keys.append((t + pull, LIMIT, 1)); t += pull
