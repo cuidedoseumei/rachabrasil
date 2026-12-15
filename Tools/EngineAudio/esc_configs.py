@@ -54,6 +54,24 @@ CARS = {
                           "extractor": {1: 0.38, 2: 0.38, 3: 0.38, 4: 0.38}},
         },
     },
+    # GM 250 seis em linha 4.1 (Opala 1975): explode a cada 120° na ordem 1-5-3-6-2-4. Coletor de
+    # ferro em tronco com a saída no meio (cilindros 3 e 4 perto, 1 e 6 longe), um cano só até o
+    # silencioso traseiro, carburador de corpo simples no meio do coletor de admissão (pontas com
+    # tubo mais longo). Refrigerado a água e muito equilibrado: pouco ruído mecânico. No esportivo,
+    # coletor dimensionado 6 em 1 (primários longos e iguais) e abafador direto.
+    "opalao_4100": {
+        "firing": [(1, 0.0), (5, 1 / 6), (3, 2 / 6), (6, 3 / 6), (2, 4 / 6), (4, 5 / 6)],
+        "exhaust": {1: 0.46, 2: 0.30, 3: 0.14, 4: 0.14, 5: 0.30, 6: 0.46},
+        "extractor": {1: 0.12, 2: 0.08, 3: 0.04, 4: 0.04, 5: 0.08, 6: 0.12},
+        "intake": {1: 0.50, 2: 0.38, 3: 0.26, 4: 0.26, 5: 0.38, 6: 0.50},
+        "vibration": (0.05, 0.06),
+        "variants": {
+            "original": {"straight": 3.2, "muffler": (0.07, 0.09, 0.11, 0.13), "muffler_beta": -0.30},
+            "esportivo": {"straight": 2.6, "muffler": (0.06, 0.08), "muffler_beta": -0.08,
+                          "exhaust": {1: 0.82, 2: 0.80, 3: 0.80, 4: 0.80, 5: 0.80, 6: 0.82},
+                          "extractor": {1: 0.30, 2: 0.30, 3: 0.30, 4: 0.30, 5: 0.30, 6: 0.30}},
+        },
+    },
 }
 
 
