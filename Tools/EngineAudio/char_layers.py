@@ -278,6 +278,35 @@ CHARS = {
             },
         },
     },
+    # Civic VTi 1.6 (Honda B16A): DOHC 16V com VTEC, comandos por correia dentada, balancins com
+    # regulagem de válvula, injeção multiponto, ventoinha elétrica. Os laços da faixa de 7000 rpm
+    # já vêm do enginesound com o comando de alta (VTEC); aqui a admissão também "abre" nessa faixa
+    "civiczao_vti": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        # correia dentada dos dois comandos: chiado fino e liso (20 dentes: estimativa)
+        "belt": {"teeth": 20, "db": (-32, -30, -28), "noise": 0.5},
+        "variants": {
+            "original": {
+                # balancins com parafuso de regulagem: tique leve e agudo (16 válvulas, motor liso)
+                "valves": {"db": (-35, -37, -37), "tone": (3000, 5400)},
+                # injeção: dutos longos saindo do plenum, caixa de ar fechada. Quase mudo até o
+                # VTEC; na faixa de 7000 rpm (comando de alta) o ronco de admissão aparece
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.34, "honk": 0.8, "hiss": 0.40,
+                          "hiss_lp": 4200, "db_load": (-34, -31, -22), "db_coast": (-46, -44, -40)},
+            },
+            "esportivo": {
+                "valves": {"db": (-31, -33, -33), "tone": (3400, 6000)},
+                # quatro borboletas individuais com cornetas (há kit para o B16A, ex. Toda):
+                # ronco forte e agudo que explode quando entra o VTEC
+                "carbs": {"pairs": [(1,), (2,), (3,), (4,)], "runner_m": 0.30, "honk": 2.6,
+                          "hiss": 0.30, "hiss_lp": 4500, "db_load": (-20, -16, -9),
+                          "db_coast": (-40, -38, -34)},
+                # comando mais bravo, mas a lenta de um Honda preparado ainda fica bem comportada
+                "lope": {"depth_load": 0.10, "depth_coast": 0.22, "miss": 0.30, "timing": 0.03},
+            },
+        },
+    },
 }
 
 
