@@ -195,6 +195,7 @@ namespace RachaBrasil.Game
                 Register(ChevettaoTubaraoArt.Create());
                 Register(OpalaoArt.Create());
                 Register(MavericaoArt.Create());
+                Register(DodjaoChargerArt.Create());
                 return byId;
             }
         }
@@ -307,6 +308,61 @@ namespace RachaBrasil.Game
             }
 
             // Marca de giz na lateral do pneu: ajuda a ver a roda girando.
+            int c = Mathf.FloorToInt(center);
+            var chalk = new Color32(225, 225, 215, 255);
+            int chalkSize = fine ? 2 : 1;
+            canvas.FillRect(Mathf.FloorToInt(center + radius * 0.80f) - chalkSize + 1, c - chalkSize + 1, chalkSize, chalkSize, chalk);
+            if (slick)
+                canvas.FillRect(Mathf.FloorToInt(center - radius * 0.80f), c - chalkSize + 1, chalkSize, chalkSize, chalk);
+            return canvas;
+        }
+
+        /// <summary>
+        /// Roda de aço "rally" dos esportivos americanos e nacionais dos anos 70: miolo pintado de
+        /// preto com furos ovais, anel de acabamento cromado por fora e calotinha cromada no centro.
+        /// </summary>
+        public static PixelCanvas Rally(float tireDiameterM, bool slick, float ppu)
+        {
+            int diameter = Mathf.Max(8, Mathf.RoundToInt(tireDiameterM * ppu));
+            var canvas = new PixelCanvas(diameter + 2, diameter + 2);
+            float center = (diameter + 2) * 0.5f;
+            float radius = diameter * 0.5f;
+            float rimRadius = radius * (slick ? 0.52f : 0.64f);
+            bool fine = radius >= 11f;
+
+            canvas.FillCircle(center, center, radius, Rubber);
+            if (fine)
+            {
+                canvas.FillCircle(center, center, radius - 1.5f, RubberLight);
+                canvas.FillCircle(center, center, rimRadius + 1.5f, Rubber);
+            }
+
+            var trim = new Color32(206, 210, 218, 255);
+            var trimDark = new Color32(120, 124, 134, 255);
+            var steel = new Color32(40, 42, 48, 255);
+            var steelLight = new Color32(66, 68, 76, 255);
+            var slot = new Color32(12, 12, 16, 255);
+            var capLight = new Color32(236, 240, 244, 255);
+            canvas.FillCircle(center, center, rimRadius, trim);
+            canvas.FillCircle(center, center, rimRadius - (fine ? 1.6f : 1.0f), trimDark);
+            canvas.FillCircle(center, center, rimRadius - (fine ? 2.4f : 1.4f), steel);
+            canvas.FillCircle(center, center, rimRadius * 0.62f, steelLight);
+
+            // Furos ovais do miolo: também deixam a rotação visível.
+            int slots = fine ? 5 : 4;
+            float slotRadius = rimRadius * 0.66f;
+            for (int i = 0; i < slots; i++)
+            {
+                float angle = i * 2f * Mathf.PI / slots + 0.3f;
+                float sx = center + Mathf.Cos(angle) * slotRadius;
+                float sy = center + Mathf.Sin(angle) * slotRadius;
+                if (fine) canvas.FillCircle(sx, sy, 1.2f, slot);
+                else canvas.SetPixel(Mathf.FloorToInt(sx), Mathf.FloorToInt(sy), slot);
+            }
+
+            canvas.FillCircle(center, center, rimRadius * 0.32f, trim);
+            if (fine) canvas.FillCircle(center - 0.6f, center + 0.6f, rimRadius * 0.14f, capLight);
+
             int c = Mathf.FloorToInt(center);
             var chalk = new Color32(225, 225, 215, 255);
             int chalkSize = fine ? 2 : 1;
