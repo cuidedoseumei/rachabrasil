@@ -377,7 +377,7 @@ namespace RachaBrasil.Career
             // Luz só se combina valendo dinheiro, e só onde não há regra de pista.
             if (bet.amount <= 0 || !track.isNoPrep) bet.deal = PullDeal.Igual;
 
-            CarBuild rivalBuild = BuildPresets.Create(database, rivalCar, rival.prep, careerEvent.eventClass, track);
+            CarBuild rivalBuild = BuildPresets.Create(database, rivalCar, rival.prep, careerEvent.eventClass, track, careerEvent.distance);
             RaceSetup setup = RaceSetup.Create(track, careerEvent.distance, build, rivalBuild,
                 DriverProfile.FromSkill(rival.skill), seed);
             setup.category = ResolveCategory(careerEvent, build);

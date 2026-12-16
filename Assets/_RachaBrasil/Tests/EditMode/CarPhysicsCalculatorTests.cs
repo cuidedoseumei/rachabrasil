@@ -156,6 +156,50 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void Timing_GainsMostInTheFirstDegrees_PeaksAtMbt_AndFallsPastIt()
+        {
+            Assert.AreEqual(1f, CarPhysicsCalculator.TimingMult(0f), 1e-5f);
+            Assert.Greater(CarPhysicsCalculator.TimingMult(1f), 1.02f, "O primeiro grau já vale a pena");
+            Assert.AreEqual(1f + PhysicsConstants.TimingMbtGain, CarPhysicsCalculator.TimingMult(PhysicsConstants.TimingMbtDeg), 1e-5f);
+            float firstStep = CarPhysicsCalculator.TimingMult(1f) - CarPhysicsCalculator.TimingMult(0f);
+            float lastStep = CarPhysicsCalculator.TimingMult(PhysicsConstants.TimingMbtDeg) -
+                             CarPhysicsCalculator.TimingMult(PhysicsConstants.TimingMbtDeg - 1f);
+            Assert.Greater(firstStep, lastStep * 5f, "Achata perto do MBT");
+            Assert.Less(CarPhysicsCalculator.TimingMult(PhysicsConstants.TimingMbtDeg + 2f),
+                CarPhysicsCalculator.TimingMult(PhysicsConstants.TimingMbtDeg), "Passar do MBT perde");
+            Assert.AreEqual(1f - 2f * PhysicsConstants.TimingLossPerDeg, CarPhysicsCalculator.TimingMult(-2f), 1e-5f);
+        }
+
+        [Test]
+        public void Timing_AdvancingInsideTheKnockMargin_IsWorthIt()
+        {
+            // Golzera aspirado na gasolina: o mapa padrão deixa 4° até a detonação.
+            CarBuild stockTiming = TestGarage.Build("golzera_quadrado_ap", "injecao_programavel", "pneu_radial_largo");
+            stockTiming.fuel = FuelType.GasolinaPremium;
+            CarBuild advanced = stockTiming.Clone();
+            advanced.tune.ignitionTimingDeg = 4f;
+
+            PerformanceSummary a = CarPhysicsCalculator.Evaluate(stockTiming, TestGarage.Velopark, RaceDistance.M201);
+            PerformanceSummary b = CarPhysicsCalculator.Evaluate(advanced, TestGarage.Velopark, RaceDistance.M201);
+            Assert.Greater(b.dyno.peakPowerCv, a.dyno.peakPowerCv * 1.06f);
+            Assert.Less(b.predictedRun.elapsedTime, a.predictedRun.elapsedTime - 0.1f);
+            Assert.AreEqual(0f, b.breakdown.knockRisk, 1e-4f);
+        }
+
+        [Test]
+        public void Presets_PickTheirTiming_WithoutKnocking()
+        {
+            foreach (string carId in new[] { "civiczao_vti", "golzera_quadrado_ap", "dodjao_charger", "chevettao_tubarao" })
+                foreach (CarPrep prep in new[] { CarPrep.AspiradoForte, CarPrep.TurboForte, CarPrep.Bolido })
+                {
+                    CarBuild build = BuildPresets.Create(TestGarage.Database, TestGarage.Database.GetCar(carId), prep,
+                        EventClass.Livre, TestGarage.Velopark);
+                    VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark);
+                    Assert.LessOrEqual(CarPhysicsCalculator.MaxKnockIndexDeg(spec), 0.001f, carId + " " + prep);
+                }
+        }
+
+        [Test]
         public void Knock_GasolineWithBoostAndAdvance_IsRisky_EthanolIsNot()
         {
             CarBuild build = TestGarage.GolzeraTurbo(1.1f, true);

@@ -621,7 +621,7 @@ namespace RachaBrasil.Game
                 CarData car = Database.GetCar(rival.carId);
                 if (car != null)
                 {
-                    CarBuild build = BuildPresets.Create(Database, car, rival.prep, careerEvent.eventClass, track);
+                    CarBuild build = BuildPresets.Create(Database, car, rival.prep, careerEvent.eventClass, track, careerEvent.distance);
                     VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
                     RunResult run = CarPhysicsCalculator.SimulateRun(spec, careerEvent.distance, DriverProfile.FromSkill(rival.skill),
                         RunOptions.Prediction());

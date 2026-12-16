@@ -591,9 +591,18 @@ namespace RachaBrasil.Game
                 workshop.SetClutchCounterweight(value);
             y += rowHeight;
 
+            // Quanto o ponto rende e quanto falta para detonar com a pressão e o combustível de agora.
+            float knockIndex = CarPhysicsCalculator.MaxKnockIndexDeg(summary.spec);
+            bool knocking = limits.canEditTiming && knockIndex > 0.05f;
+            string timingHint = "Torque " + Signed((CarPhysicsCalculator.TimingMult(tune.ignitionTimingDeg) - 1f) * 100f, 1, "%") +
+                                " (máx. +" + Mathf.RoundToInt(PhysicsConstants.TimingMbtGain * 100f) + "% em +" +
+                                Mathf.RoundToInt(PhysicsConstants.TimingMbtDeg) + "°). " +
+                                (knocking
+                                    ? "DETONANDO: " + Num(knockIndex, 1) + "° além do limite"
+                                    : "Sobram " + Num(-knockIndex, 1) + "° até detonar");
             if (TuneRow(new Rect(0f, y, width, rowHeight), "Ponto de ignição", Signed(tune.ignitionTimingDeg, 1, "°"),
-                    "Adiantar dá potência e chama detonação; atrasar protege o motor", tune.ignitionTimingDeg, limits.timingMin,
-                    limits.timingMax, 0.5f, limits.canEditTiming, "Precisa de injeção programável.", out value))
+                    timingHint, tune.ignitionTimingDeg, limits.timingMin,
+                    limits.timingMax, 0.5f, limits.canEditTiming, "Precisa de injeção programável.", out value, knocking))
                 workshop.SetTiming(value);
             y += rowHeight;
 

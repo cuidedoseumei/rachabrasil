@@ -54,8 +54,15 @@ namespace RachaBrasil.Physics
         public const float FreeRevRateRpmPerSec = 7000f;
 
         // --------------------------------------------------------------------- ponto
-        public const float TimingGainPerDeg = 0.006f;
-        public const float TimingGainMaxDeg = 6f;
+        /// <summary>
+        /// Avanço sobre o mapa padrão (conservador, de fábrica) em que o motor faz o torque máximo (MBT).
+        /// Até ele o ganho é uma curva que rende mais nos primeiros graus e achata perto do MBT:
+        /// ganho = TimingMbtGain × (1 − (1 − avanço/MBT)²). Passando do MBT o torque cai.
+        /// </summary>
+        public const float TimingMbtDeg = 8f;
+        /// <summary>Torque a mais no MBT em relação ao mapa padrão (+1° ≈ +2,3%, +4° ≈ +7,5%).</summary>
+        public const float TimingMbtGain = 0.10f;
+        /// <summary>Perda por grau atrasado (e por grau adiantado além do MBT).</summary>
         public const float TimingLossPerDeg = 0.012f;
         /// <summary>Cada bar de turbo consome estes graus da margem de detonação do combustível.</summary>
         public const float KnockDegPerBar = 4f;
