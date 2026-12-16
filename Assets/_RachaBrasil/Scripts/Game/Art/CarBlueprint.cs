@@ -85,10 +85,20 @@ namespace RachaBrasil.Game
             originY = originYPx;
         }
 
-        /// <summary>Tamanho de um pixel, em metros.</summary>
+        /// <summary>
+        /// Tamanho de um "pixel do desenho", em metros: a espessura de frisos, cromados e emendas.
+        /// Os projetos foram desenhados a <see cref="CarBlueprints.ArtPpu"/>; numa resolução maior
+        /// esses detalhes mantêm a mesma espessura em metros em vez de afinar.
+        /// </summary>
         public float Pixel
         {
-            get { return 1f / Ppu; }
+            get { return 1f / Mathf.Min(Ppu, CarBlueprints.ArtPpu); }
+        }
+
+        /// <summary>Espessura, em pixels, das linhas, do brilho de cima e do contorno.</summary>
+        public int Stroke
+        {
+            get { return CarBlueprints.StrokeFor(Ppu); }
         }
 
         public float Px(float xM)
@@ -131,11 +141,17 @@ namespace RachaBrasil.Game
             Canvas.FillEllipse(Px(cx), Py(cy), rx * Ppu, ry * Ppu, color);
         }
 
-        /// <summary>Linha de 1 pixel entre dois pontos em metros.</summary>
+        /// <summary>Linha de um pixel do desenho (<see cref="Stroke"/> pixels) entre dois pontos em metros.</summary>
         public void Line(Color32 color, float x0, float y0, float x1, float y1)
         {
-            Canvas.Line(Mathf.FloorToInt(Px(x0)), Mathf.FloorToInt(Py(y0)),
-                Mathf.FloorToInt(Px(x1)), Mathf.FloorToInt(Py(y1)), color);
+            int ax = Mathf.FloorToInt(Px(x0));
+            int ay = Mathf.FloorToInt(Py(y0));
+            int bx = Mathf.FloorToInt(Px(x1));
+            int by = Mathf.FloorToInt(Py(y1));
+            int stroke = Stroke;
+            for (int oy = 0; oy < stroke; oy++)
+                for (int ox = 0; ox < stroke; ox++)
+                    Canvas.Line(ax + ox, ay - oy, bx + ox, by - oy, color);
         }
 
         /// <summary>Guarda a silhueta pintada até aqui como "a lataria".</summary>
@@ -164,12 +180,16 @@ namespace RachaBrasil.Game
             int width = Canvas.Width;
             int height = Canvas.Height;
             int minRow = Mathf.RoundToInt(Py(minYM));
+            int stroke = Stroke;
             for (int y = Mathf.Max(0, minRow); y < height; y++)
             {
                 for (int x = 0; x < width; x++)
                 {
                     if (!body[y * width + x]) continue;
-                    if (y + 1 < height && body[(y + 1) * width + x]) continue;
+                    bool covered = true;
+                    for (int k = 1; k <= stroke && covered; k++)
+                        covered = y + k < height && body[(y + k) * width + x];
+                    if (covered) continue;
                     Canvas.Pixels[y * width + x] = color;
                 }
             }
@@ -180,7 +200,19 @@ namespace RachaBrasil.Game
     public static class CarBlueprints
     {
         /// <summary>Resolução dos carros com projeto na vista lateral (pixels por metro).</summary>
-        public const float SidePpu = 48f;
+        public const float SidePpu = 96f;
+
+        /// <summary>
+        /// Resolução em que os projetos foram desenhados. Acima dela as curvas ficam mais lisas,
+        /// mas linhas, frisos e contorno engrossam junto para manter o peso do desenho.
+        /// </summary>
+        public const float ArtPpu = 48f;
+
+        /// <summary>Quantos pixels tem um traço de 1 pixel do desenho nesta resolução.</summary>
+        public static int StrokeFor(float ppu)
+        {
+            return Mathf.Max(1, Mathf.RoundToInt(ppu / ArtPpu));
+        }
 
         private static readonly Color32 OutlineColor = new Color32(14, 14, 20, 255);
         private static Dictionary<string, CarBlueprint> byId;
@@ -239,7 +271,7 @@ namespace RachaBrasil.Game
                 TireRadius = tireRadiusM
             };
             blueprint.drawSide(painter, new CarPaint(paint));
-            canvas.Outline(OutlineColor);
+            for (int i = 0; i < painter.Stroke; i++) canvas.Outline(OutlineColor);
 
             metrics = new CarSideMetrics
             {
@@ -275,13 +307,14 @@ namespace RachaBrasil.Game
             float radius = diameter * 0.5f;
             float rimRadius = radius * (slick ? 0.50f : 0.62f);
             bool fine = radius >= 11f;
+            float k = Mathf.Max(1f, ppu / CarBlueprints.ArtPpu); // detalhes com a espessura do desenho
 
             canvas.FillCircle(center, center, radius, Rubber);
             if (fine)
             {
                 // Flanco do pneu um pouco mais claro que a banda.
-                canvas.FillCircle(center, center, radius - 1.5f, RubberLight);
-                canvas.FillCircle(center, center, rimRadius + 1.5f, Rubber);
+                canvas.FillCircle(center, center, radius - 1.5f * k, RubberLight);
+                canvas.FillCircle(center, center, rimRadius + 1.5f * k, Rubber);
             }
 
             var rimEdge = new Color32(104, 108, 118, 255);
@@ -289,7 +322,7 @@ namespace RachaBrasil.Game
             var capLight = new Color32(236, 240, 244, 255);
             var slot = new Color32(52, 54, 62, 255);
             canvas.FillCircle(center, center, rimRadius, rimEdge);
-            canvas.FillCircle(center, center, rimRadius - (fine ? 1.2f : 0.9f), cap);
+            canvas.FillCircle(center, center, rimRadius - (fine ? 1.2f : 0.9f) * k, cap);
 
             // Anel de furos: também é o que deixa a rotação visível.
             int slots = fine ? 12 : 6;
@@ -299,7 +332,7 @@ namespace RachaBrasil.Game
                 float angle = i * 2f * Mathf.PI / slots;
                 float sx = center + Mathf.Cos(angle) * slotRadius;
                 float sy = center + Mathf.Sin(angle) * slotRadius;
-                if (fine) canvas.FillCircle(sx, sy, 0.9f, slot);
+                if (fine) canvas.FillCircle(sx, sy, 0.9f * k, slot);
                 else canvas.SetPixel(Mathf.FloorToInt(sx), Mathf.FloorToInt(sy), slot);
             }
 
@@ -307,13 +340,13 @@ namespace RachaBrasil.Game
             if (fine)
             {
                 canvas.FillCircle(center, center, rimRadius * 0.26f, cap);
-                canvas.FillCircle(center, center, 1.1f, slot);
+                canvas.FillCircle(center, center, 1.1f * k, slot);
             }
 
             // Marca de giz na lateral do pneu: ajuda a ver a roda girando.
             int c = Mathf.FloorToInt(center);
             var chalk = new Color32(225, 225, 215, 255);
-            int chalkSize = fine ? 2 : 1;
+            int chalkSize = Mathf.RoundToInt((fine ? 2 : 1) * k);
             canvas.FillRect(Mathf.FloorToInt(center + radius * 0.80f) - chalkSize + 1, c - chalkSize + 1, chalkSize, chalkSize, chalk);
             if (slick)
                 canvas.FillRect(Mathf.FloorToInt(center - radius * 0.80f), c - chalkSize + 1, chalkSize, chalkSize, chalk);
@@ -332,12 +365,13 @@ namespace RachaBrasil.Game
             float radius = diameter * 0.5f;
             float rimRadius = radius * (slick ? 0.52f : 0.64f);
             bool fine = radius >= 11f;
+            float k = Mathf.Max(1f, ppu / CarBlueprints.ArtPpu); // detalhes com a espessura do desenho
 
             canvas.FillCircle(center, center, radius, Rubber);
             if (fine)
             {
-                canvas.FillCircle(center, center, radius - 1.5f, RubberLight);
-                canvas.FillCircle(center, center, rimRadius + 1.5f, Rubber);
+                canvas.FillCircle(center, center, radius - 1.5f * k, RubberLight);
+                canvas.FillCircle(center, center, rimRadius + 1.5f * k, Rubber);
             }
 
             var trim = new Color32(206, 210, 218, 255);
@@ -347,8 +381,8 @@ namespace RachaBrasil.Game
             var slot = new Color32(12, 12, 16, 255);
             var capLight = new Color32(236, 240, 244, 255);
             canvas.FillCircle(center, center, rimRadius, trim);
-            canvas.FillCircle(center, center, rimRadius - (fine ? 1.6f : 1.0f), trimDark);
-            canvas.FillCircle(center, center, rimRadius - (fine ? 2.4f : 1.4f), steel);
+            canvas.FillCircle(center, center, rimRadius - (fine ? 1.6f : 1.0f) * k, trimDark);
+            canvas.FillCircle(center, center, rimRadius - (fine ? 2.4f : 1.4f) * k, steel);
             canvas.FillCircle(center, center, rimRadius * 0.62f, steelLight);
 
             // Furos ovais do miolo: também deixam a rotação visível.
@@ -359,16 +393,16 @@ namespace RachaBrasil.Game
                 float angle = i * 2f * Mathf.PI / slots + 0.3f;
                 float sx = center + Mathf.Cos(angle) * slotRadius;
                 float sy = center + Mathf.Sin(angle) * slotRadius;
-                if (fine) canvas.FillCircle(sx, sy, 1.2f, slot);
+                if (fine) canvas.FillCircle(sx, sy, 1.2f * k, slot);
                 else canvas.SetPixel(Mathf.FloorToInt(sx), Mathf.FloorToInt(sy), slot);
             }
 
             canvas.FillCircle(center, center, rimRadius * 0.32f, trim);
-            if (fine) canvas.FillCircle(center - 0.6f, center + 0.6f, rimRadius * 0.14f, capLight);
+            if (fine) canvas.FillCircle(center - 0.6f * k, center + 0.6f * k, rimRadius * 0.14f, capLight);
 
             int c = Mathf.FloorToInt(center);
             var chalk = new Color32(225, 225, 215, 255);
-            int chalkSize = fine ? 2 : 1;
+            int chalkSize = Mathf.RoundToInt((fine ? 2 : 1) * k);
             canvas.FillRect(Mathf.FloorToInt(center + radius * 0.80f) - chalkSize + 1, c - chalkSize + 1, chalkSize, chalkSize, chalk);
             if (slick)
                 canvas.FillRect(Mathf.FloorToInt(center - radius * 0.80f), c - chalkSize + 1, chalkSize, chalkSize, chalk);

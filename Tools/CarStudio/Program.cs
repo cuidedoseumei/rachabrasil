@@ -35,9 +35,11 @@ namespace RachaBrasil.CarStudio
                 if (only != null && car.id != only) continue;
                 CarBlueprint blueprint = CarBlueprints.Find(car.id);
                 PixelCanvas side = ComposeSide(car, false);
-                sides.Add(Scale(side, blueprint != null ? 2 : 4));
+                // Ampliação até 96 px/m no PNG (os projetos já saem nessa resolução; os genéricos têm 24).
+                int baseZoom = blueprint != null ? Mathf.Max(1, Mathf.RoundToInt(96f / CarBlueprints.SidePpu)) : 4;
+                sides.Add(Scale(side, baseZoom));
 
-                int zoom = blueprint != null ? 4 : 8;
+                int zoom = baseZoom * 2;
                 PixelCanvas sheet = Stack(Backdrop, 12 * zoom / 4, Scale(side, zoom),
                     Scale(ComposeSide(car, true), zoom));
                 WritePng(Path.Combine(outDir, car.id + ".png"), sheet);
