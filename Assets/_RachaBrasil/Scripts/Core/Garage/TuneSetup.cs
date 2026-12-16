@@ -199,17 +199,15 @@ namespace RachaBrasil.Garage
 
         /// <summary>
         /// Giro seguro = corte de fábrica + bônus das molas e válvulas (parte de cima) + o MENOR bônus
-        /// entre pistões, bielas e virabrequim (parte de baixo: o mais fraco manda).
+        /// entre pistões, bielas e virabrequim (parte de baixo: o mais fraco manda). Curso mais longo ou
+        /// biela mais curta aceleram o pistão: a parte de baixo perde giro (<see cref="EngineAssembly.RevFactor"/>).
         /// </summary>
         public static float GetSafeRpm(CarBuild build)
         {
-            float rpm = build.car.engine.redlineRpm;
+            float bottom = build.car.engine.redlineRpm + BottomEndRevBonus(build);
+            bottom *= EngineAssembly.RevFactor(build);
             PartData springs = build.GetPart(PartSlot.Molas);
-            if (springs != null) rpm += springs.revLimitBonusRpm;
-            // Virabrequim de curso longo: o pistão anda mais rápido no mesmo giro.
-            PartData crank = build.GetPart(PartSlot.Virabrequim);
-            if (crank != null) rpm -= crank.strokeDeltaMm * SpecialOrders.StrokeRpmPerMm;
-            return rpm + BottomEndRevBonus(build);
+            return bottom + (springs != null ? springs.revLimitBonusRpm : 0f);
         }
 
         private static readonly PartSlot[] RevLimitingSlots = { PartSlot.Pistoes, PartSlot.Bielas, PartSlot.Virabrequim };

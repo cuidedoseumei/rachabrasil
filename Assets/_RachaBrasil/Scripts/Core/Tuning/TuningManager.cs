@@ -20,8 +20,6 @@ namespace RachaBrasil.Tuning
         public bool canInstall;
         /// <summary>Por que não dá para montar ou comprar (null se dá).</summary>
         public string blockedReason;
-        /// <summary>Dá para encomendar esta peça sob medida (<see cref="TuningManager.BuySpecialOrder"/>)?</summary>
-        public bool allowsSpecialOrder;
         /// <summary>Pneu de arrancada: dá para escolher a largura (<see cref="TuningManager.GetTireSize"/>)?</summary>
         public bool allowsTireWidth;
     }
@@ -165,7 +163,7 @@ namespace RachaBrasil.Tuning
 
         /// <summary>
         /// Opções de um slot, da original à mais preparada. As peças sob medida deste carro (montada ou
-        /// guardadas) aparecem logo depois da peça base delas.
+        /// guardadas) vêm no fim, depois do catálogo; o pneu em outra largura vem logo depois do pneu dele.
         /// </summary>
         public List<PartOffer> GetOffers(PartSlot slot)
         {
@@ -191,8 +189,11 @@ namespace RachaBrasil.Tuning
             {
                 parts.Add(catalog[i]);
                 for (int j = 0; j < specials.Count; j++)
-                    if (specials[j].BasePart == catalog[i]) parts.Add(specials[j]);
+                    if (specials[j].IsSizedTire && specials[j].BasePart == catalog[i]) parts.Add(specials[j]);
             }
+
+            for (int j = 0; j < specials.Count; j++)
+                if (specials[j].IsSpecialOrder) parts.Add(specials[j]);
 
             for (int i = 0; i < parts.Count; i++) offers.Add(GetOffer(parts[i]));
             return offers;
@@ -206,12 +207,11 @@ namespace RachaBrasil.Tuning
                 part = part,
                 installed = part == Build.GetPart(part.slot),
                 price = part.GetPrice(Build.car),
-                allowsSpecialOrder = SpecialOrders.Allows(part),
                 allowsTireWidth = TireSizes.Allows(part)
             };
 
             string reason;
-            offer.canInstall = Build.CanInstall(part, out reason);
+            offer.canInstall = CanFit(part, out reason);
             offer.blockedReason = reason;
 
             StoredPart stored = profile != null ? profile.FindStored(Build.instanceId, part) : null;
@@ -270,29 +270,73 @@ namespace RachaBrasil.Tuning
             return new BuildComparison { before = Summary, after = Evaluate(copy) };
         }
 
-        // ------------------------------------------------------------ sob medida
+        // ------------------------------------------------------------ montagem
 
-        /// <summary>A peça sob medida com estas medidas (null se a base não aceita encomenda).</summary>
-        public PartData GetSpecialOrder(PartData basePart, float a, float b)
+        /// <summary>A montagem do motor como está no carro.</summary>
+        public EngineAssembly Assembly
         {
-            return database.GetSpecialOrder(basePart, a, b);
+            get { return EngineAssembly.Of(Build); }
         }
 
-        /// <summary>Preço da encomenda para este carro (a base + 60%; de graça no modo livre).</summary>
-        public int GetSpecialOrderPrice(PartData basePart)
+        /// <summary>
+        /// Dá para montar a peça neste carro? Além das regras do carro, as peças do motor têm de caber
+        /// juntas (<see cref="EngineAssembly"/>): a troca não pode criar um problema que a montagem de
+        /// agora não tem. (Por isso desfazer um kit sempre tem uma ordem que funciona.)
+        /// </summary>
+        public bool CanFit(PartData part, out string reason)
         {
-            if (IsSandbox || basePart == null) return 0;
-            PartData part = database.GetSpecialOrder(basePart, 0f, 0f);
+            if (!Build.CanInstall(part, out reason)) return false;
+            if (part == Build.GetPart(part.slot)) return true;
+            List<AssemblyIssue> added = EngineAssembly.With(Build, part).NewProblems(EngineAssembly.Of(Build));
+            if (added.Count == 0) return true;
+            reason = added[0].text;
+            return false;
+        }
+
+        // ------------------------------------------------------------ sob medida
+
+        /// <summary>A categoria tem encomenda sob medida (a última opção da lista)?</summary>
+        public bool AllowsSpecialOrder(PartSlot slot)
+        {
+            return SpecialOrders.Allows(slot) && database.GetSpecialOrderBase(slot, false) != null;
+        }
+
+        /// <summary>A peça sob medida com este material e estas medidas (null se a categoria não tem encomenda).</summary>
+        public PartData GetSpecialOrder(PartSlot slot, bool billet, float[] values)
+        {
+            return database.GetSpecialOrder(slot, billet, values);
+        }
+
+        /// <summary>A peça anterior na lista, sobre a qual a encomenda cobra +40%.</summary>
+        public PartData GetSpecialOrderBase(PartSlot slot, bool billet)
+        {
+            return database.GetSpecialOrderBase(slot, billet);
+        }
+
+        /// <summary>Preço da encomenda para este carro (a peça anterior + 40%; de graça no modo livre).</summary>
+        public int GetSpecialOrderPrice(PartSlot slot, bool billet)
+        {
+            if (IsSandbox) return 0;
+            PartData part = database.GetSpecialOrder(slot, billet, SpecialOrders.Defaults(slot));
             return part != null ? part.GetPrice(Build.car) : 0;
         }
 
-        /// <summary>Encomenda a peça sob medida e monta na hora (paga +60% sobre a base).</summary>
-        public bool BuySpecialOrder(PartData basePart, float a, float b, out string reason)
+        /// <summary>
+        /// A simulação da encomenda: a montagem do motor com a peça (medidas, taxa, cilindrada) e os
+        /// problemas que impedem fazer a peça para este carro.
+        /// </summary>
+        public EngineAssembly SimulateSpecialOrder(PartData part)
         {
-            PartData part = database.GetSpecialOrder(basePart, a, b);
+            return EngineAssembly.With(Build, part);
+        }
+
+        /// <summary>Encomenda a peça sob medida e monta na hora (paga +40% sobre a peça anterior).</summary>
+        public bool BuySpecialOrder(PartSlot slot, bool billet, float[] values, out string reason)
+        {
+            PartData part = database.GetSpecialOrder(slot, billet, values);
             if (part == null)
             {
-                reason = "Esta peça não tem versão sob medida.";
+                reason = "Esta categoria não tem peça sob medida.";
                 return false;
             }
 
@@ -323,7 +367,7 @@ namespace RachaBrasil.Tuning
         /// </summary>
         public bool BuyOrInstall(PartData part, out string reason)
         {
-            if (!Build.CanInstall(part, out reason)) return false;
+            if (!CanFit(part, out reason)) return false;
             if (Build.GetPart(part.slot) == part)
             {
                 reason = "Esta peça já está montada.";

@@ -220,29 +220,73 @@ namespace RachaBrasil.Career
         /// </summary>
         public const float SpecialOrderMaxAddedRisk = 0.01f;
 
-        /// <summary>Uma medida que o preparador experimenta: sobre a peça montada no slot ou sobre <see cref="baseId"/>.</summary>
+        /// <summary>
+        /// Uma opção que o preparador experimenta: uma ou mais peças sob medida montadas juntas (um kit,
+        /// como o virabrequim de curso longo com os pistões de pino mais alto que ele pede).
+        /// </summary>
         private sealed class OrderChoice
         {
-            public readonly PartSlot slot;
-            public readonly string baseId;
-            public readonly float a;
-            public readonly float b;
+            public readonly PartSlot[] slots;
+            public readonly float[][] values;
 
-            public OrderChoice(PartSlot slot, float a, float b = 0f, string baseId = null)
+            public OrderChoice(PartSlot slot, params object[] keyValues)
             {
-                this.slot = slot;
-                this.a = a;
-                this.b = b;
-                this.baseId = baseId;
+                slots = new[] { slot };
+                values = new[] { SpecialOrders.Values(slot, keyValues) };
             }
+
+            private OrderChoice(PartSlot[] slots, float[][] values)
+            {
+                this.slots = slots;
+                this.values = values;
+            }
+
+            /// <summary>Kit: esta encomenda e mais outra, montadas juntas.</summary>
+            public OrderChoice And(PartSlot slot, params object[] keyValues)
+            {
+                var newSlots = new PartSlot[slots.Length + 1];
+                var newValues = new float[slots.Length + 1][];
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    newSlots[i] = slots[i];
+                    newValues[i] = values[i];
+                }
+
+                newSlots[slots.Length] = slot;
+                newValues[slots.Length] = SpecialOrders.Values(slot, keyValues);
+                return new OrderChoice(newSlots, newValues);
+            }
+        }
+
+        private static OrderChoice Pistons(float compression)
+        {
+            return new OrderChoice(PartSlot.Pistoes, "cr", compression);
+        }
+
+        private static OrderChoice OrderCam(float duration, float lift)
+        {
+            return new OrderChoice(PartSlot.Comando, "dur", duration, "lift", lift);
+        }
+
+        private static OrderChoice Turbo(int count, float wheelMm, float ar)
+        {
+            return new OrderChoice(PartSlot.Turbina, "count", count, "wheel", wheelMm, "ar", ar);
+        }
+
+        /// <summary>Virabrequim de curso longo com os pistões que sobem o pino metade do curso a mais.</summary>
+        private static OrderChoice Stroker(float strokeMm, float compression)
+        {
+            return new OrderChoice(PartSlot.Virabrequim, "stroke", strokeMm)
+                .And(PartSlot.Pistoes, "cr", compression, "pin", -strokeMm * 0.5f);
         }
 
         /// <summary>
         /// O que cada nível de preparação encomenda sob medida, componente por componente (cada grupo é um
-        /// componente; o preparador fica com a melhor medida do grupo, ou com a peça de prateleira).
-        ///   Aspirado: comando mais longo, válvulas maiores, pistões de taxa alta (o álcool aguenta).
-        ///   Turbo: pistões de taxa baixa (aguentam mais pressão), roda e carcaça da turbina, bicos.
-        ///   Bólido: tudo isso e o virabrequim de curso longo (stroker).
+        /// componente; o preparador fica com a melhor opção do grupo, ou com a peça de prateleira). Sempre
+        /// forjado: billet tiraria o rival das categorias de rua.
+        ///   Aspirado: comando mais bravo, válvulas maiores, pistões de taxa alta (o álcool aguenta).
+        ///   Turbo: pistões de taxa baixa (aguentam mais pressão), turbina sob medida, bicos.
+        ///   Bólido: tudo isso e o virabrequim de curso longo com pistões compensados (stroker).
         /// </summary>
         private static OrderChoice[][] SpecialOrderPlan(CarPrep prep)
         {
@@ -251,46 +295,37 @@ namespace RachaBrasil.Career
                 case CarPrep.Mexido:
                     return new[]
                     {
-                        new[] { new OrderChoice(PartSlot.Comando, 4f), new OrderChoice(PartSlot.Comando, 8f) }
+                        new[] { OrderCam(276f, 10.5f), OrderCam(282f, 11f) }
                     };
                 case CarPrep.AspiradoForte:
                     return new[]
                     {
-                        new[]
-                        {
-                            new OrderChoice(PartSlot.Pistoes, 1f, 0f, "pistoes_hipereuteticos"),
-                            new OrderChoice(PartSlot.Pistoes, 1.5f, 0f, "pistoes_hipereuteticos"),
-                            new OrderChoice(PartSlot.Pistoes, 1.5f, 0.5f, "pistoes_hipereuteticos")
-                        },
-                        new[] { new OrderChoice(PartSlot.Cabecote, 1f), new OrderChoice(PartSlot.Cabecote, 2f) },
-                        new[] { new OrderChoice(PartSlot.Comando, 4f), new OrderChoice(PartSlot.Comando, 8f) }
+                        new[] { Pistons(1f), Pistons(1.5f), new OrderChoice(PartSlot.Pistoes, "cr", 1.5f, "bore", 0.5f) },
+                        new[] { new OrderChoice(PartSlot.Cabecote, "valve", 0.5f), new OrderChoice(PartSlot.Cabecote, "valve", 1f) },
+                        new[] { OrderCam(300f, 12f), OrderCam(316f, 12f) }
                     };
                 case CarPrep.TurboDeRua:
                     return new[]
                     {
-                        new[] { new OrderChoice(PartSlot.Pistoes, -1f), new OrderChoice(PartSlot.Pistoes, -2f) },
-                        new[] { new OrderChoice(PartSlot.Turbina, 1f), new OrderChoice(PartSlot.Turbina, 0f, -1f),
-                                new OrderChoice(PartSlot.Turbina, 1f, 1f) },
-                        new[] { new OrderChoice(PartSlot.Bicos, 20f) }
+                        new[] { Pistons(-1f), Pistons(-2f) },
+                        new[] { Turbo(1, 54f, 0.70f), Turbo(1, 58f, 0.76f), Turbo(1, 62f, 0.82f) },
+                        new[] { new OrderChoice(PartSlot.Bicos, "lb", 100f, "per", 1f), new OrderChoice(PartSlot.Bicos, "lb", 140f, "per", 1f) }
                     };
                 case CarPrep.TurboForte:
                     return new[]
                     {
-                        new[] { new OrderChoice(PartSlot.Pistoes, -1f), new OrderChoice(PartSlot.Pistoes, -2f) },
-                        new[] { new OrderChoice(PartSlot.Turbina, 1f), new OrderChoice(PartSlot.Turbina, 2f),
-                                new OrderChoice(PartSlot.Turbina, 1f, 1f) },
-                        new[] { new OrderChoice(PartSlot.Cabecote, 1f), new OrderChoice(PartSlot.Cabecote, 2f) },
-                        new[] { new OrderChoice(PartSlot.Comando, 4f) }
+                        new[] { Pistons(-1f), Pistons(-2f) },
+                        new[] { Turbo(1, 66f, 0.82f), Turbo(1, 72f, 0.82f), Turbo(1, 78f, 0.88f) },
+                        new[] { new OrderChoice(PartSlot.Cabecote, "valve", 0.5f), new OrderChoice(PartSlot.Cabecote, "valve", 1f) },
+                        new[] { OrderCam(300f, 12f) }
                     };
                 case CarPrep.Bolido:
                     return new[]
                     {
-                        new[] { new OrderChoice(PartSlot.Pistoes, -1f), new OrderChoice(PartSlot.Pistoes, -2f) },
-                        new[] { new OrderChoice(PartSlot.Virabrequim, 4f), new OrderChoice(PartSlot.Virabrequim, 6f) },
-                        new[] { new OrderChoice(PartSlot.Turbina, 2f), new OrderChoice(PartSlot.Turbina, 2f, 1f),
-                                new OrderChoice(PartSlot.Turbina, 3f, 1f) },
-                        new[] { new OrderChoice(PartSlot.Cabecote, 1f), new OrderChoice(PartSlot.Cabecote, 2f) },
-                        new[] { new OrderChoice(PartSlot.Comando, 4f), new OrderChoice(PartSlot.Comando, 8f) }
+                        new[] { Pistons(-1f), Pistons(-2f), Stroker(4f, -1f), Stroker(6f, -1f) },
+                        new[] { Turbo(1, 82f, 0.88f), Turbo(1, 88f, 0.94f), Turbo(2, 72f, 0.82f), Turbo(2, 78f, 0.82f) },
+                        new[] { new OrderChoice(PartSlot.Cabecote, "valve", 0.5f), new OrderChoice(PartSlot.Cabecote, "valve", 1f) },
+                        new[] { OrderCam(300f, 12f), OrderCam(316f, 12f) }
                     };
                 default:
                     return new OrderChoice[0][];
@@ -324,18 +359,33 @@ namespace RachaBrasil.Career
             for (int g = 0; g < plan.Length; g++)
             {
                 OrderChoice[] group = plan[g];
-                PartSlot slot = group[0].slot;
-                PartData keep = build.GetPart(slot);
+                // As peças que o grupo pode trocar: guardadas para voltar se nada compensar.
+                var touched = new List<PartSlot>();
+                for (int c = 0; c < group.Length; c++)
+                    for (int k = 0; k < group[c].slots.Length; k++)
+                        if (!touched.Contains(group[c].slots[k])) touched.Add(group[c].slots[k]);
+                var keep = new PartData[touched.Count];
+                for (int k = 0; k < touched.Count; k++) keep[k] = build.GetPart(touched[k]);
                 float keepRev = build.tune.revLimitRpm;
-                PartData bestPart = null;
+                PartData[] bestParts = null;
                 float bestRev = keepRev;
 
                 for (int c = 0; c < group.Length; c++)
                 {
                     OrderChoice choice = group[c];
-                    PartData basePart = choice.baseId != null ? database.GetPart(choice.baseId) : (keep != null ? keep.BasePart : null);
-                    PartData custom = database.GetSpecialOrder(basePart, choice.a, choice.b);
-                    if (custom == null || !build.Install(custom)) continue;
+                    for (int k = 0; k < touched.Count; k++)
+                        if (keep[k] != null) build.Install(keep[k]);
+
+                    var custom = new PartData[choice.slots.Length];
+                    bool ok = true;
+                    for (int k = 0; k < choice.slots.Length && ok; k++)
+                    {
+                        custom[k] = database.GetSpecialOrder(choice.slots[k], false, choice.values[k]);
+                        ok = custom[k] != null && build.Install(custom[k]);
+                    }
+
+                    // A montagem tem de fechar: o preparador não manda fazer peça que não cabe.
+                    if (!ok || !EngineAssembly.Of(build).Feasible) continue;
                     if (revsToSafe) build.tune.revLimitRpm = TuningRules.GetSafeRpm(build);
                     TuningRules.ClampTune(build);
 
@@ -344,22 +394,20 @@ namespace RachaBrasil.Career
                     if (score < bestScore - SpecialOrderMinGainSec && risk <= maxRisk)
                     {
                         bestScore = score;
-                        bestPart = custom;
+                        bestParts = custom;
                         bestRev = build.tune.revLimitRpm;
                     }
                 }
 
-                // Fica com a melhor encomenda do componente, ou volta a peça de antes.
-                if (bestPart != null)
+                // Fica com a melhor encomenda do componente, ou volta as peças de antes.
+                for (int k = 0; k < touched.Count; k++)
+                    if (keep[k] != null) build.Install(keep[k]);
+                build.tune.revLimitRpm = keepRev;
+                if (bestParts != null)
                 {
-                    build.Install(bestPart);
+                    for (int k = 0; k < bestParts.Length; k++) build.Install(bestParts[k]);
                     build.tune.revLimitRpm = bestRev;
-                    ordered++;
-                }
-                else if (keep != null)
-                {
-                    build.Install(keep);
-                    build.tune.revLimitRpm = keepRev;
+                    ordered += bestParts.Length;
                 }
 
                 TuningRules.ClampTune(build);

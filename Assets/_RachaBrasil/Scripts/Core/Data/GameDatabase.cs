@@ -98,7 +98,7 @@ namespace RachaBrasil.Data
         }
 
         /// <summary>
-        /// A peça do ID. Peças sob medida ("comando_272~so:6:0") são refeitas a partir da base e das
+        /// A peça do ID. Peças sob medida ("virabrequim_billet~so:stroke=6") são refeitas a partir da base e das
         /// medidas do ID, e o mesmo ID devolve sempre a mesma instância.
         /// </summary>
         public PartData GetPart(string id)
@@ -138,25 +138,38 @@ namespace RachaBrasil.Data
             return part;
         }
 
-        /// <summary>A peça sob medida feita sobre <paramref name="basePart"/> com estas medidas (sempre a mesma instância).</summary>
-        public PartData GetSpecialOrder(PartData basePart, float a, float b)
+        /// <summary>A peça base da encomenda desta categoria no material (a última do catálogo); null se não tem.</summary>
+        public PartData GetSpecialOrderBase(PartSlot slot, bool billet)
         {
-            if (!SpecialOrders.Allows(basePart)) return null;
-            return GetSpecialOrderById(SpecialOrders.MakeId(basePart, a, b));
+            string id = SpecialOrders.BaseId(slot, billet);
+            return id != null ? GetPart(id) : null;
+        }
+
+        /// <summary>A peça sob medida desta categoria, no material e nas medidas pedidas (sempre a mesma instância).</summary>
+        public PartData GetSpecialOrder(PartSlot slot, bool billet, float[] values)
+        {
+            PartData basePart = GetSpecialOrderBase(slot, billet);
+            if (basePart == null) return null;
+            return GetSpecialOrderById(SpecialOrders.MakeId(basePart, values));
         }
 
         private PartData GetSpecialOrderById(string id)
         {
+            EnsureIndex();
             if (specialOrdersById == null) specialOrdersById = new Dictionary<string, PartData>();
             PartData part;
             if (specialOrdersById.TryGetValue(id, out part)) return part;
 
             string baseId;
+            Dictionary<string, float> values;
             float a, b;
-            if (!SpecialOrders.TryParseId(id, out baseId, out a, out b)) return null;
+            bool legacy;
+            if (!SpecialOrders.TryParseId(id, out baseId, out values, out a, out b, out legacy)) return null;
             PartData basePart;
             if (!partsById.TryGetValue(baseId, out basePart)) return null;
-            part = SpecialOrders.Create(basePart, a, b);
+            part = legacy
+                ? SpecialOrders.CreateLegacy(basePart, a, b)
+                : SpecialOrders.Create(basePart, SpecialOrders.ValuesFrom(basePart.slot, values));
             if (part == null) return null;
 
             // O ID normalizado (medidas encaixadas no passo) e o pedido apontam para a mesma peça.
