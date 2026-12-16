@@ -39,6 +39,7 @@ namespace RachaBrasil.Game
         private readonly List<Action> navigation = new List<Action>();
         private readonly Dictionary<string, CarBuild> sandboxCars = new Dictionary<string, CarBuild>();
         private readonly Dictionary<string, DynoResult> pinnedDynos = new Dictionary<string, DynoResult>();
+        private readonly RunLogBook logBook = new RunLogBook();
 
         private Dialog dialog;
         private string toastText;
@@ -579,6 +580,18 @@ namespace RachaBrasil.Game
             }
 
             return build;
+        }
+
+        /// <summary>As últimas puxadas gravadas pelo datalogger, por carro (só enquanto o jogo está aberto).</summary>
+        public RunLogBook Logs
+        {
+            get { return logBook; }
+        }
+
+        /// <summary>Guarda a gravação de uma puxada do carro.</summary>
+        public void KeepRunLog(CarBuild build, RunLog log)
+        {
+            if (build != null && log != null) logBook.Add(build.instanceId, log);
         }
 
         /// <summary>Curva de dinamômetro fixada para comparar (por carro).</summary>

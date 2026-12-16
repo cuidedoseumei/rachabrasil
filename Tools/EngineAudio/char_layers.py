@@ -307,6 +307,37 @@ CHARS = {
             },
         },
     },
+    # Lancer Evolution IX 2006 (Mitsubishi 4G63T 2.0 turbo com MIVEC): DOHC 16V, comandos e eixos de
+    # balanceamento tocados por correia dentada, tuchos hidráulicos (o "tique de tucho" do 4G63 é
+    # conhecido), injeção multiponto com o ar vindo da turbina e do intercooler, ventoinha elétrica.
+    # O assobio da turbina e a válvula de alívio o jogo já toca à parte (GameAudio), não entram aqui
+    "lancerao_evo": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        # duas correias (comandos e eixos de balanceamento): zumbido um pouco mais presente que o
+        # dos japoneses aspirados (22 dentes: estimativa)
+        "belt": {"teeth": 22, "db": (-30, -28, -27), "noise": 0.55},
+        "variants": {
+            "original": {
+                # tuchos hidráulicos: tique baixo, mas audível no bloco de ferro
+                "valves": {"db": (-35, -37, -39), "tone": (2600, 4600)},
+                # caixa de ar fechada antes da turbina: a admissão quase não aparece, só o ar
+                # passando pela borboleta com o pé embaixo, um pouco mais no giro alto
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.28, "honk": 0.3, "hiss": 0.55,
+                          "hiss_lp": 4500, "db_load": (-36, -32, -28), "db_coast": (-48, -46, -44)},
+            },
+            "esportivo": {
+                # comandos mais bravos, ainda com tucho hidráulico
+                "valves": {"db": (-32, -34, -36), "tone": (3000, 5200)},
+                # filtro cônico aberto na entrada da turbina: chiado de ar forte que cresce com o
+                # giro, quase sem ronco de duto (a turbina fica entre o filtro e os cilindros)
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.28, "honk": 0.5, "hiss": 0.75,
+                          "hiss_lp": 5500, "db_load": (-27, -22, -17), "db_coast": (-44, -42, -40)},
+                # comandos maiores num turbo de rua: lenta só um pouco irregular
+                "lope": {"depth_load": 0.08, "depth_coast": 0.18, "miss": 0.25, "timing": 0.025},
+            },
+        },
+    },
 }
 
 

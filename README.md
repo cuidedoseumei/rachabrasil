@@ -144,6 +144,11 @@ O que conferir:
   na FT-600, ponto e rotação por tempo depois da largada e pressão por marcha. Mistura pobre dá
   potência e detonação, rica protege e perde força. "Gerar mapa padrão" volta tudo ao começo, que anda
   igual ao carro sem mexer nos mapas.
+- O bloco **DATALOGGER** da tela da injeção (e o botão DATALOGGER no resultado da corrida) mostra
+  a puxada gravada: rotação, pressão, lambda, ponto, detonação, bicos, patinação e mais, desde o
+  2-step até a chegada. Arraste no gráfico para ler os valores, compare duas puxadas e use "Simular
+  puxada com o mapa atual" para testar o mapa sem ir à pista. As leituras ao lado apontam mistura
+  pobre, detonação, bicos no limite e patinada, e levam o cursor até o ponto.
 
 ## Build de teste para navegador (WebGL)
 
@@ -209,6 +214,10 @@ O terminal lista quais carros já têm projeto. O passo a passo para fazer um ca
 | Golzera Quadrado AP (1989) | Uninho Bota (1990) |
 |---|---|
 | ![Golzera](docs/previa/19_golzera_projeto.png) | ![Uninho](docs/previa/20_uninho_projeto.png) |
+
+| Civiczão VTi (1994) | Lancerão Evo (2006) |
+|---|---|
+| ![Civiczão](docs/previa/21_civic_projeto.png) | ![Lancerão](docs/previa/22_lancer_projeto.png) |
 
 ## Exemplo de uso do motor de física
 

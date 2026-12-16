@@ -622,6 +622,24 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void PlayersRun_IsLogged_FromTheTwoStepToTheFinish()
+        {
+            var session = new DragRaceSession(Setup("velopark", RaceDistance.M402, TestGarage.GolzeraTurbo(1.6f, true),
+                TestGarage.Build("kadettao_gsi")));
+            RaceResult result = Drive(session, new TestDriver());
+
+            RunLog log = session.PlayerLog;
+            Assert.IsNotNull(log);
+            Assert.IsFalse(log.simulated);
+            Assert.AreEqual(result.Player.finished, log.finished);
+            Assert.AreEqual(result.Player.elapsedTime, log.elapsedTime, 0.0001f);
+            Assert.AreEqual(result.Player.time60ft, log.time60ft, 0.0001f);
+            Assert.Less(log.StartTime, 0f, "Grava o alinhamento");
+            Assert.Greater(log.EndTime, log.elapsedTime, "Continua um pouco depois da chegada");
+            Assert.Greater(log.Count, 300);
+        }
+
+        [Test]
         public void RunToEnd_SkipsTheWait_WhenThePlayerAlreadyStopped()
         {
             var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,

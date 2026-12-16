@@ -4,7 +4,7 @@ Experimentos para trocar o som de motor sintetizado do jogo (`SoundSynth.CreateE
 gerados ou gravados. O jogo usa 6 laços por motor: faixas de 1500, 3500 e 7000 rpm, cada uma com pé
 embaixo (`carga`) e pé fora (`solto`). Os scripts geram esses mesmos 6 laços, no mesmo giro e duração.
 
-Carros feitos com o [enginesound](https://github.com/DasEtwas/enginesound) (MIT): Fusqueta 1600, Chevettão Tubarão, Opalão 4100, Mavericão V8, Dodjão Charger, Golzera Quadrado AP, Uninho Bota, Kadettão GSi e Civiczão VTi,
+Carros feitos com o [enginesound](https://github.com/DasEtwas/enginesound) (MIT): Fusqueta 1600, Chevettão Tubarão, Opalão 4100, Mavericão V8, Dodjão Charger, Golzera Quadrado AP, Uninho Bota, Kadettão GSi, Civiczão VTi e Lancerão Evo,
 cada um nas variantes `original` e `esportivo`. As medidas de cada motor estão em `esc_configs.py`.
 
 ## Como refazer
@@ -17,7 +17,7 @@ cargo build --release --no-default-features --manifest-path /tmp/enginesound/Car
 python3 -m venv /tmp/ea && /tmp/ea/bin/pip install numpy scipy soundfile librosa
 
 # 1. laços atuais do jogo (referência de volume e comparação)
-# (último número: cilindros do carro; 4 no Fusca, no Chevette, no Gol, no Uno, no Kadett e no Civic, 6 no Opala, 8 no Maverick e no Dodge)
+# (último número: cilindros do carro; 4 no Fusca, no Chevette, no Gol, no Uno, no Kadett, no Civic e no Lancer, 6 no Opala, 8 no Maverick e no Dodge)
 dotnet run -c Release --project Tools/EngineAudio/SynthDump -- /tmp/ea_out/synth 4
 # 2. configs .esc (todos os carros de esc_configs.py, ou só os ids passados)
 python3 Tools/EngineAudio/esc_configs.py /tmp/ea_esc chevettao_tubarao

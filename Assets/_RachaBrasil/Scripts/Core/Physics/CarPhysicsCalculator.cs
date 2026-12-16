@@ -145,6 +145,7 @@ namespace RachaBrasil.Physics
 
             s.displacementL = engine.DisplacementLiters * displacementMult;
             s.idleRpm = engine.idleRpm;
+            s.stockPeakTorqueRpm = engine.naPeakTorqueRpm;
             s.airflowMult = airflow;
             s.peakTorqueKgfmNa = engine.naPeakTorqueKgfm * airflow * displacementMult * compressionMult;
             s.peakTorqueRpm = engine.naPeakTorqueRpm + bandShift * 0.7f;

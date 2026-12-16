@@ -97,6 +97,8 @@ namespace RachaBrasil.Physics
                     : 1f + PhysicsConstants.TwoStepSpoolPerRetardDeg * ecu.twoStepRetardDeg;
                 s.twoStepHeat = TwoStepHeat(ecu.twoStepRetardDeg, ecu.twoStepEnrichPct) /
                                 TwoStepHeat(EcuMap.DefaultTwoStepRetardDeg, EcuMap.DefaultTwoStepEnrichPct);
+                s.twoStepRetardDeg = ecu.twoStepRetardDeg;
+                s.twoStepEnrichPct = ecu.twoStepEnrichPct;
             }
 
             if (limits.HasAdvancedEcu)
@@ -262,7 +264,25 @@ namespace RachaBrasil.Physics
             float lean;
             EngineTorqueKgfm(s, rpm, boostBar, 1f, out lean);
             float fuelPct = EcuFuelPct(s, rpm, boostBar);
+            float timing = EcuTimingDeg(s, rpm, boostBar);
+            return new EcuReadout
+            {
+                lambda = LambdaFor(s, fuelPct) / Mathf.Max(0.05f, 1f - lean),
+                timingDeg = timing,
+                timingVsDefaultDeg = timing - EcuBaseIgnitionDeg(s, rpm),
+                injectorDuty = InjectorDuty(s, rpm, boostBar, fuelPct, 1f),
+                knockDeg = KnockIndexDeg(s, rpm, boostBar, lean, 0f),
+                powerFactor = MixturePowerMult(s, fuelPct) * TimingMult(timing)
+            };
+        }
 
+        /// <summary>
+        /// Uso dos bicos (1 = vazão máxima) num giro, pressão e borboleta: o ar que o motor puxa vira
+        /// pedido de combustível, mais a compensação do mapa.
+        /// </summary>
+        public static float InjectorDuty(VehicleSpec s, float rpm, float boostBar, float fuelPct, float throttle)
+        {
+            if (s.fuelFlowCapCv <= 0f) return 0f;
             float airTorque = NaturalTorqueKgfm(s, rpm);
             float manifoldBar = s.ambientPressureBar + (s.hasTurbo ? Mathf.Max(0f, boostBar) : 0f);
             float pressureRatio = manifoldBar / PhysicsConstants.SeaLevelPressureBar;
@@ -270,18 +290,8 @@ namespace RachaBrasil.Physics
             if (s.hasTurbo) airTorque *= PhysicsConstants.TurboBackpressureMult;
             float airPowerCv = PowerCv(airTorque, rpm);
             if (s.hasTurbo) airPowerCv = Mathf.Min(airPowerCv, s.turboFlowCapCv);
-            float demand = airPowerCv * s.fuelFlowFactor * (1f + fuelPct * 0.01f);
-
-            float timing = EcuTimingDeg(s, rpm, boostBar);
-            return new EcuReadout
-            {
-                lambda = LambdaFor(s, fuelPct) / Mathf.Max(0.05f, 1f - lean),
-                timingDeg = timing,
-                timingVsDefaultDeg = timing - EcuBaseIgnitionDeg(s, rpm),
-                injectorDuty = s.fuelFlowCapCv > 0f ? demand / s.fuelFlowCapCv : 0f,
-                knockDeg = KnockIndexDeg(s, rpm, boostBar, lean, 0f),
-                powerFactor = MixturePowerMult(s, fuelPct) * TimingMult(timing)
-            };
+            float demand = airPowerCv * s.fuelFlowFactor * (1f + fuelPct * 0.01f) * Mathf.Clamp01(throttle);
+            return demand / s.fuelFlowCapCv;
         }
 
         /// <summary>Pior índice de detonação ao longo do giro com a pressão do mapa cheia.</summary>

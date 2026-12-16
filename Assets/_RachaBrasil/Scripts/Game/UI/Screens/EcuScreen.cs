@@ -128,7 +128,8 @@ namespace RachaBrasil.Game
             new Color(0.62f, 0.16f, 0.18f, 1f),
             new Color(0.18f, 0.52f, 0.36f, 1f),
             new Color(0.42f, 0.30f, 0.62f, 1f),
-            new Color(0.32f, 0.34f, 0.40f, 1f)
+            new Color(0.32f, 0.34f, 0.40f, 1f),
+            new Color(0.10f, 0.55f, 0.58f, 1f)
         };
 
         private readonly TuningManager workshop;
@@ -338,25 +339,37 @@ namespace RachaBrasil.Game
 
         private void DrawMenu(Rect rect)
         {
-            const int columns = 3;
+            // Primeira fileira: os quatro primeiros grupos de funções; segunda: o último grupo, o dinamômetro
+            // e o datalogger.
+            const int tileCount = 7;
+            const int firstRow = 4;
             const float gap = 12f;
             float footer = 56f;
-            float tileWidth = (rect.width - gap * (columns - 1)) / columns;
             float tileHeight = Mathf.Min(150f, (rect.height - footer - gap * 2f) / 2f);
+            int dynoIndex = CategoryTitles.Length;
+            int logIndex = dynoIndex + 1;
 
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < tileCount; i++)
             {
-                int column = i % columns;
-                int row = i / columns;
+                int row = i < firstRow ? 0 : 1;
+                int columns = row == 0 ? firstRow : tileCount - firstRow;
+                int column = row == 0 ? i : i - firstRow;
+                float tileWidth = (rect.width - gap * (columns - 1)) / columns;
                 var tile = new Rect(rect.x + column * (tileWidth + gap), rect.y + row * (tileHeight + gap), tileWidth, tileHeight);
-                bool isDyno = i == CategoryTitles.Length;
-                string title = isDyno ? "DINAMÔMETRO" : CategoryTitles[i];
-                string hint = isDyno ? "Puxar o carro no rolo e ver a curva" : CategoryHints[i];
+                string title = i == dynoIndex ? "DINAMÔMETRO" : i == logIndex ? "DATALOGGER" : CategoryTitles[i];
+                string hint = i == dynoIndex ? "Puxar o carro no rolo e ver a curva"
+                    : i == logIndex ? "Gráficos das puxadas: lambda, ponto, pressão..."
+                    : CategoryHints[i];
                 if (Tile(tile, title, hint, TileColors[i], TileGlyph(i)))
                 {
-                    if (isDyno)
+                    if (i == dynoIndex)
                     {
                         App.Push(new DynoScreen(build, workshop.ReferenceTrack, workshop.IsSandbox ? "Modo livre" : "Carreira"));
+                    }
+                    else if (i == logIndex)
+                    {
+                        App.Push(new DataloggerScreen(build, workshop.ReferenceTrack, workshop.ReferenceDistance,
+                            workshop.IsSandbox ? "Modo livre" : "Carreira"));
                     }
                     else
                     {
@@ -394,7 +407,8 @@ namespace RachaBrasil.Game
                 case 2: return "2-S";
                 case 3: return "BAR";
                 case 4: return "RPM";
-                default: return "DYN";
+                case 5: return "DYN";
+                default: return "LOG";
             }
         }
 
@@ -687,10 +701,9 @@ namespace RachaBrasil.Game
         /// </summary>
         private float BaseIgnitionDeg(float rpm, int cell)
         {
-            float top = build.HasTurbo ? 24f : 32f;
-            float t = Mathf.InverseLerp(build.car.engine.idleRpm, build.car.engine.naPeakTorqueRpm, rpm);
+            float reference = EcuMap.ReferenceIgnitionDeg(build.HasTurbo, build.car.engine.idleRpm, build.car.engine.naPeakTorqueRpm, rpm);
             float generated = Ecu.HasBaseMap && cell >= 0 && cell < Ecu.baseIgnitionByRpmDeg.Length ? Ecu.baseIgnitionByRpmDeg[cell] : 0f;
-            return Mathf.Round((Mathf.Lerp(12f, top, t) + generated) * 2f) / 2f;
+            return Mathf.Round((reference + generated) * 2f) / 2f;
         }
 
         private TableDef IgnitionRpmTable(VehicleSpec spec, EcuMap ecu)

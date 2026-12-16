@@ -293,6 +293,17 @@ namespace RachaBrasil.Garage
             return axis;
         }
 
+        /// <summary>
+        /// Ponto de referência (graus antes do PMS) que as telas somam ao ponto relativo da física para
+        /// mostrar graus absolutos, como no módulo: sobe de 12° na lenta até 24° (turbo) ou 32°
+        /// (aspirado) no pico de torque original. Só exibição: a física trabalha com o relativo.
+        /// </summary>
+        public static float ReferenceIgnitionDeg(bool turbo, float idleRpm, float stockPeakTorqueRpm, float rpm)
+        {
+            float t = Mathf.InverseLerp(idleRpm, stockPeakTorqueRpm, rpm);
+            return Mathf.Lerp(12f, turbo ? 24f : 32f, t);
+        }
+
         /// <summary>Interpolação linear numa tabela 1D (fora do eixo vale o valor da ponta).</summary>
         public static float Interpolate(float[] axis, float[] values, float x)
         {

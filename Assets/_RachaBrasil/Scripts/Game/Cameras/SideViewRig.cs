@@ -21,26 +21,13 @@ namespace RachaBrasil.Game
         private const float BaseOrthoSize = 4.6f;
         private const float MaxOrthoSize = 6.6f;
         private const float CameraCenterY = 1.0f;
+        private const float ResultRiseM = 0.7f;
 
-        // Ordem de desenho (quanto maior, mais na frente).
-        private const int OrderSky = -100;
-        private const int OrderSkyline = -90;
-        private const int OrderStands = -80;
-        private const int OrderWall = -60;
-        private const int OrderRoad = -50;
-        private const int OrderRoadPaint = -45;
+        // Ordem de desenho (quanto maior, mais na frente). O cenário usa SceneryOrder.
+        private const int OrderRoadPaint = SceneryOrder.RoadPaint;
         private const int OrderFarLane = 10;
         private const int OrderTree = 30;
         private const int OrderNearLane = 50;
-        private const int OrderForeground = 90;
-
-        private sealed class ParallaxLayer
-        {
-            public Transform transform;
-            public float factor;
-            public float tileWidth;
-            public float y;
-        }
 
         private sealed class SideCar
         {
@@ -53,14 +40,18 @@ namespace RachaBrasil.Game
             public SpriteRenderer flame;
         }
 
-        private readonly List<ParallaxLayer> layers = new List<ParallaxLayer>();
+        private readonly SceneryView scenery = new SceneryView();
         private readonly List<SideCar> cars = new List<SideCar>();
         private SpriteRenderer[] smokeRenderers;
         private Transform world;
-        private Transform sky;
+        private Color carTint = Color.white;
+        private float cameraX;
+        private float viewWidth = 16f;
+        private float viewHeight = 9f;
         private TreeView tree;
         private float orthoSize = BaseOrthoSize;
         private float lead = 2.5f;
+        private float rise;
 
         public Camera Camera { get; private set; }
 
@@ -97,110 +88,39 @@ namespace RachaBrasil.Game
         {
             EnsureCamera();
             if (world != null) Destroy(world.gameObject);
-            if (sky != null) Destroy(sky.gameObject);
-            layers.Clear();
             cars.Clear();
 
             world = new GameObject("Pista").transform;
             world.SetParent(transform, false);
 
             TrackData track = session.Setup.track;
-            bool noPrep = track.isNoPrep;
-            bool night = SceneKit.IsNight(track);
             float distance = session.RaceDistanceM;
             float shutdownEnd = distance + session.ShutdownLengthM;
-            float roadStart = -60f;
-            float roadEnd = shutdownEnd + 80f;
-            float roadLength = roadEnd - roadStart;
-            float roadMiddle = (roadStart + roadEnd) * 0.5f;
-            float roadHalf = TrackLayout.RoadHalfWidthM * DepthScale;
-            float roadHeight = roadHalf * 2f;
-            int roadPixels = Mathf.RoundToInt(roadHeight * PlaceholderArt.SidePpu);
-            string suffix = noPrep ? "_noprep" : "_oficial";
+            var context = new SceneryContext
+            {
+                raceDistanceM = distance,
+                shutdownEndM = shutdownEnd,
+                roadStartM = -60f,
+                roadEndM = shutdownEnd + 80f
+            };
 
-            Camera.backgroundColor = night ? new Color32(44, 38, 72, 255) : new Color32(196, 224, 240, 255);
+            // ---- cenário da pista (céu, fundo, arquibancada, chão, placas, gente)
+            scenery.Build(world, Camera, track, context);
+            carTint = scenery.CarTint;
 
-            // ---- céu (acompanha a câmera)
-            Sprite skySprite = PlaceholderArt.Cached("sky" + (night ? "_noite" : "_dia"),
-                () => PlaceholderArt.DrawSky(night), 1f, new Vector2(0.5f, 0.5f));
-            SpriteRenderer skyRenderer = SceneKit.Sprite(Camera.transform, "Céu", skySprite, OrderSky);
-            skyRenderer.transform.localPosition = new Vector3(0f, 0f, 20f);
-            sky = skyRenderer.transform;
-
-            // ---- fundo em parallax
-            float wallTop = roadHalf + TrackLayout.WallHeightM;
-            Sprite skyline = PlaceholderArt.Cached("skyline" + (night ? "_noite" : "_dia"),
-                () => PlaceholderArt.DrawSkyline(night), 10f, new Vector2(0.5f, 0f));
-            AddLayer("Horizonte", skyline, 0.90f, 24f, wallTop + 0.4f, OrderSkyline);
-
-            Sprite stands = PlaceholderArt.Cached("stands" + suffix,
-                () => PlaceholderArt.DrawStands(noPrep), 32f, new Vector2(0.5f, 0f));
-            AddLayer("Arquibancada", stands, 0.30f, 6f, wallTop - 0.05f, OrderStands);
-
-            // ---- pista, mureta e a faixa da frente (paradas no mundo)
-            Sprite asphalt = PlaceholderArt.Cached("asphalt" + suffix + roadPixels,
-                () => PlaceholderArt.DrawAsphaltTile(noPrep, roadPixels, TrackLayout.RoadHalfWidthM, TrackLayout.LaneLateralM),
-                PlaceholderArt.SidePpu, new Vector2(0.5f, 0.5f));
-            SpriteRenderer road = SceneKit.Tiled(world, "Asfalto", asphalt, new Vector2(roadLength, roadHeight), OrderRoad);
-            road.transform.localPosition = new Vector3(roadMiddle, 0f, 0f);
-
-            Sprite wallSprite = PlaceholderArt.Cached("wall" + suffix, () => PlaceholderArt.DrawWallTile(noPrep),
-                PlaceholderArt.SidePpu, new Vector2(0.5f, 0f));
-            SpriteRenderer wall = SceneKit.Tiled(world, "Mureta", wallSprite,
-                new Vector2(roadLength, TrackLayout.WallHeightM), OrderWall);
-            wall.transform.localPosition = new Vector3(roadMiddle, roadHalf, 0f);
-
-            Sprite apronSprite = PlaceholderArt.Cached("apron" + suffix, () => PlaceholderArt.DrawApronTile(noPrep),
-                PlaceholderArt.SidePpu, new Vector2(0.5f, 1f));
-            SpriteRenderer apron = SceneKit.Tiled(world, "Beira da pista", apronSprite,
-                new Vector2(roadLength, 4f), OrderForeground);
-            apron.transform.localPosition = new Vector3(roadMiddle, -roadHalf, 0f);
-
-            // ---- pintura do chão
-            SpriteRenderer startLine = SceneKit.Box(world, "Linha de largada", new Color32(232, 232, 226, 255),
-                new Vector2(0.3f, roadHeight), OrderRoadPaint);
-            startLine.transform.localPosition = new Vector3(0f, 0f, 0f);
-
-            Sprite finishSprite = PlaceholderArt.Cached("finish" + roadPixels,
-                () => PlaceholderArt.DrawFinishStripe(roadPixels), PlaceholderArt.SidePpu, new Vector2(0.5f, 0.5f));
-            SpriteRenderer finish = SceneKit.Sprite(world, "Linha de chegada", finishSprite, OrderRoadPaint);
-            finish.transform.localPosition = new Vector3(distance, 0f, 0f);
-
-            Sprite sandSprite = PlaceholderArt.Cached("sand" + roadPixels, () => PlaceholderArt.DrawSandTile(roadPixels),
-                PlaceholderArt.SidePpu, new Vector2(0.5f, 0.5f));
-            SpriteRenderer sand = SceneKit.Tiled(world, "Caixa de brita", sandSprite, new Vector2(80f, roadHeight), OrderRoadPaint);
-            sand.transform.localPosition = new Vector3(shutdownEnd + 40f, 0f, 0f);
-
-            Sprite water = PlaceholderArt.Cached("water", PlaceholderArt.DrawWaterBox, PlaceholderArt.SidePpu,
-                new Vector2(0.5f, 0.5f));
-            for (int i = 0; i < visuals.Count; i++)
+            Sprite water = scenery.WaterSprite;
+            for (int i = 0; i < visuals.Count && water != null; i++)
             {
                 // A poça fica embaixo das rodas de tração de cada carro.
                 LaneVisual visual = visuals[i];
                 float axle = visual.rearDriven && !visual.frontDriven ? visual.sideArt.rearAxle.x : visual.sideArt.frontAxle.x;
-                SpriteRenderer puddle = SceneKit.Sprite(world, "Box de burnout", water, OrderRoadPaint);
+                SpriteRenderer puddle = SceneKit.Sprite(world, "Box de burnout", water, OrderRoadPaint + 2);
                 puddle.transform.localPosition = new Vector3(RaceConstants.BurnoutBoxM - visual.LengthM * 0.5f + axle,
                     LaneY(visual.lateralM) - 0.05f, 0f);
             }
 
-            // ---- placas e postes da chegada
-            AddSign(100, 100f, distance, roadHalf);
-            AddSign(201, 201f, distance, roadHalf);
-            AddSign(402, 402f, distance, roadHalf);
-            SpriteRenderer farPost = SceneKit.Box(world, "Poste da chegada", new Color32(110, 112, 122, 255),
-                new Vector2(0.18f, 5.2f), OrderWall + 1);
-            farPost.transform.localPosition = new Vector3(distance, roadHalf + 2.6f, 0f);
-            SpriteRenderer nearPost = SceneKit.Box(world, "Poste da chegada", new Color32(110, 112, 122, 255),
-                new Vector2(0.22f, 5.6f), OrderForeground + 1);
-            nearPost.transform.localPosition = new Vector3(distance, -roadHalf + 2.8f, 0f);
-            Sprite banner = PlaceholderArt.Cached("finish_banner", () => PlaceholderArt.DrawFinishStripe(48),
-                PlaceholderArt.SidePpu, new Vector2(0.5f, 0.5f));
-            SpriteRenderer flag = SceneKit.Sprite(world, "Faixa da chegada", banner, OrderForeground + 2);
-            flag.transform.localPosition = new Vector3(distance, -roadHalf + 5.2f, 0f);
-            flag.transform.localScale = new Vector3(0.6f, 0.5f, 1f);
-
             // ---- pinheirinho
-            tree = new TreeView(world, session.Setup.treeMode);
+            tree = new TreeView(world, session.Setup.treeMode, scenery.Plan.light);
             tree.Root.localPosition = new Vector3(TrackLayout.TreeAlongM, 0f, 0f);
             tree.SetSortingOrder(OrderTree);
 
@@ -218,22 +138,7 @@ namespace RachaBrasil.Game
 
             orthoSize = BaseOrthoSize;
             lead = 2.5f;
-        }
-
-        private void AddLayer(string name, Sprite sprite, float factor, float tileWidth, float y, int order)
-        {
-            float height = sprite.bounds.size.y;
-            SpriteRenderer renderer = SceneKit.Tiled(world, name, sprite, new Vector2(tileWidth * 9f, height), order);
-            layers.Add(new ParallaxLayer { transform = renderer.transform, factor = factor, tileWidth = tileWidth, y = y });
-        }
-
-        private void AddSign(int number, float along, float raceDistance, float roadHalf)
-        {
-            if (along > raceDistance + 0.5f) return;
-            Sprite sprite = PlaceholderArt.Cached("sign_" + number, () => PlaceholderArt.DrawSign(number),
-                PlaceholderArt.SidePpu, new Vector2(0.5f, 0f));
-            SpriteRenderer sign = SceneKit.Sprite(world, "Placa " + number, sprite, OrderWall + 1);
-            sign.transform.localPosition = new Vector3(along - 2.5f, roadHalf + 0.6f, 0f);
+            rise = 0f;
         }
 
         private SideCar CreateCar(LaneVisual visual, int order)
@@ -266,6 +171,12 @@ namespace RachaBrasil.Game
             car.chute = SceneKit.Sprite(car.root, "Paraquedas", chuteSprite, order + 1);
             car.chute.transform.localPosition = new Vector3(-art.lengthM * 0.5f, 0.75f, 0f);
             car.chute.enabled = false;
+
+            // À noite o carro fica na luz do lugar (o fogo do escape não: ele é a luz).
+            car.body.color = carTint;
+            car.rearWheel.color = carTint;
+            car.frontWheel.color = carTint;
+            car.chute.color = carTint;
             return car;
         }
 
@@ -281,7 +192,8 @@ namespace RachaBrasil.Game
                 ApplyCar(cars[i], visuals[i]);
 
             tree.Refresh(session.Tree);
-            UpdateCamera(visuals, dt);
+            UpdateCamera(session, visuals, dt);
+            scenery.Render(session, visuals, cameraX, viewWidth, viewHeight, dt);
             UpdateSmoke(smoke);
         }
 
@@ -320,8 +232,10 @@ namespace RachaBrasil.Game
             }
         }
 
-        private void UpdateCamera(IList<LaneVisual> visuals, float dt)
+        private void UpdateCamera(DragRaceSession session, IList<LaneVisual> visuals, float dt)
         {
+            if (UpdateResultCamera(session, visuals[0], dt)) return;
+
             LaneVisual player = visuals[0];
             float aspect = Mathf.Max(0.5f, Camera.aspect);
             float targetSize = BaseOrthoSize;
@@ -353,26 +267,50 @@ namespace RachaBrasil.Game
             float blend = 1f - Mathf.Exp(-4f * dt);
             orthoSize = Mathf.Lerp(orthoSize, targetSize, blend);
             lead = Mathf.Lerp(lead, targetLead, blend);
+            rise = Mathf.Lerp(rise, 0f, blend);
+            PlaceCamera(player);
+        }
 
+        /// <summary>
+        /// Com o resultado na tela, a câmera vai até o placar da chegada e o deixa na faixa da direita
+        /// que o painel (deslocado para a esquerda) deixa livre. Sem placar, ou em tela estreita,
+        /// segue o jogador como sempre.
+        /// </summary>
+        private bool UpdateResultCamera(DragRaceSession session, LaneVisual player, float dt)
+        {
+            SceneryPlan plan = scenery.Plan;
+            if (session == null || !session.IsFinished || session.Result == null || plan == null || !plan.hasScoreboard)
+                return false;
+
+            float aspect = Mathf.Max(0.5f, Camera.aspect);
+            float width = Ui.VirtualHeight * aspect;
+            if (!ResultLayout.Fits(width)) return false;
+            ResultLayout.MarkScoreboardShown();
+
+            float viewW = BaseOrthoSize * 2f * aspect;
+            float targetX = plan.scoreboardAlong - (ResultLayout.Scoreboard01(width) - 0.5f) * viewW;
+            // Mais devagar que o acompanhamento normal: a câmera passeia até o placar.
+            float blend = 1f - Mathf.Exp(-2.5f * dt);
+            orthoSize = Mathf.Lerp(orthoSize, BaseOrthoSize, blend);
+            lead = Mathf.Lerp(lead, targetX - player.CenterM, blend);
+            // Sobe um pouco para o letreiro do placar (SEG / KM/H) não cortar na borda de cima.
+            rise = Mathf.Lerp(rise, ResultRiseM, blend);
+            PlaceCamera(player);
+            return true;
+        }
+
+        private void PlaceCamera(LaneVisual player)
+        {
+            float aspect = Mathf.Max(0.5f, Camera.aspect);
             Camera.orthographicSize = orthoSize;
             float cameraX = player.CenterM + lead;
             // Mantém o chão no mesmo lugar da tela quando o quadro abre.
-            float cameraY = CameraCenterY + (orthoSize - BaseOrthoSize) * 0.55f;
+            float cameraY = CameraCenterY + (orthoSize - BaseOrthoSize) * 0.55f + rise;
             Camera.transform.localPosition = new Vector3(cameraX, cameraY, -10f);
 
-            float viewHeight = orthoSize * 2f;
-            float viewWidth = viewHeight * aspect;
-            sky.localScale = new Vector3(viewWidth + 1f, viewHeight / 64f, 1f);
-
-            for (int i = 0; i < layers.Count; i++)
-            {
-                ParallaxLayer layer = layers[i];
-                // A camada anda com a câmera numa fração da velocidade; o "pulo" de um ladrilho
-                // inteiro mantém o desenho sempre embaixo da câmera sem dar salto visível.
-                float anchor = cameraX * layer.factor;
-                float snapped = anchor + Mathf.Round((cameraX - anchor) / layer.tileWidth) * layer.tileWidth;
-                layer.transform.localPosition = new Vector3(snapped, layer.y, 0f);
-            }
+            viewWidth = orthoSize * 2f * aspect;
+            viewHeight = orthoSize * 2f;
+            this.cameraX = cameraX;
         }
 
         private void UpdateSmoke(SmokeSystem smoke)
@@ -392,7 +330,8 @@ namespace RachaBrasil.Game
                 renderer.transform.localPosition = new Vector3(particle.along, LaneY(particle.lateral) + particle.height, 0f);
                 renderer.transform.localScale = new Vector3(particle.size, particle.size, 1f);
                 float shade = 0.92f - 0.25f * (particle.age / particle.life);
-                renderer.color = new Color(shade, shade, shade, SmokeSystem.Alpha(particle));
+                // À noite a fumaça pega a cor da luz do lugar, como o resto.
+                renderer.color = new Color(shade * carTint.r, shade * carTint.g, shade * carTint.b, SmokeSystem.Alpha(particle));
             }
         }
     }

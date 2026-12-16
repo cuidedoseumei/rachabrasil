@@ -267,6 +267,16 @@ namespace RachaBrasil.Game
             return Enabled && held && !dragged && clip.Contains(pressPos) && rect.Contains(pressPos - origin) && Hover(rect);
         }
 
+        /// <summary>
+        /// O ponteiro está apertado e o aperto começou dentro do retângulo (para arrastar um cursor).
+        /// <paramref name="position"/> é onde o ponteiro está agora, nas coordenadas do retângulo.
+        /// </summary>
+        public bool Holding(Rect rect, out Vector2 position)
+        {
+            position = pointerPos - origin;
+            return Enabled && available && held && clip.Contains(pressPos) && rect.Contains(pressPos - origin);
+        }
+
         /// <summary>Clique completo (apertou e soltou dentro, sem arrastar). Gasta o clique.</summary>
         public bool Clicked(Rect rect)
         {
@@ -351,6 +361,17 @@ namespace RachaBrasil.Game
             style.fontSize = size;
             content.text = text;
             return style.CalcHeight(content, width);
+        }
+
+        /// <summary>Largura do texto numa linha só.</summary>
+        public float TextWidth(string text, int size, bool bold = true)
+        {
+            if (string.IsNullOrEmpty(text)) return 0f;
+            EnsureStyles();
+            GUIStyle style = bold ? boldStyle : regularStyle;
+            style.fontSize = size;
+            content.text = text;
+            return style.CalcSize(content).x;
         }
 
         /// <summary>Escreve um parágrafo a partir de <paramref name="y"/> e avança o <paramref name="y"/>.</summary>

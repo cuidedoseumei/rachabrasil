@@ -37,6 +37,8 @@ namespace RachaBrasil.Physics
         public float peakTorqueKgfmNa;
         public float peakTorqueRpm;
         public float peakPowerRpm;
+        /// <summary>Pico de torque do motor original (só para mostrar o ponto em graus absolutos).</summary>
+        public float stockPeakTorqueRpm;
         public float curveFalloff;
         public float curveExponent;
         public float lowEndDeficit;
@@ -103,6 +105,9 @@ namespace RachaBrasil.Physics
         public float twoStepSpoolBonus = PhysicsConstants.TwoStepSpoolBonus;
         /// <summary>Calor no escape durante o two-step (1 = mapa padrão). Acima disso gasta a turbina.</summary>
         public float twoStepHeat = 1f;
+        /// <summary>Atraso de ponto e enriquecimento no 2-step (graus, %). Só para o datalogger mostrar.</summary>
+        public float twoStepRetardDeg;
+        public float twoStepEnrichPct;
         /// <summary>Teto de pressão de cada marcha (índice 0 = 1ª); <see cref="float.MaxValue"/> = cheia.</summary>
         public float[] boostCapByGear;
 
