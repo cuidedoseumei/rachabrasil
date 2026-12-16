@@ -17,5 +17,6 @@
     <Compile Include="../../Assets/_RachaBrasil/Scripts/Core/**/*.cs" LinkBase="Core" />
     <Compile Include="../../Assets/_RachaBrasil/Scripts/Game/Art/**/*.cs" LinkBase="Art" />
     <Compile Include="../BalanceSim/UnityStubs.cs" Link="UnityStubs.cs" />
+    <Compile Include="../../Assets/_RachaBrasil/Scripts/Game/Cameras/TrackLayout.cs" Link="TrackLayout.cs" />
   </ItemGroup>
 </Project>

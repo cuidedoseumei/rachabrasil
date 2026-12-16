@@ -111,5 +111,6 @@ namespace UnityEngine
         public static float Cos(float a) { return (float)Math.Cos(a); }
         public static float Atan2(float y, float x) { return (float)Math.Atan2(y, x); }
         public static int Abs(int v) { return Math.Abs(v); }
+        public static float Repeat(float t, float length) { return Clamp(t - (float)Math.Floor(t / length) * length, 0f, length); }
     }
 }
