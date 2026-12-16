@@ -596,8 +596,9 @@ namespace RachaBrasil.Game
 
         private void DrawResultButtons()
         {
-            // O painel de resultado (RaceHud) vai de y=96 a y=566, com 800 de largura.
-            float cx = Ui.Width * 0.5f;
+            // O painel de resultado (RaceHud) vai de y=96 a y=566, com 800 de largura; os botões
+            // acompanham o painel quando ele abre espaço para o placar.
+            float cx = ResultLayout.PanelCenterX(Ui.Width);
             const float y = 582f;
 
             if (resultNote != null)

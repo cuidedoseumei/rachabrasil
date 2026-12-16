@@ -648,7 +648,7 @@ namespace RachaBrasil.Game
             RaceResult result = session.Result;
             if (result == null) return;
 
-            float cx = virtualWidth * 0.5f;
+            float cx = ResultLayout.PanelCenterX(virtualWidth);
             var panel = new Rect(cx - 400f, 96f, 800f, 470f);
             Box(panel, new Color(0f, 0f, 0f, 0.86f));
             Box(new Rect(panel.x, panel.y, panel.width, 4f), result.playerWon ? new Color(0.3f, 1f, 0.45f) : new Color(1f, 0.35f, 0.3f));

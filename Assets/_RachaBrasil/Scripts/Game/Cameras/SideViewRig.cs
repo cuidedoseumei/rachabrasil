@@ -21,6 +21,7 @@ namespace RachaBrasil.Game
         private const float BaseOrthoSize = 4.6f;
         private const float MaxOrthoSize = 6.6f;
         private const float CameraCenterY = 1.0f;
+        private const float ResultRiseM = 0.7f;
 
         // Ordem de desenho (quanto maior, mais na frente). O cenário usa SceneryOrder.
         private const int OrderRoadPaint = SceneryOrder.RoadPaint;
@@ -50,6 +51,7 @@ namespace RachaBrasil.Game
         private TreeView tree;
         private float orthoSize = BaseOrthoSize;
         private float lead = 2.5f;
+        private float rise;
 
         public Camera Camera { get; private set; }
 
@@ -136,6 +138,7 @@ namespace RachaBrasil.Game
 
             orthoSize = BaseOrthoSize;
             lead = 2.5f;
+            rise = 0f;
         }
 
         private SideCar CreateCar(LaneVisual visual, int order)
@@ -189,7 +192,7 @@ namespace RachaBrasil.Game
                 ApplyCar(cars[i], visuals[i]);
 
             tree.Refresh(session.Tree);
-            UpdateCamera(visuals, dt);
+            UpdateCamera(session, visuals, dt);
             scenery.Render(session, visuals, cameraX, viewWidth, viewHeight, dt);
             UpdateSmoke(smoke);
         }
@@ -229,8 +232,10 @@ namespace RachaBrasil.Game
             }
         }
 
-        private void UpdateCamera(IList<LaneVisual> visuals, float dt)
+        private void UpdateCamera(DragRaceSession session, IList<LaneVisual> visuals, float dt)
         {
+            if (UpdateResultCamera(session, visuals[0], dt)) return;
+
             LaneVisual player = visuals[0];
             float aspect = Mathf.Max(0.5f, Camera.aspect);
             float targetSize = BaseOrthoSize;
@@ -262,11 +267,45 @@ namespace RachaBrasil.Game
             float blend = 1f - Mathf.Exp(-4f * dt);
             orthoSize = Mathf.Lerp(orthoSize, targetSize, blend);
             lead = Mathf.Lerp(lead, targetLead, blend);
+            rise = Mathf.Lerp(rise, 0f, blend);
+            PlaceCamera(player);
+        }
 
+        /// <summary>
+        /// Com o resultado na tela, a câmera vai até o placar da chegada e o deixa na faixa da direita
+        /// que o painel (deslocado para a esquerda) deixa livre. Sem placar, ou em tela estreita,
+        /// segue o jogador como sempre.
+        /// </summary>
+        private bool UpdateResultCamera(DragRaceSession session, LaneVisual player, float dt)
+        {
+            SceneryPlan plan = scenery.Plan;
+            if (session == null || !session.IsFinished || session.Result == null || plan == null || !plan.hasScoreboard)
+                return false;
+
+            float aspect = Mathf.Max(0.5f, Camera.aspect);
+            float width = Ui.VirtualHeight * aspect;
+            if (!ResultLayout.Fits(width)) return false;
+            ResultLayout.MarkScoreboardShown();
+
+            float viewW = BaseOrthoSize * 2f * aspect;
+            float targetX = plan.scoreboardAlong - (ResultLayout.Scoreboard01(width) - 0.5f) * viewW;
+            // Mais devagar que o acompanhamento normal: a câmera passeia até o placar.
+            float blend = 1f - Mathf.Exp(-2.5f * dt);
+            orthoSize = Mathf.Lerp(orthoSize, BaseOrthoSize, blend);
+            lead = Mathf.Lerp(lead, targetX - player.CenterM, blend);
+            // Sobe um pouco para o letreiro do placar (TEMPO / KM/H) não cortar na borda de cima.
+            rise = Mathf.Lerp(rise, ResultRiseM, blend);
+            PlaceCamera(player);
+            return true;
+        }
+
+        private void PlaceCamera(LaneVisual player)
+        {
+            float aspect = Mathf.Max(0.5f, Camera.aspect);
             Camera.orthographicSize = orthoSize;
             float cameraX = player.CenterM + lead;
             // Mantém o chão no mesmo lugar da tela quando o quadro abre.
-            float cameraY = CameraCenterY + (orthoSize - BaseOrthoSize) * 0.55f;
+            float cameraY = CameraCenterY + (orthoSize - BaseOrthoSize) * 0.55f + rise;
             Camera.transform.localPosition = new Vector3(cameraX, cameraY, -10f);
 
             viewWidth = orthoSize * 2f * aspect;
