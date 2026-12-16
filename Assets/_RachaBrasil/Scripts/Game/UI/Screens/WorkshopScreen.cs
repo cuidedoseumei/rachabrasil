@@ -572,14 +572,12 @@ namespace RachaBrasil.Game
             VehicleSpec clutchSpec = summary.spec;
             string clutchHold = limits.canEditClutch
                 ? "Segura " + Num(CarPhysicsCalculator.ClutchCapacityColdKgfm(clutchSpec, clutchSpec.twoStepRpm), 0) +
-                  " kgfm no giro de largada e " +
+                  " kgfm na largada e " +
                   Num(CarPhysicsCalculator.ClutchCapacityColdKgfm(clutchSpec, clutchSpec.revLimitRpm), 0) +
-                  " kgfm no corte; o motor faz até " + Num(summary.dyno.peakTorqueKgfm, 0) + " kgfm"
+                  " no corte (motor: " + Num(summary.dyno.peakTorqueKgfm, 0) + "). Demais derruba o giro"
                 : null;
             if (TuneRow(new Rect(0f, y, width, rowHeight), "Embreagem: pressão base", Num(tune.clutchBasePct, 0) + "%",
-                    limits.canEditClutch
-                        ? "Quanto ela segura na saída. Base demais derruba o motor; de menos patina. " + clutchHold
-                        : null,
+                    clutchHold,
                     tune.clutchBasePct, TuningRules.ClutchBaseMinPct, TuningRules.ClutchBaseMaxPct, 5f, limits.canEditClutch,
                     clutchWhy, out value))
                 workshop.SetClutchBase(value);
@@ -587,7 +585,7 @@ namespace RachaBrasil.Game
 
             if (TuneRow(new Rect(0f, y, width, rowHeight), "Embreagem: contrapeso", Num(tune.clutchCounterweightG, 0) + " g",
                     limits.canEditClutch
-                        ? "Aperta conforme o giro sobe: mais peso trava antes e segura motor forte; pesado demais na saída puxa o giro"
+                        ? "Aperta conforme o giro sobe: mais peso segura motor forte; demais puxa o giro na saída"
                         : null,
                     tune.clutchCounterweightG, 0f, TuningRules.ClutchCounterweightMaxG, 2f, limits.canEditClutch, clutchWhy, out value))
                 workshop.SetClutchCounterweight(value);

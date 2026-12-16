@@ -1027,6 +1027,12 @@ namespace RachaBrasil.Tests
             Assert.Less(c, b - 0.1f, "No ajuste de fábrica ela não rende");
             Assert.IsTrue(TestGarage.HasWarning(CarPhysicsCalculator.Evaluate(factory, TestGarage.Velopark, RaceDistance.M201),
                 BuildWarningType.EmbreagemSemAcerto));
+
+            // Golzera turbo (tração dianteira): acertada, ela patina de propósito nas marchas, sem esquentar a ponto de avisar.
+            CarBuild golzera = BuildPresets.Create(TestGarage.Database, TestGarage.Database.GetCar("golzera_quadrado_ap"), CarPrep.TurboDeRua);
+            Assert.AreEqual("embreagem_multidisco", golzera.GetPart(PartSlot.Embreagem).id);
+            Assert.IsFalse(TestGarage.HasWarning(CarPhysicsCalculator.Evaluate(golzera, TestGarage.Velopark, RaceDistance.M201),
+                BuildWarningType.EmbreagemPatinando));
         }
 
         [Test]

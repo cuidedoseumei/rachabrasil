@@ -295,15 +295,19 @@ namespace RachaBrasil.Physics
 
             // --------------------------------------------------------- EMBREAGEM
             // Patinar na saída é do jogo; patinar depois, nas marchas, é a embreagem que não segura o
-            // motor: o giro sobe sem o carro, ela esquenta e gasta.
-            if (rs.clutchOverloadTime > 0.3f)
+            // motor: o giro sobe sem o carro, ela esquenta e gasta. A deslizante patina de propósito
+            // (é o controle de tração dela): nela só avisa quando o calor já tira a aderência.
+            float heatShare = s.clutchHeatHalfKj > 0f ? rs.clutchSlipEnergyKj / s.clutchHeatHalfKj : 0f;
+            bool slipperOverheats = s.clutchSlipper && heatShare > 0.5f;
+            if (s.clutchSlipper ? slipperOverheats : rs.clutchOverloadTime > 0.3f)
             {
-                WarningSeverity severity = rs.clutchOverloadTime > 2f ? WarningSeverity.Critico : WarningSeverity.Atencao;
+                WarningSeverity severity = (s.clutchSlipper ? heatShare > 1f : rs.clutchOverloadTime > 2f)
+                    ? WarningSeverity.Critico : WarningSeverity.Atencao;
                 string slipped = "patina " + F1(rs.clutchOverloadTime) + " s fora da largada (" +
                                  F0(rs.clutchSlipEnergyKj) + " kJ de calor)";
                 warnings.Add(new BuildWarning(BuildWarningType.EmbreagemPatinando, severity, s.clutchSlipper
-                    ? "A embreagem deslizante " + slipped + ": a regulagem é fraca para este motor. Suba o contrapeso " +
-                      "(aperta no giro alto) ou a pressão base, ou use \"Acertar a largada sozinho\"."
+                    ? "A embreagem deslizante " + slipped + " e perde aderência com o calor: a regulagem é fraca para " +
+                      "este motor. Suba o contrapeso (aperta no giro alto) ou a pressão base, ou use \"Acertar a largada sozinho\"."
                     : "A embreagem segura " + F1(s.clutchCapacityKgfm) + " kgfm e o motor faz " + F1(dyno.peakTorqueKgfm) +
                       " kgfm: ela " + slipped + ", esquenta e gasta. Monte uma embreagem mais forte."));
             }
