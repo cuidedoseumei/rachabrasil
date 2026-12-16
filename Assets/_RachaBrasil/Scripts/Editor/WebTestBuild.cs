@@ -38,6 +38,7 @@ namespace RachaBrasil.EditorTools
             bool fallback = PlayerSettings.WebGL.decompressionFallback;
             bool caching = PlayerSettings.WebGL.dataCaching;
             bool hashes = PlayerSettings.WebGL.nameFilesAsHashes;
+            byte[] settings = TestBuildSupport.SnapshotProjectSettings();
             string version = TestBuildSupport.StampVersion();
             try
             {
@@ -67,6 +68,7 @@ namespace RachaBrasil.EditorTools
             finally
             {
                 PlayerSettings.bundleVersion = version;
+                TestBuildSupport.RestoreProjectSettings(settings);
                 PlayerSettings.WebGL.compressionFormat = compression;
                 PlayerSettings.WebGL.decompressionFallback = fallback;
                 PlayerSettings.WebGL.dataCaching = caching;

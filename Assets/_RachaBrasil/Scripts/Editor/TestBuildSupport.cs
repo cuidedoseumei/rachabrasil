@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using UnityEditor;
 
 namespace RachaBrasil.EditorTools
@@ -50,6 +51,27 @@ namespace RachaBrasil.EditorTools
             string previous = PlayerSettings.bundleVersion;
             PlayerSettings.bundleVersion = VersionStamp();
             return previous;
+        }
+
+        private const string ProjectSettingsPath = "ProjectSettings/ProjectSettings.asset";
+
+        /// <summary>Guarda o arquivo de opções do projeto como está antes do build.</summary>
+        public static byte[] SnapshotProjectSettings()
+        {
+            AssetDatabase.SaveAssets();
+            return File.Exists(ProjectSettingsPath) ? File.ReadAllBytes(ProjectSettingsPath) : null;
+        }
+
+        /// <summary>
+        /// Devolve o arquivo de opções do projeto byte a byte. Só devolver os valores não basta:
+        /// o Unity regrava o arquivo com campos novos da plataforma (ícones, pacote), e o Git
+        /// acusaria uma mudança que ninguém fez.
+        /// </summary>
+        public static void RestoreProjectSettings(byte[] snapshot)
+        {
+            if (snapshot == null) return;
+            AssetDatabase.SaveAssets();
+            File.WriteAllBytes(ProjectSettingsPath, snapshot);
         }
 
         private static string GitShortCommit()

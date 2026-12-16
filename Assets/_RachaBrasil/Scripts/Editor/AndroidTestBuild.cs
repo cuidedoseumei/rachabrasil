@@ -64,6 +64,7 @@ namespace RachaBrasil.EditorTools
             string keyaliasName = PlayerSettings.Android.keyaliasName;
             bool predictiveBack = PlayerSettings.Android.predictiveBackSupport;
             bool appBundle = EditorUserBuildSettings.buildAppBundle;
+            byte[] settings = TestBuildSupport.SnapshotProjectSettings();
             string version = TestBuildSupport.StampVersion();
             try
             {
@@ -124,6 +125,7 @@ namespace RachaBrasil.EditorTools
                 EditorUserBuildSettings.buildAppBundle = appBundle;
                 PlayerSettings.Android.predictiveBackSupport = predictiveBack;
                 PlayerSettings.bundleVersion = version;
+                TestBuildSupport.RestoreProjectSettings(settings);
             }
         }
     }

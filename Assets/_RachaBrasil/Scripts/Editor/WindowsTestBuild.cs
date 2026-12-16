@@ -38,6 +38,7 @@ namespace RachaBrasil.EditorTools
         {
             string productName = PlayerSettings.productName;
             bool resizable = PlayerSettings.resizableWindow;
+            byte[] settings = TestBuildSupport.SnapshotProjectSettings();
             string version = TestBuildSupport.StampVersion();
             try
             {
@@ -65,6 +66,7 @@ namespace RachaBrasil.EditorTools
             finally
             {
                 PlayerSettings.bundleVersion = version;
+                TestBuildSupport.RestoreProjectSettings(settings);
                 PlayerSettings.productName = productName;
                 PlayerSettings.resizableWindow = resizable;
             }

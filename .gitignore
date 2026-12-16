@@ -52,3 +52,6 @@ Thumbs.db
 
 # ---- Saída do estúdio de carros (Tools/CarStudio)
 /car-studio/
+
+# ---- CLI da Unity
+/.utmp/
