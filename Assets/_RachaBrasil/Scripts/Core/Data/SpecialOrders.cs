@@ -139,7 +139,7 @@ namespace RachaBrasil.Data
         /// <summary>A peça do catálogo pode ser a base de uma encomenda? (Peça original não.)</summary>
         public static bool Allows(PartData part)
         {
-            if (part == null || part.IsSpecialOrder || part.basePriceBRL <= 0) return false;
+            if (part == null || part.IsVariant || part.basePriceBRL <= 0) return false;
             if (Measures(part.slot).Length == 0) return false;
             if (part.slot == PartSlot.Turbina) return !part.isFactoryMatchedTurbo;
             if (part.slot == PartSlot.Bicos) return part.injectorLbPerHour > 0f;

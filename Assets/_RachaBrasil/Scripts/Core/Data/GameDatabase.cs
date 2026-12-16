@@ -20,6 +20,7 @@ namespace RachaBrasil.Data
         private Dictionary<string, CarData> carsById;
         private Dictionary<string, PartData> partsById;
         private Dictionary<string, PartData> specialOrdersById;
+        private Dictionary<string, PartData> tireSizesById;
         private Dictionary<string, TrackData> tracksById;
         private List<CarData> availableCars;
 
@@ -106,7 +107,35 @@ namespace RachaBrasil.Data
             PartData part;
             if (id == null) return null;
             if (partsById.TryGetValue(id, out part)) return part;
-            return GetSpecialOrderById(id);
+            return GetSpecialOrderById(id) ?? GetTireSizeById(id);
+        }
+
+        /// <summary>O pneu do catálogo nesta largura (sempre a mesma instância); null se o pneu não tem escolha de largura.</summary>
+        public PartData GetTireSize(PartData basePart, float widthMm)
+        {
+            if (!TireSizes.Allows(basePart)) return null;
+            return GetTireSizeById(TireSizes.MakeId(basePart, widthMm));
+        }
+
+        private PartData GetTireSizeById(string id)
+        {
+            if (tireSizesById == null) tireSizesById = new Dictionary<string, PartData>();
+            PartData part;
+            if (tireSizesById.TryGetValue(id, out part)) return part;
+
+            string baseId;
+            float width;
+            if (!TireSizes.TryParseId(id, out baseId, out width)) return null;
+            PartData basePart;
+            if (!partsById.TryGetValue(baseId, out basePart)) return null;
+            part = TireSizes.Create(basePart, width);
+            if (part == null) return null;
+
+            PartData existing;
+            if (tireSizesById.TryGetValue(part.id, out existing)) part = existing;
+            else tireSizesById[part.id] = part;
+            tireSizesById[id] = part;
+            return part;
         }
 
         /// <summary>A peça sob medida feita sobre <paramref name="basePart"/> com estas medidas (sempre a mesma instância).</summary>

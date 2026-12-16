@@ -154,6 +154,8 @@ namespace RachaBrasil.Garage
                 return false;
             }
 
+            if (part.slot == PartSlot.Pneus && !TireSizes.Fits(part, car, out reason)) return false;
+
             return true;
         }
 

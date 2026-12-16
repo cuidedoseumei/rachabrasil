@@ -46,6 +46,8 @@ namespace RachaBrasil.Game
         private PartData specialBase;
         private float specialA;
         private float specialB;
+        /// <summary>Largura escolhida no seletor de cada pneu do catálogo (mm); sem entrada = a largura padrão dele.</summary>
+        private readonly Dictionary<PartData, float> tireWidthChoice = new Dictionary<PartData, float>();
         private readonly Dictionary<PartData, BuildComparison> partPreviews = new Dictionary<PartData, BuildComparison>();
         private BuildComparison removeTurboPreview;
         private BuildComparison[] fuelPreviews;
@@ -324,7 +326,9 @@ namespace RachaBrasil.Game
             const float rowHeight = 104f;
             bool removable = (slot == PartSlot.Turbina && build.HasTurbo) ||
                              (slot == PartSlot.Paraquedas && build.HasParachute);
-            int rows = offers.Count + (removable ? 1 : 0);
+            int rows = (removable ? 1 : 0);
+            for (int i = 0; i < offers.Count; i++)
+                if (!offers[i].part.IsSizedTire) rows++;
 
             Ui.BeginScroll(view, ref partsScroll, rows * (rowHeight + 8f));
             float y = 0f;
@@ -338,7 +342,27 @@ namespace RachaBrasil.Game
 
             for (int i = 0; i < offers.Count; i++)
             {
-                DrawOffer(new Rect(0f, y, width, rowHeight), offers[i]);
+                // Pneu de arrancada: a linha do pneu do catálogo mostra a largura escolhida no seletor
+                // (começa pela montada). Os pneus em outra largura não ganham linha própria.
+                PartOffer offer = offers[i];
+                if (offer.part.IsSizedTire) continue;
+                PartData widthBase = offer.allowsTireWidth ? offer.part : null;
+                PartData mounted = build.GetPart(PartSlot.Pneus);
+                float chosenWidth = 0f;
+                bool chosen = widthBase != null && tireWidthChoice.TryGetValue(widthBase, out chosenWidth);
+                if (!chosen && widthBase != null && mounted != null && mounted.sizeBase == widthBase)
+                {
+                    chosenWidth = mounted.tireWidthMm;
+                    chosen = true;
+                }
+
+                if (chosen)
+                {
+                    PartData sized = workshop.GetTireSize(widthBase, chosenWidth);
+                    if (sized != widthBase) offer = workshop.GetOffer(sized);
+                }
+
+                DrawOffer(new Rect(0f, y, width, rowHeight), offer, widthBase);
                 y += rowHeight + 8f;
                 if (offers == null) break; // uma compra refez a lista
             }
@@ -385,7 +409,8 @@ namespace RachaBrasil.Game
             }
         }
 
-        private void DrawOffer(Rect rect, PartOffer offer)
+        /// <param name="widthBase">Pneu do catálogo cuja largura o seletor desta linha escolhe (null = sem seletor).</param>
+        private void DrawOffer(Rect rect, PartOffer offer, PartData widthBase = null)
         {
             PartData part = offer.part;
             Ui.Box(rect, offer.installed ? UiTheme.PanelLight : UiTheme.Panel);
@@ -393,7 +418,7 @@ namespace RachaBrasil.Game
 
             float x = rect.x + 18f;
             bool canOrder = offer.allowsSpecialOrder && offer.canInstall;
-            float width = rect.width - 250f - (canOrder ? 136f : 0f);
+            float width = rect.width - 250f - (canOrder ? 136f : 0f) - (widthBase != null ? 176f : 0f);
             string name = part.DisplayNameFor(build.car) + (part.isBillet ? "  · BILLET" : "");
             Ui.Label(new Rect(x, rect.y + 8f, width, 24f), name, name.Length > 30 && width < 380f ? 14 : 17, offer.canInstall || offer.installed ? UiTheme.Text : UiTheme.TextFaint);
             Ui.Label(new Rect(x, rect.y + 32f, width, 38f), part.description, 12, UiTheme.TextDim, TextAnchor.UpperLeft, false);
@@ -416,6 +441,7 @@ namespace RachaBrasil.Game
             float bx = rect.xMax - 220f;
             if (canOrder && Ui.Button(new Rect(bx - 136f, rect.y + 52f, 128f, 42f), "SOB MEDIDA", ButtonKind.Quiet, true, 13))
                 OpenSpecialOrder(part);
+            if (widthBase != null) DrawTireWidth(new Rect(bx - 176f, rect.y + 52f, 168f, 42f), widthBase, part);
             if (offer.installed)
             {
                 Ui.Label(new Rect(bx, rect.y + 28f, 208f, 44f), "NO CARRO", 16, UiTheme.Green, TextAnchor.MiddleCenter);
@@ -445,6 +471,19 @@ namespace RachaBrasil.Game
                 App.Confirm("Vender " + part.displayName + "?", "A peça guardada vale " + Money(saleValue) + " usada.", "VENDER",
                     () => SellStored(chosen), ButtonKind.Danger);
             }
+        }
+
+        /// <summary>Seletor "‹ 225 mm ›" da largura do pneu: da original do carro até a maior que cabe na caixa de roda.</summary>
+        private void DrawTireWidth(Rect rect, PartData basePart, PartData shown)
+        {
+            Ui.Label(new Rect(rect.x, rect.y - 20f, rect.width, 18f), "LARGURA", 11, UiTheme.TextDim, TextAnchor.MiddleCenter);
+            List<float> widths = workshop.GetTireWidths();
+            float current = TireSizes.Nearest(build.car, workshop.GetTireWidth(shown));
+            int index = Mathf.Max(0, widths.IndexOf(current));
+            int step = Ui.Stepper(rect, current.ToString("0") + " mm", widths.Count > 1, 14);
+            if (step == 0) return;
+            index = Mathf.Clamp(index + step, 0, widths.Count - 1);
+            tireWidthChoice[basePart] = widths[index];
         }
 
         // ------------------------------------------------------------ sob medida

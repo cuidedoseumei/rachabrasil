@@ -56,7 +56,10 @@ namespace RachaBrasil.Physics
                 s.tireHeatRate = tire.burnoutHeatRate;
             }
 
-            s.tireWidthMm = Mathf.Lerp(chassis.stockTireWidthMm, chassis.maxTireWidthMm, widthFraction);
+            // Largura escolhida na compra (TireSizes) ou a padrão do pneu; nunca mais que a caixa de roda.
+            s.tireWidthMm = tire != null && tire.tireWidthMm > 0f
+                ? Mathf.Min(tire.tireWidthMm, chassis.maxTireWidthMm)
+                : Mathf.Lerp(chassis.stockTireWidthMm, chassis.maxTireWidthMm, widthFraction);
             float widthFactor = Mathf.Pow(s.tireWidthMm / PhysicsConstants.ReferenceTireWidthMm,
                 PhysicsConstants.TireWidthExponent);
 

@@ -22,6 +22,8 @@ namespace RachaBrasil.Tuning
         public string blockedReason;
         /// <summary>Dá para encomendar esta peça sob medida (<see cref="TuningManager.BuySpecialOrder"/>)?</summary>
         public bool allowsSpecialOrder;
+        /// <summary>Pneu de arrancada: dá para escolher a largura (<see cref="TuningManager.GetTireSize"/>)?</summary>
+        public bool allowsTireWidth;
     }
 
     /// <summary>Antes e depois de uma mudança: o que a oficina mostra antes de o jogador gastar.</summary>
@@ -170,15 +172,16 @@ namespace RachaBrasil.Tuning
             var offers = new List<PartOffer>();
             List<PartData> catalog = database.GetParts(slot);
             PartData current = Build.GetPart(slot);
+            // Variações montadas ou guardadas (sob medida, pneu em outra largura) entram logo depois da base.
             var specials = new List<PartData>();
-            if (current != null && current.IsSpecialOrder) specials.Add(current);
+            if (current != null && current.IsVariant) specials.Add(current);
             if (profile != null)
             {
                 for (int i = 0; i < profile.storedParts.Count; i++)
                 {
                     StoredPart stored = profile.storedParts[i];
                     if (stored.carInstanceId == Build.instanceId && stored.part != null && stored.part.slot == slot &&
-                        stored.part.IsSpecialOrder && !specials.Contains(stored.part))
+                        stored.part.IsVariant && !specials.Contains(stored.part))
                         specials.Add(stored.part);
                 }
             }
@@ -191,40 +194,68 @@ namespace RachaBrasil.Tuning
                     if (specials[j].BasePart == catalog[i]) parts.Add(specials[j]);
             }
 
-            for (int i = 0; i < parts.Count; i++)
+            for (int i = 0; i < parts.Count; i++) offers.Add(GetOffer(parts[i]));
+            return offers;
+        }
+
+        /// <summary>A oferta de uma peça para este carro: preço, se está montada ou guardada, se dá para montar.</summary>
+        public PartOffer GetOffer(PartData part)
+        {
+            var offer = new PartOffer
             {
-                PartData part = parts[i];
-                var offer = new PartOffer
-                {
-                    part = part,
-                    installed = part == current,
-                    price = part.GetPrice(Build.car),
-                    allowsSpecialOrder = SpecialOrders.Allows(part)
-                };
+                part = part,
+                installed = part == Build.GetPart(part.slot),
+                price = part.GetPrice(Build.car),
+                allowsSpecialOrder = SpecialOrders.Allows(part),
+                allowsTireWidth = TireSizes.Allows(part)
+            };
 
-                string reason;
-                offer.canInstall = Build.CanInstall(part, out reason);
-                offer.blockedReason = reason;
+            string reason;
+            offer.canInstall = Build.CanInstall(part, out reason);
+            offer.blockedReason = reason;
 
-                StoredPart stored = profile != null ? profile.FindStored(Build.instanceId, part) : null;
-                if (stored != null)
-                {
-                    offer.stored = true;
-                    offer.storedCondition = stored.condition;
-                    offer.price = 0;
-                }
-                else if (IsSandbox || part.basePriceBRL <= 0)
-                {
-                    // Modo livre, ou a peça original que veio com o carro.
-                    offer.price = 0;
-                }
-
-                if (offer.canInstall && !offer.installed && offer.price > Money)
-                    offer.blockedReason = "Faltam " + EconomyRules.Money(offer.price - Money) + ".";
-                offers.Add(offer);
+            StoredPart stored = profile != null ? profile.FindStored(Build.instanceId, part) : null;
+            if (stored != null)
+            {
+                offer.stored = true;
+                offer.storedCondition = stored.condition;
+                offer.price = 0;
+            }
+            else if (IsSandbox || part.basePriceBRL <= 0)
+            {
+                // Modo livre, ou a peça original que veio com o carro.
+                offer.price = 0;
             }
 
-            return offers;
+            if (offer.canInstall && !offer.installed && offer.price > Money)
+                offer.blockedReason = "Faltam " + EconomyRules.Money(offer.price - Money) + ".";
+            return offer;
+        }
+
+        // ------------------------------------------------------------ largura do pneu
+
+        /// <summary>As larguras de pneu à venda para este carro (mm), da mais estreita à mais larga.</summary>
+        public List<float> GetTireWidths()
+        {
+            return TireSizes.WidthsFor(Build.car);
+        }
+
+        /// <summary>Largura desta peça de pneu neste carro (mm).</summary>
+        public float GetTireWidth(PartData tire)
+        {
+            return TireSizes.WidthMm(tire, Build.car);
+        }
+
+        /// <summary>
+        /// O pneu do catálogo na largura escolhida. A largura padrão dele devolve o próprio pneu do
+        /// catálogo; as outras, o pneu daquela medida (mesmo preço).
+        /// </summary>
+        public PartData GetTireSize(PartData basePart, float widthMm)
+        {
+            if (!TireSizes.Allows(basePart)) return basePart;
+            float standard = TireSizes.Nearest(Build.car, TireSizes.WidthMm(basePart, Build.car));
+            if (Mathf.Abs(widthMm - standard) < 0.5f) return basePart;
+            return database.GetTireSize(basePart, widthMm) ?? basePart;
         }
 
         /// <summary>"E se eu montar esta peça?" — não altera o carro.</summary>

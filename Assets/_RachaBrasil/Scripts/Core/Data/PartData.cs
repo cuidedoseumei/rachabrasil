@@ -226,6 +226,9 @@ namespace RachaBrasil.Data
         [Tooltip("Largura usada: 0 = largura original do carro, 1 = máxima que cabe na caixa de roda.")]
         public float widthFraction;
 
+        [Tooltip("Largura escolhida na compra (mm). 0 = a largura de widthFraction no carro.")]
+        public float tireWidthMm;
+
         [Tooltip("Calibragem ideal para arrancada (psi).")]
         public float optimalPressurePsi = 26f;
 
@@ -261,15 +264,37 @@ namespace RachaBrasil.Data
         /// </summary>
         [System.NonSerialized] public SpecialOrder specialOrder;
 
-        /// <summary>Peça do catálogo de onde a sob medida saiu (ela mesma, se for do catálogo).</summary>
+        /// <summary>
+        /// Pneu numa largura escolhida (<see cref="TireSizes"/>): o pneu do catálogo de onde ele saiu.
+        /// null nas peças do catálogo.
+        /// </summary>
+        [System.NonSerialized] public PartData sizeBase;
+
+        /// <summary>Peça do catálogo de onde a sob medida (ou o pneu na largura escolhida) saiu; ela mesma, se for do catálogo.</summary>
         public PartData BasePart
         {
-            get { return specialOrder != null && specialOrder.basePart != null ? specialOrder.basePart : this; }
+            get
+            {
+                if (specialOrder != null && specialOrder.basePart != null) return specialOrder.basePart;
+                return sizeBase ?? this;
+            }
         }
 
         public bool IsSpecialOrder
         {
             get { return specialOrder != null; }
+        }
+
+        /// <summary>Pneu comprado numa largura escolhida (não a padrão do catálogo).</summary>
+        public bool IsSizedTire
+        {
+            get { return sizeBase != null; }
+        }
+
+        /// <summary>Variação de uma peça do catálogo: sob medida ou pneu em outra largura.</summary>
+        public bool IsVariant
+        {
+            get { return specialOrder != null || sizeBase != null; }
         }
 
         /// <summary>Cópia campo a campo (a base de uma peça sob medida).</summary>
@@ -282,6 +307,7 @@ namespace RachaBrasil.Data
             for (int i = 0; i < fields.Length; i++)
                 if (!fields[i].IsLiteral && !fields[i].IsInitOnly) fields[i].SetValue(copy, fields[i].GetValue(this));
             copy.specialOrder = null;
+            copy.sizeBase = null;
             copy.name = name;
             return copy;
         }

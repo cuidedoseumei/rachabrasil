@@ -329,6 +329,13 @@ namespace RachaBrasil.Data
             Strength(p, 4.0f, 4.0f, 1200f);
             parts.Add(p);
 
+            // O pistão do topo acompanha as bielas e a junta do topo: não pode ser ele o elo mais fraco
+            // de um motor todo preparado.
+            p = Part("pistoes_forjados_pro", "Pistões Forjados Pro (Saia Reforçada)", PartSlot.Pistoes, 4, 19000, 0.006f,
+                "Forjados de arrancada com pino grosso, saia e cabeça reforçadas: acompanham bielas billet e junta com o-ring.");
+            Strength(p, 7.0f, 8.0f, 2000f);
+            parts.Add(p);
+
             // ---- bielas
             p = Part("bielas_originais", "Bielas Originais", PartSlot.Bielas, 0, 0, 0.008f,
                 "Bielas de fábrica: o primeiro lugar onde um motor turbinado demais se abre.");
@@ -493,8 +500,8 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("junta_oring", "O-ring no Bloco + Prisioneiros", PartSlot.Junta, 3, 6500, 0.002f,
-                "Anel de aço cravado no bloco em volta de cada cilindro: 6× a pressão do original.");
-            p.boostToleranceMult = 6.0f;
+                "Anel de aço cravado no bloco em volta de cada cilindro: 8× a pressão do original.");
+            p.boostToleranceMult = 8.0f;
             parts.Add(p);
 
             // ======================================================= ALIMENTAÇÃO
@@ -543,6 +550,8 @@ namespace RachaBrasil.Data
             Injectors(parts, "bicos_160", "Bicos 160 lb", 5, 2800, 160f, 1);
             Injectors(parts, "bicos_225", "Bicos 225 lb", 6, 3800, 225f, 1);
             Injectors(parts, "bicos_duplos_200", "Rampa Dupla 2× 200 lb", 7, 5500, 200f, 2);
+            Injectors(parts, "bicos_duplos_350", "Rampa Dupla 2× 350 lb", 8, 8500, 350f, 2);
+            Injectors(parts, "bicos_nitro", "Injeção Mecânica de Nitro 4× 400 lb", 9, 14000, 400f, 4);
 
             // ---- bomba
             p = Part("bomba_original", "Bomba Original", PartSlot.Bomba, 0, 0, 0.001f,
@@ -560,8 +569,13 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("bomba_mecanica", "Bomba Mecânica de Competição", PartSlot.Bomba, 3, 3500, 0.002f,
-                "Bomba tocada pelo motor, vazão para metanol e nitro: uns 3000 cv na gasolina.");
-            p.fuelPumpCapacityCv = 3000f;
+                "Bomba tocada pelo motor, vazão para metanol: uns 4500 cv na gasolina.");
+            p.fuelPumpCapacityCv = 4500f;
+            parts.Add(p);
+
+            p = Part("bomba_mecanica_nitro", "Bomba Mecânica de Nitro", PartSlot.Bomba, 4, 9000, 0.002f,
+                "A bomba dos carros de nitrometano, que bebe 4,5× o volume da gasolina: uns 16000 cv na gasolina.");
+            p.fuelPumpCapacityCv = 16000f;
             parts.Add(p);
 
             // ================================================== ADMISSÃO E ESCAPE
@@ -625,7 +639,11 @@ namespace RachaBrasil.Data
             Turbo(parts, "turbina_grande_roletada", "Turbina Grande .70 Roletada", 6, 19000, 0.010f, 3.6f, 1150f, 11500f, 0.60f,
                 "Vazão para mais de 1100 cv, eixo roletado. Precisa de cilindrada ou muito giro: em motor pequeno não enche nunca.");
             Turbo(parts, "turbina_082_roletada", "Turbina .82 Roletada", 7, 26000, 0.011f, 4.0f, 1500f, 13500f, 0.70f,
-                "A maior da loja: ~1500 cv. Feita para V8 e seis cilindros; em quatro cilindros só com muito giro e two-step.");
+                "~1500 cv. Feita para V8 e seis cilindros; em quatro cilindros só com muito giro e two-step.");
+            Turbo(parts, "turbina_096_roletada", "Turbina .96 Roletada", 8, 34000, 0.012f, 4.0f, 1900f, 16000f, 0.80f,
+                "~1900 cv numa turbina só. Para V8 grande no talo; enche tarde até nele.");
+            Turbo(parts, "biturbo_082_roletado", "Biturbo .82 Roletado", 9, 52000, 0.013f, 4.0f, 3000f, 27000f, 0.70f,
+                "Duas .82 em paralelo: ~3000 cv. Só enche em motor grande de seis cilindros ou V8 com muito giro.");
 
             // ---- wastegate (só faz efeito com turbina)
             p = Part("wastegate_original", "Válvula Interna da Turbina", PartSlot.Wastegate, 0, 0, 0.001f,
@@ -677,6 +695,12 @@ namespace RachaBrasil.Data
             Gearbox(p, 6.5f, 0.06f, true);
             parts.Add(p);
 
+            p = Part("cambio_pro_mod", "Câmbio Sequencial Pro Mod", PartSlot.Cambio, 5, 52000, 0.005f,
+                "Engrenagens de aço maraging e carcaça usinada: 10× o torque e trocas de cinco centésimos. " +
+                "É o câmbio dos motores mais fortes da loja.");
+            Gearbox(p, 10f, 0.05f, true);
+            parts.Add(p);
+
             p = Part("embreagem_original", "Embreagem Original", PartSlot.Embreagem, 0, 0, 0.004f,
                 "Disco orgânico e platô de fábrica: pega macio e vai apertando conforme o pedal sobe. Segura pouco acima do " +
                 "motor de fábrica: com turbo ela patina nas marchas, esquenta e vitrifica.");
@@ -714,6 +738,16 @@ namespace RachaBrasil.Data
             p.clutchHeatHalfKj = 300f;
             parts.Add(p);
 
+            // A do topo acompanha o motor do topo: V8 de nitro no talo não pode ser segurado pela embreagem.
+            p = Part("embreagem_multidisco_pro", "Embreagem Multidisco Pro (Discos de Metal Sinterizado)", PartSlot.Embreagem, 4, 16000, 0.005f,
+                "Mais discos, carcaça maior e contrapesos mais pesados: a mesma regulagem da multidisco, mas segura " +
+                "os motores mais fortes da loja e aguenta muito mais calor antes de perder aderência.");
+            p.clutchSlipper = true;
+            p.clutchCapacityX = 4.0f;
+            p.clutchCounterweightX = 10f;
+            p.clutchHeatHalfKj = 900f;
+            parts.Add(p);
+
             p = Part("diferencial_original", "Diferencial e Semieixos Originais", PartSlot.Diferencial, 0, 0, 0.003f,
                 "Aguentam um pouco mais que o câmbio original. Com câmbio reforçado, viram o elo mais fraco.");
             p.gearboxCapacityMult = 3.0f;
@@ -727,6 +761,11 @@ namespace RachaBrasil.Data
             p = Part("diferencial_blocado", "Diferencial Blocado + Semieixos de Competição", PartSlot.Diferencial, 2, 7000, 0.003f,
                 "Diferencial travado e semieixos de competição: 8× o torque do câmbio original.");
             p.gearboxCapacityMult = 8.0f;
+            parts.Add(p);
+
+            p = Part("diferencial_pro_mod", "Diferencial Pro Mod + Semieixos de 40 Estrias", PartSlot.Diferencial, 3, 14000, 0.003f,
+                "Carcaça fabricada, coroa grande e semieixos de 40 estrias: 12× o torque do câmbio original.");
+            p.gearboxCapacityMult = 12.0f;
             parts.Add(p);
 
             // ============================================================ CHASSI
@@ -823,7 +862,10 @@ namespace RachaBrasil.Data
             float lbPerHour, int perCylinder)
         {
             float fourCylCv = lbPerHour * perCylinder * 4f * PartData.CvPerInjectorLbPerHour;
-            string desc = perCylinder > 1
+            string desc = perCylinder > 2
+                ? perCylinder + " bicos de " + lbPerHour.ToString("0") + " lb por cilindro com bomba mecânica: vazão para nitrometano (~" +
+                  Mathf.RoundToInt(fourCylCv / 10f) * 10 + " cv na gasolina num quatro cilindros)."
+                : perCylinder > 1
                 ? "Dois bicos de " + lbPerHour.ToString("0") + " lb por cilindro: vazão para metanol e nitro (~" +
                   Mathf.RoundToInt(fourCylCv / 10f) * 10 + " cv na gasolina num quatro cilindros)."
                 : "Bicos de " + lbPerHour.ToString("0") + " lb/h: ~" + Mathf.RoundToInt(fourCylCv / 10f) * 10 +
