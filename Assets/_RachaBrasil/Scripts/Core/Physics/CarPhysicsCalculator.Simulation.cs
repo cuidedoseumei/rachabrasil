@@ -470,6 +470,13 @@ namespace RachaBrasil.Physics
         /// </summary>
         public static RunResult SimulateRun(VehicleSpec s, RaceDistance distance, DriverProfile driver, RunOptions options)
         {
+            RunState unused;
+            return SimulateRun(s, distance, driver, options, null, out unused);
+        }
+
+        private static RunResult SimulateRun(VehicleSpec s, RaceDistance distance, DriverProfile driver, RunOptions options,
+            RunLogger logger, out RunState finalState)
+        {
             if (driver == null) driver = DriverProfile.Ideal();
 
             // Giro de largada: fixo do perfil, ou o do two-step do acerto, ou o melhor "no pé".
@@ -484,8 +491,9 @@ namespace RachaBrasil.Physics
                 s.twoStepRpm = Mathf.Clamp(launchRpm, s.idleRpm + 600f, s.revLimitRpm - 200f);
 
             RunState st = CreateRunState(s, distance, options);
-            RunAuto(s, st, driver, launchRpm, st.targetDistanceM);
+            RunAuto(s, st, driver, launchRpm, st.targetDistanceM, logger);
             s.twoStepRpm = tunedTwoStep;
+            finalState = st;
 
             return CreateRunResult(st, distance, driver.reactionTimeSec);
         }
@@ -701,7 +709,8 @@ namespace RachaBrasil.Physics
             return gainSec >= minGainSec;
         }
 
-        private static void RunAuto(VehicleSpec s, RunState st, DriverProfile driver, float launchRpm, float stopDistanceM)
+        private static void RunAuto(VehicleSpec s, RunState st, DriverProfile driver, float launchRpm, float stopDistanceM,
+            RunLogger logger = null)
         {
             float dt = PhysicsConstants.FixedDt;
             int maxSteps = Mathf.CeilToInt((PhysicsConstants.MaxRunTimeSec + driver.stagingHoldSec) / dt);
@@ -709,6 +718,7 @@ namespace RachaBrasil.Physics
             {
                 DriverInput input = ComputeAutoInput(s, st, driver, launchRpm);
                 Step(s, st, input, dt);
+                if (logger != null) logger.Record(st, dt);
                 if (st.broken || st.distanceM >= stopDistanceM) break;
             }
         }

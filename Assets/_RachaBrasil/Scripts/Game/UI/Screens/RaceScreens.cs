@@ -315,6 +315,10 @@ namespace RachaBrasil.Game
         private Color resultNoteColor = Color.white;
         private int raceNumber;
 
+        // O datalogger abre por cima da tela de resultado: ao voltar, o resultado continua lá (a corrida não
+        // é encerrada nem começada de novo).
+        private bool viewingLog;
+
         private RaceScreen()
         {
         }
@@ -359,12 +363,18 @@ namespace RachaBrasil.Game
         public override void OnShow()
         {
             App.SetRaceComponentsActive(true);
+            if (viewingLog)
+            {
+                viewingLog = false;
+                return;
+            }
+
             StartRace();
         }
 
         public override void OnHide()
         {
-            App.Race.StopRace();
+            if (!viewingLog) App.Race.StopRace();
             App.SetRaceComponentsActive(false);
         }
 
@@ -400,6 +410,7 @@ namespace RachaBrasil.Game
             paused = false;
             DragRaceSession session = Session;
             RaceResult result = session.Result;
+            App.KeepRunLog(session.Setup.playerBuild, session.PlayerLog);
 
             switch (kind)
             {
@@ -595,16 +606,42 @@ namespace RachaBrasil.Game
                 Ui.Label(new Rect(cx - 390f, y + 62f, 780f, 30f), resultNote, 14, resultNoteColor, TextAnchor.MiddleCenter);
             }
 
+            float logX;
             if (kind == Kind.Career)
             {
                 if (Ui.Button(new Rect(cx - 180f, y, 360f, 56f), "CONTINUAR", ButtonKind.Primary, true, 20)) Leave();
-                return;
+                logX = cx + 196f;
+            }
+            else
+            {
+                if (Ui.Button(new Rect(cx - 310f, y, 300f, 56f), "DE NOVO", ButtonKind.Primary, true, 20)) StartRace();
+                if (Ui.Button(new Rect(cx + 10f, y, 300f, 56f), kind == Kind.Challenge ? "VOLTAR AOS DESAFIOS" : "TROCAR CARRO OU PISTA",
+                        ButtonKind.Normal, true, 16))
+                    Leave();
+                logX = cx + 326f;
             }
 
-            if (Ui.Button(new Rect(cx - 310f, y, 300f, 56f), "DE NOVO", ButtonKind.Primary, true, 20)) StartRace();
-            if (Ui.Button(new Rect(cx + 10f, y, 300f, 56f), kind == Kind.Challenge ? "VOLTAR AOS DESAFIOS" : "TROCAR CARRO OU PISTA",
-                    ButtonKind.Normal, true, 16))
-                Leave();
+            if (HasDatalogger && Ui.Button(new Rect(Mathf.Min(logX, Ui.Width - 196f), y, 180f, 56f), "DATALOGGER", ButtonKind.Normal, true, 16))
+                OpenDatalogger();
+        }
+
+        /// <summary>O datalogger é da injeção programável: com a original não há o que ler.</summary>
+        private bool HasDatalogger
+        {
+            get
+            {
+                DragRaceSession session = Session;
+                return session != null && session.PlayerLog != null && session.Setup.playerBuild != null &&
+                       TuningRules.GetLimits(session.Setup.playerBuild).HasEcu;
+            }
+        }
+
+        private void OpenDatalogger()
+        {
+            DragRaceSession session = Session;
+            RaceSetup setup = session.Setup;
+            viewingLog = true;
+            App.Push(new DataloggerScreen(setup.playerBuild, setup.track, setup.distance, setup.track.displayName, session.PlayerLog));
         }
     }
 }

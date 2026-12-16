@@ -99,6 +99,8 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 | `CarPhysicsCalculator.Simulation.cs` | `CreateRunState` + `Step` (um passo da puxada, usado em tempo real), piloto automático, `SimulateRun` (puxada inteira: IA, previsão, fantasma). |
 | `CarPhysicsCalculator.Reliability.cs` | Risco de quebra por causa, sorteio determinístico, `EstimateBreakdown`, `ComputeWear`. |
 | `CarPhysicsCalculator.Ecu.cs` | Os mapas da injeção programável (seção 5.8): mistura (lambda), ponto total, compensações por tempo, corte progressivo, calor do 2-step, `ReadEcu` (a leitura que a tela dos mapas mostra). |
+| `CarPhysicsCalculator.Datalog.cs` | O datalogger (seção 5.9): `ReadLogSample` (os canais de um instante da puxada) e `SimulateRunLog` (puxada simulada já gravada). |
+| `RunLog.cs` | `RunLog` (a gravação: amostras, marcas, resultado), `RunLogger` (grava durante a puxada, 50 vezes por segundo), `RunLogAnalysis` (as leituras em pt-BR: pobre, rico, detonação, bicos, patinou, corte, empinou) e `RunLogBook` (as últimas 6 gravações de cada carro, só enquanto o jogo está aberto). |
 | `CarPhysicsCalculator.Diagnostics.cs` | `Diagnose` (avisos da oficina em pt-BR) e `Evaluate` (resumo completo para a UI). |
 | `PhysicsTypes.cs` | `VehicleSpec`, `DriverInput`, `RunState`, `RunResult`, `DynoResult`, `BreakdownReport`, `WearReport`, `BuildWarning`, `PerformanceSummary`, `DriverProfile`, `RunOptions`. |
 | `PhysicsConstants.cs` | Todos os números de balanceamento em um só lugar. |
@@ -138,7 +140,7 @@ As regras da corrida, sem cena e sem MonoBehaviour (seção 6).
 | `RaceTypes.cs` | `RacePhase`, `TreeMode`, `LaneStage`, `LaneFoul`, `RaceEvent`, `PlayerCommand` (o que o jogador aperta em um passo), `RaceSetup` (tudo que define a corrida, com `Validate`), `LaneResult`, `RaceResult`, `RaceConstants` (números do ritual). |
 | `ChristmasTree.cs` | O pinheirinho: luzes de Pre-Stage/Stage por pista, âmbares, verde e vermelho; contagem Completa, Pro e largada na Lanterna. |
 | `RaceLane.cs` | Um carro na corrida: montagem, `VehicleSpec`, `RunState`, etapa do ritual, temperatura do pneu e as leituras para a tela (posição, giro, marcha, fumaça, luz de troca). |
-| `DragRaceSession.cs` | A máquina de estados: `Tick(PlayerCommand)` anda um passo fixo; `PhaseChanged` e `EventRaised` avisam a tela; IA do adversário; faltas; vencedor; `Result`. Grava a telemetria de cada raia (`GetGhost`) e aceita um fantasma no lugar do adversário (`RaceSetup.opponentGhost`). |
+| `DragRaceSession.cs` | A máquina de estados: `Tick(PlayerCommand)` anda um passo fixo; `PhaseChanged` e `EventRaised` avisam a tela; IA do adversário; faltas; vencedor; `Result`. Grava a telemetria de cada raia (`GetGhost`) e aceita um fantasma no lugar do adversário (`RaceSetup.opponentGhost`). Grava o datalogger da raia do jogador (`PlayerLog`). |
 | `GhostTrace.cs` | `GhostTrace` (a puxada gravada a 20 amostras por segundo, em inteiros: distância, velocidade, giro, marcha, pressão, patinação) e `GhostRecorder`. Reproduzir é só interpolar as amostras. |
 
 ### 3.5 Oficina — `Scripts/Core/Tuning` (namespace `RachaBrasil.Tuning`)
@@ -192,6 +194,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `UI/Screens/WorkshopScreen.cs` | A oficina: peças, acerto, combustível e reparos, com o resumo do carro ao lado. Serve à carreira e ao modo livre. |
 | `UI/Screens/EcuScreen.cs` | A tela da injeção programável (seção 9.1), aberta pelo acerto: menu de mapas, tabelas com gráfico de barras, parâmetros, salvar/cancelar. |
 | `UI/Screens/DynoScreen.cs` | O dinamômetro (seção 10). |
+| `UI/Screens/DataloggerScreen.cs` | O datalogger (seção 5.9): três gráficos empilhados com o canal escolhido, comparação com outra gravação, marcas, faixas do que estava ligado, cursor de arrastar, zoom na largada, resultado e leituras. Abre pelo menu da injeção e pelo resultado da corrida. |
 | `UI/Screens/RaceScreens.cs` | `QuickRaceScreen` (montar a Corrida Rápida) e `RaceScreen` (a corrida em si para carreira, corrida rápida e desafio: pausa, resultado e o que acontece depois). |
 | `UI/Screens/MultiplayerScreen.cs` | A aba Multiplayer: desafios, ranking e tempo real. |
 | `Cameras/CameraManager.cs` | Liga a câmera à corrida e calcula os efeitos de cada carro (giro das rodas, squat, empinada, tremor, chama, fumaça) antes de o `SideViewRig` desenhar. |
@@ -218,6 +221,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `Tests/EditMode/SoundSynthTests.cs` | 12 testes do som: duração, pico e volume de cada efeito, laços sem estalo na emenda, motor com número inteiro de ciclos, faixa de frequência audível em alto-falante pequeno, mistura do motor. |
 | `Tests/EditMode/RecordedEngineSoundTests.cs` | Laços de motor gerados por carro: escolha entre som original e esportivo, leitura do WAV, e cada arquivo de `Resources/Audio/Motores` presente, no giro certo e sem estalo na emenda. |
 | `Tests/EditMode/EcuMapTests.cs` | 17 testes dos mapas da injeção: mapa padrão não muda nada, injeção original ignora os mapas, mistura pobre/rica, ponto por rotação e por pressão, calor do 2-step, compensações por tempo, pressão por marcha, shift light, save. |
+| `Tests/EditMode/DataloggerTests.cs` | 13 testes do datalogger: gravar não muda a puxada, 50 amostras por segundo desde o 2-step, marcas, canais iguais à leitura da injeção, atraso do 2-step, mapa pobre, carro original, livro de gravações e as leituras. |
 | `Tests/EditMode/TestGarage.cs` | Atalhos para montar carros nos testes. |
 
 ## 4. Modelos de dados e regras
@@ -697,6 +701,24 @@ pressão, de 0 até a pressão máxima da turbina. Os valores entre pontos são 
 
 `ReadEcu(spec, rpm, pressão)` devolve lambda, ponto total, uso dos bicos, detonação e fator de potência
 para a tela mostrar o efeito de cada célula.
+
+### 5.9 Datalogger (`RunLog`, `CarPhysicsCalculator.Datalog.cs`)
+
+Grava a puxada como o datalogger de uma injeção programável: rotação, velocidade, pressão, lambda,
+ponto, detonação (graus além do limite; negativo é margem), uso dos bicos, patinação, torque do motor,
+marcha, aceleração e temperatura do pneu, 50 vezes por segundo, e as faixas do que estava ligado
+(2-step, embreagem patinando, pneu patinando, troca, corte, frente levantada).
+
+- `RunLogger.Record(state, dt)` anda junto com o `Step`; só lê, então gravar não muda a puxada.
+  Guarda os 2 s antes da largada (o tempo fica negativo: alinhado no 2-step) e 1 s depois da chegada.
+- Marcas: largada, cada troca, 60 pés, 201 m (na puxada de 402 m), chegada, sintoma e quebra.
+- `DragRaceSession` grava a raia do jogador (`PlayerLog`); a `RaceScreen` guarda a gravação no
+  `RunLogBook` do `GameApp` e, com injeção programável, mostra o botão DATALOGGER no resultado.
+- `SimulateRunLog` faz uma puxada com piloto ideal e o mapa atual, para testar sem ir à pista.
+- `RunLogAnalysis.Findings` aponta o que corrigir e em que instante (a tela leva o cursor até lá). As
+  amostras de troca de marcha não contam para mistura, ponto e bicos.
+- O ponto do canal é o ponto total aproximado (`EcuMap.ReferenceIgnitionDeg` + mapa); a tela dos mapas
+  usa a mesma referência no gráfico de ignição.
 
 ## 6. A corrida (Etapa 2)
 

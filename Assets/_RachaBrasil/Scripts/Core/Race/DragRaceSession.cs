@@ -26,6 +26,7 @@ namespace RachaBrasil.Race
         private readonly System.Random random;
         private readonly GhostRecorder[] recorders = new GhostRecorder[2];
         private readonly GhostTrace[] ghosts = new GhostTrace[2];
+        private RunLogger playerLogger;
         private float greenClock = -1f;
         private bool anyRedLight;
 
@@ -43,6 +44,12 @@ namespace RachaBrasil.Race
         {
             get { return ghosts[0]; }
         }
+
+        /// <summary>
+        /// Datalogger da puxada do jogador: giro, pressão, lambda, ponto, patinação... do alinhamento
+        /// até logo depois da chegada. Nulo se o jogador não chegou a largar.
+        /// </summary>
+        public RunLog PlayerLog { get; private set; }
 
         /// <summary>Gravação da pista pedida (a IA também é gravada: é assim que nascem os fantasmas de exemplo).</summary>
         public GhostTrace GetGhost(int lane)
@@ -282,6 +289,9 @@ namespace RachaBrasil.Race
             lane.state = CarPhysicsCalculator.CreateRunState(s, Setup.distance, RunOptions.Race(seed, lane.tireTemp01));
             lane.state.rpm = lane.burnoutRpm;
             lane.state.targetDistanceM = RaceDistanceM - lane.headStartM;
+            if (lane.isPlayer && lane.ghost == null)
+                playerLogger = new RunLogger(s, lane.build != null && lane.build.car != null ? lane.build.car.NameWithYear : lane.driverName,
+                    Setup.track != null ? Setup.track.displayName : "", Setup.distance, false, ModeLabel(Setup.mode));
             lane.stage = LaneStage.RollingToLine;
             Raise(RaceEventType.BurnoutEnded, lane.index);
         }
@@ -395,6 +405,7 @@ namespace RachaBrasil.Race
         {
             lane.lastInput = input;
             CarPhysicsCalculator.Step(lane.spec, lane.state, input, dt);
+            if (lane.isPlayer && playerLogger != null) playerLogger.Record(lane.state, dt);
         }
 
         private void Cool(RaceLane lane, float dt)
@@ -518,6 +529,7 @@ namespace RachaBrasil.Race
             else
                 CarPhysicsCalculator.Step(s, st, input, dt);
             if (recorders[lane.index] != null) recorders[lane.index].Record(st);
+            if (lane.isPlayer && playerLogger != null && lane.ghost == null) playerLogger.Record(st, dt);
 
             if (st.gear != gearBefore) Raise(RaceEventType.Shifted, lane.index, st.gear);
             if (st.parachuteDeployed && !hadChute) Raise(RaceEventType.ParachuteOpened, lane.index);
@@ -572,10 +584,22 @@ namespace RachaBrasil.Race
             }
         }
 
+        private static string ModeLabel(GameMode mode)
+        {
+            switch (mode)
+            {
+                case GameMode.Carreira: return "Carreira";
+                case GameMode.Multiplayer: return "Multiplayer";
+                default: return "Corrida Rápida";
+            }
+        }
+
         private void Stop(RaceLane lane)
         {
             if (recorders[lane.index] != null && lane.launched && ghosts[lane.index] == null)
                 ghosts[lane.index] = recorders[lane.index].Build(lane.state, lane.reactionTime, lane.tireTempAtLaunch);
+            if (lane.isPlayer && playerLogger != null && lane.launched && PlayerLog == null)
+                PlayerLog = playerLogger.Finish(lane.state);
             lane.stopped = true;
             lane.stage = LaneStage.Done;
             Raise(RaceEventType.Stopped, lane.index);
