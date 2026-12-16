@@ -1,4 +1,3 @@
-using System;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -19,7 +18,6 @@ namespace RachaBrasil.EditorTools
     /// </summary>
     public static class WindowsTestBuild
     {
-        private const string GameScenePath = "Assets/_RachaBrasil/Scenes/Jogo.unity";
         private const string DefaultOutput = "Builds/WindowsTeste";
         private const string ProductName = "Racha Brasil";
 
@@ -32,12 +30,7 @@ namespace RachaBrasil.EditorTools
         /// <summary>Entrada da linha de comando: lê a pasta de saída do argumento -buildOutput.</summary>
         public static void Build()
         {
-            string output = DefaultOutput;
-            string[] args = Environment.GetCommandLineArgs();
-            for (int i = 0; i < args.Length - 1; i++)
-                if (args[i] == "-buildOutput") output = args[i + 1];
-
-            bool ok = Run(output);
+            bool ok = Run(TestBuildSupport.OutputFromCommandLine(DefaultOutput));
             if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
         }
 
@@ -45,6 +38,7 @@ namespace RachaBrasil.EditorTools
         {
             string productName = PlayerSettings.productName;
             bool resizable = PlayerSettings.resizableWindow;
+            string version = TestBuildSupport.StampVersion();
             try
             {
                 PlayerSettings.productName = ProductName;
@@ -52,7 +46,7 @@ namespace RachaBrasil.EditorTools
 
                 var options = new BuildPlayerOptions
                 {
-                    scenes = new[] { GameScenePath },
+                    scenes = new[] { TestBuildSupport.GameScenePath },
                     locationPathName = System.IO.Path.Combine(output, ProductName + ".exe"),
                     target = BuildTarget.StandaloneWindows64,
                     targetGroup = BuildTargetGroup.Standalone,
@@ -61,7 +55,7 @@ namespace RachaBrasil.EditorTools
 
                 BuildSummary summary = BuildPipeline.BuildPlayer(options).summary;
                 bool ok = summary.result == BuildResult.Succeeded;
-                string text = "[Racha Brasil] Build de teste Windows: " + summary.result + " · " +
+                string text = "[Racha Brasil] Build de teste Windows " + PlayerSettings.bundleVersion + ": " + summary.result + " · " +
                               (summary.totalSize / (1024f * 1024f)).ToString("0.0") + " MB · " +
                               summary.totalErrors + " erro(s) · " + summary.outputPath;
                 if (ok) Debug.Log(text);
@@ -70,6 +64,7 @@ namespace RachaBrasil.EditorTools
             }
             finally
             {
+                PlayerSettings.bundleVersion = version;
                 PlayerSettings.productName = productName;
                 PlayerSettings.resizableWindow = resizable;
             }

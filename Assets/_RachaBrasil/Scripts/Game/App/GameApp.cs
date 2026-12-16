@@ -98,6 +98,8 @@ namespace RachaBrasil.Game
         private void Awake()
         {
             Application.targetFrameRate = 60;
+            // No celular a tela não apaga no meio da corrida (o jogador fica segundos sem tocar nela).
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Database = GameDatabase.LoadOrCreateDefault();
             Saves = new SaveSystem(Application.persistentDataPath);
             LoadWarnings = new List<string>();

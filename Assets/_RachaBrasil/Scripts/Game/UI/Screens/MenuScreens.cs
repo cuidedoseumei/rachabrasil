@@ -101,7 +101,7 @@ namespace RachaBrasil.Game
                 Ui.Label(new Rect(left, noteY - 26f, safe.width - 56f, 22f), "Aviso: " + App.LoadWarnings[0], 13, UiTheme.Orange,
                     TextAnchor.MiddleLeft, false);
 
-            Ui.Label(new Rect(left, noteY, 600f, 22f), "Etapa 3 · protótipo com arte provisória", 12, UiTheme.TextFaint,
+            Ui.Label(new Rect(left, noteY, 600f, 22f), "Etapa 3 · protótipo com arte provisória · " + BuildLabel(), 12, UiTheme.TextFaint,
                 TextAnchor.MiddleLeft, false);
 
             if (!Application.isMobilePlatform && Application.platform != RuntimePlatform.WebGLPlayer)
@@ -109,6 +109,24 @@ namespace RachaBrasil.Game
                 if (Ui.Button(new Rect(left + columnWidth - 110f, y + height + 14f, 110f, 36f), "SAIR", ButtonKind.Quiet, true, 14))
                     App.Confirm("Sair do jogo", "O progresso já está salvo. Fechar o Racha Brasil?", "SAIR", QuitGame, ButtonKind.Danger);
             }
+        }
+
+        /// <summary>Plataforma e carimbo do build ("Android teste-2026.12.16-0ce3fc4"), para conferir qual versão está em teste.</summary>
+        private static string BuildLabel()
+        {
+            string platform;
+            switch (Application.platform)
+            {
+                case RuntimePlatform.Android: platform = "Android"; break;
+                case RuntimePlatform.IPhonePlayer: platform = "iOS"; break;
+                case RuntimePlatform.WebGLPlayer: platform = "Web"; break;
+                case RuntimePlatform.WindowsPlayer: platform = "Windows"; break;
+                case RuntimePlatform.OSXPlayer: platform = "Mac"; break;
+                case RuntimePlatform.LinuxPlayer: platform = "Linux"; break;
+                default: platform = "Editor"; break;
+            }
+
+            return platform + " " + Application.version;
         }
 
         private void QuitGame()

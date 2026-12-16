@@ -150,18 +150,56 @@ O que conferir:
   puxada com o mapa atual" para testar o mapa sem ir à pista. As leituras ao lado apontam mistura
   pobre, detonação, bicos no limite e patinada, e levam o cursor até o ponto.
 
-## Build de teste para navegador (WebGL)
+## Builds de teste: PC, Android e navegador
 
-Para jogar no navegador antes do lançamento. Precisa do módulo **Web Build Support** do editor.
+Uma base de código só, três builds. Cada um tem o seu script em `Assets/_RachaBrasil/Scripts/Editor`,
+sai na sua pasta dentro de `Builds/` (fora do Git) e devolve as opções do projeto ao que eram quando
+termina, então gerar um não altera os outros. Todos levam o mesmo carimbo de versão (data + commit do
+Git, por exemplo `teste-2026.12.16-0ce3fc4`), que aparece no rodapé do menu principal junto com a
+plataforma: com ele dá para conferir se o `.exe` e o `.apk` em teste saíram do mesmo código.
 
-- Pelo editor: menu `Racha Brasil > Build de Teste Web` (sai em `Builds/WebTeste`, pasta fora do Git).
-- Pelo terminal, com a CLI da Unity:
+| Plataforma | Menu `Racha Brasil >` | Módulo do editor | Sai em |
+|---|---|---|---|
+| Windows | Build de Teste Windows | Windows Build Support (Mono) | `Builds/WindowsTeste/Racha Brasil.exe` |
+| Android | Build de Teste Android | Android Build Support (com SDK, NDK e OpenJDK) | `Builds/AndroidTeste/RachaBrasil-teste.apk` |
+| Navegador | Build de Teste Web | Web Build Support | `Builds/WebTeste` |
+
+Pelo terminal, com a CLI da Unity:
+
+```bash
+unity build . --target StandaloneWindows64 --execute-method RachaBrasil.EditorTools.WindowsTestBuild.Build --output Builds/WindowsTeste
+```
+
+```bash
+unity build . --target Android --execute-method RachaBrasil.EditorTools.AndroidTestBuild.Build --output Builds/AndroidTeste
+```
 
 ```bash
 unity build . --target WebGL --execute-method RachaBrasil.EditorTools.WebTestBuild.Build --output Builds/WebTeste
 ```
 
-O build sai sem compressão e sem cache em IndexedDB, para abrir em qualquer hospedagem estática. Não é o
+Regras para as versões não se misturarem:
+
+- Código de plataforma não se espalha: o jogo lê teclado, mouse e toque nos mesmos dois arquivos
+  (`RaceInput`, `UiPointer`) e desenha tudo dentro da área segura; o que muda por plataforma fica nos
+  scripts de build. Mac entra do mesmo jeito: mais um script de build, sem mexer no jogo.
+- Gere os builds de todas as plataformas do mesmo commit, e confira o carimbo no menu.
+- O save é de cada aparelho (pasta de dados do jogo); PC e celular não compartilham progresso.
+
+### Android
+
+- Instalar: copie o `.apk` para o celular, abra-o e permita "instalar apps desconhecidos". Android 8
+  ou mais novo.
+- O pacote de teste é `com.rachabrasil.teste`, assinado com a chave de teste do repositório
+  (`Tools/AndroidTeste/racha-teste.keystore`, senha `rachateste`). Como a chave é sempre a mesma, um
+  `.apk` novo instala por cima do antigo e o save continua. Essa chave é pública de propósito e **não
+  serve para a loja**: o build de lançamento terá outro pacote e outra chave, guardada fora do Git.
+- A tela fica sempre deitada e não apaga durante o jogo; o botão de voltar do Android volta uma tela
+  e pausa a corrida.
+
+### Navegador
+
+O build web sai sem compressão e sem cache em IndexedDB, para abrir em qualquer hospedagem estática. Não é o
 build de lançamento: as opções do projeto voltam ao que eram quando ele termina. Abrir o `index.html` direto
 do disco não funciona; sirva a pasta por HTTP (por exemplo `python3 -m http.server` dentro dela).
 
