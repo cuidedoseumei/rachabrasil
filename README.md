@@ -215,9 +215,9 @@ O terminal lista quais carros já têm projeto. O passo a passo para fazer um ca
 |---|---|
 | ![Golzera](docs/previa/19_golzera_projeto.png) | ![Uninho](docs/previa/20_uninho_projeto.png) |
 
-| Civiczão VTi (1994) |
-|---|
-| ![Civiczão](docs/previa/21_civic_projeto.png) |
+| Civiczão VTi (1994) | Lancerão Evo (2006) |
+|---|---|
+| ![Civiczão](docs/previa/21_civic_projeto.png) | ![Lancerão](docs/previa/22_lancer_projeto.png) |
 
 ## Exemplo de uso do motor de física
 

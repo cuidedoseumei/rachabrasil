@@ -232,6 +232,7 @@ namespace RachaBrasil.Game
                 Register(GolzeraQuadradoArt.Create());
                 Register(UninhoBotaArt.Create());
                 Register(CiviczaoVtiArt.Create());
+                Register(LanceraoEvoArt.Create());
                 return byId;
             }
         }
@@ -406,6 +407,67 @@ namespace RachaBrasil.Game
 
             canvas.FillCircle(center, center, rimRadius * 0.27f, spokeLight);
             if (fine) canvas.FillCircle(center, center, rimRadius * 0.15f, cap);
+
+            int c = Mathf.FloorToInt(center);
+            var chalk = new Color32(225, 225, 215, 255);
+            int chalkSize = Mathf.RoundToInt((fine ? 2 : 1) * k);
+            canvas.FillRect(Mathf.FloorToInt(center + radius * 0.80f) - chalkSize + 1, c - chalkSize + 1, chalkSize, chalkSize, chalk);
+            if (slick)
+                canvas.FillRect(Mathf.FloorToInt(center - radius * 0.80f), c - chalkSize + 1, chalkSize, chalkSize, chalk);
+            return canvas;
+        }
+
+        /// <summary>
+        /// Roda de liga cinza-chumbo de muitos raios finos dos sedãs de rali dos anos 2000: aro
+        /// fino, dez raios retos saindo do miolo e o fundo escuro aparecendo entre eles.
+        /// </summary>
+        public static PixelCanvas MultiSpoke(float tireDiameterM, bool slick, float ppu)
+        {
+            int diameter = Mathf.Max(8, Mathf.RoundToInt(tireDiameterM * ppu));
+            var canvas = new PixelCanvas(diameter + 2, diameter + 2);
+            float center = (diameter + 2) * 0.5f;
+            float radius = diameter * 0.5f;
+            float rimRadius = radius * (slick ? 0.58f : 0.72f);
+            bool fine = radius >= 11f;
+            float k = Mathf.Max(1f, ppu / CarBlueprints.ArtPpu); // detalhes com a espessura do desenho
+
+            canvas.FillCircle(center, center, radius, Rubber);
+            if (fine)
+            {
+                canvas.FillCircle(center, center, radius - 1.5f * k, RubberLight);
+                canvas.FillCircle(center, center, rimRadius + 1.0f * k, Rubber);
+            }
+
+            var lip = new Color32(150, 154, 160, 255);
+            var spoke = new Color32(112, 116, 124, 255);
+            var barrel = new Color32(26, 26, 32, 255);
+            var hub = new Color32(136, 140, 148, 255);
+            var nut = new Color32(60, 62, 70, 255);
+            canvas.FillCircle(center, center, rimRadius, lip);
+            canvas.FillCircle(center, center, rimRadius - (fine ? 1.2f : 0.8f) * k, barrel);
+
+            // Raios finos: também deixam a rotação visível.
+            int spokes = fine ? 10 : 5;
+            int width = fine ? Mathf.Max(1, Mathf.RoundToInt(k)) : 1;
+            float inner = rimRadius * 0.22f;
+            float outer = rimRadius - (fine ? 1.0f : 0.6f) * k;
+            for (int i = 0; i < spokes; i++)
+            {
+                float angle = i * 2f * Mathf.PI / spokes + 0.2f;
+                float cos = Mathf.Cos(angle);
+                float sin = Mathf.Sin(angle);
+                for (int w = 0; w < width; w++)
+                {
+                    float off = w - (width - 1) * 0.5f;
+                    float ox = -sin * off;
+                    float oy = cos * off;
+                    canvas.Line(Mathf.RoundToInt(center + cos * inner + ox), Mathf.RoundToInt(center + sin * inner + oy),
+                        Mathf.RoundToInt(center + cos * outer + ox), Mathf.RoundToInt(center + sin * outer + oy), spoke);
+                }
+            }
+
+            canvas.FillCircle(center, center, rimRadius * 0.26f, hub);
+            if (fine) canvas.FillCircle(center, center, rimRadius * 0.11f, nut);
 
             int c = Mathf.FloorToInt(center);
             var chalk = new Color32(225, 225, 215, 255);
