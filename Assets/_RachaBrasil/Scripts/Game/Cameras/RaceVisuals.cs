@@ -32,10 +32,28 @@ namespace RachaBrasil.Game
         public float flame01;
         /// <summary>Tremedeira do motor acelerando parado, 0..1.</summary>
         public float shake01;
+        /// <summary>Motor atrás (Fusca): o fogo e a fumaça saem da tampa traseira.</summary>
+        public bool rearEngine;
+        /// <summary>Fogo no cofre agora, 0..1.</summary>
+        public float fire01;
+        /// <summary>Lataria chamuscada pelo fogo, 0..1.</summary>
+        public float char01;
 
         internal float lastPositionM;
         internal float smokeDebt;
         internal float exhaustDebt;
+
+        // ---- quebra (ver CameraManager.UpdateWreck)
+        internal bool wrecked;
+        internal BreakdownOutcome wreck;
+        internal float wreckSec;
+        /// <summary>Segundos desde que o carro quebrado parou; negativo enquanto rola.</summary>
+        internal float stoppedSec = -1f;
+        internal float flameHold;
+        internal float flameDebt;
+        internal float hoodDebt;
+        internal float dropDebt;
+        internal float sparkDebt;
 
         public float LengthM
         {
@@ -46,6 +64,24 @@ namespace RachaBrasil.Game
         public float CenterM
         {
             get { return positionM - sideArt.lengthM * 0.5f; }
+        }
+
+        /// <summary>Meio do cofre do motor, em metros a partir do meio do carro.</summary>
+        public float EngineX
+        {
+            get { return rearEngine ? sideArt.rearAxle.x - 0.30f : sideArt.frontAxle.x - 0.15f; }
+        }
+
+        /// <summary>Altura do capô (ou da tampa do motor), de onde sai o fogo e a fumaça do cofre.</summary>
+        public float HoodHeightM
+        {
+            get { return sideArt.heightM * (rearEngine ? 0.58f : 0.62f); }
+        }
+
+        /// <summary>Comprimento do cofre (m): o fogo se espalha por ele.</summary>
+        public float BayLengthM
+        {
+            get { return Mathf.Clamp(sideArt.lengthM * 0.22f, 0.6f, 1.1f); }
         }
     }
 
@@ -68,9 +104,13 @@ namespace RachaBrasil.Game
             public float size;
             public float growth;
             public int lane;
+            /// <summary>Cor da fumaça (branca = vapor, azulada = óleo, preta = fogo). Vai clareando enquanto some.</summary>
+            public Color tint;
+            /// <summary>Opacidade máxima (fumaça de fogo é mais densa).</summary>
+            public float density;
         }
 
-        public const int Capacity = 110;
+        public const int Capacity = 240;
         public readonly Particle[] particles = new Particle[Capacity];
         private int cursor;
 
@@ -94,7 +134,31 @@ namespace RachaBrasil.Game
                 velocityHeight = Random.Range(0.5f, 1.4f),
                 life = Random.Range(0.8f, 1.7f) * (0.7f + 0.5f * intensity),
                 size = Random.Range(0.30f, 0.55f),
-                growth = Random.Range(0.6f, 1.2f)
+                growth = Random.Range(0.6f, 1.2f),
+                tint = Color.white,
+                density = 1f
+            };
+        }
+
+        /// <summary>Fumaça com cor e com saída escolhida (escapamento, cofre do motor).</summary>
+        public void Emit(int lane, float along, float lateral, float height, float velocityAlong, float velocityHeight,
+            float life, float size, float growth, Color tint, float density)
+        {
+            cursor = (cursor + 1) % Capacity;
+            particles[cursor] = new Particle
+            {
+                alive = true,
+                lane = lane,
+                along = along,
+                lateral = lateral,
+                height = height,
+                velocityAlong = velocityAlong,
+                velocityHeight = velocityHeight,
+                life = life,
+                size = size,
+                growth = growth,
+                tint = tint,
+                density = density
             };
         }
 
@@ -121,7 +185,14 @@ namespace RachaBrasil.Game
         public static float Alpha(Particle particle)
         {
             float t = particle.age / particle.life;
-            return Mathf.Clamp01(t * 8f) * (1f - t) * 0.65f;
+            return Mathf.Clamp01(t * 8f) * (1f - t) * 0.65f * particle.density;
+        }
+
+        /// <summary>Cor da partícula agora: a fumaça escura vai ficando cinza ao se espalhar.</summary>
+        public static Color Tint(Particle particle)
+        {
+            float t = particle.age / particle.life;
+            return Color.Lerp(particle.tint, new Color(0.62f, 0.62f, 0.64f, 1f), t * 0.55f);
         }
     }
 

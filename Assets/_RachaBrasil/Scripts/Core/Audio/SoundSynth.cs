@@ -32,7 +32,35 @@ namespace RachaBrasil.Audio
         /// <summary>Passou da área de escape.</summary>
         Crash = 16,
         Win = 17,
-        Lose = 18
+        Lose = 18,
+
+        // ---- Quebras: cada tipo tem o seu som (ver BreakdownEffects)
+        /// <summary>Biela saindo pelo bloco: estouro, ferro batendo e peças caindo.</summary>
+        RodThrough = 19,
+        /// <summary>Pistão furado ou quebrado: baque abafado e o respiro soprando.</summary>
+        PistonHoled = 20,
+        /// <summary>Junta queimada: estalo e o chiado do vapor.</summary>
+        GasketBlown = 21,
+        /// <summary>Válvula batendo no pistão: clanque e pipocos no escape.</summary>
+        ValveDropped = 22,
+        /// <summary>Motor de nitrometano explodindo: estrondo, fogo e ferro chovendo.</summary>
+        NitroExplosion = 23,
+        /// <summary>Câmbio estourando: engrenagem moendo e o estalo da caixa.</summary>
+        GearboxGrenade = 24,
+        /// <summary>Semieixo partindo: estalo seco e baque.</summary>
+        AxleSnap = 25,
+        /// <summary>Turbina estourando: grito do rotor, raspado e o sopro.</summary>
+        TurboGrenade = 26,
+        /// <summary>Virabrequim partindo: baque grave e o motor rangendo até parar.</summary>
+        CrankSnap = 27,
+        /// <summary>Bloco rachando: trinco e água borbulhando.</summary>
+        BlockCrack = 28,
+        /// <summary>Cabeçote trincando: estalo agudo e vapor.</summary>
+        HeadCrack = 29,
+        /// <summary>Plateia fazendo "ôôô" quando um carro quebra.</summary>
+        CrowdGasp = 30,
+        /// <summary>O fogo pegando no cofre: "fuuum".</summary>
+        FireWhoosh = 31
     }
 
     /// <summary>Os sons contínuos. Todos emendam o fim no começo sem estalo.</summary>
@@ -50,7 +78,25 @@ namespace RachaBrasil.Audio
         /// <summary>Plateia conversando na arquibancada.</summary>
         CrowdMurmur = 6,
         /// <summary>Plateia torcendo: gritos, assobios e palmas.</summary>
-        CrowdCheer = 7
+        CrowdCheer = 7,
+
+        // ---- Sintomas (antes de quebrar) e o que continua soando depois da quebra
+        /// <summary>Biela batendo: martelada metálica a cada volta (gravada a 3000 rpm).</summary>
+        SymptomKnock = 8,
+        /// <summary>Detonação: "grilo" metálico agudo, irregular (gravada a 3000 rpm).</summary>
+        SymptomPing = 9,
+        /// <summary>Câmbio uivando e estalando um dente lascado (gravado a 20 m/s de roda).</summary>
+        SymptomGearWhine = 10,
+        /// <summary>Rolamento da turbina indo embora: apito agudo tremendo e raspando.</summary>
+        SymptomTurboScreech = 11,
+        /// <summary>Pressão vazando pela junta: chiado pulsando.</summary>
+        SymptomHiss = 12,
+        /// <summary>Fogo crepitando no cofre.</summary>
+        FireCrackle = 13,
+        /// <summary>Vapor escapando do radiador e do bloco.</summary>
+        SteamHiss = 14,
+        /// <summary>Pedaços soltos batendo dentro do motor ou da caixa enquanto o carro rola.</summary>
+        BrokenRattle = 15
     }
 
     /// <summary>
@@ -61,7 +107,7 @@ namespace RachaBrasil.Audio
     /// Não depende do Unity. Quem transforma as amostras em <c>AudioClip</c> e decide quando tocar
     /// é o <c>GameAudio</c>, na camada do jogo.
     /// </summary>
-    public static class SoundSynth
+    public static partial class SoundSynth
     {
         public const int SampleRate = 44100;
 
@@ -284,7 +330,7 @@ namespace RachaBrasil.Audio
                     break;
 
                 default:
-                    data = Buffer(0.020f);
+                    data = CreateBreakdown(id, ref rng) ?? Buffer(0.020f);
                     break;
             }
 
@@ -516,7 +562,7 @@ namespace RachaBrasil.Audio
                 }
 
                 default:
-                    return new float[Samples(0.1f)];
+                    return CreateBreakdownLoop(id, ref rng) ?? new float[Samples(0.1f)];
             }
         }
 

@@ -199,7 +199,8 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `UI/Screens/MultiplayerScreen.cs` | A aba Multiplayer: desafios, ranking e tempo real. |
 | `Cameras/CameraManager.cs` | Liga a câmera à corrida e calcula os efeitos de cada carro (giro das rodas, squat, empinada, tremor, chama, fumaça) antes de o `SideViewRig` desenhar. |
 | `Cameras/SideViewRig.cs` | Câmera lateral: os dois carros lado a lado, paralaxe, fumaça, pinheirinho, placas, linha de chegada. |
-| `Cameras/RaceVisuals.cs` | `LaneVisual` (estado visual de um carro), `SmokeSystem`, `TreeView` (o pinheirinho na cena). |
+| `Cameras/RaceVisuals.cs` | `LaneVisual` (estado visual de um carro), `SmokeSystem` (fumaça com cor), `TreeView` (o pinheirinho na cena). |
+| `Cameras/WreckFx.cs` | O que sobra de uma quebra na pista: fogo no cofre, peças voando e paradas, faíscas, pingos e a poça (seção 5.5). |
 | `Cameras/TrackLayout.cs` | Medidas da pista em metros (raias, muro, pinheirinho, caixa d'água do burnout). |
 | `UI/RaceHud.cs`, `UI/TachometerArt.cs` | HUD da corrida: instrução da fase, barra do pneu, conta-giros redondo de arrancada (mostrador branco, ponteiro vermelho, escala até um pouco além do corte, faixa vermelha a partir dele, marca verde do giro de largada e shift light na haste), turbo, pinheirinho, botões de toque, avisos e painel de resultado. Respeita a área segura (entalhe). |
 | `Audio/GameAudio.cs` | Todo o som (seção 16): motores em três faixas de giro, pneus, vento, ambiente, efeitos da corrida e cliques dos menus, com os dois volumes das Opções. |
@@ -217,6 +218,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
 | `Tests/EditMode/DragRaceSessionTests.cs` | Testes da corrida: fases, pinheirinho, queimada, No Prep, acelerador/freio/paraquedas automáticos, desistência, sintomas de quebra e tirar o pé, desgaste, determinismo. |
 | `Tests/EditMode/CareerAndSaveTests.cs` | 28 testes da Etapa 3: oficina (8), carreira (10), save (7), fantasma e multiplayer (3). |
+| `Tests/EditMode/BreakdownEffectsTests.cs` | Roteiro das quebras: cada uma com som próprio e sinal na pista, som e câmera sorteando o mesmo fogo, fogo e poça no tempo certo, sintomas afinados pelo giro ou pela roda. |
 | `Tests/EditMode/CrowdSoundModelTests.cs` | A plateia se cala ao alinhar no pinheirinho, grita no verde e na chegada, sobe rápido e desce devagar. |
 | `Tests/EditMode/SoundSynthTests.cs` | 12 testes do som: duração, pico e volume de cada efeito, laços sem estalo na emenda, motor com número inteiro de ciclos, faixa de frequência audível em alto-falante pequeno, mistura do motor. |
 | `Tests/EditMode/RecordedEngineSoundTests.cs` | Laços de motor gerados por carro: escolha entre som original e esportivo, leitura do WAV, e cada arquivo de `Resources/Audio/Motores` presente, no giro certo e sem estalo na emenda. |
@@ -623,6 +625,41 @@ onde mal dá tempo de tirar o pé. O HUD mostra a pressão em laranja, marca a p
 turbo e lembra que desligar o two-step ([T] ou o botão 2-STEP) alivia. Em 4000
 puxadas do Golzera de miolo original a 1,6 bar, toda quebra teve aviso antes (mediana de 2,4 s / 57 m);
 quem tira o pé 0,4 s depois do aviso quebra 1,9% em vez de 12,8%, e quem espera o crítico, 4,4%.
+
+**Como cada quebra aparece e soa.** `BreakdownEffects` (núcleo, `Core/Race`) é o roteiro de cada
+`FailureType`: o som do instante, o que fica soando, o que vaza no chão, a cor da fumaça, a chance de
+fogo, as peças e as faíscas. O som (`GameAudio`) e a câmera (`CameraManager`) sorteiam o fogo com a
+mesma semente (`SeedFor(pista, metro da quebra)`), então os dois concordam.
+
+| Quebra | Som do instante | Chão | Fumaça (escape / cofre) | Fogo | Outros |
+|--------|-----------------|------|--------------------------|------|--------|
+| Biela | estouro, bloco tocando, ferro chovendo, motor moendo | óleo, o cárter todo | azul / cinza | 35% | 7 peças, faíscas, peças batendo |
+| Pistão furado | baque abafado, pipoco, respiro soprando | pouco óleo | azul forte / azul | 5% | |
+| Pistão quebrado | (o mesmo) | óleo | azul / azul (blow-by) | 10% | peças batendo |
+| Junta | estalo e "psssh" de vapor | água verde | branca / vapor | não | vapor chiando |
+| Válvula | clanque e três pipocos com fogo no escape | pouco óleo | azul / — | 8% | bola de fogo no escape |
+| Nitrometano | estrondo, rugido do fogo, muito ferro | óleo | preta / preta | 90%, na hora | 12 peças, bola de fogo |
+| Câmbio | engrenagem moendo, estalo, lascas | óleo de câmbio no meio do carro | — / pouca | não | faíscas arrastando |
+| Semieixo | "crá!" seco, baque, raspado | óleo do diferencial | — | não | faíscas arrastando |
+| Turbina | grito do rotor despencando, raspado, sopro | óleo | azul, um fumaceiro / azul | 25% | |
+| Virabrequim | baque grave, motor rangendo até travar | óleo | cinza / cinza | 12% | peças batendo |
+| Bloco | dois trincos, água e óleo borbulhando | borra (óleo com água) | branca / vapor | 10% | vapor chiando |
+| Cabeçote | estalo agudo e vapor | água verde | branca / vapor | não | vapor chiando |
+
+- **Antes de quebrar**, o sintoma também soa (laço afinado pelo giro, ou pela roda no câmbio): biela,
+  pistão, virabrequim e nitro batem (`SymptomKnock`); a detonação "grila" (`SymptomPing`); a válvula
+  falha (os estouros do corte); junta, cabeçote e bloco chiam (`SymptomHiss`); a turbina apita e raspa
+  (`SymptomTurboScreech`); câmbio e semieixo uivam e estalam (`SymptomGearWhine`). A fumaça do escape do
+  aviso já sai na cor da causa (branca, azul, cinza; câmbio não fumaça).
+- **Depois de quebrar**: o carro dá um tranco, o óleo pinga em riscos enquanto ele rola (o vazamento
+  cai pela metade a cada 3,5 s) e vira poça quando ele para; peças voam, quicam e ficam na pista; o
+  fogo pega 0,4 a 1,8 s depois (o óleo chegando no coletor), cresce em 1 s, o vento da corrida deita as
+  chamas, a lataria vai chamuscando, e parado ele queima 7 s e apaga em 2,5 s (sobra fumaça). A
+  plateia faz "ôôô". Com o carro rolando, os pedaços soltos batem (`BrokenRattle`); fogo e vapor
+  continuam soando sob o resultado.
+- Os desenhos (fogo, peças, faísca, pingo e poça) estão em `Art/WreckArt.cs`, a 96 px/m; as partículas,
+  em `Cameras/WreckFx.cs`. `Tools/WreckStudio` grava os sons em WAV e desenha cenas de exemplo fora do
+  Unity.
 
 Referência (Golzera AP turbo, etanol, 201 m):
 
@@ -1169,7 +1206,9 @@ transforma o vetor em `AudioClip` na primeira vez em que o som é pedido.
 |-------|------|
 | Menus (`Sfx`) | clique, confirmar, voltar, chave, "não deu" e caixa registradora |
 | Corrida (`Sfx`) | feixe do alinhamento, âmbar, verde, queimada, troca de marcha, espirro do turbo, largada, chegada, quebra do motor, paraquedas, batida, vitória e derrota |
+| Quebras (`Sfx`, `SoundSynth.Breakdown.cs`) | um som para cada tipo de quebra (biela, pistão, junta, válvula, nitrometano, câmbio, semieixo, turbina, virabrequim, bloco, cabeçote), o "ôôô" da plateia e o fogo pegando |
 | Laços (`SoundLoop`) | ambiente da oficina, ambiente da pista, cantada de pneu, vento, estouros do corte de giro, apito do turbo e a plateia (conversa e torcida) |
+| Laços das quebras | sintomas (batida, detonação, chiado, turbina, câmbio) e o que fica depois (fogo, vapor, peças soltas batendo) |
 | Motor | `CreateEngineLoop(cilindros, rpm, carga)`: a soma dos pulsos de escape de cada cilindro, com número inteiro de ciclos para o laço fechar sem estalo |
 
 Os testes garantem que todo efeito começa e termina em zero, que os laços não estalam na emenda, que
@@ -1193,6 +1232,9 @@ chiado.
   quase muda nas amarelas, explode no verde, grita na chegada e volta a conversar com o resultado na
   tela. Sobe rápido e desce devagar. Segue o controle de som ambiente. Os dois laços são gerados nos
   menus, um por quadro, para a largada não engasgar.
+- **Quebras**: o som do instante é o do tipo de quebra, a plateia reage 0,3 s depois e cada carro tem
+  quatro fontes a mais (sintoma, fogo, vapor, peças soltas) guiadas por `BreakdownEffects` (seção 5.5).
+  Os sons das quebras são gerados nos menus, um por quadro, depois dos da plateia.
 - **Acontecimentos**: `GameAudio` escuta `DragRaceManager.RaceEventRaised` (alinhou, verde, queimou,
   largou, trocou, cruzou, quebrou, paraquedas, passou da área de escape) e acompanha as lâmpadas
   âmbar do pinheirinho. Ao pular para o resultado (`DragRaceManager.Skipping`) esses sons não tocam.
