@@ -153,7 +153,7 @@ namespace RachaBrasil.Data
             Look(cars, "voyageira_gl", CarBodyStyle.Seda, 0.60f, 0.62f, 0.65f);
             Look(cars, "uninho_bota", CarBodyStyle.Hatch, 0.95f, 0.95f, 0.95f);
             Look(cars, "kadettao_gsi", CarBodyStyle.Hatch, 0.15f, 0.20f, 0.60f);
-            Look(cars, "civiczao_vti", CarBodyStyle.Hatch, 0.10f, 0.45f, 0.30f);
+            Look(cars, "civiczao_vti", CarBodyStyle.Hatch, 0.12f, 0.30f, 0.72f);
             Look(cars, "golzera_g4", CarBodyStyle.Hatch, 0.70f, 0.72f, 0.75f);
             Look(cars, "corsinha_wind", CarBodyStyle.Hatch, 0.20f, 0.55f, 0.80f);
             Look(cars, "lancerao_evo", CarBodyStyle.Seda, 0.92f, 0.92f, 0.95f);
