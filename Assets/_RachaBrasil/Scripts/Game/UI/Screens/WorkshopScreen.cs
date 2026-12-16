@@ -50,6 +50,19 @@ namespace RachaBrasil.Game
         private PartGroup group = PartGroup.Motor;
         private PartSlot slot = PartSlot.Pistoes;
         private float partsScroll;
+        // Balão de informações da peça: fixado com um toque no ícone, ou só enquanto o mouse está em cima.
+        private string infoPinned;
+        private bool sheetOpen = !UiScale.Large;
+        private Rect lastInfoPopup;
+        private InfoTip hoverTip, pinnedTip;
+
+        private struct InfoTip
+        {
+            public bool set;
+            public Rect anchor;
+            public string title, body, extra;
+            public Color extraColor;
+        }
         private float tuneScroll;
         private float fuelScroll;
         private float repairScroll;
@@ -347,7 +360,12 @@ namespace RachaBrasil.Game
                 return;
             }
 
-            const float rowHeight = 104f;
+            // Um toque no balão fixado fecha ele, sem acionar o que estiver por baixo.
+            if (infoPinned != null && lastInfoPopup.width > 0f && Ui.Clicked(lastInfoPopup)) infoPinned = null;
+            hoverTip = default(InfoTip);
+            pinnedTip = default(InfoTip);
+
+            const float rowHeight = 60f;
             bool removable = (slot == PartSlot.Turbina && build.HasTurbo) ||
                              (slot == PartSlot.Paraquedas && build.HasParachute);
             bool canOrder = workshop.AllowsSpecialOrder(slot);
@@ -399,6 +417,93 @@ namespace RachaBrasil.Game
             // A encomenda sob medida é sempre a última opção da categoria.
             if (canOrder && offers != null) DrawSpecialOrderRow(new Rect(0f, y, width, rowHeight));
             Ui.EndScroll();
+            DrawInfoPopup(view, rect);
+        }
+
+        /// <summary>
+        /// Ícone "i" de uma linha: com o mouse em cima mostra as informações; um toque fixa o balão (outro toque,
+        /// ou um toque fora, fecha). O balão é desenhado depois da lista, por cima dela.
+        /// </summary>
+        private void InfoButton(Rect rect, string key, string title, string body, string extra, Color extraColor)
+        {
+            bool hover = Ui.Hover(rect);
+            bool pinned = infoPinned == key;
+            Ui.Box(rect, pinned ? UiTheme.Blue : (hover ? UiTheme.PanelLight : UiTheme.PanelDark));
+            float size = Mathf.Min(rect.width, rect.height) - 12f;
+            Ui.Icon(new Rect(rect.x + (rect.width - size) * 0.5f, rect.y + (rect.height - size) * 0.5f, size, size), UiIcon.Info,
+                pinned ? UiTheme.Dark : (hover ? UiTheme.Text : UiTheme.Blue));
+            if (Ui.Clicked(rect))
+            {
+                infoPinned = pinned ? null : key;
+                pinned = !pinned;
+            }
+
+            if (!hover && !pinned) return;
+            var tip = new InfoTip
+            {
+                set = true,
+                anchor = new Rect(rect.x + Ui.Origin.x, rect.y + Ui.Origin.y, rect.width, rect.height),
+                title = title, body = body, extra = extra, extraColor = extraColor
+            };
+            if (hover) hoverTip = tip;
+            if (pinned) pinnedTip = tip;
+        }
+
+        private void DrawInfoPopup(Rect view, Rect bounds)
+        {
+            lastInfoPopup = default(Rect);
+            InfoTip tip = hoverTip.set ? hoverTip : pinnedTip;
+            if (!tip.set)
+            {
+                return;
+            }
+
+            Rect anchor = tip.anchor;
+            anchor.x -= Ui.Origin.x;
+            anchor.y -= Ui.Origin.y;
+            // A linha saiu da área visível (rolou): o balão some junto.
+            if (anchor.yMax < view.y || anchor.y > view.yMax) return;
+
+            float width = Mathf.Min(520f, view.width - 70f);
+            float textWidth = width - 28f;
+            float bodyHeight = Ui.TextHeight(tip.body, 14, textWidth, false);
+            float extraHeight = string.IsNullOrEmpty(tip.extra) ? 0f : Ui.TextHeight(tip.extra, 14, textWidth) + 6f;
+            float height = 12f + 24f + bodyHeight + extraHeight + 14f;
+            float x = Mathf.Min(anchor.xMax + 8f, view.xMax - width - 8f);
+            float y = anchor.y;
+            if (y + height > bounds.yMax) y = bounds.yMax - height;
+            if (y < bounds.y - 100f) y = bounds.y - 100f;
+            var popup = new Rect(x, y, width, height);
+
+            Ui.Box(new Rect(popup.x + 4f, popup.y + 4f, popup.width, popup.height), new Color(0f, 0f, 0f, 0.45f));
+            Ui.Box(popup, UiTheme.PanelLight);
+            Ui.Outline(popup, UiTheme.Blue);
+            float ty = popup.y + 10f;
+            Ui.Label(new Rect(popup.x + 14f, ty, textWidth, 24f), tip.title, 16, UiTheme.Text);
+            ty += 26f;
+            Ui.Label(new Rect(popup.x + 14f, ty, textWidth, bodyHeight), tip.body, 14, UiTheme.TextDim, TextAnchor.UpperLeft, false);
+            ty += bodyHeight + 6f;
+            if (extraHeight > 0f)
+                Ui.Label(new Rect(popup.x + 14f, ty, textWidth, extraHeight), tip.extra, 14, tip.extraColor, TextAnchor.UpperLeft);
+
+            if (infoPinned != null && !hoverTip.set)
+            {
+                lastInfoPopup = popup;
+                if (Ui.ClickedOutside(popup)) infoPinned = null;
+            }
+        }
+
+        /// <summary>Fundo, faixa lateral, ícone de informações, nome e uma linha de situação. Devolve nada: a ação fica por conta de quem chama.</summary>
+        private void RowText(Rect rect, string key, Color back, Color stripe, string title, Color titleColor, string status, Color statusColor,
+            string info, float rightWidth)
+        {
+            Ui.Box(rect, back);
+            Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), stripe);
+            InfoButton(new Rect(rect.x + 13f, rect.y + (rect.height - 40f) * 0.5f, 40f, 40f), key, title, info, status, statusColor);
+            float x = rect.x + 63f;
+            float width = rect.width - 63f - rightWidth - 8f;
+            Ui.Label(new Rect(x, rect.y + 7f, width, 24f), title, title.Length > 30 && width < 380f ? 14 : 16, titleColor);
+            Ui.Label(new Rect(x, rect.y + 32f, width, 20f), status, 13, statusColor, TextAnchor.MiddleLeft, status != null && status.Length < 60);
         }
 
         private void SelectSlot(PartSlot newSlot)
@@ -407,6 +512,7 @@ namespace RachaBrasil.Game
             group = newSlot.Group();
             slot = newSlot;
             specialOpen = false;
+            infoPinned = null;
             offers = null;
             insight = null;
             partPreviews.Clear();
@@ -445,57 +551,66 @@ namespace RachaBrasil.Game
         private void DrawOffer(Rect rect, PartOffer offer, PartData widthBase = null)
         {
             PartData part = offer.part;
-            Ui.Box(rect, offer.installed ? UiTheme.PanelLight : UiTheme.Panel);
-            Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), offer.installed ? UiTheme.Green : (offer.stored ? UiTheme.Blue : UiTheme.Line));
+            const float actionWidth = 150f;
+            const float priceWidth = 132f;
+            float tireWidth = widthBase != null ? 150f : 0f;
+            float rightWidth = 12f + actionWidth + 8f + (offer.installed ? 0f : priceWidth) + (widthBase != null ? tireWidth + 8f : 0f);
 
-            float x = rect.x + 18f;
-            float width = rect.width - 250f - (widthBase != null ? 176f : 0f);
             string name = part.DisplayNameFor(build.car) + (part.isBillet ? "  · BILLET" : "");
-            Ui.Label(new Rect(x, rect.y + 8f, width, 24f), name, name.Length > 30 && width < 380f ? 14 : 17, offer.canInstall || offer.installed ? UiTheme.Text : UiTheme.TextFaint);
             string description = part.IsSpecialOrder ? SpecialOrders.Summary(part, build.car) : part.description;
-            Ui.Label(new Rect(x, rect.y + 32f, width, 38f), description, 12, UiTheme.TextDim, TextAnchor.UpperLeft, false);
-
+            string status;
+            Color statusColor;
             if (offer.installed)
             {
-                Ui.Label(new Rect(x, rect.y + 76f, width, 20f),
-                    "Montada · condição " + Mathf.RoundToInt(build.GetCondition(part.slot) * 100f) + "%", 13, UiTheme.Green);
+                status = "Montada · condição " + Mathf.RoundToInt(build.GetCondition(part.slot) * 100f) + "%";
+                statusColor = UiTheme.Green;
             }
             else if (offer.canInstall)
             {
-                Ui.Label(new Rect(x, rect.y + 76f, width, 20f), DeltaText(GetPreview(part)), 13, UiTheme.Yellow);
+                status = DeltaText(GetPreview(part));
+                statusColor = UiTheme.Yellow;
             }
             else
             {
-                Ui.Label(new Rect(x, rect.y + 76f, width, 20f), offer.blockedReason, 12, UiTheme.Orange, TextAnchor.MiddleLeft, false);
+                status = offer.blockedReason;
+                statusColor = UiTheme.Orange;
             }
 
-            // ---- lado direito: preço e ação
-            float bx = rect.xMax - 220f;
-            if (widthBase != null) DrawTireWidth(new Rect(bx - 176f, rect.y + 52f, 168f, 42f), widthBase, part);
+            RowText(rect, "peca:" + part.id, offer.installed ? UiTheme.PanelLight : UiTheme.Panel,
+                offer.installed ? UiTheme.Green : (offer.stored ? UiTheme.Blue : UiTheme.Line), name,
+                offer.canInstall || offer.installed ? UiTheme.Text : UiTheme.TextFaint, status, statusColor, description, rightWidth);
+
+            // ---- lado direito: largura do pneu, preço e ação
+            float buttonY = rect.y + (rect.height - 42f) * 0.5f;
+            float actionX = rect.xMax - 12f - actionWidth;
+            float cursor = actionX - 8f;
+            if (!offer.installed) cursor -= priceWidth;
+            if (widthBase != null) DrawTireWidth(new Rect(cursor - (offer.installed ? 0f : 8f) - tireWidth, rect.y + 22f, tireWidth, 32f), widthBase, part);
             if (offer.installed)
             {
-                Ui.Label(new Rect(bx, rect.y + 28f, 208f, 44f), "NO CARRO", 16, UiTheme.Green, TextAnchor.MiddleCenter);
+                Ui.Icon(new Rect(actionX + 8f, buttonY + 10f, 22f, 22f), UiIcon.Check, UiTheme.Green);
+                Ui.Label(new Rect(actionX + 36f, buttonY, actionWidth - 36f, 42f), "NO CARRO", 15, UiTheme.Green);
                 return;
             }
 
             bool affordable = offer.price <= workshop.Money;
             string priceText = offer.stored
                 ? "Guardada · " + Mathf.RoundToInt(offer.storedCondition * 100f) + "%"
-                : (offer.price > 0 ? Money(offer.price) : (workshop.IsSandbox ? "Livre" : "Original do carro"));
-            Ui.Label(new Rect(bx, rect.y + 8f, 208f, 24f), priceText, 16,
+                : (offer.price > 0 ? Money(offer.price) : (workshop.IsSandbox ? "Livre" : "Original"));
+            bool showReason = offer.canInstall && !affordable;
+            Ui.Label(new Rect(cursor, showReason ? rect.y + 8f : buttonY, priceWidth - 6f, showReason ? 24f : 42f), priceText, offer.stored ? 13 : 16,
                 offer.stored ? UiTheme.Blue : (affordable ? UiTheme.Green : UiTheme.Red), TextAnchor.MiddleRight);
-
-            if (offer.canInstall && !affordable)
-                Ui.Label(new Rect(bx, rect.y + 30f, 208f, 18f), offer.blockedReason, 12, UiTheme.Red, TextAnchor.MiddleRight, false);
+            if (showReason)
+                Ui.Label(new Rect(cursor, rect.y + 31f, priceWidth - 6f, 18f), offer.blockedReason, 12, UiTheme.Red, TextAnchor.MiddleRight, false);
 
             string action = offer.stored || offer.price <= 0 ? "MONTAR" : "COMPRAR";
             int saleValue = offer.stored ? workshop.GetStoredSaleValue(part) : 0;
-            float buttonWidth = saleValue > 0 ? 112f : 208f;
-            if (Ui.Button(new Rect(rect.xMax - 12f - buttonWidth, rect.y + 52f, buttonWidth, 42f), action, ButtonKind.Primary,
+            float sellWidth = saleValue > 0 ? 50f : 0f;
+            if (Ui.Button(new Rect(actionX + sellWidth, buttonY, actionWidth - sellWidth, 42f), action, ButtonKind.Primary,
                     offer.canInstall && affordable, 15))
                 Install(part);
 
-            if (saleValue > 0 && Ui.Button(new Rect(bx, rect.y + 52f, 90f, 42f), "VENDER", ButtonKind.Quiet, true, 13, icon: UiIcon.Cash))
+            if (saleValue > 0 && Ui.Button(new Rect(actionX, buttonY, 44f, 42f), "", ButtonKind.Quiet, true, 13, icon: UiIcon.Cash))
             {
                 PartData chosen = part;
                 App.Confirm("Vender " + part.displayName + "?", "A peça guardada vale " + Money(saleValue) + " usada.", "VENDER",
@@ -531,7 +646,8 @@ namespace RachaBrasil.Game
         {
             int columns = FactColumns(width);
             int factRows = (panel.facts.Count + columns - 1) / columns;
-            return 40f + factRows * FactHeight + panel.gauges.Count * GaugeHeight + panel.notes.Count * NoteHeight + 10f;
+            if (!sheetOpen) return 44f;
+            return 44f + factRows * FactHeight + panel.gauges.Count * GaugeHeight + panel.notes.Count * NoteHeight + 10f;
         }
 
         /// <summary>
@@ -549,11 +665,18 @@ namespace RachaBrasil.Game
             PartData part = panel.part;
             string name = part != null ? part.DisplayNameFor(build.car) : (slot == PartSlot.Turbina ? "Aspirado (sem turbina)" : "Nada montado");
             string tags = (part != null && part.isBillet ? "  · BILLET" : "") + (part != null && part.IsSpecialOrder ? "  · SOB MEDIDA" : "");
-            Ui.Label(new Rect(x, y, width * 0.7f, 24f), "NO CARRO · " + name + tags, 15, UiTheme.Blue);
+            // A ficha abre e fecha: fechada sobra a lista inteira para as peças.
+            const float toggleWidth = 122f;
+            float headWidth = width - toggleWidth - 8f;
+            Ui.Label(new Rect(x, y + 2f, headWidth * 0.68f, 24f), "NO CARRO · " + name + tags, 15, UiTheme.Blue);
             if (part != null)
-                Ui.Label(new Rect(x + width * 0.7f, y, width * 0.3f, 24f), "condição " + Mathf.RoundToInt(panel.condition * 100f) + "%",
+                Ui.Label(new Rect(x + headWidth * 0.68f, y + 2f, headWidth * 0.32f, 24f), "condição " + Mathf.RoundToInt(panel.condition * 100f) + "%",
                     13, UiTheme.Health(panel.condition), TextAnchor.MiddleRight);
-            y += 32f;
+            if (Ui.Button(new Rect(rect.xMax - 8f - toggleWidth, rect.y + 5f, toggleWidth, 34f), sheetOpen ? "FECHAR" : "FICHA",
+                    sheetOpen ? ButtonKind.Selected : ButtonKind.Quiet, true, 13, UiIcon.Info))
+                sheetOpen = !sheetOpen;
+            if (!sheetOpen) return;
+            y += 36f;
 
             // ---- a ficha: rótulo pequeno em cima, valor embaixo
             int columns = FactColumns(rect.width);
@@ -597,25 +720,17 @@ namespace RachaBrasil.Game
         /// <summary>A última linha da categoria: a encomenda sob medida.</summary>
         private void DrawSpecialOrderRow(Rect rect)
         {
-            Ui.Box(rect, UiTheme.Panel);
-            Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), UiTheme.Yellow);
-            float x = rect.x + 18f;
-            float width = rect.width - 250f;
             bool billet = SpecialOrders.AllowsBillet(slot);
-            Ui.Label(new Rect(x, rect.y + 8f, width, 24f), "SOB MEDIDA · " + slot.ToLabel().ToUpperInvariant(), 17, UiTheme.Yellow);
-            Ui.Label(new Rect(x, rect.y + 32f, width, 38f),
-                "Você define as medidas para o seu motor e a oficina simula a montagem antes de fazer. " +
-                (billet ? "Forjada ou billet. " : "") + "Sai na hora.", 12, UiTheme.TextDim, TextAnchor.UpperLeft, false);
             PartData basePart = workshop.GetSpecialOrderBase(slot, false);
-            Ui.Label(new Rect(x, rect.y + 76f, width, 20f),
-                "+40% sobre a peça anterior (" + (basePart != null ? basePart.displayName : "") + (billet ? " ou a billet" : "") + ")",
-                12, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
-
-            float bx = rect.xMax - 220f;
             int price = workshop.GetSpecialOrderPrice(slot, false);
-            Ui.Label(new Rect(bx, rect.y + 8f, 208f, 24f), workshop.IsSandbox ? "Livre" : "a partir de " + Money(price), 15,
-                price <= workshop.Money ? UiTheme.Green : UiTheme.Red, TextAnchor.MiddleRight);
-            if (Ui.Button(new Rect(rect.xMax - 220f, rect.y + 52f, 208f, 42f), "CONFIGURAR", ButtonKind.Primary, true, 15, icon: UiIcon.Sliders))
+            string info = "Você define as medidas para o seu motor e a oficina simula a montagem antes de fazer. " +
+                          (billet ? "Forjada ou billet. " : "") + "Sai na hora. Custa 40% a mais que a peça anterior (" +
+                          (basePart != null ? basePart.displayName : "") + (billet ? " ou a billet" : "") + ").";
+            RowText(rect, "sobmedida", UiTheme.Panel, UiTheme.Yellow, "SOB MEDIDA · " + slot.ToLabel().ToUpperInvariant(), UiTheme.Yellow,
+                workshop.IsSandbox ? "Livre" : "a partir de " + Money(price),
+                price <= workshop.Money ? UiTheme.Green : UiTheme.Red, info, 12f + 190f);
+            if (Ui.Button(new Rect(rect.xMax - 12f - 190f, rect.y + (rect.height - 42f) * 0.5f, 190f, 42f), "CONFIGURAR", ButtonKind.Primary, true, 15,
+                    icon: UiIcon.Sliders))
                 OpenSpecialOrder();
         }
 
@@ -841,18 +956,12 @@ namespace RachaBrasil.Game
 
         private void DrawRemoveTurbo(Rect rect)
         {
-            Ui.Box(rect, UiTheme.Panel);
-            Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), UiTheme.Line);
-            float x = rect.x + 18f;
-            float width = rect.width - 250f;
-            Ui.Label(new Rect(x, rect.y + 8f, width, 24f), "Aspirado (sem turbina)", 17, UiTheme.Text);
-            Ui.Label(new Rect(x, rect.y + 32f, width, 38f),
-                "Tira a turbina e volta o motor para aspirado. Abre as categorias DA/TA; a turbina fica guardada.", 12,
-                UiTheme.TextDim, TextAnchor.UpperLeft, false);
             if (removeTurboPreview == null) removeTurboPreview = workshop.PreviewRemoveTurbo();
-            Ui.Label(new Rect(x, rect.y + 76f, width, 20f), DeltaText(removeTurboPreview), 13, UiTheme.Yellow);
+            RowText(rect, "semturbo", UiTheme.Panel, UiTheme.Line, "Aspirado (sem turbina)", UiTheme.Text, DeltaText(removeTurboPreview),
+                UiTheme.Yellow, "Tira a turbina e volta o motor para aspirado. Abre as categorias DA/TA; a turbina fica guardada.",
+                12f + 190f);
 
-            if (Ui.Button(new Rect(rect.xMax - 220f, rect.y + 52f, 208f, 42f), "TIRAR A TURBINA", ButtonKind.Normal, true, 15))
+            if (Ui.Button(new Rect(rect.xMax - 12f - 190f, rect.y + (rect.height - 42f) * 0.5f, 190f, 42f), "TIRAR A TURBINA", ButtonKind.Normal, true, 14))
             {
                 string reason;
                 if (workshop.RemoveTurbo(out reason)) App.Toast("Turbina desmontada: o carro voltou a ser aspirado.", UiTheme.Text);
@@ -862,16 +971,11 @@ namespace RachaBrasil.Game
 
         private void DrawRemoveParachute(Rect rect)
         {
-            Ui.Box(rect, UiTheme.Panel);
-            Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), UiTheme.Line);
-            float x = rect.x + 18f;
-            float width = rect.width - 250f;
-            Ui.Label(new Rect(x, rect.y + 8f, width, 24f), "Sem paraquedas", 17, UiTheme.Text);
-            Ui.Label(new Rect(x, rect.y + 32f, width, 38f),
-                "Tira o paraquedas e guarda. Carro rápido sem paraquedas não para na área de escape e perde a puxada em pista oficial.", 12,
-                UiTheme.TextDim, TextAnchor.UpperLeft, false);
+            RowText(rect, "semparaquedas", UiTheme.Panel, UiTheme.Line, "Sem paraquedas", UiTheme.Text, "Tira o paraquedas e guarda", UiTheme.TextDim,
+                "Tira o paraquedas e guarda. Carro rápido sem paraquedas não para na área de escape e perde a puxada em pista oficial.",
+                12f + 190f);
 
-            if (Ui.Button(new Rect(rect.xMax - 220f, rect.y + 52f, 208f, 42f), "TIRAR O PARAQUEDAS", ButtonKind.Normal, true, 14))
+            if (Ui.Button(new Rect(rect.xMax - 12f - 190f, rect.y + (rect.height - 42f) * 0.5f, 190f, 42f), "TIRAR O PARAQUEDAS", ButtonKind.Normal, true, 13))
             {
                 string reason;
                 if (workshop.RemoveParachute(out reason))

@@ -260,6 +260,9 @@ namespace RachaBrasil.Game
         //  PONTEIRO
         // =====================================================================
 
+        /// <summary>Canto da área atual (muda dentro de uma rolagem): soma para levar um retângulo local à tela.</summary>
+        public Vector2 Origin { get { return origin; } }
+
         public bool Hover(Rect rect)
         {
             return Enabled && available && clip.Contains(pointerPos) && rect.Contains(pointerPos - origin);

@@ -197,13 +197,13 @@ namespace RachaBrasil.Game
         {
             Ui.Panel(rect);
             var inner = new Rect(rect.x + 10f, rect.y + 8f, rect.width - 20f, rect.height - 14f);
-            const float labelColumn = 76f;
+            const float labelColumn = 92f;
             const float toolbar = 34f;
-            const float eventsRow = 18f;
-            const float panelHeader = 24f;
-            const float rowHeight = 12f;
+            const float eventsRow = 20f;
+            const float panelHeader = 30f;
+            const float rowHeight = 15f;
             float stripHeight = FlagRows.Length * rowHeight;
-            const float axisHeight = 20f;
+            const float axisHeight = 22f;
 
             // ---- barra: zoom e legenda
             int newZoom = Ui.Tabs(new Rect(inner.x, inner.y, Mathf.Min(360f, inner.width * 0.5f), 30f),
@@ -220,13 +220,13 @@ namespace RachaBrasil.Game
                 string compareText = "#" + compare.number + " " + Short(compare);
                 legendX -= LegendWidth(compareText);
                 Ui.Box(new Rect(legendX, inner.y + 13f, 18f, 3f), new Color(0.55f, 0.55f, 0.55f, 1f));
-                Ui.Label(new Rect(legendX + 24f, inner.y, 300f, 30f), compareText, 11, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                Ui.Label(new Rect(legendX + 24f, inner.y, 300f, 30f), compareText, 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
             }
 
             string currentText = "#" + current.number + " " + Short(current);
             legendX -= LegendWidth(currentText);
             Ui.Box(new Rect(legendX, inner.y + 12f, 18f, 5f), UiTheme.Text);
-            Ui.Label(new Rect(legendX + 24f, inner.y, 300f, 30f), currentText, 11, UiTheme.Text, TextAnchor.MiddleLeft, false);
+            Ui.Label(new Rect(legendX + 24f, inner.y, 300f, 30f), currentText, 13, UiTheme.Text, TextAnchor.MiddleLeft, false);
 
             // ---- faixa de tempo vista
             float from, to;
@@ -278,19 +278,19 @@ namespace RachaBrasil.Game
             Ui.Box(new Rect(cx, plots[0].y, 1f, strip.yMax - plots[0].y), new Color(1f, 1f, 1f, 0.75f));
             var bubble = new Rect(Mathf.Clamp(cx - 36f, axis.x, axis.xMax - 72f), axis.y, 72f, axis.height);
             Ui.Box(bubble, UiTheme.PanelLight);
-            Ui.Label(bubble, F(cursorTime, 2) + " s", 11, UiTheme.Text, TextAnchor.MiddleCenter);
+            Ui.Label(bubble, F(cursorTime, 2) + " s", 13, UiTheme.Text, TextAnchor.MiddleCenter);
         }
 
         private float LegendWidth(string text)
         {
-            return 24f + Ui.TextWidth(text, 11, false) + 18f;
+            return 24f + Ui.TextWidth(text, 13, false) + 18f;
         }
 
         private void DrawPanelHeader(Rect header, int panel)
         {
             LogChannel channel = panels[panel];
             ChannelInfo info = Channels[(int)channel];
-            int step = Ui.Stepper(new Rect(header.x + 76f, header.y, 230f, header.height - 2f), info.name, true, 12);
+            int step = Ui.Stepper(new Rect(header.x + 92f, header.y, 260f, header.height - 2f), info.name, true, 14);
             if (step != 0)
             {
                 int count = Channels.Length;
@@ -304,14 +304,14 @@ namespace RachaBrasil.Game
             {
                 RunLogSample other = compare.SampleAt(cursorTime);
                 value = Value(channel, RunLog.Value(other, channel)) + "   " + value;
-                Ui.Label(new Rect(header.xMax - 320f, header.y, 320f, header.height), value, 13, UiTheme.TextDim,
+                Ui.Label(new Rect(header.xMax - 320f, header.y, 320f, header.height), value, 15, UiTheme.TextDim,
                     TextAnchor.MiddleRight);
                 Ui.Label(new Rect(header.xMax - 160f, header.y, 160f, header.height),
-                    Value(channel, RunLog.Value(sample, channel)), 13, ToColor(info.color), TextAnchor.MiddleRight);
+                    Value(channel, RunLog.Value(sample, channel)), 15, ToColor(info.color), TextAnchor.MiddleRight);
             }
             else
             {
-                Ui.Label(new Rect(header.xMax - 200f, header.y, 200f, header.height), value, 13, ToColor(info.color),
+                Ui.Label(new Rect(header.xMax - 200f, header.y, 200f, header.height), value, 15, ToColor(info.color),
                     TextAnchor.MiddleRight);
             }
         }
@@ -353,12 +353,12 @@ namespace RachaBrasil.Game
                 float fraction = i / 2f;
                 float value = Mathf.Lerp(min, max, fraction);
                 float y = plot.yMax - plot.height * fraction;
-                Ui.Label(new Rect(labelX, y - 8f, plot.x - labelX - 6f, 16f), Value(channel, value, false), 10, UiTheme.TextFaint,
+                Ui.Label(new Rect(labelX, y - 8f, plot.x - labelX - 6f, 16f), Value(channel, value, false), 12, UiTheme.TextDim,
                     TextAnchor.MiddleRight, false);
             }
 
             if (!string.IsNullOrEmpty(info.unit))
-                Ui.Label(new Rect(labelX, plot.y + plot.height * 0.25f - 8f, plot.x - labelX - 6f, 16f), info.unit, 10,
+                Ui.Label(new Rect(labelX, plot.y + plot.height * 0.25f - 8f, plot.x - labelX - 6f, 16f), info.unit, 12,
                     ToColor(info.dim), TextAnchor.MiddleRight, false);
         }
 
@@ -449,9 +449,9 @@ namespace RachaBrasil.Game
                 }
 
                 float x = X(row, e.time);
-                float width = text.Length * 7f + 8f;
+                float width = text.Length * 8.5f + 10f;
                 if (x - width * 0.5f < lastX + 2f) continue;
-                Ui.Label(new Rect(x - width * 0.5f, row.y, width, row.height), text, 10, color, TextAnchor.MiddleCenter);
+                Ui.Label(new Rect(x - width * 0.5f, row.y, width, row.height), text, 12, color, TextAnchor.MiddleCenter);
                 lastX = x + width * 0.5f;
             }
         }
@@ -464,7 +464,7 @@ namespace RachaBrasil.Game
             {
                 FlagRow row = FlagRows[r];
                 float y = strip.y + r * rowHeight;
-                Ui.Label(new Rect(labelX, y - 2f, strip.x - labelX - 6f, rowHeight + 4f), row.label, 9, UiTheme.TextFaint,
+                Ui.Label(new Rect(labelX, y - 2f, strip.x - labelX - 6f, rowHeight + 4f), row.label, 11, UiTheme.TextDim,
                     TextAnchor.MiddleRight, false);
 
                 float runStart = float.NaN;
@@ -493,7 +493,7 @@ namespace RachaBrasil.Game
             for (float t = Mathf.Ceil(viewFrom / labelEvery) * labelEvery; t <= viewTo + 0.001f; t += labelEvery)
             {
                 float x = X(axis, t);
-                Ui.Label(new Rect(x - 30f, axis.y, 60f, axis.height), F(t, tick < 1f ? 1 : 0) + " s", 10, UiTheme.TextFaint,
+                Ui.Label(new Rect(x - 30f, axis.y, 60f, axis.height), F(t, tick < 1f ? 1 : 0) + " s", 12, UiTheme.TextDim,
                     TextAnchor.MiddleCenter, false);
             }
         }
@@ -511,7 +511,7 @@ namespace RachaBrasil.Game
             if (current != null)
             {
                 int index = logs.IndexOf(current);
-                int step = Ui.Stepper(new Rect(inner.x, y, w, 34f), "#" + current.number + " · " + Short(current), logs.Count > 1, 13);
+                int step = Ui.Stepper(new Rect(inner.x, y, w, 34f), "#" + current.number + " · " + Short(current), logs.Count > 1, 14);
                 if (step != 0 && logs.Count > 0)
                 {
                     index = Mathf.Clamp(index + step, 0, logs.Count - 1);
@@ -520,12 +520,12 @@ namespace RachaBrasil.Game
 
                 y += 38f;
                 Ui.Label(new Rect(inner.x, y, w, 18f), current.trackName + " · " + current.distance.ToLabel() +
-                                                       (current.simulated ? " · piloto ideal" : ""), 11, UiTheme.TextDim,
+                                                       (current.simulated ? " · piloto ideal" : ""), 13, UiTheme.TextDim,
                     TextAnchor.MiddleLeft, false);
                 y += 20f;
 
                 string compareText = compare != null ? "Comparar com #" + compare.number + " · " + Short(compare) : "Sem comparação";
-                int cstep = Ui.Stepper(new Rect(inner.x, y, w, 30f), compareText, logs.Count > 1, 11);
+                int cstep = Ui.Stepper(new Rect(inner.x, y, w, 30f), compareText, logs.Count > 1, 12);
                 if (cstep != 0) CycleCompare(cstep);
                 y += 38f;
 
@@ -545,16 +545,16 @@ namespace RachaBrasil.Game
                 // Leituras: tocar leva o cursor até o ponto.
                 if (findings != null)
                 {
-                    for (int i = 0; i < findings.Count && i < 4; i++)
+                    for (int i = 0; i < findings.Count && i < (UiScale.Large ? 3 : 4); i++)
                     {
                         LogFinding finding = findings[i];
                         Color color = finding.level == LogFindingLevel.Problem ? UiTheme.Red
                             : finding.level == LogFindingLevel.Attention ? UiTheme.Orange : UiTheme.Green;
-                        float height = Mathf.Min(46f, Ui.TextHeight(finding.text, 11, w - 14f, false) + 6f);
+                        float height = Mathf.Min(52f, Ui.TextHeight(finding.text, 13, w - 14f, false) + 6f);
                         var box = new Rect(inner.x, y, w, height);
                         if (Ui.Hover(box)) Ui.Box(box, UiTheme.PanelLight);
                         Ui.Box(new Rect(box.x, box.y, 3f, box.height), color);
-                        Ui.Label(new Rect(box.x + 9f, box.y, w - 12f, height), finding.text, 11, color, TextAnchor.MiddleLeft, false);
+                        Ui.Label(new Rect(box.x + 9f, box.y, w - 12f, height), finding.text, 13, color, TextAnchor.MiddleLeft, false);
                         if (finding.time > 0f && Ui.Clicked(box)) FocusOn(finding.time);
                         y += height + 3f;
                     }
@@ -564,7 +564,7 @@ namespace RachaBrasil.Game
                 DrawCursorValues(new Rect(inner.x, y, w, inner.yMax - 52f - y));
             }
 
-            if (Ui.Button(new Rect(inner.x, inner.yMax - 44f, w, 44f), "SIMULAR PUXADA COM O MAPA ATUAL", ButtonKind.Primary, true, 13, icon: UiIcon.Chart))
+            if (Ui.Button(new Rect(inner.x, inner.yMax - 44f, w, 44f), UiScale.Large ? "SIMULAR PUXADA" : "SIMULAR PUXADA COM O MAPA ATUAL", ButtonKind.Primary, true, 14, icon: UiIcon.Chart))
                 Simulate();
         }
 
@@ -573,10 +573,10 @@ namespace RachaBrasil.Game
             if (rect.height < 40f) return;
             RunLogSample sample = current.SampleAt(cursorTime);
             Ui.Label(new Rect(rect.x, rect.y, rect.width, 18f),
-                "NO CURSOR · " + F(cursorTime, 2) + " s · " + F(sample.distanceM, 0) + " m · " + sample.gear + "ª", 11, UiTheme.Yellow);
-            float y = rect.y + 20f;
-            float columnWidth = rect.width * 0.5f;
-            int rows = Mathf.Min(6, Mathf.FloorToInt((rect.yMax - y) / 15f));
+                "NO CURSOR · " + F(cursorTime, 2) + " s · " + F(sample.distanceM, 0) + " m · " + sample.gear + "ª", 13, UiTheme.Yellow);
+            float y = rect.y + 22f;
+            float columnWidth = (rect.width - 12f) * 0.5f;
+            int rows = Mathf.Min(6, Mathf.FloorToInt((rect.yMax - y) / 18f));
             LogChannel[] order =
             {
                 LogChannel.Rpm, LogChannel.Boost, LogChannel.Lambda, LogChannel.Timing, LogChannel.Knock, LogChannel.Injector,
@@ -586,22 +586,22 @@ namespace RachaBrasil.Game
             {
                 LogChannel channel = order[i];
                 ChannelInfo info = Channels[(int)channel];
-                float x = rect.x + (i / rows) * columnWidth;
-                float rowY = y + (i % rows) * 15f;
-                Ui.Label(new Rect(x, rowY, columnWidth * 0.55f, 15f), info.name, 10, UiTheme.TextFaint, TextAnchor.MiddleLeft, false);
-                Ui.Label(new Rect(x + columnWidth * 0.45f, rowY, columnWidth * 0.55f - 4f, 15f), Value(channel, RunLog.Value(sample, channel)),
-                    11, ToColor(info.color), TextAnchor.MiddleRight);
+                float x = rect.x + (i / rows) * (columnWidth + 6f);
+                float rowY = y + (i % rows) * 18f;
+                Ui.Label(new Rect(x, rowY, columnWidth * 0.55f, 18f), info.name, 12, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                Ui.Label(new Rect(x + columnWidth * 0.45f, rowY, columnWidth * 0.55f - 4f, 18f), Value(channel, RunLog.Value(sample, channel)),
+                    13, ToColor(info.color), TextAnchor.MiddleRight);
             }
         }
 
         private float Row(float x, float y, float w, string label, string value, string delta, bool deltaGood)
         {
-            Ui.Label(new Rect(x, y, w * 0.4f, 20f), label, 12, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
-            Ui.Label(new Rect(x + w * 0.3f, y, w * 0.45f, 20f), value, 13, UiTheme.Text, TextAnchor.MiddleRight);
+            Ui.Label(new Rect(x, y, w * 0.4f, 22f), label, 14, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+            Ui.Label(new Rect(x + w * 0.25f, y, w * 0.5f, 22f), value, 15, UiTheme.Text, TextAnchor.MiddleRight);
             if (delta != null)
-                Ui.Label(new Rect(x + w * 0.75f, y, w * 0.25f, 20f), delta, 11, deltaGood ? UiTheme.Green : UiTheme.Red,
+                Ui.Label(new Rect(x + w * 0.75f, y, w * 0.25f, 22f), delta, 12, deltaGood ? UiTheme.Green : UiTheme.Red,
                     TextAnchor.MiddleRight, false);
-            return y + 20f;
+            return y + 22f;
         }
 
         private void CycleCompare(int step)

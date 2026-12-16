@@ -7,7 +7,7 @@ namespace RachaBrasil.Game
     public enum UiIcon
     {
         None, Back, Trophy, Bolt, Gauge, People, Gear, Flag, Wrench, Piston, Sliders, Drop, Chart,
-        Repeat, Swap, Pause, Chip, Car, Play, Exit, Cash, Garage, Turbo, Cog, Tire, Head, Pipe, Paint, Check, Trash
+        Repeat, Swap, Pause, Chip, Car, Play, Exit, Cash, Garage, Turbo, Cog, Tire, Head, Pipe, Paint, Check, Trash, Info
     }
 
     /// <summary>
@@ -611,6 +611,26 @@ namespace RachaBrasil.Game
                         ".....#..........",
                         "................",
                         "................",
+                        "................"
+                    };
+                case UiIcon.Info:
+                    return new[]
+                    {
+                        "................",
+                        ".....######.....",
+                        "...##########...",
+                        "..############..",
+                        "..#####..#####..",
+                        ".######..######.",
+                        ".##############.",
+                        ".#####...######.",
+                        ".######..######.",
+                        ".######..######.",
+                        ".######..######.",
+                        "..#####..#####..",
+                        "..####....####..",
+                        "...##########...",
+                        ".....######.....",
                         "................"
                     };
                 case UiIcon.Trash:
