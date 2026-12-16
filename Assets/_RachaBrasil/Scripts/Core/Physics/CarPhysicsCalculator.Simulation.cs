@@ -28,7 +28,10 @@ namespace RachaBrasil.Physics
                     ? Mathf.Clamp01(options.tireTemp01)
                     : (s.tireOptTempMin + s.tireOptTempMax) * 0.5f,
                 burnoutOverheatSec = options.burnoutOverheatSec,
-                allowFailures = options.allowFailures
+                allowFailures = options.allowFailures,
+                torqueFailure = s.torqueFailure,
+                boostFailure = s.boostFailure,
+                gearboxFailure = s.gearboxFailure
             };
 
             if (options.allowFailures)

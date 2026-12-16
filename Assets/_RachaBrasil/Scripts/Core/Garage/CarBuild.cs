@@ -114,6 +114,17 @@ namespace RachaBrasil.Garage
             }
         }
 
+        /// <summary>Tem alguma peça billet montada? (Só vale nas categorias Slick e no No Prep.)</summary>
+        public bool HasBilletPart
+        {
+            get
+            {
+                for (int i = 0; i < parts.Length; i++)
+                    if (parts[i] != null && parts[i].part != null && parts[i].part.isBillet) return true;
+                return false;
+            }
+        }
+
         /// <summary>Algum componente essencial está quebrado (durabilidade zero)?</summary>
         public bool HasBrokenPart
         {

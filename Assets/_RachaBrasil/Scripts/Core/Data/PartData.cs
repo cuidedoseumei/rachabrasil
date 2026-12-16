@@ -19,7 +19,7 @@ namespace RachaBrasil.Data
         [TextArea(2, 4)]
         public string description = "";
 
-        public PartSlot slot = PartSlot.Miolo;
+        public PartSlot slot = PartSlot.Pistoes;
 
         [Tooltip("0 = original de fábrica; quanto maior, mais preparada.")]
         public int tier;
@@ -37,20 +37,37 @@ namespace RachaBrasil.Data
         [Tooltip("Custo para reparar 100% da durabilidade, como fração do preço da peça.")]
         public float repairCostFactor = 0.5f;
 
-        // ------------------------------------------------------------------ MIOLO
-        [Header("Miolo (pistões / bielas)")]
-        [Tooltip("Multiplica o torque que o miolo original do motor aguenta. Forjado ≈ 1,8×.")]
+        [Tooltip("Peça billet: usinada de um bloco maciço. Só vale nas categorias Slick e nas pistas No Prep.")]
+        public bool isBillet;
+
+        // ------------------------------------------------------------------ MOTOR
+        [Header("Motor (pistões, bielas, virabrequim, bloco) e resistência")]
+        [Tooltip("Pistões, bielas, virabrequim, bloco, câmbio: múltiplo do torque que o motor original aguenta. " +
+                 "O motor aguenta o MENOR valor entre pistões, bielas, virabrequim e bloco (elo mais fraco).")]
         public float torqueCapacityMult = 1f;
 
-        [Tooltip("Multiplica a pressão de turbo segura do motor original.")]
+        [Tooltip("Pistões, junta, bloco e cabeçote: múltiplo da pressão de turbo segura do motor original. " +
+                 "Vale o MENOR entre os quatro.")]
         public float boostToleranceMult = 1f;
 
-        [Tooltip("Giro extra seguro (rpm) em relação ao corte de fábrica. Vale para miolo e cabeçote.")]
+        [Tooltip("Giro extra seguro (rpm) sobre o corte de fábrica. Pistões, bielas e virabrequim: vale o menor " +
+                 "dos três (parte de baixo). Molas e válvulas: soma (parte de cima).")]
         public float revLimitBonusRpm;
 
+        [Tooltip("Pistões sob medida: pontos de taxa de compressão sobre a original. Mais taxa = mais torque, " +
+                 "mais detonação e menos pressão de turbo segura.")]
+        public float compressionDelta;
+
+        [Tooltip("Pistões sob medida: sobremedida do diâmetro (mm). Aumenta a cilindrada.")]
+        public float boreOversizeMm;
+
+        [Tooltip("Virabrequim sob medida: curso a mais (mm; negativo = curso menor). Aumenta a cilindrada " +
+                 "e o torque, mas baixa o giro seguro (pistão mais rápido).")]
+        public float strokeDeltaMm;
+
         // --------------------------------------------------------------- CABEÇOTE
-        [Header("Cabeçote / comando")]
-        [Tooltip("Multiplicador de fluxo de ar (torque em toda a curva).")]
+        [Header("Cabeçote, comando, admissão e escape")]
+        [Tooltip("Multiplicador de fluxo de ar (torque em toda a curva). Cabeçote, comando, admissão e escape se multiplicam.")]
         public float airflowMult = 1f;
 
         [Tooltip("Quanto a faixa de potência sobe (rpm). Comando bravo empurra a potência para o alto.")]
@@ -59,6 +76,12 @@ namespace RachaBrasil.Data
         [Range(0f, 0.4f)]
         [Tooltip("Perda extra de torque em baixa (0,10 = -10% na marcha lenta, sumindo até o giro de torque máximo).")]
         public float lowEndTorqueLoss;
+
+        [Tooltip("Escape: multiplica o fluxo de escape que a turbina precisa para encher (0,9 = enche 10% antes). 1 = neutro.")]
+        public float spoolFlowMult = 1f;
+
+        [Tooltip("Comando: duração (graus). Só informativo; base das medidas do comando sob medida.")]
+        public float camDurationDeg;
 
         // ---------------------------------------------------------------- TURBINA
         [Header("Turbina")]
@@ -81,8 +104,20 @@ namespace RachaBrasil.Data
         [Tooltip("Pressão fixa da válvula de alívio quando NÃO há controle eletrônico de pressão (bar).")]
         public float wastegateSpringBar = 0.5f;
 
+        [Header("Wastegate e intercooler")]
+        [Tooltip("Wastegate externa: pressão a mais que a turbina consegue segurar sem a válvula abrir antes da hora (bar).")]
+        public float wastegateExtraBoostBar;
+
+        [Tooltip("Wastegate externa: multiplica o tempo de enchimento (0,9 = enche 10% mais rápido). 1 = neutro.")]
+        public float spoolTimeMult = 1f;
+
+        [Range(0f, 1f)]
+        [Tooltip("Intercooler: quanto esfria o ar comprimido. 0 = nenhum/original, 1 = perfeito. " +
+                 "Mais ar por bar de pressão e menos detonação.")]
+        public float intercoolerEfficiency;
+
         // ---------------------------------------------------------------- INJEÇÃO
-        [Header("Injeção")]
+        [Header("Alimentação (módulo, bicos, bomba)")]
         [Tooltip("Injeção programável (libera mapa de ponto, metanol e nitrometano).")]
         public bool isProgrammable;
 
@@ -96,13 +131,29 @@ namespace RachaBrasil.Data
         [Tooltip("Libera o ajuste da pressão de turbo no mapa.")]
         public bool hasBoostControl;
 
-        [Tooltip("Vazão máxima dos bicos, em cv equivalentes na gasolina. 0 = sistema original " +
-                 "(calculado como potência nominal do carro × 1,35).")]
-        public float maxFuelFlowCv;
+        [Tooltip("Bicos: vazão de cada bico (lb/h). 0 = bicos/carburador original (potência nominal × 1,35). " +
+                 "A vazão total cresce com o número de cilindros: o mesmo jogo de bicos rende o dobro num V8.")]
+        public float injectorLbPerHour;
+
+        [Tooltip("Bicos por cilindro (2 = rampa dupla).")]
+        public int injectorsPerCylinder = 1;
+
+        [Tooltip("Bomba: potência (cv na gasolina) que a bomba alimenta. 0 = bomba original (potência nominal × 1,35).")]
+        public float fuelPumpCapacityCv;
+
+        /// <summary>cv na gasolina por lb/h de bico (BSFC 0,5 e 80% de abertura).</summary>
+        public const float CvPerInjectorLbPerHour = 1.62f;
+
+        /// <summary>Vazão dos bicos neste motor, em cv na gasolina (0 = original).</summary>
+        public float InjectorFlowCv(EngineSpec engine)
+        {
+            if (injectorLbPerHour <= 0f || engine == null) return 0f;
+            return injectorLbPerHour * Mathf.Max(1, injectorsPerCylinder) * engine.cylinders * CvPerInjectorLbPerHour;
+        }
 
         // ----------------------------------------------------------------- CÂMBIO
-        [Header("Câmbio")]
-        [Tooltip("Multiplica o torque que o câmbio original do carro aguenta.")]
+        [Header("Transmissão (câmbio, embreagem, diferencial)")]
+        [Tooltip("Câmbio e diferencial: múltiplo do torque que o câmbio original aguenta. Vale o menor dos dois.")]
         public float gearboxCapacityMult = 1f;
 
         [Tooltip("Tempo de troca (s). 0 = usa o tempo do câmbio original do carro.")]
@@ -203,6 +254,48 @@ namespace RachaBrasil.Data
         [Tooltip("Atrito disponível para frenagem após a chegada (slick de arrancada freia mal).")]
         public float brakingMu = 0.9f;
 
+        // ----------------------------------------------------------- SOB MEDIDA
+        /// <summary>
+        /// As medidas, se esta peça é uma encomenda sob medida (special order); null nas peças do catálogo.
+        /// Uma peça sob medida é uma cópia da peça base com os números ajustados (<see cref="SpecialOrders"/>).
+        /// </summary>
+        [System.NonSerialized] public SpecialOrder specialOrder;
+
+        /// <summary>Peça do catálogo de onde a sob medida saiu (ela mesma, se for do catálogo).</summary>
+        public PartData BasePart
+        {
+            get { return specialOrder != null && specialOrder.basePart != null ? specialOrder.basePart : this; }
+        }
+
+        public bool IsSpecialOrder
+        {
+            get { return specialOrder != null; }
+        }
+
+        /// <summary>Cópia campo a campo (a base de uma peça sob medida).</summary>
+        public PartData CreateCopy()
+        {
+            var copy = CreateInstance<PartData>();
+            System.Reflection.FieldInfo[] fields = typeof(PartData).GetFields(
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.DeclaredOnly);
+            for (int i = 0; i < fields.Length; i++)
+                if (!fields[i].IsLiteral && !fields[i].IsInitOnly) fields[i].SetValue(copy, fields[i].GetValue(this));
+            copy.specialOrder = null;
+            copy.name = name;
+            return copy;
+        }
+
+        /// <summary>
+        /// Nome na loja para este carro. As peças são universais, mas as do motor mostram o motor:
+        /// "Comando 272° p/ APzão 1.8". A original mostra só o nome.
+        /// </summary>
+        public string DisplayNameFor(CarData car)
+        {
+            if (car == null || basePriceBRL <= 0 || !slot.IsEngineSpecific()) return displayName;
+            return displayName + " p/ " + car.engine.engineName;
+        }
+
         /// <summary>Preço da peça para um carro específico.</summary>
         public int GetPrice(CarData car)
         {
@@ -225,14 +318,19 @@ namespace RachaBrasil.Data
         {
             switch (slot)
             {
-                case PartSlot.Miolo: return 0.16f;
-                case PartSlot.Cabecote: return 0.09f;
-                case PartSlot.Turbina: return 0.10f;
-                case PartSlot.Injecao: return 0.05f;
-                case PartSlot.Cambio: return 0.09f;
+                case PartSlot.Pistoes: return 0.05f;
+                case PartSlot.Bielas: return 0.04f;
+                case PartSlot.Virabrequim: return 0.04f;
+                case PartSlot.Bloco: return 0.03f;
+                case PartSlot.Cabecote: return 0.04f;
+                case PartSlot.Comando: return 0.02f;
+                case PartSlot.Turbina: return 0.07f;
+                case PartSlot.Modulo: return 0.02f;
+                case PartSlot.Cambio: return 0.06f;
                 case PartSlot.Suspensao: return 0.04f;
-                case PartSlot.Embreagem: return 0.02f;
-                default: return 0.03f;
+                case PartSlot.Pneus:
+                case PartSlot.Paraquedas: return 0.03f;
+                default: return 0.015f;
             }
         }
 

@@ -35,14 +35,21 @@ namespace RachaBrasil.Tests
             if (car == null) throw new ArgumentException("Carro inexistente: " + carId);
 
             CarBuild build = CarBuild.CreateStock(car, Database);
-            foreach (string partId in partIds)
-            {
-                PartData part = Database.GetPart(partId);
-                if (part == null) throw new ArgumentException("Peça inexistente: " + partId);
-                if (!build.Install(part)) throw new InvalidOperationException("Não foi possível instalar: " + partId);
-            }
-
+            foreach (string partId in partIds) InstallAll(build, partId);
             return build;
+        }
+
+        /// <summary>
+        /// Monta a peça do ID; um ID de kit antigo ("miolo_forjado", "injecao_programavel"...) monta as
+        /// peças por componente que o substituem, como um save antigo.
+        /// </summary>
+        public static bool InstallAll(CarBuild build, string partId)
+        {
+            List<PartData> parts = Database.GetPartOrLegacy(partId);
+            if (parts.Count == 0) throw new ArgumentException("Peça inexistente: " + partId);
+            foreach (PartData part in parts)
+                if (!build.Install(part)) throw new InvalidOperationException("Não foi possível instalar: " + part.id);
+            return true;
         }
 
         /// <summary>Golzera AP turbo "de rua": turbina média, injeção programável, etanol.</summary>

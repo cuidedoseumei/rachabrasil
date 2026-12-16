@@ -203,7 +203,7 @@ namespace RachaBrasil.Tests
             Assert.IsFalse(build.CanInstall(TestGarage.Database.GetPart("turbina_original"), out reason));
             Assert.IsNotNull(reason);
 
-            Assert.IsTrue(build.Install(TestGarage.Database.GetPart("turbina_pequena")));
+            Assert.IsTrue(TestGarage.InstallAll(build, "turbina_pequena"));
             Assert.IsTrue(build.HasTurbo);
             Assert.Greater(build.tune.boostBar, 0f);
             build.RemoveTurbo();
@@ -218,19 +218,19 @@ namespace RachaBrasil.Tests
             CarBuild copy = original.Clone();
             copy.tune.boostBar = 2f;
             copy.tune.gearRatios[0] = 4.5f;
-            copy.SetCondition(PartSlot.Miolo, 0.2f);
-            copy.Install(TestGarage.Database.GetPart("pneu_slick"));
+            copy.SetCondition(PartSlot.Bielas, 0.2f);
+            TestGarage.InstallAll(copy, "pneu_slick");
 
             Assert.AreEqual(1.2f, original.tune.boostBar, 0.0001f);
             Assert.AreNotEqual(4.5f, original.tune.gearRatios[0]);
-            Assert.AreEqual(1f, original.GetCondition(PartSlot.Miolo), 0f);
+            Assert.AreEqual(1f, original.GetCondition(PartSlot.Bielas), 0f);
             Assert.AreEqual(TireType.RadialSemiSlick, original.TireType);
         }
 
         [Test]
         public void Parts_PriceScalesWithCar_AndRepairWithDamage()
         {
-            PartData forged = TestGarage.Database.GetPart("miolo_forjado");
+            PartData forged = TestGarage.Database.GetPart("pistoes_forjados");
             CarData national = TestGarage.Database.GetCar("golzera_quadrado_ap");
             CarData imported = TestGarage.Database.GetCar("godzilla_gt_erre");
             Assert.Greater(forged.GetPrice(imported), forged.GetPrice(national) * 3);

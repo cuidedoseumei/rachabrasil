@@ -171,7 +171,7 @@ namespace RachaBrasil.Game
 
         private PartData Injection
         {
-            get { return build.GetPart(PartSlot.Injecao); }
+            get { return build.GetPart(PartSlot.Modulo); }
         }
 
         /// <summary>"FuelTéqui FT-600" (o nome da injeção sem os bicos).</summary>

@@ -19,6 +19,7 @@ namespace RachaBrasil.Data
 
         private Dictionary<string, CarData> carsById;
         private Dictionary<string, PartData> partsById;
+        private Dictionary<string, PartData> specialOrdersById;
         private Dictionary<string, TrackData> tracksById;
         private List<CarData> availableCars;
 
@@ -95,11 +96,46 @@ namespace RachaBrasil.Data
             return best ?? car;
         }
 
+        /// <summary>
+        /// A peça do ID. Peças sob medida ("comando_272~so:6:0") são refeitas a partir da base e das
+        /// medidas do ID, e o mesmo ID devolve sempre a mesma instância.
+        /// </summary>
         public PartData GetPart(string id)
         {
             EnsureIndex();
             PartData part;
-            return id != null && partsById.TryGetValue(id, out part) ? part : null;
+            if (id == null) return null;
+            if (partsById.TryGetValue(id, out part)) return part;
+            return GetSpecialOrderById(id);
+        }
+
+        /// <summary>A peça sob medida feita sobre <paramref name="basePart"/> com estas medidas (sempre a mesma instância).</summary>
+        public PartData GetSpecialOrder(PartData basePart, float a, float b)
+        {
+            if (!SpecialOrders.Allows(basePart)) return null;
+            return GetSpecialOrderById(SpecialOrders.MakeId(basePart, a, b));
+        }
+
+        private PartData GetSpecialOrderById(string id)
+        {
+            if (specialOrdersById == null) specialOrdersById = new Dictionary<string, PartData>();
+            PartData part;
+            if (specialOrdersById.TryGetValue(id, out part)) return part;
+
+            string baseId;
+            float a, b;
+            if (!SpecialOrders.TryParseId(id, out baseId, out a, out b)) return null;
+            PartData basePart;
+            if (!partsById.TryGetValue(baseId, out basePart)) return null;
+            part = SpecialOrders.Create(basePart, a, b);
+            if (part == null) return null;
+
+            // O ID normalizado (medidas encaixadas no passo) e o pedido apontam para a mesma peça.
+            PartData existing;
+            if (specialOrdersById.TryGetValue(part.id, out existing)) part = existing;
+            else specialOrdersById[part.id] = part;
+            specialOrdersById[id] = part;
+            return part;
         }
 
         public TrackData GetTrack(string id)
@@ -139,6 +175,33 @@ namespace RachaBrasil.Data
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// A peça do ID ou, se for um ID antigo (de antes da divisão por componente), as peças que a
+        /// substituem (<see cref="StarterCatalog.LegacyParts"/>). Lista vazia se não existe.
+        /// </summary>
+        public List<PartData> GetPartOrLegacy(string id)
+        {
+            var result = new List<PartData>();
+            PartData part = GetPart(id);
+            if (part != null)
+            {
+                result.Add(part);
+                return result;
+            }
+
+            string[] replacements;
+            if (id != null && StarterCatalog.LegacyParts.TryGetValue(id, out replacements))
+            {
+                for (int i = 0; i < replacements.Length; i++)
+                {
+                    PartData replacement = GetPart(replacements[i]);
+                    if (replacement != null) result.Add(replacement);
+                }
+            }
+
+            return result;
         }
 
         /// <summary>Reconstrói os índices por ID (chame após alterar as listas em runtime).</summary>

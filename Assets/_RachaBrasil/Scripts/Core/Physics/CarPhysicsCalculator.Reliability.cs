@@ -127,18 +127,18 @@ namespace RachaBrasil.Physics
 
             if (st.engineHazard >= st.engineFailThreshold)
             {
-                FailureType cause = FailureType.BielaQuebrada;
+                FailureType cause = st.torqueFailure;
                 float worst = torqueHazard;
                 if (rpmHazard > worst) { worst = rpmHazard; cause = FailureType.ValvulaFlutuou; }
                 if (knockHazard > worst) { worst = knockHazard; cause = FailureType.PistaoFurado; }
-                if (boostHazard > worst) { worst = boostHazard; cause = FailureType.JuntaQueimada; }
+                if (boostHazard > worst) { worst = boostHazard; cause = st.boostFailure; }
                 if (fuelHazard > worst) { worst = fuelHazard; cause = FailureType.MotorExplodiu; }
                 if (turboHazard > worst) { cause = FailureType.TurbinaEstourou; }
                 Break(st, cause);
             }
             else if (st.gearboxHazard >= st.gearboxFailThreshold)
             {
-                Break(st, FailureType.CambioQuebrado);
+                Break(st, st.gearboxFailure);
             }
         }
 
@@ -171,16 +171,16 @@ namespace RachaBrasil.Physics
             if (level <= st.symptomLevel) return;
 
             st.symptomLevel = level;
-            st.symptomCause = gearbox > engine ? FailureType.CambioQuebrado : DominantEngineCause(st);
+            st.symptomCause = gearbox > engine ? st.gearboxFailure : DominantEngineCause(st);
         }
 
         private static FailureType DominantEngineCause(RunState st)
         {
-            FailureType cause = FailureType.BielaQuebrada;
+            FailureType cause = st.torqueFailure;
             float worst = st.hazardTorque;
             if (st.hazardRpm > worst) { worst = st.hazardRpm; cause = FailureType.ValvulaFlutuou; }
             if (st.hazardKnock > worst) { worst = st.hazardKnock; cause = FailureType.PistaoFurado; }
-            if (st.hazardBoost > worst) { worst = st.hazardBoost; cause = FailureType.JuntaQueimada; }
+            if (st.hazardBoost > worst) { worst = st.hazardBoost; cause = st.boostFailure; }
             if (st.hazardFuel > worst) { worst = st.hazardFuel; cause = FailureType.MotorExplodiu; }
             if (st.hazardTurbo > worst) { cause = FailureType.TurbinaEstourou; }
             return cause;
@@ -227,14 +227,19 @@ namespace RachaBrasil.Physics
 
             report.mostLikelyFailure = FailureType.None;
             float worst = 0.0005f;
-            if (st.hazardTorque > worst) { worst = st.hazardTorque; report.mostLikelyFailure = FailureType.BielaQuebrada; }
+            if (st.hazardTorque > worst) { worst = st.hazardTorque; report.mostLikelyFailure = st.torqueFailure; }
             if (st.hazardRpm > worst) { worst = st.hazardRpm; report.mostLikelyFailure = FailureType.ValvulaFlutuou; }
             if (st.hazardKnock > worst) { worst = st.hazardKnock; report.mostLikelyFailure = FailureType.PistaoFurado; }
-            if (st.hazardBoost > worst) { worst = st.hazardBoost; report.mostLikelyFailure = FailureType.JuntaQueimada; }
+            if (st.hazardBoost > worst) { worst = st.hazardBoost; report.mostLikelyFailure = st.boostFailure; }
             if (st.hazardFuel > worst) { worst = st.hazardFuel; report.mostLikelyFailure = FailureType.MotorExplodiu; }
             if (st.hazardTurbo > worst) { worst = st.hazardTurbo; report.mostLikelyFailure = FailureType.TurbinaEstourou; }
-            if (st.gearboxHazard > worst) { report.mostLikelyFailure = FailureType.CambioQuebrado; }
+            if (st.gearboxHazard > worst) { report.mostLikelyFailure = st.gearboxFailure; }
             return report;
+        }
+
+        private static void Wear(float[] wear, float[] baseWear, PartSlot slot, float factor)
+        {
+            wear[(int)slot] = baseWear[(int)slot] * factor;
         }
 
         private static float HazardToProbability(float accumulatedHazard)
@@ -250,14 +255,17 @@ namespace RachaBrasil.Physics
         /// Desgaste de cada peça depois de uma puxada, a partir da telemetria. Cada peça parte do
         /// seu desgaste base e é multiplicada pelo que sofreu:
         ///
-        ///   Miolo     × combustível × (1 + 2,5·esforço acima de 60%) × detonação × tempo no corte
-        ///   Cabeçote  × √combustível × giro acima do seguro × tempo no corte
+        ///   Pistões, bielas, virabrequim, bloco
+        ///             × combustível × (1 + 2,5·esforço acima de 60%) × detonação × tempo no corte
+        ///   Cabeçote, comando, molas
+        ///             × √combustível × giro acima do seguro × tempo no corte
+        ///   Junta     × √combustível × pressão acima de 70% da segura
         ///   Turbina   × √combustível × pressão acima de 70% do máximo da turbina
         ///             × calor do 2-step acima do padrão (muito atraso, pouco enriquecimento) × tempo no 2-step
         ///             (gasta: sopra menos, enche devagar e pode estourar)
-        ///   Injeção   × combustível corrosivo (metanol / nitrometano)
+        ///   Bicos e bomba × combustível corrosivo (metanol / nitrometano)
         ///             (gasta: vazão menor → mistura pobre → detonação)
-        ///   Câmbio    × esforço acima de 60% × número de trocas
+        ///   Câmbio    × esforço acima de 60% × número de trocas (diferencial: só o esforço)
         ///   Embreagem × energia de patinação na largada (cerâmica casa rápido e patina pouco)
         ///   Suspensão × piso irregular × empinadas
         ///             (gasta: controla pior a transferência de peso e copia pior o piso)
@@ -281,37 +289,51 @@ namespace RachaBrasil.Physics
             // Puxada interrompida gasta proporcionalmente menos (mínimo 30%: burnout e largada).
             float completed = Mathf.Clamp(st.distanceM / Mathf.Max(st.targetDistanceM, 1f), 0.3f, 1f);
 
-            wear[(int)PartSlot.Miolo] = baseWear[(int)PartSlot.Miolo] * fuel *
-                                        (1f + 2.5f * Mathf.Max(0f, st.peakEngineStress - 0.6f)) *
-                                        (1f + 0.6f * st.knockTime) * limiterFactor;
+            // ---- motor (parte de baixo): esforço, detonação e corte
+            float bottomEndFactor = fuel * (1f + 2.5f * Mathf.Max(0f, st.peakEngineStress - 0.6f)) *
+                                    (1f + 0.6f * st.knockTime) * limiterFactor;
+            Wear(wear, baseWear, PartSlot.Pistoes, bottomEndFactor);
+            Wear(wear, baseWear, PartSlot.Bielas, bottomEndFactor);
+            Wear(wear, baseWear, PartSlot.Virabrequim, bottomEndFactor);
+            Wear(wear, baseWear, PartSlot.Bloco, bottomEndFactor);
 
-            wear[(int)PartSlot.Cabecote] = baseWear[(int)PartSlot.Cabecote] * sqrtFuel *
-                                           (1f + 8f * Mathf.Max(0f, st.maxRpm / s.safeRpm - 0.98f)) * limiterFactor;
+            // ---- cabeçote: giro acima do seguro e corte; a junta sofre com a pressão
+            float topEndFactor = sqrtFuel * (1f + 8f * Mathf.Max(0f, st.maxRpm / s.safeRpm - 0.98f)) * limiterFactor;
+            Wear(wear, baseWear, PartSlot.Cabecote, topEndFactor);
+            Wear(wear, baseWear, PartSlot.Comando, topEndFactor);
+            Wear(wear, baseWear, PartSlot.Molas, topEndFactor);
+            float boostRatio = s.hasTurbo ? st.maxBoostBar / Mathf.Max(s.safeBoostBar, 0.1f) : 0f;
+            Wear(wear, baseWear, PartSlot.Junta, sqrtFuel * (1f + 3f * Mathf.Max(0f, boostRatio - 0.7f)));
 
             if (s.hasTurbo)
             {
-                wear[(int)PartSlot.Turbina] = baseWear[(int)PartSlot.Turbina] * sqrtFuel *
-                                              (1f + 2f * Mathf.Max(0f, st.maxBoostBar / Mathf.Max(s.turboMaxBoostBar, 0.1f) - 0.7f)) *
-                                              (1f + PhysicsConstants.TwoStepHeatWearK * st.twoStepTime * Mathf.Max(0f, s.twoStepHeat - 1f));
+                Wear(wear, baseWear, PartSlot.Turbina, sqrtFuel *
+                    (1f + 2f * Mathf.Max(0f, st.maxBoostBar / Mathf.Max(s.turboMaxBoostBar, 0.1f) - 0.7f)) *
+                    (1f + PhysicsConstants.TwoStepHeatWearK * st.twoStepTime * Mathf.Max(0f, s.twoStepHeat - 1f)));
+                Wear(wear, baseWear, PartSlot.Wastegate, sqrtFuel);
+                Wear(wear, baseWear, PartSlot.Intercooler, 1f);
             }
 
-            wear[(int)PartSlot.Injecao] = baseWear[(int)PartSlot.Injecao] * (fuel > 1.5f ? fuel : 1f);
+            // ---- alimentação: combustível corrosivo (metanol / nitrometano) come bico e bomba
+            float corrosion = fuel > 1.5f ? fuel : 1f;
+            Wear(wear, baseWear, PartSlot.Modulo, 1f);
+            Wear(wear, baseWear, PartSlot.Bicos, corrosion);
+            Wear(wear, baseWear, PartSlot.Bomba, corrosion);
+            Wear(wear, baseWear, PartSlot.Admissao, 1f);
+            Wear(wear, baseWear, PartSlot.Escape, sqrtFuel);
 
-            wear[(int)PartSlot.Cambio] = baseWear[(int)PartSlot.Cambio] *
-                                         (1f + 2.5f * Mathf.Max(0f, st.peakGearboxStress - 0.6f)) *
-                                         (1f + 0.04f * st.shiftCount);
+            // ---- transmissão
+            float drivelineFactor = (1f + 2.5f * Mathf.Max(0f, st.peakGearboxStress - 0.6f)) * (1f + 0.04f * st.shiftCount);
+            Wear(wear, baseWear, PartSlot.Cambio, drivelineFactor);
+            Wear(wear, baseWear, PartSlot.Diferencial, 1f + 2.5f * Mathf.Max(0f, st.peakGearboxStress - 0.6f));
 
-            wear[(int)PartSlot.Embreagem] = baseWear[(int)PartSlot.Embreagem] *
-                                            (1f + st.clutchSlipEnergyKj / PhysicsConstants.ClutchSlipWearRefKj);
+            Wear(wear, baseWear, PartSlot.Embreagem, 1f + st.clutchSlipEnergyKj / PhysicsConstants.ClutchSlipWearRefKj);
 
-            wear[(int)PartSlot.Suspensao] = baseWear[(int)PartSlot.Suspensao] *
-                                            (1f + 2f * s.trackBumpiness) * (st.frontLiftTime > 0.2f ? 1.5f : 1f);
-
-            wear[(int)PartSlot.Pneus] = baseWear[(int)PartSlot.Pneus] *
-                                        (1f + 0.5f * st.spinTime) * (1f + 0.6f * st.burnoutOverheatSec) *
-                                        (s.isNoPrep ? 1.3f : 1f);
-
-            wear[(int)PartSlot.Paraquedas] = st.parachuteDeployed ? baseWear[(int)PartSlot.Paraquedas] : 0f;
+            // ---- chassi
+            Wear(wear, baseWear, PartSlot.Suspensao, (1f + 2f * s.trackBumpiness) * (st.frontLiftTime > 0.2f ? 1.5f : 1f));
+            Wear(wear, baseWear, PartSlot.Pneus, (1f + 0.5f * st.spinTime) * (1f + 0.6f * st.burnoutOverheatSec) *
+                                                 (s.isNoPrep ? 1.3f : 1f));
+            if (st.parachuteDeployed) Wear(wear, baseWear, PartSlot.Paraquedas, 1f);
 
             for (int i = 0; i < wear.Length; i++)
                 wear[i] *= completed * PhysicsConstants.WearScale;
@@ -320,21 +342,40 @@ namespace RachaBrasil.Physics
             switch (run.failure)
             {
                 case FailureType.BielaQuebrada:
+                case FailureType.VirabrequimQuebrado:
+                case FailureType.BlocoRachado:
                 case FailureType.MotorExplodiu:
+                    // Biela solta leva pistão, cabeçote e às vezes fura o bloco.
+                    wear[(int)PartSlot.Pistoes] += 0.35f;
                     wear[(int)PartSlot.Cabecote] += 0.35f;
+                    wear[(int)PartSlot.Bloco] += 0.20f;
                     wear[(int)PartSlot.Turbina] += s.hasTurbo ? 0.20f : 0f;
                     break;
                 case FailureType.PistaoFurado:
+                case FailureType.PistaoQuebrado:
                     wear[(int)PartSlot.Cabecote] += 0.20f;
+                    wear[(int)PartSlot.Bielas] += 0.15f;
                     break;
                 case FailureType.ValvulaFlutuou:
+                    // Válvula bate no pistão.
+                    wear[(int)PartSlot.Pistoes] += 0.25f;
+                    wear[(int)PartSlot.Cabecote] += 0.25f;
+                    break;
                 case FailureType.JuntaQueimada:
-                    wear[(int)PartSlot.Miolo] += 0.25f;
+                case FailureType.CabecoteTrincado:
+                    wear[(int)PartSlot.Pistoes] += 0.15f;
+                    wear[(int)PartSlot.Cabecote] += 0.15f;
                     break;
                 case FailureType.TurbinaEstourou:
                     // Pedaço do rotor engolido pela admissão.
-                    wear[(int)PartSlot.Miolo] += 0.15f;
+                    wear[(int)PartSlot.Pistoes] += 0.15f;
                     wear[(int)PartSlot.Cabecote] += 0.10f;
+                    break;
+                case FailureType.CambioQuebrado:
+                    wear[(int)PartSlot.Embreagem] += 0.15f;
+                    break;
+                case FailureType.SemieixoQuebrado:
+                    wear[(int)PartSlot.Cambio] += 0.10f;
                     break;
             }
 

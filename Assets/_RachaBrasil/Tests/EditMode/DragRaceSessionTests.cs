@@ -505,7 +505,7 @@ namespace RachaBrasil.Tests
         public void InstalledParachute_OpensByItself_AfterTheFinishLine()
         {
             CarBuild withChuteBuild = Bolido();
-            Assert.IsTrue(withChuteBuild.Install(TestGarage.Database.GetPart("paraquedas_arrancada")));
+            Assert.IsTrue(TestGarage.InstallAll(withChuteBuild, "paraquedas_arrancada"));
             var withChute = new DragRaceSession(Setup("velopark", RaceDistance.M402, withChuteBuild, TestGarage.Build("kadettao_gsi")));
             var events = new List<RaceEvent>();
             withChute.EventRaised += events.Add;

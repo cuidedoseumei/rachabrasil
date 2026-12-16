@@ -128,15 +128,18 @@ namespace RachaBrasil.Game
             return numbers + "Tração " + car.Drivetrain.ToLabel().ToLower() + (car.engine.factoryTurbo ? " · Turbo de fábrica" : "");
         }
 
-        /// <summary>Barras de condição das peças, uma por linha. Devolve a altura usada.</summary>
+        /// <summary>
+        /// Barras de condição dos 7 grupos de peças, uma por linha: cada grupo mostra o componente
+        /// mais gasto dele (o que vai quebrar primeiro). Devolve a altura usada.
+        /// </summary>
         public static float ConditionBars(Ui ui, Rect rect, CarBuild build, float rowHeight = 22f)
         {
             float y = rect.y;
-            for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
+            for (int i = 0; i < GameEnumExtensions.PartGroupCount; i++)
             {
-                var slot = GameEnumExtensions.PartSlotDisplayOrder[i];
-                float condition = build.GetCondition(slot);
-                ui.Label(new Rect(rect.x, y, rect.width * 0.46f, rowHeight), ShortSlot(slot), 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                var group = (PartGroup)i;
+                float condition = GroupCondition(build, group);
+                ui.Label(new Rect(rect.x, y, rect.width * 0.46f, rowHeight), group.ToLabel(), 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
                 var bar = new Rect(rect.x + rect.width * 0.46f, y + rowHeight * 0.5f - 5f, rect.width * 0.38f, 10f);
                 ui.Bar(bar, condition, UiTheme.Health(condition));
                 if (condition <= 0f)
@@ -155,20 +158,24 @@ namespace RachaBrasil.Game
             return y - rect.y;
         }
 
+        /// <summary>A condição do componente mais gasto do grupo (1 se o grupo não tem peça montada).</summary>
+        public static float GroupCondition(CarBuild build, PartGroup group)
+        {
+            return GroupCondition(group, slot => build.GetInstalled(slot) != null ? build.GetCondition(slot) : 1f);
+        }
+
+        /// <summary>O menor valor de <paramref name="condition"/> entre os componentes do grupo.</summary>
+        public static float GroupCondition(PartGroup group, System.Func<PartSlot, float> condition)
+        {
+            PartSlot[] slots = group.Slots();
+            float worst = 1f;
+            for (int i = 0; i < slots.Length; i++) worst = Mathf.Min(worst, condition(slots[i]));
+            return worst;
+        }
+
         public static string ShortSlot(PartSlot slot)
         {
-            switch (slot)
-            {
-                case PartSlot.Miolo: return "Motor (miolo)";
-                case PartSlot.Cabecote: return "Cabeçote";
-                case PartSlot.Turbina: return "Turbina";
-                case PartSlot.Injecao: return "Injeção";
-                case PartSlot.Cambio: return "Câmbio";
-                case PartSlot.Suspensao: return "Suspensão";
-                case PartSlot.Paraquedas: return "Paraquedas";
-                case PartSlot.Embreagem: return "Embreagem";
-                default: return "Pneus";
-            }
+            return slot.ToLabel();
         }
 
         public static string TrackLine(TrackData track)

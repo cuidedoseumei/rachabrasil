@@ -197,15 +197,34 @@ namespace RachaBrasil.Garage
         /// <summary>Folga da turbina original acima da pressão de fábrica (bar).</summary>
         public const float FactoryTurboHeadroomBar = 0.6f;
 
-        /// <summary>Giro seguro = corte de fábrica + bônus do cabeçote (molas) + bônus do miolo.</summary>
+        /// <summary>
+        /// Giro seguro = corte de fábrica + bônus das molas e válvulas (parte de cima) + o MENOR bônus
+        /// entre pistões, bielas e virabrequim (parte de baixo: o mais fraco manda).
+        /// </summary>
         public static float GetSafeRpm(CarBuild build)
         {
             float rpm = build.car.engine.redlineRpm;
-            PartData head = build.GetPart(PartSlot.Cabecote);
-            PartData internals = build.GetPart(PartSlot.Miolo);
-            if (head != null) rpm += head.revLimitBonusRpm;
-            if (internals != null) rpm += internals.revLimitBonusRpm;
-            return rpm;
+            PartData springs = build.GetPart(PartSlot.Molas);
+            if (springs != null) rpm += springs.revLimitBonusRpm;
+            // Virabrequim de curso longo: o pistão anda mais rápido no mesmo giro.
+            PartData crank = build.GetPart(PartSlot.Virabrequim);
+            if (crank != null) rpm -= crank.strokeDeltaMm * SpecialOrders.StrokeRpmPerMm;
+            return rpm + BottomEndRevBonus(build);
+        }
+
+        private static readonly PartSlot[] RevLimitingSlots = { PartSlot.Pistoes, PartSlot.Bielas, PartSlot.Virabrequim };
+
+        /// <summary>Giro extra que a parte de baixo do motor aguenta: o menor entre pistões, bielas e virabrequim.</summary>
+        public static float BottomEndRevBonus(CarBuild build)
+        {
+            float min = float.MaxValue;
+            for (int i = 0; i < RevLimitingSlots.Length; i++)
+            {
+                PartData part = build.GetPart(RevLimitingSlots[i]);
+                min = Mathf.Min(min, part != null ? part.revLimitBonusRpm : 0f);
+            }
+
+            return min;
         }
 
         /// <summary>Pressão máxima que a turbina instalada sustenta (0 se aspirado).</summary>
@@ -213,9 +232,11 @@ namespace RachaBrasil.Garage
         {
             PartData turbo = build.GetPart(PartSlot.Turbina);
             if (turbo == null) return 0f;
+            PartData wastegate = build.GetPart(PartSlot.Wastegate);
+            float extra = wastegate != null ? wastegate.wastegateExtraBoostBar : 0f;
             if (turbo.isFactoryMatchedTurbo)
-                return build.car.engine.factoryBoostBar + FactoryTurboHeadroomBar;
-            return turbo.turboMaxBoostBar;
+                return build.car.engine.factoryBoostBar + FactoryTurboHeadroomBar + extra;
+            return turbo.turboMaxBoostBar + extra;
         }
 
         /// <summary>
@@ -228,7 +249,7 @@ namespace RachaBrasil.Garage
             if (turbo == null) return 0f;
 
             float max = GetTurboMaxBoostBar(build);
-            PartData injection = build.GetPart(PartSlot.Injecao);
+            PartData injection = build.GetPart(PartSlot.Modulo);
             bool boostControl = injection != null && injection.hasBoostControl;
             if (boostControl)
                 return Mathf.Clamp(build.tune.boostBar, BoostMinBar, max);
@@ -239,7 +260,7 @@ namespace RachaBrasil.Garage
 
         public static bool HasTwoStep(CarBuild build)
         {
-            PartData injection = build.GetPart(PartSlot.Injecao);
+            PartData injection = build.GetPart(PartSlot.Modulo);
             return (injection != null && injection.hasTwoStep) || build.car.engine.hasFactoryLaunchControl;
         }
 
@@ -251,14 +272,14 @@ namespace RachaBrasil.Garage
         public static bool CanEditLaunchBoost(CarBuild build)
         {
             if (!build.HasTurbo) return false;
-            PartData injection = build.GetPart(PartSlot.Injecao);
+            PartData injection = build.GetPart(PartSlot.Modulo);
             return injection != null && injection.hasBoostControl && injection.hasTwoStep;
         }
 
         public static TuneLimits GetLimits(CarBuild build)
         {
             EngineSpec engine = build.car.engine;
-            PartData injection = build.GetPart(PartSlot.Injecao);
+            PartData injection = build.GetPart(PartSlot.Modulo);
             PartData gearbox = build.GetPart(PartSlot.Cambio);
             bool programmable = injection != null && injection.isProgrammable;
 

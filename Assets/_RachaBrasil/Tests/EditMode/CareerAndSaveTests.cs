@@ -80,16 +80,16 @@ namespace RachaBrasil.Tests
         {
             PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 10000);
             TuningManager workshop = Workshop(profile);
-            PartData cam = Db.GetPart("cabecote_comando_bravo");
-            PartData stockHead = profile.ActiveCar.GetPart(PartSlot.Cabecote);
+            PartData cam = Db.GetPart("comando_272");
+            PartData stockCam = profile.ActiveCar.GetPart(PartSlot.Comando);
             int price = cam.GetPrice(profile.ActiveCar.car);
 
             string reason;
             Assert.IsTrue(workshop.BuyOrInstall(cam, out reason), reason);
 
             Assert.AreEqual(10000 - price, profile.money);
-            Assert.AreSame(cam, profile.ActiveCar.GetPart(PartSlot.Cabecote));
-            Assert.IsNotNull(profile.FindStored(profile.ActiveCar.instanceId, stockHead), "A peça original deveria ficar guardada");
+            Assert.AreSame(cam, profile.ActiveCar.GetPart(PartSlot.Comando));
+            Assert.IsNotNull(profile.FindStored(profile.ActiveCar.instanceId, stockCam), "A peça original deveria ficar guardada");
         }
 
         [Test]
@@ -138,7 +138,7 @@ namespace RachaBrasil.Tests
             string reason;
             Assert.IsTrue(workshop.IsSandbox);
             Assert.IsTrue(workshop.BuyOrInstall(Db.GetPart("turbina_grande_roletada"), out reason), reason);
-            foreach (PartOffer offer in workshop.GetOffers(PartSlot.Miolo))
+            foreach (PartOffer offer in workshop.GetOffers(PartSlot.Pistoes))
                 Assert.AreEqual(0, offer.price, offer.part.displayName);
         }
 
@@ -147,7 +147,7 @@ namespace RachaBrasil.Tests
         {
             PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 0);
             TuningManager workshop = Workshop(profile);
-            PartData head = Db.GetPart("cabecote_trabalhado");
+            PartData head = Db.GetPart("cabecote_valvulas_maiores");
 
             BuildComparison comparison = workshop.Preview(head);
 
@@ -166,7 +166,7 @@ namespace RachaBrasil.Tests
             Assert.IsFalse(workshop.SetFuel(FuelType.Metanol, out reason));
             StringAssert.Contains("injeção programável", reason);
 
-            Assert.IsTrue(workshop.BuyOrInstall(Db.GetPart("injecao_programavel"), out reason), reason);
+            Assert.IsTrue(workshop.BuyOrInstall(Db.GetPart("modulo_ft300"), out reason), reason);
             Assert.IsTrue(workshop.SetFuel(FuelType.Metanol, out reason), reason);
             Assert.AreEqual(FuelType.Metanol, profile.ActiveCar.fuel);
         }
@@ -177,14 +177,19 @@ namespace RachaBrasil.Tests
             PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 20000);
             TuningManager workshop = Workshop(profile);
             CarBuild car = profile.ActiveCar;
-            car.SetCondition(PartSlot.Miolo, 0f);
-            int cost = workshop.GetRepairCost(PartSlot.Miolo);
+            int cost = 0;
+            foreach (PartSlot slot in PartGroup.Motor.Slots())
+            {
+                car.SetCondition(slot, 0f);
+                cost += workshop.GetRepairCost(slot);
+            }
 
             Assert.Greater(cost, 500, "Refazer o motor original não pode ser de graça");
             Assert.IsTrue(car.HasBrokenPart);
 
             string reason;
-            Assert.IsTrue(workshop.Repair(PartSlot.Miolo, out reason), reason);
+            foreach (PartSlot slot in PartGroup.Motor.Slots())
+                Assert.IsTrue(workshop.Repair(slot, out reason), reason);
             Assert.AreEqual(20000 - cost, profile.money);
             Assert.IsFalse(car.HasBrokenPart);
         }
@@ -201,7 +206,7 @@ namespace RachaBrasil.Tests
             Assert.IsFalse(workshop.Limits.canEditBoost);
 
             string reason;
-            workshop.BuyOrInstall(Db.GetPart("injecao_programavel"), out reason);
+            workshop.BuyOrInstall(Db.GetPart("modulo_ft300"), out reason);
             workshop.BuyOrInstall(Db.GetPart("turbina_pequena"), out reason);
             workshop.SetTiming(8f);
             workshop.SetBoost(9f);
@@ -430,14 +435,14 @@ namespace RachaBrasil.Tests
             PlayerProfile profile = ProfileWith("uninho_bota", 20);
             var career = new CareerManager(Db, profile);
             CarBuild car = profile.ActiveCar;
-            car.SetCondition(PartSlot.Miolo, 0f);
+            car.SetCondition(PartSlot.Bielas, 0f);
 
             string reason;
             Assert.IsFalse(career.CanEnter(career.GetEvent("t1_reta"), car, out reason));
             Assert.IsTrue(career.CanAskHelp(car));
             Assert.IsTrue(career.AskHelp(car));
             Assert.IsFalse(car.HasBrokenPart);
-            Assert.Less(car.GetCondition(PartSlot.Miolo), 0.5f, "Conserto fiado não deixa o motor novo");
+            Assert.Less(car.GetCondition(PartSlot.Bielas), 0.5f, "Conserto fiado não deixa o motor novo");
 
             Assert.IsTrue(career.CanDoOddJob);
             Assert.AreEqual(EconomyRules.OddJobPay, career.DoOddJob());
@@ -490,7 +495,7 @@ namespace RachaBrasil.Tests
             PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 80000);
             TuningManager workshop = Workshop(profile);
             string reason;
-            workshop.BuyOrInstall(Db.GetPart("injecao_programavel"), out reason);
+            workshop.BuyOrInstall(Db.GetPart("modulo_ft300"), out reason);
             workshop.BuyOrInstall(Db.GetPart("turbina_media"), out reason);
             workshop.BuyOrInstall(Db.GetPart("cambio_forjado"), out reason);
             workshop.SetFuel(FuelType.Etanol, out reason);
@@ -640,7 +645,7 @@ namespace RachaBrasil.Tests
 
                 Assert.IsNotNull(recovered, "Deveria ler a cópia de segurança");
                 Assert.IsTrue(system.LoadedFromBackup);
-                Assert.AreEqual(80000 - 6500 - 7500 - 8000, recovered.career.money, "A cópia é o save anterior");
+                Assert.AreEqual(80000 - 4300 - 7500 - 8000, recovered.career.money, "A cópia é o save anterior");
 
                 system.Delete();
                 Assert.IsFalse(system.Exists);

@@ -68,17 +68,23 @@ namespace RachaBrasil.Save
             {
                 for (int i = 0; i < saved.parts.Count; i++)
                 {
+                    // O ID diz o componente (o número do slot mudou quando as peças foram divididas).
+                    // Peça antiga ("miolo_forjado"...) vira as peças por componente que a substituem.
                     SavedPart savedPart = saved.parts[i];
-                    PartData part = database.GetPart(savedPart.partId);
-                    if (part == null || (int)part.slot != savedPart.slot)
+                    List<PartData> found = database.GetPartOrLegacy(savedPart.partId);
+                    if (found.Count == 0)
                     {
                         Warn(warnings, "Peça desconhecida no save (" + savedPart.partId + "): voltou para a original.");
                         continue;
                     }
 
-                    if (part.slot == PartSlot.Turbina) hasTurbo = true;
-                    if (part.slot == PartSlot.Paraquedas) hasParachute = true;
-                    build.Install(part, savedPart.condition);
+                    for (int j = 0; j < found.Count; j++)
+                    {
+                        PartData part = found[j];
+                        if (part.slot == PartSlot.Turbina) hasTurbo = true;
+                        if (part.slot == PartSlot.Paraquedas) hasParachute = true;
+                        build.Install(part, savedPart.condition);
+                    }
                 }
             }
 
@@ -169,9 +175,14 @@ namespace RachaBrasil.Save
                 for (int i = 0; i < saved.storedParts.Count; i++)
                 {
                     SavedStoredPart stored = saved.storedParts[i];
-                    PartData part = database.GetPart(stored.partId);
-                    if (part == null || profile.FindCar(stored.carInstanceId) == null) continue;
-                    profile.Store(stored.carInstanceId, part, stored.condition);
+                    if (profile.FindCar(stored.carInstanceId) == null) continue;
+                    List<PartData> found = database.GetPartOrLegacy(stored.partId);
+                    for (int j = 0; j < found.Count; j++)
+                    {
+                        // Peça antiga guardada: só as que não são originais (a original já vem com o carro).
+                        if (found.Count > 1 && found[j].basePriceBRL <= 0) continue;
+                        profile.Store(stored.carInstanceId, found[j], stored.condition);
+                    }
                 }
             }
 

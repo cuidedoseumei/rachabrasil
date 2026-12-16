@@ -87,10 +87,7 @@ namespace RachaBrasil.Physics
             FuelProperties fuel = FuelDatabase.Get(build.fuel);
             TuneLimits limits = TuningRules.GetLimits(build);
 
-            PartData internals = build.GetPart(PartSlot.Miolo);
-            PartData head = build.GetPart(PartSlot.Cabecote);
             PartData turbo = build.GetPart(PartSlot.Turbina);
-            PartData injection = build.GetPart(PartSlot.Injecao);
             PartData gearbox = build.GetPart(PartSlot.Cambio);
             PartData suspension = build.GetPart(PartSlot.Suspensao);
             PartData tire = build.GetPart(PartSlot.Pneus);
@@ -123,26 +120,43 @@ namespace RachaBrasil.Physics
             // Acima do torque máximo:  T(rpm) = Tmax × (1 − b·x^n),  x = (rpm − rpmT)/(rpmP − rpmT)
             //   b = 1 − Tp/Tmax                         (garante a potência nominal em rpmP)
             //   n = (1 − b)·(rpmP − rpmT)/(b·rpmP)      (garante que o pico de potência cai em rpmP)
-            float airflow = head != null ? head.airflowMult : 1f;
-            float bandShift = head != null ? head.powerbandShiftRpm : 0f;
+            // Cabeçote, comando, admissão e escape: os fluxos se multiplicam e as faixas se somam.
+            float airflow = 1f;
+            float bandShift = 0f;
+            float lowEndLoss = 0f;
+            for (int i = 0; i < BreathingSlots.Length; i++)
+            {
+                PartData breathing = build.GetPart(BreathingSlots[i]);
+                if (breathing == null) continue;
+                airflow *= breathing.airflowMult;
+                bandShift += breathing.powerbandShiftRpm;
+                lowEndLoss += breathing.lowEndTorqueLoss;
+            }
             float torqueAtPowerPeak = TorqueKgfm(engine.naPeakPowerCv, engine.naPeakPowerRpm);
             float plateauRatio = Mathf.Clamp(torqueAtPowerPeak / engine.naPeakTorqueKgfm, 0.50f, 0.98f);
 
-            s.displacementL = engine.DisplacementLiters;
+            // Pistões e virabrequim sob medida: sobremedida e curso mudam a cilindrada; a taxa de
+            // compressão muda o torque (e a detonação, mais abaixo).
+            PartData pistons = build.GetPart(PartSlot.Pistoes);
+            float displacementMult = SpecialOrders.DisplacementMult(engine, pistons, build.GetPart(PartSlot.Virabrequim));
+            float compression = pistons != null ? pistons.compressionDelta : 0f;
+            float compressionMult = 1f + SpecialOrders.CompressionTorquePerPoint * compression;
+
+            s.displacementL = engine.DisplacementLiters * displacementMult;
             s.idleRpm = engine.idleRpm;
             s.airflowMult = airflow;
-            s.peakTorqueKgfmNa = engine.naPeakTorqueKgfm * airflow;
+            s.peakTorqueKgfmNa = engine.naPeakTorqueKgfm * airflow * displacementMult * compressionMult;
             s.peakTorqueRpm = engine.naPeakTorqueRpm + bandShift * 0.7f;
             s.peakPowerRpm = Mathf.Max(engine.naPeakPowerRpm + bandShift, s.peakTorqueRpm + 500f);
             s.curveFalloff = 1f - plateauRatio;
             s.curveExponent = Mathf.Clamp(
                 plateauRatio * (s.peakPowerRpm - s.peakTorqueRpm) / (s.curveFalloff * s.peakPowerRpm), 1.2f, 6f);
-            s.lowEndDeficit = PhysicsConstants.BaseLowEndDeficit + (head != null ? head.lowEndTorqueLoss : 0f);
+            s.lowEndDeficit = PhysicsConstants.BaseLowEndDeficit + lowEndLoss;
             s.engineInertia = PhysicsConstants.EngineInertiaBaseKgM2 +
                               PhysicsConstants.EngineInertiaPerLiterKgM2 * s.displacementL;
 
             // Motor cansado rende menos: até -12% com miolo/cabeçote no fim.
-            float engineCondition = Mathf.Min(build.GetCondition(PartSlot.Miolo), build.GetCondition(PartSlot.Cabecote));
+            float engineCondition = Mathf.Min(build.GetCondition(PartSlot.Pistoes), build.GetCondition(PartSlot.Cabecote));
             s.engineHealthMult = 0.88f + 0.12f * engineCondition;
 
             // --------------------------------------------------------------- giro
@@ -163,12 +177,11 @@ namespace RachaBrasil.Physics
             s.fuelBaseHazard = fuel.baseFailureHazardPerSec;
             s.fuelWearMult = fuel.wearMultiplier;
             // Índice de detonação (graus). > 0 = detonando. Cresce com ponto, taxa do motor e pressão.
-            s.knockBaseDeg = timing + engine.knockSensitivityDeg - fuel.knockToleranceDeg;
-            s.fuelFlowCapCv = injection != null && injection.maxFuelFlowCv > 0f
-                ? injection.maxFuelFlowCv
-                : engine.nominalPowerCv * PhysicsConstants.StockFuelFlowMargin;
-            // Bico gasto entrega menos combustível: perto do limite a mistura empobrece e detona.
-            float injectionCondition = build.GetCondition(PartSlot.Injecao);
+            s.knockBaseDeg = timing + engine.knockSensitivityDeg - fuel.knockToleranceDeg +
+                             SpecialOrders.CompressionKnockDegPerPoint * compression;
+            s.fuelFlowCapCv = FuelFlowCapacityCv(build);
+            // Bico ou bomba gastos entregam menos combustível: perto do limite a mistura empobrece e detona.
+            float injectionCondition = Mathf.Min(build.GetCondition(PartSlot.Bicos), build.GetCondition(PartSlot.Bomba));
             s.fuelFlowCapCv *= WornFactor(PhysicsConstants.WornInjectionFlowFloor, injectionCondition);
             s.injectorWornLean = PhysicsConstants.WornInjectorLean * (1f - Mathf.Clamp01(injectionCondition));
 
@@ -197,6 +210,20 @@ namespace RachaBrasil.Physics
                 s.turboFlowCapCv *= WornFactor(PhysicsConstants.WornTurboFlowFloor, turboCondition);
                 s.spoolTimeSec *= 1f + PhysicsConstants.WornTurboSpoolPenalty * turboMissing;
                 s.turboWornK = PhysicsConstants.TurboWornK * turboMissing * turboMissing * turboMissing;
+
+                // Escape mais livre: a turbina enche com menos fluxo.
+                PartData exhaust = build.GetPart(PartSlot.Escape);
+                if (exhaust != null && exhaust.spoolFlowMult > 0f) s.spoolFullFlow *= exhaust.spoolFlowMult;
+
+                // Wastegate externa: a válvula não abre antes da hora, a turbina enche mais rápido.
+                PartData wastegate = build.GetPart(PartSlot.Wastegate);
+                if (wastegate != null && wastegate.spoolTimeMult > 0f) s.spoolTimeSec *= wastegate.spoolTimeMult;
+
+                // Intercooler: ar comprimido mais frio rende mais por bar e detona menos.
+                PartData intercooler = build.GetPart(PartSlot.Intercooler);
+                float coolerEfficiency = intercooler != null ? Mathf.Clamp01(intercooler.intercoolerEfficiency) : 0f;
+                s.chargeCoolingExponent += (1f - s.chargeCoolingExponent) * coolerEfficiency * PhysicsConstants.IntercoolerDensityShare;
+                s.knockPerBarMult = 1f - PhysicsConstants.IntercoolerKnockRelief * coolerEfficiency;
 
                 s.spoolStartFlow = s.spoolFullFlow * PhysicsConstants.SpoolStartFraction;
 
@@ -255,16 +282,22 @@ namespace RachaBrasil.Physics
             ResolveTraction(s, build, chassis, tune, tire, suspension, trackGrip);
 
             // -------------------------------------------- resistência das peças
-            float internalsCondition = build.GetCondition(PartSlot.Miolo);
-            float gearboxCondition = build.GetCondition(PartSlot.Cambio);
+            // Elo mais fraco: o motor aguenta o que o componente mais fraco aguenta (já descontado o
+            // desgaste de cada um), e é ele que quebra.
+            PartSlot weakestTorque;
+            PartSlot weakestBoost;
+            PartSlot weakestGearbox;
             s.engineTorqueCapacityKgfm = engine.stockInternalsTorqueLimitKgfm *
-                                         (internals != null ? internals.torqueCapacityMult : 1f) *
-                                         WornCapacity(internalsCondition);
-            s.safeBoostBar = engine.stockSafeBoostBar * (internals != null ? internals.boostToleranceMult : 1f);
-            s.gearboxTorqueCapacityKgfm = car.gearbox.torqueCapacityKgfm *
-                                          (gearbox != null ? gearbox.gearboxCapacityMult : 1f) *
-                                          WornCapacity(gearboxCondition);
-            s.engineHazardMult = WornHazard(Mathf.Min(internalsCondition, build.GetCondition(PartSlot.Cabecote)));
+                                         EngineTorqueCapacityMult(build, out weakestTorque);
+            s.safeBoostBar = engine.stockSafeBoostBar * BoostToleranceMult(build, out weakestBoost);
+            s.gearboxTorqueCapacityKgfm = car.gearbox.torqueCapacityKgfm * GearboxCapacityMult(build, out weakestGearbox);
+            s.torqueFailure = weakestTorque.TorqueFailure();
+            s.boostFailure = weakestBoost.BoostFailure();
+            s.gearboxFailure = weakestGearbox == PartSlot.Diferencial ? FailureType.SemieixoQuebrado : FailureType.CambioQuebrado;
+
+            float internalsCondition = MinCondition(build, BottomEndSlots);
+            float gearboxCondition = MinCondition(build, DrivelineSlots);
+            s.engineHazardMult = WornHazard(Mathf.Min(internalsCondition, MinCondition(build, TopEndSlots)));
             s.gearboxHazardMult = WornHazard(gearboxCondition);
             s.engineFatigueK = PhysicsConstants.EngineFatigueK * Squared(1f - Mathf.Clamp01(internalsCondition));
             s.gearboxFatigueK = PhysicsConstants.GearboxFatigueK * Squared(1f - Mathf.Clamp01(gearboxCondition));
@@ -307,6 +340,121 @@ namespace RachaBrasil.Physics
         {
             float missing = 1f - Mathf.Clamp01(condition);
             return 1f + PhysicsConstants.WornHazardK * missing * missing;
+        }
+
+        // =====================================================================
+        //  COMPONENTES: ELO MAIS FRACO
+        // =====================================================================
+
+        /// <summary>Componentes que mexem no fluxo de ar (fluxos se multiplicam, faixas se somam).</summary>
+        private static readonly PartSlot[] BreathingSlots =
+            { PartSlot.Cabecote, PartSlot.Comando, PartSlot.Admissao, PartSlot.Escape };
+
+        /// <summary>Parte de baixo do motor. Em empate, cede o primeiro da lista (a biela, como na vida real).</summary>
+        private static readonly PartSlot[] BottomEndSlots =
+            { PartSlot.Bielas, PartSlot.Pistoes, PartSlot.Virabrequim, PartSlot.Bloco };
+
+        /// <summary>Quem segura a pressão do turbo. Em empate, cede a junta.</summary>
+        private static readonly PartSlot[] BoostSlots =
+            { PartSlot.Junta, PartSlot.Pistoes, PartSlot.Bloco, PartSlot.Cabecote };
+
+        private static readonly PartSlot[] TopEndSlots =
+            { PartSlot.Cabecote, PartSlot.Comando, PartSlot.Molas, PartSlot.Junta };
+
+        private static readonly PartSlot[] DrivelineSlots = { PartSlot.Cambio, PartSlot.Diferencial };
+
+        private static float MinCondition(CarBuild build, PartSlot[] slots)
+        {
+            float min = 1f;
+            for (int i = 0; i < slots.Length; i++)
+                min = Mathf.Min(min, build.GetCondition(slots[i]));
+            return min;
+        }
+
+        /// <summary>
+        /// Múltiplo do torque que o miolo original aguenta: o MENOR entre bielas, pistões, virabrequim e
+        /// bloco, cada um já com o seu desgaste. <paramref name="weakest"/> é o que cede primeiro.
+        /// </summary>
+        public static float EngineTorqueCapacityMult(CarBuild build, out PartSlot weakest)
+        {
+            weakest = BottomEndSlots[0];
+            float min = float.MaxValue;
+            for (int i = 0; i < BottomEndSlots.Length; i++)
+            {
+                PartSlot slot = BottomEndSlots[i];
+                PartData part = build.GetPart(slot);
+                float value = (part != null ? part.torqueCapacityMult : 1f) * WornCapacity(build.GetCondition(slot));
+                if (value < min)
+                {
+                    min = value;
+                    weakest = slot;
+                }
+            }
+
+            return min;
+        }
+
+        /// <summary>Múltiplo da pressão segura do motor original: o MENOR entre junta, pistões, bloco e cabeçote.</summary>
+        public static float BoostToleranceMult(CarBuild build, out PartSlot weakest)
+        {
+            weakest = BoostSlots[0];
+            float min = float.MaxValue;
+            for (int i = 0; i < BoostSlots.Length; i++)
+            {
+                PartData part = build.GetPart(BoostSlots[i]);
+                float value = part != null ? part.boostToleranceMult : 1f;
+                if (value < min)
+                {
+                    min = value;
+                    weakest = BoostSlots[i];
+                }
+            }
+
+            return min;
+        }
+
+        /// <summary>Múltiplo do torque que o câmbio original aguenta: o MENOR entre câmbio e diferencial/semieixos.</summary>
+        public static float GearboxCapacityMult(CarBuild build, out PartSlot weakest)
+        {
+            weakest = DrivelineSlots[0];
+            float min = float.MaxValue;
+            for (int i = 0; i < DrivelineSlots.Length; i++)
+            {
+                PartSlot slot = DrivelineSlots[i];
+                PartData part = build.GetPart(slot);
+                float value = (part != null ? part.gearboxCapacityMult : 1f) * WornCapacity(build.GetCondition(slot));
+                if (value < min)
+                {
+                    min = value;
+                    weakest = slot;
+                }
+            }
+
+            return min;
+        }
+
+        /// <summary>
+        /// Combustível que o sistema entrega, em cv na gasolina (peças novas): o MENOR entre bicos e bomba.
+        /// Peça original = potência nominal × margem de fábrica.
+        /// </summary>
+        public static float FuelFlowCapacityCv(CarBuild build)
+        {
+            return Mathf.Min(InjectorFlowCv(build), FuelPumpCapacityCv(build));
+        }
+
+        public static float InjectorFlowCv(CarBuild build)
+        {
+            PartData injectors = build.GetPart(PartSlot.Bicos);
+            float flow = injectors != null ? injectors.InjectorFlowCv(build.car.engine) : 0f;
+            return flow > 0f ? flow : build.car.engine.nominalPowerCv * PhysicsConstants.StockFuelFlowMargin;
+        }
+
+        public static float FuelPumpCapacityCv(CarBuild build)
+        {
+            PartData pump = build.GetPart(PartSlot.Bomba);
+            return pump != null && pump.fuelPumpCapacityCv > 0f
+                ? pump.fuelPumpCapacityCv
+                : build.car.engine.nominalPowerCv * PhysicsConstants.StockFuelFlowMargin;
         }
 
         // =====================================================================
@@ -405,7 +553,7 @@ namespace RachaBrasil.Physics
         public static float KnockIndexDeg(VehicleSpec s, float boostBar, float leanSeverity)
         {
             return s.knockBaseDeg +
-                   (s.hasTurbo ? boostBar * PhysicsConstants.KnockDegPerBar : 0f) +
+                   (s.hasTurbo ? boostBar * PhysicsConstants.KnockDegPerBar * s.knockPerBarMult : 0f) +
                    leanSeverity * PhysicsConstants.LeanKnockDeg;
         }
 

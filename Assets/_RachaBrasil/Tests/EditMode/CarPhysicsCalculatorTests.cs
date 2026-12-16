@@ -467,7 +467,7 @@ namespace RachaBrasil.Tests
                 build.tune.boostBar = 0.8f; // sem detonação em nenhum combustível
                 VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark);
                 RunResult run = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, null, RunOptions.Prediction());
-                float wear = CarPhysicsCalculator.ComputeWear(spec, run).wearBySlot[(int)PartSlot.Miolo];
+                float wear = CarPhysicsCalculator.ComputeWear(spec, run).wearBySlot[(int)PartSlot.Pistoes];
                 Assert.Greater(wear, previousWear, "Desgaste com " + fuel);
                 previousWear = wear;
             }
@@ -605,13 +605,13 @@ namespace RachaBrasil.Tests
             WearReport wear = CarPhysicsCalculator.ComputeWear(spec, run);
 
             build.ApplyWear(wear.wearBySlot, wear.failure);
-            Assert.Less(build.GetCondition(PartSlot.Miolo), 1f);
+            Assert.Less(build.GetCondition(PartSlot.Pistoes), 1f);
             Assert.Less(build.GetCondition(PartSlot.Pneus), 1f);
-            Assert.Greater(build.GetCondition(PartSlot.Miolo), 0.95f, "Uma puxada normal gasta pouco");
+            Assert.Greater(build.GetCondition(PartSlot.Pistoes), 0.95f, "Uma puxada normal gasta pouco");
             Assert.Greater(build.GetTotalRepairCost(), 0);
 
             build.ApplyWear(null, FailureType.BielaQuebrada);
-            Assert.AreEqual(0f, build.GetCondition(PartSlot.Miolo), 0f);
+            Assert.AreEqual(0f, build.GetCondition(PartSlot.Bielas), 0f);
             Assert.IsTrue(build.HasBrokenPart);
 
             string reason;
@@ -625,7 +625,8 @@ namespace RachaBrasil.Tests
         {
             CarBuild fresh = TestGarage.GolzeraTurbo(1.6f, false);
             CarBuild worn = TestGarage.GolzeraTurbo(1.6f, false);
-            worn.SetCondition(PartSlot.Miolo, 0.3f);
+            worn.SetCondition(PartSlot.Pistoes, 0.3f);
+            worn.SetCondition(PartSlot.Bielas, 0.3f);
 
             VehicleSpec freshSpec = CarPhysicsCalculator.BuildSpec(fresh, TestGarage.Velopark);
             VehicleSpec wornSpec = CarPhysicsCalculator.BuildSpec(worn, TestGarage.Velopark);
@@ -639,7 +640,8 @@ namespace RachaBrasil.Tests
         {
             CarBuild fresh = TestGarage.GolzeraTurbo(2.2f, true);
             CarBuild worn = TestGarage.GolzeraTurbo(2.2f, true);
-            worn.SetCondition(PartSlot.Miolo, 0.1f);
+            worn.SetCondition(PartSlot.Pistoes, 0.1f);
+            worn.SetCondition(PartSlot.Bielas, 0.1f);
 
             float freshRisk = CarPhysicsCalculator.EstimateBreakdown(CarPhysicsCalculator.BuildSpec(fresh, TestGarage.Velopark), RaceDistance.M201).torqueRisk;
             float wornRisk = CarPhysicsCalculator.EstimateBreakdown(CarPhysicsCalculator.BuildSpec(worn, TestGarage.Velopark), RaceDistance.M201).torqueRisk;
@@ -696,7 +698,7 @@ namespace RachaBrasil.Tests
             fresh.fuel = FuelType.GasolinaPremium;
             fresh.tune.ignitionTimingDeg = 0f;
             CarBuild worn = fresh.Clone();
-            worn.SetCondition(PartSlot.Injecao, 0.1f);
+            worn.SetCondition(PartSlot.Bicos, 0.1f);
 
             PerformanceSummary freshSummary = CarPhysicsCalculator.Evaluate(fresh, TestGarage.Velopark, RaceDistance.M201);
             PerformanceSummary wornSummary = CarPhysicsCalculator.Evaluate(worn, TestGarage.Velopark, RaceDistance.M201);
@@ -752,7 +754,7 @@ namespace RachaBrasil.Tests
             BuildWarning missing = fast.warnings.Find(w => w.type == BuildWarningType.ParaquedasObrigatorio);
             Assert.IsNotNull(missing);
             Assert.AreEqual(WarningSeverity.Critico, missing.severity);
-            build.Install(TestGarage.Database.GetPart("paraquedas_arrancada"));
+            TestGarage.InstallAll(build, "paraquedas_arrancada");
             PerformanceSummary equipped = CarPhysicsCalculator.Evaluate(build, TestGarage.Velopark, RaceDistance.M402);
             Assert.IsTrue(equipped.spec.hasParachute);
             Assert.AreEqual(WarningSeverity.Info, equipped.warnings.Find(w => w.type == BuildWarningType.ParaquedasObrigatorio).severity);
@@ -767,7 +769,7 @@ namespace RachaBrasil.Tests
             CarPhysicsCalculator.Step(bare, bareRun.state, new DriverInput { brake = 1f, parachute = true }, PhysicsConstants.FixedDt);
             Assert.IsFalse(bareRun.state.parachuteDeployed);
 
-            build.Install(TestGarage.Database.GetPart("paraquedas_arrancada"));
+            TestGarage.InstallAll(build, "paraquedas_arrancada");
             VehicleSpec equipped = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark);
             RunResult run = CarPhysicsCalculator.SimulateRun(equipped, RaceDistance.M201, DriverProfile.Ideal(), RunOptions.Prediction());
             CarPhysicsCalculator.Step(equipped, run.state, new DriverInput { brake = 1f, parachute = true }, PhysicsConstants.FixedDt);
@@ -903,8 +905,8 @@ namespace RachaBrasil.Tests
 
             CarBuild expected = build.Clone();
             string reason;
-            Assert.IsTrue(workshop.BuyOrInstall(TestGarage.Database.GetPart("injecao_programavel"), out reason), reason);
-            expected.Install(TestGarage.Database.GetPart("injecao_programavel"));
+            Assert.IsTrue(workshop.BuyOrInstall(TestGarage.Database.GetPart("modulo_ft300"), out reason), reason);
+            TestGarage.InstallAll(expected, "modulo_ft300");
             CarPhysicsCalculator.RefreshDefaultEcuMap(expected, true);
             BuildPresets.TuneLaunch(expected, TestGarage.Velopark);
 
@@ -917,7 +919,7 @@ namespace RachaBrasil.Tests
         public void Step_DrivenManually_StagesLaunchesShiftsAndFinishes()
         {
             CarBuild build = TestGarage.GolzeraTurbo(1.2f, true);
-            build.Install(TestGarage.Database.GetPart("paraquedas_arrancada"));
+            TestGarage.InstallAll(build, "paraquedas_arrancada");
             VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark);
             RunState state = CarPhysicsCalculator.CreateRunState(spec, RaceDistance.M201, RunOptions.Prediction());
             float dt = PhysicsConstants.FixedDt;
