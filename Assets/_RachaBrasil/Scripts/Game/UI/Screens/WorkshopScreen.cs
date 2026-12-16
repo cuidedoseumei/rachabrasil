@@ -42,10 +42,12 @@ namespace RachaBrasil.Game
 
         private List<PartOffer> offers;
 
-        /// <summary>Peça base da encomenda sob medida aberta (null = mostrando a vitrine).</summary>
-        private PartData specialBase;
-        private float specialA;
-        private float specialB;
+        /// <summary>A encomenda sob medida da categoria está aberta (em vez da vitrine)?</summary>
+        private bool specialOpen;
+        private bool specialBillet;
+        private float[] specialValues;
+        /// <summary>O painel técnico da categoria aberta (refeito quando o carro muda).</summary>
+        private PartInsightPanel insight;
         /// <summary>Largura escolhida no seletor de cada pneu do catálogo (mm); sem entrada = a largura padrão dele.</summary>
         private readonly Dictionary<PartData, float> tireWidthChoice = new Dictionary<PartData, float>();
         private readonly Dictionary<PartData, BuildComparison> partPreviews = new Dictionary<PartData, BuildComparison>();
@@ -96,6 +98,7 @@ namespace RachaBrasil.Game
             if (!stale) return;
             stale = false;
             offers = null;
+            insight = null;
             partPreviews.Clear();
             removeTurboPreview = null;
             fuelPreviews = null;
@@ -317,7 +320,7 @@ namespace RachaBrasil.Game
 
             float top = slotY + chipHeight + 10f;
             var view = new Rect(rect.x, top, rect.width, rect.yMax - top);
-            if (specialBase != null && specialBase.slot == slot)
+            if (specialOpen)
             {
                 DrawSpecialOrder(view);
                 return;
@@ -326,13 +329,18 @@ namespace RachaBrasil.Game
             const float rowHeight = 104f;
             bool removable = (slot == PartSlot.Turbina && build.HasTurbo) ||
                              (slot == PartSlot.Paraquedas && build.HasParachute);
-            int rows = (removable ? 1 : 0);
+            bool canOrder = workshop.AllowsSpecialOrder(slot);
+            int rows = (removable ? 1 : 0) + (canOrder ? 1 : 0);
             for (int i = 0; i < offers.Count; i++)
                 if (!offers[i].part.IsSizedTire) rows++;
 
-            Ui.BeginScroll(view, ref partsScroll, rows * (rowHeight + 8f));
-            float y = 0f;
+            if (insight == null) insight = PartInsight.For(build, workshop.Summary, slot);
             float width = view.width - 12f;
+            float dashboardHeight = DashboardHeight(insight, width);
+            Ui.BeginScroll(view, ref partsScroll, dashboardHeight + 8f + rows * (rowHeight + 8f));
+            float y = 0f;
+            DrawDashboard(new Rect(0f, y, width, dashboardHeight), insight);
+            y += dashboardHeight + 8f;
             if (removable)
             {
                 if (slot == PartSlot.Turbina) DrawRemoveTurbo(new Rect(0f, y, width, rowHeight));
@@ -367,6 +375,8 @@ namespace RachaBrasil.Game
                 if (offers == null) break; // uma compra refez a lista
             }
 
+            // A encomenda sob medida é sempre a última opção da categoria.
+            if (canOrder && offers != null) DrawSpecialOrderRow(new Rect(0f, y, width, rowHeight));
             Ui.EndScroll();
         }
 
@@ -375,8 +385,9 @@ namespace RachaBrasil.Game
             if (newSlot == slot && newSlot.Group() == group) return;
             group = newSlot.Group();
             slot = newSlot;
-            specialBase = null;
+            specialOpen = false;
             offers = null;
+            insight = null;
             partPreviews.Clear();
             partsScroll = 0f;
         }
@@ -417,11 +428,11 @@ namespace RachaBrasil.Game
             Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), offer.installed ? UiTheme.Green : (offer.stored ? UiTheme.Blue : UiTheme.Line));
 
             float x = rect.x + 18f;
-            bool canOrder = offer.allowsSpecialOrder && offer.canInstall;
-            float width = rect.width - 250f - (canOrder ? 136f : 0f) - (widthBase != null ? 176f : 0f);
+            float width = rect.width - 250f - (widthBase != null ? 176f : 0f);
             string name = part.DisplayNameFor(build.car) + (part.isBillet ? "  · BILLET" : "");
             Ui.Label(new Rect(x, rect.y + 8f, width, 24f), name, name.Length > 30 && width < 380f ? 14 : 17, offer.canInstall || offer.installed ? UiTheme.Text : UiTheme.TextFaint);
-            Ui.Label(new Rect(x, rect.y + 32f, width, 38f), part.description, 12, UiTheme.TextDim, TextAnchor.UpperLeft, false);
+            string description = part.IsSpecialOrder ? SpecialOrders.Summary(part, build.car) : part.description;
+            Ui.Label(new Rect(x, rect.y + 32f, width, 38f), description, 12, UiTheme.TextDim, TextAnchor.UpperLeft, false);
 
             if (offer.installed)
             {
@@ -439,8 +450,6 @@ namespace RachaBrasil.Game
 
             // ---- lado direito: preço e ação
             float bx = rect.xMax - 220f;
-            if (canOrder && Ui.Button(new Rect(bx - 136f, rect.y + 52f, 128f, 42f), "SOB MEDIDA", ButtonKind.Quiet, true, 13))
-                OpenSpecialOrder(part);
             if (widthBase != null) DrawTireWidth(new Rect(bx - 176f, rect.y + 52f, 168f, 42f), widthBase, part);
             if (offer.installed)
             {
@@ -486,143 +495,327 @@ namespace RachaBrasil.Game
             tireWidthChoice[basePart] = widths[index];
         }
 
-        // ------------------------------------------------------------ sob medida
+        // ------------------------------------------------------------ painel técnico
 
-        private void OpenSpecialOrder(PartData basePart)
+        private const float FactHeight = 40f;
+        private const float GaugeHeight = 26f;
+        private const float NoteHeight = 20f;
+
+        private static int FactColumns(float width)
         {
-            specialBase = basePart;
-            specialA = 0f;
-            specialB = 0f;
-            // Já tem uma sob medida desta base montada? Começa pelas medidas dela.
-            PartData current = build.GetPart(basePart.slot);
-            if (current != null && current.IsSpecialOrder && current.BasePart == basePart)
+            return width >= 700f ? 4 : 3;
+        }
+
+        private float DashboardHeight(PartInsightPanel panel, float width)
+        {
+            int columns = FactColumns(width);
+            int factRows = (panel.facts.Count + columns - 1) / columns;
+            return 40f + factRows * FactHeight + panel.gauges.Count * GaugeHeight + panel.notes.Count * NoteHeight + 10f;
+        }
+
+        /// <summary>
+        /// A ficha técnica da peça montada na categoria: medidas, números e quanto o carro está usando
+        /// dela (barras: verde folgado, amarelo perto do limite, vermelho passou).
+        /// </summary>
+        private void DrawDashboard(Rect rect, PartInsightPanel panel)
+        {
+            Ui.Box(rect, UiTheme.PanelDark);
+            Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), UiTheme.Blue);
+            float x = rect.x + 18f;
+            float width = rect.width - 30f;
+            float y = rect.y + 8f;
+
+            PartData part = panel.part;
+            string name = part != null ? part.DisplayNameFor(build.car) : (slot == PartSlot.Turbina ? "Aspirado (sem turbina)" : "Nada montado");
+            string tags = (part != null && part.isBillet ? "  · BILLET" : "") + (part != null && part.IsSpecialOrder ? "  · SOB MEDIDA" : "");
+            Ui.Label(new Rect(x, y, width * 0.7f, 24f), "NO CARRO · " + name + tags, 15, UiTheme.Blue);
+            if (part != null)
+                Ui.Label(new Rect(x + width * 0.7f, y, width * 0.3f, 24f), "condição " + Mathf.RoundToInt(panel.condition * 100f) + "%",
+                    13, UiTheme.Health(panel.condition), TextAnchor.MiddleRight);
+            y += 32f;
+
+            // ---- a ficha: rótulo pequeno em cima, valor embaixo
+            int columns = FactColumns(rect.width);
+            float columnWidth = width / columns;
+            for (int i = 0; i < panel.facts.Count; i++)
             {
-                specialA = current.specialOrder.a;
-                specialB = current.specialOrder.b;
+                InsightFact fact = panel.facts[i];
+                float fx = x + (i % columns) * columnWidth;
+                float fy = y + (i / columns) * FactHeight;
+                Ui.Label(new Rect(fx, fy, columnWidth - 8f, 16f), fact.label.ToUpperInvariant(), 10, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                Ui.Label(new Rect(fx, fy + 15f, columnWidth - 8f, 22f), fact.value, fact.value.Length > 24 ? 12 : 14, UiTheme.Text);
+            }
+
+            y += ((panel.facts.Count + columns - 1) / columns) * FactHeight;
+
+            // ---- quanto o carro usa da peça
+            float labelWidth = Mathf.Min(200f, width * 0.28f);
+            float valueWidth = Mathf.Min(260f, width * 0.36f);
+            for (int i = 0; i < panel.gauges.Count; i++)
+            {
+                InsightGauge gauge = panel.gauges[i];
+                Color color = gauge.usage >= 1f ? UiTheme.Red : (gauge.usage >= 0.85f ? UiTheme.Yellow : UiTheme.Green);
+                Ui.Label(new Rect(x, y, labelWidth, GaugeHeight - 4f), gauge.label, 12, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                var bar = new Rect(x + labelWidth, y + 8f, width - labelWidth - valueWidth - 12f, 8f);
+                Ui.Bar(bar, gauge.usage, color);
+                Ui.Label(new Rect(bar.xMax + 8f, y, valueWidth, GaugeHeight - 4f),
+                    gauge.value + " · " + Mathf.RoundToInt(gauge.usage * 100f) + "%", 12, color, TextAnchor.MiddleRight);
+                y += GaugeHeight;
+            }
+
+            // ---- o que o mecânico diz da montagem
+            for (int i = 0; i < panel.notes.Count; i++)
+            {
+                Ui.Label(new Rect(x, y, width, NoteHeight), panel.notes[i], 11, UiTheme.Orange, TextAnchor.MiddleLeft, false);
+                y += NoteHeight;
             }
         }
 
-        /// <summary>A encomenda: as medidas da peça, o que muda no carro e o preço (+60%, entrega na hora).</summary>
+        // ------------------------------------------------------------ sob medida
+
+        /// <summary>A última linha da categoria: a encomenda sob medida.</summary>
+        private void DrawSpecialOrderRow(Rect rect)
+        {
+            Ui.Box(rect, UiTheme.Panel);
+            Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), UiTheme.Yellow);
+            float x = rect.x + 18f;
+            float width = rect.width - 250f;
+            bool billet = SpecialOrders.AllowsBillet(slot);
+            Ui.Label(new Rect(x, rect.y + 8f, width, 24f), "SOB MEDIDA · " + slot.ToLabel().ToUpperInvariant(), 17, UiTheme.Yellow);
+            Ui.Label(new Rect(x, rect.y + 32f, width, 38f),
+                "Você define as medidas para o seu motor e a oficina simula a montagem antes de fazer. " +
+                (billet ? "Forjada ou billet. " : "") + "Sai na hora.", 12, UiTheme.TextDim, TextAnchor.UpperLeft, false);
+            PartData basePart = workshop.GetSpecialOrderBase(slot, false);
+            Ui.Label(new Rect(x, rect.y + 76f, width, 20f),
+                "+40% sobre a peça anterior (" + (basePart != null ? basePart.displayName : "") + (billet ? " ou a billet" : "") + ")",
+                12, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+
+            float bx = rect.xMax - 220f;
+            int price = workshop.GetSpecialOrderPrice(slot, false);
+            Ui.Label(new Rect(bx, rect.y + 8f, 208f, 24f), workshop.IsSandbox ? "Livre" : "a partir de " + Money(price), 15,
+                price <= workshop.Money ? UiTheme.Green : UiTheme.Red, TextAnchor.MiddleRight);
+            if (Ui.Button(new Rect(rect.xMax - 220f, rect.y + 52f, 208f, 42f), "CONFIGURAR", ButtonKind.Primary, true, 15))
+                OpenSpecialOrder();
+        }
+
+        private void OpenSpecialOrder()
+        {
+            specialOpen = true;
+            specialBillet = false;
+            specialValues = SpecialOrders.Defaults(slot);
+            // Já tem uma sob medida montada? Começa pelas medidas dela.
+            PartData current = build.GetPart(slot);
+            if (current != null && current.IsSpecialOrder && !current.specialOrder.legacy)
+            {
+                specialBillet = current.specialOrder.Billet;
+                specialValues = (float[])current.specialOrder.values.Clone();
+            }
+        }
+
+        /// <summary>
+        /// A encomenda: material, medidas e, ao lado, a simulação da montagem com as outras peças do motor.
+        /// Se a peça não cabe (o pistão bate no cabeçote, a biela é curta para o curso...), não dá para encomendar.
+        /// </summary>
         private void DrawSpecialOrder(Rect rect)
         {
-            PartData basePart = specialBase;
-            SpecialOrderMeasure[] measures = SpecialOrders.Measures(basePart.slot);
-            PartData custom = workshop.GetSpecialOrder(basePart, specialA, specialB);
+            PartData custom = workshop.GetSpecialOrder(slot, specialBillet, specialValues);
             if (custom == null)
             {
-                specialBase = null;
+                specialOpen = false;
                 return;
             }
 
             Ui.Box(rect, UiTheme.Panel);
             Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), UiTheme.Yellow);
             float x = rect.x + 18f;
-            float width = rect.width - 36f;
+            float innerWidth = rect.width - 36f;
             float y = rect.y + 10f;
-            Ui.Label(new Rect(x, y, width, 26f), "SOB MEDIDA · " + basePart.DisplayNameFor(build.car).ToUpperInvariant(), 17, UiTheme.Yellow);
+            PartData basePart = custom.BasePart;
+            Ui.Label(new Rect(x, y, innerWidth, 26f), "SOB MEDIDA · " + slot.ToLabel().ToUpperInvariant(), 17, UiTheme.Yellow);
+            y += 26f;
+            Ui.Label(new Rect(x, y, innerWidth, 20f),
+                "A peça é feita com as suas medidas e sai na hora. Custa 40% a mais que a anterior da lista (" +
+                basePart.displayName + ").", 12, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
             y += 28f;
-            Ui.Label(new Rect(x, y, width, 20f),
-                "Você escolhe as medidas, a peça é feita para o seu motor e sai na hora. Custa 60% a mais que a peça base.",
-                12, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
-            y += 30f;
 
-            // ---- as medidas
-            float labelWidth = Mathf.Min(260f, width * 0.36f);
-            float stepperWidth = Mathf.Min(320f, width - labelWidth - 10f);
-            for (int i = 0; i < measures.Length; i++)
+            float leftWidth = Mathf.Floor(innerWidth * 0.52f);
+            var right = new Rect(x + leftWidth + 14f, y, innerWidth - leftWidth - 14f, rect.yMax - 70f - y);
+
+            // ---- material
+            if (SpecialOrders.AllowsBillet(slot))
             {
-                SpecialOrderMeasure measure = measures[i];
-                float value = i == 0 ? specialA : specialB;
-                Ui.Label(new Rect(x, y, labelWidth, 40f), measure.label, 15, UiTheme.Text);
-                int step = Ui.Stepper(new Rect(x + labelWidth, y, stepperWidth, 40f),
-                    SpecialOrders.ValueText(basePart, build.car, i, value), true, 15);
-                if (step != 0)
+                Ui.Label(new Rect(x, y, leftWidth, 18f), "MATERIAL", 11, UiTheme.TextDim);
+                y += 20f;
+                float half = (leftWidth - 8f) * 0.5f;
+                for (int m = 0; m < 2; m++)
                 {
-                    value = measure.Snap(value + step * measure.step);
-                    if (i == 0) specialA = value;
-                    else specialB = value;
+                    bool billet = m == 1;
+                    int materialPrice = workshop.GetSpecialOrderPrice(slot, billet);
+                    string text = (billet ? "BILLET" : MaterialName(slot)) + (workshop.IsSandbox ? "" : " · " + Money(materialPrice));
+                    if (Ui.Button(new Rect(x + m * (half + 8f), y, half, 38f), text,
+                            specialBillet == billet ? ButtonKind.Selected : ButtonKind.Quiet, true, 13))
+                        specialBillet = billet;
                 }
 
-                y += 48f;
-            }
-
-            // ---- o que muda
-            custom = workshop.GetSpecialOrder(basePart, specialA, specialB);
-            y += 4f;
-            string effect = SpecialOrderEffect(custom);
-            if (effect.Length > 0)
-            {
-                Ui.Label(new Rect(x, y, width, 20f), effect, 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                y += 42f;
+                Ui.Label(new Rect(x, y, leftWidth, 18f), "Billet: só nas categorias Slick e no No Prep.", 11,
+                    specialBillet ? UiTheme.Orange : UiTheme.TextFaint, TextAnchor.MiddleLeft, false);
                 y += 24f;
             }
 
-            bool installed = build.GetPart(custom.slot) == custom;
+            // ---- as medidas
+            SpecialOrderMeasure[] measures = SpecialOrders.Measures(slot);
+            float stepperWidth = Mathf.Min(300f, leftWidth);
+            for (int i = 0; i < measures.Length; i++)
+            {
+                SpecialOrderMeasure measure = measures[i];
+                Ui.Label(new Rect(x, y, leftWidth, 18f), measure.label.ToUpperInvariant(), 11, UiTheme.TextDim);
+                y += 19f;
+                int step = Ui.Stepper(new Rect(x, y, stepperWidth, 38f),
+                    SpecialOrders.ValueText(slot, build.car, i, specialValues[i]), true, 14);
+                if (step != 0) specialValues[i] = measure.Snap(specialValues[i] + step * measure.step);
+                y += 46f;
+            }
+
+            custom = workshop.GetSpecialOrder(slot, specialBillet, specialValues);
             string reason;
-            bool canInstall = build.CanInstall(custom, out reason);
-            if (installed)
-                Ui.Label(new Rect(x, y, width, 20f), "É a que está no carro.", 13, UiTheme.Green);
-            else if (canInstall)
-                Ui.Label(new Rect(x, y, width, 20f), DeltaText(GetPreview(custom)), 13, UiTheme.Yellow);
-            else
-                Ui.Label(new Rect(x, y, width, 20f), reason, 12, UiTheme.Orange, TextAnchor.MiddleLeft, false);
+            bool fits = workshop.CanFit(custom, out reason);
+            bool installed = build.GetPart(slot) == custom;
+            DrawSimulation(right, custom, fits, installed, reason);
 
             // ---- encomendar
             bool stored = profile != null && profile.FindStored(build.instanceId, custom) != null;
-            int price = stored ? 0 : workshop.GetSpecialOrderPrice(basePart);
-            bool changed = Mathf.Abs(specialA) > 0.001f || Mathf.Abs(specialB) > 0.001f;
+            int price = stored || workshop.IsSandbox ? 0 : custom.GetPrice(build.car);
             bool affordable = price <= workshop.Money;
             float by = rect.yMax - 58f;
             if (Ui.Button(new Rect(x, by, 160f, 46f), "VOLTAR", ButtonKind.Quiet, true, 15))
-                specialBase = null;
+                specialOpen = false;
 
-            string action = stored ? "MONTAR A GUARDADA" : "ENCOMENDAR" + (price > 0 ? " · " + Money(price) : "");
-            if (!changed && !stored) action = "AJUSTE AS MEDIDAS";
+            string action = installed ? "É A QUE ESTÁ NO CARRO"
+                : !fits ? "NÃO DÁ PARA FAZER"
+                : stored ? "MONTAR A GUARDADA"
+                : "ENCOMENDAR" + (price > 0 ? " · " + Money(price) : "");
             if (Ui.Button(new Rect(rect.xMax - 18f - 340f, by, 340f, 46f), action, ButtonKind.Primary,
-                    changed && canInstall && !installed && affordable, 15))
+                    fits && !installed && affordable, 15))
             {
-                if (workshop.BuySpecialOrder(basePart, specialA, specialB, out reason))
+                if (workshop.BuyOrInstall(custom, out reason))
                 {
                     App.Toast(custom.DisplayNameFor(build.car) + (stored ? ": montada." : ": encomendada e montada."), UiTheme.Green);
-                    specialBase = null;
+                    specialOpen = false;
                     offers = null;
                 }
                 else App.Toast(reason, UiTheme.Red);
             }
 
-            if (changed && !stored && !affordable)
+            if (fits && !installed && !stored && !affordable)
                 Ui.Label(new Rect(rect.xMax - 18f - 340f, by - 22f, 340f, 20f),
                     "Faltam " + Money(price - workshop.Money) + ".", 12, UiTheme.Red, TextAnchor.MiddleRight);
         }
 
-        /// <summary>O que a medida faz que o dinamômetro não mostra: cilindrada e giro.</summary>
-        private string SpecialOrderEffect(PartData custom)
+        private static string MaterialName(PartSlot partSlot)
         {
-            EngineSpec engine = build.car.engine;
-            if (custom.slot == PartSlot.Pistoes || custom.slot == PartSlot.Virabrequim)
+            switch (partSlot)
             {
-                PartData pistons = custom.slot == PartSlot.Pistoes ? custom : build.GetPart(PartSlot.Pistoes);
-                PartData crank = custom.slot == PartSlot.Virabrequim ? custom : build.GetPart(PartSlot.Virabrequim);
-                float liters = engine.DisplacementLiters * SpecialOrders.DisplacementMult(engine, pistons, crank);
-                string text = "Cilindrada " + Num(engine.DisplacementLiters, 2) + " → " + Num(liters, 2) + " L";
-                if (custom.strokeDeltaMm != 0f)
-                    text += " · giro seguro " + Signed(-custom.strokeDeltaMm * SpecialOrders.StrokeRpmPerMm, 0, " rpm");
-                if (custom.compressionDelta != 0f)
-                    text += " · pressão segura " + Signed((custom.boostToleranceMult / custom.BasePart.boostToleranceMult - 1f) * 100f, 0, "%") +
-                            (custom.compressionDelta > 0f ? " · detona mais" : " · detona menos");
-                return text;
+                case PartSlot.Bloco: return "FUNDIDO";
+                case PartSlot.Cabecote: return "CNC";
+                default: return "FORJADO";
+            }
+        }
+
+        /// <summary>A simulação: a montagem do motor com a peça nova, os problemas e o que muda no carro.</summary>
+        private void DrawSimulation(Rect rect, PartData custom, bool fits, bool installed, string reason)
+        {
+            Ui.Box(rect, UiTheme.PanelDark);
+            float x = rect.x + 12f;
+            float width = rect.width - 24f;
+            float y = rect.y + 8f;
+            Ui.Label(new Rect(x, y, width, 18f), "SIMULAÇÃO DA MONTAGEM", 11, UiTheme.TextDim);
+            y += 20f;
+            Ui.Label(new Rect(x, y, width, 24f), fits ? "VIÁVEL: fecha com as outras peças" : "NÃO DÁ PARA FAZER", 15,
+                fits ? UiTheme.Green : UiTheme.Red);
+            y += 26f;
+            if (!fits && !string.IsNullOrEmpty(reason))
+            {
+                float height = Ui.TextHeight(reason, 12, width, false);
+                Ui.Label(new Rect(x, y, width, height), reason, 12, UiTheme.Orange, TextAnchor.UpperLeft, false);
+                y += height + 6f;
             }
 
-            if (custom.slot == PartSlot.Turbina)
+            EngineAssembly now = workshop.Assembly;
+            EngineAssembly sim = workshop.SimulateSpecialOrder(custom);
+            const float line = 21f;
+            switch (slot)
             {
-                PartData basePart = custom.BasePart;
-                return "Vazão " + Mathf.RoundToInt(custom.turboFlowCapacityCv) + " cv (base " + Mathf.RoundToInt(basePart.turboFlowCapacityCv) +
-                       ") · até " + Num(custom.turboMaxBoostBar, 1) + " bar · fluxo para encher " +
-                       Signed((custom.turboFullSpoolFlow / basePart.turboFullSpoolFlow - 1f) * 100f, 0, "%");
+                case PartSlot.Pistoes:
+                case PartSlot.Bielas:
+                case PartSlot.Virabrequim:
+                case PartSlot.Bloco:
+                    SimStat(x, ref y, width, "Diâmetro × curso", Num(sim.boreMm, 1) + " × " + Num(sim.strokeMm, 1) + " mm",
+                        Num(now.boreMm, 1) + " × " + Num(now.strokeMm, 1) + " mm");
+                    SimStat(x, ref y, width, "Biela · R/S", Num(sim.rodMm, 1) + " mm · " + Num(sim.rodRatio, 2),
+                        Num(now.rodMm, 1) + " mm · " + Num(now.rodRatio, 2));
+                    SimStat(x, ref y, width, "Pistão × face do bloco", PartInsight.ClearanceText(sim.pistonClearanceMm),
+                        PartInsight.ClearanceText(now.pistonClearanceMm));
+                    SimStat(x, ref y, width, "Taxa de compressão", Num(sim.compressionRatio, 1) + ":1", Num(now.compressionRatio, 1) + ":1");
+                    SimStat(x, ref y, width, "Cilindrada", Num(sim.displacementCc / 1000f, 2) + " L", Num(now.displacementCc / 1000f, 2) + " L");
+                    if (slot == PartSlot.Bloco)
+                        SimStat(x, ref y, width, "Sobremedida / curso máx.", "+" + Num(sim.maxBoreOversizeMm, 1) + " mm / +" +
+                                                                            Whole(sim.maxStrokeGain * 100f) + "%", null);
+                    break;
+                case PartSlot.Cabecote:
+                    SimStat(x, ref y, width, "Válvula de admissão", Num(sim.intakeValveMm, 1) + " mm (máx. " + Num(sim.maxIntakeValveMm, 1) + ")",
+                        Num(now.intakeValveMm, 1) + " mm (máx. " + Num(now.maxIntakeValveMm, 1) + ")");
+                    SimStat(x, ref y, width, "Fluxo", Signed((custom.airflowMult - 1f) * 100f, 1, "%"), null);
+                    break;
+                case PartSlot.Comando:
+                    SimStat(x, ref y, width, "Levante × molas", Num(sim.camLiftMm, 1) + " de " + Num(sim.springMaxLiftMm, 1) + " mm",
+                        Num(now.camLiftMm, 1) + " de " + Num(now.springMaxLiftMm, 1) + " mm");
+                    SimStat(x, ref y, width, "Fluxo", Signed((custom.airflowMult - 1f) * 100f, 1, "%"), null);
+                    SimStat(x, ref y, width, "Faixa de potência", (custom.powerbandShiftRpm >= 0f ? "+" : "−") +
+                                                                  Whole(Mathf.Abs(custom.powerbandShiftRpm)) + " rpm", null);
+                    SimStat(x, ref y, width, "Perde em baixa", Whole(custom.lowEndTorqueLoss * 100f) + "%", null);
+                    break;
+                case PartSlot.Turbina:
+                    SimStat(x, ref y, width, "Vazão", Whole(custom.turboFlowCapacityCv) + " cv", null);
+                    SimStat(x, ref y, width, "Pressão máxima", Num(custom.turboMaxBoostBar, 2) + " bar", null);
+                    SimStat(x, ref y, width, "Enche em", Num(custom.turboSpoolTimeSec, 2) + " s", null);
+                    break;
+                case PartSlot.Bicos:
+                    SimStat(x, ref y, width, "Vazão neste motor", Whole(custom.InjectorFlowCv(build.car.engine)) + " cv na gasolina", null);
+                    break;
             }
 
-            if (custom.slot == PartSlot.Bicos)
-                return "Vazão para cerca de " + Mathf.RoundToInt(custom.InjectorFlowCv(engine)) + " cv na gasolina";
-            return "";
+            for (int i = 0; i < sim.warnings.Count; i++)
+            {
+                float height = Ui.TextHeight(sim.warnings[i].text, 11, width, false);
+                Ui.Label(new Rect(x, y, width, height), sim.warnings[i].text, 11, UiTheme.Yellow, TextAnchor.UpperLeft, false);
+                y += height + 2f;
+            }
+
+            // ---- o que muda no carro (só se dá para fazer)
+            if (fits && !installed && y + 2f * line < rect.yMax)
+            {
+                BuildComparison preview = GetPreview(custom);
+                y = Mathf.Max(y + 4f, rect.yMax - 2f * line - 8f);
+                SimStat(x, ref y, width, "Giro seguro", Whole(preview.after.spec.safeRpm) + " rpm", Whole(preview.before.spec.safeRpm) + " rpm");
+                Ui.Label(new Rect(x, y, width, line), DeltaText(preview), 12, UiTheme.Yellow, TextAnchor.MiddleLeft, false);
+            }
+        }
+
+        /// <summary>"Rótulo ..... novo (era: atual)"; o "era" só aparece quando muda.</summary>
+        private void SimStat(float x, ref float y, float width, string label, string value, string before)
+        {
+            bool changed = before != null && before != value;
+            float labelWidth = width * 0.34f;
+            Ui.Label(new Rect(x, y, labelWidth, 20f), label, 12, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+            Ui.Label(new Rect(x + labelWidth, y, width - labelWidth, 20f), value + (changed ? "  ← " + before : ""), 12,
+                changed ? UiTheme.Yellow : UiTheme.Text, TextAnchor.MiddleRight);
+            y += 21f;
+        }
+
+        private static string Whole(float value)
+        {
+            return Mathf.RoundToInt(value).ToString();
         }
 
         private void DrawRemoveTurbo(Rect rect)

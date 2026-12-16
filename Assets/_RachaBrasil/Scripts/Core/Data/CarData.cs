@@ -20,6 +20,19 @@ namespace RachaBrasil.Data
 
         public int cylinders = 4;
 
+        [Header("Geometria interna (0 = estimada pela cilindrada)")]
+        [Tooltip("Diâmetro do cilindro (mm). 0 = motor 'quadrado' estimado pela cilindrada.")]
+        public float boreMm;
+
+        [Tooltip("Curso do virabrequim (mm). 0 = igual ao diâmetro.")]
+        public float strokeMm;
+
+        [Tooltip("Comprimento da biela, centro a centro (mm). 0 = 1,65 × o curso.")]
+        public float rodLengthMm;
+
+        [Tooltip("Taxa de compressão de fábrica (ex.: 9,0 = 9,0:1). 0 = 9,0.")]
+        public float compressionRatio;
+
         [Header("Curva base (equivalente aspirado, nível do mar, 20 °C)")]
         [Tooltip("Torque máximo sem turbo (kgfm).")]
         public float naPeakTorqueKgfm = 12f;

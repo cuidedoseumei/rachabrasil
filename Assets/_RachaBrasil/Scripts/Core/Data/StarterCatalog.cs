@@ -222,7 +222,7 @@ namespace RachaBrasil.Data
             float powerCv, float powerRpm, float torqueKgfm, float torqueRpm, float redlineRpm,
             float internalsTorqueLimit, float safeBoostBar, float knockSensitivityDeg)
         {
-            return new EngineSpec
+            var engine = new EngineSpec
             {
                 engineName = name,
                 displacementCc = displacementCc,
@@ -239,6 +239,44 @@ namespace RachaBrasil.Data
                 stockSafeBoostBar = safeBoostBar,
                 knockSensitivityDeg = knockSensitivityDeg
             };
+            ApplyGeometry(engine);
+            return engine;
+        }
+
+        /// <summary>
+        /// Diâmetro × curso, biela e taxa de cada motor (os do motor real em que a paródia se inspira).
+        /// Biela 0 = estimada (1,65 × curso). Motor fora da lista fica com a geometria estimada.
+        /// </summary>
+        private static readonly Dictionary<string, float[]> EngineGeometry = new Dictionary<string, float[]>
+        {
+            //                                       diâmetro  curso  biela   taxa
+            { "Boxer 1600 a ar",            new[] { 85.5f,  69.0f, 137.0f,  7.2f } },
+            { "1.4 Carburado",              new[] { 82.0f,  66.2f,   0f,    7.8f } },
+            { "Seis-em-linha 4100",         new[] { 98.4f,  89.7f, 152.4f,  8.0f } },
+            { "V8 302",                     new[] { 101.6f, 76.2f, 129.3f,  8.0f } },
+            { "V8 318",                     new[] { 99.3f,  84.1f, 157.2f,  8.4f } },
+            { "APzão 1.8",                  new[] { 81.0f,  86.4f, 144.0f,  9.0f } },
+            { "APzão 1.6",                  new[] { 81.0f,  77.4f, 144.0f,  9.0f } },
+            { "Sevelzinho 1.5",             new[] { 86.4f,  63.9f,   0f,    8.5f } },
+            { "Família Dois 2.0",           new[] { 86.0f,  86.0f, 143.0f,  9.2f } },
+            { "Vetequi 1.6 16V",            new[] { 81.0f,  77.4f, 134.0f, 10.4f } },
+            { "APzão 1.8 Flex",             new[] { 81.0f,  86.4f, 144.0f, 10.5f } },
+            { "Milzinho 1.0",               new[] { 71.1f,  62.9f,   0f,    9.4f } },
+            { "Quatro-G 2.0 Turbo",         new[] { 85.0f,  88.0f, 150.0f,  8.8f } },
+            { "Seis-em-linha 3.0 Biturbo",  new[] { 84.0f,  90.0f, 144.35f, 9.3f } },
+            { "Cinco-em-linha 2.5 Turbo",   new[] { 82.5f,  92.8f, 144.0f, 10.0f } },
+            { "Boxer 3.7 Biturbo",          new[] { 102.0f, 76.4f,   0f,    8.7f } },
+            { "V6 3.8 Biturbo",             new[] { 95.5f,  88.4f,   0f,    9.0f } }
+        };
+
+        private static void ApplyGeometry(EngineSpec engine)
+        {
+            float[] g;
+            if (!EngineGeometry.TryGetValue(engine.engineName, out g)) return;
+            engine.boreMm = g[0];
+            engine.strokeMm = g[1];
+            engine.rodLengthMm = g[2];
+            engine.compressionRatio = g[3];
         }
 
         /// <summary>
@@ -378,22 +416,30 @@ namespace RachaBrasil.Data
             p = Part("bloco_original", "Bloco Original", PartSlot.Bloco, 0, 0, 0.002f,
                 "O bloco de fábrica aguenta o dobro do motor original. Depois disso, racha.");
             Strength(p, 2.0f, 2.5f, 0f);
+            p.maxBoreOversizeMm = 1f;
+            p.maxStrokeGain = 0.10f;
             parts.Add(p);
 
             p = Part("bloco_encamisado", "Bloco Encamisado e Cintado", PartSlot.Bloco, 1, 8000, 0.002f,
                 "Camisas de aço e cinta nos mancais: 4× o torque e a pressão do original.");
             Strength(p, 4.0f, 4.0f, 0f);
+            p.maxBoreOversizeMm = 2f;
+            p.maxStrokeGain = 0.15f;
             parts.Add(p);
 
             p = Part("bloco_competicao", "Bloco de Competição", PartSlot.Bloco, 2, 18000, 0.002f,
                 "Bloco fundido em liga reforçada, paredes grossas e mancais de aço: 6× o original.");
             Strength(p, 6.0f, 6.0f, 0f);
+            p.maxBoreOversizeMm = 3f;
+            p.maxStrokeGain = 0.20f;
             parts.Add(p);
 
             p = Part("bloco_billet", "Bloco Billet", PartSlot.Bloco, 3, 45000, 0.001f,
                 "Usinado de um bloco maciço de alumínio: 10× o original. Billet: só nas categorias Slick e no No Prep.");
             Strength(p, 10.0f, 10.0f, 0f);
             p.isBillet = true;
+            p.maxBoreOversizeMm = 5f;
+            p.maxStrokeGain = 0.28f;
             parts.Add(p);
 
             // ========================================================= CABEÇOTE
@@ -414,12 +460,14 @@ namespace RachaBrasil.Data
                 "Dutos trabalhados e válvulas maiores: +8% de fluxo.");
             Flow(p, 1.08f, 0f, 0f);
             p.boostToleranceMult = 4.0f;
+            p.valveSizeMm = 1f;
             parts.Add(p);
 
             p = Part("cabecote_cnc", "Cabeçote Usinado em CNC", PartSlot.Cabecote, 3, 12000, 0.006f,
                 "Câmaras e dutos usinados em CNC: +15,5% de fluxo.");
             Flow(p, 1.155f, 0f, 0f);
             p.boostToleranceMult = 4.0f;
+            p.valveSizeMm = 1.5f;
             parts.Add(p);
 
             p = Part("cabecote_billet", "Cabeçote Billet", PartSlot.Cabecote, 4, 30000, 0.005f,
@@ -427,6 +475,7 @@ namespace RachaBrasil.Data
             Flow(p, 1.22f, 0f, 0f);
             p.boostToleranceMult = 8.0f;
             p.isBillet = true;
+            p.valveSizeMm = 2f;
             parts.Add(p);
 
             // ---- comando
@@ -438,50 +487,59 @@ namespace RachaBrasil.Data
                 "Comando leve de rua: +4% de fluxo quase sem perder em baixa.");
             Flow(p, 1.04f, 250f, 0.02f);
             p.camDurationDeg = 260f;
+            p.camLiftMm = 10f;
             parts.Add(p);
 
             p = Part("comando_272", "Comando 272°", PartSlot.Comando, 2, 1800, 0.003f,
                 "Comando bravo: +10% de fluxo e a potência 500 rpm mais alta. Perde um pouco em baixa.");
             Flow(p, 1.10f, 500f, 0.05f);
             p.camDurationDeg = 272f;
+            p.camLiftMm = 10.5f;
             parts.Add(p);
 
             p = Part("comando_284", "Comando 284°", PartSlot.Comando, 3, 2600, 0.003f,
                 "Comando de pista: +13% de fluxo e potência 1000 rpm mais alta. Lenta galopando.");
             Flow(p, 1.13f, 1000f, 0.12f);
             p.camDurationDeg = 284f;
+            p.camLiftMm = 11f;
             parts.Add(p);
 
             p = Part("comando_296", "Comando 296°", PartSlot.Comando, 4, 3800, 0.004f,
                 "Comando de competição: +16% de fluxo, potência 1500 rpm mais alta e quase nada em baixa.");
             Flow(p, 1.16f, 1500f, 0.20f);
             p.camDurationDeg = 296f;
+            p.camLiftMm = 11.5f;
             parts.Add(p);
 
             p = Part("comando_310_roletado", "Comando 310° Roletado", PartSlot.Comando, 5, 7500, 0.004f,
                 "Tuchos roletados e perfil agressivo: +20% de fluxo, potência 2000 rpm mais alta. Marcha lenta? Que marcha lenta?");
             Flow(p, 1.20f, 2000f, 0.28f);
             p.camDurationDeg = 310f;
+            p.camLiftMm = 12f;
             parts.Add(p);
 
             // ---- molas e válvulas
             p = Part("molas_originais", "Molas e Válvulas Originais", PartSlot.Molas, 0, 0, 0.002f,
                 "Acima do corte de fábrica as válvulas flutuam e batem no pistão.");
+            p.springMaxLiftMm = 12f;
             parts.Add(p);
 
             p = Part("molas_reforcadas", "Molas Reforçadas", PartSlot.Molas, 1, 900, 0.002f,
                 "Molas mais duras: 500 rpm a mais de giro seguro.");
             p.revLimitBonusRpm = 500f;
+            p.springMaxLiftMm = 13.5f;
             parts.Add(p);
 
             p = Part("molas_duplas", "Molas Duplas + Válvulas de Inconel", PartSlot.Molas, 2, 2400, 0.002f,
                 "Molas duplas e válvulas que aguentam calor de turbo: 1000 rpm a mais.");
             p.revLimitBonusRpm = 1000f;
+            p.springMaxLiftMm = 15f;
             parts.Add(p);
 
             p = Part("molas_titanio", "Molas Duplas + Válvulas de Titânio", PartSlot.Molas, 3, 5200, 0.002f,
                 "Válvulas e pratos de titânio, levíssimos: 1500 rpm a mais.");
             p.revLimitBonusRpm = 1500f;
+            p.springMaxLiftMm = 16.5f;
             parts.Add(p);
 
             // ---- junta e prisioneiros
@@ -644,6 +702,7 @@ namespace RachaBrasil.Data
                 "~1900 cv numa turbina só. Para V8 grande no talo; enche tarde até nele.");
             Turbo(parts, "biturbo_082_roletado", "Biturbo .82 Roletado", 9, 52000, 0.013f, 4.0f, 3000f, 27000f, 0.70f,
                 "Duas .82 em paralelo: ~3000 cv. Só enche em motor grande de seis cilindros ou V8 com muito giro.");
+            parts[parts.Count - 1].turboCount = 2;
 
             // ---- wastegate (só faz efeito com turbina)
             p = Part("wastegate_original", "Válvula Interna da Turbina", PartSlot.Wastegate, 0, 0, 0.001f,
