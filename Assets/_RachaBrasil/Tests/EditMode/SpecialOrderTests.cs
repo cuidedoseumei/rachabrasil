@@ -203,6 +203,62 @@ namespace RachaBrasil.Tests
             Assert.IsNotNull(loaded.FindStored(car.instanceId, Db.GetPart("pistoes_forjados~so:-1:0.5")));
         }
 
+        private static int CountSpecialOrders(CarBuild build)
+        {
+            int count = 0;
+            for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
+            {
+                PartData part = build.GetPart((PartSlot)i);
+                if (part != null && part.IsSpecialOrder) count++;
+            }
+
+            return count;
+        }
+
+        private static CarBuild ShelfRival(string carId, CarPrep prep, EventClass eventClass)
+        {
+            CarBuild build = CarBuild.CreateStock(Db.GetCar(carId), Db);
+            BuildPresets.Apply(Db, build, prep, eventClass);
+            BuildPresets.TuneLaunch(build, TestGarage.Velopark);
+            if (BuildPresets.TuneTiming(build, TestGarage.Velopark)) BuildPresets.TuneLaunch(build, TestGarage.Velopark);
+            return build;
+        }
+
+        [Test]
+        public void Rivals_OrderSpecialParts_AndGetFaster_WithoutMuchMoreRisk()
+        {
+            foreach (CarPrep prep in new[] { CarPrep.AspiradoForte, CarPrep.Bolido })
+            {
+                EventClass eventClass = prep == CarPrep.Bolido ? EventClass.TurboSlick : EventClass.Aspirado;
+                CarBuild shelf = ShelfRival(Car, prep, eventClass);
+                CarBuild rival = BuildPresets.Create(Db, Db.GetCar(Car), prep, eventClass, TestGarage.Velopark);
+                Assert.Greater(CountSpecialOrders(rival), 0, prep.ToString());
+
+                PerformanceSummary a = CarPhysicsCalculator.Evaluate(shelf, TestGarage.Velopark, RaceDistance.M201);
+                PerformanceSummary b = CarPhysicsCalculator.Evaluate(rival, TestGarage.Velopark, RaceDistance.M201);
+                Assert.Less(b.predictedRun.elapsedTime, a.predictedRun.elapsedTime, prep.ToString());
+                Assert.LessOrEqual(b.breakdown.totalRisk, a.breakdown.totalRisk + 2f * BuildPresets.SpecialOrderMaxAddedRisk, prep.ToString());
+            }
+        }
+
+        [Test]
+        public void Rivals_PickTheSameMeasures_EveryTime()
+        {
+            CarBuild a = BuildPresets.Create(Db, Db.GetCar(Car), CarPrep.Bolido, EventClass.TurboSlick, TestGarage.Velopark);
+            CarBuild b = BuildPresets.Create(Db, Db.GetCar(Car), CarPrep.Bolido, EventClass.TurboSlick, TestGarage.Velopark);
+            for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
+                Assert.AreSame(a.GetPart((PartSlot)i), b.GetPart((PartSlot)i), ((PartSlot)i).ToString());
+        }
+
+        [Test]
+        public void WithoutATrack_AndInThePlayersShortcut_NothingIsOrdered()
+        {
+            Assert.AreEqual(0, CountSpecialOrders(BuildPresets.Create(Db, Db.GetCar(Car), CarPrep.Bolido, EventClass.TurboSlick)));
+            Assert.AreEqual(0, CountSpecialOrders(ShelfRival(Car, CarPrep.Bolido, EventClass.TurboSlick)));
+            Assert.AreEqual(0, CountSpecialOrders(BuildPresets.Create(Db, Db.GetCar(Car), CarPrep.Original, EventClass.Livre,
+                TestGarage.Velopark)));
+        }
+
         [Test]
         public void Summary_DescribesTheMeasures()
         {

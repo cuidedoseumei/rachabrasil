@@ -71,6 +71,7 @@ namespace RachaBrasil.Career
         {
             CarBuild build = CarBuild.CreateStock(car, database);
             Apply(database, build, prep, eventClass);
+            OrderSpecialParts(database, build, prep, track, distance);
             TuneLaunch(build, track, distance);
             if (TuneTiming(build, track, distance)) TuneLaunch(build, track, distance);
             return build;
@@ -201,6 +202,182 @@ namespace RachaBrasil.Career
 
             // Quem anda rápido de verdade corre com paraquedas (ele abre sozinho na chegada).
             if (prep >= CarPrep.TurboForte) Install(database, build, "paraquedas_arrancada");
+        }
+
+        // =====================================================================
+        //  PEÇAS SOB MEDIDA DOS RIVAIS
+        // =====================================================================
+
+        /// <summary>Quanto 100% de risco de quebra "custa" em segundos na escolha do preparador (1% = 0,015 s).</summary>
+        public const float SpecialOrderRiskCostSec = 1.5f;
+
+        /// <summary>Ganho mínimo (s, já com o risco) para o preparador encomendar uma peça sob medida.</summary>
+        public const float SpecialOrderMinGainSec = 0.002f;
+
+        /// <summary>
+        /// Risco de quebra por puxada que as encomendas podem somar, no total, ao pacote de prateleira
+        /// (0,01 = 1 ponto percentual). Ninguém triplica o risco por alguns centésimos.
+        /// </summary>
+        public const float SpecialOrderMaxAddedRisk = 0.01f;
+
+        /// <summary>Uma medida que o preparador experimenta: sobre a peça montada no slot ou sobre <see cref="baseId"/>.</summary>
+        private sealed class OrderChoice
+        {
+            public readonly PartSlot slot;
+            public readonly string baseId;
+            public readonly float a;
+            public readonly float b;
+
+            public OrderChoice(PartSlot slot, float a, float b = 0f, string baseId = null)
+            {
+                this.slot = slot;
+                this.a = a;
+                this.b = b;
+                this.baseId = baseId;
+            }
+        }
+
+        /// <summary>
+        /// O que cada nível de preparação encomenda sob medida, componente por componente (cada grupo é um
+        /// componente; o preparador fica com a melhor medida do grupo, ou com a peça de prateleira).
+        ///   Aspirado: comando mais longo, válvulas maiores, pistões de taxa alta (o álcool aguenta).
+        ///   Turbo: pistões de taxa baixa (aguentam mais pressão), roda e carcaça da turbina, bicos.
+        ///   Bólido: tudo isso e o virabrequim de curso longo (stroker).
+        /// </summary>
+        private static OrderChoice[][] SpecialOrderPlan(CarPrep prep)
+        {
+            switch (prep)
+            {
+                case CarPrep.Mexido:
+                    return new[]
+                    {
+                        new[] { new OrderChoice(PartSlot.Comando, 4f), new OrderChoice(PartSlot.Comando, 8f) }
+                    };
+                case CarPrep.AspiradoForte:
+                    return new[]
+                    {
+                        new[]
+                        {
+                            new OrderChoice(PartSlot.Pistoes, 1f, 0f, "pistoes_hipereuteticos"),
+                            new OrderChoice(PartSlot.Pistoes, 1.5f, 0f, "pistoes_hipereuteticos"),
+                            new OrderChoice(PartSlot.Pistoes, 1.5f, 0.5f, "pistoes_hipereuteticos")
+                        },
+                        new[] { new OrderChoice(PartSlot.Cabecote, 1f), new OrderChoice(PartSlot.Cabecote, 2f) },
+                        new[] { new OrderChoice(PartSlot.Comando, 4f), new OrderChoice(PartSlot.Comando, 8f) }
+                    };
+                case CarPrep.TurboDeRua:
+                    return new[]
+                    {
+                        new[] { new OrderChoice(PartSlot.Pistoes, -1f), new OrderChoice(PartSlot.Pistoes, -2f) },
+                        new[] { new OrderChoice(PartSlot.Turbina, 1f), new OrderChoice(PartSlot.Turbina, 0f, -1f),
+                                new OrderChoice(PartSlot.Turbina, 1f, 1f) },
+                        new[] { new OrderChoice(PartSlot.Bicos, 20f) }
+                    };
+                case CarPrep.TurboForte:
+                    return new[]
+                    {
+                        new[] { new OrderChoice(PartSlot.Pistoes, -1f), new OrderChoice(PartSlot.Pistoes, -2f) },
+                        new[] { new OrderChoice(PartSlot.Turbina, 1f), new OrderChoice(PartSlot.Turbina, 2f),
+                                new OrderChoice(PartSlot.Turbina, 1f, 1f) },
+                        new[] { new OrderChoice(PartSlot.Cabecote, 1f), new OrderChoice(PartSlot.Cabecote, 2f) },
+                        new[] { new OrderChoice(PartSlot.Comando, 4f) }
+                    };
+                case CarPrep.Bolido:
+                    return new[]
+                    {
+                        new[] { new OrderChoice(PartSlot.Pistoes, -1f), new OrderChoice(PartSlot.Pistoes, -2f) },
+                        new[] { new OrderChoice(PartSlot.Virabrequim, 4f), new OrderChoice(PartSlot.Virabrequim, 6f) },
+                        new[] { new OrderChoice(PartSlot.Turbina, 2f), new OrderChoice(PartSlot.Turbina, 2f, 1f),
+                                new OrderChoice(PartSlot.Turbina, 3f, 1f) },
+                        new[] { new OrderChoice(PartSlot.Cabecote, 1f), new OrderChoice(PartSlot.Cabecote, 2f) },
+                        new[] { new OrderChoice(PartSlot.Comando, 4f), new OrderChoice(PartSlot.Comando, 8f) }
+                    };
+                default:
+                    return new OrderChoice[0][];
+            }
+        }
+
+        /// <summary>
+        /// O rival encomenda peças sob medida como um preparador: para cada componente do plano da
+        /// preparação, testa as medidas na pista do evento e fica com a que dá o melhor tempo sem
+        /// aumentar demais o risco de quebra (o risco entra como tempo: <see cref="SpecialOrderRiskCostSec"/>).
+        /// Se nenhuma medida compensa, fica a peça de prateleira. Sem pista não há como testar: nada muda.
+        /// Devolve quantas peças sob medida foram montadas.
+        /// </summary>
+        public static int OrderSpecialParts(GameDatabase database, CarBuild build, CarPrep prep, TrackData track,
+            RaceDistance distance = RaceDistance.M201)
+        {
+            if (database == null || track == null) return 0;
+            if (!track.Supports(distance)) distance = track.supports201 ? RaceDistance.M201 : RaceDistance.M402;
+            OrderChoice[][] plan = SpecialOrderPlan(prep);
+            if (plan.Length == 0) return 0;
+
+            DriverProfile driver = DriverProfile.Ideal();
+            bool revsToSafe = prep >= CarPrep.AspiradoForte;
+            VehicleSpec first = CarPhysicsCalculator.BuildSpec(build, track);
+            float launchRpm = first.hasTwoStep ? first.twoStepRpm : CarPhysicsCalculator.FindBestLaunchRpm(first, driver);
+            float startRisk;
+            float bestScore = OrderScore(build, track, distance, driver, launchRpm, out startRisk);
+            float maxRisk = startRisk + SpecialOrderMaxAddedRisk;
+            int ordered = 0;
+
+            for (int g = 0; g < plan.Length; g++)
+            {
+                OrderChoice[] group = plan[g];
+                PartSlot slot = group[0].slot;
+                PartData keep = build.GetPart(slot);
+                float keepRev = build.tune.revLimitRpm;
+                PartData bestPart = null;
+                float bestRev = keepRev;
+
+                for (int c = 0; c < group.Length; c++)
+                {
+                    OrderChoice choice = group[c];
+                    PartData basePart = choice.baseId != null ? database.GetPart(choice.baseId) : (keep != null ? keep.BasePart : null);
+                    PartData custom = database.GetSpecialOrder(basePart, choice.a, choice.b);
+                    if (custom == null || !build.Install(custom)) continue;
+                    if (revsToSafe) build.tune.revLimitRpm = TuningRules.GetSafeRpm(build);
+                    TuningRules.ClampTune(build);
+
+                    float risk;
+                    float score = OrderScore(build, track, distance, driver, launchRpm, out risk);
+                    if (score < bestScore - SpecialOrderMinGainSec && risk <= maxRisk)
+                    {
+                        bestScore = score;
+                        bestPart = custom;
+                        bestRev = build.tune.revLimitRpm;
+                    }
+                }
+
+                // Fica com a melhor encomenda do componente, ou volta a peça de antes.
+                if (bestPart != null)
+                {
+                    build.Install(bestPart);
+                    build.tune.revLimitRpm = bestRev;
+                    ordered++;
+                }
+                else if (keep != null)
+                {
+                    build.Install(keep);
+                    build.tune.revLimitRpm = keepRev;
+                }
+
+                TuningRules.ClampTune(build);
+            }
+
+            return ordered;
+        }
+
+        /// <summary>Tempo da puxada mais o "custo" do risco de quebra (s). Menor é melhor.</summary>
+        private static float OrderScore(CarBuild build, TrackData track, RaceDistance distance, DriverProfile driver,
+            float launchRpm, out float risk)
+        {
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
+            risk = 1f;
+            float time = CarPhysicsCalculator.LaunchRunTime(spec, driver, distance, -1f, launchRpm);
+            if (time >= float.MaxValue) return float.MaxValue;
+            risk = CarPhysicsCalculator.EstimateBreakdown(spec, distance, driver).totalRisk;
+            return time + SpecialOrderRiskCostSec * risk;
         }
 
         /// <summary>
