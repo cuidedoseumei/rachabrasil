@@ -70,6 +70,20 @@ namespace RachaBrasil.Game
         [Tooltip("Tempo entre a corrida acabar e tocar a vinheta de vitória ou derrota.")]
         public float resultStingDelay = 0.35f;
 
+        [Header("Quebras")]
+        [Tooltip("Som do instante da quebra (biela, junta, câmbio...).")]
+        [Range(0f, 1f)] public float breakImpactVolume = 1f;
+        [Tooltip("Barulho de aviso antes de quebrar (batida, detonação, câmbio uivando).")]
+        [Range(0f, 1f)] public float symptomVolume = 0.55f;
+        [Range(0f, 1f)] public float fireVolume = 0.6f;
+        [Range(0f, 1f)] public float steamVolume = 0.45f;
+        [Tooltip("Pedaços soltos batendo enquanto o carro quebrado ainda rola.")]
+        [Range(0f, 1f)] public float rattleVolume = 0.5f;
+        [Tooltip("\"Ôôô\" da plateia quando um carro quebra.")]
+        [Range(0f, 1f)] public float crowdGaspVolume = 0.55f;
+        [Tooltip("Tempo entre a quebra e a plateia reagir.")]
+        public float crowdGaspDelay = 0.3f;
+
         private const int PoolSize = 8;
         private const int BandCount = 3;
         private const float MinRepeatSec = 0.04f;
@@ -98,13 +112,48 @@ namespace RachaBrasil.Game
             public float load01;
         }
 
+        /// <summary>
+        /// O que um carro faz soar quando dá sinal de quebra e depois de quebrado: o aviso (batida,
+        /// detonação...), o fogo, o vapor e as peças soltas. Ver <see cref="BreakdownEffects"/>.
+        /// </summary>
+        private sealed class WreckVoice
+        {
+            public AudioSource symptom;
+            public AudioSource fire;
+            public AudioSource steam;
+            public AudioSource rattle;
+            public SoundLoop symptomLoop = (SoundLoop)(-1);
+            public bool broken;
+            public BreakdownOutcome outcome;
+            public float sinceBreakSec;
+            /// <summary>Segundos desde que o carro quebrado parou; negativo enquanto rola.</summary>
+            public float stoppedSec = -1f;
+            public bool fireAnnounced;
+        }
+
+        /// <summary>Sons das quebras gerados nos menus, um por quadro, para a quebra não engasgar a corrida.</summary>
+        private static readonly Sfx[] WarmSfx =
+        {
+            Sfx.CrowdGasp, Sfx.FireWhoosh, Sfx.RodThrough, Sfx.PistonHoled, Sfx.GasketBlown, Sfx.ValveDropped,
+            Sfx.NitroExplosion, Sfx.GearboxGrenade, Sfx.AxleSnap, Sfx.TurboGrenade, Sfx.CrankSnap, Sfx.BlockCrack, Sfx.HeadCrack
+        };
+
+        private static readonly SoundLoop[] WarmLoops =
+        {
+            SoundLoop.FireCrackle, SoundLoop.SteamHiss, SoundLoop.BrokenRattle, SoundLoop.SymptomKnock, SoundLoop.SymptomPing,
+            SoundLoop.SymptomGearWhine, SoundLoop.SymptomTurboScreech, SoundLoop.SymptomHiss
+        };
+
         private readonly Dictionary<int, AudioClip> clips = new Dictionary<int, AudioClip>();
         private readonly Dictionary<string, AudioClip> engineClips = new Dictionary<string, AudioClip>();
         private readonly Dictionary<string, float> engineClipRpm = new Dictionary<string, float>();
         private readonly Dictionary<string, bool> hasRecorded = new Dictionary<string, bool>();
         private readonly Shot[] pool = new Shot[PoolSize];
-        private readonly float[] lastPlayed = new float[32];
+        private readonly float[] lastPlayed = new float[System.Enum.GetValues(typeof(Sfx)).Length];
         private readonly EngineVoice[] voices = new EngineVoice[2];
+        private readonly WreckVoice[] wrecks = new WreckVoice[2];
+        private float gaspAt = -1f;
+        private int warmIndex;
 
         private GameObject host;
         private AudioSource menuAmbience;
@@ -155,6 +204,16 @@ namespace RachaBrasil.Game
             crowdMurmur = NewSource(true);
             crowdCheer = NewSource(true);
             wind = NewSource(true);
+            for (int i = 0; i < wrecks.Length; i++)
+            {
+                wrecks[i] = new WreckVoice
+                {
+                    symptom = NewSource(true),
+                    fire = NewSource(true),
+                    steam = NewSource(true),
+                    rattle = NewSource(true)
+                };
+            }
         }
 
         /// <summary>Liga o som à corrida (motores, pinheirinho, chegada...).</summary>
@@ -351,6 +410,8 @@ namespace RachaBrasil.Game
         {
             amber1 = amber2 = amber3 = false;
             stingAt = -1f;
+            gaspAt = -1f;
+            for (int i = 0; i < wrecks.Length; i++) ResetWreck(wrecks[i]);
             dynoActive = false;
             dynoLevel = 0f;
             for (int i = 0; i < voices.Length; i++)
@@ -428,7 +489,7 @@ namespace RachaBrasil.Game
                     if (mine) Play(Sfx.FinishLine);
                     break;
                 case RaceEventType.Broke:
-                    Play(Sfx.EngineBlow, mine ? 1f : gain, pan);
+                    OnBroke(raceEvent, lane, mine ? 1f : Mathf.Min(1f, gain * 1.8f), pan);
                     break;
                 case RaceEventType.ParachuteOpened:
                     Play(Sfx.Parachute, gain, pan);
@@ -478,6 +539,15 @@ namespace RachaBrasil.Game
                 if (racing) Play(sting);
             }
 
+            if (gaspAt >= 0f && Time.unscaledTime >= gaspAt)
+            {
+                gaspAt = -1f;
+                if (racing) Play(Sfx.CrowdGasp, crowdGaspVolume * AmbienceGain);
+            }
+
+            // Depois da plateia (UpdateCrowd), um som de quebra por quadro.
+            if (scene == AudioScene.Menu && clips.ContainsKey(100 + (int)SoundLoop.CrowdCheer)) WarmBreakdownClips();
+
             if (racing && !paused) WatchTree(session);
 
             // ---- ambiente
@@ -498,6 +568,7 @@ namespace RachaBrasil.Game
                     StopVoice(voices[0]);
                     StopVoice(voices[1]);
                     wind.Stop();
+                    for (int i = 0; i < wrecks.Length; i++) StopWreck(wrecks[i]);
                 }
 
                 UpdateDyno(step, deltaTime);
@@ -524,6 +595,9 @@ namespace RachaBrasil.Game
                 float ahead = lane.TrackPositionM - player.TrackPositionM;
                 float gain = i == 0 ? 1f : opponentEngineVolume * EngineSoundModel.DistanceGain(ahead);
                 UpdateVoice(voices[i], lane, gain * raceLevel * SfxGain, i == 0 ? 0f : OpponentPan(ahead), deltaTime);
+                float wreckGain = i == 0 ? 1f : Mathf.Min(1f, 1.6f * opponentEngineVolume * EngineSoundModel.DistanceGain(ahead));
+                UpdateWreck(wrecks[i], lane, wreckGain * raceLevel * SfxGain, i == 0 ? 0f : OpponentPan(ahead),
+                    paused ? 0f : deltaTime);
             }
 
             float wind01 = EngineSoundModel.WindVolume(player.SpeedMs);
@@ -584,6 +658,132 @@ namespace RachaBrasil.Game
             source.volume = volume;
             source.pitch = pitch;
             if (!source.isPlaying) source.Play();
+        }
+
+        // =====================================================================
+        //  QUEBRAS
+        // =====================================================================
+
+        /// <summary>O instante da quebra: o som próprio do tipo de quebra e, logo depois, a plateia.</summary>
+        private void OnBroke(RaceEvent raceEvent, RaceLane lane, float volume, float pan)
+        {
+            var failure = (Data.FailureType)raceEvent.value;
+            WreckVoice wreck = raceEvent.lane >= 0 && raceEvent.lane < wrecks.Length ? wrecks[raceEvent.lane] : null;
+            if (wreck != null && lane != null && !wreck.broken) StartWreck(wreck, lane, failure);
+
+            Sfx impact = BreakdownEffects.For(failure).impact;
+            Play(impact, volume * breakImpactVolume, pan);
+            if (gaspAt < 0f) gaspAt = Time.unscaledTime + crowdGaspDelay;
+        }
+
+        private static void StartWreck(WreckVoice wreck, RaceLane lane, Data.FailureType failure)
+        {
+            float distance = lane.state != null ? lane.state.failureDistanceM : 0f;
+            wreck.broken = true;
+            wreck.outcome = BreakdownEffects.Roll(failure, BreakdownEffects.SeedFor(lane.index, distance));
+            wreck.sinceBreakSec = 0f;
+            wreck.stoppedSec = -1f;
+            // A explosão do nitrometano já é o fogo pegando: não toca o "fuuum" por cima.
+            wreck.fireAnnounced = wreck.outcome.fireDelaySec <= 0f;
+        }
+
+        private static void ResetWreck(WreckVoice wreck)
+        {
+            StopWreck(wreck);
+            wreck.broken = false;
+            wreck.sinceBreakSec = 0f;
+            wreck.stoppedSec = -1f;
+            wreck.fireAnnounced = false;
+        }
+
+        private static void StopWreck(WreckVoice wreck)
+        {
+            if (wreck == null) return;
+            wreck.symptom.Stop();
+            wreck.fire.Stop();
+            wreck.steam.Stop();
+            wreck.rattle.Stop();
+        }
+
+        /// <summary>
+        /// Antes de quebrar: o aviso do sintoma, afinado pelo giro (ou pela roda, no câmbio).
+        /// Depois: fogo, vapor e peças batendo enquanto o carro rola.
+        /// </summary>
+        private void UpdateWreck(WreckVoice wreck, RaceLane lane, float gain, float pan, float deltaTime)
+        {
+            RunState state = lane.state;
+            if (!wreck.broken && state != null && state.broken) StartWreck(wreck, lane, state.failure);
+
+            // ---- aviso antes de quebrar
+            float symptom = 0f;
+            if (!wreck.broken && state != null && lane.launched && state.symptomLevel > 0)
+            {
+                SymptomSound sound = BreakdownEffects.Symptom(state.symptomCause);
+                if (wreck.symptomLoop != sound.loop)
+                {
+                    wreck.symptom.Stop();
+                    wreck.symptom.clip = GetClip(sound.loop);
+                    wreck.symptomLoop = sound.loop;
+                }
+
+                symptom = BreakdownEffects.SymptomVolume(state.symptomLevel) * symptomVolume * gain;
+                wreck.symptom.pitch = BreakdownEffects.SymptomPitch(sound, lane.Rpm, state.wheelSpeedMs);
+            }
+
+            SetSource(wreck.symptom, symptom, pan);
+            if (!wreck.broken)
+            {
+                SetSource(wreck.fire, 0f, pan);
+                SetSource(wreck.steam, 0f, pan);
+                SetSource(wreck.rattle, 0f, pan);
+                return;
+            }
+
+            // ---- depois de quebrar
+            float speed = lane.SpeedMs;
+            wreck.sinceBreakSec += deltaTime;
+            if (wreck.stoppedSec >= 0f) wreck.stoppedSec += deltaTime;
+            else if (speed < 0.3f && wreck.sinceBreakSec > 0.2f) wreck.stoppedSec = 0f;
+
+            BreakdownProfile profile = wreck.outcome.profile;
+            float fire = BreakdownEffects.FireLevel(wreck.outcome, wreck.sinceBreakSec, wreck.stoppedSec);
+            if (fire > 0f && !wreck.fireAnnounced)
+            {
+                wreck.fireAnnounced = true;
+                Play(Sfx.FireWhoosh, Mathf.Clamp01(gain * 1.2f), pan);
+            }
+
+            if (wreck.fire.clip == null) wreck.fire.clip = GetClip(SoundLoop.FireCrackle);
+            if (wreck.steam.clip == null) wreck.steam.clip = GetClip(SoundLoop.SteamHiss);
+            if (wreck.rattle.clip == null) wreck.rattle.clip = GetClip(SoundLoop.BrokenRattle);
+
+            SetSource(wreck.fire, fire * fireVolume * gain, pan);
+            SetSource(wreck.steam, BreakdownEffects.SteamVolume(profile, wreck.sinceBreakSec) * steamVolume * gain, pan);
+            float rattle = BreakdownEffects.RattleVolume(profile, speed);
+            wreck.rattle.pitch = 0.7f + 0.6f * Mathf.Clamp01(speed / 40f);
+            SetSource(wreck.rattle, rattle * rattleVolume * gain, pan);
+        }
+
+        /// <summary>Laço que já tem o seu som: só ajusta o volume e liga ou desliga.</summary>
+        private static void SetSource(AudioSource source, float volume, float pan)
+        {
+            if (volume <= 0.0005f || source.clip == null)
+            {
+                if (source.isPlaying) source.Stop();
+                return;
+            }
+
+            source.volume = volume;
+            source.panStereo = pan;
+            if (!source.isPlaying) source.Play();
+        }
+
+        private void WarmBreakdownClips()
+        {
+            if (warmIndex >= WarmSfx.Length + WarmLoops.Length) return;
+            if (warmIndex < WarmSfx.Length) GetClip(WarmSfx[warmIndex]);
+            else GetClip(WarmLoops[warmIndex - WarmSfx.Length]);
+            warmIndex++;
         }
 
         // =====================================================================

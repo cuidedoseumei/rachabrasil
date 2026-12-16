@@ -43,6 +43,13 @@ namespace RachaBrasil.Game
         private readonly SceneryView scenery = new SceneryView();
         private readonly List<SideCar> cars = new List<SideCar>();
         private SpriteRenderer[] smokeRenderers;
+        private SpriteRenderer[] flameRenderers;
+        private SpriteRenderer[] pieceRenderers;
+        private SpriteRenderer[] sparkRenderers;
+        private SpriteRenderer[] stainRenderers;
+        private readonly SpriteRenderer[] puddleRenderers = new SpriteRenderer[2];
+        private readonly SpriteRenderer[] fireGlows = new SpriteRenderer[2];
+        private readonly int[] stainFluid = new int[WreckFx.StainCapacity];
         private Transform world;
         private Color carTint = Color.white;
         private float cameraX;
@@ -136,9 +143,40 @@ namespace RachaBrasil.Game
                 smokeRenderers[i].enabled = false;
             }
 
+            BuildWreckRenderers();
+
             orthoSize = BaseOrthoSize;
             lead = 2.5f;
             rise = 0f;
+        }
+
+        /// <summary>Renderizadores das quebras (fogo, peças, faíscas, manchas), todos escondidos até precisar.</summary>
+        private void BuildWreckRenderers()
+        {
+            flameRenderers = Pool("Fogo", WreckFx.FlameCapacity, WreckArt.Sprites.Flame(0), OrderNearLane + 7);
+            pieceRenderers = Pool("Peça", WreckFx.PieceCapacity, WreckArt.Sprites.Debris(0), OrderNearLane + 9);
+            sparkRenderers = Pool("Faísca", WreckFx.SparkCapacity, WreckArt.Sprites.Spark, OrderNearLane + 9);
+            stainRenderers = Pool("Mancha", WreckFx.StainCapacity, WreckArt.Sprites.Drop(FluidKind.Oil), OrderRoadPaint + 3);
+            for (int i = 0; i < stainFluid.Length; i++) stainFluid[i] = -1;
+            for (int i = 0; i < puddleRenderers.Length; i++)
+            {
+                puddleRenderers[i] = SceneKit.Sprite(world, "Poça", WreckArt.Sprites.Puddle(FluidKind.Oil), OrderRoadPaint + 3);
+                puddleRenderers[i].enabled = false;
+                fireGlows[i] = SceneKit.Sprite(world, "Clarão do fogo", PlaceholderArt.SmokePuff, OrderNearLane + 6);
+                fireGlows[i].enabled = false;
+            }
+        }
+
+        private SpriteRenderer[] Pool(string name, int count, Sprite sprite, int order)
+        {
+            var renderers = new SpriteRenderer[count];
+            for (int i = 0; i < count; i++)
+            {
+                renderers[i] = SceneKit.Sprite(world, name, sprite, order);
+                renderers[i].enabled = false;
+            }
+
+            return renderers;
         }
 
         private SideCar CreateCar(LaneVisual visual, int order)
@@ -184,7 +222,7 @@ namespace RachaBrasil.Game
         //  QUADRO A QUADRO
         // =====================================================================
 
-        public void Render(DragRaceSession session, IList<LaneVisual> visuals, SmokeSystem smoke, float dt)
+        public void Render(DragRaceSession session, IList<LaneVisual> visuals, SmokeSystem smoke, WreckFx wreck, float dt)
         {
             if (world == null || visuals.Count == 0) return;
 
@@ -195,10 +233,15 @@ namespace RachaBrasil.Game
             UpdateCamera(session, visuals, dt);
             scenery.Render(session, visuals, cameraX, viewWidth, viewHeight, dt);
             UpdateSmoke(smoke);
+            UpdateWreck(wreck, visuals);
         }
 
-        private static void ApplyCar(SideCar car, LaneVisual visual)
+        private void ApplyCar(SideCar car, LaneVisual visual)
         {
+            // Lataria chamuscada pelo fogo.
+            float scorch = 1f - 0.5f * visual.char01;
+            car.body.color = new Color(carTint.r * scorch, carTint.g * scorch, carTint.b * scorch, carTint.a);
+
             CarSideArt art = visual.sideArt;
             float jitter = visual.shake01 > 0.02f ? Random.Range(-0.012f, 0.012f) * visual.shake01 : 0f;
             car.root.localPosition = new Vector3(visual.CenterM, LaneY(visual.lateralM) + jitter, 0f);
@@ -330,9 +373,142 @@ namespace RachaBrasil.Game
                 renderer.transform.localPosition = new Vector3(particle.along, LaneY(particle.lateral) + particle.height, 0f);
                 renderer.transform.localScale = new Vector3(particle.size, particle.size, 1f);
                 float shade = 0.92f - 0.25f * (particle.age / particle.life);
+                Color tint = SmokeSystem.Tint(particle);
                 // À noite a fumaça pega a cor da luz do lugar, como o resto.
-                renderer.color = new Color(shade * carTint.r, shade * carTint.g, shade * carTint.b, SmokeSystem.Alpha(particle));
+                renderer.color = new Color(shade * tint.r * carTint.r, shade * tint.g * carTint.g, shade * tint.b * carTint.b,
+                    SmokeSystem.Alpha(particle));
             }
+        }
+
+        // =====================================================================
+        //  QUEBRAS
+        // =====================================================================
+
+        private void UpdateWreck(WreckFx wreck, IList<LaneVisual> visuals)
+        {
+            if (wreck == null || flameRenderers == null) return;
+
+            // ---- fogo: é luz, não pega a cor da noite
+            for (int i = 0; i < flameRenderers.Length; i++)
+            {
+                WreckFx.Flame flame = wreck.flames[i];
+                SpriteRenderer renderer = flameRenderers[i];
+                if (!flame.alive)
+                {
+                    if (renderer.enabled) renderer.enabled = false;
+                    continue;
+                }
+
+                renderer.enabled = true;
+                renderer.sprite = WreckArt.Sprites.Flame(flame.variant);
+                renderer.sortingOrder = LaneOrder(flame.lane) + 7;
+                renderer.transform.localPosition = new Vector3(flame.along, LaneY(flame.lateral) + flame.height, 0f);
+                float scale = WreckFx.FlameScale(flame);
+                renderer.transform.localScale = new Vector3(scale, scale, 1f);
+                renderer.color = WreckFx.FlameColor(flame);
+            }
+
+            for (int lane = 0; lane < fireGlows.Length; lane++)
+            {
+                LaneVisual visual = lane < visuals.Count ? visuals[lane] : null;
+                SpriteRenderer glow = fireGlows[lane];
+                bool on = visual != null && visual.fire01 > 0.02f;
+                glow.enabled = on;
+                if (!on) continue;
+                float flicker = 0.85f + 0.15f * Mathf.Sin(Time.time * 31f + lane * 2f) * Mathf.Sin(Time.time * 17f);
+                float size = (1.4f + 1.2f * visual.fire01) * flicker;
+                glow.sortingOrder = LaneOrder(lane) + 6;
+                glow.transform.localPosition = new Vector3(visual.CenterM + visual.EngineX,
+                    LaneY(visual.lateralM) + visual.HoodHeightM + 0.25f, 0f);
+                glow.transform.localScale = new Vector3(size, size * 0.85f, 1f);
+                float night = 1f - (carTint.r + carTint.g + carTint.b) / 3f;
+                // De dia o clarão quase não aparece; à noite ilumina o carro e o chão em volta.
+                glow.color = new Color(1f, 0.55f, 0.18f, (0.05f + 0.35f * night) * visual.fire01);
+            }
+
+            // ---- pedaços de motor: no ar, na frente de tudo; parados, no chão atrás do carro
+            for (int i = 0; i < pieceRenderers.Length; i++)
+            {
+                WreckFx.Piece piece = wreck.pieces[i];
+                SpriteRenderer renderer = pieceRenderers[i];
+                if (!piece.alive)
+                {
+                    if (renderer.enabled) renderer.enabled = false;
+                    continue;
+                }
+
+                renderer.enabled = true;
+                renderer.sprite = WreckArt.Sprites.Debris(piece.variant);
+                renderer.sortingOrder = LaneOrder(piece.lane) + (piece.height > 0.05f ? 9 : -1);
+                renderer.transform.localPosition = new Vector3(piece.along, LaneY(piece.lateral) + piece.height, 0f);
+                renderer.transform.localRotation = Quaternion.Euler(0f, 0f, piece.resting ? 0f : piece.angle);
+                renderer.color = carTint;
+            }
+
+            // ---- faíscas: riscos espichados na direção em que voam
+            for (int i = 0; i < sparkRenderers.Length; i++)
+            {
+                WreckFx.Spark spark = wreck.sparks[i];
+                SpriteRenderer renderer = sparkRenderers[i];
+                if (!spark.alive)
+                {
+                    if (renderer.enabled) renderer.enabled = false;
+                    continue;
+                }
+
+                renderer.enabled = true;
+                renderer.sortingOrder = LaneOrder(spark.lane) + 9;
+                renderer.transform.localPosition = new Vector3(spark.along, LaneY(spark.lateral) + spark.height, 0f);
+                float angle = Mathf.Atan2(spark.velocityHeight, spark.velocityAlong) * Mathf.Rad2Deg;
+                renderer.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
+                float speed = Mathf.Sqrt(spark.velocityAlong * spark.velocityAlong + spark.velocityHeight * spark.velocityHeight);
+                renderer.transform.localScale = new Vector3(Mathf.Clamp(0.6f + speed * 0.12f, 0.6f, 2.4f), 1f, 1f);
+                float fade = 1f - spark.age / spark.life;
+                renderer.color = new Color(1f, 0.85f + 0.15f * fade, 0.6f + 0.4f * fade, Mathf.Clamp01(fade * 1.5f));
+            }
+
+            // ---- manchas no asfalto
+            for (int i = 0; i < stainRenderers.Length; i++)
+            {
+                WreckFx.Stain stain = wreck.stains[i];
+                SpriteRenderer renderer = stainRenderers[i];
+                if (!stain.alive)
+                {
+                    if (renderer.enabled) renderer.enabled = false;
+                    continue;
+                }
+
+                if (stainFluid[i] != (int)stain.fluid)
+                {
+                    renderer.sprite = WreckArt.Sprites.Drop(stain.fluid);
+                    stainFluid[i] = (int)stain.fluid;
+                }
+
+                renderer.enabled = true;
+                renderer.transform.localPosition = new Vector3(stain.along, LaneY(stain.lateral), 0f);
+                float dropW = WreckArt.DropWidth / WreckArt.Ppu;
+                float dropH = WreckArt.DropHeight / WreckArt.Ppu;
+                renderer.transform.localScale = new Vector3(stain.length / dropW, stain.width * DepthScale / dropH, 1f);
+                renderer.color = carTint;
+            }
+
+            for (int lane = 0; lane < puddleRenderers.Length; lane++)
+            {
+                WreckFx.Puddle puddle = wreck.puddles[lane];
+                SpriteRenderer renderer = puddleRenderers[lane];
+                renderer.enabled = puddle.active;
+                if (!puddle.active) continue;
+                renderer.sprite = WreckArt.Sprites.Puddle(puddle.fluid);
+                renderer.transform.localPosition = new Vector3(puddle.along, LaneY(puddle.lateral), 0f);
+                float scale = puddle.radiusM / WreckArt.PuddleRadiusM;
+                renderer.transform.localScale = new Vector3(scale, scale, 1f);
+                renderer.color = carTint;
+            }
+        }
+
+        private static int LaneOrder(int lane)
+        {
+            return lane == 0 ? OrderNearLane : OrderFarLane;
         }
     }
 }
