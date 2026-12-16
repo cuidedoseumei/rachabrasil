@@ -406,11 +406,13 @@ namespace RachaBrasil.Data
 
             // --------------------------------------------------------- CÂMBIO
             p = Part("cambio_original", "Câmbio Original", PartSlot.Cambio, 0, 0, 0.006f,
-                "Engrenagens de fábrica com relações fixas. Não gosta de tranco com pneu grudando.");
+                "Engrenagens de fábrica com relações fixas. Aguenta turbo leve (até ~0,8 bar); com mais pressão ou tranco de slick, quebra.");
+            // 1,3× a capacidade de projeto do carro: folga de fábrica que segura uma turbina pequena com pouca pressão.
+            p.gearboxCapacityMult = 1.3f;
             parts.Add(p);
 
             p = Part("cambio_forjado", "Câmbio com Engrenagens Forjadas", PartSlot.Cambio, 1, 8000, 0.005f,
-                "Aguenta 2,6× o torque e libera a escolha das relações e do diferencial.");
+                "Aguenta o dobro do original e libera a escolha das relações e do diferencial.");
             p.gearboxCapacityMult = 2.6f;
             p.shiftTimeSec = 0.32f;
             p.allowsCustomRatios = true;

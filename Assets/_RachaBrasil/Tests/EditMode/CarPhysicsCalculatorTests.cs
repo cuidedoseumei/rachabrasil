@@ -191,15 +191,35 @@ namespace RachaBrasil.Tests
         [Test]
         public void StockGearbox_WithTurboTorqueAndStickyTires_IsAtRisk()
         {
-            CarBuild weak = TestGarage.Build("golzera_quadrado_ap", "miolo_forjado", "injecao_programavel", "turbina_media", "pneu_slick");
+            // Cerâmica para o torque chegar ao câmbio (a original patinaria e aliviaria a caixa).
+            CarBuild weak = TestGarage.Build("golzera_quadrado_ap", "miolo_forjado", "injecao_programavel", "turbina_media",
+                "pneu_slick", "embreagem_ceramica");
             weak.fuel = FuelType.Etanol;
             weak.tune.boostBar = 1.8f;
             CarBuild strong = TestGarage.GolzeraTurbo(1.8f, true, "pneu_slick");
 
             float weakRisk = CarPhysicsCalculator.EstimateBreakdown(CarPhysicsCalculator.BuildSpec(weak, TestGarage.Velopark), RaceDistance.M201).gearboxRisk;
             float strongRisk = CarPhysicsCalculator.EstimateBreakdown(CarPhysicsCalculator.BuildSpec(strong, TestGarage.Velopark), RaceDistance.M201).gearboxRisk;
-            Assert.Greater(weakRisk, 0.30f);
+            Assert.Greater(weakRisk, 0.15f, "Turbo forte segue pedindo câmbio forjado");
             Assert.Less(strongRisk, 0.02f);
+        }
+
+        [Test]
+        public void StockGearbox_TakesALightTurbo()
+        {
+            // Turbina pequena com pouca pressão: o câmbio original aguenta; puxando 1,2 bar o risco já aparece.
+            CarBuild light = TestGarage.Build("golzera_quadrado_ap", "injecao_programavel", "turbina_pequena", "pneu_radial",
+                "embreagem_ceramica");
+            light.fuel = FuelType.Etanol;
+            light.tune.boostBar = 0.8f;
+            BuildPresets.TuneLaunch(light, TestGarage.Velopark);
+            float lightRisk = CarPhysicsCalculator.Evaluate(light, TestGarage.Velopark, RaceDistance.M201).breakdown.gearboxRisk;
+
+            CarBuild more = light.Clone();
+            more.tune.boostBar = 1.2f;
+            float moreRisk = CarPhysicsCalculator.Evaluate(more, TestGarage.Velopark, RaceDistance.M201).breakdown.gearboxRisk;
+            Assert.Less(lightRisk, 0.005f);
+            Assert.Greater(moreRisk, lightRisk + 0.01f);
         }
 
         // ---------------------------------------------------- peças erradas: pneu

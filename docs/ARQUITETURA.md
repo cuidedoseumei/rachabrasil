@@ -210,7 +210,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 |---------|------------------|
 | `Scripts/Editor/DatabaseGenerator.cs` | Menu **Racha Brasil**: gerar os assets do catálogo, validar o banco, relatório de balanceamento no Console. Regerar mantém os GUIDs. |
 | `Scripts/Editor/RaceSceneBuilder.cs` | Menu **Racha Brasil > Criar Cena do Jogo** (cria `Jogo.unity` com o `GameApp` e a coloca como primeira cena do build) e **Criar Cena de Corrida (Demo)** (a cena da Etapa 2). |
-| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 59 testes do motor de física: uma garantia de design por teste. |
+| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 60 testes do motor de física: uma garantia de design por teste. |
 | `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
 | `Tests/EditMode/DragRaceSessionTests.cs` | Testes da corrida: fases, pinheirinho, queimada, No Prep, acelerador/freio/paraquedas automáticos, desistência, sintomas de quebra e tirar o pé, desgaste, determinismo. |
 | `Tests/EditMode/CareerAndSaveTests.cs` | 28 testes da Etapa 3: oficina (8), carreira (10), save (7), fantasma e multiplayer (3). |
@@ -261,7 +261,7 @@ O teste `Dyno_EveryStockCar_MatchesFactorySheet` garante isso para os 17 carros 
 | **Turbina** | Original (só carro turbo de fábrica) · Pequena · Média · Grande Roletada | Pressão máxima (1,6 / 2,4 / 3,6 bar), vazão máxima em cv (300 / 560 / 1150), fluxo de escape para encher (5000 / 8000 / 11500), tempo de resposta. |
 | **Injeção** | Original · Programável "FuelTéqui FT-300" · Programável Pro "FT-600" | Libera pressão (inclusive a de largada), ponto, corte, two-step e os mapas (seção 5.8); a Pro soma as compensações por tempo e a pressão por marcha; vazão dos bicos (≈135% da potência original / 520 cv / 2600 cv). |
 | **Embreagem** | Original · Cerâmica + Platô Reforçado · Multidisco Deslizante de Arrancada | Quanto torque segura (1,5× / 2,6× o torque de fábrica do motor; a deslizante, pressão base + contrapesos, até ~8×), como pega na largada (seção 5.2), o tranco que passa ao câmbio e quanto aguenta de calor. A deslizante é regulada no acerto. Gasta com a energia que patinou. |
-| **Câmbio** | Original · Forjado · Engate Rápido | Torque que aguenta (1× / 2,6× / 4,5×), tempo de troca (original / 0,32 s / 0,09 s sem tirar o pé), libera editar relações. |
+| **Câmbio** | Original · Forjado · Engate Rápido | Torque que aguenta (1,3× / 2,6× / 4,5× a capacidade de projeto do carro; o original segura turbo leve até ~0,8 bar), tempo de troca (original / 0,32 s / 0,09 s sem tirar o pé), libera editar relações. |
 | **Suspensão** | Original · Rosca · Drag com Wheelie Bar | Uso da transferência de peso, o quanto copia pista irregular, barra anti-empinada. |
 | **Pneus** | Rua · Radial · Radial Largo · Slick | Atrito base (rua = do carro / 1,50 / 1,50 / 2,30), dependência do tratamento da pista, largura, pressão ideal, janela de temperatura do burnout, perda ao patinar. |
 
@@ -643,7 +643,7 @@ Referência (Golzera AP turbo, etanol, 201 m):
 | Potência demais em pneu de rua | patina nas 3 primeiras marchas | 60 pés 0,7 s piores que com slick |
 | Slick em pista sem tratamento | slick depende 100% do tratamento | 60 pés de 1,59 s (Velopark) para 1,96 s (Reta 011) |
 | Câmbio longo demais nos 201 m | não chega na faixa de potência | 0,5 s mais lento; aviso "Câmbio longo" |
-| Torque de turbo em câmbio original com slick | tranco de largada | mais de 30% de quebra de câmbio |
+| Turbo forte em câmbio original | torque e tranco de largada | aguenta turbo leve (0,3% a 1,0 bar); 13% a 1,6 bar e 24% a 1,8 bar com slick |
 | Corte de giro acima do seguro | flutuação de válvula | risco cresce com o quadrado do excesso |
 
 Todos viram **avisos na oficina** (`Diagnose`), com o número e a sugestão de correção, por exemplo:
