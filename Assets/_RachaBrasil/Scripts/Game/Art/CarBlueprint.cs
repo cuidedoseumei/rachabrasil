@@ -231,6 +231,7 @@ namespace RachaBrasil.Game
                 Register(KadettaoGsiArt.Create());
                 Register(GolzeraQuadradoArt.Create());
                 Register(UninhoBotaArt.Create());
+                Register(CiviczaoVtiArt.Create());
                 return byId;
             }
         }
@@ -344,6 +345,68 @@ namespace RachaBrasil.Game
             }
 
             // Marca de giz na lateral do pneu: ajuda a ver a roda girando.
+            int c = Mathf.FloorToInt(center);
+            var chalk = new Color32(225, 225, 215, 255);
+            int chalkSize = Mathf.RoundToInt((fine ? 2 : 1) * k);
+            canvas.FillRect(Mathf.FloorToInt(center + radius * 0.80f) - chalkSize + 1, c - chalkSize + 1, chalkSize, chalkSize, chalk);
+            if (slick)
+                canvas.FillRect(Mathf.FloorToInt(center - radius * 0.80f), c - chalkSize + 1, chalkSize, chalkSize, chalk);
+            return canvas;
+        }
+
+        /// <summary>
+        /// Roda de liga prateada de cinco raios largos dos esportivos japoneses dos anos 90: aro
+        /// polido, cinco janelas escuras entre os raios e o miolo com a tampinha central.
+        /// </summary>
+        public static PixelCanvas Alloy5(float tireDiameterM, bool slick, float ppu)
+        {
+            int diameter = Mathf.Max(8, Mathf.RoundToInt(tireDiameterM * ppu));
+            var canvas = new PixelCanvas(diameter + 2, diameter + 2);
+            float center = (diameter + 2) * 0.5f;
+            float radius = diameter * 0.5f;
+            float rimRadius = radius * (slick ? 0.54f : 0.66f);
+            bool fine = radius >= 11f;
+            float k = Mathf.Max(1f, ppu / CarBlueprints.ArtPpu); // detalhes com a espessura do desenho
+
+            canvas.FillCircle(center, center, radius, Rubber);
+            if (fine)
+            {
+                canvas.FillCircle(center, center, radius - 1.5f * k, RubberLight);
+                canvas.FillCircle(center, center, rimRadius + 1.5f * k, Rubber);
+            }
+
+            var lip = new Color32(214, 218, 224, 255);
+            var lipDark = new Color32(128, 132, 140, 255);
+            var spoke = new Color32(176, 180, 188, 255);
+            var spokeLight = new Color32(226, 230, 236, 255);
+            var window = new Color32(30, 30, 36, 255);
+            var cap = new Color32(96, 100, 110, 255);
+            canvas.FillCircle(center, center, rimRadius, lip);
+            canvas.FillCircle(center, center, rimRadius - (fine ? 1.2f : 0.8f) * k, lipDark);
+            canvas.FillCircle(center, center, rimRadius - (fine ? 1.8f : 1.1f) * k, spoke);
+
+            // Janelas entre os raios: também deixam a rotação visível.
+            float windowRadius = rimRadius * (fine ? 0.22f : 0.24f);
+            float windowOrbit = rimRadius * 0.52f;
+            for (int i = 0; i < 5; i++)
+            {
+                float angle = i * 2f * Mathf.PI / 5f + 0.63f;
+                float sx = center + Mathf.Cos(angle) * windowOrbit;
+                float sy = center + Mathf.Sin(angle) * windowOrbit;
+                if (fine)
+                {
+                    // Janela em gota: mais larga perto do aro, afinando para o miolo.
+                    canvas.FillCircle(sx, sy, windowRadius, window);
+                    float ox = center + Mathf.Cos(angle) * rimRadius * 0.66f;
+                    float oy = center + Mathf.Sin(angle) * rimRadius * 0.66f;
+                    canvas.FillCircle(ox, oy, windowRadius * 1.15f, window);
+                }
+                else canvas.SetPixel(Mathf.FloorToInt(sx), Mathf.FloorToInt(sy), window);
+            }
+
+            canvas.FillCircle(center, center, rimRadius * 0.27f, spokeLight);
+            if (fine) canvas.FillCircle(center, center, rimRadius * 0.15f, cap);
+
             int c = Mathf.FloorToInt(center);
             var chalk = new Color32(225, 225, 215, 255);
             int chalkSize = Mathf.RoundToInt((fine ? 2 : 1) * k);
