@@ -1293,7 +1293,13 @@ namespace RachaBrasil.Game
         {
             int count = FuelDatabase.Count;
             if (fuelPreviews == null) fuelPreviews = new BuildComparison[count];
-            const float rowHeight = 118f;
+            const float rowHeight = 60f;
+            const float actionWidth = 170f;
+            const float priceWidth = 132f;
+
+            if (infoPinned != null && lastInfoPopup.width > 0f && Ui.Clicked(lastInfoPopup)) infoPinned = null;
+            hoverTip = default(InfoTip);
+            pinnedTip = default(InfoTip);
 
             Ui.BeginScroll(rect, ref fuelScroll, count * (rowHeight + 8f));
             float width = rect.width - 12f;
@@ -1305,36 +1311,44 @@ namespace RachaBrasil.Game
                 string reason;
                 bool usable = workshop.CanUseFuel(fuel.type, out reason);
 
-                Ui.Box(row, current ? UiTheme.PanelLight : UiTheme.Panel);
-                Ui.Box(new Rect(row.x, row.y, 5f, row.height), current ? UiTheme.Green : UiTheme.Line);
-                float x = row.x + 18f;
-                float textWidth = row.width - 250f;
-                Ui.Label(new Rect(x, row.y + 8f, textWidth, 24f), fuel.displayName, 18, usable ? UiTheme.Text : UiTheme.TextFaint);
-                Ui.Label(new Rect(x, row.y + 32f, textWidth, 36f), fuel.description, 12, UiTheme.TextDim, TextAnchor.UpperLeft, false);
-                Ui.Label(new Rect(x, row.y + 70f, textWidth, 18f),
-                    "Potência ×" + Num(fuel.powerMultiplier, 2) + " · Desgaste ×" + Num(fuel.wearMultiplier, 1) + " · " +
-                    Money(fuel.costPerRunBRL) + " por puxada" + (workshop.IsSandbox ? " (na carreira)" : ""), 12, UiTheme.TextDim,
-                    TextAnchor.MiddleLeft, false);
-
+                string status;
+                Color statusColor;
                 if (current)
                 {
-                    Ui.Label(new Rect(x, row.y + 92f, textWidth, 18f), "No tanque", 13, UiTheme.Green);
+                    status = "No tanque";
+                    statusColor = UiTheme.Green;
                 }
                 else if (usable)
                 {
                     if (fuelPreviews[i] == null) fuelPreviews[i] = workshop.Preview(fuel.type);
-                    Ui.Label(new Rect(x, row.y + 92f, textWidth, 18f), DeltaText(fuelPreviews[i]), 13, UiTheme.Yellow);
+                    status = DeltaText(fuelPreviews[i]);
+                    statusColor = UiTheme.Yellow;
                 }
                 else
                 {
-                    Ui.Label(new Rect(x, row.y + 92f, textWidth, 18f), reason, 12, UiTheme.Orange, TextAnchor.MiddleLeft, false);
+                    status = reason;
+                    statusColor = UiTheme.Orange;
                 }
+
+                // A descrição e os multiplicadores ficam no balão do ícone de informações.
+                string info = fuel.description + "\nPotência ×" + Num(fuel.powerMultiplier, 2) + " · Desgaste ×" + Num(fuel.wearMultiplier, 1) +
+                              " · " + Money(fuel.costPerRunBRL) + " por puxada" + (workshop.IsSandbox ? " (na carreira)" : "");
+                RowText(row, "combustivel:" + i, current ? UiTheme.PanelLight : UiTheme.Panel, current ? UiTheme.Green : UiTheme.Line,
+                    fuel.displayName, usable ? UiTheme.Text : UiTheme.TextFaint, status, statusColor, info, 12f + actionWidth + 8f + priceWidth);
+
+                float buttonY = row.y + (row.height - 42f) * 0.5f;
+                float actionX = row.xMax - 12f - actionWidth;
+                Ui.Label(new Rect(actionX - 8f - priceWidth, row.y + 8f, priceWidth - 6f, 24f), Money(fuel.costPerRunBRL), 16,
+                    usable ? UiTheme.Text : UiTheme.TextFaint, TextAnchor.MiddleRight);
+                Ui.Label(new Rect(actionX - 8f - priceWidth, row.y + 31f, priceWidth - 6f, 18f), "por puxada", 12, UiTheme.TextDim,
+                    TextAnchor.MiddleRight, false);
 
                 if (current)
                 {
-                    Ui.Label(new Rect(row.xMax - 220f, row.y + 36f, 208f, 44f), "EM USO", 16, UiTheme.Green, TextAnchor.MiddleCenter);
+                    Ui.Icon(new Rect(actionX + 22f, buttonY + 10f, 22f, 22f), UiIcon.Check, UiTheme.Green);
+                    Ui.Label(new Rect(actionX + 50f, buttonY, actionWidth - 50f, 42f), "EM USO", 15, UiTheme.Green);
                 }
-                else if (Ui.Button(new Rect(row.xMax - 220f, row.y + 36f, 208f, 44f), "ABASTECER", ButtonKind.Primary, usable, 15, icon: UiIcon.Drop))
+                else if (Ui.Button(new Rect(actionX, buttonY, actionWidth, 42f), "ABASTECER", ButtonKind.Primary, usable, 15, icon: UiIcon.Drop))
                 {
                     if (workshop.SetFuel(fuel.type, out reason)) App.Toast("Tanque com " + fuel.displayName + ".", UiTheme.Green);
                     else App.Toast(reason, UiTheme.Red);
@@ -1342,6 +1356,7 @@ namespace RachaBrasil.Game
             }
 
             Ui.EndScroll();
+            DrawInfoPopup(rect, rect);
         }
 
         // =====================================================================
