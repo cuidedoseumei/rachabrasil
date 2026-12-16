@@ -25,6 +25,21 @@ namespace RachaBrasil.Game
     public sealed class WorkshopScreen : GameScreen
     {
         private static readonly string[] TabNames = { "PEÇAS", "ACERTO", "COMBUSTÍVEL", "REPAROS" };
+        private static readonly UiIcon[] TabIcons = { UiIcon.Piston, UiIcon.Sliders, UiIcon.Drop, UiIcon.Wrench };
+
+        private static UiIcon GroupIcon(PartGroup partGroup)
+        {
+            switch (partGroup)
+            {
+                case PartGroup.Motor: return UiIcon.Piston;
+                case PartGroup.Cabecote: return UiIcon.Head;
+                case PartGroup.Alimentacao: return UiIcon.Drop;
+                case PartGroup.AdmissaoEscape: return UiIcon.Pipe;
+                case PartGroup.Turbo: return UiIcon.Turbo;
+                case PartGroup.Transmissao: return UiIcon.Cog;
+                default: return UiIcon.Tire;
+            }
+        }
 
         private readonly CarBuild build;
         private readonly PlayerProfile profile;
@@ -119,7 +134,7 @@ namespace RachaBrasil.Game
             var left = new Rect(area.x, area.y, area.width - summaryWidth - 14f, area.height);
             var right = new Rect(left.xMax + 14f, area.y, summaryWidth, area.height);
 
-            tab = Ui.Tabs(new Rect(left.x, left.y, left.width, 42f), TabNames, tab);
+            tab = Ui.Tabs(new Rect(left.x, left.y, left.width, 42f), TabNames, tab, 6f, TabIcons);
             var body = new Rect(left.x, left.y + 52f, left.width, left.height - 52f);
             switch (tab)
             {
@@ -175,7 +190,7 @@ namespace RachaBrasil.Game
                 else App.Toast(reason, UiTheme.Red);
             }
 
-            if (Ui.Button(new Rect(rect.xMax - cancelWidth, y, cancelWidth, rect.height), "VOLTAR", ButtonKind.Normal, true, 12))
+            if (Ui.Button(new Rect(rect.xMax - cancelWidth, y, cancelWidth, rect.height), "VOLTAR", ButtonKind.Normal, true, 12, icon: UiIcon.Back))
                 paintPreview = null;
             return rect.height * 2f + 12f;
         }
@@ -278,7 +293,7 @@ namespace RachaBrasil.Game
                 Ui.EndScroll();
             }
 
-            if (Ui.Button(new Rect(inner.x, buttonY, w, 46f), "DINAMÔMETRO", ButtonKind.Primary))
+            if (Ui.Button(new Rect(inner.x, buttonY, w, 46f), "DINAMÔMETRO", ButtonKind.Primary, true, 17, UiIcon.Gauge))
                 App.Push(new DynoScreen(build, workshop.ReferenceTrack, workshop.IsSandbox ? "Modo livre" : "Carreira"));
         }
 
@@ -290,22 +305,28 @@ namespace RachaBrasil.Game
         {
             // ---- grupos (motor, cabeçote...) e, abaixo, os componentes do grupo escolhido
             const float chipHeight = 40f;
+            const float groupHeight = 56f;
             const float gap = 6f;
             int groupCount = GameEnumExtensions.PartGroupCount;
             float groupWidth = (rect.width - gap * (groupCount - 1)) / groupCount;
             for (int i = 0; i < groupCount; i++)
             {
                 var chipGroup = (PartGroup)i;
-                var chip = new Rect(rect.x + i * (groupWidth + gap), rect.y, groupWidth, chipHeight);
-                if (Ui.Button(chip, GroupChipName(chipGroup), chipGroup == group ? ButtonKind.Selected : ButtonKind.Normal, true,
-                        chip.width < 110f ? 11 : 13))
+                // Ícone em cima e nome embaixo: sete grupos lado a lado não têm largura para os dois na mesma linha.
+                var chip = new Rect(rect.x + i * (groupWidth + gap), rect.y, groupWidth, groupHeight);
+                bool current = chipGroup == group;
+                if (Ui.Button(chip, "", current ? ButtonKind.Selected : ButtonKind.Normal))
                     SelectSlot(chipGroup.Slots()[0]);
+                Ui.Icon(new Rect(chip.x + (chip.width - 24f) * 0.5f, chip.y + 5f, 24f, 24f), GroupIcon(chipGroup),
+                    current ? UiTheme.Yellow : UiTheme.TextDim);
+                Ui.Label(new Rect(chip.x + 2f, chip.y + 30f, chip.width - 4f, 18f), GroupChipName(chipGroup), chip.width < 110f ? 11 : 12,
+                    UiTheme.Text, TextAnchor.MiddleCenter);
                 DrawConditionBar(chip, WorstCondition(chipGroup.Slots()));
             }
 
             PartSlot[] slots = group.Slots();
             float slotWidth = (rect.width - gap * (slots.Length - 1)) / slots.Length;
-            float slotY = rect.y + chipHeight + gap;
+            float slotY = rect.y + groupHeight + gap;
             for (int i = 0; i < slots.Length; i++)
             {
                 PartSlot chipSlot = slots[i];
@@ -474,7 +495,7 @@ namespace RachaBrasil.Game
                     offer.canInstall && affordable, 15))
                 Install(part);
 
-            if (saleValue > 0 && Ui.Button(new Rect(bx, rect.y + 52f, 90f, 42f), "VENDER", ButtonKind.Quiet, true, 13))
+            if (saleValue > 0 && Ui.Button(new Rect(bx, rect.y + 52f, 90f, 42f), "VENDER", ButtonKind.Quiet, true, 13, icon: UiIcon.Cash))
             {
                 PartData chosen = part;
                 App.Confirm("Vender " + part.displayName + "?", "A peça guardada vale " + Money(saleValue) + " usada.", "VENDER",
@@ -594,7 +615,7 @@ namespace RachaBrasil.Game
             int price = workshop.GetSpecialOrderPrice(slot, false);
             Ui.Label(new Rect(bx, rect.y + 8f, 208f, 24f), workshop.IsSandbox ? "Livre" : "a partir de " + Money(price), 15,
                 price <= workshop.Money ? UiTheme.Green : UiTheme.Red, TextAnchor.MiddleRight);
-            if (Ui.Button(new Rect(rect.xMax - 220f, rect.y + 52f, 208f, 42f), "CONFIGURAR", ButtonKind.Primary, true, 15))
+            if (Ui.Button(new Rect(rect.xMax - 220f, rect.y + 52f, 208f, 42f), "CONFIGURAR", ButtonKind.Primary, true, 15, icon: UiIcon.Sliders))
                 OpenSpecialOrder();
         }
 
@@ -688,7 +709,7 @@ namespace RachaBrasil.Game
             int price = stored || workshop.IsSandbox ? 0 : custom.GetPrice(build.car);
             bool affordable = price <= workshop.Money;
             float by = rect.yMax - 58f;
-            if (Ui.Button(new Rect(x, by, 160f, 46f), "VOLTAR", ButtonKind.Quiet, true, 15))
+            if (Ui.Button(new Rect(x, by, 160f, 46f), "VOLTAR", ButtonKind.Quiet, true, 15, icon: UiIcon.Back))
                 specialOpen = false;
 
             string action = installed ? "É A QUE ESTÁ NO CARRO"
@@ -1101,7 +1122,7 @@ namespace RachaBrasil.Game
                         ? "Injeção, ignição, 2-step, compensações por tempo, pressão por marcha e shift light."
                         : "Injeção, ignição, 2-step, pressão de largada e shift light."), 12, UiTheme.TextDim, TextAnchor.MiddleLeft,
                     false);
-                if (Ui.Button(new Rect(rect.xMax - 282f, rect.y + 7f, 270f, rect.height - 14f), "ABRIR OS MAPAS", ButtonKind.Primary, true, 15))
+                if (Ui.Button(new Rect(rect.xMax - 282f, rect.y + 7f, 270f, rect.height - 14f), "ABRIR OS MAPAS", ButtonKind.Primary, true, 15, icon: UiIcon.Chip))
                     App.Push(new EcuScreen(workshop));
             }
             else
@@ -1209,7 +1230,7 @@ namespace RachaBrasil.Game
                 {
                     Ui.Label(new Rect(row.xMax - 220f, row.y + 36f, 208f, 44f), "EM USO", 16, UiTheme.Green, TextAnchor.MiddleCenter);
                 }
-                else if (Ui.Button(new Rect(row.xMax - 220f, row.y + 36f, 208f, 44f), "ABASTECER", ButtonKind.Primary, usable, 15))
+                else if (Ui.Button(new Rect(row.xMax - 220f, row.y + 36f, 208f, 44f), "ABASTECER", ButtonKind.Primary, usable, 15, icon: UiIcon.Drop))
                 {
                     if (workshop.SetFuel(fuel.type, out reason)) App.Toast("Tanque com " + fuel.displayName + ".", UiTheme.Green);
                     else App.Toast(reason, UiTheme.Red);
@@ -1256,7 +1277,7 @@ namespace RachaBrasil.Game
                 bool needs = condition < 0.999f;
                 string label = !needs ? "INTEIRO" : (cost > 0 ? "REPARAR " + Money(cost) : "REPARAR");
                 if (Ui.Button(new Rect(row.xMax - 212f, row.y + 9f, 200f, 44f), label, condition <= 0f ? ButtonKind.Primary : ButtonKind.Normal,
-                        needs && cost <= workshop.Money, 14))
+                        needs && cost <= workshop.Money, 14, icon: UiIcon.Wrench))
                 {
                     string reason;
                     if (workshop.Repair(partSlot, out reason)) App.Toast(UiWidgets.ShortSlot(partSlot) + " como novo.", UiTheme.Green);
@@ -1278,7 +1299,7 @@ namespace RachaBrasil.Game
                     : "Cada puxada gasta as peças; exagero no acerto gasta mais. Peça com 0% está quebrada e o carro não corre.", 12,
                 UiTheme.TextFaint, TextAnchor.MiddleLeft, false);
             if (Ui.Button(new Rect(rect.xMax - 320f, by, 320f, 50f), anything ? "REVISÃO COMPLETA" + (total > 0 ? " · " + Money(total) : "") : "CARRO INTEIRO",
-                    ButtonKind.Primary, anything && total <= workshop.Money, 16))
+                    ButtonKind.Primary, anything && total <= workshop.Money, 16, icon: UiIcon.Wrench))
             {
                 string reason;
                 if (workshop.RepairAll(out reason)) App.Toast("Revisão feita: carro zerado.", UiTheme.Green);

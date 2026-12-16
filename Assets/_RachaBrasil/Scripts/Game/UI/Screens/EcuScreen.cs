@@ -422,14 +422,18 @@ namespace RachaBrasil.Game
             Ui.Box(rect, back);
             Ui.Box(new Rect(rect.x, rect.y, rect.width, 4f), color);
 
-            float icon = Mathf.Min(56f, rect.height - 60f);
-            var iconRect = new Rect(rect.x + (rect.width - icon) * 0.5f, rect.y + 16f, icon, icon);
+            // Os textos quebram em quantas linhas precisarem: o ícone cede a altura que sobrar.
+            float textWidth = rect.width - 16f;
+            float titleHeight = Mathf.Max(22f, Ui.TextHeight(title, 14, textWidth));
+            float hintHeight = Mathf.Max(18f, Ui.TextHeight(hint, 11, textWidth, false));
+            float icon = Mathf.Clamp(rect.height - titleHeight - hintHeight - 30f, 26f, 56f);
+            var iconRect = new Rect(rect.x + (rect.width - icon) * 0.5f, rect.y + 14f, icon, icon);
             Ui.Box(iconRect, color);
-            Ui.Label(iconRect, glyph, 15, UiTheme.Text, TextAnchor.MiddleCenter);
+            Ui.Label(iconRect, glyph, icon < 40f ? 12 : 15, UiTheme.Text, TextAnchor.MiddleCenter);
 
-            Ui.Label(new Rect(rect.x + 8f, iconRect.yMax + 6f, rect.width - 16f, 22f), title, 14, UiTheme.Text, TextAnchor.MiddleCenter);
-            Ui.Label(new Rect(rect.x + 8f, iconRect.yMax + 28f, rect.width - 16f, 18f), hint, 11, UiTheme.TextDim, TextAnchor.MiddleCenter,
-                false);
+            Ui.Label(new Rect(rect.x + 8f, iconRect.yMax + 4f, textWidth, titleHeight), title, 14, UiTheme.Text, TextAnchor.MiddleCenter);
+            Ui.Label(new Rect(rect.x + 8f, iconRect.yMax + 4f + titleHeight, textWidth, hintHeight), hint, 11, UiTheme.TextDim,
+                TextAnchor.MiddleCenter, false);
             return Ui.Clicked(rect);
         }
 
@@ -533,7 +537,7 @@ namespace RachaBrasil.Game
 
             Ui.EndScroll();
 
-            if (Ui.Button(new Rect(rect.x, rect.yMax - 46f, 200f, 44f), "‹ MENU", ButtonKind.Normal, true, 14)) page = Page.Menu;
+            if (Ui.Button(new Rect(rect.x, rect.yMax - 46f, 200f, 44f), "MENU", ButtonKind.Normal, true, 14, icon: UiIcon.Back)) page = Page.Menu;
         }
 
         private static string EditorTitle(Editor editor)
@@ -1176,7 +1180,7 @@ namespace RachaBrasil.Game
                 else CloseEditor();
             }
 
-            if (Ui.Button(new Rect(rect.xMax - width, rect.y, width, rect.height), "SALVAR", ButtonKind.Primary, true, 15))
+            if (Ui.Button(new Rect(rect.xMax - width, rect.y, width, rect.height), "SALVAR", ButtonKind.Primary, true, 15, icon: UiIcon.Check))
                 SaveEdit();
         }
 
@@ -1422,7 +1426,7 @@ namespace RachaBrasil.Game
                 y += height + 5f;
             }
 
-            if (Ui.Button(new Rect(inner.x, buttonY, w, 44f), "DINAMÔMETRO", ButtonKind.Normal, true, 15))
+            if (Ui.Button(new Rect(inner.x, buttonY, w, 44f), "DINAMÔMETRO", ButtonKind.Normal, true, 15, icon: UiIcon.Gauge))
                 App.Push(new DynoScreen(build, workshop.ReferenceTrack, workshop.IsSandbox ? "Modo livre" : "Carreira"));
         }
 

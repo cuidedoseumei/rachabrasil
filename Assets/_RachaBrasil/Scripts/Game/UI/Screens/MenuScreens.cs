@@ -29,33 +29,49 @@ namespace RachaBrasil.Game
         public override void Draw()
         {
             Rect safe = Ui.Safe;
-            float left = safe.x + Mathf.Max(28f, (safe.width - 1280f) * 0.5f + 28f);
-            float columnWidth = Mathf.Min(430f, safe.width * 0.42f);
+            bool large = UiScale.Large;
+            float left = safe.x + Mathf.Max(large ? 20f : 28f, (safe.width - 1280f) * 0.5f + 28f);
+            float columnWidth = Mathf.Min(large ? 470f : 430f, safe.width * 0.42f);
 
-            Ui.Box(new Rect(0f, 0f, Ui.Width, 150f), UiTheme.PanelDark);
-            Ui.Box(new Rect(0f, 150f, Ui.Width, 4f), UiTheme.Yellow);
-            Ui.Label(new Rect(left, 22f, 760f, 76f), "RACHA BRASIL", 62, UiTheme.Yellow);
-            Ui.Label(new Rect(left + 4f, 98f, 760f, 30f), "ARRANCADA · 201 m e 402 m · DO CARRO DE RUA AO BÓLIDO", 16, UiTheme.TextDim);
+            // Faixa do título: alta no computador; no celular, uma linha só, com o lema à direita.
+            float bar = large ? 66f : 150f;
+            Ui.Box(new Rect(0f, 0f, Ui.Width, bar), UiTheme.PanelDark);
+            Ui.Box(new Rect(0f, bar, Ui.Width, 4f), UiTheme.Yellow);
+            if (large)
+            {
+                Ui.Label(new Rect(left, 4f, 460f, 58f), "RACHA BRASIL", 44, UiTheme.Yellow);
+                Ui.Label(new Rect(left + 380f, 20f, safe.xMax - 20f - left - 380f, 30f),
+                    "ARRANCADA · 201 m e 402 m · DO CARRO DE RUA AO BÓLIDO", 15, UiTheme.TextDim, TextAnchor.MiddleRight);
+            }
+            else
+            {
+                Ui.Label(new Rect(left, 22f, 760f, 76f), "RACHA BRASIL", 62, UiTheme.Yellow);
+                Ui.Label(new Rect(left + 4f, 98f, 760f, 30f), "ARRANCADA · 201 m e 402 m · DO CARRO DE RUA AO BÓLIDO", 16, UiTheme.TextDim);
+            }
 
-            float y = 176f;
-            const float height = 68f;
-            const float gap = 10f;
+            float top = bar + (large ? 16f : 26f);
+            float y = top;
+            float height = large ? 76f : 68f;
+            float gap = large ? 8f : 10f;
 
             string careerLine = Profile == null
                 ? "Comece com " + Money(EconomyRules.StartingMoney) + " e um nacional velho"
                 : Money(Profile.money) + " · Degrau " + Career.CurrentTier + " — " + CareerEvents.TierName(Career.CurrentTier);
-            if (MenuButton(new Rect(left, y, columnWidth, height), Profile == null ? "CARREIRA" : "CONTINUAR CARREIRA", careerLine, ButtonKind.Primary))
+            if (MenuButton(new Rect(left, y, columnWidth, height), Profile == null ? "CARREIRA" : "CONTINUAR CARREIRA", careerLine,
+                    ButtonKind.Primary, UiIcon.Trophy))
             {
                 if (Profile == null) App.Push(new NewCareerScreen());
                 else App.Push(new CareerHubScreen());
             }
 
             y += height + gap;
-            if (MenuButton(new Rect(left, y, columnWidth, height), "CORRIDA RÁPIDA", "Qualquer carro, qualquer pista, sem gastar nada", ButtonKind.Normal))
+            if (MenuButton(new Rect(left, y, columnWidth, height), "CORRIDA RÁPIDA", "Qualquer carro, qualquer pista, sem gastar nada",
+                    ButtonKind.Normal, UiIcon.Bolt))
                 App.Push(new QuickRaceScreen());
 
             y += height + gap;
-            if (MenuButton(new Rect(left, y, columnWidth, height), "DINAMÔMETRO", "Monte o carro livremente e meça cv e kgfm", ButtonKind.Normal))
+            if (MenuButton(new Rect(left, y, columnWidth, height), "DINAMÔMETRO", "Monte o carro livremente e meça cv e kgfm",
+                    ButtonKind.Normal, UiIcon.Gauge))
             {
                 CarBuild build = App.GetSandboxCar(App.Data.quickRace.carId);
                 App.Push(new WorkshopScreen(build, null, "OFICINA LIVRE"));
@@ -63,19 +79,23 @@ namespace RachaBrasil.Game
             }
 
             y += height + gap;
-            if (MenuButton(new Rect(left, y, columnWidth, height), "MULTIPLAYER", "Desafios contra fantasmas · tempo real em breve", ButtonKind.Normal))
+            if (MenuButton(new Rect(left, y, columnWidth, height), "MULTIPLAYER", "Desafios contra fantasmas · tempo real em breve",
+                    ButtonKind.Normal, UiIcon.People))
                 App.Push(new MultiplayerScreen());
 
             y += height + gap;
-            if (MenuButton(new Rect(left, y, columnWidth, height), "OPÇÕES", "Câmbio automático, botões de toque, som, save", ButtonKind.Normal))
+            if (MenuButton(new Rect(left, y, columnWidth, height), "OPÇÕES", "Câmbio automático, botões de toque, som, save",
+                    ButtonKind.Normal, UiIcon.Gear))
                 App.Push(new SettingsScreen());
 
+            float noteY = Ui.Height - (large ? 28f : 46f);
+
             // ---- vitrine à direita
-            float showX = left + columnWidth + 40f;
-            float showWidth = Mathf.Min(safe.xMax - 28f, left + 1224f) - showX;
+            float showX = left + columnWidth + (large ? 16f : 40f);
+            float showWidth = Mathf.Min(safe.xMax - (large ? 20f : 28f), left + 1224f) - showX;
             if (showWidth > 260f && showcase != null)
             {
-                var panel = new Rect(showX, 176f, showWidth, 380f);
+                var panel = new Rect(showX, top, showWidth, large ? y + height - top : 380f);
                 Ui.Panel(panel);
                 Ui.Box(new Rect(panel.x, panel.yMax - 96f, panel.width, 96f), UiTheme.PanelDark);
                 Ui.Box(new Rect(panel.x, panel.yMax - 100f, panel.width, 4f), new Color(1f, 1f, 1f, 0.12f));
@@ -89,24 +109,26 @@ namespace RachaBrasil.Game
 
                 if (Profile != null)
                 {
-                    Ui.Label(new Rect(panel.x, panel.yMax + 12f, panel.width, 22f),
+                    Ui.Label(new Rect(panel.x, large ? noteY : panel.yMax + 12f, panel.width, 22f),
                         Profile.playerName + " · " + Profile.stats.wins + " vitórias em " + Profile.stats.races + " corridas", 14,
                         UiTheme.TextDim, TextAnchor.MiddleRight, false);
                 }
             }
 
             // ---- avisos do save e saída
-            float noteY = Ui.Height - 46f;
             if (App.LoadWarnings.Count > 0)
                 Ui.Label(new Rect(left, noteY - 26f, safe.width - 56f, 22f), "Aviso: " + App.LoadWarnings[0], 13, UiTheme.Orange,
                     TextAnchor.MiddleLeft, false);
 
-            Ui.Label(new Rect(left, noteY, 600f, 22f), "Etapa 3 · protótipo com arte provisória · " + BuildLabel(), 12, UiTheme.TextFaint,
+            Ui.Label(new Rect(left, noteY, 600f, 22f), (large ? "Protótipo · " : "Etapa 3 · protótipo com arte provisória · ") + BuildLabel(), 12, UiTheme.TextFaint,
                 TextAnchor.MiddleLeft, false);
 
             if (!Application.isMobilePlatform && Application.platform != RuntimePlatform.WebGLPlayer)
             {
-                if (Ui.Button(new Rect(left + columnWidth - 110f, y + height + 14f, 110f, 36f), "SAIR", ButtonKind.Quiet, true, 14))
+                Rect quit = large && Profile == null
+                    ? new Rect(safe.xMax - 130f, noteY - 8f, 110f, 32f)
+                    : new Rect(left + columnWidth - 110f, large ? noteY - 8f : y + height + 14f, 110f, large ? 32f : 36f);
+                if (Ui.Button(quit, "SAIR", ButtonKind.Quiet, true, 14, UiIcon.Exit))
                     App.Confirm("Sair do jogo", "O progresso já está salvo. Fechar o Racha Brasil?", "SAIR", QuitGame, ButtonKind.Danger);
             }
         }
@@ -135,12 +157,18 @@ namespace RachaBrasil.Game
             Application.Quit();
         }
 
-        private bool MenuButton(Rect rect, string title, string subtitle, ButtonKind kind)
+        private bool MenuButton(Rect rect, string title, string subtitle, ButtonKind kind, UiIcon icon)
         {
             bool clicked = Ui.Button(rect, "", kind);
             bool primary = kind == ButtonKind.Primary;
-            Ui.Label(new Rect(rect.x + 20f, rect.y + 8f, rect.width - 40f, 30f), title, 22, primary ? UiTheme.Dark : UiTheme.Text);
-            Ui.Label(new Rect(rect.x + 20f, rect.y + 37f, rect.width - 40f, 20f), subtitle, 13,
+            bool large = UiScale.Large;
+            float iconSize = large ? 44f : 38f;
+            float textX = rect.x + 18f + iconSize + 16f;
+            float textWidth = rect.xMax - textX - 12f;
+            float mid = rect.y + (rect.height - 3f) * 0.5f;
+            Ui.Icon(new Rect(rect.x + 18f, mid - iconSize * 0.5f, iconSize, iconSize), icon, primary ? UiTheme.Dark : UiTheme.Yellow);
+            Ui.Label(new Rect(textX, mid - (large ? 30f : 27f), textWidth, 30f), title, large ? 24 : 22, primary ? UiTheme.Dark : UiTheme.Text);
+            Ui.Label(new Rect(textX, mid + (large ? 3f : 2f), textWidth, 22f), subtitle, large ? 14 : 13,
                 primary ? new Color(0.25f, 0.2f, 0.05f, 1f) : UiTheme.TextDim, TextAnchor.MiddleLeft, false);
             return clicked;
         }
@@ -162,7 +190,7 @@ namespace RachaBrasil.Game
             App.Header("NOVA CARREIRA");
             Rect area = ContentArea;
             float width = Mathf.Min(area.width, 820f);
-            var panel = new Rect(area.x + (area.width - width) * 0.5f, area.y + 10f, width, 500f);
+            var panel = new Rect(area.x + (area.width - width) * 0.5f, area.y + UiScale.Pick(10f, 0f), width, Mathf.Min(500f, area.height - UiScale.Pick(10f, 0f)));
             Rect inner = Ui.Panel(panel, "DO NACIONAL VELHO AO BÓLIDO");
 
             float y = inner.y;
@@ -184,7 +212,7 @@ namespace RachaBrasil.Game
             int step = Ui.Stepper(new Rect(inner.x + 200f, y, Mathf.Min(420f, inner.width - 200f), 44f), Nicknames[nickname]);
             if (step != 0) nickname = (nickname + step + Nicknames.Length) % Nicknames.Length;
 
-            if (Ui.Button(new Rect(inner.xMax - 300f, panel.yMax - 72f, 300f, 54f), "COMEÇAR A CARREIRA", ButtonKind.Primary))
+            if (Ui.Button(new Rect(inner.xMax - 300f, panel.yMax - 72f, 300f, 54f), "COMEÇAR A CARREIRA", ButtonKind.Primary, icon: UiIcon.Flag))
                 Begin();
         }
 
@@ -221,7 +249,7 @@ namespace RachaBrasil.Game
             var view = new Rect(area.x + (area.width - width) * 0.5f, area.y, width, area.height);
             GameSettings settings = Settings;
 
-            Ui.BeginScroll(view, ref scroll, 850f);
+            Ui.BeginScroll(view, ref scroll, 950f);
             float y = 0f;
             float w = view.width - 12f;
 
@@ -243,12 +271,23 @@ namespace RachaBrasil.Game
             settings.alwaysShowTouchButtons = Ui.Toggle(new Rect(0f, y, w, 50f), "Mostrar os botões de toque no computador",
                 settings.alwaysShowTouchButtons);
             Note(ref y, w, "No celular eles aparecem sempre. No computador, ligue para pilotar com o mouse.");
+            if (!Application.isMobilePlatform)
+            {
+                bool large = Ui.Toggle(new Rect(0f, y, w, 50f), "Interface grande (letras e botões maiores)", settings.largeUi);
+                if (large != settings.largeUi)
+                {
+                    settings.largeUi = large;
+                    App.ApplySettings();
+                }
+
+                Note(ref y, w, "No celular é sempre assim. No computador serve para telas pequenas ou para jogar de longe.");
+            }
 
             Section(ref y, w, "SAVE");
             Ui.Box(new Rect(0f, y, w, 70f), UiTheme.Panel);
             Ui.Label(new Rect(14f, y + 6f, w - 250f, 24f), "Apagar todo o progresso", 16, UiTheme.Text);
             Ui.Label(new Rect(14f, y + 30f, w - 250f, 34f), App.Saves.FilePath, 11, UiTheme.TextFaint, TextAnchor.UpperLeft, false);
-            if (Ui.Button(new Rect(w - 220f, y + 13f, 210f, 44f), "APAGAR SAVE", ButtonKind.Danger))
+            if (Ui.Button(new Rect(w - 220f, y + 13f, 210f, 44f), "APAGAR SAVE", ButtonKind.Danger, icon: UiIcon.Trash))
             {
                 App.Confirm("Apagar o save?",
                     "Carreira, garagem, carros do modo livre, fantasmas e opções serão apagados. Não dá para desfazer.",

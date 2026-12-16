@@ -163,6 +163,10 @@ plataforma: com ele dá para conferir se o `.exe` e o `.apk` em teste saíram do
 | Windows | Build de Teste Windows | Windows Build Support (Mono) | `Builds/WindowsTeste/Racha Brasil.exe` |
 | Android | Build de Teste Android | Android Build Support (com SDK, NDK e OpenJDK) | `Builds/AndroidTeste/RachaBrasil-teste.apk` |
 | Navegador | Build de Teste Web | Web Build Support | `Builds/WebTeste` |
+| Linux | Build de Teste Linux | Linux Build Support (Mono) | `Builds/LinuxTeste/RachaBrasil.x86_64` |
+
+No celular a interface usa letras e botões maiores (tela virtual de 540 de altura em vez de 720). Para ver
+esse mesmo tamanho no computador, ligue "Interface grande" em Opções ou abra o jogo com `-rbInterfaceGrande`.
 
 Pelo terminal, com a CLI da Unity:
 

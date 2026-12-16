@@ -133,30 +133,30 @@ namespace RachaBrasil.Game
             const float gap = 8f;
             bool hasCar = build != null;
 
-            if (Ui.Button(new Rect(rect.x, y, rect.width, height + 8f), "CORRER", ButtonKind.Primary, hasCar, 22))
+            if (Ui.Button(new Rect(rect.x, y, rect.width, height + 8f), "CORRER", ButtonKind.Primary, hasCar, 22, icon: UiIcon.Flag))
                 App.Push(new EventsScreen());
             y += height + 8f + gap;
 
-            if (Ui.Button(new Rect(rect.x, y, rect.width, height), "OFICINA", ButtonKind.Normal, hasCar))
+            if (Ui.Button(new Rect(rect.x, y, rect.width, height), "OFICINA", ButtonKind.Normal, hasCar, icon: UiIcon.Wrench))
                 App.Push(new WorkshopScreen(build, Profile, "OFICINA"));
             y += height + gap;
 
-            if (Ui.Button(new Rect(rect.x, y, rect.width, height), "DINAMÔMETRO", ButtonKind.Normal, hasCar))
+            if (Ui.Button(new Rect(rect.x, y, rect.width, height), "DINAMÔMETRO", ButtonKind.Normal, hasCar, icon: UiIcon.Gauge))
                 App.Push(new DynoScreen(build, referenceTrack, "Carreira"));
             y += height + gap;
 
             float halfWidth = (rect.width - gap) * 0.5f;
             if (Ui.Button(new Rect(rect.x, y, halfWidth, height), "MEUS CARROS (" + Profile.garage.Count + ")", ButtonKind.Normal,
-                    Profile.garage.Count > 0, 15))
+                    Profile.garage.Count > 0, 15, icon: UiIcon.Garage))
                 App.Push(new GarageScreen());
-            if (Ui.Button(new Rect(rect.x + halfWidth + gap, y, halfWidth, height), "CONCESSIONÁRIA", hasCar ? ButtonKind.Normal : ButtonKind.Primary, true, 15))
+            if (Ui.Button(new Rect(rect.x + halfWidth + gap, y, halfWidth, height), "CONCESSIONÁRIA", hasCar ? ButtonKind.Normal : ButtonKind.Primary, true, 15, icon: UiIcon.Cash))
                 App.Push(new DealershipScreen());
             y += height + gap + 4f;
 
             // ---- rede de segurança
             if (hasCar && Career.CanAskHelp(build))
             {
-                if (Ui.Button(new Rect(rect.x, y, rect.width, 46f), "PEDIR SOCORRO AO MECÂNICO", ButtonKind.Success, true, 15))
+                if (Ui.Button(new Rect(rect.x, y, rect.width, 46f), "PEDIR SOCORRO AO MECÂNICO", ButtonKind.Success, true, 15, icon: UiIcon.Wrench))
                 {
                     App.Confirm("Conserto fiado",
                         "O carro está quebrado e o dinheiro não dá para o conserto. O mecânico remenda de graça, mas a peça " +
@@ -169,7 +169,7 @@ namespace RachaBrasil.Game
 
             if (Career.CanDoOddJob)
             {
-                if (Ui.Button(new Rect(rect.x, y, rect.width, 46f), "FAZER UM BICO (+" + Money(EconomyRules.OddJobPay) + ")", ButtonKind.Success, true, 15))
+                if (Ui.Button(new Rect(rect.x, y, rect.width, 46f), "FAZER UM BICO (+" + Money(EconomyRules.OddJobPay) + ")", ButtonKind.Success, true, 15, icon: UiIcon.Cash))
                 {
                     int earned = Career.DoOddJob();
                     App.MarkDirty();
@@ -291,7 +291,7 @@ namespace RachaBrasil.Game
             Ui.Label(new Rect(side.x, side.y + 26f, side.width, 18f), "Degrau " + car.careerTier, 12, UiTheme.TextDim, TextAnchor.MiddleRight, false);
 
             if (Ui.Button(new Rect(side.x, side.yMax - 42f, side.width, 42f), unlocked ? "COMPRAR" : "BLOQUEADO",
-                    ButtonKind.Primary, canBuy, 15))
+                    ButtonKind.Primary, canBuy, 15, icon: UiIcon.Cash))
             {
                 CarData chosen = car;
                 App.Confirm("Comprar " + car.displayName + "?",
@@ -370,18 +370,18 @@ namespace RachaBrasil.Game
 
             float bx = rect.xMax - 366f;
             float by = rect.y + rect.height * 0.5f - 24f;
-            if (Ui.Button(new Rect(bx, by, 150f, 48f), active ? "SELECIONADO" : "SELECIONAR", ButtonKind.Primary, !active, 15))
+            if (Ui.Button(new Rect(bx, by, 150f, 48f), active ? "SELECIONADO" : "SELECIONAR", ButtonKind.Primary, !active, 15, icon: UiIcon.Check))
             {
                 Career.SelectCar(build);
                 App.MarkDirty();
             }
 
-            if (Ui.Button(new Rect(bx + 158f, by, 96f, 48f), "OFICINA", ButtonKind.Normal, true, 14))
+            if (Ui.Button(new Rect(bx + 158f, by, 96f, 48f), "OFICINA", ButtonKind.Normal, true, 14, icon: UiIcon.Wrench))
                 App.Push(new WorkshopScreen(build, Profile, "OFICINA"));
 
             string reason;
             bool canSell = Career.CanSellCar(build, out reason);
-            if (Ui.Button(new Rect(bx + 262f, by, 96f, 48f), "VENDER", ButtonKind.Danger, canSell, 14))
+            if (Ui.Button(new Rect(bx + 262f, by, 96f, 48f), "VENDER", ButtonKind.Danger, canSell, 14, icon: UiIcon.Cash))
             {
                 CarBuild chosen = build;
                 App.Confirm("Vender " + build.car.displayName + "?",
@@ -606,7 +606,7 @@ namespace RachaBrasil.Game
             }
 
             if (Ui.Button(button, canEnter ? "CORRER  ·  " + Money(careerEvent.entryFee + fuelCost + bet) : "NÃO PODE ENTRAR",
-                    ButtonKind.Primary, canEnter, 18))
+                    ButtonKind.Primary, canEnter, 18, icon: UiIcon.Flag))
                 Enter(careerEvent, bet);
         }
 
@@ -747,9 +747,9 @@ namespace RachaBrasil.Game
 
             // ---- botões
             float by = area.yMax - 56f;
-            if (Ui.Button(new Rect(area.xMax - 280f, by, 280f, 54f), "CONTINUAR", ButtonKind.Primary))
+            if (Ui.Button(new Rect(area.xMax - 280f, by, 280f, 54f), "CONTINUAR", ButtonKind.Primary, icon: UiIcon.Play))
                 App.Back();
-            if (Ui.Button(new Rect(area.xMax - 500f, by, 208f, 54f), "IR PARA A OFICINA", ButtonKind.Normal, true, 15))
+            if (Ui.Button(new Rect(area.xMax - 500f, by, 208f, 54f), "IR PARA A OFICINA", ButtonKind.Normal, true, 15, icon: UiIcon.Wrench))
                 App.Replace(new WorkshopScreen(build, Profile, "OFICINA"));
         }
 

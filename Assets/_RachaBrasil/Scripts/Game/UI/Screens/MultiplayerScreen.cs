@@ -142,7 +142,7 @@ namespace RachaBrasil.Game
                 App.MarkDirty();
             }
 
-            if (Ui.Button(new Rect(area.xMax - 124f, area.y, 124f, 42f), "OFICINA", ButtonKind.Normal, true, 14))
+            if (Ui.Button(new Rect(area.xMax - 124f, area.y, 124f, 42f), "OFICINA", ButtonKind.Normal, true, 14, icon: UiIcon.Wrench))
                 App.Push(new WorkshopScreen(car, null, "OFICINA LIVRE"));
 
             tab = Ui.Tabs(new Rect(area.x, area.y + 52f, Mathf.Min(area.width, 620f), 40f), TabNames, tab);
@@ -214,7 +214,7 @@ namespace RachaBrasil.Game
                 challenge.isOwnGhost ? UiTheme.Blue : (challenge.alreadyBeaten ? UiTheme.Green : UiTheme.TextDim), TextAnchor.MiddleRight);
 
             if (Ui.Button(new Rect(rect.xMax - 214f, rect.y + 36f, 200f, 48f), challenge.isOwnGhost ? "CORRER CONTRA MIM" : "DESAFIAR",
-                    ButtonKind.Primary, true, 15))
+                    ButtonKind.Primary, true, 15, icon: UiIcon.Flag))
             {
                 GhostChallenge chosen = challenge;
                 App.SaveNow();

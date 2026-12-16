@@ -33,7 +33,11 @@ namespace RachaBrasil.Game
         }
 
         private const float AutosaveDelaySec = 0.75f;
-        private const float HeaderHeight = 60f;
+        /// <summary>Altura da barra do alto; mais baixa na interface ampliada, onde cada linha de tela vale mais.</summary>
+        private static float HeaderHeight
+        {
+            get { return UiScale.Pick(60f, 50f); }
+        }
 
         private readonly List<GameScreen> stack = new List<GameScreen>();
         private readonly List<Action> navigation = new List<Action>();
@@ -180,11 +184,16 @@ namespace RachaBrasil.Game
             ApplySettings();
         }
 
+        /// <summary>"-rbInterfaceGrande" na linha de comando abre o jogo com a interface de celular (para conferir no computador).</summary>
+        private static readonly bool LargeUiFromCommandLine =
+            System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-rbInterfaceGrande") >= 0;
+
         /// <summary>Passa as opções para os componentes da corrida.</summary>
         public void ApplySettings()
         {
             GameSettings settings = Data.settings;
             RaceInput.alwaysShowTouchButtons = settings.alwaysShowTouchButtons;
+            UiScale.ForceLarge = settings.largeUi || LargeUiFromCommandLine;
             Hud.showLaunchHint = settings.launchHint;
             GameAudio.SfxGain = Mathf.Clamp01(settings.sfxVolume);
             GameAudio.AmbienceGain = Mathf.Clamp01(settings.ambienceVolume);
@@ -338,10 +347,10 @@ namespace RachaBrasil.Game
             get
             {
                 Rect safe = Ui.Safe;
-                float width = Mathf.Min(safe.width - 32f, 1360f);
+                float width = Mathf.Min(safe.width - UiScale.Pick(32f, 20f), 1360f);
                 float x = safe.x + (safe.width - width) * 0.5f;
-                float top = Mathf.Max(safe.y, 0f) + HeaderHeight + 14f;
-                return new Rect(x, top, width, Ui.Height - top - 22f);
+                float top = Mathf.Max(safe.y, 0f) + HeaderHeight + UiScale.Pick(14f, 8f);
+                return new Rect(x, top, width, Ui.Height - top - UiScale.Pick(22f, 8f));
             }
         }
 
@@ -361,7 +370,7 @@ namespace RachaBrasil.Game
             if (showBack)
             {
                 Ui.ClickSound = Sfx.UiBack;
-                if (Ui.Button(new Rect(x, top + 10f, 118f, 38f), "< VOLTAR", ButtonKind.Quiet, true, 15))
+                if (Ui.Button(new Rect(x, top + UiScale.Pick(10f, 5f), 124f, UiScale.Pick(38f, 38f)), "VOLTAR", ButtonKind.Quiet, true, 15, UiIcon.Back))
                 {
                     GameScreen screen = Top;
                     if (screen != null) screen.OnBack();
@@ -369,17 +378,18 @@ namespace RachaBrasil.Game
 
                 Ui.ClickSound = null;
 
-                x += 134f;
+                x += 140f;
             }
 
-            Ui.Label(new Rect(x, top + 6f, area.xMax - x - 260f, subtitle != null ? 30f : 46f), title, 24, UiTheme.Text);
+            float lift = UiScale.Pick(0f, 5f);
+            Ui.Label(new Rect(x, top + 6f - lift, area.xMax - x - 260f, subtitle != null ? 30f : 46f), title, 24, UiTheme.Text);
             if (subtitle != null)
-                Ui.Label(new Rect(x, top + 33f, area.xMax - x - 260f, 20f), subtitle, 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                Ui.Label(new Rect(x, top + 33f - lift - UiScale.Pick(0f, 3f), area.xMax - x - 260f, 20f), subtitle, 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
 
             if (showMoney && Profile != null)
             {
-                Ui.Label(new Rect(area.xMax - 260f, top + 4f, 260f, 20f), "DINHEIRO", 11, UiTheme.TextDim, TextAnchor.MiddleRight);
-                Ui.Label(new Rect(area.xMax - 260f, top + 20f, 260f, 34f), EconomyRules.Money(ShownMoney()), 24,
+                Ui.Label(new Rect(area.xMax - 260f, top + 4f - UiScale.Pick(0f, 3f), 260f, 20f), "DINHEIRO", 11, UiTheme.TextDim, TextAnchor.MiddleRight);
+                Ui.Label(new Rect(area.xMax - 260f, top + 20f - UiScale.Pick(0f, 6f), 260f, 34f), EconomyRules.Money(ShownMoney()), 24,
                     UiTheme.Green, TextAnchor.MiddleRight);
             }
         }
@@ -435,8 +445,9 @@ namespace RachaBrasil.Game
                 // Nos menus o aviso ocupa o lugar do título por um instante: os botões de ação ficam
                 // no pé da tela e não podem ser tapados.
                 Rect area = ContentArea;
-                float left = area.x + (headerHasBack ? 134f : 0f);
-                rect = new Rect(left, Mathf.Max(Ui.Safe.y, 0f) + 5f, area.xMax - left - (headerHasMoney ? 270f : 0f), 48f);
+                float left = area.x + (headerHasBack ? 140f : 0f);
+                rect = new Rect(left, Mathf.Max(Ui.Safe.y, 0f) + UiScale.Pick(5f, 4f), area.xMax - left - (headerHasMoney ? 270f : 0f),
+                    HeaderHeight - UiScale.Pick(12f, 10f));
             }
             else
             {

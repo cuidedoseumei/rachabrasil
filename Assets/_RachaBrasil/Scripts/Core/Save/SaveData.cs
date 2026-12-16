@@ -84,6 +84,8 @@ namespace RachaBrasil.Save
         public bool autoShift;
         /// <summary>Mostrar os botões de toque também no computador.</summary>
         public bool alwaysShowTouchButtons;
+        /// <summary>Interface ampliada (letras e botões maiores) também no computador; no celular é sempre assim.</summary>
+        public bool largeUi;
         /// <summary>Pinheirinho Pro (os três âmbares juntos) nas pistas oficiais da Corrida Rápida.</summary>
         public bool proTree;
         /// <summary>Mostrar o giro recomendado de largada no painel.</summary>

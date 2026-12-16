@@ -487,7 +487,7 @@ namespace RachaBrasil.Game
             }
 
             float by = rect.yMax - 112f;
-            if (Ui.Button(new Rect(inner.x, by, w, 46f), sweeping ? "PUXANDO..." : "PUXAR DE NOVO", ButtonKind.Primary, !sweeping))
+            if (Ui.Button(new Rect(inner.x, by, w, 46f), sweeping ? "PUXANDO..." : "PUXAR DE NOVO", ButtonKind.Primary, !sweeping, icon: UiIcon.Gauge))
                 StartSweep();
 
             if (Ui.Button(new Rect(inner.x, by + 54f, w, 44f), pinned == null ? "FIXAR COMO REFERÊNCIA" : "TROCAR A REFERÊNCIA POR ESTA",

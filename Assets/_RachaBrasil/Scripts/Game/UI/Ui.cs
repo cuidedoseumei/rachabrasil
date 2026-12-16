@@ -107,7 +107,11 @@ namespace RachaBrasil.Game
     /// </summary>
     public sealed class Ui
     {
-        public const float VirtualHeight = 720f;
+        /// <summary>Altura da tela virtual: 720 no computador, menos no celular (ver <see cref="UiScale"/>).</summary>
+        public static float VirtualHeight
+        {
+            get { return UiScale.Height; }
+        }
 
         private const float DragThreshold = 10f;
         private const float RepeatDelay = 0.38f;
@@ -420,11 +424,12 @@ namespace RachaBrasil.Game
         //  CONTROLES
         // =====================================================================
 
-        public bool Button(Rect rect, string text, ButtonKind kind = ButtonKind.Normal, bool enabled = true, int fontSize = 17)
+        public bool Button(Rect rect, string text, ButtonKind kind = ButtonKind.Normal, bool enabled = true, int fontSize = 17,
+            UiIcon icon = UiIcon.None)
         {
             bool hover = enabled && Hover(rect);
             bool down = enabled && Pressing(rect);
-            DrawButton(rect, text, kind, enabled, hover, down, fontSize);
+            DrawButton(rect, text, kind, enabled, hover, down, fontSize, icon);
             if (!enabled || !Clicked(rect)) return false;
             Emit(ClickSound ?? (kind == ButtonKind.Primary || kind == ButtonKind.Success ? Sfx.UiConfirm : Sfx.UiClick));
             return true;
@@ -448,7 +453,20 @@ namespace RachaBrasil.Game
             return true;
         }
 
-        private void DrawButton(Rect rect, string text, ButtonKind kind, bool enabled, bool hover, bool down, int fontSize)
+        /// <summary>Desenha um ícone (ver <see cref="UiIcons"/>) pintado com a cor dada.</summary>
+        public void Icon(Rect rect, UiIcon icon, Color color)
+        {
+            Image(rect, UiIcons.Get(icon), color);
+        }
+
+        /// <summary>Cor do texto de um botão desse tipo (para quem desenha o conteúdo por conta própria).</summary>
+        public static Color ButtonTextColor(ButtonKind kind)
+        {
+            return kind == ButtonKind.Primary ? UiTheme.Dark : UiTheme.Text;
+        }
+
+        private void DrawButton(Rect rect, string text, ButtonKind kind, bool enabled, bool hover, bool down, int fontSize,
+            UiIcon icon = UiIcon.None)
         {
             Color back;
             Color fore = UiTheme.Text;
@@ -496,7 +514,31 @@ namespace RachaBrasil.Game
             else Box(new Rect(rect.x, rect.yMax - 3f, rect.width, 3f), new Color(0f, 0f, 0f, 0.22f));
 
             float push = down ? 1f : 0f;
-            Label(new Rect(rect.x + 4f, rect.y + push, rect.width - 8f, rect.height - 2f), text, fontSize, fore, TextAnchor.MiddleCenter);
+            if (icon == UiIcon.None)
+            {
+                Label(new Rect(rect.x + 4f, rect.y + push, rect.width - 8f, rect.height - 2f), text, fontSize, fore, TextAnchor.MiddleCenter);
+                return;
+            }
+
+            // Ícone à esquerda do texto, os dois centrados juntos; sem texto (ou sem espaço), só o ícone.
+            float size = Mathf.Min(rect.height - 12f, Mathf.Max(18f, fontSize * 1.45f));
+            float textWidth = string.IsNullOrEmpty(text) ? 0f : TextWidth(text, fontSize);
+            const float gap = 8f;
+            if (textWidth <= 0f || size + gap + textWidth > rect.width - 8f)
+            {
+                if (textWidth > 0f && textWidth <= rect.width - 8f)
+                {
+                    Label(new Rect(rect.x + 4f, rect.y + push, rect.width - 8f, rect.height - 2f), text, fontSize, fore, TextAnchor.MiddleCenter);
+                    return;
+                }
+
+                Icon(new Rect(rect.x + (rect.width - size) * 0.5f, rect.y + (rect.height - 2f - size) * 0.5f + push, size, size), icon, fore);
+                return;
+            }
+
+            float x = rect.x + (rect.width - (size + gap + textWidth)) * 0.5f;
+            Icon(new Rect(x, rect.y + (rect.height - 2f - size) * 0.5f + push, size, size), icon, fore);
+            Label(new Rect(x + size + gap, rect.y + push, textWidth + 4f, rect.height - 2f), text, fontSize, fore, TextAnchor.MiddleLeft);
         }
 
         /// <summary>Linha com rótulo à esquerda e chave liga/desliga à direita. Devolve o novo valor.</summary>
@@ -561,13 +603,14 @@ namespace RachaBrasil.Game
         }
 
         /// <summary>Fileira de abas. Devolve o índice escolhido.</summary>
-        public int Tabs(Rect rect, string[] labels, int selected, float gap = 6f)
+        public int Tabs(Rect rect, string[] labels, int selected, float gap = 6f, UiIcon[] icons = null)
         {
             float width = (rect.width - gap * (labels.Length - 1)) / labels.Length;
             for (int i = 0; i < labels.Length; i++)
             {
                 var tab = new Rect(rect.x + i * (width + gap), rect.y, width, rect.height);
-                if (Button(tab, labels[i], i == selected ? ButtonKind.Selected : ButtonKind.Normal, true, 15)) selected = i;
+                if (Button(tab, labels[i], i == selected ? ButtonKind.Selected : ButtonKind.Normal, true, 15,
+                        icons != null && i < icons.Length ? icons[i] : UiIcon.None)) selected = i;
             }
 
             return selected;

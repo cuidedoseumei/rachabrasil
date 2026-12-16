@@ -17,7 +17,10 @@ namespace RachaBrasil.Game
     /// </summary>
     public sealed class RaceHud : MonoBehaviour
     {
-        private const float VirtualHeight = 720f;
+        private static float VirtualHeight
+        {
+            get { return UiScale.Height; }
+        }
 
         [SerializeField] private DragRaceManager raceManager;
         [SerializeField] private RaceInput input;
@@ -196,8 +199,13 @@ namespace RachaBrasil.Game
             }
             else
             {
-                DrawHeader(session);
-                DrawProgress(session);
+                // Na interface ampliada o painel de resultado ocupa a tela de cima a baixo.
+                if (!session.IsFinished || !UiScale.Large)
+                {
+                    DrawHeader(session);
+                    DrawProgress(session);
+                }
+
                 if (session.IsFinished)
                 {
                     DrawResult(session);
@@ -206,7 +214,7 @@ namespace RachaBrasil.Game
                 {
                     DrawTree(session);
                     DrawInstruction(session);
-                    DrawDashboard(session);
+                    DrawDashboardScaled(session);
                     DrawTireBar(session);
                     DrawHealthBar(session);
                     DrawLaunchBoostWarning(session);
@@ -241,8 +249,8 @@ namespace RachaBrasil.Game
         /// <summary>Tira no alto com a posição dos dois carros até a linha de chegada.</summary>
         private void DrawProgress(DragRaceSession session)
         {
-            float x0 = virtualWidth * 0.5f - 250f;
-            const float width = 500f;
+            float width = UiScale.Pick(500f, 420f);
+            float x0 = TopCenterX(width * 0.5f + 8f) - width * 0.5f;
             const float y = 16f;
             Box(new Rect(x0 - 8f, y - 6f, width + 16f, 24f), new Color(0f, 0f, 0f, 0.55f));
             Box(new Rect(x0, y + 5f, width, 2f), new Color(1f, 1f, 1f, 0.5f));
@@ -349,11 +357,44 @@ namespace RachaBrasil.Game
                     break;
             }
 
-            float x = virtualWidth * 0.5f - 290f;
+            // Na interface ampliada a instrução quebra em duas linhas numa caixa mais estreita.
+            float boxWidth = UiScale.Pick(580f, 436f);
+            float boxHeight = UiScale.Pick(54f, 72f);
+            float x = TopCenterX(boxWidth * 0.5f) - boxWidth * 0.5f;
             const float y = 40f;
-            Box(new Rect(x, y, 580f, 54f), new Color(0f, 0f, 0f, 0.5f));
-            Text(new Rect(x, y + 2f, 580f, 24f), title, 17, new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleCenter);
-            Text(new Rect(x, y + 26f, 580f, 24f), line, 15, Color.white, TextAnchor.MiddleCenter);
+            Box(new Rect(x, y, boxWidth, boxHeight), new Color(0f, 0f, 0f, 0.5f));
+            Text(new Rect(x, y + 2f, boxWidth, 24f), title, 17, new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleCenter);
+            Text(new Rect(x + 8f, y + 26f, boxWidth - 16f, boxHeight - 30f), line, 15, Color.white, TextAnchor.MiddleCenter);
+        }
+
+        /// <summary>
+        /// Na interface ampliada o conta-giros cresceria junto e taparia o carro: ele é desenhado
+        /// reduzido (em torno do pé da tela), ficando só um pouco maior do que no computador.
+        /// </summary>
+        private void DrawDashboardScaled(DragRaceSession session)
+        {
+            if (!UiScale.Large)
+            {
+                DrawDashboard(session);
+                return;
+            }
+
+            const float shrink = 0.84f;
+            Matrix4x4 saved = GUI.matrix;
+            var pivot = new Vector3(virtualWidth * 0.5f, VirtualHeight, 0f);
+            GUI.matrix = saved * Matrix4x4.Translate(pivot) * Matrix4x4.Scale(new Vector3(shrink, shrink, 1f)) * Matrix4x4.Translate(-pivot);
+            DrawDashboard(session);
+            GUI.matrix = saved;
+        }
+
+        /// <summary>
+        /// Centro da faixa do alto (tira de posição e instrução). Na interface ampliada a tela virtual
+        /// é mais estreita: a faixa anda para a direita para não ficar embaixo do quadro da pista.
+        /// </summary>
+        private float TopCenterX(float halfWidth)
+        {
+            float cx = virtualWidth * 0.5f;
+            return UiScale.Large ? Mathf.Max(cx, safeLeft + 12f + 330f + 14f + halfWidth) : cx;
         }
 
         private void DrawDashboard(DragRaceSession session)
@@ -648,8 +689,7 @@ namespace RachaBrasil.Game
             RaceResult result = session.Result;
             if (result == null) return;
 
-            float cx = ResultLayout.PanelCenterX(virtualWidth);
-            var panel = new Rect(cx - 400f, 96f, 800f, 470f);
+            Rect panel = ResultLayout.Panel(virtualWidth, VirtualHeight, safeLeft, safeRight);
             Box(panel, new Color(0f, 0f, 0f, 0.86f));
             Box(new Rect(panel.x, panel.y, panel.width, 4f), result.playerWon ? new Color(0.3f, 1f, 0.45f) : new Color(1f, 0.35f, 0.3f));
 
@@ -663,8 +703,8 @@ namespace RachaBrasil.Game
             LaneResult mine = result.Player;
             LaneResult theirs = result.Opponent;
             float labelX = panel.x + 40f;
-            float mineX = panel.x + 330f;
-            float theirsX = panel.x + 560f;
+            float mineX = panel.x + panel.width * 0.4125f;
+            float theirsX = panel.x + panel.width * 0.70f;
             float y = panel.y + 78f;
 
             Text(new Rect(mineX, y, 220f, 24f), mine.driverName, 17, new Color(0.45f, 0.8f, 1f), TextAnchor.MiddleLeft);
@@ -702,10 +742,12 @@ namespace RachaBrasil.Game
 
         private void Row(string label, string mine, string theirs, float labelX, float mineX, float theirsX, ref float y)
         {
-            Text(new Rect(labelX, y, 280f, 26f), label, 16, new Color(0.8f, 0.8f, 0.8f), TextAnchor.MiddleLeft);
-            Text(new Rect(mineX, y, 220f, 26f), mine, 18, Color.white, TextAnchor.MiddleLeft);
-            if (theirs != null) Text(new Rect(theirsX, y, 220f, 26f), theirs, 18, Color.white, TextAnchor.MiddleLeft);
-            y += 30f;
+            // Na interface ampliada o painel tem a tela inteira de altura: as linhas respiram mais.
+            bool large = UiScale.Large;
+            Text(new Rect(labelX, y, mineX - labelX - 8f, 26f), label, large ? 17 : 16, new Color(0.8f, 0.8f, 0.8f), TextAnchor.MiddleLeft);
+            Text(new Rect(mineX, y, 220f, 26f), mine, large ? 20 : 18, Color.white, TextAnchor.MiddleLeft);
+            if (theirs != null) Text(new Rect(theirsX, y, 220f, 26f), theirs, large ? 20 : 18, Color.white, TextAnchor.MiddleLeft);
+            y += large ? 35f : 30f;
         }
 
         private static string Reaction(LaneResult lane)

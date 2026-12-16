@@ -564,7 +564,7 @@ namespace RachaBrasil.Game
                 DrawCursorValues(new Rect(inner.x, y, w, inner.yMax - 52f - y));
             }
 
-            if (Ui.Button(new Rect(inner.x, inner.yMax - 44f, w, 44f), "SIMULAR PUXADA COM O MAPA ATUAL", ButtonKind.Primary, true, 13))
+            if (Ui.Button(new Rect(inner.x, inner.yMax - 44f, w, 44f), "SIMULAR PUXADA COM O MAPA ATUAL", ButtonKind.Primary, true, 13, icon: UiIcon.Chart))
                 Simulate();
         }
 

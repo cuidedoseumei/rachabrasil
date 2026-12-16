@@ -108,15 +108,23 @@ namespace RachaBrasil.Game
             DrawRace(new Rect(area.x + half + 16f, area.y, half, area.height));
         }
 
+        private float playerScroll;
+        private float playerContent = 420f;
+
         private void DrawPlayer(Rect rect)
         {
             SavedQuickRace choice = Choice;
             CarBuild build = App.GetSandboxCar(choice.carId);
             Rect inner = Ui.Panel(rect, "SEU CARRO");
-            float y = inner.y - 4f;
-            float w = inner.width;
+            // Na interface ampliada o miolo do painel rola (os dois botões do pé ficam sempre à vista).
+            bool large = UiScale.Large;
+            float w = inner.width - (large ? 8f : 0f);
+            float x0 = large ? 0f : inner.x;
+            float y = large ? 0f : inner.y - 4f;
+            if (large)
+                Ui.BeginScroll(new Rect(inner.x, inner.y - 4f, inner.width, rect.yMax - 66f - (inner.y - 4f)), ref playerScroll, playerContent);
 
-            int step = Ui.Stepper(new Rect(inner.x, y, w, 42f), build.car.NameWithYear, true, 17);
+            int step = Ui.Stepper(new Rect(x0, y, w, 42f), build.car.NameWithYear, true, 17);
             if (step != 0)
             {
                 choice.carId = NextCar(choice.carId, step);
@@ -125,12 +133,12 @@ namespace RachaBrasil.Game
             }
 
             y += 50f;
-            float previewHeight = Mathf.Clamp(rect.height - 458f, 90f, 170f);
-            Ui.Box(new Rect(inner.x, y, w, previewHeight), UiTheme.PanelDark);
-            UiWidgets.DrawCar(Ui, new Rect(inner.x + 30f, y + 14f, w - 60f, previewHeight - 28f), build);
+            float previewHeight = large ? Mathf.Clamp(rect.yMax - 66f - (inner.y - 4f) - 284f, 70f, 150f) : Mathf.Clamp(rect.height - 458f, 90f, 170f);
+            Ui.Box(new Rect(x0, y, w, previewHeight), UiTheme.PanelDark);
+            UiWidgets.DrawCar(Ui, new Rect(x0 + 30f, y + 14f, w - 60f, previewHeight - 28f), build);
             y += previewHeight + 6f;
 
-            int paintStep = UiWidgets.PaintStepper(Ui, new Rect(inner.x, y, w, 32f), build.car, build.paintId);
+            int paintStep = UiWidgets.PaintStepper(Ui, new Rect(x0, y, w, 32f), build.car, build.paintId);
             if (paintStep != 0)
             {
                 build.paintId = CarPaints.Step(build.paintId, paintStep); // modo livre: pintura de graça
@@ -140,25 +148,25 @@ namespace RachaBrasil.Game
 
             y += 40f;
 
-            Ui.Label(new Rect(inner.x, y, w, 22f), UiWidgets.SpecLine(build, summary), 15, UiTheme.Text);
+            Ui.Label(new Rect(x0, y, w, 22f), UiWidgets.SpecLine(build, summary), 15, UiTheme.Text);
             y += 24f;
             string setupLine = (build.HasTurbo ? "Turbo " + Num(build.tune.boostBar, 2) + " bar" : "Aspirado") + " · Pneu " +
                                build.TireType.ToLabel() + " · " + FuelDatabase.Get(build.fuel).displayName;
-            Ui.Label(new Rect(inner.x, y, w, 20f), setupLine, 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+            Ui.Label(new Rect(x0, y, w, 20f), setupLine, 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
             y += 22f;
             RunResult run = summary.predictedRun;
-            Ui.Label(new Rect(inner.x, y, w, 20f),
+            Ui.Label(new Rect(x0, y, w, 20f),
                 "Previsão nesta pista: " + (run.finished ? Num(run.elapsedTime, 3) + " s a " + Num(run.trapSpeedKmh, 0) + " km/h" : "não completa") +
                 " · risco de quebra " + UiWidgets.Percent(summary.breakdown.totalRisk), 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
             y += 30f;
 
-            Ui.Label(new Rect(inner.x, y, w, 18f), "PREPARAÇÃO PRONTA (troca as peças e o acerto)", 11, UiTheme.Yellow);
+            Ui.Label(new Rect(x0, y, w, 18f), "PREPARAÇÃO PRONTA (troca as peças e o acerto)", 11, UiTheme.Yellow);
             y += 22f;
             float buttonWidth = (w - 12f) / 3f;
             for (int i = 0; i < Preps.Length; i++)
             {
-                var button = new Rect(inner.x + (i % 3) * (buttonWidth + 6f), y + (i / 3) * 44f, buttonWidth, 38f);
-                if (Ui.Button(button, Preps[i].ToLabel().ToUpper(), ButtonKind.Normal, true, 12))
+                var button = new Rect(x0 + (i % 3) * (buttonWidth + 6f), y + (i / 3) * 44f, buttonWidth, 38f);
+                if (Ui.Button(button, Preps[i].ToLabel().ToUpper(), ButtonKind.Normal, true, large ? 13 : 12))
                 {
                     BuildPresets.Apply(Database, build, Preps[i]);
                     List<BuildWarning> issues = BuildPresets.TuneForTrack(build, Database.GetTrack(choice.trackId),
@@ -173,11 +181,17 @@ namespace RachaBrasil.Game
                 }
             }
 
+            if (large)
+            {
+                playerContent = y + 88f;
+                Ui.EndScroll();
+            }
+
             float by = rect.yMax - 62f;
             float halfWidth = (w - 10f) * 0.5f;
-            if (Ui.Button(new Rect(inner.x, by, halfWidth, 50f), "OFICINA LIVRE", ButtonKind.Normal))
+            if (Ui.Button(new Rect(inner.x, by, halfWidth, 50f), "OFICINA LIVRE", ButtonKind.Normal, true, 17, UiIcon.Wrench))
                 App.Push(new WorkshopScreen(build, null, "OFICINA LIVRE"));
-            if (Ui.Button(new Rect(inner.x + halfWidth + 10f, by, halfWidth, 50f), "DINAMÔMETRO", ButtonKind.Normal))
+            if (Ui.Button(new Rect(inner.x + halfWidth + 10f, by, halfWidth, 50f), "DINAMÔMETRO", ButtonKind.Normal, true, 17, UiIcon.Gauge))
                 App.Push(new DynoScreen(build, Database.GetTrack(choice.trackId), "Modo livre"));
         }
 
@@ -262,7 +276,8 @@ namespace RachaBrasil.Game
                 Ui.Label(new Rect(inner.x, go.y - height - 8f, w, height), blockedReason, 13, UiTheme.Orange, TextAnchor.UpperLeft, false);
             }
 
-            if (Ui.Button(go, blockedReason == null ? "LARGAR" : "NÃO PODE LARGAR", ButtonKind.Primary, blockedReason == null, 24))
+            if (Ui.Button(go, blockedReason == null ? "LARGAR" : "NÃO PODE LARGAR", ButtonKind.Primary, blockedReason == null, 24,
+                    blockedReason == null ? UiIcon.Flag : UiIcon.None))
                 Go();
         }
 
@@ -539,9 +554,11 @@ namespace RachaBrasil.Game
             }
 
             // Botão de pausa: abaixo das barras da esquerda, fora do caminho dos pedais.
-            var pause = new Rect(Ui.Safe.x + 12f, 146f, 86f, 34f);
+            var pause = new Rect(Ui.Safe.x + 12f, 146f, UiScale.Pick(96f, 108f), UiScale.Pick(34f, 40f));
             Ui.Box(pause, new Color(0f, 0f, 0f, 0.5f));
-            Ui.Shadowed(pause, "II  PAUSA", 13, Ui.Hover(pause) ? UiTheme.Yellow : UiTheme.Text, TextAnchor.MiddleCenter);
+            Color pauseColor = Ui.Hover(pause) ? UiTheme.Yellow : UiTheme.Text;
+            Ui.Icon(new Rect(pause.x + 10f, pause.y + (pause.height - 18f) * 0.5f, 18f, 18f), UiIcon.Pause, pauseColor);
+            Ui.Shadowed(new Rect(pause.x + 34f, pause.y, pause.width - 38f, pause.height), "PAUSA", UiScale.Large ? 14 : 13, pauseColor);
             if (Ui.Clicked(pause)) paused = true;
         }
 
@@ -553,7 +570,7 @@ namespace RachaBrasil.Game
             var panel = new Rect(area.x + (area.width - width) * 0.5f, area.y + 60f, width, 260f);
             Rect inner = Ui.Panel(panel, "O CARRO NÃO PODE ENTRAR");
             Ui.Label(new Rect(inner.x, inner.y, inner.width, 120f), startError, 17, UiTheme.Text, TextAnchor.UpperLeft, false);
-            if (Ui.Button(new Rect(inner.xMax - 220f, panel.yMax - 66f, 220f, 50f), "VOLTAR", ButtonKind.Primary))
+            if (Ui.Button(new Rect(inner.xMax - 220f, panel.yMax - 66f, 220f, 50f), "VOLTAR", ButtonKind.Primary, icon: UiIcon.Back))
                 App.Back();
         }
 
@@ -567,12 +584,12 @@ namespace RachaBrasil.Game
             Rect inner = Ui.Panel(panel, "PAUSA");
             float y = inner.y;
 
-            if (Ui.Button(new Rect(inner.x, y, inner.width, 54f), "CONTINUAR", ButtonKind.Primary)) paused = false;
+            if (Ui.Button(new Rect(inner.x, y, inner.width, 54f), "CONTINUAR", ButtonKind.Primary, true, 17, UiIcon.Play)) paused = false;
             y += 62f;
 
             if (!career)
             {
-                if (Ui.Button(new Rect(inner.x, y, inner.width, 48f), "COMEÇAR DE NOVO", ButtonKind.Normal)) StartRace();
+                if (Ui.Button(new Rect(inner.x, y, inner.width, 48f), "COMEÇAR DE NOVO", ButtonKind.Normal, true, 17, UiIcon.Repeat)) StartRace();
                 y += 56f;
             }
 
@@ -584,7 +601,7 @@ namespace RachaBrasil.Game
             }
 
             y += 54f;
-            if (Ui.Button(new Rect(inner.x, y, inner.width, 48f), career ? "DESISTIR DA CORRIDA" : "SAIR DA CORRIDA", ButtonKind.Danger))
+            if (Ui.Button(new Rect(inner.x, y, inner.width, 48f), career ? "DESISTIR DA CORRIDA" : "SAIR DA CORRIDA", ButtonKind.Danger, icon: UiIcon.Exit))
             {
                 if (career)
                 {
@@ -602,6 +619,12 @@ namespace RachaBrasil.Game
 
         private void DrawResultButtons()
         {
+            if (UiScale.Large)
+            {
+                DrawResultButtonsBeside();
+                return;
+            }
+
             // O painel de resultado (RaceHud) vai de y=96 a y=566, com 800 de largura; os botões
             // acompanham o painel quando ele abre espaço para o placar.
             float cx = ResultLayout.PanelCenterX(Ui.Width);
@@ -616,20 +639,60 @@ namespace RachaBrasil.Game
             float logX;
             if (kind == Kind.Career)
             {
-                if (Ui.Button(new Rect(cx - 180f, y, 360f, 56f), "CONTINUAR", ButtonKind.Primary, true, 20)) Leave();
+                if (Ui.Button(new Rect(cx - 180f, y, 360f, 56f), "CONTINUAR", ButtonKind.Primary, true, 20, UiIcon.Play)) Leave();
                 logX = cx + 196f;
             }
             else
             {
-                if (Ui.Button(new Rect(cx - 310f, y, 300f, 56f), "DE NOVO", ButtonKind.Primary, true, 20)) StartRace();
+                if (Ui.Button(new Rect(cx - 310f, y, 300f, 56f), "DE NOVO", ButtonKind.Primary, true, 20, UiIcon.Repeat)) StartRace();
                 if (Ui.Button(new Rect(cx + 10f, y, 300f, 56f), kind == Kind.Challenge ? "VOLTAR AOS DESAFIOS" : "TROCAR CARRO OU PISTA",
                         ButtonKind.Normal, true, 16))
                     Leave();
                 logX = cx + 326f;
             }
 
-            if (HasDatalogger && Ui.Button(new Rect(Mathf.Min(logX, Ui.Width - 196f), y, 180f, 56f), "DATALOGGER", ButtonKind.Normal, true, 16))
+            if (HasDatalogger && Ui.Button(new Rect(Mathf.Min(logX, Ui.Width - 196f), y, 180f, 56f), "DATALOGGER", ButtonKind.Normal, true, 16,
+                    UiIcon.Chart))
                 OpenDatalogger();
+        }
+
+        /// <summary>Interface ampliada: os botões do resultado numa coluna à direita do painel, do pé para cima.</summary>
+        private void DrawResultButtonsBeside()
+        {
+            Rect safe = Ui.Safe;
+            Rect panel = ResultLayout.Panel(Ui.Width, Ui.Height, Mathf.Max(0f, safe.x), Mathf.Max(0f, Ui.Width - safe.xMax));
+            float x = panel.xMax + 12f;
+            float w = ResultLayout.SideButtonsWidth;
+            float y = panel.yMax;
+
+            if (kind == Kind.Career)
+            {
+                y -= 72f;
+                if (Ui.Button(new Rect(x, y, w, 72f), "CONTINUAR", ButtonKind.Primary, true, 22, UiIcon.Play)) Leave();
+            }
+            else
+            {
+                y -= 72f;
+                if (Ui.Button(new Rect(x, y, w, 72f), "DE NOVO", ButtonKind.Primary, true, 22, UiIcon.Repeat)) StartRace();
+                y -= 66f;
+                if (Ui.Button(new Rect(x, y, w, 58f), kind == Kind.Challenge ? "DESAFIOS" : "CARRO OU PISTA", ButtonKind.Normal, true, 17,
+                        kind == Kind.Challenge ? UiIcon.People : UiIcon.Swap))
+                    Leave();
+            }
+
+            if (HasDatalogger)
+            {
+                y -= 66f;
+                if (Ui.Button(new Rect(x, y, w, 58f), "DATALOGGER", ButtonKind.Normal, true, 17, UiIcon.Chart)) OpenDatalogger();
+            }
+
+            if (resultNote != null)
+            {
+                float height = Ui.TextHeight(resultNote, 14, w - 20f) + 16f;
+                y -= height + 8f;
+                Ui.Box(new Rect(x, y, w, height), new Color(0f, 0f, 0f, 0.78f));
+                Ui.Label(new Rect(x + 10f, y + 8f, w - 20f, height - 16f), resultNote, 14, resultNoteColor, TextAnchor.UpperLeft);
+            }
         }
 
         /// <summary>O datalogger é da injeção programável: com a original não há o que ler.</summary>

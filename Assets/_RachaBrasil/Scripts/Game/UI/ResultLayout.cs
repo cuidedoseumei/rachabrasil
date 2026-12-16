@@ -42,6 +42,28 @@ namespace RachaBrasil.Game
             return Beside(width) ? (width - ScoreboardRoom) * 0.5f : width * 0.5f;
         }
 
+        /// <summary>Largura da coluna de botões ao lado do painel, na interface ampliada.</summary>
+        public const float SideButtonsWidth = 264f;
+
+        /// <summary>
+        /// Retângulo do painel de resultado. No computador fica no meio (ou à esquerda do placar), com
+        /// os botões embaixo. Na interface ampliada não sobra altura para os botões embaixo: o painel
+        /// ocupa a tela de cima a baixo e os botões vão numa coluna à direita dele.
+        /// </summary>
+        public static Rect Panel(float width, float height, float safeLeft, float safeRight)
+        {
+            if (!UiScale.Large)
+            {
+                float cx = PanelCenterX(width);
+                return new Rect(cx - PanelWidth * 0.5f, 96f, PanelWidth, 470f);
+            }
+
+            float room = width - safeLeft - safeRight - 24f;
+            float panelWidth = Mathf.Min(PanelWidth, room - SideButtonsWidth - 12f);
+            float x = safeLeft + 12f + Mathf.Max(0f, (room - panelWidth - 12f - SideButtonsWidth) * 0.5f);
+            return new Rect(x, 10f, panelWidth, height - 20f);
+        }
+
         /// <summary>Onde a câmera põe o centro do placar, em fração da largura da tela.</summary>
         public static float Scoreboard01(float width)
         {

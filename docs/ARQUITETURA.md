@@ -902,7 +902,8 @@ compilado. Então:
 - listas rolam com a rodinha ou arrastando com o dedo (arrastar não conta como clique);
 - com um diálogo aberto, a tela de baixo é desenhada com `Ui.Enabled = false` e não reage.
 
-Tudo é medido numa tela virtual de **720 de altura**; a largura acompanha a proporção do aparelho
+Tudo é medido numa tela virtual de **720 de altura** (no celular, ou com a opção "Interface grande", a altura cai
+para até **540** — ver `UiScale` — e tudo fica cerca de 1,33× maior; os ícones dos botões vêm de `UiIcons`); a largura acompanha a proporção do aparelho
 (1280 em 16:9, 960 em 4:3, mais de 1500 em celulares compridos). As telas se ajustam à largura e à área
 segura (`Screen.safeArea`), inclusive o HUD e os botões de toque da corrida.
 
