@@ -48,7 +48,8 @@ namespace RachaBrasil.Tests
         /// <summary>Golzera AP turbo "de rua": turbina média, injeção programável, etanol.</summary>
         public static CarBuild GolzeraTurbo(float boostBar, bool forged, string tireId = "pneu_radial_largo")
         {
-            var parts = new List<string> { "injecao_programavel", "turbina_media", "cambio_forjado", tireId };
+            // Com turbo a embreagem original patina: o Golzera de teste usa a cerâmica.
+            var parts = new List<string> { "injecao_programavel", "turbina_media", "cambio_forjado", "embreagem_ceramica", tireId };
             if (forged) parts.Add("miolo_forjado");
             CarBuild build = Build("golzera_quadrado_ap", parts.ToArray());
             build.fuel = FuelType.Etanol;

@@ -510,7 +510,7 @@ namespace RachaBrasil.Game
             int gears = tune.gearRatios != null ? tune.gearRatios.Length : 0;
             const float rowHeight = 58f;
             const float ecuHeight = 66f;
-            float contentHeight = (8 + gears) * rowHeight + 74f + ecuHeight;
+            float contentHeight = (10 + gears) * rowHeight + 74f + ecuHeight;
 
             Ui.BeginScroll(rect, ref tuneScroll, contentHeight);
             float y = 0f;
@@ -567,6 +567,32 @@ namespace RachaBrasil.Game
                 workshop.SetLaunchBoostRamp(value);
             y += rowHeight;
 
+            // Embreagem deslizante: o que ela segura parada (molas) e no corte (molas + contrapesos).
+            const string clutchWhy = "Só a embreagem multidisco deslizante tem regulagem.";
+            VehicleSpec clutchSpec = summary.spec;
+            string clutchHold = limits.canEditClutch
+                ? "Segura " + Num(CarPhysicsCalculator.ClutchCapacityColdKgfm(clutchSpec, clutchSpec.twoStepRpm), 0) +
+                  " kgfm no giro de largada e " +
+                  Num(CarPhysicsCalculator.ClutchCapacityColdKgfm(clutchSpec, clutchSpec.revLimitRpm), 0) +
+                  " kgfm no corte; o motor faz até " + Num(summary.dyno.peakTorqueKgfm, 0) + " kgfm"
+                : null;
+            if (TuneRow(new Rect(0f, y, width, rowHeight), "Embreagem: pressão base", Num(tune.clutchBasePct, 0) + "%",
+                    limits.canEditClutch
+                        ? "Quanto ela segura na saída. Base demais derruba o motor; de menos patina. " + clutchHold
+                        : null,
+                    tune.clutchBasePct, TuningRules.ClutchBaseMinPct, TuningRules.ClutchBaseMaxPct, 5f, limits.canEditClutch,
+                    clutchWhy, out value))
+                workshop.SetClutchBase(value);
+            y += rowHeight;
+
+            if (TuneRow(new Rect(0f, y, width, rowHeight), "Embreagem: contrapeso", Num(tune.clutchCounterweightG, 0) + " g",
+                    limits.canEditClutch
+                        ? "Aperta conforme o giro sobe: mais peso trava antes e segura motor forte; pesado demais na saída puxa o giro"
+                        : null,
+                    tune.clutchCounterweightG, 0f, TuningRules.ClutchCounterweightMaxG, 2f, limits.canEditClutch, clutchWhy, out value))
+                workshop.SetClutchCounterweight(value);
+            y += rowHeight;
+
             if (TuneRow(new Rect(0f, y, width, rowHeight), "Ponto de ignição", Signed(tune.ignitionTimingDeg, 1, "°"),
                     "Adiantar dá potência e chama detonação; atrasar protege o motor", tune.ignitionTimingDeg, limits.timingMin,
                     limits.timingMax, 0.5f, limits.canEditTiming, "Precisa de injeção programável.", out value))
@@ -600,7 +626,11 @@ namespace RachaBrasil.Game
             {
                 if (workshop.AutoTuneLaunch())
                 {
-                    string tuned = "Two-step regulado em " + Mathf.RoundToInt(build.tune.twoStepRpm) + " rpm" +
+                    string clutchSetting = Num(build.tune.clutchBasePct, 0) + "% de base e " +
+                                           Num(build.tune.clutchCounterweightG, 0) + " g de contrapeso";
+                    string tuned = !TuningRules.HasTwoStep(build)
+                        ? "Embreagem regulada para " + workshop.ReferenceTrack.displayName + ": " + clutchSetting + "."
+                        : "Two-step regulado em " + Mathf.RoundToInt(build.tune.twoStepRpm) + " rpm" +
                                    (workshop.Limits.canEditLaunchBoost
                                        ? " e pressão de largada em " + Num(build.tune.EffectiveLaunchBoostBar, 2) + " bar" +
                                          (build.tune.launchBoostBar > 0f
@@ -609,7 +639,8 @@ namespace RachaBrasil.Game
                                                  : " com rampa de " + Num(build.tune.EffectiveLaunchBoostRampSec, 1) + " s")
                                              : "")
                                        : "") +
-                                   " para " + workshop.ReferenceTrack.displayName + ".";
+                                   " para " + workshop.ReferenceTrack.displayName + "." +
+                                   (workshop.Limits.canEditClutch ? " Embreagem: " + clutchSetting + "." : "");
                     if (workshop.LaunchWithoutTwoStepIsBetter)
                         App.Toast(tuned + " Mas este carro larga " + Num(workshop.LaunchWithoutTwoStepGainSec, 2) +
                                   " s melhor SEM two-step (turbina vazia): na corrida desligue o two-step ([T] ou botão 2-STEP) e largue perto de " +

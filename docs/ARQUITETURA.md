@@ -210,7 +210,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 |---------|------------------|
 | `Scripts/Editor/DatabaseGenerator.cs` | Menu **Racha Brasil**: gerar os assets do catálogo, validar o banco, relatório de balanceamento no Console. Regerar mantém os GUIDs. |
 | `Scripts/Editor/RaceSceneBuilder.cs` | Menu **Racha Brasil > Criar Cena do Jogo** (cria `Jogo.unity` com o `GameApp` e a coloca como primeira cena do build) e **Criar Cena de Corrida (Demo)** (a cena da Etapa 2). |
-| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 56 testes do motor de física: uma garantia de design por teste. |
+| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 59 testes do motor de física: uma garantia de design por teste. |
 | `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
 | `Tests/EditMode/DragRaceSessionTests.cs` | Testes da corrida: fases, pinheirinho, queimada, No Prep, acelerador/freio/paraquedas automáticos, desistência, sintomas de quebra e tirar o pé, desgaste, determinismo. |
 | `Tests/EditMode/CareerAndSaveTests.cs` | 28 testes da Etapa 3: oficina (8), carreira (10), save (7), fantasma e multiplayer (3). |
@@ -260,7 +260,7 @@ O teste `Dyno_EveryStockCar_MatchesFactorySheet` garante isso para os 17 carros 
 | **Cabeçote/Comando** | Original · Comando Bravo · Trabalhado · Competição | Fluxo (+10% / +22% / +34%), desloca a faixa de potência para cima (+500 / +1000 / +1500 rpm), perde torque em baixa, sobe o giro seguro. |
 | **Turbina** | Original (só carro turbo de fábrica) · Pequena · Média · Grande Roletada | Pressão máxima (1,6 / 2,4 / 3,6 bar), vazão máxima em cv (300 / 560 / 1150), fluxo de escape para encher (5000 / 8000 / 11500), tempo de resposta. |
 | **Injeção** | Original · Programável "FuelTéqui FT-300" · Programável Pro "FT-600" | Libera pressão (inclusive a de largada), ponto, corte, two-step e os mapas (seção 5.8); a Pro soma as compensações por tempo e a pressão por marcha; vazão dos bicos (≈135% da potência original / 520 cv / 2600 cv). |
-| **Embreagem** | Original · Cerâmica + Platô Reforçado · Multidisco de Arrancada | Como ela pega na largada (seção 5.2): força na saída (1× / 1,25× / 0,85× o torque do motor no giro do two-step), quão rápido ela fecha (1× / 3× / 0,5× por segundo) e o tranco que passa ao câmbio (1× / 1,5× / 0,6×). Gasta com a energia que patinou. |
+| **Embreagem** | Original · Cerâmica + Platô Reforçado · Multidisco Deslizante de Arrancada | Quanto torque segura (1,5× / 2,6× o torque de fábrica do motor; a deslizante, pressão base + contrapesos, até ~8×), como pega na largada (seção 5.2), o tranco que passa ao câmbio e quanto aguenta de calor. A deslizante é regulada no acerto. Gasta com a energia que patinou. |
 | **Câmbio** | Original · Forjado · Engate Rápido | Torque que aguenta (1× / 2,6× / 4,5×), tempo de troca (original / 0,32 s / 0,09 s sem tirar o pé), libera editar relações. |
 | **Suspensão** | Original · Rosca · Drag com Wheelie Bar | Uso da transferência de peso, o quanto copia pista irregular, barra anti-empinada. |
 | **Pneus** | Rua · Radial · Radial Largo · Slick | Atrito base (rua = do carro / 1,50 / 1,50 / 2,30), dependência do tratamento da pista, largura, pressão ideal, janela de temperatura do burnout, perda ao patinar. |
@@ -335,7 +335,7 @@ aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em toda
 | Cabeçote | √combustível × giro acima do seguro × tempo no corte |
 | Turbina | √combustível × pressão acima de 70% do máximo da turbina |
 | Injeção | combustível corrosivo (metanol, nitrometano) |
-| Embreagem | 1 + energia dissipada patinando na largada / 60 kJ |
+| Embreagem | 1 + energia dissipada patinando (largada e marchas) / 60 kJ |
 | Câmbio | esforço acima de 60% × número de trocas |
 | Suspensão | pista irregular × empinada |
 | Pneus | tempo patinando × burnout passado do ponto × pista No Prep |
@@ -462,10 +462,10 @@ do acerto e o da busca rápida com o pneu do burnout e desligam o two-step se la
 > largar sem two-step nos 19 presets da Corrida Rápida (Uninho incluído), por 0,02 a 0,36 s.
 
 **Embreagem e força de largada.** Ao soltar o two-step na 1ª, a embreagem patina enquanto o motor
-gira acima do giro da roda. O torque que ela passa é
+gira acima do giro da roda. Com pedal (original e cerâmica) o torque que ela passa é
 
 ```
-Tc = pega × torque do motor no giro e na pressão da largada × (giro / giro da largada)^2 × (1 + fechamento × t)
+Tc = mín(capacidade, pega × torque do motor no giro e na pressão da largada × (giro / giro da largada)^2 × (1 + fechamento × t))
 ```
 
 As rodas recebem `Tc`; o motor recebe o que sobra (`I × dω/dt = torque − Tc`). Por isso a pressão do
@@ -473,21 +473,46 @@ two-step vira força: com mais pressão o motor tem mais torque no giro da larga
 mais e, havendo pneu, o carro sai mais forte (Opalão turbo de rua no slick a 3.000 rpm: 0,4 → 0,5 →
 0,8 bar dá 60 pés cada vez melhores). E o motor fica no giro da largada em vez de cair para a lenta
 (antes o giro mínimo decaía exponencialmente e o Opalão ia de 3.100 a 1.640 rpm em 0,6 s). A embreagem
-fecha quando a roda alcança o motor, na troca para a 2ª ou se quebrar. A pega e o fechamento são da
-peça (`PartData.clutchGrab`, `clutchClampPerSec`) e caem com o desgaste como a capacidade das outras
-peças. A embreagem não tem limite de torque dentro da puxada: a escolha é de como ela pega.
+casa quando a roda alcança o motor, na troca de marcha ou se quebrar.
 
-| Embreagem | Pega | Fechamento/s | Tranco | Preço | Melhor para |
+**Capacidade.** Como na vida real (nº de faces × atrito × força do platô × raio), cada embreagem segura um
+torque máximo; o disco é do tamanho do motor de fábrica, então a capacidade é dada em vezes o torque
+nominal do carro e cai com o desgaste (× (0,7 + 0,3·d)). Casada, se o motor fizer mais torque do que ela
+segura, ela solta e patina em qualquer marcha: o giro sobe sem o carro, passa só a capacidade e volta a
+casar quando o motor cai para o giro da roda (`ClutchCapacityKgfm`, `RunState.clutchOverloadTime`).
+Patinando ela esquenta: capacidade ÷ (1 + (energia / E½)²). Uma largada normal (20–100 kJ) quase não
+pesa; patinar a puxada toda (300–1.000 kJ) queima. Medido nos presets: Mexido ≈ 1,1×, Aspirado Forte
+≈ 1,4×, Turbo de Rua 1,5–2,0×, Turbo Forte ≈ 3,2× e Bólido ≈ 5,1× o torque de fábrica.
+
+**Deslizante.** A multidisco de arrancada não tem pedal na largada: aperta pela pressão base das molas
+(20–100%, `TuneSetup.clutchBasePct`) mais os contrapesos (0–60 g, `clutchCounterweightG`), que apertam com
+o quadrado do giro (referência: o corte de fábrica). Base demais derruba o motor na saída; de menos, ela
+patina, esquenta e perde capacidade; contrapeso trava a embreagem conforme o giro sobe e segura o motor
+forte nas marchas. O ajuste de fábrica (50%, 20 g) é um meio-termo que não rende: ela precisa ser
+acertada para o carro e a pista (Acerto; `BuildPresets.TuneClutch` faz uma grade de 10% × 6 g e refina
+com 5% × 2 g, e o "Acertar a largada sozinho" acerta a embreagem antes e depois do two-step). A oficina
+avisa com `EmbreagemSemAcerto` e, quando qualquer embreagem patina fora da largada, `EmbreagemPatinando`.
+
+| Embreagem | Capacidade | Pega / fechamento/s | Tranco | Calor (E½) | Preço |
 |---|---|---|---|---|---|
-| Original | 1,0 | 1,0 | 1,0 | de fábrica | — |
-| Cerâmica + Platô Reforçado | 1,25 | 3,0 | 1,5 | R$ 2.800 | tração traseira com slick: gruda e sai forte, mas castiga o câmbio |
-| Multidisco de Arrancada | 0,85 | 0,5 | 0,6 | R$ 9.500 | carro forte com pouco pneu e tração dianteira: desliza, segura o giro e poupa o câmbio |
+| Original (orgânico) | 1,5× | 1,0 / 1,0 | 1,0 | 200 kJ | de fábrica |
+| Cerâmica + Platô Reforçado | 2,6× | 1,25 / 3,0 (gruda seco) | 1,5 | 500 kJ | R$ 2.800 |
+| Multidisco Deslizante | 2,5× × base + 6× × (contrapeso/60 g) × (giro/corte)² | sem pedal | pela capacidade | 300 kJ | R$ 9.500 |
+
+Medido com a largada acertada (Velopark 201 m, presets):
+
+- **Turbo de rua de tração traseira:** a cerâmica ganha ou empata com a deslizante acertada (Opalão 8,51 ×
+  8,52 s; Chevettão 10,27 × 10,40 s). Com a deslizante no ajuste de fábrica, ela perde (8,62 e 10,69 s).
+- **Tração dianteira:** a deslizante acertada ganha (Golzera turbo de rua 9,14 × 9,31 s com cerâmica).
+- **Turbo forte:** a cerâmica (2,6×) patina nas marchas, mas perde pouco (Opalão 7,44 × 7,43 s).
+- **Bólido:** só a deslizante acertada segura (Opalão 5,37 s; cerâmica 6,49 s; deslizante de fábrica
+  6,67 s, queimando 777 kJ).
+- **Embreagem original:** patina em qualquer turbo (Opalão turbo de rua 8,75 s, patinando 6,4 s).
 
 Nos presets (`BuildPresets.ClutchFor`): turbo de rua de tração traseira leva a cerâmica; turbo de rua
-dianteiro, turbo forte e bólido levam a multidisco; os outros, a original. Com cada embreagem e a
-largada acertada a diferença costuma ser de 0,01 a 0,07 s; no Dodjão de fábrica em pneu de rua a
-multidisco tira 0,43 s (11,66 → 11,23 s). Os adversários da carreira ficaram em média 0,04 a 0,30 s mais
-rápidos por categoria. Saves antigos voltam com a embreagem original nova.
+dianteiro, turbo forte e bólido levam a deslizante, acertada junto com a largada; os outros, a original.
+Os adversários da carreira ficaram em média 0,05 a 0,32 s mais rápidos por categoria do que antes das
+embreagens. Saves antigos voltam com a embreagem original nova e a deslizante no ajuste de fábrica.
 
 Resultado medido (Corsinha 1.0, etanol, 1,2 bar, 201 m): turbina pequena enche a 4500 rpm, 129 cv,
 10,39 s; média não enche, 108 cv, 11,91 s; grande roletada 68 cv, 12,68 s. As mesmas três turbinas no
@@ -567,11 +592,12 @@ contra o câmbio. Na 1ª, nos primeiros 0,6 s e sem patinar, soma ao torque da c
 
 ```
 tranco = 0,3 × tranco da embreagem × I_motor × ω_largada / 0,15 s × e^(−t / 0,15 s)
-         limitado ao que o pneu segura acima do torque da caixa
+         limitado ao que o pneu e a embreagem seguram acima do torque da caixa
 ```
 
 Então ele cresce com o giro da largada e com o atrito: pneu de rua patinando protege o câmbio; slick
-em pista tratada o castiga, e a embreagem de cerâmica (1,5×) mais ainda. "Torque na caixa" é o que a
+em pista tratada o castiga, e a embreagem de cerâmica (1,5×, pega seca) mais ainda. A deslizante com
+pouca pressão base solta antes de passar o tranco. "Torque na caixa" é o que a
 embreagem passa enquanto patina e o do motor depois que ela fecha.
 
 O sorteio é determinístico: a semente gera um limite para o motor e outro para o câmbio; quando o

@@ -426,23 +426,30 @@ namespace RachaBrasil.Data
 
             // ------------------------------------------------------ EMBREAGEM
             p = Part("embreagem_original", "Embreagem Original", PartSlot.Embreagem, 0, 0, 0.004f,
-                "Disco orgânico e platô de fábrica: pega macio e vai apertando conforme o pedal sobe.");
+                "Disco orgânico e platô de fábrica: pega macio e vai apertando conforme o pedal sobe. Segura pouco acima do " +
+                "motor de fábrica: com turbo ela patina nas marchas, esquenta e vitrifica.");
+            p.clutchCapacityX = 1.5f;
+            p.clutchHeatHalfKj = 200f;
             parts.Add(p);
 
             p = Part("embreagem_ceramica", "Embreagem de Cerâmica + Platô Reforçado", PartSlot.Embreagem, 1, 2800, 0.005f,
                 "Disco de pastilhas de cerâmica: gruda de uma vez e casa rápido. Mais força na saída e mais tranco no câmbio; " +
-                "com pouco pneu faz patinar e, com pouca força, derruba o giro.");
+                "com pouco pneu faz patinar e, com pouca força, derruba o giro. Segura um turbo de rua; não tem regulagem.");
             p.clutchGrab = 1.25f;
             p.clutchClampPerSec = 3f;
             p.clutchShockMult = 1.5f;
+            p.clutchCapacityX = 2.6f;
+            p.clutchHeatHalfKj = 500f;
             parts.Add(p);
 
-            p = Part("embreagem_multidisco", "Embreagem Multidisco de Arrancada", PartSlot.Embreagem, 2, 9500, 0.006f,
-                "Vários discos que deslizam na saída: o motor fica no giro do two-step com a turbina cheia e a força chega " +
-                "aos poucos. Alivia o tranco e segura carro forte em pneu que não aguenta tudo.");
-            p.clutchGrab = 0.85f;
-            p.clutchClampPerSec = 0.5f;
-            p.clutchShockMult = 0.6f;
+            p = Part("embreagem_multidisco", "Embreagem Multidisco Deslizante de Arrancada", PartSlot.Embreagem, 2, 9500, 0.005f,
+                "Vários discos e contrapesos: a pressão base das molas decide quanto ela patina na saída e os contrapesos " +
+                "apertam conforme o giro sobe, até travar. Segura bólido, mas só rende acertada para a pista (Acerto): " +
+                "base demais derruba o motor, de menos ela patina e queima.");
+            p.clutchSlipper = true;
+            p.clutchCapacityX = 2.5f;
+            p.clutchCounterweightX = 6f;
+            p.clutchHeatHalfKj = 300f;
             parts.Add(p);
 
             // ------------------------------------------------------ SUSPENSÃO

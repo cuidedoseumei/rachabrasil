@@ -84,11 +84,15 @@ namespace RachaBrasil.Physics
                               st.hazardTurbo;
 
             // ---- câmbio. Tranco de largada: o volante do motor descarrega a energia do giro de
-            // largada no câmbio, mas só até o que o pneu segura; pneu patinando alivia o tranco.
+            // largada no câmbio, mas só até o que o pneu e a embreagem seguram; pneu patinando ou
+            // embreagem deslizando aliviam o tranco.
             float shockTorque = 0f;
             if (st.gear == 1 && st.time < PhysicsConstants.LaunchShockDurationSec && !spinning)
-                shockTorque = Mathf.Min(LaunchShockTorqueKgfm(s, st.launchRpm, st.time),
-                    Mathf.Max(0f, tyreTorque - Mathf.Max(gearboxTorque, 0f)));
+            {
+                float passing = Mathf.Max(gearboxTorque, 0f);
+                float room = Mathf.Min(tyreTorque, ClutchCapacityKgfm(s, st, st.launchRpm)) - passing;
+                shockTorque = Mathf.Min(LaunchShockTorqueKgfm(s, st.launchRpm, st.time), Mathf.Max(0f, room));
+            }
             float gearboxStress = (Mathf.Max(gearboxTorque, 0f) + shockTorque) / s.gearboxTorqueCapacityKgfm;
             float gearboxHazard = PhysicsConstants.GearboxOverloadK * Mathf.Pow(
                 Mathf.Max(0f, gearboxStress - PhysicsConstants.GearboxOverloadStart),
@@ -141,7 +145,8 @@ namespace RachaBrasil.Physics
         /// <summary>
         /// Torque do tranco de largada (kgfm, lado do motor) antes do limite do pneu:
         /// k × tranco da embreagem × inércia do motor × giro de largada ÷ τ × e^(−t/τ). Sobe com o giro
-        /// de largada; a cerâmica dá mais tranco, a multidisco menos.
+        /// de largada; a cerâmica (pega seca) dá mais tranco. Quem limita depois é o pneu e a capacidade
+        /// da embreagem: a deslizante com pouca pressão base alivia o câmbio.
         /// </summary>
         public static float LaunchShockTorqueKgfm(VehicleSpec s, float launchRpm, float timeSec)
         {

@@ -468,7 +468,7 @@ namespace RachaBrasil.Tests
         private static CarBuild OpalaoSlick(string suspensionId)
         {
             CarBuild build = TestGarage.Build("opalao_4100", "miolo_forjado", "injecao_programavel",
-                "turbina_grande_roletada", "cambio_forjado", "pneu_slick", suspensionId);
+                "turbina_grande_roletada", "cambio_forjado", "pneu_slick", "embreagem_ceramica", suspensionId);
             build.fuel = FuelType.Etanol;
             build.tune.boostBar = 1.5f;
             build.tune.twoStepRpm = 3500f;
@@ -667,9 +667,11 @@ namespace RachaBrasil.Tests
         public void Parachute_ShortensTheStop_AndIsRequiredForFastCars()
         {
             CarBuild build = TestGarage.Build("godzilla_gt_erre", "miolo_forjado", "cabecote_trabalhado",
-                "injecao_programavel_pro", "turbina_grande_roletada", "cambio_forjado", "suspensao_drag", "pneu_slick");
+                "injecao_programavel_pro", "turbina_grande_roletada", "cambio_forjado", "suspensao_drag", "pneu_slick",
+                "embreagem_multidisco");
             build.fuel = FuelType.Etanol;
             build.tune.boostBar = 2.0f;
+            BuildPresets.TuneClutch(build, TestGarage.Velopark, RaceDistance.M402);
             PerformanceSummary fast = CarPhysicsCalculator.Evaluate(build, TestGarage.Velopark, RaceDistance.M402);
             PerformanceSummary slow = CarPhysicsCalculator.Evaluate(TestGarage.Build("fusqueta_1600"), TestGarage.Velopark, RaceDistance.M402);
 
@@ -908,7 +910,7 @@ namespace RachaBrasil.Tests
         // ------------------------------------------------------ largada e embreagem
 
         /// <summary>Opalão turbo de rua no slick, com a embreagem pedida: tração sobrando na largada.</summary>
-        private static VehicleSpec GrippyTurboOpala(string clutchId = "embreagem_original")
+        private static VehicleSpec GrippyTurboOpala(string clutchId = "embreagem_ceramica")
         {
             CarBuild build = BuildPresets.Create(TestGarage.Database, TestGarage.Database.GetCar("opalao_4100"), CarPrep.TurboDeRua);
             build.Install(TestGarage.Database.GetPart("pneu_slick"));
@@ -960,7 +962,8 @@ namespace RachaBrasil.Tests
         [Test]
         public void TwoStep_HoldsTheEngineRpm_WhileTheClutchSlips()
         {
-            VehicleSpec spec = GrippyTurboOpala();
+            // A original pega macio (a cerâmica gruda e puxa o giro para baixo de propósito).
+            VehicleSpec spec = GrippyTurboOpala("embreagem_original");
             spec.launchBoostBar = 0.6f;
             float lowest = float.MaxValue;
             LaunchTrace(spec, 3000f, 0.4f, st => lowest = Mathf.Min(lowest, st.rpm));
@@ -1008,14 +1011,72 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void MultiDiscClutch_SlipsAndHoldsTheRpm_HelpingAStrongCarOnPoorGrip()
+        public void SlipperClutch_OnlyPaysOff_WhenTunedForTheCarAndTrack()
         {
             // Dodjão de fábrica em pneu de rua: força de sobra para o pneu.
             CarBuild original = TestGarage.Build("dodjao_charger");
-            CarBuild multiDisc = TestGarage.Build("dodjao_charger", "embreagem_multidisco");
-            RunResult a = TestGarage.Run(original, TestGarage.Velopark, RaceDistance.M201);
-            RunResult b = TestGarage.Run(multiDisc, TestGarage.Velopark, RaceDistance.M201);
-            Assert.Less(b.elapsedTime, a.elapsedTime - 0.1f, "A multidisco desliza na saída e o pneu de rua aguenta");
+            CarBuild factory = TestGarage.Build("dodjao_charger", "embreagem_multidisco");
+            CarBuild tuned = factory.Clone();
+            Assert.IsTrue(BuildPresets.TuneClutch(tuned, TestGarage.Velopark));
+            Assert.IsFalse(BuildPresets.TuneClutch(original, TestGarage.Velopark), "Só a deslizante tem regulagem");
+
+            float a = TestGarage.Run(original, TestGarage.Velopark, RaceDistance.M201).elapsedTime;
+            float b = TestGarage.Run(factory, TestGarage.Velopark, RaceDistance.M201).elapsedTime;
+            float c = TestGarage.Run(tuned, TestGarage.Velopark, RaceDistance.M201).elapsedTime;
+            Assert.Less(c, a - 0.1f, "Acertada, ela patina na saída o que o pneu de rua pede");
+            Assert.Less(c, b - 0.1f, "No ajuste de fábrica ela não rende");
+            Assert.IsTrue(TestGarage.HasWarning(CarPhysicsCalculator.Evaluate(factory, TestGarage.Velopark, RaceDistance.M201),
+                BuildWarningType.EmbreagemSemAcerto));
+        }
+
+        [Test]
+        public void ClutchCapacity_StockClutchSlipsBehindATurbo_AndTheCeramicHolds()
+        {
+            // Opalão turbo de rua: ~2× o torque de fábrica. A original segura 1,5×, a cerâmica 2,6×.
+            CarBuild stockClutch = BuildPresets.Create(TestGarage.Database, TestGarage.Database.GetCar("opalao_4100"), CarPrep.TurboDeRua);
+            stockClutch.Install(TestGarage.Database.GetPart("embreagem_original"));
+            CarBuild ceramic = BuildPresets.Create(TestGarage.Database, TestGarage.Database.GetCar("opalao_4100"), CarPrep.TurboDeRua);
+            Assert.AreEqual("embreagem_ceramica", ceramic.GetPart(PartSlot.Embreagem).id);
+
+            PerformanceSummary slipping = CarPhysicsCalculator.Evaluate(stockClutch, TestGarage.Velopark, RaceDistance.M201);
+            PerformanceSummary holding = CarPhysicsCalculator.Evaluate(ceramic, TestGarage.Velopark, RaceDistance.M201);
+            Assert.Greater(slipping.predictedRun.state.clutchOverloadTime, 1f, "A original patina nas marchas");
+            Assert.AreEqual(0f, holding.predictedRun.state.clutchOverloadTime, 1e-3f);
+            Assert.Less(holding.predictedRun.elapsedTime, slipping.predictedRun.elapsedTime - 0.1f);
+            Assert.IsTrue(TestGarage.HasWarning(slipping, BuildWarningType.EmbreagemPatinando));
+            Assert.IsFalse(TestGarage.HasWarning(holding, BuildWarningType.EmbreagemPatinando));
+
+            // Gasta, segura menos.
+            ceramic.Install(TestGarage.Database.GetPart("embreagem_ceramica"), 0.4f);
+            Assert.Less(CarPhysicsCalculator.BuildSpec(ceramic, TestGarage.Velopark).clutchCapacityKgfm,
+                CarPhysicsCalculator.BuildSpec(stockClutch, TestGarage.Velopark).clutchCapacityKgfm * 2.6f / 1.5f - 1f);
+        }
+
+        [Test]
+        public void SlippingTheWholeRun_HeatsTheClutch_AndItLosesGrip()
+        {
+            VehicleSpec spec = GrippyTurboOpala("embreagem_original");
+            var st = new RunState();
+            float cold = CarPhysicsCalculator.ClutchCapacityKgfm(spec, st, 3000f);
+            st.clutchSlipEnergyKj = 60f;
+            Assert.Greater(CarPhysicsCalculator.ClutchCapacityKgfm(spec, st, 3000f), cold * 0.9f, "Uma largada quase não pesa");
+            st.clutchSlipEnergyKj = 400f;
+            Assert.Less(CarPhysicsCalculator.ClutchCapacityKgfm(spec, st, 3000f), cold * 0.3f, "Patinar a puxada toda queima");
+        }
+
+        [Test]
+        public void SlipperCounterweights_TightenWithRpm()
+        {
+            CarBuild build = TestGarage.Build("dodjao_charger", "embreagem_multidisco");
+            build.tune.clutchCounterweightG = 40f;
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark);
+            float low = CarPhysicsCalculator.ClutchCapacityColdKgfm(spec, 2000f);
+            float high = CarPhysicsCalculator.ClutchCapacityColdKgfm(spec, 4000f);
+            float springs = spec.clutchCapacityKgfm;
+            Assert.AreEqual(4f * (low - springs), high - springs, 0.01f, "Contrapeso aperta com o quadrado do giro");
+
+            build.tune.clutchBasePct = 100f;
+            Assert.Greater(CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark).clutchCapacityKgfm, springs * 1.5f);
         }
 
         [Test]

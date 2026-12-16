@@ -126,6 +126,21 @@ namespace RachaBrasil.Data
         [Tooltip("Multiplica o tranco de largada no câmbio.")]
         public float clutchShockMult = 1f;
 
+        [Tooltip("Torque que ela segura sem patinar, em vezes o torque nominal do motor de fábrica (o disco de " +
+                 "cada carro é do tamanho do motor dele). Na deslizante é a parte das molas com a pressão base no máximo.")]
+        public float clutchCapacityX = 1.5f;
+
+        [Tooltip("Energia patinada (kJ) em que ela perde metade da capacidade: capacidade ÷ (1 + (energia / este valor)²). " +
+                 "Uma largada normal quase não pesa; patinar a puxada toda queima. Disco orgânico vitrifica cedo; cerâmica aguenta calor.")]
+        public float clutchHeatHalfKj = 200f;
+
+        [Tooltip("Deslizante de arrancada: sem pedal na largada; aperta pela pressão base das molas e pelos " +
+                 "contrapesos, que apertam mais quanto mais alto o giro. Regulável no acerto.")]
+        public bool clutchSlipper;
+
+        [Tooltip("Deslizante: capacidade dos contrapesos no corte de fábrica com o contrapeso máximo, em vezes o torque nominal.")]
+        public float clutchCounterweightX;
+
         // -------------------------------------------------------------- SUSPENSÃO
         [Header("Suspensão")]
         [Range(0f, 1f)]

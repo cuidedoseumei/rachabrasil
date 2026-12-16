@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using RachaBrasil.Career;
 using RachaBrasil.Data;
 using RachaBrasil.Garage;
 using RachaBrasil.Physics;
@@ -89,11 +90,14 @@ namespace RachaBrasil.Tests
         private static CarBuild Bolido()
         {
             CarBuild build = TestGarage.Build("opalao_4100", "miolo_forjado_pro", "cabecote_competicao",
-                "injecao_programavel_pro", "turbina_grande_roletada", "cambio_engate_rapido", "suspensao_drag", "pneu_slick");
+                "injecao_programavel_pro", "turbina_grande_roletada", "cambio_engate_rapido", "suspensao_drag", "pneu_slick",
+                "embreagem_multidisco");
             build.fuel = FuelType.Metanol;
             build.tune.boostBar = 2.5f;
             build.tune.revLimitRpm = 7500f;
             build.tune.twoStepRpm = 4500f;
+            TuningRules.ClampTune(build);
+            BuildPresets.TuneClutch(build, TestGarage.Velopark, RaceDistance.M402);
             return build;
         }
 

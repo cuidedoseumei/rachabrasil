@@ -293,6 +293,31 @@ namespace RachaBrasil.Physics
                     " por puxada. Reforce o câmbio ou largue com menos giro."));
             }
 
+            // --------------------------------------------------------- EMBREAGEM
+            // Patinar na saída é do jogo; patinar depois, nas marchas, é a embreagem que não segura o
+            // motor: o giro sobe sem o carro, ela esquenta e gasta.
+            if (rs.clutchOverloadTime > 0.3f)
+            {
+                WarningSeverity severity = rs.clutchOverloadTime > 2f ? WarningSeverity.Critico : WarningSeverity.Atencao;
+                string slipped = "patina " + F1(rs.clutchOverloadTime) + " s fora da largada (" +
+                                 F0(rs.clutchSlipEnergyKj) + " kJ de calor)";
+                warnings.Add(new BuildWarning(BuildWarningType.EmbreagemPatinando, severity, s.clutchSlipper
+                    ? "A embreagem deslizante " + slipped + ": a regulagem é fraca para este motor. Suba o contrapeso " +
+                      "(aperta no giro alto) ou a pressão base, ou use \"Acertar a largada sozinho\"."
+                    : "A embreagem segura " + F1(s.clutchCapacityKgfm) + " kgfm e o motor faz " + F1(dyno.peakTorqueKgfm) +
+                      " kgfm: ela " + slipped + ", esquenta e gasta. Monte uma embreagem mais forte."));
+            }
+
+            if (s.clutchSlipper &&
+                Mathf.Abs(build.tune.clutchBasePct - TuningRules.ClutchBaseDefaultPct) < 0.01f &&
+                Mathf.Abs(build.tune.clutchCounterweightG - TuningRules.ClutchCounterweightDefaultG) < 0.01f)
+            {
+                warnings.Add(new BuildWarning(BuildWarningType.EmbreagemSemAcerto, WarningSeverity.Info,
+                    "Embreagem deslizante no ajuste de fábrica (" + F0(TuningRules.ClutchBaseDefaultPct) + "% de base, " +
+                    F0(TuningRules.ClutchCounterweightDefaultG) + " g de contrapeso): ela só rende acertada para o carro e " +
+                    "a pista. Regule no Acerto ou use \"Acertar a largada sozinho\"."));
+            }
+
             // --------------------------------------------------------- SUSPENSÃO
             if (s.isNoPrep && suspension != null && suspension.tier == 0)
             {

@@ -88,9 +88,10 @@ namespace RachaBrasil.Physics
 
             // -------------------------------------------------------------- giro
             // O giro acompanha a RODA de tração (que pode estar girando mais rápido que o chão).
-            // Na 1ª marcha, logo depois da largada, a embreagem patina: o motor gira solto, acima da
-            // roda, e só passa para o câmbio o torque da embreagem (veja ClutchTorqueKgfm). Ela casa
-            // quando a roda alcança o giro do motor.
+            // Logo depois da largada a embreagem patina: o motor gira solto, acima da roda, e só passa
+            // para o câmbio o torque da embreagem (veja ClutchTorqueKgfm). Ela casa quando a roda
+            // alcança o giro do motor. Casada, volta a patinar se o motor fizer mais torque do que ela
+            // segura (ClutchCapacityKgfm): o giro sobe sem o carro acompanhar.
             float radius = s.tireRadiusM;
             float ratio = s.gearRatios[st.gear - 1] * s.finalDrive;
             float rpmPerMs = 60f * ratio / (2f * Mathf.PI * radius);
@@ -98,9 +99,12 @@ namespace RachaBrasil.Physics
             if (st.wheelSpeedMs < speed) st.wheelSpeedMs = speed;
 
             float coupledRpm = st.wheelSpeedMs * rpmPerMs;
-            if (!st.clutchLocked && (st.gear > 1 || st.broken || shifting || coupledRpm >= st.rpm ||
-                                     st.clutchRefTorqueKgfm <= 0f))
+            if (!st.clutchLocked && (st.broken || shifting || coupledRpm >= st.rpm ||
+                                     (st.clutchEngaging && !s.clutchSlipper && st.clutchRefTorqueKgfm <= 0f)))
+            {
                 st.clutchLocked = true;
+                st.clutchEngaging = false;
+            }
             bool clutchSlipping = !st.clutchLocked;
             float timeTiming = TimeTimingDeg(s, st.time);
             float rpm = clutchSlipping ? st.rpm : coupledRpm;
@@ -131,6 +135,14 @@ namespace RachaBrasil.Physics
                 }
             }
 
+            // Torque acima do que a embreagem segura: ela solta e patina.
+            if (!clutchSlipping && !shifting && !st.broken && torque > ClutchCapacityKgfm(s, st, rpm))
+            {
+                clutchSlipping = true;
+                st.clutchLocked = false;
+                st.clutchEngaging = false;
+            }
+
             // Embreagem patinando: o câmbio recebe o torque dela; o que sobra (ou falta) do motor
             // acelera (ou derruba) o giro do motor. Pressão no two-step vira força na saída e o
             // motor fica no giro, com a turbina cheia; pouca força derruba o giro (o carro "morre").
@@ -142,6 +154,7 @@ namespace RachaBrasil.Physics
             {
                 float slipOmega = Mathf.Max(0f, rpm - coupledRpm) * 2f * Mathf.PI / 60f;
                 st.clutchSlipEnergyKj += clutchTorque * PhysicsConstants.KgfmToNm * slipOmega * dt / 1000f;
+                if (!st.clutchEngaging && !shifting) st.clutchOverloadTime += dt;
                 float engineAccel = (torque - clutchTorque) * PhysicsConstants.KgfmToNm / Mathf.Max(s.engineInertia, 0.01f);
                 st.rpm = Mathf.Clamp(rpm + engineAccel * dt * 60f / (2f * Mathf.PI), s.idleRpm, s.revLimitRpm);
             }
@@ -249,17 +262,47 @@ namespace RachaBrasil.Physics
         }
 
         /// <summary>
-        /// Torque (kgfm, lado do motor) que a embreagem da largada passa enquanto patina:
-        /// torque do motor na largada × agarre da peça × (giro / giro de largada)² × (1 + aperto × t).
-        /// Ela aperta se o motor sobe e alivia se ele cai, então o motor fica perto do giro de
-        /// largada; com o tempo o platô fecha e ela casa. Cerâmica agarra mais e casa rápido;
-        /// multidisco desliza e deixa o motor no giro com a turbina cheia.
+        /// Torque (kgfm, lado do motor) que a embreagem passa enquanto patina.
+        /// Na largada, com pedal (original e cerâmica): torque do motor na largada × agarre da peça ×
+        /// (giro / giro de largada)² × (1 + aperto × t), até a capacidade. Ela aperta se o motor sobe
+        /// e alivia se ele cai, então o motor fica perto do giro de largada; com o tempo o platô fecha
+        /// e ela casa. Cerâmica agarra mais e casa rápido.
+        /// Deslizante, ou depois que o pedal subiu: a capacidade (veja <see cref="ClutchCapacityKgfm"/>).
         /// </summary>
         public static float ClutchTorqueKgfm(VehicleSpec s, RunState st, float engineRpm)
         {
+            float capacity = ClutchCapacityKgfm(s, st, engineRpm);
+            if (!st.clutchEngaging || s.clutchSlipper) return capacity;
             float rpmRatio = engineRpm / Mathf.Max(st.launchRpm, 1f);
-            return st.clutchRefTorqueKgfm * Mathf.Pow(Mathf.Max(rpmRatio, 0f), PhysicsConstants.ClutchRpmExponent) *
-                   (1f + s.clutchClampPerSec * st.time);
+            float pedal = st.clutchRefTorqueKgfm * Mathf.Pow(Mathf.Max(rpmRatio, 0f), PhysicsConstants.ClutchRpmExponent) *
+                          (1f + s.clutchClampPerSec * st.time);
+            return Mathf.Min(pedal, capacity);
+        }
+
+        /// <summary>
+        /// Torque máximo (kgfm) que a embreagem segura no giro dado: nº de discos × atrito × força do platô
+        /// × raio, já com o desgaste. Na deslizante, a pressão base das molas mais os contrapesos, que
+        /// apertam com o quadrado do giro. Patinando ela esquenta e perde capacidade (o orgânico vitrifica).
+        /// </summary>
+        public static float ClutchCapacityKgfm(VehicleSpec s, RunState st, float engineRpm)
+        {
+            float capacity = ClutchCapacityColdKgfm(s, engineRpm);
+            if (st == null || s.clutchHeatHalfKj <= 0f) return capacity;
+            float heat = st.clutchSlipEnergyKj / s.clutchHeatHalfKj;
+            return capacity / (1f + heat * heat);
+        }
+
+        /// <summary>Capacidade da embreagem fria no giro dado (kgfm).</summary>
+        public static float ClutchCapacityColdKgfm(VehicleSpec s, float engineRpm)
+        {
+            float capacity = s.clutchCapacityKgfm;
+            if (s.clutchSlipper)
+            {
+                float ratio = Mathf.Max(engineRpm, 0f) / Mathf.Max(s.clutchCounterweightRefRpm, 1f);
+                capacity += s.clutchCounterweightKgfm * ratio * ratio;
+            }
+
+            return capacity;
         }
 
         /// <summary>
@@ -301,6 +344,7 @@ namespace RachaBrasil.Physics
                 st.clutchRefTorqueKgfm = s.clutchGrab *
                                          Mathf.Max(0f, EngineTorqueKgfm(s, st.rpm, st.boostBar, 1f, out launchLean, TimeTimingDeg(s, 0f)));
                 st.clutchLocked = false;
+                st.clutchEngaging = true;
                 st.time = 0f;
                 st.twoStepActive = false;
             }
