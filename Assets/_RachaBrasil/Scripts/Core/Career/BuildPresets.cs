@@ -63,15 +63,55 @@ namespace RachaBrasil.Career
         /// <summary>
         /// Carro novo com a preparação pedida. Se <paramref name="eventClass"/> for uma classe
         /// oficial, a preparação é ajustada para caber na regra (sem turbo em Aspirado, sem slick
-        /// em Turbo Radial). Com <paramref name="track"/>, o two-step já sai regulado para a pista.
+        /// em Turbo Radial). Com <paramref name="track"/>, a largada e o ponto já saem acertados para a pista
+        /// e a <paramref name="distance"/> do evento.
         /// </summary>
         public static CarBuild Create(GameDatabase database, CarData car, CarPrep prep,
-            EventClass eventClass = EventClass.Livre, TrackData track = null)
+            EventClass eventClass = EventClass.Livre, TrackData track = null, RaceDistance distance = RaceDistance.M201)
         {
             CarBuild build = CarBuild.CreateStock(car, database);
             Apply(database, build, prep, eventClass);
-            TuneLaunch(build, track);
+            TuneLaunch(build, track, distance);
+            if (TuneTiming(build, track, distance)) TuneLaunch(build, track, distance);
             return build;
+        }
+
+        /// <summary>
+        /// Escolhe o ponto de ignição como um preparador: testa avanços sem detonar (até o MBT) com a
+        /// largada atual e fica com o mais rápido na pista. Carro que já patina pode render mais com o
+        /// ponto mais atrasado. Devolve true se mudou o ponto.
+        /// </summary>
+        public static bool TuneTiming(CarBuild build, TrackData track, RaceDistance distance = RaceDistance.M201)
+        {
+            if (track == null || !TuningRules.GetLimits(build).canEditTiming) return false;
+            if (!track.Supports(distance)) distance = track.supports201 ? RaceDistance.M201 : RaceDistance.M402;
+            TuneSetup tune = build.tune;
+            float start = tune.ignitionTimingDeg;
+            DriverProfile driver = DriverProfile.Ideal();
+            VehicleSpec first = CarPhysicsCalculator.BuildSpec(build, track);
+            float launchRpm = first.hasTwoStep ? first.twoStepRpm : CarPhysicsCalculator.FindBestLaunchRpm(first, driver);
+
+            // O índice de detonação sobe grau a grau com o ponto: o mais adiantado sem detonar.
+            float safeMax = Mathf.Floor(first.timingDeg - CarPhysicsCalculator.MaxKnockIndexDeg(first));
+            float hi = Mathf.Min(safeMax, PhysicsConstants.TimingMbtDeg);
+            float lo = Mathf.Min(0f, hi);
+
+            float best = start;
+            float bestTime = float.MaxValue;
+            for (float t = lo; t <= hi + 0.01f; t += 1f)
+            {
+                tune.ignitionTimingDeg = t;
+                float time = CarPhysicsCalculator.LaunchRunTime(CarPhysicsCalculator.BuildSpec(build, track), driver, distance, -1f, launchRpm);
+                if (time < bestTime - 0.001f)
+                {
+                    bestTime = time;
+                    best = t;
+                }
+            }
+
+            tune.ignitionTimingDeg = best;
+            TuningRules.ClampTune(build);
+            return Mathf.Abs(tune.ignitionTimingDeg - start) > 0.01f;
         }
 
         /// <summary>Aplica a preparação sobre um carro existente (troca as peças e o acerto).</summary>

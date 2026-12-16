@@ -216,7 +216,7 @@ namespace RachaBrasil.Physics
 
                 float knockMargin = -MaxKnockIndexDeg(s);
                 float peakTiming = EcuTimingDeg(s, s.dynoPeakPowerRpm, s.targetBoostBar);
-                if (knockMargin >= 4f && peakTiming < PhysicsConstants.TimingGainMaxDeg - 0.5f)
+                if (knockMargin >= 4f && peakTiming < PhysicsConstants.TimingMbtDeg - 0.5f)
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.PontoAtrasadoNoMapa, WarningSeverity.Info,
                         "Ponto de ignição conservador: sobram " + F0(knockMargin) +

@@ -35,8 +35,9 @@ namespace RachaBrasil.Physics
     ///   Mais rico: esfria a câmara (−0,15° por %, até −3°) e gasta mais vazão de bico
     ///
     /// PONTO. Ponto total = ajuste rápido + mapa por rotação + compensação por pressão + ponto por tempo,
-    /// com o mesmo efeito do ajuste antigo: +0,6% de torque por grau adiantado (até 6°), −1,2% por grau
-    /// atrasado, e cada grau entra inteiro no índice de detonação.
+    /// com o mesmo efeito do ajuste rápido: adiantar rende até +10% de torque no MBT (+8°), numa curva que
+    /// dá mais nos primeiros graus (+1° ≈ +2,3%, +4° ≈ +7,5%); passar do MBT ou atrasar perde 1,2% por grau,
+    /// e cada grau entra inteiro no índice de detonação.
     ///
     /// 2-STEP. O atraso do ponto joga calor no escape: fluxo para encher a turbina × (1 + 0,035 × atraso).
     /// O enriquecimento esfria. Calor acima do padrão gasta a turbina pelo tempo segurando no 2-step.
@@ -49,9 +50,12 @@ namespace RachaBrasil.Physics
         /// <summary>Ganho/perda de torque por grau de ponto em relação ao mapa padrão.</summary>
         public static float TimingMult(float timingDeg)
         {
-            return timingDeg >= 0f
-                ? 1f + PhysicsConstants.TimingGainPerDeg * Mathf.Min(timingDeg, PhysicsConstants.TimingGainMaxDeg)
-                : 1f + PhysicsConstants.TimingLossPerDeg * timingDeg;
+            if (timingDeg < 0f) return 1f + PhysicsConstants.TimingLossPerDeg * timingDeg;
+            if (timingDeg > PhysicsConstants.TimingMbtDeg)
+                return 1f + PhysicsConstants.TimingMbtGain -
+                       PhysicsConstants.TimingLossPerDeg * (timingDeg - PhysicsConstants.TimingMbtDeg);
+            float toMbt = 1f - timingDeg / PhysicsConstants.TimingMbtDeg;
+            return 1f + PhysicsConstants.TimingMbtGain * (1f - toMbt * toMbt);
         }
 
         /// <summary>Copia os mapas do acerto para o spec (só com injeção programável).</summary>
@@ -362,7 +366,7 @@ namespace RachaBrasil.Physics
 
         /// <summary>
         /// Melhor torque que o mapa consegue num giro e pressão sem detonar (o "mapa acertado"): para
-        /// cada mistura, o ponto mais adiantado que não detona (adiantar além de 6° não rende mais).
+        /// cada mistura, o ponto mais adiantado que não detona (adiantar além do MBT, 8°, perde torque).
         /// Usa as tabelas de rotação do <paramref name="s"/> e as deixa como estavam.
         /// </summary>
         public static float BestEcuTorqueKgfm(VehicleSpec s, float rpm, float boostBar, out float fuelPct, out float ignitionDeg)
@@ -387,7 +391,7 @@ namespace RachaBrasil.Physics
                 float knock, lean;
                 MapPointTorque(s, rpm, boostBar, f, 0f, out knock, out lean);
                 // O índice de detonação sobe grau a grau com o ponto.
-                float t = Mathf.Clamp(Mathf.Min(-knock, PhysicsConstants.TimingGainMaxDeg - s.timingDeg), tableMin, tableMax);
+                float t = Mathf.Clamp(Mathf.Min(-knock, PhysicsConstants.TimingMbtDeg - s.timingDeg), tableMin, tableMax);
                 float torque = MapPointTorque(s, rpm, boostBar, f, t, out knock, out lean);
                 if (knock > 0.01f)
                 {

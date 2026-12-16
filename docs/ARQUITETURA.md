@@ -210,7 +210,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 |---------|------------------|
 | `Scripts/Editor/DatabaseGenerator.cs` | Menu **Racha Brasil**: gerar os assets do catálogo, validar o banco, relatório de balanceamento no Console. Regerar mantém os GUIDs. |
 | `Scripts/Editor/RaceSceneBuilder.cs` | Menu **Racha Brasil > Criar Cena do Jogo** (cria `Jogo.unity` com o `GameApp` e a coloca como primeira cena do build) e **Criar Cena de Corrida (Demo)** (a cena da Etapa 2). |
-| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 60 testes do motor de física: uma garantia de design por teste. |
+| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 63 testes do motor de física: uma garantia de design por teste. |
 | `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
 | `Tests/EditMode/DragRaceSessionTests.cs` | Testes da corrida: fases, pinheirinho, queimada, No Prep, acelerador/freio/paraquedas automáticos, desistência, sintomas de quebra e tirar o pé, desgaste, determinismo. |
 | `Tests/EditMode/CareerAndSaveTests.cs` | 28 testes da Etapa 3: oficina (8), carreira (10), save (7), fantasma e multiplayer (3). |
@@ -391,7 +391,7 @@ Correções multiplicadas sobre a curva:
 | Atmosfera | pressão pela altitude (atmosfera padrão) × √(293 K / temperatura) |
 | Combustível | × 1,00 / 1,12 / 1,25 / 1,45 |
 | Turbo | × (pressão absoluta / pressão ambiente)^expoente do combustível × 0,94 (contrapressão) |
-| Ponto | +0,6% por grau até +6°; −1,2% por grau de atraso |
+| Ponto | até +10% no MBT (+8° sobre o mapa padrão), numa curva 1 + 0,10·(1 − (1 − avanço/8)²): +1° ≈ +2,3%, +4° ≈ +7,5%; passar do MBT ou atrasar perde 1,2% por grau |
 | Vazão da turbina | se o motor pede mais ar que a turbina entrega, o torque é cortado ("afogou") |
 | Vazão dos bicos | se falta combustível: mistura pobre → perde torque **e** detona |
 | Desgaste | motor gasto rende menos |
@@ -678,8 +678,9 @@ pressão, de 0 até a pressão máxima da turbina. Os valores entre pontos são 
   pedida sobe na mesma proporção, e passar dos bicos continua sendo o aviso de combustível). Avisos
   novos: "mistura pobre no mapa" (≤ −6%, crítico ≤ −15%) e "mistura rica no mapa" (≥ +15% e perda > 3%).
 - **Ignição.** Ponto total = ajuste rápido (o antigo "ponto") + tabela por rotação + compensação por
-  pressão + ponto por tempo, limitado a −30°..+16°. Cada grau adiantado vale +0,6% (até 6°), cada grau
-  atrasado −1,2%, e o avanço soma detonação como antes.
+  pressão + ponto por tempo, limitado a −30°..+16°. O avanço rende pela curva do MBT (até +10% em +8°),
+  cada grau atrasado (ou além do MBT) perde 1,2%, e o avanço soma detonação como antes. Os carros prontos e
+  os rivais escolhem o ponto (`BuildPresets.TuneTiming`): o avanço mais rápido na pista sem detonar.
 - **2-step.** Ponto atrasado (0–25°, padrão 10°) e enriquecimento (0–50%, padrão 20%). Bônus de fluxo
   parado = 1 + 0,035 × atraso (o padrão dá os mesmos 35% de antes). Calor = atraso ÷ 10 × (1 − metade do
   enriquecimento até 40%); acima do padrão, o desgaste da turbina sobe 30% por segundo de 2-step por
