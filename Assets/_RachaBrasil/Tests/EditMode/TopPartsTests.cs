@@ -50,12 +50,14 @@ namespace RachaBrasil.Tests
             return build;
         }
 
-        /// <summary>As turbinas da loja com a maior roda e a carcaça mais aberta sob medida.</summary>
+        /// <summary>Turbinas sob medida, de uma média até uma biturbo maior que a do catálogo.</summary>
         private static List<PartData> BiggestTurbos()
         {
             GameDatabase db = TestGarage.Database;
-            return db.GetParts(PartSlot.Turbina).Where(p => !p.isFactoryMatchedTurbo)
-                .Select(p => db.GetSpecialOrder(p, 3f, 2f)).ToList();
+            var sizes = new[] { new[] { 1f, 62f, 0.82f }, new[] { 1f, 72f, 0.88f }, new[] { 1f, 84f, 0.94f },
+                                new[] { 2f, 72f, 0.82f }, new[] { 2f, 84f, 0.94f } };
+            return sizes.Select(v => db.GetSpecialOrder(PartSlot.Turbina, false,
+                SpecialOrders.Values(PartSlot.Turbina, "count", v[0], "wheel", v[1], "ar", v[2]))).ToList();
         }
 
         /// <summary>A turbina que dá mais potência neste carro (a que o jogador escolheria para ir no talo).</summary>

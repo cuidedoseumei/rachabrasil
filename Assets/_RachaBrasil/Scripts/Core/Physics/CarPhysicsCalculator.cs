@@ -135,12 +135,13 @@ namespace RachaBrasil.Physics
             float torqueAtPowerPeak = TorqueKgfm(engine.naPeakPowerCv, engine.naPeakPowerRpm);
             float plateauRatio = Mathf.Clamp(torqueAtPowerPeak / engine.naPeakTorqueKgfm, 0.50f, 0.98f);
 
-            // Pistões e virabrequim sob medida: sobremedida e curso mudam a cilindrada; a taxa de
-            // compressão muda o torque (e a detonação, mais abaixo).
-            PartData pistons = build.GetPart(PartSlot.Pistoes);
-            float displacementMult = SpecialOrders.DisplacementMult(engine, pistons, build.GetPart(PartSlot.Virabrequim));
-            float compression = pistons != null ? pistons.compressionDelta : 0f;
-            float compressionMult = 1f + SpecialOrders.CompressionTorquePerPoint * compression;
+            // A montagem do motor (peças sob medida): diâmetro e curso mudam a cilindrada; a taxa de
+            // compressão real (domo do pistão, curso, folga no bloco) muda o torque e a detonação.
+            EngineAssembly assembly = EngineAssembly.Of(build);
+            float displacementMult = assembly.DisplacementMult;
+            float compression = assembly.CompressionDelta;
+            if (Mathf.Abs(compression) < 0.001f) compression = 0f;
+            float compressionMult = 1f + EngineAssembly.CompressionTorquePerPoint * compression;
 
             s.displacementL = engine.DisplacementLiters * displacementMult;
             s.idleRpm = engine.idleRpm;
@@ -179,7 +180,7 @@ namespace RachaBrasil.Physics
             s.fuelWearMult = fuel.wearMultiplier;
             // Índice de detonação (graus). > 0 = detonando. Cresce com ponto, taxa do motor e pressão.
             s.knockBaseDeg = timing + engine.knockSensitivityDeg - fuel.knockToleranceDeg +
-                             SpecialOrders.CompressionKnockDegPerPoint * compression;
+                             EngineAssembly.CompressionKnockDegPerPoint * compression;
             s.fuelFlowCapCv = FuelFlowCapacityCv(build);
             // Bico ou bomba gastos entregam menos combustível: perto do limite a mistura empobrece e detona.
             float injectionCondition = Mathf.Min(build.GetCondition(PartSlot.Bicos), build.GetCondition(PartSlot.Bomba));
