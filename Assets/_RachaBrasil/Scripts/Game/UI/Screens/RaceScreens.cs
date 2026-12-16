@@ -161,9 +161,15 @@ namespace RachaBrasil.Game
                 if (Ui.Button(button, Preps[i].ToLabel().ToUpper(), ButtonKind.Normal, true, 12))
                 {
                     BuildPresets.Apply(Database, build, Preps[i]);
-                    BuildPresets.TuneLaunch(build, Database.GetTrack(choice.trackId));
+                    List<BuildWarning> issues = BuildPresets.TuneForTrack(build, Database.GetTrack(choice.trackId),
+                        (RaceDistance)choice.distance);
                     Changed();
-                    App.Toast(build.car.displayName + ": " + Preps[i].ToLabel() + ".", UiTheme.Text);
+                    // Acerto com margem de segurança; se uma peça não deixa, avisa qual.
+                    if (issues.Count > 0)
+                        App.Toast(build.car.displayName + ": " + Preps[i].ToLabel() + ". " + issues[0].message,
+                            issues[0].severity == WarningSeverity.Critico ? UiTheme.Red : UiTheme.Yellow, 7f);
+                    else
+                        App.Toast(build.car.displayName + ": " + Preps[i].ToLabel() + ", acertado com margem de segurança.", UiTheme.Text);
                 }
             }
 

@@ -72,9 +72,79 @@ namespace RachaBrasil.Career
             CarBuild build = CarBuild.CreateStock(car, database);
             Apply(database, build, prep, eventClass);
             OrderSpecialParts(database, build, prep, track, distance);
+            TuneForTrack(build, track, distance);
+            return build;
+        }
+
+        /// <summary>
+        /// Acerto automático completo de um carro pronto (rival ou preparação da Corrida Rápida) para a
+        /// pista: largada, ponto e pressão, sempre com a margem de segurança de <see cref="TuneSafety"/>.
+        /// A pressão do pacote baixa até o risco de quebra caber na margem. Devolve o que não deu para
+        /// acertar com margem (a peça que não deixa); lista vazia se ficou tudo dentro.
+        /// </summary>
+        public static List<BuildWarning> TuneForTrack(CarBuild build, TrackData track, RaceDistance distance = RaceDistance.M201)
+        {
+            if (track == null) return new List<BuildWarning>();
+            if (!track.Supports(distance)) distance = track.supports201 ? RaceDistance.M201 : RaceDistance.M402;
             TuneLaunch(build, track, distance);
             if (TuneTiming(build, track, distance)) TuneLaunch(build, track, distance);
-            return build;
+            if (LimitBoost(build, track, distance))
+            {
+                TuneTiming(build, track, distance);
+                LimitBoost(build, track, distance);
+                TuneLaunch(build, track, distance);
+            }
+
+            PerformanceSummary summary = CarPhysicsCalculator.Evaluate(build, track, distance);
+            return TuneSafety.Review(build, summary, true);
+        }
+
+        /// <summary>
+        /// Baixa a pressão do turbo (de 0,05 em 0,05 bar) até o risco de quebrar o motor caber na margem
+        /// de segurança, sem o risco próprio do combustível. Só mexe com controle eletrônico de pressão.
+        /// Devolve true se baixou.
+        /// </summary>
+        public static bool LimitBoost(CarBuild build, TrackData track, RaceDistance distance = RaceDistance.M201)
+        {
+            TuneLimits limits = TuningRules.GetLimits(build);
+            if (track == null || !build.HasTurbo || !limits.canEditBoost) return false;
+            float start = build.tune.boostBar;
+            if (EngineRiskAt(build, track, distance, start) <= TuneSafety.MaxRiskPerRun) return false;
+
+            // Busca binária na grade de 0,05 bar: a maior pressão que cabe na margem.
+            const float step = 0.05f;
+            int lo = 0;
+            int hi = Mathf.Max(0, Mathf.FloorToInt((start - limits.boostMin) / step + 0.001f));
+            if (EngineRiskAt(build, track, distance, limits.boostMin) > TuneSafety.MaxRiskPerRun)
+            {
+                build.tune.boostBar = limits.boostMin;
+                TuningRules.ClampTune(build);
+                return true;
+            }
+
+            // lo = pressão mínima (cabe); hi = a de partida (não cabe).
+            while (hi - lo > 1)
+            {
+                int mid = (lo + hi) / 2;
+                if (EngineRiskAt(build, track, distance, limits.boostMin + mid * step) <= TuneSafety.MaxRiskPerRun) lo = mid;
+                else hi = mid;
+            }
+
+            build.tune.boostBar = limits.boostMin + lo * step;
+            TuningRules.ClampTune(build);
+            return true;
+        }
+
+        private static float EngineRiskAt(CarBuild build, TrackData track, RaceDistance distance, float boostBar)
+        {
+            float keep = build.tune.boostBar;
+            build.tune.boostBar = boostBar;
+            TuningRules.ClampTune(build);
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
+            RunResult run = CarPhysicsCalculator.SimulateRun(spec, distance, DriverProfile.Ideal(), RunOptions.Prediction());
+            build.tune.boostBar = keep;
+            TuningRules.ClampTune(build);
+            return TuneSafety.EngineRisk(run.state);
         }
 
         /// <summary>
@@ -92,9 +162,10 @@ namespace RachaBrasil.Career
             VehicleSpec first = CarPhysicsCalculator.BuildSpec(build, track);
             float launchRpm = first.hasTwoStep ? first.twoStepRpm : CarPhysicsCalculator.FindBestLaunchRpm(first, driver);
 
-            // O índice de detonação sobe grau a grau com o ponto: o mais adiantado sem detonar.
-            float safeMax = Mathf.Floor(first.timingDeg - CarPhysicsCalculator.MaxKnockIndexDeg(first));
-            float hi = Mathf.Min(safeMax, PhysicsConstants.TimingMbtDeg);
+            // O índice de detonação sobe grau a grau com o ponto: o mais adiantado que ainda deixa a
+            // margem de segurança até a detonação.
+            float safeMax = Mathf.Floor(first.timingDeg - CarPhysicsCalculator.MaxKnockIndexDeg(first) - TuneSafety.KnockMarginDeg);
+            float hi = Mathf.Clamp(safeMax, TuningRules.TimingMinDeg, PhysicsConstants.TimingMbtDeg);
             float lo = Mathf.Min(0f, hi);
 
             float best = start;
@@ -102,7 +173,9 @@ namespace RachaBrasil.Career
             for (float t = lo; t <= hi + 0.01f; t += 1f)
             {
                 tune.ignitionTimingDeg = t;
-                float time = CarPhysicsCalculator.LaunchRunTime(CarPhysicsCalculator.BuildSpec(build, track), driver, distance, -1f, launchRpm);
+                // O ponto mexe no torque: aqui o risco do motor também entra na margem.
+                float time = CarPhysicsCalculator.SafeLaunchRunTime(CarPhysicsCalculator.BuildSpec(build, track), driver, distance, -1f,
+                    launchRpm, true);
                 if (time < bestTime - 0.001f)
                 {
                     bestTime = time;
@@ -147,13 +220,15 @@ namespace RachaBrasil.Career
             {
                 case CarPrep.Mexido:
                     Install(database, build, Cam);
-                    Install(database, build, "suspensao_rosca", "pneu_radial");
+                    Install(database, build, "suspensao_rosca", "pneu_radial", ClutchFor(car, prep));
                     break;
 
                 case CarPrep.AspiradoForte:
                     Install(database, build, PortedHead);
                     Install(database, build, Ecu);
-                    Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo");
+                    // Taxa alta e álcool passam do que a biela original aguenta com margem.
+                    Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo", "bielas_forjadas_i",
+                        ClutchFor(car, prep));
                     build.fuel = FuelType.Etanol;
                     timing = 3f;
                     break;
@@ -199,6 +274,7 @@ namespace RachaBrasil.Career
             build.tune.ignitionTimingDeg = timing;
             if (prep >= CarPrep.AspiradoForte) build.tune.revLimitRpm = TuningRules.GetSafeRpm(build);
             TuningRules.ClampTune(build);
+            if (prep > CarPrep.Original) StrongEnoughClutch(database, build);
 
             // Quem anda rápido de verdade corre com paraquedas (ele abre sozinho na chegada).
             if (prep >= CarPrep.TurboForte) Install(database, build, "paraquedas_arrancada");
@@ -353,7 +429,9 @@ namespace RachaBrasil.Career
             float launchRpm = first.hasTwoStep ? first.twoStepRpm : CarPhysicsCalculator.FindBestLaunchRpm(first, driver);
             float startRisk;
             float bestScore = OrderScore(build, track, distance, driver, launchRpm, out startRisk);
-            float maxRisk = startRisk + SpecialOrderMaxAddedRisk;
+            // Encomenda não pode levar o carro além da margem de segurança (se ele já está além, por causa da
+            // pressão do pacote, não pode piorar: a pressão baixa depois, em TuneForTrack).
+            float maxRisk = Mathf.Min(startRisk + SpecialOrderMaxAddedRisk, Mathf.Max(startRisk, TuneSafety.MaxRiskPerRun));
             int ordered = 0;
 
             for (int g = 0; g < plan.Length; g++)
@@ -424,7 +502,9 @@ namespace RachaBrasil.Career
             risk = 1f;
             float time = CarPhysicsCalculator.LaunchRunTime(spec, driver, distance, -1f, launchRpm);
             if (time >= float.MaxValue) return float.MaxValue;
-            risk = CarPhysicsCalculator.EstimateBreakdown(spec, distance, driver).totalRisk;
+            // Sem o risco próprio do combustível: esse a encomenda não muda.
+            RunState st = CarPhysicsCalculator.SimulateRun(spec, distance, driver, RunOptions.Prediction()).state;
+            risk = 1f - (1f - TuneSafety.EngineRisk(st)) * (1f - TuneSafety.GearboxRisk(st));
             return time + SpecialOrderRiskCostSec * risk;
         }
 
@@ -437,7 +517,42 @@ namespace RachaBrasil.Career
         public static string ClutchFor(CarData car, CarPrep prep)
         {
             if (prep == CarPrep.TurboDeRua && car.Drivetrain != DrivetrainType.FWD) return "embreagem_ceramica";
-            return prep >= CarPrep.TurboDeRua ? "embreagem_multidisco" : "embreagem_original";
+            if (prep >= CarPrep.TurboDeRua) return "embreagem_multidisco";
+            // Aspirado mexido já passa do que a original segura: patinaria nas marchas.
+            return prep >= CarPrep.Mexido ? "embreagem_reforcada" : "embreagem_original";
+        }
+
+        /// <summary>Embreagens comuns (sem regulagem), da mais fraca à mais forte.</summary>
+        private static readonly string[] PlainClutches = { "embreagem_original", "embreagem_reforcada", "embreagem_ceramica" };
+
+        /// <summary>
+        /// Folga da embreagem comum sobre o torque do motor que o preparador quer: patinando na saída ela
+        /// esquenta e perde força, então segurar o torque só no papel não basta.
+        /// </summary>
+        public const float ClutchTorqueMargin = 1.4f;
+
+        /// <summary>
+        /// Embreagem comum que não segura o motor do pacote patina nas marchas, esquenta e gasta: o
+        /// preparador sobe para a próxima até ela segurar o torque com folga (a cerâmica é a mais forte).
+        /// A deslizante fica como está: ela é acertada para a pista.
+        /// </summary>
+        private static void StrongEnoughClutch(GameDatabase database, CarBuild build)
+        {
+            PartData clutch = build.GetPart(PartSlot.Embreagem);
+            if (clutch == null || clutch.clutchSlipper) return;
+            int start = System.Array.IndexOf(PlainClutches, clutch.id);
+            if (start < 0) return;
+            float torque = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(build, null)).peakTorqueKgfm;
+            for (int i = start; i < PlainClutches.Length; i++)
+            {
+                if (i > start)
+                {
+                    PartData stronger = database.GetPart(PlainClutches[i]);
+                    if (stronger == null || !build.Install(stronger)) return;
+                }
+
+                if (CarPhysicsCalculator.BuildSpec(build, null).clutchCapacityKgfm >= torque * ClutchTorqueMargin) return;
+            }
         }
 
         /// <summary>
@@ -528,7 +643,7 @@ namespace RachaBrasil.Career
             build.tune.clutchBasePct = basePct;
             build.tune.clutchCounterweightG = weightG;
             VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
-            return CarPhysicsCalculator.LaunchRunTime(spec, driver, distance, -1f, launchRpm);
+            return CarPhysicsCalculator.SafeLaunchRunTime(spec, driver, distance, -1f, launchRpm);
         }
 
         // ---- kits por componente (os mesmos números dos kits de antes da divisão)

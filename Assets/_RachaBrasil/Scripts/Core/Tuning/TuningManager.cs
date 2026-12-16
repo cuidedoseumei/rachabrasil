@@ -73,6 +73,10 @@ namespace RachaBrasil.Tuning
         private readonly GameDatabase database;
         private readonly PlayerProfile profile;
         private PerformanceSummary cached;
+        private bool issuesMerged;
+        private List<BuildWarning> autoTuneIssues = new List<BuildWarning>();
+        private int changeCount;
+        private int issuesAtChange = -1;
         private TrackData referenceTrack;
         private RaceDistance referenceDistance = RaceDistance.M201;
 
@@ -135,9 +139,53 @@ namespace RachaBrasil.Tuning
         {
             get
             {
-                if (cached == null) cached = Evaluate(Build);
+                if (cached == null)
+                {
+                    cached = Evaluate(Build);
+                    issuesMerged = false;
+                }
+
+                if (!issuesMerged)
+                {
+                    issuesMerged = true;
+                    List<BuildWarning> issues = AutoTuneIssues;
+                    if (issues.Count > 0) cached.warnings = MergeBySeverity(issues, cached.warnings);
+                }
+
                 return cached;
             }
+        }
+
+        /// <summary>
+        /// O que o último acerto automático (ACERTAR A LARGADA, ou o acerto que vem com uma peça nova) não
+        /// conseguiu deixar com margem de segurança, com a peça que não deixa. Vale até a próxima mudança
+        /// no carro; os avisos também entram no topo de <see cref="Summary"/>.
+        /// </summary>
+        public List<BuildWarning> AutoTuneIssues
+        {
+            get { return issuesAtChange == changeCount ? autoTuneIssues : new List<BuildWarning>(); }
+        }
+
+        /// <summary>Confere o acerto automático que acabou de ser feito e guarda o que ficou sem margem.</summary>
+        private void ReviewAutoTune()
+        {
+            autoTuneIssues = TuneSafety.Review(Build, Summary, false);
+            issuesAtChange = changeCount;
+            issuesMerged = false;
+        }
+
+        /// <summary>Junta duas listas já em ordem de gravidade (estável: os primeiros ficam na frente no empate).</summary>
+        private static List<BuildWarning> MergeBySeverity(List<BuildWarning> first, List<BuildWarning> second)
+        {
+            var merged = new List<BuildWarning>(first.Count + second.Count);
+            int i = 0, j = 0;
+            while (i < first.Count || j < second.Count)
+            {
+                if (j >= second.Count || (i < first.Count && first[i].severity >= second[j].severity)) merged.Add(first[i++]);
+                else merged.Add(second[j++]);
+            }
+
+            return merged;
         }
 
         public TuneLimits Limits
@@ -153,6 +201,7 @@ namespace RachaBrasil.Tuning
         private void Invalidate()
         {
             cached = null;
+            changeCount++;
             Action handler = Changed;
             if (handler != null) handler();
         }
@@ -264,9 +313,10 @@ namespace RachaBrasil.Tuning
             CarBuild copy = Build.Clone();
             bool injectionInstalled = IsNewProgrammableInjection(copy, part);
             bool hadTwoStep = TuningRules.HasTwoStep(copy), hadLaunchBoost = TuningRules.CanEditLaunchBoost(copy);
+            bool hadSlipper = TuningRules.GetLimits(copy).canEditClutch;
             copy.Install(part);
             CarPhysicsCalculator.RefreshDefaultEcuMap(copy, injectionInstalled);
-            TuneLaunchIfNew(copy, hadTwoStep, hadLaunchBoost);
+            TuneLaunchIfNew(copy, hadTwoStep, hadLaunchBoost, hadSlipper);
             return new BuildComparison { before = Summary, after = Evaluate(copy) };
         }
 
@@ -396,25 +446,30 @@ namespace RachaBrasil.Tuning
 
             bool injectionInstalled = IsNewProgrammableInjection(Build, part);
             bool hadTwoStep = TuningRules.HasTwoStep(Build), hadLaunchBoost = TuningRules.CanEditLaunchBoost(Build);
+            bool hadSlipper = TuningRules.GetLimits(Build).canEditClutch;
             StoreCurrent(part.slot);
             Build.Install(part, condition);
             CarPhysicsCalculator.RefreshDefaultEcuMap(Build, injectionInstalled);
-            TuneLaunchIfNew(Build, hadTwoStep, hadLaunchBoost);
+            bool tuned = TuneLaunchIfNew(Build, hadTwoStep, hadLaunchBoost, hadSlipper);
             Invalidate();
+            if (tuned) ReviewAutoTune();
             return true;
         }
 
         /// <summary>
-        /// A peça nova trouxe o two-step ou a pressão de largada (injeção programável, ou turbina num
-        /// carro que já tinha a injeção)? Então já sai com a largada acertada para a pista de
-        /// referência, em vez do giro genérico de 65% do corte e da pressão cheia.
+        /// A peça nova trouxe o two-step, a pressão de largada (injeção programável, ou turbina num
+        /// carro que já tinha a injeção) ou a embreagem deslizante? Então já sai com a largada acertada
+        /// para a pista de referência, com margem de segurança, em vez do giro genérico de 65% do corte,
+        /// da pressão cheia e da embreagem no ajuste de fábrica. Devolve se acertou.
         /// </summary>
-        private void TuneLaunchIfNew(CarBuild build, bool hadTwoStep, bool hadLaunchBoost)
+        private bool TuneLaunchIfNew(CarBuild build, bool hadTwoStep, bool hadLaunchBoost, bool hadSlipper)
         {
             bool newTwoStep = !hadTwoStep && TuningRules.HasTwoStep(build);
             bool newLaunchBoost = !hadLaunchBoost && TuningRules.CanEditLaunchBoost(build);
-            if ((newTwoStep || newLaunchBoost) && referenceTrack != null)
-                BuildPresets.TuneLaunch(build, referenceTrack, referenceDistance);
+            bool newSlipper = !hadSlipper && TuningRules.GetLimits(build).canEditClutch;
+            if (!(newTwoStep || newLaunchBoost || newSlipper) || referenceTrack == null) return false;
+            BuildPresets.TuneLaunch(build, referenceTrack, referenceDistance);
+            return true;
         }
 
         /// <summary>A peça é uma injeção programável diferente da que está montada?</summary>
@@ -671,6 +726,7 @@ namespace RachaBrasil.Tuning
             if (!twoStep && !Limits.canEditClutch) return false;
             BuildPresets.TuneLaunch(Build, referenceTrack, referenceDistance);
             Invalidate();
+            ReviewAutoTune();
             LaunchWithoutTwoStepIsBetter = false;
             if (!twoStep) return true;
 

@@ -543,7 +543,9 @@ namespace RachaBrasil.Physics
         MisturaRicaNoMapa = 21,
         PontoAtrasadoNoMapa = 22,
         EmbreagemPatinando = 23,
-        EmbreagemSemAcerto = 24
+        EmbreagemSemAcerto = 24,
+        /// <summary>O acerto automático não achou acerto com margem de segurança: uma peça não deixa.</summary>
+        AcertoSemMargem = 25
     }
 
     /// <summary>Um aviso do diagnóstico, pronto para a UI da oficina.</summary>

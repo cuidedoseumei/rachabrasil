@@ -161,8 +161,8 @@ namespace RachaBrasil.Race
         {
             float tuned = s.twoStepRpm;
             float probe = CarPhysicsCalculator.FindBestLaunchRpm(s, driver, tireTemp01);
-            float launchRpm = CarPhysicsCalculator.LaunchRunTime(s, driver, Setup.distance, tireTemp01, probe) <
-                              CarPhysicsCalculator.LaunchRunTime(s, driver, Setup.distance, tireTemp01, tuned)
+            float launchRpm = CarPhysicsCalculator.SafeLaunchRunTime(s, driver, Setup.distance, tireTemp01, probe) <
+                              CarPhysicsCalculator.SafeLaunchRunTime(s, driver, Setup.distance, tireTemp01, tuned)
                 ? probe
                 : tuned;
 

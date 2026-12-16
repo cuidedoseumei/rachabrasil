@@ -542,9 +542,12 @@ namespace RachaBrasil.Physics
                 if (s.hasTwoStep) s.twoStepRpm = rpm;
                 RunState st = CreateRunState(s, RaceDistance.M201, options);
                 RunAuto(s, st, driver, rpm, probeDistance);
-                if (st.distanceM >= probeDistance && st.time < bestTime)
+                if (st.distanceM < probeDistance) continue;
+                // Com margem de segurança: tranco no câmbio e calor da embreagem entram como tempo.
+                float score = TuneSafety.Score(st.time, TuneSafety.LaunchExcess(s, st));
+                if (score < bestTime)
                 {
-                    bestTime = st.time;
+                    bestTime = score;
                     bestRpm = rpm;
                 }
             }
@@ -612,7 +615,7 @@ namespace RachaBrasil.Physics
                 float boost = i == 0 ? top : i == count ? low : Mathf.Round((top - i * step) / 0.05f) * 0.05f;
                 boosts[i] = s.launchBoostBar = Mathf.Clamp(boost, low, top);
                 rpms[i] = FindBestLaunchRpm(s, driver, tireTemp01);
-                float time = LaunchRunTime(s, driver, distance, tireTemp01, rpms[i]);
+                float time = SafeLaunchRunTime(s, driver, distance, tireTemp01, rpms[i]);
                 if (time < bestTime - 0.002f)
                 {
                     bestTime = time;
@@ -629,7 +632,7 @@ namespace RachaBrasil.Physics
                 for (int i = 1; i <= count; i++)
                 {
                     s.launchBoostBar = boosts[i];
-                    float time = LaunchRunTime(s, driver, distance, tireTemp01, rpms[i]);
+                    float time = SafeLaunchRunTime(s, driver, distance, tireTemp01, rpms[i]);
                     if (time < bestTime - 0.002f)
                     {
                         bestTime = time;
@@ -646,7 +649,7 @@ namespace RachaBrasil.Physics
             float minRpm = Mathf.Max(s.idleRpm + 600f, 1500f);
             for (float rpm = minRpm; rpm <= s.revLimitRpm - 200f; rpm += 250f)
             {
-                float time = LaunchRunTime(s, driver, distance, tireTemp01, rpm);
+                float time = SafeLaunchRunTime(s, driver, distance, tireTemp01, rpm);
                 if (time < bestTime - 0.001f)
                 {
                     bestTime = time;
@@ -679,6 +682,28 @@ namespace RachaBrasil.Physics
         }
 
         /// <summary>
+        /// O mesmo tempo com a multa da margem de segurança (<see cref="TuneSafety"/>): o que todo acerto
+        /// automático minimiza. Dentro da margem é o tempo puro.
+        /// </summary>
+        /// <param name="includeEngine">O risco do motor também entra na margem (para acertos que mudam o torque, como o ponto).</param>
+        public static float SafeLaunchRunTime(VehicleSpec s, DriverProfile driver, RaceDistance distance, float tireTemp01,
+            float launchRpm, bool includeEngine = false)
+        {
+            if (driver == null) driver = DriverProfile.Ideal();
+            float tunedTwoStep = s.twoStepRpm;
+            if (s.hasTwoStep) s.twoStepRpm = Mathf.Clamp(launchRpm, s.idleRpm + 600f, s.revLimitRpm - 200f);
+            RunOptions options = RunOptions.Prediction();
+            options.tireTemp01 = tireTemp01;
+            RunState st = CreateRunState(s, distance, options);
+            RunAuto(s, st, driver, launchRpm, st.targetDistanceM);
+            s.twoStepRpm = tunedTwoStep;
+            if (!st.finished || st.broken) return float.MaxValue;
+            float excess = TuneSafety.LaunchExcess(s, st);
+            if (includeEngine) excess += TuneSafety.EngineExcess(st);
+            return TuneSafety.Score(st.finishTimeFromLaunch, excess);
+        }
+
+        /// <summary>
         /// Largar sem two-step (turbina vazia, giro no pé) é mais rápido que com ele neste giro?
         /// Acontece em carro de tração dianteira que patina com qualquer pressão: a turbina vazia é a
         /// única largada que agarra. <paramref name="gainSec"/> é quanto se ganha desligando.
@@ -690,10 +715,10 @@ namespace RachaBrasil.Physics
             gainSec = 0f;
             if (!s.hasTwoStep) return false;
 
-            float withTwoStep = LaunchRunTime(s, driver, distance, tireTemp01, twoStepRpm);
+            float withTwoStep = SafeLaunchRunTime(s, driver, distance, tireTemp01, twoStepRpm);
             s.hasTwoStep = false;
             noTwoStepRpm = FindBestLaunchRpm(s, driver, tireTemp01);
-            float without = LaunchRunTime(s, driver, distance, tireTemp01, noTwoStepRpm);
+            float without = SafeLaunchRunTime(s, driver, distance, tireTemp01, noTwoStepRpm);
             s.hasTwoStep = true;
 
             if (without >= float.MaxValue) return false;

@@ -1057,7 +1057,11 @@ namespace RachaBrasil.Game
                                        : "") +
                                    " para " + workshop.ReferenceTrack.displayName + "." +
                                    (workshop.Limits.canEditClutch ? " Embreagem: " + clutchSetting + "." : "");
-                    if (workshop.LaunchWithoutTwoStepIsBetter)
+                    List<BuildWarning> issues = workshop.AutoTuneIssues;
+                    if (issues.Count > 0)
+                        App.Toast(tuned + " " + issues[0].message,
+                            issues[0].severity == WarningSeverity.Critico ? UiTheme.Red : UiTheme.Yellow, 8f);
+                    else if (workshop.LaunchWithoutTwoStepIsBetter)
                         App.Toast(tuned + " Mas este carro larga " + Num(workshop.LaunchWithoutTwoStepGainSec, 2) +
                                   " s melhor SEM two-step (turbina vazia): na corrida desligue o two-step ([T] ou botão 2-STEP) e largue perto de " +
                                   Mathf.RoundToInt(workshop.LaunchWithoutTwoStepRpm / 100f) * 100 + " rpm.", UiTheme.Yellow, 7f);
