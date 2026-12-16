@@ -635,7 +635,8 @@ namespace RachaBrasil.Game
                 RunState state = raceLane.state;
                 float time = -1f;
                 float speedKmh = -1f;
-                if (raceLane.launched && !raceLane.redLight && !raceLane.gaveUp && state != null && !state.broken)
+                // Queimou a largada: o placar mostra o tempo do mesmo jeito (o vermelho fica no pinheirinho).
+                if (raceLane.launched && !raceLane.gaveUp && state != null && !state.broken)
                 {
                     if (state.finished)
                     {
