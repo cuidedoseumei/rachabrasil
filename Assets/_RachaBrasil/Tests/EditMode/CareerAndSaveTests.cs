@@ -549,6 +549,37 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void Save_KeepsTheClutch_AndOldSavesGetTheOriginalOne()
+        {
+            PlayerProfile original = BusyProfile();
+            original.ActiveCar.Install(Db.GetPart("embreagem_multidisco"), 0.7f);
+            original.ActiveCar.tune.clutchBasePct = 65f;
+            original.ActiveCar.tune.clutchCounterweightG = 34f;
+            SavedCareer saved = SaveMapper.ToSaved(original);
+
+            PlayerProfile profile = SaveMapper.ToProfile(SaveSystem.FromJson(SaveSystem.ToJson(new SaveData { career = saved })).career, Db);
+            Assert.AreEqual("embreagem_multidisco", profile.ActiveCar.GetPart(PartSlot.Embreagem).id);
+            Assert.AreEqual(0.7f, profile.ActiveCar.GetCondition(PartSlot.Embreagem), 1e-4f);
+            Assert.AreEqual(65f, profile.ActiveCar.tune.clutchBasePct, 1e-4f);
+            Assert.AreEqual(34f, profile.ActiveCar.tune.clutchCounterweightG, 1e-4f);
+
+            // Save de antes das embreagens: não tem a peça, o carro volta com a de fábrica e nova.
+            saved.cars[0].parts.RemoveAll(p => p.slot == (int)PartSlot.Embreagem);
+            var warnings = new List<string>();
+            CarBuild old = SaveMapper.ToProfile(saved, Db, warnings).ActiveCar;
+            Assert.AreEqual("embreagem_original", old.GetPart(PartSlot.Embreagem).id);
+            Assert.AreEqual(1f, old.GetCondition(PartSlot.Embreagem), 1e-4f);
+
+            // Save sem a regulagem (base 0): fica a de fábrica.
+            saved.cars[0].clutchBasePct = 0f;
+            saved.cars[0].clutchCounterweightG = 0f;
+            CarBuild noSetup = SaveMapper.ToProfile(saved, Db).ActiveCar;
+            Assert.AreEqual(TuningRules.ClutchBaseDefaultPct, noSetup.tune.clutchBasePct, 1e-4f);
+            Assert.AreEqual(TuningRules.ClutchCounterweightDefaultG, noSetup.tune.clutchCounterweightG, 1e-4f);
+            Assert.AreEqual(0, warnings.Count);
+        }
+
+        [Test]
         public void Save_WithIdsThatNoLongerExist_StillLoads()
         {
             SavedCareer saved = SaveMapper.ToSaved(BusyProfile());

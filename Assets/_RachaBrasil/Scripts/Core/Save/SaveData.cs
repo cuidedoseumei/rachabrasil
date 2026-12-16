@@ -32,6 +32,9 @@ namespace RachaBrasil.Save
         public float launchBoostBar;
         /// <summary>Rampa da pressão de largada (s); 0 em saves antigos = a padrão.</summary>
         public float launchBoostRampSec;
+        /// <summary>Embreagem deslizante: pressão base (%); 0 em saves antigos = a padrão (e o contrapeso também).</summary>
+        public float clutchBasePct;
+        public float clutchCounterweightG;
         public float ignitionTimingDeg;
         public float[] gearRatios;
         public float finalDrive;

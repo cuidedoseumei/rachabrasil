@@ -21,7 +21,8 @@ namespace RachaBrasil.Physics
         ///   combustível λ = risco inerente (metanol, nitrometano) × acelerador
         ///   turbina    λ = 0,075 × (1 − durabilidade)³ × (pressão/pressão_máx_da_turbina)²
         /// CÂMBIO:
-        ///   λ = 1,0 × max(0, torque×tranco/capacidade − 0,90)^2,6  + fadiga
+        ///   λ = 1,0 × max(0, (torque + tranco)/capacidade − 0,90)^2,6  + fadiga
+        ///   (tranco de largada = energia do volante no giro de largada, limitada ao que o pneu segura)
         /// FADIGA (peça gasta quebra mesmo sem abuso):
         ///   λ = 0,02 × (1 − durabilidade)² × esforço²
         ///
@@ -35,8 +36,8 @@ namespace RachaBrasil.Physics
         /// 1,0 bar ≈ 0% de quebra, 1,4 bar ≈ 4%, 1,8 bar ≈ 28%, 2,2 bar ≈ 65%. Com miolo forjado novo ≈ 0%;
         /// forjado gasto volta a correr risco.
         /// </summary>
-        private static void AccumulateStress(VehicleSpec s, RunState st, float rpm, float torque, float lean,
-            float mu, bool spinning, float throttle, float dt)
+        private static void AccumulateStress(VehicleSpec s, RunState st, float rpm, float torque, float gearboxTorque,
+            float tyreTorque, float lean, bool spinning, float throttle, float dt)
         {
             float loadTorque = Mathf.Max(torque, 0f);
 
@@ -82,11 +83,17 @@ namespace RachaBrasil.Physics
             st.engineHazard = st.hazardTorque + st.hazardRpm + st.hazardKnock + st.hazardBoost + st.hazardFuel +
                               st.hazardTurbo;
 
-            // ---- câmbio (pneu grudando na largada dá tranco; patinando alivia)
-            float shock = 1f;
-            if (st.time < PhysicsConstants.LaunchShockDurationSec && !spinning)
-                shock += PhysicsConstants.LaunchShockMax * s.launchShockMult * Mathf.Clamp01(mu - 0.9f);
-            float gearboxStress = loadTorque * shock / s.gearboxTorqueCapacityKgfm;
+            // ---- câmbio. Tranco de largada: o volante do motor descarrega a energia do giro de
+            // largada no câmbio, mas só até o que o pneu e a embreagem seguram; pneu patinando ou
+            // embreagem deslizando aliviam o tranco.
+            float shockTorque = 0f;
+            if (st.gear == 1 && st.time < PhysicsConstants.LaunchShockDurationSec && !spinning)
+            {
+                float passing = Mathf.Max(gearboxTorque, 0f);
+                float room = Mathf.Min(tyreTorque, ClutchCapacityKgfm(s, st, st.launchRpm)) - passing;
+                shockTorque = Mathf.Min(LaunchShockTorqueKgfm(s, st.launchRpm, st.time), Mathf.Max(0f, room));
+            }
+            float gearboxStress = (Mathf.Max(gearboxTorque, 0f) + shockTorque) / s.gearboxTorqueCapacityKgfm;
             float gearboxHazard = PhysicsConstants.GearboxOverloadK * Mathf.Pow(
                 Mathf.Max(0f, gearboxStress - PhysicsConstants.GearboxOverloadStart),
                 PhysicsConstants.GearboxOverloadExp) * s.gearboxHazardMult;
@@ -133,6 +140,20 @@ namespace RachaBrasil.Physics
             {
                 Break(st, st.gearboxFailure);
             }
+        }
+
+        /// <summary>
+        /// Torque do tranco de largada (kgfm, lado do motor) antes do limite do pneu:
+        /// k × tranco da embreagem × inércia do motor × giro de largada ÷ τ × e^(−t/τ). Sobe com o giro
+        /// de largada; a cerâmica (pega seca) dá mais tranco. Quem limita depois é o pneu e a capacidade
+        /// da embreagem: a deslizante com pouca pressão base alivia o câmbio.
+        /// </summary>
+        public static float LaunchShockTorqueKgfm(VehicleSpec s, float launchRpm, float timeSec)
+        {
+            float omega = Mathf.Max(launchRpm, 0f) * 2f * Mathf.PI / 60f;
+            float tau = PhysicsConstants.LaunchShockTauSec;
+            return PhysicsConstants.LaunchShockK * s.clutchShockMult * s.engineInertia * omega / tau *
+                   Mathf.Exp(-timeSec / tau) / PhysicsConstants.KgfmToNm;
         }
 
         /// <summary>
@@ -244,8 +265,8 @@ namespace RachaBrasil.Physics
         ///             (gasta: sopra menos, enche devagar e pode estourar)
         ///   Bicos e bomba × combustível corrosivo (metanol / nitrometano)
         ///             (gasta: vazão menor → mistura pobre → detonação)
-        ///   Câmbio    × esforço acima de 60% × número de trocas (diferencial: só o esforço;
-        ///             embreagem: as trocas)
+        ///   Câmbio    × esforço acima de 60% × número de trocas (diferencial: só o esforço)
+        ///   Embreagem × energia de patinação na largada (cerâmica casa rápido e patina pouco)
         ///   Suspensão × piso irregular × empinadas
         ///             (gasta: controla pior a transferência de peso e copia pior o piso)
         ///   Pneus     × tempo patinando × burnout superaquecido × pista No Prep
@@ -305,7 +326,8 @@ namespace RachaBrasil.Physics
             float drivelineFactor = (1f + 2.5f * Mathf.Max(0f, st.peakGearboxStress - 0.6f)) * (1f + 0.04f * st.shiftCount);
             Wear(wear, baseWear, PartSlot.Cambio, drivelineFactor);
             Wear(wear, baseWear, PartSlot.Diferencial, 1f + 2.5f * Mathf.Max(0f, st.peakGearboxStress - 0.6f));
-            Wear(wear, baseWear, PartSlot.Embreagem, 1f + 0.08f * st.shiftCount);
+
+            Wear(wear, baseWear, PartSlot.Embreagem, 1f + st.clutchSlipEnergyKj / PhysicsConstants.ClutchSlipWearRefKj);
 
             // ---- chassi
             Wear(wear, baseWear, PartSlot.Suspensao, (1f + 2f * s.trackBumpiness) * (st.frontLiftTime > 0.2f ? 1.5f : 1f));

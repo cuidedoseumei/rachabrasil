@@ -165,11 +165,32 @@ namespace RachaBrasil.Data
         [Tooltip("Engate rápido: troca sem tirar o pé, mantendo parte do torque e a pressão do turbo.")]
         public bool powerShift;
 
-        [Tooltip("Embreagem: multiplica o tempo em que ela patina na largada (0,7 = morde 30% mais rápido). 1 = neutro.")]
-        public float clutchSlipTimeMult = 1f;
+        // -------------------------------------------------------------- EMBREAGEM
+        [Header("Embreagem")]
+        [Tooltip("Quanto ela agarra na largada: torque que passa no giro de largada ÷ torque do motor ali. " +
+                 "Acima de 1 'gruda' (mais força, o giro cai, mais tranco); abaixo de 1 desliza e segura o giro.")]
+        public float clutchGrab = 1f;
 
-        [Tooltip("Embreagem: multiplica o tranco que a largada dá no câmbio. 1 = neutro.")]
-        public float launchShockMult = 1f;
+        [Tooltip("Quanto a capacidade sobe por segundo depois de soltar (platô fechando). Alto = casa rápido.")]
+        public float clutchClampPerSec = 1f;
+
+        [Tooltip("Multiplica o tranco de largada no câmbio.")]
+        public float clutchShockMult = 1f;
+
+        [Tooltip("Torque que ela segura sem patinar, em vezes o torque nominal do motor de fábrica (o disco de " +
+                 "cada carro é do tamanho do motor dele). Na deslizante é a parte das molas com a pressão base no máximo.")]
+        public float clutchCapacityX = 1.5f;
+
+        [Tooltip("Energia patinada (kJ) em que ela perde metade da capacidade: capacidade ÷ (1 + (energia / este valor)²). " +
+                 "Uma largada normal quase não pesa; patinar a puxada toda queima. Disco orgânico vitrifica cedo; cerâmica aguenta calor.")]
+        public float clutchHeatHalfKj = 200f;
+
+        [Tooltip("Deslizante de arrancada: sem pedal na largada; aperta pela pressão base das molas e pelos " +
+                 "contrapesos, que apertam mais quanto mais alto o giro. Regulável no acerto.")]
+        public bool clutchSlipper;
+
+        [Tooltip("Deslizante: capacidade dos contrapesos no corte de fábrica com o contrapeso máximo, em vezes o torque nominal.")]
+        public float clutchCounterweightX;
 
         // -------------------------------------------------------------- SUSPENSÃO
         [Header("Suspensão")]

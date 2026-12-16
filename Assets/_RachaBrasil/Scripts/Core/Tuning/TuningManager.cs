@@ -480,6 +480,20 @@ namespace RachaBrasil.Tuning
             ApplyTune();
         }
 
+        /// <summary>Embreagem deslizante: pressão base das molas (%). Mais base segura mais na saída e derruba o giro.</summary>
+        public void SetClutchBase(float percent)
+        {
+            Build.tune.clutchBasePct = percent;
+            ApplyTune();
+        }
+
+        /// <summary>Embreagem deslizante: contrapeso (g). Mais contrapeso aperta antes conforme o giro sobe.</summary>
+        public void SetClutchCounterweight(float grams)
+        {
+            Build.tune.clutchCounterweightG = grams;
+            ApplyTune();
+        }
+
         public void SetRevLimit(float rpm)
         {
             Build.tune.revLimitRpm = rpm;
@@ -573,13 +587,17 @@ namespace RachaBrasil.Tuning
 
         /// <summary>
         /// Regula o two-step no giro em que o carro larga melhor na pista de referência e, se a
-        /// injeção permitir, a pressão de largada.
+        /// injeção permitir, a pressão de largada; com a embreagem deslizante, também a pressão base e
+        /// o contrapeso.
         /// </summary>
         public bool AutoTuneLaunch()
         {
-            if (!TuningRules.HasTwoStep(Build)) return false;
+            bool twoStep = TuningRules.HasTwoStep(Build);
+            if (!twoStep && !Limits.canEditClutch) return false;
             BuildPresets.TuneLaunch(Build, referenceTrack, referenceDistance);
             Invalidate();
+            LaunchWithoutTwoStepIsBetter = false;
+            if (!twoStep) return true;
 
             // Carro que patina com qualquer pressão (tração dianteira forte) pode largar melhor sem
             // two-step, com a turbina vazia: avisa, porque o two-step se desliga na corrida ([T]).

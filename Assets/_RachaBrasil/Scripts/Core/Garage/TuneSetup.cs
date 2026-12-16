@@ -29,6 +29,12 @@ namespace RachaBrasil.Garage
                  "marcha). 0 = padrão (1,5 s); 6 s ou mais segura a pressão de largada a 1ª marcha inteira.")]
         public float launchBoostRampSec;
 
+        [Tooltip("Embreagem deslizante: pressão base das molas (% da máxima). Decide quanto ela segura parada, na largada.")]
+        public float clutchBasePct = TuningRules.ClutchBaseDefaultPct;
+
+        [Tooltip("Embreagem deslizante: contrapeso (g). Aperta com o giro: mais contrapeso trava mais cedo.")]
+        public float clutchCounterweightG = TuningRules.ClutchCounterweightDefaultG;
+
         [Tooltip("Ponto de ignição relativo ao mapa seguro (graus). Positivo = mais avanço = mais potência e mais risco.")]
         public float ignitionTimingDeg;
 
@@ -120,6 +126,9 @@ namespace RachaBrasil.Garage
 
         public bool canEditRatios;
 
+        /// <summary>Embreagem deslizante montada: pressão base e contrapeso reguláveis.</summary>
+        public bool canEditClutch;
+
         public float pressureMin;
         public float pressureMax;
 
@@ -171,6 +180,16 @@ namespace RachaBrasil.Garage
         public const float LaunchBoostRampMinSec = 0.5f;
         /// <summary>Daqui para cima a rampa não sobe: segura a pressão de largada a 1ª marcha inteira.</summary>
         public const float LaunchBoostRampHoldSec = 6f;
+
+        /// <summary>
+        /// Regulagem da embreagem deslizante: pressão base das molas (% da máxima) e contrapeso (g).
+        /// O padrão de fábrica é um meio-termo; para render, ela precisa ser acertada para a pista.
+        /// </summary>
+        public const float ClutchBaseMinPct = 20f;
+        public const float ClutchBaseMaxPct = 100f;
+        public const float ClutchBaseDefaultPct = 50f;
+        public const float ClutchCounterweightMaxG = 60f;
+        public const float ClutchCounterweightDefaultG = 20f;
 
         /// <summary>Quanto o jogador pode configurar o corte ACIMA do giro seguro (por conta e risco).</summary>
         public const float OverRevAllowanceRpm = 1500f;
@@ -285,6 +304,8 @@ namespace RachaBrasil.Garage
             };
             limits.twoStepMax = limits.revLimitMax - 200f;
             limits.canEditLaunchBoost = CanEditLaunchBoost(build);
+            PartData clutch = build.GetPart(PartSlot.Embreagem);
+            limits.canEditClutch = clutch != null && clutch.clutchSlipper;
             limits.launchBoostMin = LaunchBoostMinBar;
             limits.launchBoostMax = GetEffectiveBoostBar(build);
             return limits;
@@ -326,6 +347,10 @@ namespace RachaBrasil.Garage
                 tune.launchBoostRampSec = 0f;
             else
                 tune.launchBoostRampSec = Mathf.Clamp(tune.launchBoostRampSec, LaunchBoostRampMinSec, LaunchBoostRampHoldSec);
+
+            // Embreagem: a regulagem fica guardada mesmo sem a deslizante montada.
+            tune.clutchBasePct = Mathf.Clamp(tune.clutchBasePct, ClutchBaseMinPct, ClutchBaseMaxPct);
+            tune.clutchCounterweightG = Mathf.Clamp(tune.clutchCounterweightG, 0f, ClutchCounterweightMaxG);
 
             int gearCount = car.GearCount;
             bool ratiosValid = tune.gearRatios != null && tune.gearRatios.Length == gearCount;

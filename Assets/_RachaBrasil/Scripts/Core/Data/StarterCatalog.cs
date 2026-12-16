@@ -652,11 +652,13 @@ namespace RachaBrasil.Data
             // ======================================================= TRANSMISSÃO
             // O câmbio aguenta o MENOR torque entre câmbio e diferencial/semieixos.
             p = Part("cambio_original", "Câmbio Original", PartSlot.Cambio, 0, 0, 0.006f,
-                "Engrenagens de fábrica com relações fixas. Não gosta de tranco com pneu grudando.");
+                "Engrenagens de fábrica com relações fixas. Aguenta turbo leve (até ~0,8 bar); com mais pressão ou tranco de slick, quebra.");
+            // 1,3× a capacidade de projeto do carro: folga de fábrica que segura uma turbina pequena com pouca pressão.
+            p.gearboxCapacityMult = 1.3f;
             parts.Add(p);
 
             p = Part("cambio_forjado", "Câmbio com Engrenagens Forjadas", PartSlot.Cambio, 1, 8000, 0.005f,
-                "Aguenta 2,6× o torque e libera a escolha das relações e do diferencial.");
+                "Aguenta o dobro do original e libera a escolha das relações e do diferencial.");
             Gearbox(p, 2.6f, 0.32f, false);
             parts.Add(p);
 
@@ -675,15 +677,42 @@ namespace RachaBrasil.Data
             Gearbox(p, 6.5f, 0.06f, true);
             parts.Add(p);
 
-            p = Part("embreagem_original", "Embreagem Original", PartSlot.Embreagem, 0, 0, 0.003f,
-                "Platô e disco de fábrica: patina bastante na largada, macia com o câmbio.");
+            p = Part("embreagem_original", "Embreagem Original", PartSlot.Embreagem, 0, 0, 0.004f,
+                "Disco orgânico e platô de fábrica: pega macio e vai apertando conforme o pedal sobe. Segura pouco acima do " +
+                "motor de fábrica: com turbo ela patina nas marchas, esquenta e vitrifica.");
+            p.clutchCapacityX = 1.5f;
+            p.clutchHeatHalfKj = 200f;
             parts.Add(p);
-            Clutch(parts, "embreagem_reforcada", "Embreagem Reforçada", 1, 1600, 0.003f, 0.85f, 1.05f,
-                "Platô de carga alta e disco de kevlar: morde 15% mais rápido na largada.");
-            Clutch(parts, "embreagem_ceramica", "Embreagem de Cerâmica", 2, 2800, 0.004f, 0.65f, 1.30f,
-                "Disco de pastilhas cerâmicas: morde seco. Larga forte com pneu que segura, mas dá tranco no câmbio.");
-            Clutch(parts, "embreagem_multidisco", "Embreagem Multidisco de Competição", 3, 7500, 0.003f, 0.75f, 0.90f,
-                "Vários discos com patinação controlada: morde rápido e ainda alivia o tranco no câmbio.");
+
+            p = Part("embreagem_reforcada", "Embreagem Reforçada (Platô de Carga Alta)", PartSlot.Embreagem, 1, 1600, 0.004f,
+                "Disco de kevlar e platô de carga alta: ainda pega macio, mas casa mais rápido e segura um turbo leve " +
+                "sem patinar nas marchas. Esquenta menos que a original.");
+            p.clutchGrab = 1.1f;
+            p.clutchClampPerSec = 1.8f;
+            p.clutchShockMult = 1.15f;
+            p.clutchCapacityX = 2.0f;
+            p.clutchHeatHalfKj = 300f;
+            parts.Add(p);
+
+            p = Part("embreagem_ceramica", "Embreagem de Cerâmica + Platô Reforçado", PartSlot.Embreagem, 2, 2800, 0.005f,
+                "Disco de pastilhas de cerâmica: gruda de uma vez e casa rápido. Mais força na saída e mais tranco no câmbio; " +
+                "com pouco pneu faz patinar e, com pouca força, derruba o giro. Segura um turbo de rua; não tem regulagem.");
+            p.clutchGrab = 1.25f;
+            p.clutchClampPerSec = 3f;
+            p.clutchShockMult = 1.5f;
+            p.clutchCapacityX = 2.6f;
+            p.clutchHeatHalfKj = 500f;
+            parts.Add(p);
+
+            p = Part("embreagem_multidisco", "Embreagem Multidisco Deslizante de Arrancada", PartSlot.Embreagem, 3, 9500, 0.005f,
+                "Vários discos e contrapesos: a pressão base das molas decide quanto ela patina na saída e os contrapesos " +
+                "apertam conforme o giro sobe, até travar. Segura bólido, mas só rende acertada para a pista (Acerto): " +
+                "base demais derruba o motor, de menos ela patina e queima.");
+            p.clutchSlipper = true;
+            p.clutchCapacityX = 2.5f;
+            p.clutchCounterweightX = 6f;
+            p.clutchHeatHalfKj = 300f;
+            parts.Add(p);
 
             p = Part("diferencial_original", "Diferencial e Semieixos Originais", PartSlot.Diferencial, 0, 0, 0.003f,
                 "Aguentam um pouco mais que o câmbio original. Com câmbio reforçado, viram o elo mais fraco.");
@@ -830,15 +859,6 @@ namespace RachaBrasil.Data
         {
             PartData p = Part(id, name, PartSlot.Intercooler, tier, price, 0.001f, description);
             p.intercoolerEfficiency = efficiency;
-            parts.Add(p);
-        }
-
-        private static void Clutch(List<PartData> parts, string id, string name, int tier, int price, float wear,
-            float slipTimeMult, float launchShockMult, string description)
-        {
-            PartData p = Part(id, name, PartSlot.Embreagem, tier, price, wear, description);
-            p.clutchSlipTimeMult = slipTimeMult;
-            p.launchShockMult = launchShockMult;
             parts.Add(p);
         }
 

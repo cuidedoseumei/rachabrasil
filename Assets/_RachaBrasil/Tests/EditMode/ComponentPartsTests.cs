@@ -162,8 +162,10 @@ namespace RachaBrasil.Tests
             CarBuild build = TestGarage.GolzeraTurbo(1.4f, true);
             TestGarage.InstallAll(build, "embreagem_ceramica");
             VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark);
-            Assert.Less(spec.clutchSlipTauSec, PhysicsConstants.ClutchSlipTauSec);
-            Assert.Greater(spec.launchShockMult, 1f);
+            VehicleSpec stock = CarPhysicsCalculator.BuildSpec(TestGarage.Build("golzera_quadrado_ap"), TestGarage.Velopark);
+            Assert.Greater(spec.clutchClampPerSec, stock.clutchClampPerSec);
+            Assert.Greater(spec.clutchShockMult, 1f);
+            Assert.Greater(spec.clutchGrab, stock.clutchGrab);
         }
 
         [Test]

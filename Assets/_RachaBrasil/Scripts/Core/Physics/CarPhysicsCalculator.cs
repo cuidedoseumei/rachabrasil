@@ -244,11 +244,29 @@ namespace RachaBrasil.Physics
             if (gearbox != null && gearbox.shiftTimeSec > 0f)
                 s.shiftTimeSec = Mathf.Min(s.shiftTimeSec, gearbox.shiftTimeSec);
             s.powerShift = gearbox != null && gearbox.powerShift;
+
+            // Embreagem: gasta, ela pega menos (desliza mais) e fecha mais devagar.
             PartData clutch = build.GetPart(PartSlot.Embreagem);
-            if (clutch != null)
+            float clutchCondition = build.GetCondition(PartSlot.Embreagem);
+            s.clutchGrab = (clutch != null ? clutch.clutchGrab : 1f) * WornCapacity(clutchCondition);
+            s.clutchClampPerSec = (clutch != null ? clutch.clutchClampPerSec : 1f) * WornCapacity(clutchCondition);
+            s.clutchShockMult = clutch != null ? clutch.clutchShockMult : 1f;
+            // Capacidade: o disco é do tamanho do motor de fábrica do carro; gasta, segura menos.
+            float clutchRef = car.engine.nominalTorqueKgfm * WornCapacity(clutchCondition);
+            s.clutchSlipper = clutch != null && clutch.clutchSlipper;
+            s.clutchHeatHalfKj = clutch != null ? clutch.clutchHeatHalfKj : 200f;
+            float clutchCapacityX = clutch != null ? clutch.clutchCapacityX : 1.5f;
+            if (s.clutchSlipper)
             {
-                s.clutchSlipTauSec = PhysicsConstants.ClutchSlipTauSec * Mathf.Max(0.1f, clutch.clutchSlipTimeMult);
-                s.launchShockMult = clutch.launchShockMult;
+                s.clutchCapacityKgfm = clutchCapacityX * clutchRef * tune.clutchBasePct / TuningRules.ClutchBaseMaxPct;
+                s.clutchCounterweightKgfm = clutch.clutchCounterweightX * clutchRef *
+                                            tune.clutchCounterweightG / TuningRules.ClutchCounterweightMaxG;
+                s.clutchCounterweightRefRpm = car.engine.redlineRpm;
+            }
+            else
+            {
+                s.clutchCapacityKgfm = clutchCapacityX * clutchRef;
+                s.clutchCounterweightKgfm = 0f;
             }
             switch (s.drivetrain)
             {

@@ -112,6 +112,24 @@ namespace RachaBrasil.Physics
         public int gearCount;
         public float shiftTimeSec;
         public bool powerShift;
+
+        // Embreagem (o jeito que ela agarra na largada)
+        /// <summary>Torque que ela passa no giro de largada ÷ torque do motor ali (1 = segura o giro).</summary>
+        public float clutchGrab = 1f;
+        /// <summary>Quanto a capacidade sobe por segundo depois de soltar (platô fechando).</summary>
+        public float clutchClampPerSec = 1f;
+        /// <summary>Multiplica o tranco de largada no câmbio.</summary>
+        public float clutchShockMult = 1f;
+        /// <summary>Torque (kgfm) que a embreagem segura casada; na deslizante, a parte das molas (pressão base).
+        /// O padrão é "sem limite", para specs montados à mão.</summary>
+        public float clutchCapacityKgfm = 1e6f;
+        /// <summary>Calor: capacidade ÷ (1 + (energia patinada / este valor)²). 0 = não esquenta.</summary>
+        public float clutchHeatHalfKj;
+        /// <summary>Deslizante de arrancada: aperta pela pressão base + contrapesos (∝ giro²), sem pedal.</summary>
+        public bool clutchSlipper;
+        /// <summary>Deslizante: capacidade dos contrapesos (kgfm) em <see cref="clutchCounterweightRefRpm"/>.</summary>
+        public float clutchCounterweightKgfm;
+        public float clutchCounterweightRefRpm = 7000f;
         public float drivetrainEfficiency;
         /// <summary>Giro ideal de troca para cada marcha (índice 0 = 1ª). Alimenta a Shift Light.</summary>
         public float[] shiftRpm;
@@ -169,9 +187,6 @@ namespace RachaBrasil.Physics
         public FailureType gearboxFailure = FailureType.CambioQuebrado;
         /// <summary>Intercooler: multiplica a detonação por bar de pressão (1 = sem intercooler).</summary>
         public float knockPerBarMult = 1f;
-        /// <summary>Embreagem: tempo de patinação na largada (s) e multiplicador do tranco no câmbio.</summary>
-        public float clutchSlipTauSec = PhysicsConstants.ClutchSlipTauSec;
-        public float launchShockMult = 1f;
         /// <summary>Risco da turbina gasta (já com o fator de desgaste): λ = k × (pressão / máxima)².</summary>
         public float turboWornK;
 
@@ -303,6 +318,21 @@ namespace RachaBrasil.Physics
         public bool twoStepActive;
         /// <summary>Largou soltando o two-step: a pressão de largada e a rampa só valem assim.</summary>
         public bool launchedOnTwoStep;
+        /// <summary>
+        /// Torque (kgfm, lado do motor) que a embreagem passa no giro de largada: o torque do motor
+        /// no giro e na pressão em que o carro largou. Mais pressão no two-step = mais força na saída.
+        /// </summary>
+        public float clutchRefTorqueKgfm;
+        /// <summary>A embreagem da largada já casou (motor e roda no mesmo giro). Só volta na próxima puxada.</summary>
+        public bool clutchLocked;
+        /// <summary>Largada: o pedal ainda está subindo (até a embreagem casar pela primeira vez).</summary>
+        public bool clutchEngaging;
+        /// <summary>Tempo (s) que a embreagem patinou por falta de capacidade, fora da largada.</summary>
+        public float clutchOverloadTime;
+        /// <summary>Energia dissipada patinando a embreagem (kJ): é o que gasta o disco.</summary>
+        public float clutchSlipEnergyKj;
+        /// <summary>Torque (kgfm, lado do motor) passando pelo câmbio neste passo: o da embreagem enquanto ela patina.</summary>
+        public float driveTorqueKgfm;
         public bool wheelSpinning;
         /// <summary>Frente levantando (empinada) — a câmera usa para empinar a carroceria.</summary>
         public bool frontLifting;
@@ -511,7 +541,9 @@ namespace RachaBrasil.Physics
         CorteBaixo = 19,
         MisturaPobreNoMapa = 20,
         MisturaRicaNoMapa = 21,
-        PontoAtrasadoNoMapa = 22
+        PontoAtrasadoNoMapa = 22,
+        EmbreagemPatinando = 23,
+        EmbreagemSemAcerto = 24
     }
 
     /// <summary>Um aviso do diagnóstico, pronto para a UI da oficina.</summary>

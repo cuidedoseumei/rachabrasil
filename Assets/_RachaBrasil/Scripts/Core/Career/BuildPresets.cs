@@ -35,6 +35,7 @@ namespace RachaBrasil.Career
     /// <summary>Monta carros preparados a partir do carro de fábrica.</summary>
     public static class BuildPresets
     {
+
         public static string ToLabel(this CarPrep prep)
         {
             switch (prep)
@@ -119,7 +120,7 @@ namespace RachaBrasil.Career
                 case CarPrep.TurboDeRua:
                     Install(database, build, Ecu);
                     Install(database, build, ForgedBottomEnd);
-                    Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo");
+                    Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo", ClutchFor(car, prep));
                     if (!factoryTurbo) Install(database, build, liters < 1.2f ? "turbina_pequena" : "turbina_media");
                     build.fuel = FuelType.Etanol;
                     boost = factoryTurbo ? car.engine.factoryBoostBar + 0.3f : 1.0f;
@@ -129,7 +130,7 @@ namespace RachaBrasil.Career
                     Install(database, build, EcuPro);
                     Install(database, build, ForgedBottomEnd);
                     Install(database, build, PortedHead);
-                    Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo");
+                    Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo", ClutchFor(car, prep));
                     if (!factoryTurbo) Install(database, build, liters < 1.2f ? "turbina_pequena" : "turbina_media");
                     build.fuel = FuelType.Etanol;
                     boost = factoryTurbo ? car.engine.factoryBoostBar + 0.6f : 1.7f;
@@ -140,7 +141,8 @@ namespace RachaBrasil.Career
                     Install(database, build, RaceBottomEnd);
                     Install(database, build, RaceHead);
                     Install(database, build, EcuPro);
-                    Install(database, build, "cambio_powershift", "diferencial_reforcado", "suspensao_drag", "pneu_slick");
+                    Install(database, build, "cambio_powershift", "diferencial_reforcado", "suspensao_drag", "pneu_slick",
+                        ClutchFor(car, prep));
                     Install(database, build, liters < 1.5f ? "turbina_media" : "turbina_grande_roletada");
                     build.fuel = FuelType.Metanol;
                     boost = 2.4f;
@@ -162,17 +164,34 @@ namespace RachaBrasil.Career
         }
 
         /// <summary>
-        /// Regula o two-step no giro em que o carro sai melhor na pista (se tiver two-step) e, com
-        /// turbina e injeção programável, também a pressão de largada.
+        /// Embreagem do pacote, como um preparador escolheria. A original segura pouco acima do motor
+        /// de fábrica, então quem põe turbo troca: no turbo de rua de tração traseira a cerâmica (gruda
+        /// e aproveita o pneu, e segura essa força); na dianteira, no turbo forte e no bólido a
+        /// deslizante, que patina o quanto o pneu pede e segura o torque alto (acertada para a pista).
+        /// </summary>
+        public static string ClutchFor(CarData car, CarPrep prep)
+        {
+            if (prep == CarPrep.TurboDeRua && car.Drivetrain != DrivetrainType.FWD) return "embreagem_ceramica";
+            return prep >= CarPrep.TurboDeRua ? "embreagem_multidisco" : "embreagem_original";
+        }
+
+        /// <summary>
+        /// Acerta a largada para a pista: a embreagem deslizante (pressão base e contrapeso), o giro do
+        /// two-step e, com turbina e injeção programável, a pressão de largada e a rampa. A embreagem é
+        /// acertada antes e depois do resto, porque um depende do outro.
         /// </summary>
         public static void TuneLaunch(CarBuild build, TrackData track, RaceDistance distance = RaceDistance.M201)
         {
-            if (track == null || !TuningRules.HasTwoStep(build)) return;
+            if (track == null) return;
+            if (!track.Supports(distance)) distance = track.supports201 ? RaceDistance.M201 : RaceDistance.M402;
+            bool slipper = TuningRules.GetLimits(build).canEditClutch;
+            if (slipper) TuneClutch(build, track, distance);
+            if (!TuningRules.HasTwoStep(build)) return;
+
             VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
             float rpm;
             if (spec.hasLaunchBoost)
             {
-                if (!track.Supports(distance)) distance = track.supports201 ? RaceDistance.M201 : RaceDistance.M402;
                 float rampSec;
                 float boost = CarPhysicsCalculator.FindBestLaunchBoost(spec, DriverProfile.Ideal(), distance, -1f, out rpm, out rampSec);
                 build.tune.launchBoostBar = boost >= spec.targetBoostBar - 0.001f ? 0f : Mathf.Round(boost / 0.05f) * 0.05f;
@@ -188,6 +207,63 @@ namespace RachaBrasil.Career
 
             build.tune.twoStepRpm = Mathf.Round(rpm / 50f) * 50f;
             TuningRules.ClampTune(build);
+            if (slipper) TuneClutch(build, track, distance);
+        }
+
+        /// <summary>
+        /// Regula a embreagem deslizante para a pista com a largada atual: procura a pressão base e o
+        /// contrapeso que dão o menor tempo (grade e depois refino). Devolve false se não houver o que regular.
+        /// </summary>
+        public static bool TuneClutch(CarBuild build, TrackData track, RaceDistance distance = RaceDistance.M201)
+        {
+            if (track == null || !TuningRules.GetLimits(build).canEditClutch) return false;
+            if (!track.Supports(distance)) distance = track.supports201 ? RaceDistance.M201 : RaceDistance.M402;
+            TuneSetup tune = build.tune;
+            DriverProfile driver = DriverProfile.Ideal();
+            VehicleSpec first = CarPhysicsCalculator.BuildSpec(build, track);
+            float launchRpm = first.hasTwoStep ? first.twoStepRpm : CarPhysicsCalculator.FindBestLaunchRpm(first, driver);
+
+            float bestBase = tune.clutchBasePct;
+            float bestWeight = tune.clutchCounterweightG;
+            float bestTime = ClutchTrial(build, track, distance, driver, launchRpm, bestBase, bestWeight);
+
+            // Grade grossa (10% de base, 6 g de contrapeso) e depois o refino em volta do melhor.
+            float[] baseSteps = { 10f, 5f };
+            float[] weightSteps = { 6f, 2f };
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float baseFrom = pass == 0 ? TuningRules.ClutchBaseMinPct : Mathf.Max(TuningRules.ClutchBaseMinPct, bestBase - 10f);
+                float baseTo = pass == 0 ? TuningRules.ClutchBaseMaxPct : Mathf.Min(TuningRules.ClutchBaseMaxPct, bestBase + 10f);
+                float weightFrom = pass == 0 ? 0f : Mathf.Max(0f, bestWeight - 6f);
+                float weightTo = pass == 0 ? TuningRules.ClutchCounterweightMaxG : Mathf.Min(TuningRules.ClutchCounterweightMaxG, bestWeight + 6f);
+                float centerBase = bestBase, centerWeight = bestWeight;
+                for (float b = baseFrom; b <= baseTo + 0.01f; b += baseSteps[pass])
+                for (float w = weightFrom; w <= weightTo + 0.01f; w += weightSteps[pass])
+                {
+                    if (pass == 1 && Mathf.Abs(b - centerBase) < 0.01f && Mathf.Abs(w - centerWeight) < 0.01f) continue;
+                    float time = ClutchTrial(build, track, distance, driver, launchRpm, b, w);
+                    if (time < bestTime - 0.001f)
+                    {
+                        bestTime = time;
+                        bestBase = b;
+                        bestWeight = w;
+                    }
+                }
+            }
+
+            tune.clutchBasePct = bestBase;
+            tune.clutchCounterweightG = bestWeight;
+            TuningRules.ClampTune(build);
+            return true;
+        }
+
+        private static float ClutchTrial(CarBuild build, TrackData track, RaceDistance distance, DriverProfile driver,
+            float launchRpm, float basePct, float weightG)
+        {
+            build.tune.clutchBasePct = basePct;
+            build.tune.clutchCounterweightG = weightG;
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
+            return CarPhysicsCalculator.LaunchRunTime(spec, driver, distance, -1f, launchRpm);
         }
 
         // ---- kits por componente (os mesmos números dos kits de antes da divisão)

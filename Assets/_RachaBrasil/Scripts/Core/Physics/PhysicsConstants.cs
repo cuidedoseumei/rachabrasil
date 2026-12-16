@@ -108,8 +108,22 @@ namespace RachaBrasil.Physics
         public const float DrivetrainEfficiencyAwd = 0.86f;
         /// <summary>Fração do torque mantida durante a troca com engate rápido.</summary>
         public const float PowerShiftTorqueFactor = 0.30f;
-        /// <summary>Tempo que a embreagem patina na largada até o giro "casar" com a roda (s).</summary>
-        public const float ClutchSlipTauSec = 0.55f;
+        /// <summary>
+        /// Embreagem da largada: no giro de largada ela passa o torque que o motor faz ali (no giro e
+        /// na pressão em que o carro largou) × o quanto ela agarra (<c>clutchGrab</c> da peça; a
+        /// original é 1). Com 1 o motor fica no giro de largada enquanto ela patina: o two-step
+        /// "segura a rotação" e a pressão vira força na saída.
+        /// </summary>
+        /// <summary>
+        /// A capacidade da embreagem cresce com o giro do motor (giro/giro_de_largada)^expoente, como
+        /// numa embreagem centrífuga de arrancada: se o motor sobe, ela aperta e o segura.
+        /// </summary>
+        public const float ClutchRpmExponent = 2f;
+        /// <summary>
+        /// Energia de patinação (kJ) que gasta a embreagem o equivalente a mais um desgaste-base.
+        /// A capacidade dela também sobe com o tempo depois de soltar (<c>clutchClampPerSec</c> da peça).
+        /// </summary>
+        public const float ClutchSlipWearRefKj = 60f;
 
         // -------------------------------------------------------------------- tração
         public const float ReferenceTireWidthMm = 205f;
@@ -136,6 +150,11 @@ namespace RachaBrasil.Physics
         public const float SpinHeatFactor = 0.6f;
         /// <summary>Resfriamento do pneu rodando (fração da temperatura por segundo).</summary>
         public const float RunningTireCoolRate = 0.04f;
+        /// <summary>
+        /// Escorregamento em que o pneu dá o máximo de atrito: até aqui ele patina um pouco sem perder
+        /// força (a "patinada boa" da largada); passando disso o atrito cai até o cinético.
+        /// </summary>
+        public const float TireOptimalSlip = 0.10f;
         /// <summary>Escorregamento em que a perda por patinação satura (atrito cinético pleno).</summary>
         public const float SlipSaturation = 0.50f;
         /// <summary>Velocidade de referência do escorregamento (evita divisão por zero parado).</summary>
@@ -167,8 +186,14 @@ namespace RachaBrasil.Physics
         public const float GearboxOverloadStart = 0.90f;
         public const float GearboxOverloadK = 1.0f;
         public const float GearboxOverloadExp = 2.60f;
-        /// <summary>Tranco de largada com pneu grudando: multiplica o esforço do câmbio.</summary>
-        public const float LaunchShockMax = 0.35f;
+        /// <summary>
+        /// Tranco de largada: o volante do motor descarrega no câmbio a energia do giro de largada
+        /// (inércia × giro ÷ tempo do tranco × este fator), limitado ao que o pneu segura antes de
+        /// patinar. Proporcional ao atrito (slick dá mais tranco que pneu de rua) e ao giro de largada.
+        /// </summary>
+        public const float LaunchShockK = 0.3f;
+        /// <summary>Tempo de queda do tranco de largada (s).</summary>
+        public const float LaunchShockTauSec = 0.15f;
         public const float LaunchShockDurationSec = 0.6f;
         /// <summary>Peça gasta quebra mais: risco × (1 + k × (1 - durabilidade)²).</summary>
         public const float WornHazardK = 3f;
