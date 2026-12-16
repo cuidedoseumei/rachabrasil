@@ -184,7 +184,8 @@ namespace RachaBrasil.Data
             "golzera_quadrado_ap",
             "uninho_bota",
             "kadettao_gsi",
-            "civiczao_vti"
+            "civiczao_vti",
+            "lancerao_evo"
         };
 
         private static void Look(List<CarData> cars, string id, CarBodyStyle style, float r, float g, float b)
