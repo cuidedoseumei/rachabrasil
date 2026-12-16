@@ -699,7 +699,10 @@ namespace RachaBrasil.Game
         {
             for (int i = 0; i < into.Length; i++) into[i] = ' ';
             if (kmh < 0f) return;
-            int value = Mathf.Clamp(Mathf.RoundToInt(kmh), 0, 999);
+            // Arredonda a partir do valor com uma casa que o painel de resultado mostra (109,46 → 109,5 → 110),
+            // para o placar e o painel nunca discordarem.
+            float tenth = Mathf.Round(kmh * 10f) / 10f;
+            int value = Mathf.Clamp(Mathf.FloorToInt(tenth + 0.5f), 0, 999);
             int position = into.Length - 1;
             do
             {

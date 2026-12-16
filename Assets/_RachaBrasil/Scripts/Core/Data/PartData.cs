@@ -65,6 +65,26 @@ namespace RachaBrasil.Data
                  "e o torque, mas baixa o giro seguro (pistão mais rápido).")]
         public float strokeDeltaMm;
 
+        [Tooltip("Virabrequim sob medida das versões antigas: vinha em kit com pistões de pino mais baixo, " +
+                 "então o pistão não sobe além do bloco com o curso maior.")]
+        public bool strokerKit;
+
+        [Tooltip("Pistões sob medida: altura de compressão (centro do pino ao topo) a mais, em mm. Negativo = " +
+                 "pino mais alto no pistão (compensa curso ou biela maiores).")]
+        public float compressionHeightDeltaMm;
+
+        [Tooltip("Bielas sob medida: comprimento a mais (mm), centro a centro.")]
+        public float rodLengthDeltaMm;
+
+        [Tooltip("Bloco sob medida: altura do deck a mais (mm). Bloco mais alto deixa usar biela mais longa.")]
+        public float deckHeightDeltaMm;
+
+        [Tooltip("Bloco: sobremedida máxima do diâmetro que as paredes dos cilindros aceitam (mm).")]
+        public float maxBoreOversizeMm;
+
+        [Tooltip("Bloco: quanto o curso pode crescer, em fração do original, antes de o contrapeso bater no bloco.")]
+        public float maxStrokeGain;
+
         // --------------------------------------------------------------- CABEÇOTE
         [Header("Cabeçote, comando, admissão e escape")]
         [Tooltip("Multiplicador de fluxo de ar (torque em toda a curva). Cabeçote, comando, admissão e escape se multiplicam.")]
@@ -83,6 +103,15 @@ namespace RachaBrasil.Data
         [Tooltip("Comando: duração (graus). Só informativo; base das medidas do comando sob medida.")]
         public float camDurationDeg;
 
+        [Tooltip("Comando: levante da válvula (mm). Tem de caber no curso das molas. 0 = 9,5 mm.")]
+        public float camLiftMm;
+
+        [Tooltip("Cabeçote: válvula de admissão maior que a de fábrica (mm).")]
+        public float valveSizeMm;
+
+        [Tooltip("Molas: levante máximo antes de as espiras encostarem (mm). 0 = 12 mm.")]
+        public float springMaxLiftMm;
+
         // ---------------------------------------------------------------- TURBINA
         [Header("Turbina")]
         [Tooltip("Turbina original de fábrica: vazão e resposta são derivadas do motor do carro.")]
@@ -100,6 +129,12 @@ namespace RachaBrasil.Data
 
         [Tooltip("Constante de tempo de enchimento (s) já no fluxo ideal. Roletada enche mais rápido.")]
         public float turboSpoolTimeSec = 0.4f;
+
+        [Tooltip("Quantas turbinas (2 = biturbo). Só informativo.")]
+        public int turboCount = 1;
+
+        [Tooltip("Turbina sob medida: A/R da carcaça quente. 0 = não informado.")]
+        public float turboAR;
 
         [Tooltip("Pressão fixa da válvula de alívio quando NÃO há controle eletrônico de pressão (bar).")]
         public float wastegateSpringBar = 0.5f;

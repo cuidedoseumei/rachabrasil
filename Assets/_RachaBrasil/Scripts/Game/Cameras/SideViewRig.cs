@@ -336,7 +336,7 @@ namespace RachaBrasil.Game
             float blend = 1f - Mathf.Exp(-2.5f * dt);
             orthoSize = Mathf.Lerp(orthoSize, BaseOrthoSize, blend);
             lead = Mathf.Lerp(lead, targetX - player.CenterM, blend);
-            // Sobe um pouco para o letreiro do placar (TEMPO / KM/H) não cortar na borda de cima.
+            // Sobe um pouco para o letreiro do placar (SEG / KM/H) não cortar na borda de cima.
             rise = Mathf.Lerp(rise, ResultRiseM, blend);
             PlaceCamera(player);
             return true;

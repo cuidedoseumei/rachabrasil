@@ -186,6 +186,28 @@ CARS = {
                           "extractor": {1: 0.46, 2: 0.46, 3: 0.46, 4: 0.46}},
         },
     },
+    # Mitsubishi 4G63T 2.0 16V DOHC turbo com MIVEC (Lancer Evolution IX 2006): 4 em linha de bloco de
+    # ferro, ordem 1-3-4-2, corte 7200. Coletor de escape de ferro fundido curto, de duas entradas
+    # (twin-scroll: 1-4 num lado, 2-3 no outro), direto na turbina; a turbina engole boa parte dos
+    # pulsos, então o escape sai mais abafado e grave que o de um aspirado (elementos de silencioso a
+    # mais e mais fortes no original). Depois dela, downpipe, catalisador e cano até o silencioso
+    # traseiro grande. Admissão com dutos curtos saindo do plenum (o ar já vem do intercooler).
+    # Bloco de ferro e eixos de balanceamento: um pouco mais de vibração que os japoneses de alumínio.
+    # No esportivo, coletor tubular twin-scroll de tubos iguais e escapamento de 3" direto da turbina
+    # com abafador reto.
+    "lancerao_evo": {
+        "firing": [(1, 0.0), (3, 0.25), (4, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.26, 2: 0.22, 3: 0.22, 4: 0.26},
+        "extractor": {1: 0.08, 2: 0.08, 3: 0.08, 4: 0.08},
+        "intake": {1: 0.28, 2: 0.28, 3: 0.28, 4: 0.28},
+        "vibration": (0.06, 0.07),
+        "variants": {
+            "original": {"straight": 3.3, "muffler": (0.06, 0.08, 0.10, 0.12, 0.14), "muffler_beta": -0.33},
+            "esportivo": {"straight": 2.9, "muffler": (0.05, 0.07), "muffler_beta": -0.07,
+                          "exhaust": {1: 0.56, 2: 0.54, 3: 0.54, 4: 0.56},
+                          "extractor": {1: 0.12, 2: 0.12, 3: 0.12, 4: 0.12}},
+        },
+    },
 }
 
 

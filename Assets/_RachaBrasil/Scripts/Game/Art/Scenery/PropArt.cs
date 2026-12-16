@@ -233,8 +233,12 @@ namespace RachaBrasil.Game
             return c;
         }
 
-        /// <summary>Moldura do placar eletrônico (os números são sprites à parte). Pivô embaixo no meio.</summary>
-        public static PixelCanvas DrawScoreboard(Color32 frame, string title)
+        /// <summary>
+        /// Moldura do placar da chegada (os números são sprites à parte): dois lados, o tempo em
+        /// segundos (SEG) e a velocidade (KM/H), cada letreiro centrado em cima da sua coluna.
+        /// Pivô embaixo no meio.
+        /// </summary>
+        public static PixelCanvas DrawScoreboard(Color32 frame, string timeLabel, string speedLabel)
         {
             int w = SceneryArt.Px(5.2f);
             int h = SceneryArt.Px(3.3f);
@@ -245,7 +249,9 @@ namespace RachaBrasil.Game
             c.FillRect(0, boardY, w, h - boardY, frame);
             c.FillRect(10, boardY + 10, w - 20, h - boardY - 52, new Color32(16, 16, 20, 255));
             c.FillRect(0, h - 40, w, 40, PlaceholderArt.Shade(frame, 1.1f));
-            PixelFont.DrawCentered(c, title, w / 2, h - 32, White, 2);
+            int half = (w - 20) / 2;
+            PixelFont.DrawCentered(c, timeLabel, 10 + half / 2, h - 32, White, 2);
+            PixelFont.DrawCentered(c, speedLabel, 10 + half + half / 2, h - 32, White, 2);
             // Divisória entre as duas pistas.
             c.FillRect(w / 2 - 2, boardY + 10, 4, h - boardY - 52, PlaceholderArt.Shade(frame, 0.8f));
             SceneryArt.OutlineAll(c, 2, SceneryArt.Outline);

@@ -573,7 +573,7 @@ namespace RachaBrasil.Game
             plan.hasScoreboard = true;
             plan.scoreboardAlong = ctx.raceDistanceM + 34f;
             plan.scoreboardY = behind;
-            plan.Prop("placar_" + plan.themeId, () => PropArt.DrawScoreboard(trim, "TEMPO   KM/H"), plan.scoreboardAlong,
+            plan.Prop("placar_" + plan.themeId, () => PropArt.DrawScoreboard(trim, "SEG", "KM/H"), plan.scoreboardAlong,
                 plan.scoreboardY, SceneryOrder.BehindWall, new Vector2(0.5f, 0f));
 
             // Bandeiras na largada e na chegada.
