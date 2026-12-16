@@ -450,7 +450,9 @@ namespace RachaBrasil.Game
             {
                 SceneryStrip glue = plan.Strip("glue", () => GroundArt.DrawGlue(roadPx, half, lane), 0f, 0f,
                     SceneryOrder.RoadMarks, 0.5f);
-                glue.fromM = -12f;
+                glue.fromM = -12f + GroundArt.TileM;
+                plan.Prop("glue_inicio", () => GroundArt.DrawGlue(roadPx, half, lane, false, true), -12f, 0f,
+                    SceneryOrder.RoadMarks, new Vector2(0f, 0.5f));
                 glue.toM = glueToM - GroundArt.TileM;
                 plan.Prop("glue_fim", () => GroundArt.DrawGlue(roadPx, half, lane, true), glueToM - GroundArt.TileM, 0f,
                     SceneryOrder.RoadMarks, new Vector2(0f, 0.5f));

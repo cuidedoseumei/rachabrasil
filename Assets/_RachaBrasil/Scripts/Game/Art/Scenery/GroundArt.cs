@@ -220,7 +220,8 @@ namespace RachaBrasil.Game
         }
 
         /// <summary>Brilho da cola (VHT) nas pistas tratadas: faixa escura e lisa com reflexos.</summary>
-        public static PixelCanvas DrawGlue(int heightPx, float roadHalfWidthM, float laneLateralM, bool fadeOut = false)
+        public static PixelCanvas DrawGlue(int heightPx, float roadHalfWidthM, float laneLateralM, bool fadeOut = false,
+            bool fadeIn = false)
         {
             int width = TileWidth;
             var c = new PixelCanvas(width, heightPx);
@@ -235,9 +236,9 @@ namespace RachaBrasil.Game
                     for (int x = 0; x < width; x++)
                     {
                         int g = SceneryArt.Grain(x, y, 41);
-                        // No fim do trecho tratado a cola vai rareando, em manchas.
-                        float fade = fadeOut ? 1f - x / (float)width : 1f;
-                        if (fadeOut && PlaceholderArt.Hash(x / 12, y / 6) / 255f > fade) continue;
+                        // Nas pontas do trecho tratado a cola vai rareando, em manchas.
+                        float fade = fadeOut ? 1f - x / (float)width : fadeIn ? x / (float)width : 1f;
+                        if ((fadeOut || fadeIn) && PlaceholderArt.Hash(x / 12, y / 6) / 255f > fade) continue;
                         var color = new Color32(14, 14, 18, (byte)(Mathf.Min(1f, edge * 2.2f) * 60f * Mathf.Max(0.4f, fade)));
                         c.Blend(x, y, color);
                         // Reflexo comprido do sol na cola.
@@ -382,8 +383,7 @@ namespace RachaBrasil.Game
             int w = SceneryArt.Px(3f);
             int h = SceneryArt.Px(1.2f);
             var c = new PixelCanvas(w, h);
-            Color32 deep = new Color32(22, 30, 44, 170);
-            Color32 shine = PlaceholderArt.Mix(sky, new Color32(255, 255, 255, 255), 0.35f);
+            Color32 shine = PlaceholderArt.Mix(sky, new Color32(255, 255, 255, 255), 0.45f);
             for (int y = 0; y < h; y++)
             {
                 for (int x = 0; x < w; x++)
@@ -391,17 +391,30 @@ namespace RachaBrasil.Game
                     float dx = (x + 0.5f - w * 0.5f) / (w * 0.5f);
                     float dy = (y + 0.5f - h * 0.5f) / (h * 0.5f);
                     // Borda irregular, como água espalhada no chão.
-                    float wobble = (SceneryArt.Grain(x / 12, y / 8, 33) - 128) / 700f;
+                    float wobble = (SceneryArt.Grain(x / 14, y / 10, 33) - 128) / 900f;
                     float d = dx * dx + dy * dy + wobble;
                     if (d > 1f) continue;
-                    Color32 color = deep;
-                    if (d > 0.82f) color = new Color32(26, 32, 42, 120);
-                    // Reflexo do céu em faixas compridas (a câmera vê a água de lado).
-                    if ((y / 4) % 5 == 1 && SceneryArt.Grain(x / 10, y / 4, 71) > 150)
-                        color = new Color32(shine.r, shine.g, shine.b, 150);
-                    else if (SceneryArt.Grain(x / 3, y, 19) > 248)
-                        color = new Color32(230, 240, 250, 200);
-                    c.SetPixel(x, y, color);
+                    // Asfalto molhado: mais escuro e azulado, mais fundo no meio.
+                    byte alpha = (byte)(d > 0.85f ? 90 : 120 + (1f - d) * 40f);
+                    c.SetPixel(x, y, new Color32(18, 24, 36, alpha));
+                }
+            }
+
+            // Reflexos: poucos traços finos e compridos do céu, mais fortes no meio da poça.
+            var dice = new SceneryArt.Dice(4242);
+            for (int i = 0; i < 26; i++)
+            {
+                int y = dice.Range(6, h - 8);
+                float dy = (y - h * 0.5f) / (h * 0.5f);
+                float span = Mathf.Sqrt(Mathf.Max(0f, 1f - dy * dy)) * w * 0.42f;
+                int length = dice.Range(18, 70);
+                int x0 = Mathf.RoundToInt(w * 0.5f + dice.Range(-span, span - length));
+                byte alpha = (byte)dice.Range(60, 130);
+                for (int x = x0; x < x0 + length; x++)
+                {
+                    if (c.GetPixel(x, y).a == 0) continue;
+                    c.Blend(x, y, new Color32(shine.r, shine.g, shine.b, alpha));
+                    c.Blend(x, y + 1, new Color32(shine.r, shine.g, shine.b, (byte)(alpha / 3)));
                 }
             }
 
