@@ -151,41 +151,48 @@ namespace RachaBrasil.Game
 
         public Transform Root { get; private set; }
 
-        public TreeView(Transform parent, TreeMode mode)
+        // Medidas das luzes em pixels do desenho antigo (24 px/m); o desenho novo é o mesmo, 4x maior.
+        private const float LegacyPpu = 24f;
+
+        public TreeView(Transform parent, TreeMode mode, Color32 light)
         {
             flashlight = mode == TreeMode.Lanterna;
             Root = new GameObject(flashlight ? "Lanterna" : "Pinheirinho").transform;
             Root.SetParent(parent, false);
+            Sprite bulb = PlaceholderArt.Cached("bulb96", PropArt.DrawBulb, SceneryArt.Ppu, new Vector2(0.5f, 0.5f));
 
             if (flashlight)
             {
-                Sprite man = PlaceholderArt.Cached("flagman", PlaceholderArt.DrawFlagman, PlaceholderArt.SidePpu,
-                    new Vector2(0.5f, 0f));
+                string key = "flagman96_" + light.r + "_" + light.g + "_" + light.b;
+                Sprite man = PlaceholderArt.Cached(key, () => PersonArt.DrawFlagman(PersonLook.Random(77).Lit(light)),
+                    SceneryArt.Ppu, new Vector2(0.5f, 4f / 196f));
                 pole = CreateRenderer("Sinaleiro", man, Vector2.zero, 1f);
-                lampGlow = CreateRenderer("Clarão", PlaceholderArt.Bulb, new Vector2(0.26f, 1.82f), 5f);
-                lamp = CreateRenderer("Luz", PlaceholderArt.Bulb, new Vector2(0.26f, 1.82f), 1.4f);
+                // A lanterna fica na mão erguida, na frente do rosto.
+                var lampAt = new Vector2(-14f / SceneryArt.Ppu, 186f / SceneryArt.Ppu);
+                lampGlow = CreateRenderer("Clarão", bulb, lampAt, 5f);
+                lamp = CreateRenderer("Luz", bulb, lampAt, 1.1f);
                 return;
             }
 
-            Sprite poleSprite = PlaceholderArt.Cached("tree_pole", PlaceholderArt.DrawTreePole, PlaceholderArt.SidePpu,
+            Sprite poleSprite = PlaceholderArt.Cached("tree96", PropArt.DrawChristmasTree, SceneryArt.Ppu,
                 new Vector2(0.5f, 0f));
             pole = CreateRenderer("Poste", poleSprite, Vector2.zero, 1f);
             for (int laneIndex = 0; laneIndex < 2; laneIndex++)
             {
-                float x = (laneIndex == 0 ? -6.5f : 6.5f) / PlaceholderArt.SidePpu;
-                preStage[laneIndex] = CreateBulb(x, 74f, 0.6f);
-                stage[laneIndex] = CreateBulb(x, 68.5f, 0.6f);
-                amber1[laneIndex] = CreateBulb(x, 61f, 0.9f);
-                amber2[laneIndex] = CreateBulb(x, 53.5f, 0.9f);
-                amber3[laneIndex] = CreateBulb(x, 46f, 0.9f);
-                green[laneIndex] = CreateBulb(x, 38.5f, 0.9f);
-                red[laneIndex] = CreateBulb(x, 33f, 0.6f);
+                float x = (laneIndex == 0 ? -6.5f : 6.5f) / LegacyPpu;
+                preStage[laneIndex] = CreateBulb(bulb, x, 74f, 0.6f);
+                stage[laneIndex] = CreateBulb(bulb, x, 68.5f, 0.6f);
+                amber1[laneIndex] = CreateBulb(bulb, x, 61f, 0.9f);
+                amber2[laneIndex] = CreateBulb(bulb, x, 53.5f, 0.9f);
+                amber3[laneIndex] = CreateBulb(bulb, x, 46f, 0.9f);
+                green[laneIndex] = CreateBulb(bulb, x, 38.5f, 0.9f);
+                red[laneIndex] = CreateBulb(bulb, x, 33f, 0.6f);
             }
         }
 
-        private SpriteRenderer CreateBulb(float x, float pixelY, float scale)
+        private SpriteRenderer CreateBulb(Sprite bulb, float x, float pixelY, float scale)
         {
-            return CreateRenderer("Luz", PlaceholderArt.Bulb, new Vector2(x, pixelY / PlaceholderArt.SidePpu), scale);
+            return CreateRenderer("Luz", bulb, new Vector2(x, pixelY / LegacyPpu), scale);
         }
 
         private SpriteRenderer CreateRenderer(string name, Sprite sprite, Vector2 position, float scale)
