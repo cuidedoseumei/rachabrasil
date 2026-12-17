@@ -220,7 +220,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 |---------|------------------|
 | `Scripts/Editor/DatabaseGenerator.cs` | Menu **Racha Brasil**: gerar os assets do catálogo, validar o banco, relatório de balanceamento no Console. Regerar mantém os GUIDs. |
 | `Scripts/Editor/RaceSceneBuilder.cs` | Menu **Racha Brasil > Criar Cena do Jogo** (cria `Jogo.unity` com o `GameApp` e a coloca como primeira cena do build) e **Criar Cena de Corrida (Demo)** (a cena da Etapa 2). |
-| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 63 testes do motor de física: uma garantia de design por teste. |
+| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 65 testes do motor de física: uma garantia de design por teste. |
 | `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
 | `Tests/EditMode/DragRaceSessionTests.cs` | Testes da corrida: fases, pinheirinho, queimada, No Prep, acelerador/freio/paraquedas automáticos, desistência, sintomas de quebra e tirar o pé, desgaste, determinismo. |
 | `Tests/EditMode/CareerAndSaveTests.cs` | 28 testes da Etapa 3: oficina (8), carreira (10), save (7), fantasma e multiplayer (3). |
@@ -344,7 +344,7 @@ aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em toda
 
 | Peça | Multiplicadores |
 |------|-----------------|
-| Miolo | combustível × esforço acima de 60% da capacidade × tempo detonando × tempo no corte |
+| Miolo | combustível × esforço acima de 60% da capacidade × (1 + 0,05 × grau·s de detonação) × tempo no corte; os pistões ainda × (1 + 0,12 × grau·s de detonação) |
 | Cabeçote | √combustível × giro acima do seguro × tempo no corte |
 | Turbina | √combustível × pressão acima de 70% do máximo da turbina |
 | Injeção | combustível corrosivo (metanol, nitrometano) |
@@ -590,7 +590,7 @@ Cada causa gera um risco por segundo (λ). A chance na puxada é `P = 1 − e^(�
 |-------|---------------|-------|
 | Torque acima do miolo | 1,78 × max(0, torque/capacidade − 0,70)^4,1 + fadiga | biela quebrada |
 | Giro acima do seguro | 0,75 × (rpm/seguro − 1)² | válvula flutuou |
-| Detonação | 0,003 × índice² × acelerador | pistão furado |
+| Detonação | 0,003 × (índice² − 1,5²) × acelerador, só com índice acima de 1,5° | pistão furado |
 | Pressão acima da segura | 0,15 × (pressão/segura − 1)² | junta queimada |
 | Combustível | risco próprio (metanol 0,0004; nitrometano 0,010) | motor explodiu |
 | Turbina gasta | 0,075 × (1 − durabilidade)³ × (pressão / pressão máxima da turbina)² | turbina estourou |
@@ -600,6 +600,15 @@ Cada causa gera um risco por segundo (λ). A chance na puxada é `P = 1 − e^(�
 índice de detonação (graus) = ponto + tendência do motor − margem do combustível
                               + 4° por bar de turbo + 25° × mistura pobre
 ```
+
+Faixa de detonação leve (`PhysicsConstants.KnockLightBandDeg` = 1,5°): até 1,5° além do limite o motor
+detona sem risco de furar pistão, só gasta o miolo (`KnockWearMult`/`KnockPistonWearMult`, pela detonação
+acumulada em grau·s com o pé no fundo). Acima da faixa o risco volta pela curva 0,003 × (índice² − 1,5²),
+contínua na borda e perto da antiga (0,003 × índice²) com muita detonação. Golzera turbo gasolina 1,0 bar
+forjado no topo da faixa (+1,5°): 0,15 s mais rápido que 1° antes da detonação, pistão gasta 2,75×
+(dura ~104 puxadas em vez de ~286), bielas 1,4×; a +2° volta o risco (1,9%). A oficina mostra
+"Detonação leve: X° de 1,5°, só gasta o miolo" no ponto, o diagnóstico dá o aviso `DetonacaoLeve`
+(atenção, com o desgaste a mais) e o datalogger separa "detonação leve" de "risco de furar pistão".
 
 O "tranco" é a largada com pneu que gruda: a inércia do motor girando no giro da largada parando
 contra o câmbio. Na 1ª, nos primeiros 0,6 s e sem patinar, soma ao torque da caixa
