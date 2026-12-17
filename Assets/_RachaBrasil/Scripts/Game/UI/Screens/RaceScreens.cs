@@ -276,9 +276,38 @@ namespace RachaBrasil.Game
                 Ui.Label(new Rect(inner.x, go.y - height - 8f, w, height), blockedReason, 13, UiTheme.Orange, TextAnchor.UpperLeft, false);
             }
 
+            // O torneio usa o carro, a pista e a distância daqui; a preparação e o nível do piloto do
+            // adversário valem para os sete rivais.
+            float cupWidth = Mathf.Min(220f, w * 0.38f);
+            var cup = new Rect(go.xMax - cupWidth, go.y, cupWidth, go.height);
+            go.width -= cupWidth + 10f;
             if (Ui.Button(go, blockedReason == null ? "LARGAR" : "NÃO PODE LARGAR", ButtonKind.Primary, blockedReason == null, 24,
                     blockedReason == null ? UiIcon.Flag : UiIcon.None))
                 Go();
+            if (Ui.Button(cup, "TORNEIO", ButtonKind.Normal, TournamentBlock() == null, 18, UiIcon.Trophy)) StartTournament();
+        }
+
+        /// <summary>Por que o torneio não pode começar. Nulo = pode.</summary>
+        private string TournamentBlock()
+        {
+            SavedQuickRace choice = Choice;
+            TrackData track = Database.GetTrack(choice.trackId);
+            CarBuild player = App.GetSandboxCar(choice.carId);
+            RaceSetup solo = RaceSetup.Create(track, (RaceDistance)choice.distance, player, null, null, 1);
+            string reason;
+            return solo.Validate(out reason) ? null : reason;
+        }
+
+        private void StartTournament()
+        {
+            SavedQuickRace choice = Choice;
+            TrackData track = Database.GetTrack(choice.trackId);
+            var distance = (RaceDistance)choice.distance;
+            CarBuild player = App.GetSandboxCar(choice.carId);
+            App.SaveNow();
+            Tournament tournament = TournamentField.Create(Database, player, "Você", track, distance, Preps[choice.opponentPrep],
+                ClassFor(track, player), choice.opponentSkill, App.NextSeed());
+            App.Push(new TournamentScreen(tournament, Preps[choice.opponentPrep].ToLabel()));
         }
 
         public override void OnConfirm()
@@ -320,13 +349,15 @@ namespace RachaBrasil.Game
         {
             Quick,
             Career,
-            Challenge
+            Challenge,
+            Tournament
         }
 
         private Kind kind;
         private Func<RaceSetup> setupFactory;
         private CareerRace careerRace;
         private GhostChallenge challenge;
+        private Action<RaceResult> onResult;
 
         private RaceOutcome outcome;
         private bool resultHandled;
@@ -364,6 +395,21 @@ namespace RachaBrasil.Game
         public static RaceScreen ForChallenge(GhostChallenge challenge, Func<RaceSetup> setupFactory)
         {
             return new RaceScreen { kind = Kind.Challenge, challenge = challenge, setupFactory = setupFactory };
+        }
+
+        /// <summary>
+        /// Puxada de torneio (tomada de tempo ou bateria): vale uma vez só, sem "de novo", e o
+        /// resultado volta para a tela do torneio por <paramref name="onResult"/>.
+        /// </summary>
+        public static RaceScreen ForTournament(RaceSetup setup, Action<RaceResult> onResult)
+        {
+            return new RaceScreen { kind = Kind.Tournament, setupFactory = () => setup, onResult = onResult };
+        }
+
+        /// <summary>Corrida que vale: não dá para repetir, e largar no meio é perder.</summary>
+        private bool OneShot
+        {
+            get { return kind == Kind.Career || kind == Kind.Tournament; }
         }
 
         public override bool ShowsWorld
@@ -427,7 +473,7 @@ namespace RachaBrasil.Game
             App.Race.Paused = paused && !finished;
 
             if (finished && !resultHandled) HandleResult();
-            if (kind != Kind.Career && !paused && App.RaceInput.Frame.restart) StartRace();
+            if (!OneShot && !paused && App.RaceInput.Frame.restart) StartRace();
         }
 
         private void HandleResult()
@@ -446,6 +492,10 @@ namespace RachaBrasil.Game
                     outcome = App.Career.CompleteRace(careerRace, result);
                     App.KeepPlayerGhost(session);
                     App.SaveNow();
+                    break;
+
+                case Kind.Tournament:
+                    if (onResult != null) onResult(result);
                     break;
 
                 case Kind.Challenge:
@@ -509,7 +559,7 @@ namespace RachaBrasil.Game
 
         private void PrimaryAction()
         {
-            if (kind == Kind.Career) Leave();
+            if (OneShot) Leave();
             else StartRace();
         }
 
@@ -523,7 +573,7 @@ namespace RachaBrasil.Game
         private void GiveUp()
         {
             paused = false;
-            if (kind != Kind.Career)
+            if (!OneShot)
             {
                 App.Back();
                 return;
@@ -585,7 +635,7 @@ namespace RachaBrasil.Game
         {
             Ui.Box(new Rect(0f, 0f, Ui.Width, Ui.Height), new Color(0f, 0f, 0f, 0.66f));
             float width = Mathf.Min(Ui.Width - 40f, 460f);
-            bool career = kind == Kind.Career;
+            bool career = OneShot;
             float height = career ? 262f : 318f;
             var panel = new Rect((Ui.Width - width) * 0.5f, (Ui.Height - height) * 0.5f, width, height);
             Rect inner = Ui.Panel(panel, "PAUSA");
@@ -610,7 +660,12 @@ namespace RachaBrasil.Game
             y += 54f;
             if (Ui.Button(new Rect(inner.x, y, inner.width, 48f), career ? "DESISTIR DA CORRIDA" : "SAIR DA CORRIDA", ButtonKind.Danger, icon: UiIcon.Exit))
             {
-                if (career)
+                if (kind == Kind.Tournament)
+                {
+                    App.Confirm("Desistir?", "No torneio a puxada vale uma vez só: desistir agora é ficar sem tempo ou perder a bateria.",
+                        "DESISTIR", GiveUp, ButtonKind.Danger);
+                }
+                else if (career)
                 {
                     App.Confirm("Desistir?",
                         "A inscrição e o combustível já foram pagos e não voltam. O carro fica sem piloto e a corrida termina como " +
@@ -644,7 +699,7 @@ namespace RachaBrasil.Game
             }
 
             // Uma fileira só, centrada no painel: a ação principal, a papeleta e (com injeção) o datalogger.
-            bool career = kind == Kind.Career;
+            bool career = OneShot;
             bool log = HasDatalogger;
             const float gap = 12f;
             float primaryWidth = career ? 320f : 230f;
@@ -685,7 +740,7 @@ namespace RachaBrasil.Game
             float w = ResultLayout.SideButtonsWidth;
             float y = panel.yMax;
 
-            if (kind == Kind.Career)
+            if (OneShot)
             {
                 y -= 72f;
                 if (Ui.Button(new Rect(x, y, w, 72f), "CONTINUAR", ButtonKind.Primary, true, 22, UiIcon.Play)) Leave();
