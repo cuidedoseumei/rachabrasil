@@ -153,7 +153,7 @@ namespace RachaBrasil.Tests
         public void Prizes_GrowWithTheTierAndPayOnlyThePodium()
         {
             TrackData track = Airport;
-            for (int tier = 1; tier <= CareerEvents.MaxTier; tier++)
+            for (int tier = 1; tier <= CareerEvents.MaxLevel; tier++)
             {
                 Assert.Greater(SpecialEvents.HalfMileEntryFee(track, tier), 0);
                 Assert.Greater(SpecialEvents.HalfMileCategoryPrizeFor(track, tier, 1), SpecialEvents.HalfMileCategoryPrizeFor(track, tier, 2));
@@ -251,7 +251,7 @@ namespace RachaBrasil.Tests
             career.PaySpecialPrize(SpecialEvents.HalfMileId, 3000, true);
             Assert.AreEqual(3600, profile.money);
             Assert.AreEqual(1, profile.GetWins(SpecialEvents.HalfMileId));
-            Assert.AreEqual(1, career.CurrentTier, "Evento especial não mexe nos degraus");
+            Assert.AreEqual(1, career.CurrentLevel, "Evento especial não mexe nos níveis");
         }
 
         private static RaceResult Heat(bool won)

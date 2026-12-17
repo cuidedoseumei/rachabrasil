@@ -58,7 +58,7 @@ namespace RachaBrasil.Game
 
             string careerLine = Profile == null
                 ? "Comece com " + Money(EconomyRules.StartingMoney) + " e um nacional velho"
-                : Money(Profile.money) + " · Degrau " + Career.CurrentTier + " — " + CareerEvents.TierName(Career.CurrentTier);
+                : Money(Profile.money) + " · Nível " + Career.CurrentLevel + " — " + CareerEvents.LevelName(Career.CurrentLevel);
             if (MenuButton(new Rect(left, y, columnWidth, height), Profile == null ? "CARREIRA" : "CONTINUAR CARREIRA", careerLine,
                     ButtonKind.Primary, UiIcon.Trophy))
             {

@@ -53,7 +53,7 @@ namespace RachaBrasil.Career
 
         private static int ClampTier(int tier)
         {
-            return tier < 1 ? 1 : (tier > CareerEvents.MaxTier ? CareerEvents.MaxTier : tier);
+            return tier < 1 ? 1 : (tier > CareerEvents.MaxLevel ? CareerEvents.MaxLevel : tier);
         }
 
         // ---------------------------------------------------------------- Apocalipse

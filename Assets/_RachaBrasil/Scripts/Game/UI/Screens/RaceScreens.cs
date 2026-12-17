@@ -694,7 +694,7 @@ namespace RachaBrasil.Game
                 {
                     App.Confirm("Desistir?",
                         "A inscrição e o combustível já foram pagos e não voltam. O carro fica sem piloto e a corrida termina como " +
-                        "estiver: se o adversário chegar, é derrota" + (careerRace.bet.amount > 0 ? " e a aposta vai junto." : "."),
+                        "estiver: se o adversário chegar, é derrota.",
                         "DESISTIR", GiveUp, ButtonKind.Danger);
                 }
                 else

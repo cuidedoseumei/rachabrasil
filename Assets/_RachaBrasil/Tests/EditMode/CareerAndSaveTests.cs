@@ -225,9 +225,10 @@ namespace RachaBrasil.Tests
             var career = new CareerManager(Db, profile);
 
             string reason;
-            Assert.AreEqual(1, career.CurrentTier);
-            Assert.IsFalse(career.CanBuyCar(Db.GetCar("opalao_4100"), out reason), "Opala é do degrau 3");
-            Assert.IsFalse(career.CanBuyCar(Db.GetCar("golzera_quadrado_ap"), out reason), "Gol é do degrau 2");
+            Assert.AreEqual(1, career.CurrentLevel);
+            Assert.AreEqual("n1_e1", career.NextEvent.id);
+            Assert.IsFalse(career.CanBuyCar(Db.GetCar("opalao_4100"), out reason), "Opala é do nível 3");
+            Assert.IsFalse(career.CanBuyCar(Db.GetCar("golzera_quadrado_ap"), out reason), "Gol é do nível 2");
 
             Assert.IsFalse(career.CanBuyCar(Db.GetCar("corsinha_wind"), out reason), "Corsinha está bloqueado (sem som próprio)");
 
@@ -262,92 +263,204 @@ namespace RachaBrasil.Tests
             Assert.IsNotNull(profile.ActiveCar);
         }
 
-        [Test]
-        public void EventCategory_ComesFromTheEventClassAndTheDrivetrain()
+        /// <summary>Marca como vencidas todas as etapas antes desta (níveis anteriores inclusive).</summary>
+        private static void WinStagesBefore(PlayerProfile profile, int level, int stage)
         {
-            var career = new CareerManager(Db, ProfileWith("uninho_bota", 5000));
-            CareerEvent aspirated = career.GetEvent("t1_ecpa");
-            CarBuild front = CarBuild.CreateStock(Db.GetCar("uninho_bota"), Db);
-            CarBuild rear = CarBuild.CreateStock(Db.GetCar("chevettao_tubarao"), Db);
-
-            Assert.AreEqual(RaceCategory.DA, CareerManager.ResolveCategory(aspirated, front));
-            Assert.AreEqual(RaceCategory.TA, CareerManager.ResolveCategory(aspirated, rear));
-            Assert.AreEqual(DrivetrainType.FWD, Db.GetCar(career.PickRival(aspirated, front).carId).Drivetrain);
-            Assert.AreEqual(DrivetrainType.RWD, Db.GetCar(career.PickRival(aspirated, rear).carId).Drivetrain);
+            for (int l = 1; l <= level; l++)
+                for (int e = 1; e <= CareerEvents.StagesPerLevel && (l < level || e < stage); e++)
+                    profile.GetProgress(CareerEvents.Id(l, e), true).wins = 1;
         }
 
         [Test]
-        public void AllWheelDrive_OnlyEntersNoPrepEvents()
+        public void Career_HasSixLevelsOfEightStages_StreetFirst_With402OnStagesFourAndEight()
+        {
+            var career = new CareerManager(Db, CareerManager.CreateNewProfile("Teste"));
+            Assert.AreEqual(6, CareerEvents.MaxLevel);
+            Assert.AreEqual(CareerEvents.MaxLevel * CareerEvents.StagesPerLevel, career.Events.Count);
+
+            float lastFirstSkill = -1f;
+            for (int level = 1; level <= CareerEvents.MaxLevel; level++)
+            {
+                float lastSkill = -1f;
+                Assert.Greater(career.GetStage(level, 1).rivalSkill, lastFirstSkill, level + ": cada nível começa mais difícil");
+                lastFirstSkill = career.GetStage(level, 1).rivalSkill;
+                for (int stage = 1; stage <= CareerEvents.StagesPerLevel; stage++)
+                {
+                    CareerEvent careerEvent = career.GetStage(level, stage);
+                    Assert.IsNotNull(careerEvent, level + "/" + stage);
+                    TrackData track = Db.GetTrack(careerEvent.trackId);
+                    string id = careerEvent.id;
+                    Assert.AreEqual(stage <= 4, track.isNoPrep, id + ": etapas 1 a 4 na rua, 5 a 8 em pista tratada");
+                    Assert.AreEqual(stage <= 4, careerEvent.street, id);
+                    Assert.AreEqual(stage == 4 || stage == 8 ? RaceDistance.M402 : RaceDistance.M201, careerEvent.distance, id);
+                    Assert.IsTrue(track.Supports(careerEvent.distance), id);
+                    Assert.Greater(careerEvent.prize, careerEvent.entryFee, id);
+                    Assert.Greater(careerEvent.rivalSkill, lastSkill, id + ": o piloto do outro lado fica mais experiente");
+                    Assert.IsFalse(string.IsNullOrEmpty(careerEvent.name), id);
+                    lastSkill = careerEvent.rivalSkill;
+                }
+            }
+
+            Assert.AreEqual("Rei da Reta", career.GetStage(6, 8).name);
+            Assert.Greater(career.GetStage(6, 8).prize, career.GetStage(1, 8).prize * 20, "O dinheiro cresce com o nível");
+        }
+
+        [Test]
+        public void PrizesAreAThirdOfTheOldTiers()
+        {
+            // Velopark (prêmio base 2000) no nível 4 pagava 2000 × 16; agora paga um terço.
+            Assert.AreEqual(16f / 3f, CareerEvents.MoneyFactor(4), 1e-4f);
+            var career = new CareerManager(Db, CareerManager.CreateNewProfile("Teste"));
+            CareerEvent velopark = career.GetStage(4, 7);
+            Assert.AreEqual("velopark", velopark.trackId);
+            Assert.AreEqual(10650, velopark.prize, 50);
+        }
+
+        [Test]
+        public void Stages_OpenInOrder_AndTheFinalOpensTheNextLevel()
+        {
+            PlayerProfile profile = ProfileWith("uninho_bota", 50000);
+            var career = new CareerManager(Db, profile);
+
+            string reason;
+            Assert.IsTrue(career.IsEventUnlocked(career.GetStage(1, 1), out reason), reason);
+            Assert.IsFalse(career.IsEventUnlocked(career.GetStage(1, 2), out reason), "Etapa 2 só depois da 1");
+            profile.GetProgress("n1_e1", true).wins = 1;
+            Assert.IsTrue(career.IsEventUnlocked(career.GetStage(1, 2), out reason), reason);
+            Assert.AreEqual("n1_e2", career.NextEvent.id);
+
+            WinStagesBefore(profile, 1, 8);
+            Assert.IsFalse(career.IsEventUnlocked(career.GetStage(2, 1), out reason), "Nível 2 só depois da final do 1");
+            Assert.IsFalse(career.IsCarUnlocked(Db.GetCar("golzera_quadrado_ap")));
+            Assert.AreEqual(1, career.CurrentLevel);
+
+            profile.GetProgress("n1_e8", true).wins = 1;
+            Assert.AreEqual(2, career.CurrentLevel);
+            Assert.AreEqual("n2_e1", career.NextEvent.id);
+            Assert.IsTrue(career.IsEventUnlocked(career.GetStage(2, 1), out reason), reason);
+            Assert.IsTrue(career.IsCarUnlocked(Db.GetCar("golzera_quadrado_ap")));
+            Assert.IsFalse(career.IsCarUnlocked(Db.GetCar("opalao_4100")));
+
+            WinStagesBefore(profile, 6, 8);
+            Assert.IsFalse(career.CareerCompleted);
+            profile.GetProgress("n6_e8", true).wins = 1;
+            Assert.IsTrue(career.CareerCompleted);
+        }
+
+        [Test]
+        public void StageCategory_ComesFromThePlayersCar()
+        {
+            var career = new CareerManager(Db, ProfileWith("uninho_bota", 5000));
+            CareerEvent street = career.GetStage(1, 1);
+            CareerEvent official = career.GetStage(1, 5);
+            CarBuild front = CarBuild.CreateStock(Db.GetCar("uninho_bota"), Db);
+            CarBuild rear = CarBuild.CreateStock(Db.GetCar("chevettao_tubarao"), Db);
+            CarBuild awd = CarBuild.CreateStock(Db.GetCar("lancerao_evo"), Db);
+
+            Assert.AreEqual(RaceCategory.Livre, CareerManager.ResolveCategory(street, front), "Rua não tem categoria");
+            Assert.AreEqual(RaceCategory.DA, CareerManager.ResolveCategory(official, front));
+            Assert.AreEqual(RaceCategory.TA, CareerManager.ResolveCategory(official, rear));
+            Assert.IsFalse(CareerManager.RunsOpenRules(official, front));
+            Assert.IsTrue(CareerManager.RunsOpenRules(official, awd), "Tração integral corre a pista tratada pela regra livre");
+            Assert.IsFalse(CareerManager.RunsOpenRules(street, awd));
+        }
+
+        [Test]
+        public void AllWheelDrive_RunsEveryStage()
         {
             PlayerProfile profile = ProfileWith("lancerao_evo", 500000);
             var career = new CareerManager(Db, profile);
-            profile.GetProgress("t1_desafio", true).wins = 1;
-            profile.GetProgress("t2_desafio", true).wins = 1;
-            profile.GetProgress("t3_desafio", true).wins = 1;
+            WinStagesBefore(profile, 4, 8);
 
             string reason;
-            Assert.IsFalse(career.CanEnter(career.GetEvent("t4_curitiba"), profile.ActiveCar, out reason));
-            StringAssert.Contains("No Prep", reason);
-            Assert.IsTrue(career.CanEnter(career.GetEvent("t4_reta"), profile.ActiveCar, out reason), reason);
+            CareerEvent official = career.GetStage(4, 8);
+            Assert.IsTrue(career.CanEnter(official, profile.ActiveCar, out reason), reason);
+            CareerRace race = career.EnterEvent(official, 1, true, out reason);
+            Assert.IsNotNull(race, reason);
+            Assert.IsTrue(race.setup.openClass);
+            Assert.AreEqual(DrivetrainType.AWD, race.rival.car.Drivetrain);
+            Assert.IsTrue(race.setup.Validate(out reason), reason);
         }
 
         [Test]
-        public void TheFinal_IsASpecialEvent_OnAPreparedTrack_ThatAnyCarEnters()
+        public void Rival_IsAnotherCar_WithAboutTheSameTime_AndTheStagesExperience()
         {
-            CareerEvent final = new CareerManager(Db, CareerManager.CreateNewProfile("Teste")).GetEvent("t6_desafio");
-            Assert.IsTrue(final.openRules);
-            Assert.IsFalse(Db.GetTrack(final.trackId).isNoPrep, "A final é em pista preparada.");
-            Assert.AreEqual(0, final.maxBet, "Sem aposta fora da rua.");
-
-            // Tração integral e aspirado com nitrometano (sem categoria oficial) entram.
-            foreach (string carId in new[] { "lancerao_evo", "fusqueta_1600" })
+            // (carro, preparação, nível, etapa): rua e pista tratada, aspirado, turbo radial, slick e 4x4.
+            var cases = new[]
             {
-                PlayerProfile profile = ProfileWith(carId, 5000000);
-                if (carId == "fusqueta_1600") profile.ActiveCar.fuel = FuelType.Nitrometano;
-                for (int tier = 1; tier <= 5; tier++) profile.GetProgress("t" + tier + "_desafio", true).wins = 1;
-                profile.GetProgress("t6_aeroporto", true).wins = 1;
-                profile.GetProgress("t6_velopark", true).wins = 1;
-                var career = new CareerManager(Db, profile);
+                new { car = "uninho_bota", prep = CarPrep.Original, level = 1, stage = 1 },
+                new { car = "uninho_bota", prep = CarPrep.Original, level = 1, stage = 5 },
+                new { car = "chevettao_tubarao", prep = CarPrep.Mexido, level = 2, stage = 6 },
+                new { car = "golzera_quadrado_ap", prep = CarPrep.TurboDeRua, level = 3, stage = 4 },
+                new { car = "golzera_quadrado_ap", prep = CarPrep.TurboDeRua, level = 3, stage = 7 },
+                new { car = "opalao_4100", prep = CarPrep.Bolido, level = 5, stage = 8 },
+                new { car = "lancerao_evo", prep = CarPrep.Original, level = 4, stage = 2 }
+            };
 
-                string reason;
-                Assert.IsTrue(career.CanEnter(final, profile.ActiveCar, out reason), carId + ": " + reason);
-                CareerRace race = career.EnterEvent(final, new BetTerms(), 1, true, out reason);
-                Assert.IsNotNull(race, carId + ": " + reason);
-                Assert.IsTrue(race.setup.openClass);
-                Assert.IsTrue(race.setup.Validate(out reason), carId + ": " + reason);
+            foreach (var c in cases)
+            {
+                PlayerProfile profile = ProfileWith(c.car, 5000000);
+                var career = new CareerManager(Db, profile);
+                CareerEvent careerEvent = career.GetStage(c.level, c.stage);
+                TrackData track = Db.GetTrack(careerEvent.trackId);
+                BuildPresets.Apply(Db, profile.ActiveCar, c.prep);
+                BuildPresets.TuneForTrack(profile.ActiveCar, track, careerEvent.distance);
+                CarBuild player = profile.ActiveCar;
+                string label = c.car + "/" + c.prep + " em " + careerEvent.id;
+
+                CareerRival rival = career.GetRival(careerEvent, player);
+                Assert.IsNotNull(rival, label);
+                bool onlyOfItsKind = Db.AvailableCars.FindAll(car => car.Drivetrain == player.car.Drivetrain).Count == 1;
+                if (!onlyOfItsKind) Assert.AreNotEqual(player.car.id, rival.car.id, label + ": outro carro");
+                Assert.AreEqual(player.car.Drivetrain, rival.car.Drivetrain, label + ": mesma tração");
+                Assert.AreEqual(careerEvent.rivalSkill, rival.skill, 1e-5f, label);
+                StringAssert.StartsWith(careerEvent.rivalNickname, rival.name);
+                if (!careerEvent.street && CategoryRules.HasOfficialCategory(player))
+                    Assert.AreEqual(CategoryRules.Classify(player), CategoryRules.Classify(rival.build), label + ": mesma categoria");
+
+                Assert.Greater(rival.playerTime, 0f, label);
+                float gap = System.Math.Abs(rival.predictedTime - rival.playerTime) / rival.playerTime;
+                TestContext.WriteLine(label + ": " + rival.name + " (" + rival.car.id + " " + rival.prep + ") " +
+                                      rival.predictedTime.ToString("0.000") + " x " + rival.playerTime.ToString("0.000"));
+                Assert.Less(gap, 0.06f, label + ": tempo previsto parelho");
+                Assert.AreSame(rival, career.GetRival(careerEvent, player), "Carro igual: mesmo adversário (guardado)");
             }
         }
 
         [Test]
-        public void EnteringAnEvent_ChargesEntryAndFuel()
+        public void EnteringAStage_ChargesEntryAndFuel_AndHasNoBet()
         {
             PlayerProfile profile = ProfileWith("uninho_bota", 3000);
             var career = new CareerManager(Db, profile);
-            CareerEvent careerEvent = career.GetEvent("t1_ecpa");
+            WinStagesBefore(profile, 1, 5);
+            CareerEvent careerEvent = career.GetStage(1, 5);
 
             string reason;
-            CareerRace race = career.EnterEvent(careerEvent, new BetTerms(), 11, false, out reason);
+            CareerRace race = career.EnterEvent(careerEvent, 11, false, out reason);
 
             Assert.IsNotNull(race, reason);
             Assert.AreEqual(3000 - careerEvent.entryFee - EconomyRules.FuelCost(FuelType.GasolinaPremium), profile.money);
             Assert.AreEqual(GameMode.Carreira, race.setup.mode);
             Assert.AreEqual(RaceCategory.DA, race.setup.category);
             Assert.IsTrue(race.setup.AppliesWear);
+            Assert.AreEqual(0f, race.setup.playerHeadStartM, "Sem acordo de luz");
+            Assert.AreEqual(0f, race.setup.opponentHeadStartM);
+            Assert.AreEqual(race.rival.name, race.setup.opponentName);
 
             profile.money = 10;
-            Assert.IsNull(career.EnterEvent(careerEvent, new BetTerms(), 12, false, out reason));
+            Assert.IsNull(career.EnterEvent(careerEvent, 12, false, out reason));
             StringAssert.Contains("Faltam", reason);
         }
 
         [Test]
-        public void WinningARace_PaysThePrize_WearsTheCar_AndRecordsTheTime()
+        public void WinningAStage_PaysThePrize_WearsTheCar_AndOpensTheNext()
         {
             PlayerProfile profile = ProfileWith("uninho_bota", 3000);
             var career = new CareerManager(Db, profile);
-            CareerEvent careerEvent = career.GetEvent("t1_reta");
+            CareerEvent careerEvent = career.GetStage(1, 1);
 
             string reason;
-            CareerRace race = career.EnterEvent(careerEvent, new BetTerms(), 21, true, out reason);
+            CareerRace race = career.EnterEvent(careerEvent, 21, true, out reason);
             Assert.IsNotNull(race, reason);
             int afterEntry = profile.money;
             RaceResult result = Drive(new DragRaceSession(race.setup));
@@ -357,103 +470,40 @@ namespace RachaBrasil.Tests
 
             Assert.IsTrue(outcome.won);
             Assert.IsTrue(outcome.firstWin);
+            Assert.IsTrue(outcome.stageCleared);
             Assert.AreEqual(careerEvent.prize, outcome.prize);
             Assert.AreEqual(afterEntry + careerEvent.prize, profile.money);
+            Assert.AreEqual(outcome.prize - outcome.entryFee - outcome.fuelCost, outcome.net);
             Assert.Less(profile.ActiveCar.GetCondition(PartSlot.Pneus), 1f, "A puxada gasta pneu na carreira");
             Assert.IsTrue(outcome.newBestTime);
             Assert.IsNotNull(profile.GetBestTime("reta_011", RaceDistance.M201));
             Assert.AreEqual(1, profile.stats.wins);
-            Assert.Less(career.GetPrize(careerEvent), careerEvent.prize, "Revanche paga menos");
+            Assert.Less(career.GetPrize(careerEvent), careerEvent.prize, "Correr de novo uma etapa vencida paga menos");
+            Assert.AreEqual("n1_e2", career.NextEvent.id);
         }
 
         [Test]
-        public void BossWin_UnlocksTheNextTier_AndItsCars()
+        public void TheLastStage_IsTheKingOfTheStrip_AndAnyCarEnters()
         {
-            PlayerProfile profile = ProfileWith("uninho_bota", 50000);
-            var career = new CareerManager(Db, profile);
-            CareerEvent boss = career.GetEvent("t1_desafio");
+            CareerEvent final = new CareerManager(Db, CareerManager.CreateNewProfile("Teste")).GetStage(6, 8);
+            Assert.IsFalse(Db.GetTrack(final.trackId).isNoPrep, "A final é em pista preparada.");
+            Assert.AreEqual(RaceDistance.M402, final.distance);
 
-            string reason;
-            Assert.IsFalse(career.IsEventUnlocked(boss, out reason), "O desafio só abre depois de 2 vitórias no degrau");
-            profile.GetProgress("t1_reta", true).wins = 1;
-            profile.GetProgress("t1_ecpa", true).wins = 1;
-            Assert.IsTrue(career.IsEventUnlocked(boss, out reason), reason);
-            Assert.IsFalse(career.IsEventUnlocked(career.GetEvent("t2_reta"), out reason));
-            Assert.IsFalse(career.IsCarUnlocked(Db.GetCar("golzera_quadrado_ap")));
-
-            profile.GetProgress(boss.id, true).wins = 1;
-
-            Assert.AreEqual(2, career.CurrentTier);
-            Assert.IsTrue(career.IsEventUnlocked(career.GetEvent("t2_reta"), out reason), reason);
-            Assert.IsTrue(career.IsCarUnlocked(Db.GetCar("golzera_quadrado_ap")));
-            Assert.IsFalse(career.IsCarUnlocked(Db.GetCar("opalao_4100")));
-        }
-
-        [Test]
-        public void NoPrepBet_PaysByTheDeal_AndGivesTheHeadStart()
-        {
-            PlayerProfile profile = ProfileWith("uninho_bota", 5000);
-            var career = new CareerManager(Db, profile);
-            CareerEvent street = career.GetEvent("t1_reta");
-
-            string reason;
-            CareerRace race = career.EnterEvent(street, new BetTerms { amount = 99999, deal = PullDeal.DarLuz }, 31, true, out reason);
-            Assert.IsNotNull(race, reason);
-            Assert.AreEqual(street.maxBet, race.bet.amount, "A aposta respeita o teto do evento");
-            Assert.AreEqual(EconomyRules.DealHeadStartM, race.setup.opponentHeadStartM, 1e-4f);
-            int before = profile.money;
-
-            RaceResult result = Drive(new DragRaceSession(race.setup));
-            RaceOutcome outcome = career.CompleteRace(race, result);
-
-            if (outcome.won)
+            // Tração integral e aspirado com nitrometano (sem categoria oficial) entram pela regra livre.
+            foreach (string carId in new[] { "lancerao_evo", "fusqueta_1600" })
             {
-                // O ganho da aposta é arredondado para a dezena (por isso a folga de 5) e entra inteiro no caixa.
-                Assert.AreEqual(street.maxBet * EconomyRules.DealGavePayout, outcome.betResult, 5.01f);
-                Assert.AreEqual(before + outcome.prize + outcome.betResult, profile.money);
-            }
-            else
-                Assert.AreEqual(before - street.maxBet, profile.money);
-
-            // Em pista oficial não existe aposta nem luz.
-            CareerRace official = career.EnterEvent(career.GetEvent("t1_ecpa"),
-                new BetTerms { amount = 500, deal = PullDeal.PedirLuz }, 32, true, out reason);
-            Assert.IsNotNull(official, reason);
-            Assert.AreEqual(0, official.bet.amount);
-            Assert.AreEqual(0f, official.setup.playerHeadStartM);
-        }
-
-        [Test]
-        public void GivingUp_AlwaysLosesTheBet_EvenWhenNobodyWins()
-        {
-            // O adversário "dorme" na linha e não larga: ninguém completa. Sem desistir, a aposta
-            // fica com o jogador; desistindo, ele perde a aposta mesmo assim.
-            foreach (bool giveUp in new[] { false, true })
-            {
-                PlayerProfile profile = ProfileWith("uninho_bota", 5000);
+                PlayerProfile profile = ProfileWith(carId, 5000000);
+                if (carId == "fusqueta_1600") profile.ActiveCar.fuel = FuelType.Nitrometano;
+                WinStagesBefore(profile, 6, 8);
                 var career = new CareerManager(Db, profile);
+
                 string reason;
-                CareerRace race = career.EnterEvent(career.GetEvent("t1_reta"), new BetTerms { amount = 500 }, 41, true, out reason);
-                Assert.IsNotNull(race, reason);
-                race.setup.opponentDriver.reactionTimeSec = RaceConstants.NoLaunchTimeoutSec + 5f;
-                int before = profile.money;
-
-                var session = new DragRaceSession(race.setup);
-                RaceResult result = giveUp ? GiveUpNow(session) : Drive(session, launch: false);
-                RaceOutcome outcome = career.CompleteRace(race, result);
-
-                Assert.AreEqual(-1, result.winnerLane);
-                Assert.IsFalse(outcome.won);
-                Assert.AreEqual(giveUp, result.Player.gaveUp);
-                Assert.AreEqual(giveUp ? before - 500 : before, profile.money, giveUp ? "Desistiu: perde a aposta" : "Ninguém ganhou: aposta devolvida");
+                Assert.IsTrue(career.CanEnter(final, profile.ActiveCar, out reason), carId + ": " + reason);
+                CareerRace race = career.EnterEvent(final, 1, true, out reason);
+                Assert.IsNotNull(race, carId + ": " + reason);
+                Assert.IsTrue(race.setup.openClass);
+                Assert.IsTrue(race.setup.Validate(out reason), carId + ": " + reason);
             }
-        }
-
-        private static RaceResult GiveUpNow(DragRaceSession session)
-        {
-            session.GiveUp();
-            Assert.IsTrue(session.IsFinished);
-            return session.Result;
         }
 
         [Test]
@@ -465,7 +515,7 @@ namespace RachaBrasil.Tests
             car.SetCondition(PartSlot.Bielas, 0f);
 
             string reason;
-            Assert.IsFalse(career.CanEnter(career.GetEvent("t1_reta"), car, out reason));
+            Assert.IsFalse(career.CanEnter(career.GetEvent("n1_e1"), car, out reason));
             Assert.IsTrue(career.CanAskHelp(car));
             Assert.IsTrue(career.AskHelp(car));
             Assert.IsFalse(car.HasBrokenPart);
@@ -473,51 +523,10 @@ namespace RachaBrasil.Tests
 
             Assert.IsTrue(career.CanDoOddJob);
             Assert.AreEqual(EconomyRules.OddJobPay, career.DoOddJob());
-            Assert.IsTrue(career.CanEnter(career.GetEvent("t1_reta"), car, out reason), reason);
+            Assert.IsTrue(career.CanEnter(career.GetEvent("n1_e1"), car, out reason), reason);
 
             profile.money = 5000;
             Assert.IsFalse(career.CanDoOddJob, "Bico é só para quem está sem dinheiro");
-        }
-
-        [Test]
-        public void EveryCareerEvent_HasRivalsThatFitItsRules()
-        {
-            var career = new CareerManager(Db, CareerManager.CreateNewProfile("Teste"));
-            Assert.AreEqual(CareerEvents.MaxTier * 4, career.Events.Count);
-
-            foreach (CareerEvent careerEvent in career.Events)
-            {
-                TrackData track = Db.GetTrack(careerEvent.trackId);
-                Assert.IsNotNull(track, careerEvent.id);
-                Assert.IsTrue(track.Supports(careerEvent.distance), careerEvent.id);
-                Assert.Greater(careerEvent.prize, careerEvent.entryFee, careerEvent.id);
-                // Livre só na No Prep, ou no evento especial (pista oficial com a regra da No Prep).
-                Assert.AreEqual(careerEvent.eventClass == EventClass.Livre, track.isNoPrep || careerEvent.openRules,
-                    careerEvent.id + ": classe x pista");
-
-                foreach (RivalSpec rival in careerEvent.rivals)
-                {
-                    CarData car = Db.GetCar(rival.carId);
-                    Assert.IsNotNull(car, careerEvent.id + ": " + rival.carId);
-                    Assert.IsFalse(car.locked, careerEvent.id + " / " + rival.name + ": carro bloqueado como adversário");
-                    CarBuild build = BuildPresets.Create(Db, car, rival.prep, careerEvent.eventClass, track);
-                    RaceCategory category = CareerManager.ResolveCategory(careerEvent, build);
-
-                    string reason;
-                    bool fits = careerEvent.openRules
-                        ? CategoryRules.CanEnterOpen(build, track, careerEvent.distance, out reason)
-                        : CategoryRules.CanEnter(build, track, careerEvent.distance, category, out reason);
-                    Assert.IsTrue(fits,
-                        careerEvent.id + " / " + rival.name + ": " + reason);
-
-                    VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
-                    RunResult run = CarPhysicsCalculator.SimulateRun(spec, careerEvent.distance,
-                        DriverProfile.FromSkill(rival.skill), RunOptions.Prediction());
-                    Assert.IsTrue(run.finished, careerEvent.id + " / " + rival.name);
-                    Assert.Less(CarPhysicsCalculator.EstimateBreakdown(run.state).totalRisk, 0.15f,
-                        careerEvent.id + " / " + rival.name + ": adversário que quebra demais vira vitória de graça");
-                }
-            }
         }
 
         // ================================================================= save
@@ -537,7 +546,7 @@ namespace RachaBrasil.Tests
             workshop.SetGearRatio(0, 3.1f);
             profile.ActiveCar.SetCondition(PartSlot.Turbina, 0.42f);
             profile.garage.Add(CarBuild.CreateStock(Db.GetCar("fusqueta_1600"), Db));
-            profile.GetProgress("t1_reta", true).wins = 3;
+            profile.GetProgress("n1_e1", true).wins = 3;
             profile.RegisterTime("velopark", RaceDistance.M201, "golzera_quadrado_ap", 9.87f, 131f, 0.11f);
             profile.stats.races = 12;
             return profile;
@@ -570,7 +579,7 @@ namespace RachaBrasil.Tests
             Assert.AreEqual(2f, after.tune.ignitionTimingDeg, 1e-4f);
             Assert.AreEqual(3.1f, after.tune.gearRatios[0], 1e-4f);
             Assert.AreEqual(original.storedParts.Count, profile.storedParts.Count);
-            Assert.AreEqual(3, profile.GetWins("t1_reta"));
+            Assert.AreEqual(3, profile.GetWins("n1_e1"));
             Assert.AreEqual(9.87f, profile.GetBestTime("velopark", RaceDistance.M201).elapsedTime, 1e-4f);
             Assert.AreEqual(12, profile.stats.races);
 

@@ -1469,7 +1469,7 @@ namespace RachaBrasil.Data
                 TrackPrepLevel.Medio, 0.82f, 0.16f, 580f, 27f, true, true, 520f, 450f, false, 200, 1000, 1));
 
             tracks.Add(Track("reta_011", "Reta 011", "Zona Leste - SP",
-                "Racha clandestino de madrugada. Asfalto sujo e ondulado, sem cola, sem categoria e sem área de escape decente. Vale o acordo da puxada.",
+                "Racha clandestino de madrugada. Asfalto sujo e ondulado, sem cola, sem categoria e sem área de escape decente.",
                 TrackPrepLevel.NoPrep, 0.62f, 0.45f, 760f, 18f, true, false, 320f, 0f, true, 0, 1200, 1));
 
             tracks.Add(Track("aeroporto_abandonado", "Aeroporto Abandonado", "Interior - GO",
