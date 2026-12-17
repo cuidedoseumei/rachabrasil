@@ -32,7 +32,20 @@ namespace RachaBrasil.Game
             public Action[] actions;
         }
 
+        /// <summary>Trabalho pesado feito aos pedaços, com uma tela de espera por cima.</summary>
+        private sealed class BusyWork
+        {
+            public string title;
+            public Func<bool> step;
+            public Func<string> status;
+            public Func<float> progress;
+            public Action onDone;
+            public int shownFrames;
+        }
+
         private const float AutosaveDelaySec = 0.75f;
+        /// <summary>Quanto de cada quadro o trabalho pesado pode usar (o resto desenha a tela de espera).</summary>
+        private const float BusySliceSec = 0.03f;
         /// <summary>Altura da barra do alto; mais baixa na interface ampliada, onde cada linha de tela vale mais.</summary>
         private static float HeaderHeight
         {
@@ -46,6 +59,7 @@ namespace RachaBrasil.Game
         private readonly RunLogBook logBook = new RunLogBook();
 
         private Dialog dialog;
+        private BusyWork busy;
         private string toastText;
         private Color toastColor;
         private float toastUntil;
@@ -92,7 +106,7 @@ namespace RachaBrasil.Game
 
         public bool HasDialog
         {
-            get { return dialog != null; }
+            get { return dialog != null || busy != null; }
         }
 
         // =====================================================================
@@ -289,10 +303,11 @@ namespace RachaBrasil.Game
                 if (Pointer.Back)
                 {
                     Sound.Play(Sfx.UiBack);
-                    if (dialog != null) dialog = null;
+                    if (busy != null) busy = null;
+                    else if (dialog != null) dialog = null;
                     else top.OnBack();
                 }
-                else if (Pointer.Confirm && dialog == null)
+                else if (Pointer.Confirm && dialog == null && busy == null)
                 {
                     top.OnConfirm();
                 }
@@ -300,6 +315,7 @@ namespace RachaBrasil.Game
                 top.Update(deltaTime);
             }
 
+            StepBusy();
             if (dirty && Time.unscaledTime - dirtySince >= AutosaveDelaySec) SaveNow();
         }
 
@@ -314,13 +330,14 @@ namespace RachaBrasil.Game
             if (top != null)
             {
                 if (!top.ShowsWorld) DrawBackground();
-                Ui.Enabled = dialog == null;
+                Ui.Enabled = dialog == null && busy == null;
                 top.Draw();
                 Ui.Enabled = true;
             }
 
             DrawToast();
-            if (dialog != null) DrawDialog();
+            if (busy != null) DrawBusy();
+            else if (dialog != null) DrawDialog();
             Ui.End();
         }
 
@@ -462,6 +479,57 @@ namespace RachaBrasil.Game
             Ui.Box(rect, new Color(0.02f, 0.02f, 0.03f, headerShown ? 1f : 0.94f));
             Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), toastColor);
             Ui.Label(new Rect(rect.x + 20f, rect.y, rect.width - 40f, rect.height), toastText, 17, toastColor, TextAnchor.MiddleCenter);
+        }
+
+        /// <summary>
+        /// Faz um trabalho pesado aos pedaços (alguns milissegundos por quadro) com uma tela de espera
+        /// por cima, para o jogo não travar. <paramref name="step"/> faz um pedaço e devolve false quando
+        /// terminou; aí <paramref name="onDone"/> roda. CANCELAR ou VOLTAR desistem (onDone não roda).
+        /// </summary>
+        public void RunBusy(string title, Func<bool> step, Func<string> status, Func<float> progress, Action onDone)
+        {
+            dialog = null;
+            busy = new BusyWork { title = title, step = step, status = status, progress = progress, onDone = onDone };
+        }
+
+        private void StepBusy()
+        {
+            BusyWork work = busy;
+            // Só começa depois que a tela de espera já foi desenhada uma vez.
+            if (work == null || work.shownFrames < 1) return;
+            float until = Time.realtimeSinceStartup + BusySliceSec;
+            bool more;
+            do more = work.step();
+            while (more && Time.realtimeSinceStartup < until);
+            if (more || busy != work) return;
+            busy = null;
+            if (work.onDone != null) work.onDone();
+        }
+
+        private void DrawBusy()
+        {
+            BusyWork work = busy;
+            work.shownFrames++;
+            Ui.Box(new Rect(0f, 0f, Ui.Width, Ui.Height), new Color(0f, 0f, 0f, 0.72f));
+
+            float width = Mathf.Min(Ui.Width - 40f, 560f);
+            const float height = 190f;
+            var rect = new Rect((Ui.Width - width) * 0.5f, (Ui.Height - height) * 0.5f, width, height);
+            Ui.Box(rect, UiTheme.Panel);
+            Ui.Box(new Rect(rect.x, rect.y, rect.width, 4f), UiTheme.Yellow);
+            Ui.Label(new Rect(rect.x + 24f, rect.y + 14f, rect.width - 48f, 34f), work.title, 22, UiTheme.Yellow);
+
+            int dots = 1 + (int)(Time.unscaledTime * 2.5f) % 3;
+            string status = work.status != null ? work.status() : "";
+            Ui.Label(new Rect(rect.x + 24f, rect.y + 62f, rect.width - 48f, 26f), status + new string('.', dots), 17, UiTheme.Text,
+                TextAnchor.MiddleLeft, false);
+
+            float progress = Mathf.Clamp01(work.progress != null ? work.progress() : 0f);
+            var bar = new Rect(rect.x + 24f, rect.y + 102f, rect.width - 48f, 14f);
+            Ui.Box(bar, UiTheme.Background);
+            Ui.Box(new Rect(bar.x, bar.y, bar.width * progress, bar.height), UiTheme.Yellow);
+            if (Ui.Button(new Rect(rect.xMax - 24f - 180f, rect.yMax - 62f, 180f, 42f), "CANCELAR", ButtonKind.Normal))
+                busy = null;
         }
 
         /// <summary>Pergunta com dois botões. Só o "sim" faz alguma coisa.</summary>

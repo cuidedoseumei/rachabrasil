@@ -44,6 +44,7 @@ namespace RachaBrasil.Game
         private readonly CarBuild build;
         private readonly PlayerProfile profile;
         private readonly string title;
+        private readonly bool tuneOnly;
 
         private TuningManager workshop;
         private int tab;
@@ -84,11 +85,13 @@ namespace RachaBrasil.Game
         private bool stale = true;
 
         /// <param name="profile">Perfil da carreira (a oficina cobra) ou nulo para o modo livre.</param>
-        public WorkshopScreen(CarBuild build, PlayerProfile profile, string title)
+        /// <param name="tuneOnly">Só o acerto: sem trocar peça, sem combustível e sem reparo (torneio Apocalipse).</param>
+        public WorkshopScreen(CarBuild build, PlayerProfile profile, string title, bool tuneOnly = false)
         {
             this.build = build;
             this.profile = profile;
             this.title = title;
+            this.tuneOnly = tuneOnly;
         }
 
         public override void OnShow()
@@ -139,13 +142,22 @@ namespace RachaBrasil.Game
         public override void Draw()
         {
             RefreshCaches();
-            string subtitle = build.car.NameWithYear + (workshop.IsSandbox ? " · modo livre: tudo de graça e nada gasta" : "");
+            string subtitle = build.car.NameWithYear +
+                              (tuneOnly ? " · só acerto: sem conserto e sem troca de peças até o fim do torneio"
+                                  : (workshop.IsSandbox ? " · modo livre: tudo de graça e nada gasta" : ""));
             App.Header(title, subtitle, !workshop.IsSandbox);
             Rect area = ContentArea;
 
             float summaryWidth = Mathf.Min(372f, area.width * 0.36f);
             var left = new Rect(area.x, area.y, area.width - summaryWidth - 14f, area.height);
             var right = new Rect(left.xMax + 14f, area.y, summaryWidth, area.height);
+
+            if (tuneOnly)
+            {
+                DrawTune(left);
+                DrawSummary(right);
+                return;
+            }
 
             tab = Ui.Tabs(new Rect(left.x, left.y, left.width, 42f), TabNames, tab, 6f, TabIcons);
             var body = new Rect(left.x, left.y + 52f, left.width, left.height - 52f);
@@ -1146,13 +1158,18 @@ namespace RachaBrasil.Game
 
             // Quanto o ponto rende e quanto falta para detonar com a pressão e o combustível de agora.
             float knockIndex = CarPhysicsCalculator.MaxKnockIndexDeg(summary.spec);
-            bool knocking = limits.canEditTiming && knockIndex > 0.05f;
+            // Até a faixa leve a detonação só gasta o miolo; acima dela fura pistão.
+            bool knocking = limits.canEditTiming && knockIndex > PhysicsConstants.KnockLightBandDeg;
+            bool lightKnock = !knocking && knockIndex > 0.05f;
             string timingHint = "Torque " + Signed((CarPhysicsCalculator.TimingMult(tune.ignitionTimingDeg) - 1f) * 100f, 1, "%") +
                                 " (máx. +" + Mathf.RoundToInt(PhysicsConstants.TimingMbtGain * 100f) + "% em +" +
                                 Mathf.RoundToInt(PhysicsConstants.TimingMbtDeg) + "°). " +
                                 (knocking
-                                    ? "DETONANDO: " + Num(knockIndex, 1) + "° além do limite"
-                                    : "Sobram " + Num(-knockIndex, 1) + "° até detonar");
+                                    ? "DETONANDO: " + Num(knockIndex, 1) + "° além do limite, risco de furar pistão"
+                                    : lightKnock
+                                        ? "Detonação leve: " + Num(knockIndex, 1) + "° de " +
+                                          Num(PhysicsConstants.KnockLightBandDeg, 1) + "°, só gasta o miolo"
+                                        : "Sobram " + Num(-knockIndex, 1) + "° até detonar");
             if (TuneRow(new Rect(0f, y, width, rowHeight), "Ponto de ignição", Signed(tune.ignitionTimingDeg, 1, "°"),
                     timingHint, tune.ignitionTimingDeg, limits.timingMin,
                     limits.timingMax, 0.5f, limits.canEditTiming, "Precisa de injeção programável.", out value, knocking))

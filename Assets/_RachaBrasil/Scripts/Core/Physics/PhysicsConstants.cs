@@ -14,6 +14,9 @@ namespace RachaBrasil.Physics
         public const float CvFactor = 716.2f;
         public const float MsToKmh = 3.6f;
         public const float SixtyFeetM = 18.288f;
+        /// <summary>Parciais da papeleta entre os 60 pés e a chegada (as pistas daqui marcam em metros).</summary>
+        public const float Distance100M = 100f;
+        public const float Distance300M = 300f;
         /// <summary>
         /// Rollout: o cronômetro da pista só dispara quando o pneu dianteiro sai do feixe de Stage
         /// (~30 cm depois de o carro começar a andar), como em uma pista real.
@@ -206,6 +209,16 @@ namespace RachaBrasil.Physics
         public const float EngineOverloadExp = 4.1f;
         public const float OverRevK = 0.75f;
         public const float KnockK = 0.003f;
+        /// <summary>
+        /// Faixa de detonação leve: até este índice (graus além do limite) a detonação não fura
+        /// pistão, só gasta o miolo. Acima dela o risco volta pela curva K·(índice² − faixa²),
+        /// que encosta na curva antiga (K·índice²) conforme a detonação aumenta.
+        /// </summary>
+        public const float KnockLightBandDeg = 1.5f;
+        /// <summary>Desgaste extra do miolo (pistões, bielas, virabrequim, bloco) por grau·segundo de detonação.</summary>
+        public const float KnockWearPerDegSec = 0.05f;
+        /// <summary>Desgaste extra só dos pistões (cabeça e canaletas dos anéis) por grau·segundo de detonação.</summary>
+        public const float KnockPistonWearPerDegSec = 0.12f;
         public const float OverBoostK = 0.15f;
         public const float GearboxOverloadStart = 0.90f;
         public const float GearboxOverloadK = 1.0f;

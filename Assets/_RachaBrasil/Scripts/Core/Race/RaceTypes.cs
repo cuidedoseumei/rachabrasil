@@ -157,8 +157,6 @@ namespace RachaBrasil.Race
         public TrackData track;
         public RaceDistance distance = RaceDistance.M201;
         public RaceCategory category = RaceCategory.Livre;
-        /// <summary>Evento especial: pista oficial sem categoria (entra qualquer carro inteiro).</summary>
-        public bool openRules;
         public GameMode mode = GameMode.CorridaRapida;
 
         public CarBuild playerBuild;
@@ -189,10 +187,21 @@ namespace RachaBrasil.Race
         public float playerHeadStartM;
         public float opponentHeadStartM;
 
-        /// <summary>Só a carreira gasta peça. Corrida Rápida e Dinamômetro não mexem no carro.</summary>
+        /// <summary>
+        /// Categoria aberta numa pista tratada (o torneio Apocalipse): entra qualquer carro inteiro, de
+        /// qualquer tração, mesmo sendo pista oficial. As regras da pista (pinheirinho, queimada,
+        /// paraquedas) continuam valendo.
+        /// </summary>
+        public bool openClass;
+        /// <summary>Nome da classe para o painel e a papeleta, no lugar da categoria. Nulo = a categoria.</summary>
+        public string classLabel;
+        /// <summary>O desgaste desta puxada fica no carro mesmo fora da carreira (torneio sem conserto).</summary>
+        public bool wearsCar;
+
+        /// <summary>A carreira gasta peça; Corrida Rápida e Dinamômetro não mexem no carro, salvo em torneio.</summary>
         public bool AppliesWear
         {
-            get { return mode == GameMode.Carreira; }
+            get { return mode == GameMode.Carreira || wearsCar; }
         }
 
         public bool IsSolo
@@ -233,8 +242,9 @@ namespace RachaBrasil.Race
                 return false;
             }
 
-            RaceCategory entered = openRules ? RaceCategory.Livre : CategoryRules.ResolveCategory(track, category);
-            return CategoryRules.CanEnter(playerBuild, track, distance, entered, out reason, openRules);
+            if (openClass) return CategoryRules.CanEnterOpen(playerBuild, track, distance, out reason);
+            RaceCategory entered = CategoryRules.ResolveCategory(track, category);
+            return CategoryRules.CanEnter(playerBuild, track, distance, entered, out reason);
         }
     }
 
@@ -256,7 +266,11 @@ namespace RachaBrasil.Race
         /// <summary>Tempo de pista (ET). -1 se não completou.</summary>
         public float elapsedTime = -1f;
         public float time60ft = -1f;
+        public float time100 = -1f;
         public float time201 = -1f;
+        /// <summary>Velocidade ao passar pelos 201 m (km/h). 0 se não chegou lá.</summary>
+        public float speed201Kmh;
+        public float time300 = -1f;
         public float trapSpeedKmh;
         /// <summary>Reação + tempo da saída até a linha: é o que decide a corrida.</summary>
         public float totalTime = -1f;

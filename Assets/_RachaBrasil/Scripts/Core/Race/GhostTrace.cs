@@ -38,8 +38,11 @@ namespace RachaBrasil.Race
 
         public float rolloutTime = -1f;
         public float time60ft = -1f;
+        /// <summary>Parciais de 100 m e 300 m: -1 em fantasma gravado antes de a papeleta existir.</summary>
+        public float time100 = -1f;
         public float time201 = -1f;
         public float speed201Ms;
+        public float time300 = -1f;
         public float time402 = -1f;
         public float speed402Ms;
         public float finishTime = -1f;
@@ -125,6 +128,8 @@ namespace RachaBrasil.Race
 
             if (rolloutTime >= 0f && timeSinceLaunch >= rolloutTime) st.rolloutTime = rolloutTime;
             if (time60ft >= 0f && st.ElapsedTime >= time60ft) st.time60ft = time60ft;
+            if (time100 >= 0f && st.distanceM >= PhysicsConstants.Distance100M) st.time100 = time100;
+            if (time300 >= 0f && st.distanceM >= PhysicsConstants.Distance300M) st.time300 = time300;
             if (time201 >= 0f && st.distanceM >= RaceDistance.M201.Meters())
             {
                 st.time201 = time201;
@@ -140,8 +145,10 @@ namespace RachaBrasil.Race
                 st.finishTimeFromLaunch = finishTimeFromLaunch;
                 st.finishSpeedMs = finishSpeedMs;
                 st.time60ft = time60ft;
+                st.time100 = time100;
                 st.time201 = time201;
                 st.speed201Ms = speed201Ms;
+                st.time300 = time300;
             }
         }
 
@@ -207,8 +214,10 @@ namespace RachaBrasil.Race
                 failureDistanceM = st.failureDistanceM,
                 rolloutTime = st.rolloutTime,
                 time60ft = st.time60ft,
+                time100 = st.time100,
                 time201 = st.time201,
                 speed201Ms = st.speed201Ms,
+                time300 = st.time300,
                 time402 = st.time402,
                 speed402Ms = st.speed402Ms,
                 finishTime = st.finishTime,

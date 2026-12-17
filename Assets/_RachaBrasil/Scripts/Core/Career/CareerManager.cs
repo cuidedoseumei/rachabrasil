@@ -338,7 +338,10 @@ namespace RachaBrasil.Career
                 return false;
             }
 
-            if (!CategoryRules.CanEnter(build, track, careerEvent.distance, category, out reason, careerEvent.openRules)) return false;
+            bool fits = careerEvent.openRules
+                ? CategoryRules.CanEnterOpen(build, track, careerEvent.distance, out reason)
+                : CategoryRules.CanEnter(build, track, careerEvent.distance, category, out reason);
+            if (!fits) return false;
 
             int cost = GetRunCost(careerEvent, build);
             if (Profile.money < cost)
@@ -381,7 +384,11 @@ namespace RachaBrasil.Career
             RaceSetup setup = RaceSetup.Create(track, careerEvent.distance, build, rivalBuild,
                 DriverProfile.FromSkill(rival.skill), seed);
             setup.category = ResolveCategory(careerEvent, build);
-            setup.openRules = careerEvent.openRules;
+            if (careerEvent.openRules)
+            {
+                setup.openClass = true;
+                setup.classLabel = "Evento especial — categoria livre";
+            }
             setup.mode = GameMode.Carreira;
             setup.autoShift = autoShift;
             setup.playerName = Profile.playerName;

@@ -313,7 +313,7 @@ namespace RachaBrasil.Tests
                 Assert.IsTrue(career.CanEnter(final, profile.ActiveCar, out reason), carId + ": " + reason);
                 CareerRace race = career.EnterEvent(final, new BetTerms(), 1, true, out reason);
                 Assert.IsNotNull(race, carId + ": " + reason);
-                Assert.IsTrue(race.setup.openRules);
+                Assert.IsTrue(race.setup.openClass);
                 Assert.IsTrue(race.setup.Validate(out reason), carId + ": " + reason);
             }
         }
@@ -504,7 +504,10 @@ namespace RachaBrasil.Tests
                     RaceCategory category = CareerManager.ResolveCategory(careerEvent, build);
 
                     string reason;
-                    Assert.IsTrue(CategoryRules.CanEnter(build, track, careerEvent.distance, category, out reason, careerEvent.openRules),
+                    bool fits = careerEvent.openRules
+                        ? CategoryRules.CanEnterOpen(build, track, careerEvent.distance, out reason)
+                        : CategoryRules.CanEnter(build, track, careerEvent.distance, category, out reason);
+                    Assert.IsTrue(fits,
                         careerEvent.id + " / " + rival.name + ": " + reason);
 
                     VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);

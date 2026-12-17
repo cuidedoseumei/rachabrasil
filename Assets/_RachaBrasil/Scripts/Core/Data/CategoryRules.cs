@@ -137,7 +137,7 @@ namespace RachaBrasil.Data
         /// Em pistas No Prep qualquer carro inteiro entra (categoria livre).
         /// </summary>
         public static bool CanEnter(CarBuild build, TrackData track, RaceDistance distance,
-            RaceCategory category, out string reason, bool openEvent = false)
+            RaceCategory category, out string reason)
         {
             reason = null;
             if (!track.Supports(distance))
@@ -152,8 +152,7 @@ namespace RachaBrasil.Data
                 return false;
             }
 
-            // Evento especial em pista oficial: vale a regra da No Prep.
-            if (!track.enforcesCategories || openEvent) return true;
+            if (!track.enforcesCategories) return true;
 
             if (category == RaceCategory.Livre)
             {
@@ -167,6 +166,28 @@ namespace RachaBrasil.Data
             }
 
             return IsEligible(build, category, out reason);
+        }
+
+        /// <summary>
+        /// Inscrição em prova de categoria aberta (torneio Apocalipse, final da carreira): só a distância e as peças
+        /// inteiras contam, em qualquer pista e com qualquer tração.
+        /// </summary>
+        public static bool CanEnterOpen(CarBuild build, TrackData track, RaceDistance distance, out string reason)
+        {
+            reason = null;
+            if (!track.Supports(distance))
+            {
+                reason = "Esta pista não realiza provas de " + distance.ToLabel() + ".";
+                return false;
+            }
+
+            if (build.HasBrokenPart)
+            {
+                reason = "O carro está com peça quebrada.";
+                return false;
+            }
+
+            return true;
         }
 
         /// <summary>Categoria efetiva de uma prova: a escolhida na pista oficial, Livre na No Prep.</summary>
