@@ -88,10 +88,10 @@ namespace RachaBrasil.Game
             ui.Box(rect, UiTheme.PanelDark);
             ui.LabelLine(new Rect(rect.x + 9f, rect.y + 4f, rect.width - 14f, 16f), label.ToUpperInvariant(), 11, UiTheme.TextDim,
                 TextAnchor.MiddleLeft, false);
-            ui.LabelLine(new Rect(rect.x + 9f, rect.y + 19f, rect.width - 14f, small ? 24f : 32f), value, small ? 23 : 30, valueColor,
-                TextAnchor.MiddleLeft, true, true);
-            ui.LabelLine(new Rect(rect.x + 9f, rect.yMax - 21f, rect.width - 14f, 17f), detail, 13, UiTheme.TextDim, TextAnchor.MiddleLeft,
-                false);
+            ui.LabelLine(new Rect(rect.x + 9f, rect.y + (small ? 17f : 19f), rect.width - 14f, small ? 22f : 32f), value, small ? 22 : 30,
+                valueColor, TextAnchor.MiddleLeft, true, true);
+            ui.LabelLine(new Rect(rect.x + 9f, rect.yMax - (small ? 19f : 21f), rect.width - 14f, 17f), detail, small ? 12 : 13,
+                UiTheme.TextDim, TextAnchor.MiddleLeft, false);
         }
 
         /// <summary>Linha com o nome à esquerda e um número grande de placar à direita.</summary>
