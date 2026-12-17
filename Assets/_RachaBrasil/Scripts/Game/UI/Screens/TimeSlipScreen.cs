@@ -69,7 +69,7 @@ namespace RachaBrasil.Game
             float leftX = slip.solo ? rightX : rightX - column;
             float labelWidth = leftX - left;
 
-            DrawLaneHeader(leftX, y, column, "PISTA 1", slip.leftDriver, slip.leftCar, slip.winnerLane == 0);
+            DrawLaneHeader(leftX, y, column, "PISTA 1", slip.leftDriver, slip.leftCar, !slip.solo && slip.winnerLane == 0);
             if (!slip.solo) DrawLaneHeader(rightX, y, column, "PISTA 2", slip.rightDriver, slip.rightCar, slip.winnerLane == 1);
             y += S(64f);
             Dashes(left, ref y, inner);
