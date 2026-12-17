@@ -4,7 +4,7 @@ namespace RachaBrasil.Game
 {
     /// <summary>
     /// Rodas de época de cada carro com projeto, tiradas das fotos de referência: a calota de
-    /// cúpula do Fusca, a faixa branca do Chevette, o aro cromado do Opala, a calota raiada e o
+    /// cúpula do Fusca, a faixa branca do Chevette, a calota grande do Opala, a calota raiada e o
     /// pneu de letras brancas do Maverick, a turbina do Kadett, a "orbital" do Gol, a de quatro
     /// janelas do Uno. Todas giram como sprite, então só levam desenho que gira junto.
     /// </summary>
@@ -163,18 +163,27 @@ namespace RachaBrasil.Game
         }
 
         /// <summary>
-        /// Opalão (outra opção): calota cromada grande, em cúpula, cobrindo a roda toda.
+        /// Opalão 1975: calota cromada grande, em cúpula, cobrindo a roda toda, com o miolo pintado
+        /// da cor do carro.
         /// </summary>
-        public static PixelCanvas FullDomeCap(float tireDiameterM, bool slick, float ppu)
+        public static PixelCanvas FullDomeCap(float tireDiameterM, bool slick, float ppu, Color32 paint)
         {
             var f = Tire(tireDiameterM, slick, ppu, 0.68f);
             Disc(f, 1f, ChromeDark);
             Disc(f, 0.94f, Chrome);
             Disc(f, 0.80f, new Color32(196, 200, 208, 255));
             Disc(f, 0.62f, Chrome);
-            if (f.fine) Disc(f, 0.40f, ChromeLight);
-            Disc(f, 0.16f, ChromeDark);
+            if (f.fine) Disc(f, 0.48f, ChromeLight);
+            Disc(f, 0.36f, ChromeDark);
+            Disc(f, f.fine ? 0.32f : 0.36f, paint);
+            if (f.fine) Disc(f, 0.14f, PlaceholderArt.Shade(paint, 1.25f));
             return Finish(f, slick);
+        }
+
+        /// <summary>Calota grande do Opalão com o miolo cromado (quando não se sabe a cor do carro).</summary>
+        public static PixelCanvas FullDomeCap(float tireDiameterM, bool slick, float ppu)
+        {
+            return FullDomeCap(tireDiameterM, slick, ppu, Chrome);
         }
 
         /// <summary>
