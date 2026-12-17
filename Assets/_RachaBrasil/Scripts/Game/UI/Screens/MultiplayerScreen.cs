@@ -21,6 +21,11 @@ namespace RachaBrasil.Game
     /// </summary>
     public sealed class MultiplayerScreen : GameScreen
     {
+        public override string BackdropShot
+        {
+            get { return "multiplayer"; }
+        }
+
         private static readonly string[] TabNames = { "DESAFIOS", "RANKING", "TEMPO REAL" };
 
         private int tab;

@@ -47,6 +47,27 @@ namespace RachaBrasil.Game
             get { return false; }
         }
 
+        /// <summary>
+        /// Canto do posto que a câmera do fundo mostra nesta tela (id de <see cref="PostoShot"/>).
+        /// Nulo = fica onde a tela anterior deixou.
+        /// </summary>
+        public virtual string BackdropShot
+        {
+            get { return null; }
+        }
+
+        /// <summary>Quanto o fundo é escurecido atrás da tela (0 = cena inteira à mostra; telas cheias de texto pedem mais).</summary>
+        public virtual float BackdropDim
+        {
+            get { return 0.78f; }
+        }
+
+        /// <summary>Quanto o assunto da câmera vai para a direita, em fração da meia largura (o menu principal ocupa a esquerda).</summary>
+        public virtual float BackdropAside
+        {
+            get { return 0f; }
+        }
+
         /// <summary>A tela virou a do topo (entrou, ou a de cima foi fechada).</summary>
         public virtual void OnShow()
         {
