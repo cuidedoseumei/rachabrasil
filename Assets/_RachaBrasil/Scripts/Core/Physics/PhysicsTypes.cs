@@ -356,8 +356,10 @@ namespace RachaBrasil.Physics
         /// <summary>Tempo da largada do piloto até a chegada (ET + rollout). Somado à reação, decide quem ganhou.</summary>
         public float finishTimeFromLaunch = -1f;
         public float time60ft = -1f;
+        public float time100 = -1f;
         public float time201 = -1f;
         public float speed201Ms;
+        public float time300 = -1f;
         public float time402 = -1f;
         public float speed402Ms;
         public float finishTime = -1f;
@@ -450,8 +452,10 @@ namespace RachaBrasil.Physics
         /// <summary>Velocidade na linha de chegada (km/h).</summary>
         public float trapSpeedKmh;
         public float time60ft = -1f;
+        public float time100 = -1f;
         public float time201 = -1f;
         public float speed201Kmh;
+        public float time300 = -1f;
         public float reactionTimeSec;
         /// <summary>Tempo da largada do piloto até a chegada (ET + rollout). -1 se DNF.</summary>
         public float timeFromLaunch = -1f;

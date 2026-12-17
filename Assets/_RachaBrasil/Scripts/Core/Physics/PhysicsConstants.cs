@@ -14,6 +14,9 @@ namespace RachaBrasil.Physics
         public const float CvFactor = 716.2f;
         public const float MsToKmh = 3.6f;
         public const float SixtyFeetM = 18.288f;
+        /// <summary>Parciais da papeleta entre os 60 pés e a chegada (as pistas daqui marcam em metros).</summary>
+        public const float Distance100M = 100f;
+        public const float Distance300M = 300f;
         /// <summary>
         /// Rollout: o cronômetro da pista só dispara quando o pneu dianteiro sai do feixe de Stage
         /// (~30 cm depois de o carro começar a andar), como em uma pista real.

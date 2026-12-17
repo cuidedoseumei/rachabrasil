@@ -340,6 +340,10 @@ namespace RachaBrasil.Game
         // é encerrada nem começada de novo).
         private bool viewingLog;
 
+        // A papeleta da puxada que acabou (montada uma vez, para a data e o número não mudarem).
+        private TimeSlip slip;
+        private static int slipCounter;
+
         private RaceScreen()
         {
         }
@@ -405,6 +409,7 @@ namespace RachaBrasil.Game
             outcome = null;
             resultHandled = false;
             resultNote = null;
+            slip = null;
             paused = false;
             startError = null;
 
@@ -428,6 +433,8 @@ namespace RachaBrasil.Game
         private void HandleResult()
         {
             resultHandled = true;
+            slipCounter++;
+            slip = TimeSlip.Build(Session.Setup, Session.Result, System.DateTime.Now.ToString("dd/MM/yyyy HH:mm"), slipCounter);
             paused = false;
             DragRaceSession session = Session;
             RaceResult result = session.Result;
@@ -636,23 +643,36 @@ namespace RachaBrasil.Game
                 Ui.Label(new Rect(cx - 390f, y + 62f, 780f, 30f), resultNote, 14, resultNoteColor, TextAnchor.MiddleCenter);
             }
 
-            float logX;
-            if (kind == Kind.Career)
+            // Uma fileira só, centrada no painel: a ação principal, a papeleta e (com injeção) o datalogger.
+            bool career = kind == Kind.Career;
+            bool log = HasDatalogger;
+            const float gap = 12f;
+            float primaryWidth = career ? 320f : 230f;
+            float secondWidth = career ? 0f : 250f;
+            const float slipWidth = 160f;
+            float logWidth = log ? 170f : 0f;
+            float total = primaryWidth + (career ? 0f : secondWidth + gap) + gap + slipWidth + (log ? gap + logWidth : 0f);
+            float x = Mathf.Clamp(cx - total * 0.5f, 16f, Mathf.Max(16f, Ui.Width - 16f - total));
+
+            if (career)
             {
-                if (Ui.Button(new Rect(cx - 180f, y, 360f, 56f), "CONTINUAR", ButtonKind.Primary, true, 20, UiIcon.Play)) Leave();
-                logX = cx + 196f;
+                if (Ui.Button(new Rect(x, y, primaryWidth, 56f), "CONTINUAR", ButtonKind.Primary, true, 20, UiIcon.Play)) Leave();
+                x += primaryWidth + gap;
             }
             else
             {
-                if (Ui.Button(new Rect(cx - 310f, y, 300f, 56f), "DE NOVO", ButtonKind.Primary, true, 20, UiIcon.Repeat)) StartRace();
-                if (Ui.Button(new Rect(cx + 10f, y, 300f, 56f), kind == Kind.Challenge ? "VOLTAR AOS DESAFIOS" : "TROCAR CARRO OU PISTA",
-                        ButtonKind.Normal, true, 16))
+                if (Ui.Button(new Rect(x, y, primaryWidth, 56f), "DE NOVO", ButtonKind.Primary, true, 20, UiIcon.Repeat)) StartRace();
+                x += primaryWidth + gap;
+                if (Ui.Button(new Rect(x, y, secondWidth, 56f), kind == Kind.Challenge ? "VOLTAR AOS DESAFIOS" : "TROCAR CARRO OU PISTA",
+                        ButtonKind.Normal, true, 15))
                     Leave();
-                logX = cx + 326f;
+                x += secondWidth + gap;
             }
 
-            if (HasDatalogger && Ui.Button(new Rect(Mathf.Min(logX, Ui.Width - 196f), y, 180f, 56f), "DATALOGGER", ButtonKind.Normal, true, 16,
-                    UiIcon.Chart))
+            if (Ui.Button(new Rect(x, y, slipWidth, 56f), "PAPELETA", ButtonKind.Normal, slip != null, 16, UiIcon.Flag)) OpenTimeSlip();
+            x += slipWidth + gap;
+
+            if (log && Ui.Button(new Rect(x, y, logWidth, 56f), "DATALOGGER", ButtonKind.Normal, true, 16, UiIcon.Chart))
                 OpenDatalogger();
         }
 
@@ -680,6 +700,9 @@ namespace RachaBrasil.Game
                     Leave();
             }
 
+            y -= 66f;
+            if (Ui.Button(new Rect(x, y, w, 58f), "PAPELETA", ButtonKind.Normal, slip != null, 17, UiIcon.Flag)) OpenTimeSlip();
+
             if (HasDatalogger)
             {
                 y -= 66f;
@@ -704,6 +727,14 @@ namespace RachaBrasil.Game
                 return session != null && session.PlayerLog != null && session.Setup.playerBuild != null &&
                        TuningRules.GetLimits(session.Setup.playerBuild).HasEcu;
             }
+        }
+
+        /// <summary>Abre a papeleta por cima do resultado (como o datalogger: a corrida continua lá ao voltar).</summary>
+        private void OpenTimeSlip()
+        {
+            if (slip == null) return;
+            viewingLog = true;
+            App.Push(new TimeSlipScreen(slip));
         }
 
         private void OpenDatalogger()
