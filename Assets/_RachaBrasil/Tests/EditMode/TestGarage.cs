@@ -57,6 +57,8 @@ namespace RachaBrasil.Tests
         {
             // Com turbo a embreagem original patina: o Golzera de teste usa a cerâmica.
             var parts = new List<string> { "injecao_programavel", "turbina_media", "cambio_forjado", "embreagem_ceramica", tireId };
+            // Bobinas individuais: a ignição original falha com pressão acima de 1 bar.
+            if (boostBar > PhysicsConstants.StockIgnitionLoadBar) parts.Add("ignicao_bobinas_individuais");
             if (forged) parts.Add("miolo_forjado");
             CarBuild build = Build("golzera_quadrado_ap", parts.ToArray());
             build.fuel = FuelType.Etanol;

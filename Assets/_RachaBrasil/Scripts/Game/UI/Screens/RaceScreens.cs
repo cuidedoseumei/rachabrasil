@@ -37,7 +37,7 @@ namespace RachaBrasil.Game
             choice.carId = Database.GetAvailableCar(choice.carId).id;
             choice.opponentCarId = Database.GetAvailableCar(choice.opponentCarId).id;
             if (Database.GetTrack(choice.trackId) == null) choice.trackId = Database.tracks[0].id;
-            choice.distance = Mathf.Clamp(choice.distance, 0, 1);
+            choice.distance = Mathf.Clamp(choice.distance, 0, 2);
             choice.opponentPrep = Mathf.Clamp(choice.opponentPrep, 0, Preps.Length - 1);
             stale = true;
         }
@@ -171,6 +171,8 @@ namespace RachaBrasil.Game
                     BuildPresets.Apply(Database, build, Preps[i]);
                     List<BuildWarning> issues = BuildPresets.TuneForTrack(build, Database.GetTrack(choice.trackId),
                         (RaceDistance)choice.distance);
+                    if (BuildPresets.FitRequiredCage(Database, build, Database.GetTrack(choice.trackId), (RaceDistance)choice.distance))
+                        issues = BuildPresets.TuneForTrack(build, Database.GetTrack(choice.trackId), (RaceDistance)choice.distance);
                     Changed();
                     // Acerto com margem de segurança; se uma peça não deixa, avisa qual.
                     if (issues.Count > 0)
@@ -214,10 +216,10 @@ namespace RachaBrasil.Game
                 return;
             }
 
-            bool both = track.supports201 && track.supports402;
+            bool both = track.DistanceCount > 1;
             if (Ui.Button(new Rect(inner.xMax - 94f, y, 94f, 42f), ((RaceDistance)choice.distance).ToLabel(), ButtonKind.Normal, both, 15))
             {
-                choice.distance = choice.distance == 0 ? 1 : 0;
+                choice.distance = (int)track.NextDistance((RaceDistance)choice.distance);
                 Changed();
             }
 

@@ -269,5 +269,76 @@ namespace RachaBrasil.Physics
         /// </summary>
         public const float SymptomWarnDistress = 0.60f;
         public const float SymptomCriticalDistress = 0.85f;
+
+        // ============================================================ peças acrescentadas depois
+        // ---- volante
+        /// <summary>Parte da inércia do motor que é o volante (o resto é virabrequim, bielas e pistões).</summary>
+        public const float FlywheelInertiaShare = 0.55f;
+
+        // ---- óleo
+        /// <summary>
+        /// Falta de óleo na largada: λ = k × (aceleração / o que o cárter segura − 1)². Cárter original numa
+        /// largada de slick (2,4 g) ≈ 0,8/s: a bronzina funde em poucas largadas.
+        /// </summary>
+        public const float OilStarvationK = 0.6f;
+        /// <summary>Cárter seco sem retorno: o óleo não volta e falta já com pouca aceleração.</summary>
+        public const float DrySumpNoScavengeG = 0.4f;
+        /// <summary>Vácuo no cárter: potência a mais por estágio de retorno (cárter seco / cárter molhado).</summary>
+        public const float OilVacuumPowerPerStageDry = 0.008f;
+        public const float OilVacuumPowerPerStageWet = 0.003f;
+        /// <summary>...e desgaste a menos do miolo por estágio de retorno.</summary>
+        public const float OilVacuumWearPerStage = 0.04f;
+
+        // ---- ignição
+        /// <summary>A ignição original acende até a pressão de fábrica + isto (turbo de fábrica)...</summary>
+        public const float StockIgnitionHeadroomBar = 0.5f;
+        /// <summary>...ou até isto no carro que saiu aspirado.</summary>
+        public const float StockIgnitionLoadBar = 1.0f;
+        /// <summary>Falha de ignição: perde esta fração do torque por bar acima do que a faísca acende.</summary>
+        public const float MisfireLossPerBar = 0.3f;
+        public const float MisfireMaxLoss = 0.6f;
+
+        // ---- nitro
+        /// <summary>Detonação do nitro: graus por cv de nitro por litro de motor.</summary>
+        public const float NitroKnockDegPerCvPerLiter = 0.03f;
+        /// <summary>Injeção programável atrasa o ponto com o nitro aberto: sobra esta parte da detonação.</summary>
+        public const float NitroProgrammableKnockMult = 0.3f;
+        /// <summary>O nitro ajuda a turbina a encher: fluxo a mais por (cv de nitro / cv do motor aspirado).</summary>
+        public const float NitroSpoolBonus = 0.5f;
+
+        // ---- água-metanol: quanto o benefício sobra em cada combustível (álcool já é frio)
+        public const float WaterMethEthanolScale = 0.5f;
+        public const float WaterMethMethanolScale = 0.25f;
+        public const float WaterMethNitromethaneScale = 0.15f;
+
+        // ---- blow-off
+        /// <summary>Sem blow-off: quanto da rotação da turbina sobra na troca (o turbo de fábrica recircula um pouco).</summary>
+        public const float NoBlowOffRetention = 0.15f;
+        public const float FactoryBlowOffRetention = 0.35f;
+        /// <summary>Desgaste a mais da turbina por troca sem alívio (o compressor engasga).</summary>
+        public const float CompressorSurgeWearPerShift = 0.04f;
+
+        // ---- câmbio automático e conversor
+        /// <summary>Acima desta razão de giro (turbina/bomba) o conversor só acopla (não multiplica mais).</summary>
+        public const float ConverterCouplingSr = 0.85f;
+        /// <summary>Perdas da bomba de óleo e do planetário do automático.</summary>
+        public const float AutomaticEfficiencyMult = 0.96f;
+
+        // ---- cardã, rodas
+        /// <summary>Inércia do cardã original (kg·m²).</summary>
+        public const float DriveshaftInertiaKgM2 = 0.012f;
+
+        // ---- chassi: barras, amortecedores, gaiola
+        /// <summary>Controle da transferência de peso pode passar do da suspensão drag com barras e amortecedores.</summary>
+        public const float TransferControlMax = 1.25f;
+        public const float AntiSquatBonus = 0.08f;
+        /// <summary>Amortecedores reguláveis (alcance 1): controle, cópia do piso e empinada por regulagem.</summary>
+        public const float DamperControlPerRange = 0.10f;
+        public const float DamperCompliancePerRange = 0.15f;
+        public const float DamperLiftPerRange = 0.06f;
+        /// <summary>Monobloco sem gaiola torce: perde até isto de tração com muita potência por peso.</summary>
+        public const float ChassisFlexMaxLoss = 0.08f;
+        public const float ChassisFlexStartCvPerTon = 250f;
+        public const float ChassisFlexFullCvPerTon = 850f;
     }
 }

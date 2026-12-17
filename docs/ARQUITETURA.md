@@ -78,7 +78,7 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 | `FuelType.cs` | Enum + tabela fixa `FuelDatabase` dos 4 combustíveis. |
 | `CategoryRules.cs` | Regras de DA/TA/DTR/TTR/DTS/TTS/Livre: classificar e validar inscrição. |
 | `GameDatabase.cs` | Registro central (listas + busca por ID). O save guarda só IDs. As variações se refazem pelo ID: pneu na largura escolhida (`pneu_slick~w:255`) e peça sob medida (`virabrequim_billet~so:stroke=6`; o formato antigo `comando_272~so:6:0` ainda abre). |
-| `SpecialOrders.cs` | Special order: uma por componente (pistões, bielas, virabrequim, bloco, cabeçote, comando, turbina, bicos), a última opção da lista. O jogador escolhe o material (forjado em toda categoria; billet onde o catálogo tem billet, que só vale nas categorias Slick e no No Prep), configura as medidas e paga a peça anterior (a melhor do catálogo naquele material) + 40%; sai na hora. A turbina é feita do zero: uma ou duas, rotor do compressor e carcaça fria (A/R), rotor da turbina e carcaça quente (A/R), e eixo (bucha, roletado ou cerâmico). A vazão é a do lado que segura menos (compressor ou lado quente); a montagem recusa rotor de turbina fora de 0,78–1,10× o do compressor e carcaça fria apertada demais para o rotor (surge), e avisa eixo de bucha com rotor de 70 mm ou mais. O eixo muda pressão máxima (−0,3 / 0 / +0,3 bar), resposta e desgaste. Encomendas antigas abrem com o rotor da turbina casado com o do compressor. |
+| `SpecialOrders.cs` | Special order: uma por componente (pistões, bielas, virabrequim, bloco, cabeçote, comando, turbina, bicos e o alívio de peso), a última opção da lista. O alívio sob medida é painel por painel (interior 5%, capô 2%, vidros 2,5%, portas 3%, teto 1,5%, para-lamas 1,5%, porta-malas 1% do peso de fábrica; todos = o estágio 3) e custa os painéis escolhidos + 40%. O jogador escolhe o material (forjado em toda categoria; billet onde o catálogo tem billet, que só vale nas categorias Slick e no No Prep), configura as medidas e paga a peça anterior (a melhor do catálogo naquele material) + 40%; sai na hora. A turbina é feita do zero: uma ou duas, rotor do compressor e carcaça fria (A/R), rotor da turbina e carcaça quente (A/R), e eixo (bucha, roletado ou cerâmico). A vazão é a do lado que segura menos (compressor ou lado quente); a montagem recusa rotor de turbina fora de 0,78–1,10× o do compressor e carcaça fria apertada demais para o rotor (surge), e avisa eixo de bucha com rotor de 70 mm ou mais. O eixo muda pressão máxima (−0,3 / 0 / +0,3 bar), resposta e desgaste. Encomendas antigas abrem com o rotor da turbina casado com o do compressor. |
 | `StarterCatalog.cs` | Catálogo inicial em código: 17 carros, 27 peças, 7 pistas. Só os carros de `CarsWithEngineSound` (com som de motor próprio) ficam liberados; os outros ficam bloqueados (`CarData.locked`): fora das listas e trocados nos adversários pelo liberado mais parecido. |
 
 ### 3.2 Garagem — `Scripts/Core/Garage` (namespace `RachaBrasil.Garage`)
@@ -100,7 +100,7 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 | `CarPhysicsCalculator.Traction.cs` | Atrito do pneu, temperatura (burnout), transferência de peso, limite de tração, frenagem e paraquedas. |
 | `CarPhysicsCalculator.Simulation.cs` | `CreateRunState` + `Step` (um passo da puxada, usado em tempo real), piloto automático, `SimulateRun` (puxada inteira: IA, previsão, fantasma). |
 | `CarPhysicsCalculator.Reliability.cs` | Risco de quebra por causa, sorteio determinístico, `EstimateBreakdown`, `ComputeWear`. |
-| `CarPhysicsCalculator.Ecu.cs` | Os mapas da injeção programável (seção 5.8): mistura (lambda), ponto total, compensações por tempo, corte progressivo, calor do 2-step, `ReadEcu` (a leitura que a tela dos mapas mostra). |
+| `CarPhysicsCalculator.Ecu.cs` | Os mapas da injeção programável (seção 5.8): mistura (lambda), ponto total, compensações por tempo, corte progressivo, controle de tração ativo (`UpdateTractionControl`), calor do 2-step, `ReadEcu` (a leitura que a tela dos mapas mostra). |
 | `CarPhysicsCalculator.Preparer.cs` | O mapa do preparador (seção 5.10): `GeneratePreparerEcuMap` (99% do mapa acertado, com mais folga até a detonação), `PreparerSignature` e `HasCurrentPreparerMap`/`HasOutdatedPreparerMap`. O acerto completo do preparador fica em `Career/PreparerTuner.cs`. |
 | `CarPhysicsCalculator.Datalog.cs` | O datalogger (seção 5.9): `ReadLogSample` (os canais de um instante da puxada) e `SimulateRunLog` (puxada simulada já gravada). |
 | `RunLog.cs` | `RunLog` (a gravação: amostras, marcas, resultado), `RunLogger` (grava durante a puxada, 50 vezes por segundo), `RunLogAnalysis` (as leituras em pt-BR: pobre, rico, detonação, bicos, patinou, corte, empinou) e `RunLogBook` (as últimas 6 gravações de cada carro, só enquanto o jogo está aberto). |
@@ -162,7 +162,7 @@ As regras da corrida, sem cena e sem MonoBehaviour (seção 6).
 | `EconomyRules.cs` | Todos os números de dinheiro em um lugar: dinheiro inicial, revenda de carro e peça, prêmio de revanche, bico, conserto fiado e o "acordo da puxada". |
 | `CareerEvents.cs` | Os 24 eventos em 6 degraus (seção 11) e os nomes dos degraus. |
 | `BuildPresets.cs` | Monta carros preparados de exemplo (`CarPrep`: original, mexido, aspirado forte, turbo de rua, turbo forte, bólido) respeitando a classe do evento (`EventClass`). É de onde saem os adversários, os pilotos da casa do multiplayer e as preparações prontas da Corrida Rápida. Os adversários (`Create` com pista) ainda encomendam peças sob medida como um preparador (`OrderSpecialParts`, sempre forjadas): para cada componente do plano da preparação (aspirado: comando, válvulas, pistões de taxa alta; turbo: pistões de taxa baixa, turbina sob medida, bicos; bólido: também o kit stroker, virabrequim de curso longo com pistões de pino mais alto) testam as opções que fecham a montagem na pista e ficam com a de menor tempo + 1,5 s × risco de quebra, desde que o risco não suba mais de 1 ponto percentual no total. As preparações prontas do jogador (`Apply`) continuam só com peças de prateleira. `TuneForTrack` é o acerto automático completo de carro pronto (rival e Corrida Rápida): largada, ponto (a 1,5° da detonação) e `LimitBoost`, que baixa a pressão do pacote até o risco do motor caber na margem de 0,5%; devolve o que não deu para acertar com margem. A embreagem comum do pacote sobe (original → reforçada → cerâmica) até segurar 1,4× o torque do motor. |
-| `PreparerTuner.cs` | O acerto completo do preparador (seção 5.10): pressão, mapa de 99%, corte, largada, 2-step, shift light, pressão por marcha e compensações por tempo para o menor tempo na pista dentro da margem de `TuneSafety`; `Steps` aos pedaços, `SafeBoost` para o orçamento e `Describe` com o que mudou. |
+| `PreparerTuner.cs` | O acerto completo do preparador (seção 5.10): pressão, mapa de 99%, corte, largada, 2-step, shift light, pressão por marcha, compensações por tempo e controle de tração para o menor tempo na pista dentro da margem de `TuneSafety`; `Steps` aos pedaços, `SafeBoost` para o orçamento e `Describe` com o que mudou. |
 | `CareerManager.cs` | As regras: `EnterEvent` (confere degrau, dinheiro, peças inteiras e categoria; cobra inscrição, combustível e aposta; devolve a `CareerRace` com o `RaceSetup`), `CompleteRace` (prêmio, aposta, desgaste, quebra, recorde, degrau novo; devolve o `RaceOutcome` que a tela mostra), compra e venda de carro, bico e conserto fiado. |
 
 ### 3.7 Save — `Scripts/Core/Save` (namespace `RachaBrasil.Save`)
@@ -229,7 +229,8 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `Tests/EditMode/SoundSynthTests.cs` | 12 testes do som: duração, pico e volume de cada efeito, laços sem estalo na emenda, motor com número inteiro de ciclos, faixa de frequência audível em alto-falante pequeno, mistura do motor. |
 | `Tests/EditMode/RecordedEngineSoundTests.cs` | Laços de motor gerados por carro: escolha entre som original e esportivo, leitura do WAV, e cada arquivo de `Resources/Audio/Motores` presente, no giro certo e sem estalo na emenda. |
 | `Tests/EditMode/EcuMapTests.cs` | 17 testes dos mapas da injeção: mapa padrão não muda nada, injeção original ignora os mapas, mistura pobre/rica, ponto por rotação e por pressão, calor do 2-step, compensações por tempo, pressão por marcha, shift light, save. |
-| `Tests/EditMode/PreparerTests.cs` | 18 testes do preparador: 99% do acertado em cada giro sem detonar, mais folga que o mapa no limite, mais rápido que o mapa padrão, o mapa sozinho não mexe no resto, o acerto completo desfaz um acerto ruim em pressão, corte, 2-step, shift light e ponto por tempo e fica dentro da margem, nunca mais lento que mapa + largada, módulo básico sem compensações por tempo, enriquecimento do 2-step, o trabalho aos pedaços numa cópia (recusado se o carro mudou), bólidos mais rápidos e dentro da margem, preço de R$ 1.000 a R$ 20.000, cobrança na carreira, grátis no modo livre, mapa desatualizado quando o carro muda, save. |
+| `Tests/EditMode/PreparerTests.cs` | 18 testes do preparador: 99% do acertado em cada giro sem detonar, mais folga que o mapa no limite, mais rápido que o mapa padrão, o mapa sozinho não mexe no resto, o acerto completo desfaz um acerto ruim em pressão, corte, 2-step, shift light e ponto por tempo e fica dentro da margem, nunca mais lento que mapa + largada, módulo básico sem compensações por tempo nem controle de tração, enriquecimento do 2-step, o trabalho aos pedaços numa cópia (recusado se o carro mudou), bólidos mais rápidos e dentro da margem, preço de R$ 1.000 a R$ 20.000, cobrança na carreira, grátis no modo livre, mapa desatualizado quando o carro muda, save. |
+| `Tests/EditMode/TractionControlTests.cs` | 7 testes do controle de tração: atrasa primeiro e depois corta, devolve mais rápido do que tira, congela na troca, tira pressão; espera a patinação mínima e o tempo de início; na pista lisa segura a patinação e ganha tempo (com a faixa e o atraso no datalogger); módulo básico ou desligado não muda nada; save antigo e limites; save e cópia; o preparador liga onde ganha tempo e descreve. |
 | `Tests/EditMode/DataloggerTests.cs` | 13 testes do datalogger: gravar não muda a puxada, 50 amostras por segundo desde o 2-step, marcas, canais iguais à leitura da injeção, atraso do 2-step, mapa pobre, carro original, livro de gravações e as leituras. |
 | `Tests/EditMode/TestGarage.cs` | Atalhos para montar carros nos testes. |
 
@@ -278,8 +279,34 @@ O teste `Dyno_EveryStockCar_MatchesFactorySheet` garante isso para os 17 carros 
 | **Suspensão** | Original · Rosca · Drag com Wheelie Bar | Uso da transferência de peso, o quanto copia pista irregular, barra anti-empinada. |
 | **Pneus** | Rua · Radial · Radial Largo · Slick | Atrito base (rua = do carro / 1,50 / 1,50 / 2,30), dependência do tratamento da pista, largura, pressão ideal, janela de temperatura do burnout, perda ao patinar. Radial e slick são vendidos na largura que o jogador escolher (`TireSizes`: de 10 em 10 mm, da original do carro até a maior que cabe na caixa de roda, mesmo preço; o ID carrega a medida, ex. `pneu_slick~w:255`). O slick vai até 10" (255 mm) em qualquer carro, mesmo onde a caixa de roda original é menor (roda e caixa trabalhadas, como na arrancada), e a largura pesa mais nele (expoente 0,6 contra 0,3 dos outros). Mais largo segura mais, mas rola mais duro e a roda pesa mais para girar. |
 
+#### 4.2.1 Peças acrescentadas depois da divisão por componente (`StarterCatalog.AddLaterParts`)
+
+Cada lugar novo tem uma peça original (nível 0) que não muda nada: save antigo abre com ela.
+
+| Grupo | Lugar | Opções | O que muda |
+|-------|-------|--------|------------|
+| Motor | Volante | original · aliviado · aço leve · alumínio | Inércia do motor (55% dela é o volante): sobe giro mais rápido, segura menos o tranco. |
+| Motor | Polias e acessórios | originais · aliviadas · sem acessórios · bomba d'água elétrica | +1,5% a +4,5% de potência, menos peso. |
+| Motor | Cárter | original (1,1 g) · com defletor (1,6 g) · de arrancada (2,4 g) · seco (4,5 g) | Até quantos g o óleo fica no pescador. Acima disso a bronzina fica seca: λ = 0,6 × (g / limite − 1)² por segundo (quebra `BronzinaFundida`). Cárter seco precisa de bomba com estágio de retorno. |
+| Motor | Bomba de óleo | original · externa de 1 a 5 estágios | A original segura até 1,15× o corte de fábrica (o giro seguro passa a ser o menor entre cabeçote/miolo e bomba). A externa tira o limite; cada estágio de retorno (até 4) faz vácuo no cárter: +0,3% de potência (+0,8% no cárter seco) e −4% de desgaste do miolo. |
+| Alimentação | Ignição | original · velas e cabos (1,8 bar) · bobinas individuais (3,5 bar) · capacitiva (9 bar) | A original acende 1,0 bar de carga (turbo de fábrica: a pressão de fábrica + 0,5). Acima disso falha: perde 30% do torque por bar a mais, até 60%. O nitro conta como carga (cv do nitro / cv do motor aspirado). |
+| Alimentação | Nitro | sem · seco 75 cv · molhado 150 · placa 250 · fogger 400 | cv a mais depois do atraso do acerto, acima do giro mínimo do kit e com o pé no fundo; o seco usa os bicos (pode empobrecer). Detona (0,03°/cv/L; 30% disso com injeção programável), ajuda a turbina a encher. Recarga por puxada = preço do kit × abertura. Só nas categorias Slick e Livre. |
+| Alimentação | Água-metanol | sem · simples · progressivo · competição | Menos detonação e ar mais frio; rende menos no etanol (50%), metanol (25%) e nitrometano (15%). |
+| Turbo | Blow-off | sem · simples · dupla · eletrônica | Quanto a turbina fica cheia nas trocas sem engate rápido (sem: 15%; turbo de fábrica 35%; até 85%); sem ela o compressor engasga e gasta. |
+| Transmissão | Câmbio automático | Pauerglaide (2 marchas) · Turbo-Hidra 400 (3) · Pauerglaide de competição | Só tração traseira. Não tem embreagem: o conversor de torque acopla. Traz relações próprias (o diferencial de partida é recalculado). |
+| Transmissão | Conversor | original (2400 rpm) · 3500 · 4500 · 5500 · 6500 | Giro de estol e multiplicação de torque (2,2× a 1,8×) no automático. Torque da bomba = (giro/K)², K calibrado para o estol nominal. |
+| Transmissão | Cardã | original · reforçado · alumínio · carbono | Entra no elo mais fraco da transmissão (quebra `CardanQuebrado`) e na inércia girante. Tração dianteira não tem. |
+| Chassi | Rodas | originais · liga leve · forjadas · beadlock | Inércia e peso; a beadlock roda o pneu de arrancada 20% mais vazio e segura 5% a mais. |
+| Chassi | Pneus da frente | originais · estreitos · de competição | Só tração traseira: rolam mais solto e giram mais leve. |
+| Chassi | Barras de tração | originais · barras · four-link · four-link de competição | Controle da transferência de peso; o four-link tem anti-squat no acerto (ideal = 70% + 30% pela aderência − 30% pela irregularidade da pista). |
+| Chassi | Amortecedores | originais · esportivos · de arrancada (reguláveis) · dupla regulagem | Controle e o quanto copiam o piso; os reguláveis têm frente e traseira no acerto (na tração dianteira o efeito é o contrário). |
+| Carroceria | Alívio de peso | sem · estágio 1 (−5%) · 2 (−10%) · 3 (−16,5%) · sob medida | Tira peso de fábrica e baixa o centro de gravidade. |
+| Carroceria | Gaiola | sem · santo antônio · 6 pontos · completa (aço) · completa (cromo-molibdênio) | Rigidez: sem gaiola, muita potência por tonelada torce o monobloco e tira até 8% da tração. Exigida por tempo nas pistas oficiais (seção 4.5). |
+| Carroceria | Lastro e bateria | sem · bateria no porta-malas · 25 · 50 · 100 kg | Peso sobre o eixo de tração, para chegar ao peso mínimo da categoria. |
+
 Nível 2 (acerto fino, `TuneSetup`): pressão de turbo, corte de giro e two-step, pressão de largada,
-ponto de ignição (±10°), relações de marcha e diferencial, calibragem dos pneus. `TuningRules.GetLimits`
+ponto de ignição (±10°), relações de marcha e diferencial, calibragem dos pneus, abertura e atraso do
+nitro, anti-squat do four-link e amortecedores dianteiro e traseiro. `TuningRules.GetLimits`
 informa o que está liberado: sem injeção programável a pressão fica na mola da wastegate e não há
 two-step nem pressão de largada (carro com launch control de fábrica tem two-step, mas não fixa a
 pressão); sem câmbio forjado as relações são as de fábrica. Com injeção programável o acerto também
@@ -316,15 +343,20 @@ aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em toda
 
 ### 4.5 Categorias (`CategoryRules`)
 
-| Categoria | Tração | Motor | Pneu | Nitrometano |
-|-----------|--------|-------|------|-------------|
-| DA — Dianteira Aspirado | dianteira | aspirado | qualquer | não |
-| TA — Traseira Aspirado | traseira | aspirado | qualquer | não |
-| DTR — Dianteira Turbo Radial | dianteira | turbo | rua ou radial | não |
-| TTR — Traseira Turbo Radial | traseira | turbo | rua ou radial | não |
-| DTS — Dianteira Turbo Slick | dianteira | turbo | qualquer | sim |
-| TTS — Traseira Turbo Slick | traseira | turbo | qualquer | sim |
-| Livre | — | — | — | sim |
+| Categoria | Tração | Motor | Pneu | Nitrometano, nitro e billet | Peso mínimo (sem piloto) |
+|-----------|--------|-------|------|-----------------------------|--------------------------|
+| DA — Dianteira Aspirado | dianteira | aspirado | qualquer | não | 90% do de fábrica |
+| TA — Traseira Aspirado | traseira | aspirado | qualquer | não | 90% |
+| DTR — Dianteira Turbo Radial | dianteira | turbo | rua ou radial | não | 88% |
+| TTR — Traseira Turbo Radial | traseira | turbo | rua ou radial | não | 88% |
+| DTS — Dianteira Turbo Slick | dianteira | turbo | qualquer | sim | 80% |
+| TTS — Traseira Turbo Slick | traseira | turbo | qualquer | sim | 80% |
+| Livre | — | — | — | sim | livre |
+
+- **Gaiola por tempo** nas pistas oficiais: abaixo de 11,5 s nos 402 m (7,35 s nos 201 m) pede santo
+  antônio; abaixo de 10,0 s (6,4 s) gaiola de 6 pontos; abaixo de 8,5 s (5,5 s) gaiola completa. Quem
+  anda abaixo do tempo sem a gaiola do nível é desclassificado (`LaneFoul.SemGaiola`); o diagnóstico
+  avisa antes e os rivais saem da oficina com a gaiola que o tempo deles pede (`BuildPresets.FitRequiredCage`).
 
 - Pistas oficiais (`enforcesCategories`) só aceitam as 6 categorias e o carro precisa se enquadrar;
   `CanEnter` devolve o motivo em pt-BR quando recusa. Pistas No Prep aceitam qualquer coisa.
@@ -725,9 +757,10 @@ só no freio, o carro não para em 85% da área de escape.
 
 Modelado a partir do manual de uma injeção programável de verdade (mapa principal por rotação com
 compensação por pressão, mapa de ignição por rotação com compensação por pressão, 2-step, compensações
-por tempo, controle de pressão por marcha e shift light). Os nomes no jogo continuam paródia. Só vale
-com injeção programável instalada (`EcuMap.Tier`): a "FT-300" (nível 1) tem os mapas, o 2-step e o
-shift light; a "FT-600" (nível 2) soma ponto e rotação por tempo e pressão por marcha. **O mapa padrão
+por tempo, controle de pressão por marcha, controle de tração ativo e shift light). Os nomes no jogo
+continuam paródia. Só vale com injeção programável instalada (`EcuMap.Tier`): a "FT-300" (nível 1)
+tem os mapas, o 2-step e o shift light; a "FT-600" (nível 2) soma ponto e rotação por tempo, pressão
+por marcha e controle de tração (vem com os sensores de roda). **O mapa padrão
 não muda nada**: com ele a física dá exatamente os mesmos números de antes (testado).
 
 Eixos: 10 pontos de rotação, de 1500 rpm até o corte arredondado para cima (mínimo 4500); 6 pontos de
@@ -754,6 +787,17 @@ pressão, de 0 até a pressão máxima da turbina. Os valores entre pontos são 
   primeiros 60 pés sem baixar a pressão.
 - **Pressão por marcha** (FT-600): teto de pressão da 2ª marcha em diante (0 = cheia). Junta-se à
   pressão de largada, que vale no 2-step e sobe na rampa da 1ª (seção do turbo).
+- **Controle de tração ativo** (FT-600; `UpdateTractionControl`): como no módulo de verdade, compara
+  a roda de tração com a roda livre (`RunState.slip` do passo anterior) e mira um **alvo de
+  patinação** por tempo depois da largada (tabela de 8 pontos, 2–50%, padrão 12%; o pneu do jogo dá o
+  máximo até 10%). Entra quando a patinação passa do alvo e da **patinação mínima** (padrão 8%). Um
+  nível de 0 a 2 sobe com o erro × o **nível de reação** (1 a 10; 1,5/s por ponto a cada 10% de erro)
+  e desce 4 vezes mais rápido quando o pneu volta a tracionar. De 0 a 1 ele **atrasa o ponto** até o
+  máximo (0–30°, padrão 15°; tira torque e detonação); de 1 a 2 **corta ignição** até o máximo
+  (0–90%, padrão 50%). Sem atraso, vai direto ao corte. No turbo pode **tirar pressão** (0–1,5 bar)
+  enquanto atua (`TractionBoostCap`). Fica parado na troca de marcha e antes do **tempo de início**
+  (0–2 s depois da largada). Vem desligado. Ganha pouco na pista para a qual o carro foi acertado e
+  muito numa pista mais lisa (Golzera turbo forte acertado no Velopark, na Reta 011: 9,85 → 9,29 s).
 - **Shift light por marcha**: giro de troca escolhido (0 = automático, o ponto ideal calculado). O
   piloto automático e a luz do conta-giros passam a usar esse giro.
 
@@ -765,7 +809,8 @@ para a tela mostrar o efeito de cada célula.
 Grava a puxada como o datalogger de uma injeção programável: rotação, velocidade, pressão, lambda,
 ponto, detonação (graus além do limite; negativo é margem), uso dos bicos, patinação, torque do motor,
 marcha, aceleração e temperatura do pneu, 50 vezes por segundo, e as faixas do que estava ligado
-(2-step, embreagem patinando, pneu patinando, troca, corte, frente levantada).
+(2-step, embreagem patinando, pneu patinando, troca, corte, controle de tração atuando, frente
+levantada). O atraso do controle de tração aparece no canal de ponto e o corte no de torque.
 
 - `RunLogger.Record(state, dt)` anda junto com o `Step`; só lê, então gravar não muda a puxada.
   Guarda os 2 s antes da largada (o tempo fica negativo: alinhado no 2-step) e 1 s depois da chegada.
@@ -799,9 +844,12 @@ Serviço pago da oficina para quem tem injeção programável e não quer acerta
      `TwoStepEnrichFor`), shift light de cada marcha (em volta do giro ideal), pressão por marcha
      (FT-600 com turbo; para depois de duas marchas seguidas com pressão cheia), ponto por tempo
      (atraso na largada que some numa rampa) e rotação por tempo (teto de giro que sobe da largada
-     até o corte), e a largada de novo.
+     até o corte), e a largada de novo;
+  3. na segunda volta, por último, o controle de tração (FT-600): alvo de 8 a 20% × reação 3, 5 ou
+     8; depois o tempo de início (0,2 ou 0,4 s), o atraso (10–30°) × o corte (0–90%) e, no turbo, a
+     pressão tirada (0,3 ou 0,6 bar). Fica desligado se não ganhar tempo.
   `Steps` faz isso aos pedaços (`PreparerStep`: etapa e progresso) para o jogo não travar;
-  `Describe` lista o que mudou, em pt-BR. Leva ~0,1 s num aspirado e 1,5–3 s num turbo com FT-600
+  `Describe` lista o que mudou, em pt-BR. Leva ~0,1–1 s num aspirado e 2–4,5 s num turbo com FT-600
   no .NET; no navegador o jogo mostra a tela de espera (`GameApp.RunBusy`).
 - **O preço** (`EconomyRules.PreparerTunePrice`): R$ 1.000 + R$ 12 por cv acima de 100 (potência com
   o mapa do preparador), vezes a complexidade (turbo ×1,25, biturbo ×1,10 a mais, metanol ×1,15,
@@ -872,6 +920,7 @@ Detalhes que valem a pena saber:
 | Não completar (quebrou, não largou, parou no meio) | perde para quem completou | igual |
 | Paraquedas obrigatório e não aberto | desclassifica | fica registrado, não muda o vencedor |
 | Passar do fim da área de escape acima de 30 km/h | desclassifica | fica registrado, não muda o vencedor |
+| Andar abaixo do tempo que exige gaiola sem ela (seção 4.5) | desclassifica | não vale |
 | Dois carros válidos | ganha quem cruza a linha primeiro (reação + tempo de pista) | igual |
 
 - O "acordo da puxada" também pode dar metros de vantagem a um dos lados
@@ -1023,7 +1072,10 @@ explica o que ela libera). A tela imita o jeito de um módulo de verdade:
   "− tudo / + tudo". Embaixo, a leitura da célula: lambda, uso dos bicos, diferença para o padrão,
   detonação. A ignição aparece em graus absolutos.
 - **Parâmetros**: ajuste rápido de ignição, 2-step (giro, ponto, enriquecimento, pressão de largada e rampa),
-  pressão do mapa, limitador.
+  pressão do mapa, limitador, atuação do controle de tração (reação, patinação mínima, atraso, corte,
+  pressão tirada e início).
+- **Controle de tração** (Funções de arrancada, FT-600): a tabela do alvo de patinação por tempo, com
+  a chave "Controle de tração ligado", e a tela de atuação.
 - Funções que o módulo não tem aparecem travadas com o motivo (aspirado, FT-300).
 - **SALVAR** grava; **CANCELAR** volta ao que estava ao abrir. Sair com mudança pede "Sair sem salvar?".
   A barra de status mostra o módulo, onde se está, SALVO/NÃO SALVO e MAPA PADRÃO/PRÓPRIO; o painel da
@@ -1055,7 +1107,8 @@ ou no modo livre.
 | Bico na oficina | R$ 400, só com menos de R$ 800 no bolso |
 | Conserto fiado | De graça quando o carro está quebrado e o dinheiro não paga o conserto; a peça volta com 36% |
 
-Cada puxada cobra a inscrição da pista e o combustível, e depois aplica o desgaste e a quebra calculados
+Cada puxada cobra a inscrição da pista, o combustível e a recarga do nitro (`RunConsumablesCost`: o
+preço da recarga do kit × a abertura do acerto), e depois aplica o desgaste e a quebra calculados
 pelo motor de física (seções 4.6 e 5.5). Carro com peça quebrada não se inscreve.
 
 **Acordo da puxada (só No Prep):** dá para apostar por fora até o teto do evento, em três acordos:

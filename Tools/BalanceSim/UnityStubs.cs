@@ -111,6 +111,7 @@ namespace UnityEngine
             return v;
         }
 
+        public static float LerpUnclamped(float a, float b, float t) { return a + (b - a) * t; }
         public static float Lerp(float a, float b, float t)
         {
             return a + (b - a) * Clamp01(t);

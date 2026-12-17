@@ -69,6 +69,7 @@ namespace RachaBrasil.Data
     ///   Comando ...... duração e levante
     ///   Turbina ...... uma ou duas, rotor do compressor, carcaça fria, rotor da turbina, carcaça quente, eixo
     ///   Bicos ........ vazão e bicos por cilindro
+    ///   Alívio ....... painel por painel: interior, capô, vidros, portas, teto, para-lamas e porta-malas
     ///
     /// Se a peça cabe com as outras (a biela não tem comprimento infinito) quem diz é a montagem do motor
     /// (<see cref="EngineAssembly"/>); a oficina simula antes de encomendar.
@@ -145,6 +146,50 @@ namespace RachaBrasil.Data
         private static readonly float[] ShaftSpoolMult = { 1.25f, 1f, 0.85f };
         private static readonly float[] ShaftWearMult = { 1.4f, 1f, 0.8f };
 
+        // ---- alívio de peso por painel
+        /// <summary>Um painel do alívio sob medida: quanto do peso de fábrica sai, onde e a que preço.</summary>
+        public sealed class ReliefPanel
+        {
+            public readonly string key;
+            public readonly string label;
+            public readonly string detail;
+            public readonly float fraction;
+            public readonly float frontShare;
+            public readonly float cgMm;
+            public readonly int priceBRL;
+
+            public ReliefPanel(string key, string label, string detail, float fraction, float frontShare, float cgMm, int priceBRL)
+            {
+                this.key = key;
+                this.label = label;
+                this.detail = detail;
+                this.fraction = fraction;
+                this.frontShare = frontShare;
+                this.cgMm = cgMm;
+                this.priceBRL = priceBRL;
+            }
+        }
+
+        /// <summary>Os painéis, na ordem das medidas. Todos juntos = o estágio 3 do catálogo (−16,5%, 50% da frente, CG −26 mm).</summary>
+        public static readonly ReliefPanel[] ReliefPanels =
+        {
+            new ReliefPanel("int", "Interior", "bancos, forros e carpete", 0.050f, 0.31f, -6f, 1500),
+            new ReliefPanel("hood", "Capô", "fibra", 0.020f, 1.00f, -2f, 1800),
+            new ReliefPanel("glass", "Vidros", "policarbonato", 0.025f, 0.50f, -6f, 2200),
+            new ReliefPanel("doors", "Portas", "fibra, sem máquina de vidro", 0.030f, 0.50f, -4f, 3200),
+            new ReliefPanel("roof", "Teto", "fibra", 0.015f, 0.50f, -5f, 2000),
+            new ReliefPanel("fenders", "Para-lamas", "fibra", 0.015f, 0.80f, -1f, 1200),
+            new ReliefPanel("trunk", "Porta-malas", "tampa de fibra", 0.010f, 0.00f, -2f, 600)
+        };
+
+        private static SpecialOrderMeasure[] ReliefMeasures()
+        {
+            var measures = new SpecialOrderMeasure[ReliefPanels.Length];
+            for (int i = 0; i < ReliefPanels.Length; i++)
+                measures[i] = new SpecialOrderMeasure(ReliefPanels[i].key, ReliefPanels[i].label, 0f, 1f, 1f, 1f);
+            return measures;
+        }
+
         private sealed class Spec
         {
             public readonly PartSlot slot;
@@ -187,7 +232,8 @@ namespace RachaBrasil.Data
                 new SpecialOrderMeasure("shaft", "Eixo", 0f, 2f, 1f, 1f)),
             new Spec(PartSlot.Bicos, "bicos_nitro", null,
                 new SpecialOrderMeasure("lb", "Vazão de cada bico", 40f, 600f, 10f, 400f),
-                new SpecialOrderMeasure("per", "Bicos por cilindro", 1f, 4f, 1f, 4f))
+                new SpecialOrderMeasure("per", "Bicos por cilindro", 1f, 4f, 1f, 4f)),
+            new Spec(PartSlot.Alivio, "alivio_estagio3", null, ReliefMeasures())
         };
 
         private static readonly SpecialOrderMeasure[] None = new SpecialOrderMeasure[0];
@@ -272,6 +318,19 @@ namespace RachaBrasil.Data
         public static int PriceBRL(PartData basePart)
         {
             return Mathf.RoundToInt(basePart.basePriceBRL * PriceMult / 10f) * 10;
+        }
+
+        /// <summary>
+        /// Preço com as medidas: no alívio, os painéis escolhidos + 40% (todos = o estágio 3 + 40%); nas outras,
+        /// a peça base + 40%.
+        /// </summary>
+        public static int PriceBRL(PartData basePart, float[] values)
+        {
+            if (basePart.slot != PartSlot.Alivio) return PriceBRL(basePart);
+            float sum = 0f;
+            for (int i = 0; i < ReliefPanels.Length; i++)
+                if (values != null && i < values.Length && values[i] > 0.5f) sum += ReliefPanels[i].priceBRL;
+            return Mathf.RoundToInt(sum * PriceMult / 10f) * 10;
         }
 
         /// <summary>Medidas encaixadas nos passos e limites (faltando = as de partida).</summary>
@@ -402,7 +461,7 @@ namespace RachaBrasil.Data
             PartData part = basePart.CreateCopy();
             part.id = MakeId(basePart, v);
             part.name = "Part_" + part.id;
-            part.basePriceBRL = PriceBRL(basePart);
+            part.basePriceBRL = PriceBRL(basePart, v);
             part.specialOrder = new SpecialOrder { basePart = basePart, values = v };
             part.displayName = OrderName(basePart, v);
 
@@ -455,6 +514,22 @@ namespace RachaBrasil.Data
                     part.injectorLbPerHour = v[0];
                     part.injectorsPerCylinder = Mathf.RoundToInt(v[1]);
                     break;
+                case PartSlot.Alivio:
+                {
+                    float fraction = 0f, front = 0f, cg = 0f;
+                    for (int i = 0; i < ReliefPanels.Length && i < v.Length; i++)
+                    {
+                        if (v[i] < 0.5f) continue;
+                        fraction += ReliefPanels[i].fraction;
+                        front += ReliefPanels[i].fraction * ReliefPanels[i].frontShare;
+                        cg += ReliefPanels[i].cgMm;
+                    }
+
+                    part.curbWeightDeltaFraction = -fraction;
+                    part.weightFrontShare = fraction > 0f ? front / fraction : 0.5f;
+                    part.cgHeightDeltaMm = cg;
+                    break;
+                }
             }
 
             part.description = "Feita sob medida: " + Summary(part, null) + ".";
@@ -513,6 +588,7 @@ namespace RachaBrasil.Data
                 case PartSlot.Comando: return "Comando Roletado sob medida";
                 case PartSlot.Turbina: return Mathf.RoundToInt(v[0]) >= 2 ? "Biturbo sob medida" : "Turbina sob medida";
                 case PartSlot.Bicos: return "Bicos sob medida";
+                case PartSlot.Alivio: return "Alívio de Peso sob medida";
                 default: return basePart.displayName + " sob medida";
             }
         }
@@ -634,6 +710,16 @@ namespace RachaBrasil.Data
                     }
                 case PartSlot.Bicos:
                     return index == 0 ? Dec(value, 0) + " lb/h" : Dec(value, 0);
+                case PartSlot.Alivio:
+                {
+                    if (index < 0 || index >= ReliefPanels.Length) return Dec(value, 0);
+                    ReliefPanel panel = ReliefPanels[index];
+                    if (value < 0.5f) return "Original";
+                    string kg = car != null
+                        ? "−" + Mathf.RoundToInt(panel.fraction * car.chassis.curbWeightKg) + " kg"
+                        : "−" + Dec(panel.fraction * 100f, 1) + "%";
+                    return "Aliviar (" + kg + ")";
+                }
                 default:
                     return Dec(value, 1);
             }
@@ -647,6 +733,19 @@ namespace RachaBrasil.Data
             if (order.legacy) return "encomenda antiga sobre " + order.basePart.displayName;
             SpecialOrderMeasure[] measures = Measures(part.slot);
             string text = "";
+            if (part.slot == PartSlot.Alivio)
+            {
+                for (int i = 0; i < ReliefPanels.Length && i < order.values.Length; i++)
+                {
+                    if (order.values[i] < 0.5f) continue;
+                    text += (text.Length > 0 ? ", " : "") + ReliefPanels[i].label.ToLowerInvariant();
+                }
+
+                return text.Length > 0
+                    ? char.ToUpperInvariant(text[0]) + text.Substring(1) + " (−" + Dec(-part.curbWeightDeltaFraction * 100f, 1) + "% do peso)"
+                    : "Nenhum painel";
+            }
+
             for (int i = 0; i < measures.Length && i < order.values.Length; i++)
             {
                 if (text.Length > 0) text += " · ";

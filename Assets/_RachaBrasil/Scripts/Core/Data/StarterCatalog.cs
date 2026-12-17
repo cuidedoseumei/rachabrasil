@@ -835,12 +835,12 @@ namespace RachaBrasil.Data
             // ============================================================ CHASSI
             Suspension(parts, "suspensao_original", "Suspensão Original", 0, 0, 0.002f, 0f, 0.5f, false,
                 "Macia e alta: o carro levanta a frente, perde tração e sofre em piso irregular.");
-            Suspension(parts, "suspensao_molas_esportivas", "Molas Esportivas + Amortecedores", 1, 1800, 0.003f, 0.25f, 0.6f, false,
-                "Mais baixo e mais firme: segura um pouco a transferência de peso.");
+            Suspension(parts, "suspensao_molas_esportivas", "Molas Esportivas Rebaixadas", 1, 1800, 0.003f, 0.25f, 0.6f, false,
+                "Mais baixo e mais firme: segura um pouco a transferência de peso. Os amortecedores são à parte.");
             Suspension(parts, "suspensao_rosca", "Suspensão de Rosca", 2, 4200, 0.003f, 0.55f, 0.8f, false,
                 "Altura e carga reguláveis: controla a transferência de peso e copia melhor o chão.");
-            Suspension(parts, "suspensao_rosca_arrancada", "Rosca com Amortecedores de Arrancada", 3, 7800, 0.003f, 0.75f, 0.85f, false,
-                "Amortecedores com extensão e compressão separadas, acertados para largar.");
+            Suspension(parts, "suspensao_rosca_arrancada", "Rosca de Arrancada (Molas e Coxins)", 3, 7800, 0.003f, 0.75f, 0.85f, false,
+                "Molas, coxins e geometria acertados para largar, com altura e carga reguláveis. Os amortecedores são à parte.");
             Suspension(parts, "suspensao_drag", "Suspensão Drag + Wheelie Bar", 4, 12500, 0.004f, 1f, 0.9f, true,
                 "Acerto de arrancada com barra anti-empinada: usa toda a transferência de peso sem virar de costas.");
 
@@ -886,7 +886,428 @@ namespace RachaBrasil.Data
                 "Abre sozinho logo depois da linha de chegada. Obrigatório para quem passa rápido demais para parar só no freio.");
             parts.Add(p);
 
+            AddLaterParts(parts);
             return parts;
+        }
+
+        /// <summary>
+        /// As peças acrescentadas depois da divisão por componente: volante, polias, cárter, bomba de óleo,
+        /// ignição, nitro, água-metanol, blow-off, câmbios automáticos e conversor, cardã, rodas, pneus da
+        /// frente, barras de tração, amortecedores, gaiola, alívio de peso e lastro. Cada lugar tem a sua
+        /// "original" (ou "sem") de nível 0, que o carro de fábrica e os saves antigos já trazem.
+        /// </summary>
+        private static void AddLaterParts(List<PartData> parts)
+        {
+            PartData p;
+
+            // ============================================================ VOLANTE
+            p = Part("volante_original", "Volante Original", PartSlot.Volante, 0, 0, 0f,
+                "Volante de ferro fundido de fábrica: guarda energia, segura o giro na saída e demora para subir e descer de giro.");
+            parts.Add(p);
+            p = Part("volante_aliviado", "Volante Aliviado", PartSlot.Volante, 1, 900, 0f,
+                "Volante original torneado: o motor sobe de giro mais rápido nas marchas baixas. Na largada o giro cai um pouco mais.");
+            p.flywheelInertiaMult = 0.75f;
+            Weight(p, -3f, 0.5f, 0f);
+            parts.Add(p);
+            p = Part("volante_aco_leve", "Volante de Aço Leve", PartSlot.Volante, 2, 1800, 0f,
+                "Volante de aço forjado e usinado, bem mais leve: a 1ª e a 2ª ficam mais rápidas, mas a embreagem precisa " +
+                "segurar o giro na saída sem a ajuda do peso.");
+            p.flywheelInertiaMult = 0.55f;
+            Weight(p, -5f, 0.5f, 0f);
+            parts.Add(p);
+            p = Part("volante_aluminio", "Volante de Alumínio", PartSlot.Volante, 3, 3200, 0f,
+                "Volante de alumínio com face de atrito de aço: quase nada de inércia. O motor sobe como moto; com embreagem " +
+                "fraca ou largada baixa, o carro morre na saída.");
+            p.flywheelInertiaMult = 0.38f;
+            Weight(p, -7f, 0.5f, 0f);
+            parts.Add(p);
+
+            // ============================================================ POLIAS
+            p = Part("polias_originais", "Polias e Acessórios Originais", PartSlot.Polias, 0, 0, 0f,
+                "Alternador, bomba d'água, direção hidráulica e ar-condicionado tocados pelo motor: comem alguns cavalos.");
+            parts.Add(p);
+            p = Part("polias_aliviadas", "Polias Aliviadas de Alumínio", PartSlot.Polias, 1, 700, 0f,
+                "Polias menores e leves: os acessórios giram mais devagar e roubam menos (cerca de 1,5% a mais no volante).");
+            p.accessoryPowerMult = 1.015f;
+            Weight(p, -2f, 0.5f, 0f);
+            parts.Add(p);
+            p = Part("polias_sem_acessorios", "Polias Aliviadas sem Ar e sem Direção Hidráulica", PartSlot.Polias, 2, 1500, 0f,
+                "Tira o compressor do ar e a bomba da direção: cerca de 3% a mais no volante e 14 kg a menos no cofre.");
+            p.accessoryPowerMult = 1.03f;
+            Weight(p, -14f, 0.5f, 0f);
+            parts.Add(p);
+            p = Part("polias_bomba_eletrica", "Bomba d'Água Elétrica e Sem Alternador", PartSlot.Polias, 3, 2600, 0f,
+                "Só a correia do virabrequim fica: bomba d'água elétrica e bateria carregada antes de cada puxada. " +
+                "Cerca de 4,5% a mais no volante.");
+            p.accessoryPowerMult = 1.045f;
+            Weight(p, -16f, 0.5f, 0f);
+            parts.Add(p);
+
+            // ============================================================ CÁRTER
+            p = Part("carter_original", "Cárter Original", PartSlot.Carter, 0, 0, 0f,
+                "Cárter raso de fábrica: numa largada forte (acima de ~1,1 g) o óleo corre para trás, o pescador " +
+                "puxa ar e a bronzina fica sem óleo.");
+            p.oilControlG = 1.1f;
+            parts.Add(p);
+            p = Part("carter_defletor", "Cárter com Defletores", PartSlot.Carter, 1, 900, 0f,
+                "Chapas internas que seguram o óleo em volta do pescador: aguenta largadas de radial (~1,6 g).");
+            p.oilControlG = 1.6f;
+            parts.Add(p);
+            p = Part("carter_arrancada", "Cárter de Arrancada com Portinholas", PartSlot.Carter, 2, 2200, 0f,
+                "Mais fundo, com portinholas que só deixam o óleo voltar para o pescador: segura largadas de slick (~2,4 g).");
+            p.oilControlG = 2.4f;
+            Weight(p, 2f, 0.5f, 0f);
+            parts.Add(p);
+            p = Part("carter_seco", "Cárter Seco com Reservatório Externo", PartSlot.Carter, 3, 5500, 0f,
+                "O óleo fica num tanque fora do motor e a bomba externa o devolve: nunca falta óleo, o motor desce no " +
+                "cofre e o vácuo no cárter rende alguns cavalos. Precisa de bomba externa com estágio de retorno (2 ou mais).");
+            p.oilControlG = 4.5f;
+            p.drySump = true;
+            Weight(p, 4f, 0.5f, -10f);
+            parts.Add(p);
+
+            // ========================================================= BOMBA DE ÓLEO
+            p = Part("bomba_oleo_original", "Bomba de Óleo Interna Original", PartSlot.BombaOleo, 0, 0, 0f,
+                "Tocada pelo virabrequim dentro do cárter: muito acima do giro de fábrica ela cavita e a pressão cai.");
+            parts.Add(p);
+            OilPump(parts, "bomba_oleo_externa_1", "Bomba de Óleo Externa de 1 Estágio", 1, 1800,
+                "Só o estágio de pressão, tocado por correia: pressão firme em qualquer giro. Sem retorno, não serve para cárter seco.");
+            OilPump(parts, "bomba_oleo_externa_2", "Bomba de Óleo Externa de 2 Estágios", 2, 3200,
+                "Pressão e um estágio de retorno: já tira o óleo do cárter seco e faz um pouco de vácuo no motor.");
+            OilPump(parts, "bomba_oleo_externa_3", "Bomba de Óleo Externa de 3 Estágios", 3, 4400,
+                "Pressão e dois de retorno: mais vácuo no cárter, os anéis selam melhor e o motor rende e gasta menos.");
+            OilPump(parts, "bomba_oleo_externa_4", "Bomba de Óleo Externa de 4 Estágios", 4, 5600,
+                "Pressão e três de retorno: o vácuo de motor de competição.");
+            OilPump(parts, "bomba_oleo_externa_5", "Bomba de Óleo Externa de 5 Estágios", 5, 7000,
+                "Pressão e quatro de retorno, um por par de cilindros: o máximo de vácuo e o óleo sempre limpo de ar.");
+
+            // ============================================================ IGNIÇÃO
+            p = Part("ignicao_original", "Ignição Original", PartSlot.Ignicao, 0, 0, 0f,
+                "Bobina, cabos e velas de fábrica: com muita pressão no cilindro (turbo alto ou nitro) a faísca não salta " +
+                "e o motor falha. Aguenta a pressão de fábrica (ou ~1 bar no carro aspirado).");
+            parts.Add(p);
+            Ignition(parts, "ignicao_velas_cabos", "Velas Frias e Cabos de Silicone", 1, 600, 1.8f, 0.5f,
+                "Velas um grau mais frias e cabos de baixa resistência: a faísca aguenta ~1,8 bar e a vela fria detona menos.");
+            Ignition(parts, "ignicao_bobinas_individuais", "Bobinas Individuais e Velas Frias", 2, 2200, 3.5f, 1f,
+                "Uma bobina por cilindro, encostada na vela: faísca forte até ~3,5 bar de carga no cilindro.");
+            Ignition(parts, "ignicao_capacitiva", "Ignição Capacitiva de Competição", 3, 4800, 9f, 1f,
+                "Descarga capacitiva com várias faíscas por ciclo: acende qualquer coisa que caiba no cilindro, " +
+                "pressão de bólido ou nitro grande.");
+
+            // ============================================================== NITRO
+            p = Part("nitro_sem", "Sem Nitro", PartSlot.Nitro, 0, 0, 0f, "Nenhum kit de óxido nitroso instalado.");
+            parts.Add(p);
+            Nitro(parts, "nitro_seco_75", "Kit de Nitro Seco 75 cv", 1, 2800, 75f, false, 3000f, 60, 8f,
+                "Só o nitro entra pela admissão: o combustível a mais vem dos bicos, que precisam ter vazão sobrando. " +
+                "Proibido nas categorias Radial e Aspirada.");
+            Nitro(parts, "nitro_molhado_150", "Kit de Nitro Molhado 150 cv", 2, 4800, 150f, true, 3000f, 110, 10f,
+                "O kit injeta nitro e combustível juntos: não depende dos bicos. Ponto e pressão precisam de folga para " +
+                "não detonar. Proibido nas categorias Radial e Aspirada.");
+            Nitro(parts, "nitro_placa_250", "Nitro de Placa 250 cv", 3, 7800, 250f, true, 3500f, 180, 12f,
+                "Placa entre o coletor e o corpo de borboleta: muito nitro bem distribuído. Pede miolo forte e ignição boa.");
+            Nitro(parts, "nitro_fogger_400", "Nitro Fogger 400 cv (Bico por Cilindro)", 4, 13500, 400f, true, 4000f, 300, 16f,
+                "Um bico de nitro em cada cilindro: a maior dose da loja. Coisa de bólido de categoria Slick.");
+
+            // ======================================================== ÁGUA-METANOL
+            p = Part("agua_metanol_sem", "Sem Água-Metanol", PartSlot.AguaMetanol, 0, 0, 0f, "Nenhuma injeção de água e metanol.");
+            parts.Add(p);
+            WaterMeth(parts, "agua_metanol_simples", "Água-Metanol de 1 Bico", 1, 1600, 0.20f, 0.25f, 6f,
+                "Um bico antes da borboleta, ligado pela pressão do turbo: esfria o ar e alivia a detonação. " +
+                "Só trabalha com turbo; rende mais na gasolina do que no álcool, que já é frio.");
+            WaterMeth(parts, "agua_metanol_progressivo", "Água-Metanol Progressivo de 2 Estágios", 2, 3200, 0.32f, 0.40f, 7f,
+                "Controlador que aumenta a vazão com a pressão: muito mais folga de ponto e de pressão.");
+            WaterMeth(parts, "agua_metanol_competicao", "Água-Metanol de Competição (Bico por Cilindro)", 3, 5200, 0.42f, 0.55f, 8f,
+                "Um bico em cada cilindro e bomba de alta pressão: o máximo de ar frio e de folga de detonação.");
+
+            // ============================================================ BLOW-OFF
+            p = Part("blowoff_sem", "Sem Blow-off (ou a de Fábrica)", PartSlot.BlowOff, 0, 0, 0f,
+                "Sem válvula de alívio, a pressão volta contra o compressor na troca: a turbina engasga, perde rotação e " +
+                "demora a encher de novo (o turbo de fábrica tem uma válvula de recirculação fraca).");
+            parts.Add(p);
+            BlowOff(parts, "blowoff_simples", "Blow-off de Alívio Simples", 1, 600, 0.45f,
+                "Abre quando a borboleta fecha: a turbina continua girando na troca e volta a encher mais rápido.");
+            BlowOff(parts, "blowoff_dupla", "Blow-off Dupla de Competição", 2, 1400, 0.65f,
+                "Duas válvulas grandes: alivia a pressão na hora certa, sem engasgo e sem perder rotação da turbina.");
+            BlowOff(parts, "blowoff_eletronica", "Blow-off de Pistão com Controle Eletrônico", 3, 3200, 0.85f,
+                "A injeção abre e fecha a válvula pelo sinal da troca: a pressão quase não cai entre as marchas.");
+
+            // ================================================ CÂMBIOS AUTOMÁTICOS
+            Automatic(parts, "cambio_pauerglaide", "Câmbio Automático Pauerglaide (2 Marchas)", 3, 9500, 4f, 0.05f,
+                new[] { 1.76f, 1.00f },
+                "O automático de 2 marchas da arrancada americana: leve, simples e com uma troca só. Conversor no lugar " +
+                "da embreagem, trava no pedal (transbrake) na largada e trocas sem tirar o pé. Só tração traseira.");
+            Automatic(parts, "cambio_turbo_hidra", "Câmbio Automático Turbo-Hidra 400 (3 Marchas)", 3, 8500, 5f, 0.08f,
+                new[] { 2.48f, 1.48f, 1.00f },
+                "O automático de 3 marchas mais forte de rua: primeira curta para carro pesado e trocas firmes sem tirar o pé. " +
+                "Só tração traseira.");
+            Automatic(parts, "cambio_pauerglaide_pro", "Pauerglaide de Competição (Carcaça e Eixos Especiais)", 5, 26000, 10f, 0.04f,
+                new[] { 1.76f, 1.00f },
+                "Carcaça reforçada, planetárias de aço especial e eixo de entrada de competição: o automático dos " +
+                "motores mais fortes da loja. Só tração traseira.");
+
+            // ============================================================ CONVERSOR
+            Converter(parts, "conversor_original", "Conversor de Torque Original (Estol 2.400 rpm)", 0, 0, 2400f, 2.2f,
+                "Só trabalha com câmbio automático. Conversor de rua apertado: na largada o motor não passa de ~2.400 rpm " +
+                "com tudo, e a turbina demora a encher.");
+            Converter(parts, "conversor_3500", "Conversor de Estol 3.500 rpm", 1, 2400, 3500f, 2.1f,
+                "Só trabalha com câmbio automático. Mais solto: o motor larga mais cheio.");
+            Converter(parts, "conversor_4500", "Conversor de Estol 4.500 rpm", 2, 3600, 4500f, 2.0f,
+                "Só trabalha com câmbio automático. Estol de arrancada para turbo de rua: larga com a turbina cheia.");
+            Converter(parts, "conversor_5500", "Conversor de Estol 5.500 rpm (Arrancada)", 3, 5200, 5500f, 1.9f,
+                "Só trabalha com câmbio automático. Bem solto: larga no meio da faixa de potência; patina mais em cima.");
+            Converter(parts, "conversor_6500", "Conversor de Estol 6.500 rpm (Competição)", 4, 7400, 6500f, 1.8f,
+                "Só trabalha com câmbio automático. Para motor bravo de giro alto e turbina grande.");
+
+            // ============================================================== CARDÃ
+            Driveshaft(parts, "cardan_original", "Cardã Original", 0, 0, 4f, 1f, 0f,
+                "Tubo de aço e cruzetas de fábrica (só existe na tração traseira e integral): aguenta um pouco mais que o câmbio original.");
+            Driveshaft(parts, "cardan_reforcado", "Cardã de Aço Reforçado", 1, 1800, 6.5f, 1.1f, 1f,
+                "Tubo mais grosso e cruzetas maiores: aguenta bem mais, mas pesa um pouco mais para girar.");
+            Driveshaft(parts, "cardan_aluminio", "Cardã de Alumínio", 2, 3200, 8f, 0.6f, -3f,
+                "Tubo grosso de alumínio: forte e leve para girar.");
+            Driveshaft(parts, "cardan_carbono", "Cardã de Fibra de Carbono", 3, 6800, 13f, 0.4f, -5f,
+                "Fibra de carbono com pontas de aço: o mais forte e o mais leve. Se quebrar, desfia em vez de chicotear.");
+
+            // ============================================================== RODAS
+            p = Part("rodas_originais", "Rodas Originais", PartSlot.Rodas, 0, 0, 0f, "As rodas que vieram no carro.");
+            parts.Add(p);
+            Wheels(parts, "rodas_liga_leve", "Rodas de Liga Leve de Arrancada", 1, 2600, 0.8f, -8f, false,
+                "Rodas leves de aro fino: menos peso e menos inércia nas quatro rodas.");
+            Wheels(parts, "rodas_forjadas", "Rodas Forjadas", 2, 5200, 0.65f, -14f, false,
+                "Forjadas e usinadas: as mais leves para girar.");
+            Wheels(parts, "rodas_beadlock", "Rodas Forjadas com Beadlock", 3, 7400, 0.72f, -11f, true,
+                "O anel do beadlock prende o pneu no aro: dá para rodar com bem menos pressão sem o pneu girar no aro " +
+                "(mais área de contato, mais tração). O anel pesa um pouco.");
+
+            // ========================================================== PNEUS DA FRENTE
+            p = Part("pneu_dianteiro_original", "Pneus da Frente Originais", PartSlot.PneusDianteiros, 0, 0, 0f,
+                "Os pneus da frente que vieram no carro. Na tração dianteira os de tração são os da frente (veja Pneus).");
+            parts.Add(p);
+            FrontTires(parts, "pneu_dianteiro_estreito", "Pneus da Frente Estreitos (Skinny)", 1, 1400, 0.6f, 0.6f, -6f,
+                "Pneus finos e leves na frente: rolam com menos atrito e pesam menos para girar. Só na tração traseira.");
+            FrontTires(parts, "pneu_dianteiro_competicao", "Skinny de Competição com Rodas de Magnésio", 2, 3600, 0.45f, 0.4f, -10f,
+                "O conjunto de frente mais leve que existe: quase não rouba nada. Só na tração traseira.");
+
+            // ========================================================= BARRAS DE TRAÇÃO
+            p = Part("barras_originais", "Suspensão Traseira Original (Sem Barras)", PartSlot.BarrasTracao, 0, 0, 0f,
+                "Sem barras: na largada o eixo torce e pula (wheel hop) e a força chega aos pneus aos trancos.");
+            parts.Add(p);
+            p = Part("barras_tracao", "Barras de Tração", PartSlot.BarrasTracao, 1, 1200, 0f,
+                "Barras que seguram o eixo (ou o motor, na tração dianteira) na largada: menos pulo de roda e mais tração.");
+            p.tractionControlBonus = 0.08f;
+            Weight(p, 4f, 0.3f, 0f);
+            parts.Add(p);
+            p = Part("four_link", "Four-Link de Arrancada", PartSlot.BarrasTracao, 2, 4800, 0f,
+                "Quatro braços reguláveis no eixo traseiro: o anti-squat (o quanto o eixo empurra a traseira para cima " +
+                "na largada) fica no Acerto. Só tração traseira e integral.");
+            p.tractionControlBonus = 0.14f;
+            p.adjustableAntiSquat = true;
+            Weight(p, 6f, 0.1f, 0f);
+            parts.Add(p);
+            p = Part("four_link_competicao", "Four-Link de Competição em Cromo-Molibdênio", PartSlot.BarrasTracao, 3, 8600, 0f,
+                "Braços de cromo-molibdênio com rótulas e barra Panhard: o melhor controle do eixo, com anti-squat regulável. " +
+                "Só tração traseira e integral.");
+            p.tractionControlBonus = 0.2f;
+            p.adjustableAntiSquat = true;
+            Weight(p, 3f, 0.1f, 0f);
+            parts.Add(p);
+
+            // ========================================================== AMORTECEDORES
+            p = Part("amortecedores_originais", "Amortecedores Originais", PartSlot.Amortecedores, 0, 0, 0.002f,
+                "Amortecedores de rua, sem regulagem: a frente sobe e desce como quer na largada.");
+            p.bumpCompliance = 0f;
+            parts.Add(p);
+            Dampers(parts, "amortecedores_esportivos", "Amortecedores Esportivos Pressurizados", 1, 1400, 0.04f, 0f, false,
+                "Mais firmes e sem regulagem: o carro balança menos e copia melhor o piso.");
+            Dampers(parts, "amortecedores_arrancada", "Amortecedores de Arrancada Reguláveis", 2, 4200, 0.05f, 0.6f, true,
+                "Extensão da frente e compressão de trás reguláveis no Acerto: a frente solta joga peso para trás, a traseira " +
+                "firme bate o pneu no chão. Na tração dianteira é o contrário.");
+            Dampers(parts, "amortecedores_duplo", "Amortecedores Duplo-Reguláveis de Competição", 3, 7800, 0.06f, 1f, true,
+                "Os mesmos ajustes com o dobro de alcance: acerto fino para cada pista.");
+
+            // ============================================================== GAIOLA
+            p = Part("gaiola_sem", "Sem Gaiola", PartSlot.Gaiola, 0, 0, 0f,
+                "Monobloco de fábrica: com muita potência ele torce e perde tração. Nas pistas oficiais, abaixo de 11,5 s " +
+                "nos 402 m (7,35 s nos 201 m) a gaiola é obrigatória.");
+            parts.Add(p);
+            Cage(parts, "santo_antonio", "Santo Antônio de 4 Pontos", 1, 1800, 1, 0.35f, 14f, 6f,
+                "Arco atrás dos bancos: vale até 10,0 s nos 402 m (6,4 s nos 201 m) e endurece um pouco o monobloco.");
+            Cage(parts, "gaiola_6_pontos", "Gaiola de 6 Pontos", 2, 4200, 2, 0.7f, 28f, 10f,
+                "Arco principal, arco do para-brisa e barras de porta: vale até 8,5 s nos 402 m (5,5 s nos 201 m).");
+            Cage(parts, "gaiola_completa_aco", "Gaiola Completa de Aço Carbono", 3, 6800, 3, 0.95f, 52f, 14f,
+                "Gaiola soldada em todo o carro: vale para qualquer tempo e deixa o monobloco rígido. Pesada.");
+            Cage(parts, "gaiola_completa_cromo", "Gaiola Completa em Cromo-Molibdênio (Homologada)", 4, 9800, 3, 1f, 38f, 12f,
+                "A mesma gaiola completa em tubo de cromo-molibdênio: mais rígida e bem mais leve.");
+
+            // ======================================================== ALÍVIO DE PESO
+            p = Part("alivio_sem", "Carroceria Original", PartSlot.Alivio, 0, 0, 0f, "Interior completo, vidros e chapas de fábrica.");
+            parts.Add(p);
+            Relief(parts, "alivio_estagio1", "Alívio Estágio 1 (Interior)", 1, 1500, -0.05f, 0.35f, -6f,
+                "Sem banco de trás, carpete, forros, som e isolamento: 5% mais leve.");
+            Relief(parts, "alivio_estagio2", "Alívio Estágio 2 (Interior, Capô e Vidros)", 2, 5200, -0.10f, 0.55f, -14f,
+                "O estágio 1, capô de fibra e vidros de policarbonato: 10% mais leve e o centro de gravidade mais baixo.");
+            Relief(parts, "alivio_estagio3", "Alívio Estágio 3 (Carroceria em Fibra)", 3, 12500, -0.165f, 0.5f, -26f,
+                "Portas, para-lamas, teto e tampas de fibra, vidros de policarbonato e interior pelado: 16,5% mais leve. " +
+                "Cuidado com o peso mínimo da categoria (dá para voltar com lastro).");
+
+            // ============================================================== LASTRO
+            p = Part("lastro_sem", "Sem Lastro (Bateria no Lugar)", PartSlot.Lastro, 0, 0, 0f,
+                "Bateria no cofre e nenhum peso a mais.");
+            parts.Add(p);
+            Ballast(parts, "bateria_traseira", "Bateria Realocada para o Eixo de Tração", 1, 500, 3f,
+                "A bateria (~16 kg) vai para cima do eixo de tração: na tração traseira, sai da frente e vai para o porta-malas. " +
+                "Na dianteira ela já está no lugar certo.");
+            Ballast(parts, "lastro_25", "Bateria Realocada e Lastro de 25 kg", 2, 800, 28f,
+                "Bateria e 25 kg de chumbo parafusados sobre o eixo de tração: mais peso onde o pneu precisa.");
+            Ballast(parts, "lastro_50", "Bateria Realocada e Lastro de 50 kg", 3, 1000, 53f,
+                "Bateria e 50 kg de chumbo sobre o eixo de tração: para carro aliviado que ficou leve demais na traseira " +
+                "(ou abaixo do peso mínimo da categoria).");
+            Ballast(parts, "lastro_100", "Bateria Realocada e Lastro de 100 kg", 4, 1300, 103f,
+                "Bateria e 100 kg de chumbo sobre o eixo de tração.");
+        }
+
+        private static void Weight(PartData p, float kg, float frontShare, float cgMm)
+        {
+            p.weightDeltaKg = kg;
+            p.weightFrontShare = frontShare;
+            p.cgHeightDeltaMm = cgMm;
+        }
+
+        private static void OilPump(List<PartData> parts, string id, string name, int stages, int price, string description)
+        {
+            PartData p = Part(id, name, PartSlot.BombaOleo, stages, price, 0f, description);
+            p.oilPumpStages = stages;
+            Weight(p, 1f + stages, 0.5f, 0f);
+            parts.Add(p);
+        }
+
+        private static void Ignition(List<PartData> parts, string id, string name, int tier, int price, float maxLoadBar,
+            float knockReliefDeg, string description)
+        {
+            PartData p = Part(id, name, PartSlot.Ignicao, tier, price, 0f, description);
+            p.ignitionMaxLoadBar = maxLoadBar;
+            p.ignitionKnockReliefDeg = knockReliefDeg;
+            parts.Add(p);
+        }
+
+        private static void Nitro(List<PartData> parts, string id, string name, int tier, int price, float shotCv, bool wet,
+            float minRpm, int refill, float kg, string description)
+        {
+            PartData p = Part(id, name, PartSlot.Nitro, tier, price, 0f, description);
+            p.nitroShotCv = shotCv;
+            p.nitroWet = wet;
+            p.nitroMinRpm = minRpm;
+            p.nitroRefillBRL = refill;
+            Weight(p, kg, 0.2f, 0f);
+            parts.Add(p);
+        }
+
+        private static void WaterMeth(List<PartData> parts, string id, string name, int tier, int price, float knockRelief,
+            float cooling, float kg, string description)
+        {
+            PartData p = Part(id, name, PartSlot.AguaMetanol, tier, price, 0f, description);
+            p.waterMethKnockRelief = knockRelief;
+            p.waterMethCooling = cooling;
+            Weight(p, kg, 0.3f, 0f);
+            parts.Add(p);
+        }
+
+        private static void BlowOff(List<PartData> parts, string id, string name, int tier, int price, float retention,
+            string description)
+        {
+            PartData p = Part(id, name, PartSlot.BlowOff, tier, price, 0f, description);
+            p.blowOffRetention = retention;
+            parts.Add(p);
+        }
+
+        private static void Automatic(List<PartData> parts, string id, string name, int tier, int price, float capacity,
+            float shiftTimeSec, float[] ratios, string description)
+        {
+            PartData p = Part(id, name, PartSlot.Cambio, tier, price, 0.004f, description);
+            Gearbox(p, capacity, shiftTimeSec, true);
+            p.isAutomatic = true;
+            p.automaticGearRatios = ratios;
+            parts.Add(p);
+        }
+
+        private static void Converter(List<PartData> parts, string id, string name, int tier, int price, float stallRpm,
+            float torqueRatio, string description)
+        {
+            PartData p = Part(id, name, PartSlot.Conversor, tier, price, 0f, description);
+            p.converterStallRpm = stallRpm;
+            p.converterStallTorqueRatio = torqueRatio;
+            parts.Add(p);
+        }
+
+        private static void Driveshaft(List<PartData> parts, string id, string name, int tier, int price, float capacity,
+            float inertiaMult, float kg, string description)
+        {
+            PartData p = Part(id, name, PartSlot.Cardan, tier, price, 0.002f, description);
+            p.gearboxCapacityMult = capacity;
+            p.rotatingInertiaMult = inertiaMult;
+            Weight(p, kg, 0.5f, 0f);
+            parts.Add(p);
+        }
+
+        private static void Wheels(List<PartData> parts, string id, string name, int tier, int price, float inertiaMult,
+            float kg, bool beadlock, string description)
+        {
+            PartData p = Part(id, name, PartSlot.Rodas, tier, price, 0f, description);
+            p.rotatingInertiaMult = inertiaMult;
+            p.beadlock = beadlock;
+            Weight(p, kg, 0.5f, 0f);
+            parts.Add(p);
+        }
+
+        private static void FrontTires(List<PartData> parts, string id, string name, int tier, int price, float rollingMult,
+            float inertiaMult, float kg, string description)
+        {
+            PartData p = Part(id, name, PartSlot.PneusDianteiros, tier, price, 0.003f, description);
+            p.frontRollingMult = rollingMult;
+            p.rotatingInertiaMult = inertiaMult;
+            Weight(p, kg, 1f, 0f);
+            parts.Add(p);
+        }
+
+        private static void Dampers(List<PartData> parts, string id, string name, int tier, int price, float controlBonus,
+            float range, bool adjustable, string description)
+        {
+            PartData p = Part(id, name, PartSlot.Amortecedores, tier, price, 0.002f, description);
+            p.tractionControlBonus = controlBonus;
+            p.damperRange = range;
+            p.adjustableDampers = adjustable;
+            p.bumpCompliance = 0.05f + 0.05f * tier;
+            parts.Add(p);
+        }
+
+        private static void Cage(List<PartData> parts, string id, string name, int tier, int price, int level, float stiffness,
+            float kg, float cgMm, string description)
+        {
+            PartData p = Part(id, name, PartSlot.Gaiola, tier, price, 0f, description);
+            p.cageLevel = level;
+            p.chassisStiffness = stiffness;
+            Weight(p, kg, 0.45f, cgMm);
+            parts.Add(p);
+        }
+
+        private static void Relief(List<PartData> parts, string id, string name, int tier, int price, float fraction,
+            float frontShare, float cgMm, string description)
+        {
+            PartData p = Part(id, name, PartSlot.Alivio, tier, price, 0f, description);
+            p.curbWeightDeltaFraction = fraction;
+            p.weightFrontShare = frontShare;
+            p.cgHeightDeltaMm = cgMm;
+            parts.Add(p);
+        }
+
+        private static void Ballast(List<PartData> parts, string id, string name, int tier, int price, float kg, string description)
+        {
+            PartData p = Part(id, name, PartSlot.Lastro, tier, price, 0f, description);
+            p.weightDeltaKg = kg;
+            p.weightOverDriveAxle = true;
+            p.weightMovedToDriveAxleKg = 16f;
+            p.cgHeightDeltaMm = -0.1f * kg;
+            parts.Add(p);
         }
 
         /// <summary>

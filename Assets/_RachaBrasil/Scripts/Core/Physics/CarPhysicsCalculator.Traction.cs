@@ -65,6 +65,15 @@ namespace RachaBrasil.Physics
             float widthFactor = Mathf.Pow(s.tireWidthMm / PhysicsConstants.ReferenceTireWidthMm,
                 s.tireType == TireType.Slick ? PhysicsConstants.SlickWidthExponent : PhysicsConstants.TireWidthExponent);
 
+            // Beadlock: o pneu não gira no aro, então dá para rodar mais vazio (mais área) e ele segura mais.
+            PartData wheels = build.GetPart(PartSlot.Rodas);
+            bool beadlock = wheels != null && wheels.beadlock && s.tireType != TireType.Rua;
+            if (beadlock)
+            {
+                optimalPressure *= BeadlockPressureFactor;
+                baseMu *= BeadlockGripMult;
+            }
+
             s.optimalTirePressurePsi = optimalPressure * (s.isNoPrep ? PhysicsConstants.NoPrepPressureFactor : 1f);
             float pressureDeviation = (tune.tirePressurePsi - s.optimalTirePressurePsi) / s.optimalTirePressurePsi;
             float pressureFactor = Mathf.Max(PhysicsConstants.MinPressureGripFactor,
@@ -75,14 +84,30 @@ namespace RachaBrasil.Physics
             float pressure = Mathf.Max(1f, tune.tirePressurePsi);
             s.rollingResistance *= Mathf.Pow(widthRatio, PhysicsConstants.RollingWidthExponent) *
                                    Mathf.Pow(s.optimalTirePressurePsi / pressure, PhysicsConstants.RollingPressureExponent);
-            s.driveWheelInertia = PhysicsConstants.WheelInertiaKgM2 *
+            float wheelMult = wheels != null && wheels.rotatingInertiaMult > 0f ? wheels.rotatingInertiaMult : 1f;
+            s.driveWheelInertia = PhysicsConstants.WheelInertiaKgM2 * wheelMult *
                                   Mathf.Pow(widthRatio, PhysicsConstants.WheelInertiaWidthExponent);
+
+            // Rodas livres (a frente da tração traseira) e o cardã.
+            PartData frontTires = s.drivetrain == DrivetrainType.RWD ? build.GetPart(PartSlot.PneusDianteiros) : null;
+            float frontMult = frontTires != null && frontTires.rotatingInertiaMult > 0f ? frontTires.rotatingInertiaMult : 1f;
+            s.freeWheelInertia = PhysicsConstants.WheelInertiaKgM2 * wheelMult * frontMult;
+            float frontRolling = frontTires != null && frontTires.frontRollingMult > 0f ? frontTires.frontRollingMult : 1f;
+            s.rollingAxleFactor = 1f - s.frontWeightFraction * (1f - frontRolling);
+            PartData shaft = s.drivetrain != DrivetrainType.FWD ? build.GetPart(PartSlot.Cardan) : null;
+            s.driveshaftInertia = s.drivetrain == DrivetrainType.FWD ? 0f
+                : PhysicsConstants.DriveshaftInertiaKgM2 * (shaft != null && shaft.rotatingInertiaMult > 0f ? shaft.rotatingInertiaMult : 1f);
 
             // Suspensão gasta (amortecedor batido, buchas folgadas): copia pior o piso e controla
             // pior a transferência de peso.
             float suspensionCondition = build.GetCondition(PartSlot.Suspensao);
             float compliance = (suspension != null ? suspension.bumpCompliance : 0.5f) *
                                WornFactor(PhysicsConstants.WornSuspensionComplianceFloor, suspensionCondition);
+
+            // Barras de tração, four-link (anti-squat) e amortecedores somam ao controle da suspensão.
+            float controlBonus;
+            float liftMult;
+            ResolveChassisTune(s, build, tune, trackGrip, ref compliance, out controlBonus, out liftMult);
             float bumpFactor = 1f - s.trackBumpiness * (1f - compliance) * PhysicsConstants.BumpGripLoss;
             float tireCondition = build.GetCondition(PartSlot.Pneus);
             float wearFactor = 0.75f + 0.25f * tireCondition;
@@ -94,24 +119,94 @@ namespace RachaBrasil.Physics
             // Suspensão: quanto da transferência de peso o carro consegue aproveitar (ou evitar).
             float control = (suspension != null ? suspension.weightTransferControl : 0f) *
                             WornFactor(PhysicsConstants.WornSuspensionControlFloor, suspensionCondition);
+            control = Mathf.Clamp(control + controlBonus, 0f, PhysicsConstants.TransferControlMax);
             s.hasWheelieBar = suspension != null && suspension.hasWheelieBar;
             switch (s.drivetrain)
             {
                 case DrivetrainType.RWD:
                     // Traseira: peso indo para trás é bom. Suspensão drag planta o pneu.
-                    s.transferUse = Mathf.Lerp(0.80f, 1.00f, control);
+                    s.transferUse = Mathf.LerpUnclamped(0.80f, 1.00f, control);
                     break;
                 case DrivetrainType.FWD:
                     // Dianteira: peso indo para trás alivia o pneu de tração. Suspensão travada evita isso.
-                    s.transferUse = Mathf.Lerp(PhysicsConstants.FwdTransferUseStock, PhysicsConstants.FwdTransferUseDrag, control);
+                    s.transferUse = Mathf.Max(0f, Mathf.LerpUnclamped(PhysicsConstants.FwdTransferUseStock,
+                        PhysicsConstants.FwdTransferUseDrag, control));
                     break;
                 default:
                     s.transferUse = 1f;
                     break;
             }
 
-            s.frontLiftLimit = s.hasWheelieBar ? 1f : PhysicsConstants.FrontLiftLimitNoWheelieBar;
+            s.frontLiftLimit = (s.hasWheelieBar ? 1f : PhysicsConstants.FrontLiftLimitNoWheelieBar) * liftMult;
             s.awdTractionEfficiency = Mathf.Lerp(0.93f, 0.98f, control);
+        }
+
+        /// <summary>Beadlock: calibragem ideal × isto (roda mais vazio sem o pneu girar no aro) e atrito × isto.</summary>
+        public const float BeadlockPressureFactor = 0.8f;
+        public const float BeadlockGripMult = 1.05f;
+
+        /// <summary>
+        /// Anti-squat ideal (%) numa pista: 100% na pista colada e lisa; menos na pista ruim, onde o eixo
+        /// empurrando a traseira faz o pneu sapatear.
+        /// </summary>
+        public static float IdealAntiSquatPct(float trackGrip, float bumpiness)
+        {
+            return 70f + 30f * Mathf.InverseLerp(0.6f, 1.0f, trackGrip) - 30f * bumpiness;
+        }
+
+        /// <summary>
+        /// Barras de tração, four-link e amortecedores. As barras somam controle da transferência de peso. O
+        /// four-link tem o anti-squat do acerto: perto do ideal da pista ele soma, longe tira, e acima do ideal
+        /// a pista irregular faz o pneu sapatear. Os amortecedores reguláveis: na tração traseira a frente solta
+        /// (extensão macia) joga peso para trás e a traseira dura bate o pneu no chão, mas a frente sobe mais
+        /// e a traseira dura copia pior o piso; na dianteira é o contrário (frente dura segura o peso no eixo).
+        /// </summary>
+        private static void ResolveChassisTune(VehicleSpec s, CarBuild build, TuneSetup tune, float trackGrip,
+            ref float compliance, out float controlBonus, out float liftMult)
+        {
+            controlBonus = 0f;
+            liftMult = 1f;
+
+            PartData bars = build.GetPart(PartSlot.BarrasTracao);
+            if (bars != null)
+            {
+                controlBonus += bars.tractionControlBonus;
+                if (bars.adjustableAntiSquat && s.drivetrain != DrivetrainType.FWD)
+                {
+                    float ideal = IdealAntiSquatPct(trackGrip, s.trackBumpiness);
+                    float dev = (tune.antiSquatPct - ideal) / 50f;
+                    controlBonus += Mathf.Max(-0.1f, PhysicsConstants.AntiSquatBonus * (1f - dev * dev));
+                    if (tune.antiSquatPct > ideal)
+                        compliance -= s.trackBumpiness * (tune.antiSquatPct - ideal) / 100f * 0.5f;
+                }
+            }
+
+            PartData dampers = build.GetPart(PartSlot.Amortecedores);
+            if (dampers != null)
+            {
+                controlBonus += dampers.tractionControlBonus;
+                compliance += dampers.bumpCompliance;
+                if (dampers.adjustableDampers && dampers.damperRange > 0f)
+                {
+                    float range = dampers.damperRange;
+                    float front = Mathf.Clamp01(tune.damperFront) - 0.5f;
+                    float rear = Mathf.Clamp01(tune.damperRear) - 0.5f;
+                    compliance -= range * PhysicsConstants.DamperCompliancePerRange * rear;
+                    switch (s.drivetrain)
+                    {
+                        case DrivetrainType.FWD:
+                            controlBonus += range * PhysicsConstants.DamperControlPerRange * (front + rear);
+                            break;
+                        default:
+                            float share = s.drivetrain == DrivetrainType.AWD ? 0.5f : 1f;
+                            controlBonus += share * range * PhysicsConstants.DamperControlPerRange * (rear - front);
+                            liftMult = 1f + range * PhysicsConstants.DamperLiftPerRange * front;
+                            break;
+                    }
+                }
+            }
+
+            compliance = Mathf.Clamp(compliance, 0f, 0.98f);
         }
 
         /// <summary>

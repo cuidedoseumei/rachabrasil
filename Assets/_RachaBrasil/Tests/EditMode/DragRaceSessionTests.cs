@@ -91,7 +91,7 @@ namespace RachaBrasil.Tests
         {
             CarBuild build = TestGarage.Build("opalao_4100", "miolo_forjado_pro", "cabecote_competicao",
                 "injecao_programavel_pro", "turbina_grande_roletada", "cambio_engate_rapido", "suspensao_drag", "pneu_slick",
-                "embreagem_multidisco");
+                "embreagem_multidisco", "ignicao_capacitiva", "carter_seco", "bomba_oleo_externa_3", "gaiola_completa_cromo");
             build.fuel = FuelType.Metanol;
             build.tune.boostBar = 2.5f;
             build.tune.revLimitRpm = 7500f;

@@ -73,7 +73,40 @@ namespace RachaBrasil.Career
             Apply(database, build, prep, eventClass);
             OrderSpecialParts(database, build, prep, track, distance);
             TuneForTrack(build, track, distance);
+            if (FitRequiredCage(database, build, track, distance)) TuneForTrack(build, track, distance);
             return build;
+        }
+
+        /// <summary>
+        /// Nas pistas oficiais, monta a gaiola que o tempo previsto exige (a mais leve do nível) para a puxada
+        /// não ser desclassificada. Devolve true se trocou a gaiola.
+        /// </summary>
+        public static bool FitRequiredCage(GameDatabase database, CarBuild build, TrackData track, RaceDistance distance)
+        {
+            if (track == null || !track.enforcesCategories) return false;
+            if (!track.Supports(distance)) distance = track.supports201 ? RaceDistance.M201 : RaceDistance.M402;
+            bool changed = false;
+            for (int attempt = 0; attempt < 3; attempt++)
+            {
+                RunResult run = CarPhysicsCalculator.Evaluate(build, track, distance).predictedRun;
+                if (!run.finished) return changed;
+                int required = CategoryRules.RequiredCageLevel(run.elapsedTime, distance);
+                if (required <= build.CageLevel) return changed;
+
+                PartData lightest = null;
+                foreach (PartData cage in database.GetParts(PartSlot.Gaiola))
+                {
+                    if (cage.cageLevel < required || !build.CanInstall(cage, out _)) continue;
+                    if (lightest == null || cage.cageLevel < lightest.cageLevel ||
+                        (cage.cageLevel == lightest.cageLevel && cage.weightDeltaKg < lightest.weightDeltaKg))
+                        lightest = cage;
+                }
+
+                if (lightest == null || !build.Install(lightest)) return changed;
+                changed = true;
+            }
+
+            return changed;
         }
 
         /// <summary>
@@ -229,6 +262,8 @@ namespace RachaBrasil.Career
                     // Taxa alta e álcool passam do que a biela original aguenta com margem.
                     Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo", "bielas_forjadas_i",
                         ClutchFor(car, prep));
+                    // Com pneu largo a largada passa de 1 g: o óleo do cárter original foge do pescador.
+                    Install(database, build, "carter_defletor");
                     build.fuel = FuelType.Etanol;
                     timing = 3f;
                     break;
@@ -237,6 +272,8 @@ namespace RachaBrasil.Career
                     Install(database, build, Ecu);
                     Install(database, build, ForgedBottomEnd);
                     Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo", ClutchFor(car, prep));
+                    // Velas frias e cabos bons: a ignição original falha com pressão acima da de fábrica.
+                    Install(database, build, "ignicao_velas_cabos", "blowoff_simples", "carter_defletor");
                     if (!factoryTurbo) Install(database, build, liters < 1.2f ? "turbina_pequena" : "turbina_media");
                     build.fuel = FuelType.Etanol;
                     boost = factoryTurbo ? car.engine.factoryBoostBar + 0.3f : 1.0f;
@@ -247,6 +284,8 @@ namespace RachaBrasil.Career
                     Install(database, build, ForgedBottomEnd);
                     Install(database, build, PortedHead);
                     Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo", ClutchFor(car, prep));
+                    Install(database, build, "ignicao_bobinas_individuais", "carter_defletor", "blowoff_dupla",
+                        "amortecedores_esportivos");
                     if (!factoryTurbo) Install(database, build, liters < 1.2f ? "turbina_pequena" : "turbina_media");
                     build.fuel = FuelType.Etanol;
                     boost = factoryTurbo ? car.engine.factoryBoostBar + 0.6f : 1.7f;
@@ -260,6 +299,10 @@ namespace RachaBrasil.Career
                     Install(database, build, "cambio_powershift", "diferencial_reforcado", "suspensao_drag", "pneu_slick",
                         ClutchFor(car, prep));
                     Install(database, build, liters < 1.5f ? "turbina_media" : "turbina_grande_roletada");
+                    // Com slick e 2 g de largada o óleo sai do pescador: cárter seco com bomba de 3 estágios.
+                    Install(database, build, "ignicao_capacitiva", "carter_seco", "bomba_oleo_externa_3",
+                        "amortecedores_arrancada", "barras_tracao");
+                    if (car.Drivetrain != DrivetrainType.FWD) Install(database, build, "cardan_aluminio");
                     build.fuel = FuelType.Metanol;
                     boost = 2.4f;
                     timing = 2f;
@@ -272,6 +315,9 @@ namespace RachaBrasil.Career
 
             if (boost > 0f) build.tune.boostBar = boost;
             build.tune.ignitionTimingDeg = timing;
+            // A bomba de óleo original não segura o giro do comando bravo: bomba externa de 1 estágio.
+            if (prep >= CarPrep.AspiradoForte && TuningRules.IsRevLimitedByOilPump(build))
+                Install(database, build, "bomba_oleo_externa_1");
             if (prep >= CarPrep.AspiradoForte) build.tune.revLimitRpm = TuningRules.GetSafeRpm(build);
             TuningRules.ClampTune(build);
             if (prep > CarPrep.Original) StrongEnoughClutch(database, build);
@@ -564,6 +610,8 @@ namespace RachaBrasil.Career
         {
             if (track == null) return;
             if (!track.Supports(distance)) distance = track.supports201 ? RaceDistance.M201 : RaceDistance.M402;
+            TuneChassis(build, track, distance);
+            TuneNitro(build, track, distance);
             bool slipper = TuningRules.GetLimits(build).canEditClutch;
             if (slipper) TuneClutch(build, track, distance);
             if (!TuningRules.HasTwoStep(build)) return;
@@ -635,6 +683,92 @@ namespace RachaBrasil.Career
             tune.clutchCounterweightG = bestWeight;
             TuningRules.ClampTune(build);
             return true;
+        }
+
+        /// <summary>
+        /// Four-link no anti-squat ideal da pista e amortecedores reguláveis: frente e traseira, uma de cada vez,
+        /// pelo menor tempo. Devolve false se não houver o que regular.
+        /// </summary>
+        public static bool TuneChassis(CarBuild build, TrackData track, RaceDistance distance = RaceDistance.M201)
+        {
+            if (track == null) return false;
+            TuneLimits limits = TuningRules.GetLimits(build);
+            if (!limits.canEditAntiSquat && !limits.canEditDampers) return false;
+            if (limits.canEditAntiSquat)
+            {
+                VehicleSpec probe = CarPhysicsCalculator.BuildSpec(build, track);
+                build.tune.antiSquatPct = Mathf.Round(CarPhysicsCalculator.IdealAntiSquatPct(probe.trackGrip, probe.trackBumpiness) / 5f) * 5f;
+                TuningRules.ClampTune(build);
+            }
+
+            if (!limits.canEditDampers) return true;
+            DriverProfile driver = DriverProfile.Ideal();
+            float launchRpm = LaunchRpmFor(build, track, driver);
+            float[] settings = { 0f, 0.25f, 0.5f, 0.75f, 1f };
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float best = pass == 0 ? build.tune.damperFront : build.tune.damperRear;
+                float bestTime = float.MaxValue;
+                foreach (float v in settings)
+                {
+                    if (pass == 0) build.tune.damperFront = v;
+                    else build.tune.damperRear = v;
+                    float time = CarPhysicsCalculator.SafeLaunchRunTime(CarPhysicsCalculator.BuildSpec(build, track), driver, distance,
+                        -1f, launchRpm);
+                    if (time < bestTime - 0.0005f)
+                    {
+                        bestTime = time;
+                        best = v;
+                    }
+                }
+
+                if (pass == 0) build.tune.damperFront = best;
+                else build.tune.damperRear = best;
+            }
+
+            TuningRules.ClampTune(build);
+            return true;
+        }
+
+        /// <summary>
+        /// Nitro: abertura e atraso pelo menor tempo, com o risco do motor dentro da margem (nitro cedo demais só
+        /// patina; aberto demais detona ou passa do que o miolo aguenta). Devolve false sem kit.
+        /// </summary>
+        public static bool TuneNitro(CarBuild build, TrackData track, RaceDistance distance = RaceDistance.M201)
+        {
+            if (track == null || !TuningRules.GetLimits(build).canEditNitro) return false;
+            DriverProfile driver = DriverProfile.Ideal();
+            float launchRpm = LaunchRpmFor(build, track, driver);
+            float[] shots = { 100f, 75f, 50f, 25f };
+            float[] delays = { 0f, 0.4f, 0.8f, 1.2f, 1.8f, 2.5f };
+            float bestShot = build.tune.nitroShotPct;
+            float bestDelay = build.tune.nitroDelaySec;
+            float bestTime = float.MaxValue;
+            foreach (float shot in shots)
+            foreach (float delay in delays)
+            {
+                build.tune.nitroShotPct = shot;
+                build.tune.nitroDelaySec = delay;
+                float time = CarPhysicsCalculator.SafeLaunchRunTime(CarPhysicsCalculator.BuildSpec(build, track), driver, distance, -1f,
+                    launchRpm, true);
+                if (time < bestTime - 0.0005f)
+                {
+                    bestTime = time;
+                    bestShot = shot;
+                    bestDelay = delay;
+                }
+            }
+
+            build.tune.nitroShotPct = bestShot;
+            build.tune.nitroDelaySec = bestDelay;
+            TuningRules.ClampTune(build);
+            return true;
+        }
+
+        private static float LaunchRpmFor(CarBuild build, TrackData track, DriverProfile driver)
+        {
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
+            return spec.hasTwoStep ? spec.twoStepRpm : CarPhysicsCalculator.FindBestLaunchRpm(spec, driver);
         }
 
         private static float ClutchTrial(CarBuild build, TrackData track, RaceDistance distance, DriverProfile driver,

@@ -29,13 +29,14 @@ namespace RachaBrasil.Career
     ///   · largada: giro do two-step, pressão de largada, rampa e embreagem deslizante;
     ///   · 2-step: atraso e enriquecimento, sem gastar a turbina mais que o 2-step de fábrica;
     ///   · shift light de cada marcha;
-    ///   · pressão por marcha e compensações por tempo (ponto e rotação), com o módulo completo.
+    ///   · pressão por marcha, compensações por tempo (ponto e rotação) e controle de tração ativo,
+    ///     com o módulo completo.
     /// O que não ganha tempo fica no automático (0 / desligado).
     /// </summary>
     public static class PreparerTuner
     {
         /// <summary>Ganho mínimo (s) para o preparador deixar um ajuste fora do automático.</summary>
-        private const float MinGainSec = 0.002f;
+        public const float MinGainSec = 0.002f;
 
         private static readonly float[] TimeRetardDeg = { 2f, 4f, 6f, 9f, 12f, 16f, 20f, 25f };
         private static readonly float[] TimeSpanSec = { 0.5f, 1f, 1.5f, 2f, 3f };
@@ -79,6 +80,7 @@ namespace RachaBrasil.Career
             for (int i = 0; i < ecu.timingByTimeDeg.Length; i++) ecu.timingByTimeDeg[i] = 0f;
             for (int i = 0; i < ecu.boostByGearBar.Length; i++) ecu.boostByGearBar[i] = 0f;
             for (int i = 0; i < ecu.shiftRpm.Length; i++) ecu.shiftRpm[i] = 0f;
+            ecu.ResetTraction();
             TuningRules.ClampTune(build);
 
             // 1) Pressão (refaz o mapa e a largada para cada uma) e, sem ela, só o mapa e a largada.
@@ -114,6 +116,9 @@ namespace RachaBrasil.Career
                 {
                     foreach (string stage in TuneTimeTiming(trial)) yield return new PreparerStep(stage, from + 0.17f);
                     foreach (string stage in TuneTimeRpm(trial, limits)) yield return new PreparerStep(stage, from + 0.22f);
+                    // O controle de tração por último: ele só segura o que sobrar de patinação.
+                    if (pass == 1)
+                        foreach (string stage in TuneTraction(trial)) yield return new PreparerStep(stage, from + 0.25f);
                 }
 
                 // A largada de novo no fim de cada volta (na primeira, só se algo mudou o que ela sente).
@@ -137,6 +142,118 @@ namespace RachaBrasil.Career
         public const string StageShiftLight = "shift light";
         public const string StageBoostByGear = "pressão por marcha";
         public const string StageTimeComp = "compensações por tempo";
+        public const string StageTraction = "controle de tração";
+
+        // =====================================================================
+        //  CONTROLE DE TRAÇÃO
+        // =====================================================================
+
+        private static readonly float[] TractionTargetPct = { 8f, 10f, 12f, 15f, 20f };
+        private static readonly float[] TractionReactions = { 3f, 5f, 8f };
+        private static readonly float[] TractionStartsSec = { 0.2f, 0.4f };
+        private static readonly float[] TractionRetards = { 10f, 20f, 30f };
+        private static readonly float[] TractionCuts = { 0f, 30f, 60f, 90f };
+        private static readonly float[] TractionBoostCuts = { 0f, 0.3f, 0.6f };
+
+        /// <summary>
+        /// Controle de tração ativo: alvo de patinação, reação e início; depois quanto atrasa, quanto
+        /// corta e quanto tira do turbo. Fica desligado se não ganhar tempo nesta pista.
+        /// </summary>
+        private static IEnumerable<string> TuneTraction(Trial trial)
+        {
+            EcuMap ecu = trial.build.tune.ecu;
+            ecu.ResetTraction();
+            float bestTime = trial.Score();
+            float offTime = bestTime;
+            float bestTarget = 0f, bestReaction = EcuMap.DefaultTractionReaction, bestStart = 0f;
+            foreach (float target in TractionTargetPct)
+            {
+                yield return StageTraction;
+                foreach (float reaction in TractionReactions)
+                {
+                    FillTraction(ecu, target, reaction, 0f);
+                    float time = trial.Score();
+                    if (time < bestTime - MinGainSec)
+                    {
+                        bestTime = time;
+                        bestTarget = target;
+                        bestReaction = reaction;
+                    }
+                }
+            }
+
+            if (bestTarget <= 0f)
+            {
+                ecu.ResetTraction();
+                yield break;
+            }
+
+            // Esperar um pouco depois da largada (a embreagem ainda patinando) ajuda?
+            yield return StageTraction;
+            foreach (float start in TractionStartsSec)
+            {
+                FillTraction(ecu, bestTarget, bestReaction, start);
+                float time = trial.Score();
+                if (time < bestTime - MinGainSec)
+                {
+                    bestTime = time;
+                    bestStart = start;
+                }
+            }
+
+            // Quanto ele mexe: atraso e corte, e no turbo a pressão.
+            FillTraction(ecu, bestTarget, bestReaction, bestStart);
+            float bestRetard = ecu.tractionRetardDeg, bestCut = ecu.tractionCutPct;
+            yield return StageTraction;
+            foreach (float retard in TractionRetards)
+            foreach (float cut in TractionCuts)
+            {
+                if (retard <= 0f && cut <= 0f) continue;
+                ecu.tractionRetardDeg = retard;
+                ecu.tractionCutPct = cut;
+                float time = trial.Score();
+                if (time < bestTime - MinGainSec)
+                {
+                    bestTime = time;
+                    bestRetard = retard;
+                    bestCut = cut;
+                }
+            }
+
+            ecu.tractionRetardDeg = bestRetard;
+            ecu.tractionCutPct = bestCut;
+            if (trial.build.HasTurbo)
+            {
+                float bestBoostCut = 0f;
+                foreach (float boostCut in TractionBoostCuts)
+                {
+                    if (boostCut <= 0f) continue;
+                    ecu.tractionBoostCutBar = boostCut;
+                    float time = trial.Score();
+                    if (time < bestTime - MinGainSec)
+                    {
+                        bestTime = time;
+                        bestBoostCut = boostCut;
+                    }
+                }
+
+                ecu.tractionBoostCutBar = bestBoostCut;
+            }
+
+            if (bestTime > offTime - MinGainSec) ecu.ResetTraction();
+        }
+
+        private static void FillTraction(EcuMap ecu, float targetPct, float reaction, float startSec)
+        {
+            ecu.tractionEnabled = true;
+            for (int i = 0; i < ecu.tractionSlipPct.Length; i++) ecu.tractionSlipPct[i] = targetPct;
+            ecu.tractionMinSlipPct = Mathf.Min(targetPct, EcuMap.DefaultTractionMinSlipPct);
+            ecu.tractionReaction = reaction;
+            ecu.tractionStartSec = startSec;
+            ecu.tractionRetardDeg = EcuMap.DefaultTractionRetardDeg;
+            ecu.tractionCutPct = EcuMap.DefaultTractionCutPct;
+            ecu.tractionBoostCutBar = 0f;
+        }
 
         // =====================================================================
         //  PRESSÃO
@@ -560,6 +677,20 @@ namespace RachaBrasil.Career
 
                 if ((ea.timeTimingEnabled && !eb.timeTimingEnabled) || (ea.timeRpmEnabled && !eb.timeRpmEnabled))
                     lines.Add("Compensações por tempo que não ganhavam tempo foram desligadas.");
+
+                if (eb.tractionEnabled)
+                {
+                    string tc = "Controle de tração: alvo de " + Num(eb.tractionSlipPct[0]) + "% de patinação, reação " +
+                                Num(eb.tractionReaction);
+                    if (eb.tractionRetardDeg > 0f) tc += ", atrasa até " + Num(eb.tractionRetardDeg) + "°";
+                    if (eb.tractionCutPct > 0f) tc += (eb.tractionRetardDeg > 0f ? " e depois corta até " : ", corta até ") +
+                                                      Num(eb.tractionCutPct) + "%";
+                    if (eb.tractionBoostCutBar > 0f) tc += ", tira " + Bar(eb.tractionBoostCutBar) + " bar do turbo";
+                    if (eb.tractionStartSec > 0f) tc += ", a partir de " + Num(eb.tractionStartSec) + " s";
+                    lines.Add(tc + ".");
+                }
+                else if (ea.tractionEnabled)
+                    lines.Add("Controle de tração desligado: não ganhava tempo nesta pista.");
             }
 
             return lines;
@@ -651,6 +782,10 @@ namespace RachaBrasil.Career
                 foreach (float v in ecu.boostByGearBar) key.Append('|').Append(v);
                 foreach (float v in ecu.timingByTimeDeg) key.Append('|').Append(v);
                 foreach (float v in ecu.rpmByTime) key.Append('|').Append(v);
+                key.Append('|').Append(ecu.tractionEnabled).Append('|').Append(ecu.tractionMinSlipPct).Append('|')
+                    .Append(ecu.tractionReaction).Append('|').Append(ecu.tractionRetardDeg).Append('|').Append(ecu.tractionCutPct)
+                    .Append('|').Append(ecu.tractionBoostCutBar).Append('|').Append(ecu.tractionStartSec);
+                foreach (float v in ecu.tractionSlipPct) key.Append('|').Append(v);
                 return key.ToString();
             }
 

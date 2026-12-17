@@ -48,6 +48,13 @@ namespace RachaBrasil.Save
         public string paintId;
         /// <summary>Conta-giros de arrancada (id de <c>CarTachs</c>); vazio ou ausente em save antigo = painel de série.</summary>
         public string tachId;
+        /// <summary>Falso em save antigo: nitro, anti-squat e amortecedores ficam no padrão.</summary>
+        public bool chassisTune;
+        public float nitroShotPct;
+        public float nitroDelaySec;
+        public float antiSquatPct;
+        public float damperFront;
+        public float damperRear;
         public List<SavedPart> parts = new List<SavedPart>();
     }
 

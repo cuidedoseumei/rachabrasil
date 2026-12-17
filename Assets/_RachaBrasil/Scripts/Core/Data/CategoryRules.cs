@@ -1,4 +1,5 @@
 using RachaBrasil.Garage;
+using UnityEngine;
 
 namespace RachaBrasil.Data
 {
@@ -13,7 +14,9 @@ namespace RachaBrasil.Data
     ///   DTS - Dianteira Turbo Slick   : dianteira, turbo, pneu livre, combustível livre
     ///   TTS - Traseira Turbo Slick    : traseira, turbo, pneu livre, combustível livre
     ///
-    /// Nitrometano e peças billet só são permitidos nas categorias Slick e na Livre.
+    /// Nitrometano, nitro (óxido nitroso) e peças billet só são permitidos nas categorias Slick e na Livre.
+    /// Cada categoria oficial tem peso mínimo (uma fração do peso de fábrica, sem o piloto): alívio
+    /// demais pede lastro. Nas pistas oficiais, quem anda abaixo de certos tempos precisa de gaiola.
     /// Tração integral (AWD) não tem categoria oficial: só corre nas pistas No Prep (Livre).
     /// </summary>
     public static class CategoryRules
@@ -46,6 +49,76 @@ namespace RachaBrasil.Data
             return category == RaceCategory.DTS || category == RaceCategory.TTS || category == RaceCategory.Livre;
         }
 
+        /// <summary>Nitro (óxido nitroso) só nas categorias Slick e na Livre.</summary>
+        public static bool AllowsNitro(RaceCategory category)
+        {
+            return category == RaceCategory.DTS || category == RaceCategory.TTS || category == RaceCategory.Livre;
+        }
+
+        /// <summary>
+        /// Peso mínimo da categoria em fração do peso de fábrica (sem piloto); 0 = livre. Aspirada 90%,
+        /// Turbo Radial 88%, Turbo Slick 80%.
+        /// </summary>
+        public static float MinWeightFraction(RaceCategory category)
+        {
+            switch (category)
+            {
+                case RaceCategory.DA:
+                case RaceCategory.TA:
+                    return 0.90f;
+                case RaceCategory.DTR:
+                case RaceCategory.TTR:
+                    return 0.88f;
+                case RaceCategory.DTS:
+                case RaceCategory.TTS:
+                    return 0.80f;
+                default:
+                    return 0f;
+            }
+        }
+
+        /// <summary>Peso mínimo (kg, sem piloto) deste carro na categoria; 0 = sem mínimo.</summary>
+        public static float MinWeightKg(CarBuild build, RaceCategory category)
+        {
+            return Mathf.Round(build.car.chassis.curbWeightKg * MinWeightFraction(category));
+        }
+
+        /// <summary>
+        /// Gaiola exigida nas pistas oficiais para quem anda abaixo destes tempos (s) na distância:
+        /// santo antônio (nível 1), gaiola de 6 pontos (2) e gaiola completa (3).
+        /// </summary>
+        public static float CageEtLimitSec(int level, RaceDistance distance)
+        {
+            bool quarter = distance == RaceDistance.M402;
+            switch (level)
+            {
+                case 1: return quarter ? 11.5f : 7.35f;
+                case 2: return quarter ? 10.0f : 6.4f;
+                case 3: return quarter ? 8.5f : 5.5f;
+                default: return 0f;
+            }
+        }
+
+        /// <summary>Nível de gaiola que um tempo (ET) exige na distância (0 = nenhuma).</summary>
+        public static int RequiredCageLevel(float elapsedTime, RaceDistance distance)
+        {
+            if (elapsedTime <= 0f) return 0;
+            for (int level = 3; level >= 1; level--)
+                if (elapsedTime < CageEtLimitSec(level, distance)) return level;
+            return 0;
+        }
+
+        public static string CageLevelName(int level)
+        {
+            switch (level)
+            {
+                case 1: return "santo antônio";
+                case 2: return "gaiola de 6 pontos";
+                case 3: return "gaiola completa";
+                default: return "sem gaiola";
+            }
+        }
+
         public static bool IsFuelAllowed(RaceCategory category, FuelType fuel)
         {
             if (fuel != FuelType.Nitrometano) return true;
@@ -69,12 +142,12 @@ namespace RachaBrasil.Data
 
             bool front = build.car.Drivetrain == DrivetrainType.FWD;
             bool needsSlickClass = build.TireType == TireType.Slick || build.fuel == FuelType.Nitrometano ||
-                                   build.HasBilletPart;
+                                   build.HasBilletPart || build.HasNitro;
 
             if (!build.HasTurbo)
             {
-                // Aspirado com nitrometano ou peça billet não cabe em categoria oficial nenhuma.
-                if (build.fuel == FuelType.Nitrometano || build.HasBilletPart) return RaceCategory.Livre;
+                // Aspirado com nitrometano, nitro ou peça billet não cabe em categoria oficial nenhuma.
+                if (build.fuel == FuelType.Nitrometano || build.HasBilletPart || build.HasNitro) return RaceCategory.Livre;
                 return front ? RaceCategory.DA : RaceCategory.TA;
             }
 
@@ -126,6 +199,20 @@ namespace RachaBrasil.Data
             if (!AllowsBillet(category) && build.HasBilletPart)
             {
                 reason = "Peças billet só são permitidas nas categorias Slick e nas pistas No Prep.";
+                return false;
+            }
+
+            if (!AllowsNitro(category) && build.HasNitro)
+            {
+                reason = "Nitro só é permitido nas categorias Slick e nas pistas No Prep: tire o kit.";
+                return false;
+            }
+
+            float minKg = MinWeightKg(build, category);
+            if (minKg > 0f && build.WeightKg < minKg - 0.5f)
+            {
+                reason = "Abaixo do peso mínimo da categoria (" + Mathf.RoundToInt(minKg) + " kg sem piloto; o carro tem " +
+                         Mathf.RoundToInt(build.WeightKg) + " kg). Ponha lastro ou alivie menos.";
                 return false;
             }
 

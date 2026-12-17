@@ -12,6 +12,7 @@ namespace RachaBrasil.Garage
     ///   2-STEP ................. ponto atrasado e enriquecimento no corte de arrancada
     ///   COMPENSAÇÕES POR TEMPO . ponto e rotação máxima em função do tempo depois da largada
     ///   BOOSTCONTROLLER ........ pressão por marcha
+    ///   CONTROLE DE TRAÇÃO ..... alvo de patinação por tempo; atrasa o ponto, depois corta ignição
     ///   SHIFT LIGHT ............ giro de troca por marcha
     ///
     /// Tudo é relativo ao "mapa padrão" que o próprio módulo gera para o motor. Como num módulo de
@@ -54,6 +55,22 @@ namespace RachaBrasil.Garage
         public const float TimeTimingMaxDeg = 0f;
         public const float TwoStepRetardMaxDeg = 25f;
         public const float TwoStepEnrichMaxPct = 50f;
+
+        // Controle de tração ativo (como no módulo: alvo de destracionamento, nível de reação de 1 a
+        // 10, primeiro atraso de ignição e depois corte, e pressão tirada do turbo).
+        public const float TractionSlipMinPct = 2f;
+        public const float TractionSlipMaxPct = 50f;
+        public const float DefaultTractionSlipPct = 12f;
+        public const float DefaultTractionMinSlipPct = 8f;
+        public const float TractionReactionMin = 1f;
+        public const float TractionReactionMax = 10f;
+        public const float DefaultTractionReaction = 5f;
+        public const float TractionRetardMaxDeg = 30f;
+        public const float DefaultTractionRetardDeg = 15f;
+        public const float TractionCutMaxPct = 90f;
+        public const float DefaultTractionCutPct = 50f;
+        public const float TractionBoostCutMaxBar = 1.5f;
+        public const float TractionStartMaxSec = 2f;
 
         /// <summary>Atraso de ponto do 2-step do mapa padrão (graus).</summary>
         public const float DefaultTwoStepRetardDeg = 10f;
@@ -127,6 +144,30 @@ namespace RachaBrasil.Garage
         [Tooltip("Giro do shift light de cada marcha (índice 0 = 1ª). 0 = automático (o giro ideal).")]
         public float[] shiftRpm;
 
+        [Tooltip("Controle de tração ativo ligado (compara a roda de tração com a roda livre).")]
+        public bool tractionEnabled;
+
+        [Tooltip("Alvo de patinação (destracionamento, %) em cada instante depois da largada.")]
+        public float[] tractionSlipPct;
+
+        [Tooltip("Patinação mínima para o controle começar a atuar (%).")]
+        public float tractionMinSlipPct = DefaultTractionMinSlipPct;
+
+        [Tooltip("Nível de reação do controle: 1 = mais suave, 10 = mais agressivo.")]
+        public float tractionReaction = DefaultTractionReaction;
+
+        [Tooltip("Atraso de ignição máximo do controle (graus). É o primeiro passo.")]
+        public float tractionRetardDeg = DefaultTractionRetardDeg;
+
+        [Tooltip("Corte de ignição máximo do controle (%). Entra se o atraso não segurar a patinação.")]
+        public float tractionCutPct = DefaultTractionCutPct;
+
+        [Tooltip("Pressão que o controle tira do turbo com a roda patinando acima do alvo (bar). 0 = não mexe.")]
+        public float tractionBoostCutBar;
+
+        [Tooltip("Segundos depois da largada até o controle começar a atuar.")]
+        public float tractionStartSec;
+
         // ============================================================== criação
 
         /// <summary>Mapa padrão para um carro: tudo zerado, 2-step no padrão.</summary>
@@ -157,6 +198,37 @@ namespace RachaBrasil.Garage
             rpmByTime = new float[TimePoints];
             boostByGearBar = new float[Mathf.Max(0, gearCount - 1)];
             shiftRpm = new float[Mathf.Max(0, gearCount - 1)];
+            ResetTraction();
+        }
+
+        /// <summary>Controle de tração desligado e com os valores de fábrica.</summary>
+        public void ResetTraction()
+        {
+            tractionEnabled = false;
+            tractionSlipPct = new float[TimePoints];
+            for (int i = 0; i < TimePoints; i++) tractionSlipPct[i] = DefaultTractionSlipPct;
+            tractionMinSlipPct = DefaultTractionMinSlipPct;
+            tractionReaction = DefaultTractionReaction;
+            tractionRetardDeg = DefaultTractionRetardDeg;
+            tractionCutPct = DefaultTractionCutPct;
+            tractionBoostCutBar = 0f;
+            tractionStartSec = 0f;
+        }
+
+        /// <summary>O controle de tração está como veio de fábrica (desligado e com os valores padrão)?</summary>
+        public bool IsTractionDefault
+        {
+            get
+            {
+                if (tractionEnabled || tractionSlipPct == null) return !tractionEnabled;
+                for (int i = 0; i < tractionSlipPct.Length; i++)
+                    if (Mathf.Abs(tractionSlipPct[i] - DefaultTractionSlipPct) > 0.001f) return false;
+                return Mathf.Abs(tractionMinSlipPct - DefaultTractionMinSlipPct) < 0.001f &&
+                       Mathf.Abs(tractionReaction - DefaultTractionReaction) < 0.001f &&
+                       Mathf.Abs(tractionRetardDeg - DefaultTractionRetardDeg) < 0.001f &&
+                       Mathf.Abs(tractionCutPct - DefaultTractionCutPct) < 0.001f && tractionBoostCutBar <= 0f &&
+                       tractionStartSec <= 0f;
+            }
         }
 
         public EcuMap Clone()
@@ -170,6 +242,7 @@ namespace RachaBrasil.Garage
             copy.rpmByTime = CloneArray(rpmByTime);
             copy.boostByGearBar = CloneArray(boostByGearBar);
             copy.shiftRpm = CloneArray(shiftRpm);
+            copy.tractionSlipPct = CloneArray(tractionSlipPct);
             copy.baseFuelByRpmPct = CloneArray(baseFuelByRpmPct);
             copy.baseIgnitionByRpmDeg = CloneArray(baseIgnitionByRpmDeg);
             return copy;
@@ -233,6 +306,17 @@ namespace RachaBrasil.Garage
             boostByGearBar = Fit(boostByGearBar, Mathf.Max(0, gearCount - 1), 0f);
             shiftRpm = Fit(shiftRpm, Mathf.Max(0, gearCount - 1), 0f);
 
+            // Save de antes do controle de tração: entra desligado e com os valores de fábrica.
+            if (tractionSlipPct == null || tractionSlipPct.Length == 0) ResetTraction();
+            tractionSlipPct = Fit(tractionSlipPct, TimePoints, DefaultTractionSlipPct);
+            ClampAll(tractionSlipPct, TractionSlipMinPct, TractionSlipMaxPct);
+            tractionMinSlipPct = Mathf.Clamp(tractionMinSlipPct, TractionSlipMinPct, TractionSlipMaxPct);
+            tractionReaction = Mathf.Clamp(Mathf.Round(tractionReaction), TractionReactionMin, TractionReactionMax);
+            tractionRetardDeg = Mathf.Clamp(tractionRetardDeg, 0f, TractionRetardMaxDeg);
+            tractionCutPct = Mathf.Clamp(tractionCutPct, 0f, TractionCutMaxPct);
+            tractionBoostCutBar = Mathf.Clamp(tractionBoostCutBar, 0f, TractionBoostCutMaxBar);
+            tractionStartSec = Mathf.Clamp(tractionStartSec, 0f, TractionStartMaxSec);
+
             ClampAll(fuelByRpmPct, FuelPctMin, FuelPctMax);
             ClampAll(fuelByBoostPct, FuelPctMin, FuelPctMax);
             ClampAll(ignitionByRpmDeg, IgnitionRpmMinDeg, IgnitionRpmMaxDeg);
@@ -267,7 +351,7 @@ namespace RachaBrasil.Garage
                 return AllZero(fuelByRpmPct) && AllZero(fuelByBoostPct) && AllZero(ignitionByRpmDeg) &&
                        AllZero(ignitionByBoostDeg) && !timeTimingEnabled && !timeRpmEnabled && AllZero(boostByGearBar) &&
                        AllZero(shiftRpm) && Mathf.Abs(twoStepRetardDeg - DefaultTwoStepRetardDeg) < 0.001f &&
-                       Mathf.Abs(twoStepEnrichPct - DefaultTwoStepEnrichPct) < 0.001f;
+                       Mathf.Abs(twoStepEnrichPct - DefaultTwoStepEnrichPct) < 0.001f && IsTractionDefault;
             }
         }
 

@@ -117,6 +117,83 @@ namespace RachaBrasil.Garage
             }
         }
 
+        /// <summary>Câmbio automático montado (conversor de torque no lugar da embreagem)?</summary>
+        public bool IsAutomatic
+        {
+            get
+            {
+                PartData gearbox = GetPart(PartSlot.Cambio);
+                return gearbox != null && gearbox.isAutomatic && gearbox.automaticGearRatios != null &&
+                       gearbox.automaticGearRatios.Length > 0;
+            }
+        }
+
+        /// <summary>Relações de fábrica do câmbio montado: as do carro, ou as do automático.</summary>
+        public float[] StockGearRatios
+        {
+            get { return IsAutomatic ? GetPart(PartSlot.Cambio).automaticGearRatios : car.gearbox.gearRatios; }
+        }
+
+        /// <summary>Número de marchas do câmbio montado.</summary>
+        public int GearCount
+        {
+            get { return StockGearRatios.Length; }
+        }
+
+        /// <summary>
+        /// Diferencial de partida do câmbio montado. No automático, o que deixa a última marcha com a mesma
+        /// relação final da última do câmbio de fábrica (a mesma velocidade máxima).
+        /// </summary>
+        public float StockFinalDrive
+        {
+            get
+            {
+                if (!IsAutomatic) return car.gearbox.finalDrive;
+                float[] stock = car.gearbox.gearRatios;
+                float[] auto = StockGearRatios;
+                float last = stock != null && stock.Length > 0 ? stock[stock.Length - 1] : 1f;
+                float fd = car.gearbox.finalDrive * last / Mathf.Max(0.5f, auto[auto.Length - 1]);
+                return Mathf.Clamp(Mathf.Round(fd * 100f) / 100f, TuningRules.FinalDriveMin, TuningRules.FinalDriveMax);
+            }
+        }
+
+        /// <summary>Peso do carro sem piloto (kg): o de fábrica mais o que as peças põem e tiram.</summary>
+        public float WeightKg
+        {
+            get
+            {
+                float weight = car.chassis.curbWeightKg;
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    PartData part = parts[i] != null ? parts[i].part : null;
+                    if (part == null) continue;
+                    weight += part.weightDeltaKg + part.curbWeightDeltaFraction * car.chassis.curbWeightKg;
+                }
+
+                return weight;
+            }
+        }
+
+        /// <summary>Nível da gaiola (0 = nenhuma, 1 = santo antônio, 2 = 6 pontos, 3 = completa).</summary>
+        public int CageLevel
+        {
+            get
+            {
+                PartData cage = GetPart(PartSlot.Gaiola);
+                return cage != null ? cage.cageLevel : 0;
+            }
+        }
+
+        /// <summary>Kit de nitro montado?</summary>
+        public bool HasNitro
+        {
+            get
+            {
+                PartData nitro = GetPart(PartSlot.Nitro);
+                return nitro != null && nitro.nitroShotCv > 0f;
+            }
+        }
+
         /// <summary>Tem alguma peça billet montada? (Só vale nas categorias Slick e no No Prep.)</summary>
         public bool HasBilletPart
         {
@@ -159,6 +236,37 @@ namespace RachaBrasil.Garage
 
             if (part.slot == PartSlot.Pneus && !TireSizes.Fits(part, car, out reason)) return false;
 
+            DrivetrainType drivetrain = car.Drivetrain;
+            if (part.slot == PartSlot.Cambio && part.isAutomatic && drivetrain != DrivetrainType.RWD)
+            {
+                reason = "Os automáticos da loja são de tração traseira (câmbio longitudinal).";
+                return false;
+            }
+
+            if (part.slot == PartSlot.Cardan && part.tier > 0 && drivetrain == DrivetrainType.FWD)
+            {
+                reason = "Carro de tração dianteira não tem cardã.";
+                return false;
+            }
+
+            if (part.slot == PartSlot.PneusDianteiros && part.tier > 0 && drivetrain != DrivetrainType.RWD)
+            {
+                reason = "Só na tração traseira: na dianteira e na integral os pneus da frente também tracionam.";
+                return false;
+            }
+
+            if (part.slot == PartSlot.Alivio && part.IsSpecialOrder && part.curbWeightDeltaFraction >= 0f)
+            {
+                reason = "Escolha pelo menos um painel para aliviar.";
+                return false;
+            }
+
+            if (part.slot == PartSlot.BarrasTracao && part.adjustableAntiSquat && drivetrain == DrivetrainType.FWD)
+            {
+                reason = "O four-link é do eixo traseiro de tração: na dianteira, só as barras de tração.";
+                return false;
+            }
+
             return true;
         }
 
@@ -169,7 +277,16 @@ namespace RachaBrasil.Garage
             if (!CanInstall(part, out reason)) return false;
 
             bool hadTurbo = HasTurbo;
+            bool wasAutomatic = IsAutomatic;
+            int gearsBefore = GearCount;
             parts[(int)part.slot] = new InstalledPart { part = part, condition = Mathf.Clamp01(condition) };
+
+            // Trocou entre manual e automático (ou o número de marchas): as relações e o diferencial voltam aos do câmbio novo.
+            if (part.slot == PartSlot.Cambio && (wasAutomatic != IsAutomatic || gearsBefore != GearCount))
+            {
+                tune.gearRatios = (float[])StockGearRatios.Clone();
+                tune.finalDrive = StockFinalDrive;
+            }
 
             if (part.slot == PartSlot.Turbina && !hadTurbo && tune.boostBar <= 0f)
                 tune.boostBar = part.isFactoryMatchedTurbo ? car.engine.factoryBoostBar : part.wastegateSpringBar;

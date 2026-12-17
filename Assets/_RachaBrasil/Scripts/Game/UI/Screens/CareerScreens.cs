@@ -542,10 +542,11 @@ namespace RachaBrasil.Game
             y += 94f;
 
             // ---- custos
-            int fuelCost = build != null ? EconomyRules.FuelCost(build.fuel) : 0;
+            int fuelCost = EconomyRules.RunConsumablesCost(build);
             UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 22f), "Inscrição", Money(careerEvent.entryFee), UiTheme.Text, 14);
             y += 22f;
-            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 22f), "Combustível da puxada", Money(fuelCost), UiTheme.Text, 14);
+            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 22f), build != null && EconomyRules.NitroRefillCost(build) > 0 ? "Combustível e nitro" : "Combustível da puxada",
+                Money(fuelCost), UiTheme.Text, 14);
             y += 22f;
             UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 22f), "Prêmio se vencer", Money(Career.GetPrize(careerEvent)), UiTheme.Green, 14);
             y += 22f;

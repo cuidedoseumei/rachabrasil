@@ -73,6 +73,21 @@ namespace RachaBrasil.Career
             return FuelDatabase.Get(fuel).costPerRunBRL;
         }
 
+        /// <summary>Recarga da garrafa de nitro por puxada: o preço do kit cheio × a porcentagem do acerto.</summary>
+        public static int NitroRefillCost(CarBuild build)
+        {
+            PartData nitro = build != null ? build.GetPart(PartSlot.Nitro) : null;
+            if (nitro == null || nitro.nitroShotCv <= 0f) return 0;
+            return Mathf.RoundToInt(nitro.nitroRefillBRL * Mathf.Clamp(build.tune.nitroShotPct, TuningRules.NitroShotMinPct,
+                TuningRules.NitroShotMaxPct) / 100f);
+        }
+
+        /// <summary>O que se gasta em cada puxada além da inscrição: combustível e a recarga do nitro.</summary>
+        public static int RunConsumablesCost(CarBuild build)
+        {
+            return build != null ? FuelCost(build.fuel) + NitroRefillCost(build) : 0;
+        }
+
         /// <summary>Quanto a loja paga por uma peça usada (a original de fábrica não tem valor de revenda).</summary>
         public static int PartResale(PartData part, CarData car, float condition)
         {

@@ -177,6 +177,11 @@ namespace RachaBrasil.Tests
             CarBuild prepared = TestGarage.Build("golzera_quadrado_ap", "miolo_forjado", "cabecote_trabalhado",
                 "injecao_programavel", "turbina_media", "cambio_forjado");
             TuneLimits limits = TuningRules.GetLimits(prepared);
+            // O comando trabalhado passa do que a bomba de óleo original aguenta: ela limita o giro.
+            Assert.IsTrue(TuningRules.IsRevLimitedByOilPump(prepared));
+            Assert.AreEqual(TuningRules.OilPumpMaxRpm(prepared), limits.safeRpm, 0.1f);
+            TestGarage.InstallAll(prepared, "bomba_oleo_externa_1");
+            limits = TuningRules.GetLimits(prepared);
             Assert.IsTrue(limits.canEditBoost);
             Assert.IsTrue(limits.canEditTiming);
             Assert.IsTrue(limits.canEditRatios);

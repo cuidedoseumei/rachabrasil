@@ -35,7 +35,13 @@ namespace RachaBrasil.Save
                 tirePressurePsi = build.tune.tirePressurePsi,
                 ecu = build.tune.ecu != null ? build.tune.ecu.Clone() : null,
                 paintId = build.paintId ?? "",
-                tachId = build.tachId ?? ""
+                tachId = build.tachId ?? "",
+                chassisTune = true,
+                nitroShotPct = build.tune.nitroShotPct,
+                nitroDelaySec = build.tune.nitroDelaySec,
+                antiSquatPct = build.tune.antiSquatPct,
+                damperFront = build.tune.damperFront,
+                damperRear = build.tune.damperRear
             };
 
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
@@ -107,11 +113,19 @@ namespace RachaBrasil.Save
                 tune.clutchCounterweightG = saved.clutchCounterweightG;
             }
             tune.ignitionTimingDeg = saved.ignitionTimingDeg;
-            if (saved.gearRatios != null && saved.gearRatios.Length == car.GearCount)
+            if (saved.gearRatios != null && saved.gearRatios.Length == build.GearCount)
                 tune.gearRatios = (float[])saved.gearRatios.Clone();
             if (saved.finalDrive > 0f) tune.finalDrive = saved.finalDrive;
             if (saved.tirePressurePsi > 0f) tune.tirePressurePsi = saved.tirePressurePsi;
             if (saved.ecu != null && saved.ecu.generated) tune.ecu = saved.ecu.Clone();
+            if (saved.chassisTune)
+            {
+                tune.nitroShotPct = saved.nitroShotPct;
+                tune.nitroDelaySec = saved.nitroDelaySec;
+                tune.antiSquatPct = saved.antiSquatPct;
+                tune.damperFront = saved.damperFront;
+                tune.damperRear = saved.damperRear;
+            }
             TuningRules.ClampTune(build);
             return build;
         }

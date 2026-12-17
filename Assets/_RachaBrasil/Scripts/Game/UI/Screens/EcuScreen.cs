@@ -37,6 +37,8 @@ namespace RachaBrasil.Game
             TwoStep,
             TimeTiming,
             TimeRpm,
+            TractionTarget,
+            TractionAction,
             BoostMap,
             BoostByGear,
             RevLimit,
@@ -110,7 +112,7 @@ namespace RachaBrasil.Game
         {
             "Combustível por rotação e por pressão",
             "Ponto por rotação, pressão e ajuste rápido",
-            "2-step, ponto por tempo, rotação por tempo",
+            "2-step, compensações por tempo, controle de tração",
             "Pressão do mapa e pressão por marcha",
             "Corte de giro e shift light por marcha"
         };
@@ -487,6 +489,12 @@ namespace RachaBrasil.Game
                     list.Add(Entry(Editor.TimeRpm, true, "Rotação por tempo (corte)",
                         "Uma curva de giro máximo que sobe com o tempo depois da largada. Segura o giro e a patinação na saída.",
                         !advanced, needsFull));
+                    list.Add(Entry(Editor.TractionTarget, true, "Controle de tração: alvo de patinação",
+                        "Liga o controle de tração ativo e diz quanto o pneu pode patinar em cada instante depois da largada.",
+                        !advanced, needsFull));
+                    list.Add(Entry(Editor.TractionAction, false, "Controle de tração: atuação",
+                        "Reação, patinação mínima, atraso de ponto, corte de ignição" + (turbo ? ", pressão tirada" : "") +
+                        " e quando começa.", !advanced, needsFull));
                     break;
                 case 3:
                     list.Add(Entry(Editor.BoostMap, false, "Pressão do mapa",
@@ -563,6 +571,8 @@ namespace RachaBrasil.Game
                 case Editor.TwoStep: return "2-step";
                 case Editor.TimeTiming: return "Avanço/atraso por tempo";
                 case Editor.TimeRpm: return "Rotação por tempo";
+                case Editor.TractionTarget: return "Alvo de patinação";
+                case Editor.TractionAction: return "Atuação do controle de tração";
                 case Editor.BoostMap: return "Pressão do mapa";
                 case Editor.BoostByGear: return "Pressão por marcha";
                 case Editor.RevLimit: return "Limitador de rotação";
@@ -586,6 +596,7 @@ namespace RachaBrasil.Game
                 case Editor.IgnitionBoost: return IgnitionBoostTable(spec, ecu);
                 case Editor.TimeTiming: return TimeTimingTable(ecu);
                 case Editor.TimeRpm: return TimeRpmTable(ecu);
+                case Editor.TractionTarget: return TractionTargetTable(ecu);
                 case Editor.BoostByGear: return BoostByGearTable(spec, ecu);
                 default: return ShiftLightTable(spec, ecu);
             }
@@ -814,6 +825,29 @@ namespace RachaBrasil.Game
             };
         }
 
+        private TableDef TractionTargetTable(EcuMap ecu)
+        {
+            return new TableDef
+            {
+                title = "Controle de tração: alvo de patinação",
+                help = "O módulo compara a roda de tração com a roda livre. Patinou mais que o alvo (e mais que a patinação " +
+                       "mínima), ele atrasa o ponto e, se não segurar, corta ignição. O pneu dá o máximo perto de 10%.",
+                axisUnit = "s",
+                axisLabels = TimeLabels(),
+                get = i => ecu.tractionSlipPct[i],
+                set = (i, v) => ecu.tractionSlipPct[i] = v,
+                min = EcuMap.TractionSlipMinPct,
+                max = EcuMap.TractionSlipMaxPct,
+                step = 1f,
+                decimals = 0,
+                unit = "%",
+                cellEnabled = i => ecu.tractionEnabled,
+                toggleLabel = "Controle de tração ligado",
+                getToggle = () => ecu.tractionEnabled,
+                setToggle = on => ecu.tractionEnabled = on
+            };
+        }
+
         private TableDef TimeRpmTable(EcuMap ecu)
         {
             TuneLimits limits = workshop.Limits;
@@ -866,7 +900,7 @@ namespace RachaBrasil.Game
 
         private TableDef BoostByGearTable(VehicleSpec spec, EcuMap ecu)
         {
-            int gears = build.car.GearCount;
+            int gears = build.GearCount;
             bool advanced = workshop.Limits.HasAdvancedEcu;
             var labels = new string[gears];
             labels[0] = "LARG./1ª";
@@ -909,7 +943,7 @@ namespace RachaBrasil.Game
 
         private TableDef ShiftLightTable(VehicleSpec spec, EcuMap ecu)
         {
-            int count = Mathf.Max(1, build.car.GearCount - 1);
+            int count = Mathf.Max(1, build.GearCount - 1);
             var labels = new string[count];
             for (int g = 0; g < count; g++) labels[g] = (g + 1) + "ª › " + (g + 2) + "ª";
             float min = TuningRules.ShiftLightMinRpm(build);
@@ -1291,6 +1325,10 @@ namespace RachaBrasil.Game
 
                     break;
 
+                case Editor.TractionAction:
+                    AddTractionParams(list);
+                    break;
+
                 case Editor.BoostMap:
                     list.Add(new ParamDef
                     {
@@ -1328,6 +1366,92 @@ namespace RachaBrasil.Game
             }
 
             return list;
+        }
+
+        private void AddTractionParams(List<ParamDef> list)
+        {
+            EcuMap ecu = Ecu;
+            bool on = ecu.tractionEnabled;
+            const string off = "Ligue o controle de tração na tabela do alvo de patinação.";
+            list.Add(new ParamDef
+            {
+                label = "Nível de reação",
+                hint = "1 = suave, demora a tirar força; 10 = agressivo, segura a patinação na hora mas pode \"matar\" a saída.",
+                get = () => ecu.tractionReaction,
+                set = v => ecu.tractionReaction = v,
+                min = EcuMap.TractionReactionMin,
+                max = EcuMap.TractionReactionMax,
+                step = 1f,
+                format = v => Num(v, 0),
+                enabled = on,
+                disabledReason = off
+            });
+            list.Add(new ParamDef
+            {
+                label = "Patinação mínima para atuar",
+                hint = "Abaixo disso o controle não entra, mesmo acima do alvo.",
+                get = () => ecu.tractionMinSlipPct,
+                set = v => ecu.tractionMinSlipPct = v,
+                min = EcuMap.TractionSlipMinPct,
+                max = EcuMap.TractionSlipMaxPct,
+                step = 1f,
+                format = v => Num(v, 0) + "%",
+                enabled = on,
+                disabledReason = off
+            });
+            list.Add(new ParamDef
+            {
+                label = "Atraso de ponto máximo",
+                hint = "O primeiro passo: tira ponto até este valor. Menos força e menos detonação. 0 = vai direto ao corte.",
+                get = () => -ecu.tractionRetardDeg,
+                set = v => ecu.tractionRetardDeg = -v,
+                min = -EcuMap.TractionRetardMaxDeg,
+                max = 0f,
+                step = 1f,
+                format = v => Signed(v, 0, "°"),
+                enabled = on,
+                disabledReason = off
+            });
+            list.Add(new ParamDef
+            {
+                label = "Corte de ignição máximo",
+                hint = "O segundo passo, se o atraso não segurar: corta ignição até este tanto. 0 = só atrasa.",
+                get = () => ecu.tractionCutPct,
+                set = v => ecu.tractionCutPct = v,
+                min = 0f,
+                max = EcuMap.TractionCutMaxPct,
+                step = 5f,
+                format = v => Num(v, 0) + "%",
+                enabled = on,
+                disabledReason = off
+            });
+            if (build.HasTurbo)
+                list.Add(new ParamDef
+                {
+                    label = "Pressão tirada patinando",
+                    hint = "Com o pneu patinando acima do alvo, o controle de pressão baixa a turbina este tanto. 0 = não mexe.",
+                    get = () => ecu.tractionBoostCutBar,
+                    set = v => ecu.tractionBoostCutBar = v,
+                    min = 0f,
+                    max = EcuMap.TractionBoostCutMaxBar,
+                    step = 0.05f,
+                    format = v => v <= 0f ? "não mexe" : "−" + Num(v, 2) + " bar",
+                    enabled = on,
+                    disabledReason = off
+                });
+            list.Add(new ParamDef
+            {
+                label = "Começa depois da largada",
+                hint = "Segundos depois de soltar o carro até o controle atuar. Deixa a embreagem patinar na saída sem ele derrubar o giro.",
+                get = () => ecu.tractionStartSec,
+                set = v => ecu.tractionStartSec = v,
+                min = 0f,
+                max = EcuMap.TractionStartMaxSec,
+                step = 0.05f,
+                format = v => v <= 0f ? "na largada" : Num(v, 2) + " s",
+                enabled = on,
+                disabledReason = off
+            });
         }
 
         private void DrawParams(Rect rect, List<ParamDef> list)
