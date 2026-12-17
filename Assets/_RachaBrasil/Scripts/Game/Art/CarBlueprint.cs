@@ -292,7 +292,7 @@ namespace RachaBrasil.Game
     }
 
     /// <summary>Rodas de lado dos carros com projeto.</summary>
-    public static class CarWheelArt
+    public static partial class CarWheelArt
     {
         private static readonly Color32 Rubber = new Color32(26, 26, 30, 255);
         private static readonly Color32 RubberLight = new Color32(44, 44, 50, 255);
