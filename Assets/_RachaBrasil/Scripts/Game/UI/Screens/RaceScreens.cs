@@ -276,37 +276,36 @@ namespace RachaBrasil.Game
                 Ui.Label(new Rect(inner.x, go.y - height - 8f, w, height), blockedReason, 13, UiTheme.Orange, TextAnchor.UpperLeft, false);
             }
 
-            // O torneio usa o carro, a pista e a distância daqui; a preparação e o nível do piloto do
-            // adversário valem para os sete rivais.
-            float cupWidth = Mathf.Min(220f, w * 0.38f);
+            // O Apocalipse usa o carro, a pista e a distância daqui; a preparação e o nível do piloto do
+            // adversário valem para os quinze rivais.
+            float cupWidth = Mathf.Min(230f, w * 0.42f);
             var cup = new Rect(go.xMax - cupWidth, go.y, cupWidth, go.height);
             go.width -= cupWidth + 10f;
             if (Ui.Button(go, blockedReason == null ? "LARGAR" : "NÃO PODE LARGAR", ButtonKind.Primary, blockedReason == null, 24,
                     blockedReason == null ? UiIcon.Flag : UiIcon.None))
                 Go();
-            if (Ui.Button(cup, "TORNEIO", ButtonKind.Normal, TournamentBlock() == null, 18, UiIcon.Trophy)) StartTournament();
+            if (Ui.Button(cup, Tournament.Name.ToUpper(), ButtonKind.Normal, true, 17, UiIcon.Trophy)) StartTournament();
         }
 
-        /// <summary>Por que o torneio não pode começar. Nulo = pode.</summary>
-        private string TournamentBlock()
-        {
-            SavedQuickRace choice = Choice;
-            TrackData track = Database.GetTrack(choice.trackId);
-            CarBuild player = App.GetSandboxCar(choice.carId);
-            RaceSetup solo = RaceSetup.Create(track, (RaceDistance)choice.distance, player, null, null, 1);
-            string reason;
-            return solo.Validate(out reason) ? null : reason;
-        }
-
+        /// <summary>O torneio Apocalipse: 16 pilotos, pista tratada, categoria aberta.</summary>
         private void StartTournament()
         {
             SavedQuickRace choice = Choice;
             TrackData track = Database.GetTrack(choice.trackId);
             var distance = (RaceDistance)choice.distance;
             CarBuild player = App.GetSandboxCar(choice.carId);
+
+            string reason = TournamentField.TrackBlock(track);
+            if (reason == null) CategoryRules.CanEnterOpen(player, track, distance, out reason);
+            if (reason != null)
+            {
+                App.Toast(reason, UiTheme.Orange, 6f);
+                return;
+            }
+
             App.SaveNow();
             Tournament tournament = TournamentField.Create(Database, player, "Você", track, distance, Preps[choice.opponentPrep],
-                ClassFor(track, player), choice.opponentSkill, App.NextSeed());
+                choice.opponentSkill, App.NextSeed());
             App.Push(new TournamentScreen(tournament, Preps[choice.opponentPrep].ToLabel()));
         }
 

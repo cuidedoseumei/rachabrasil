@@ -61,7 +61,11 @@ namespace RachaBrasil.Race
     }
 
     /// <summary>
-    /// Torneio eliminatório, como num evento de arrancada: todo mundo faz uma tomada de tempo, a chave
+    /// O torneio Apocalipse: mata-mata de 16 pilotos em pista tratada, com todo tipo de tração e sem
+    /// conserto nem troca de peças até o fim (só acerto). Aqui ficam a classificação, a chave e as
+    /// baterias; quem monta os inscritos é <c>TournamentField</c> e quem aplica o desgaste é a tela.
+    ///
+    /// Eliminatório como num evento de arrancada: todo mundo faz uma tomada de tempo, a chave
     /// é montada pela classificação (o 1º contra o último, o 2º contra o penúltimo...) e quem perde uma
     /// bateria está fora, até sobrar o campeão.
     ///
@@ -71,6 +75,10 @@ namespace RachaBrasil.Race
     /// </summary>
     public sealed class Tournament
     {
+        public const string Name = "Apocalipse";
+        /// <summary>Classe que aparece no painel e na papeleta das puxadas do torneio.</summary>
+        public const string ClassLabel = "Apocalipse — categoria aberta";
+
         /// <summary>Quanto o tempo de um rival varia de uma puxada para a outra (fração do ET).</summary>
         public const float AiTimeSpread = 0.006f;
 
@@ -275,6 +283,21 @@ namespace RachaBrasil.Race
             Fill(match, playerIsA, mine);
             if (theirs != null) Fill(match, !playerIsA, theirs);
             Close(match, result.playerWon == playerIsA ? match.a : match.b);
+            AdvanceIfRoundDone();
+        }
+
+        /// <summary>
+        /// O jogador não tem como alinhar (carro quebrado, e no torneio não há conserto): o adversário
+        /// passa sem correr.
+        /// </summary>
+        public void ForfeitPlayerMatch()
+        {
+            TournamentMatch match = PlayerMatch;
+            if (match == null) return;
+            bool playerIsA = match.a == PlayerIndex;
+            if (playerIsA) match.foulA = LaneFoul.NaoLargou;
+            else match.foulB = LaneFoul.NaoLargou;
+            Close(match, playerIsA ? match.b : match.a);
             AdvanceIfRoundDone();
         }
 

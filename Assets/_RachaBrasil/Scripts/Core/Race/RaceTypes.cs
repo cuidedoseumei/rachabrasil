@@ -187,10 +187,21 @@ namespace RachaBrasil.Race
         public float playerHeadStartM;
         public float opponentHeadStartM;
 
-        /// <summary>Só a carreira gasta peça. Corrida Rápida e Dinamômetro não mexem no carro.</summary>
+        /// <summary>
+        /// Categoria aberta numa pista tratada (o torneio Apocalipse): entra qualquer carro inteiro, de
+        /// qualquer tração, mesmo sendo pista oficial. As regras da pista (pinheirinho, queimada,
+        /// paraquedas) continuam valendo.
+        /// </summary>
+        public bool openClass;
+        /// <summary>Nome da classe para o painel e a papeleta, no lugar da categoria. Nulo = a categoria.</summary>
+        public string classLabel;
+        /// <summary>O desgaste desta puxada fica no carro mesmo fora da carreira (torneio sem conserto).</summary>
+        public bool wearsCar;
+
+        /// <summary>A carreira gasta peça; Corrida Rápida e Dinamômetro não mexem no carro, salvo em torneio.</summary>
         public bool AppliesWear
         {
-            get { return mode == GameMode.Carreira; }
+            get { return mode == GameMode.Carreira || wearsCar; }
         }
 
         public bool IsSolo
@@ -231,6 +242,7 @@ namespace RachaBrasil.Race
                 return false;
             }
 
+            if (openClass) return CategoryRules.CanEnterOpen(playerBuild, track, distance, out reason);
             RaceCategory entered = CategoryRules.ResolveCategory(track, category);
             return CategoryRules.CanEnter(playerBuild, track, distance, entered, out reason);
         }

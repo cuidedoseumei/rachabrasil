@@ -8,12 +8,12 @@ using RachaBrasil.Race;
 namespace RachaBrasil.Career
 {
     /// <summary>
-    /// Monta os inscritos de um torneio: o jogador e os rivais, cada um com um carro liberado do
-    /// catálogo na preparação pedida, já acertado para a pista e dentro da categoria do jogador.
+    /// Monta os inscritos do torneio Apocalipse: o jogador e os rivais, cada um com um carro liberado
+    /// do catálogo (de qualquer tração) na preparação pedida, já acertado para a pista.
     /// </summary>
     public static class TournamentField
     {
-        public const int DefaultSize = 8;
+        public const int DefaultSize = 16;
 
         /// <summary>Quanto a habilidade dos pilotos varia em volta da escolhida.</summary>
         public const float SkillSpread = 0.15f;
@@ -25,8 +25,14 @@ namespace RachaBrasil.Career
             "Catarina", "Pé de Chumbo"
         };
 
+        /// <summary>O Apocalipse é em pista tratada: nas No Prep ele não acontece. Nulo = pode.</summary>
+        public static string TrackBlock(TrackData track)
+        {
+            return track != null && track.isNoPrep ? "O Apocalipse é em pista tratada: escolha uma pista que não seja No Prep." : null;
+        }
+
         public static Tournament Create(GameDatabase database, CarBuild player, string playerName, TrackData track,
-            RaceDistance distance, CarPrep prep, EventClass eventClass, float skill, int seed, int size = DefaultSize)
+            RaceDistance distance, CarPrep prep, float skill, int seed, int size = DefaultSize)
         {
             var random = new Random(seed);
             var entries = new List<TournamentEntry>(size)
@@ -34,7 +40,7 @@ namespace RachaBrasil.Career
                 new TournamentEntry { name = playerName, build = player, isPlayer = true }
             };
 
-            List<CarData> cars = Eligible(database, track);
+            List<CarData> cars = database.AvailableCars;
             var names = new List<string>(Names);
             for (int i = 1; i < size; i++)
             {
@@ -44,25 +50,13 @@ namespace RachaBrasil.Career
                 entries.Add(new TournamentEntry
                 {
                     name = names[pick],
-                    build = BuildPresets.Create(database, car, prep, eventClass, track, distance),
+                    build = BuildPresets.Create(database, car, prep, EventClass.Livre, track, distance),
                     driver = DriverProfile.FromSkill(pilot)
                 });
                 names.RemoveAt(pick);
             }
 
             return new Tournament(track, distance, entries, random.Next());
-        }
-
-        /// <summary>Carros liberados que podem correr nesta pista (tração integral só em No Prep).</summary>
-        public static List<CarData> Eligible(GameDatabase database, TrackData track)
-        {
-            var cars = new List<CarData>();
-            List<CarData> available = database.AvailableCars;
-            for (int i = 0; i < available.Count; i++)
-                if (track == null || !track.enforcesCategories || available[i].Drivetrain != DrivetrainType.AWD)
-                    cars.Add(available[i]);
-            if (cars.Count == 0) cars.AddRange(available);
-            return cars;
         }
 
         private static float Clamp01(float value)

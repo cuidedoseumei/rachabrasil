@@ -1,16 +1,20 @@
 using System.Collections.Generic;
 using RachaBrasil.Data;
 using RachaBrasil.Garage;
+using RachaBrasil.Physics;
 using RachaBrasil.Race;
 using UnityEngine;
 
 namespace RachaBrasil.Game
 {
     /// <summary>
-    /// O torneio eliminatório da Corrida Rápida: a classificação à esquerda, a chave à direita e um
-    /// botão só para o próximo passo (tomada de tempo, a bateria do jogador ou, depois de eliminado,
-    /// ver o resto). As regras ficam em <see cref="Tournament"/>; aqui é só a tela.
-    /// O torneio vive enquanto a tela está aberta: sair é abandonar.
+    /// O torneio Apocalipse: a classificação à esquerda, a chave à direita e um botão para o próximo
+    /// passo (tomada de tempo, a bateria do jogador ou, depois de eliminado, ver o resto). As regras
+    /// ficam em <see cref="Tournament"/>; aqui é a tela e o desgaste do carro do jogador.
+    ///
+    /// Do começo ao fim não há conserto nem troca de peças: cada puxada gasta o carro e o desgaste
+    /// fica (o botão ACERTO abre a oficina só com o acerto). Como o carro é o do modo livre, ele volta
+    /// a ficar inteiro quando o torneio fecha. O torneio vive enquanto a tela está aberta: sair é abandonar.
     /// </summary>
     public sealed class TournamentScreen : GameScreen
     {
@@ -27,6 +31,8 @@ namespace RachaBrasil.Game
             this.tournament = tournament;
             this.fieldLabel = fieldLabel;
             message = "Os rivais já marcaram tempo. Faça a sua tomada de tempo: ela define a sua posição na chave.";
+            // O carro entra inteiro; daqui até o fim o que gastar fica gasto.
+            Player.build.RepairAll();
         }
 
         private TournamentEntry Player
@@ -42,12 +48,54 @@ namespace RachaBrasil.Game
         {
             if (tournament.Phase == TournamentPhase.Finished)
             {
-                App.Back();
+                Close();
                 return;
             }
 
-            App.Confirm("Sair do torneio?", "O torneio não fica guardado: saindo agora ele é abandonado.", "SAIR", App.Back,
+            App.Confirm("Sair do " + Tournament.Name + "?", "O torneio não fica guardado: saindo agora ele é abandonado.", "SAIR", Close,
                 ButtonKind.Danger);
+        }
+
+        /// <summary>Fecha o torneio e devolve o carro do modo livre inteiro.</summary>
+        private void Close()
+        {
+            Player.build.RepairAll();
+            App.Back();
+        }
+
+        private void OpenTune()
+        {
+            App.Push(new WorkshopScreen(Player.build, null, "ACERTO · " + Tournament.Name.ToUpper(), true));
+        }
+
+        /// <summary>O desgaste (e a quebra) da puxada fica no carro até o fim do torneio.</summary>
+        private void ApplyWear(RaceResult result)
+        {
+            WearReport wear = result.Player.wear;
+            if (wear != null) Player.build.ApplyWear(wear.wearBySlot, wear.failure);
+        }
+
+        /// <summary>A peça em pior estado, para o jogador saber quanto carro ainda tem.</summary>
+        private string ConditionLine()
+        {
+            CarBuild build = Player.build;
+            int worst = -1;
+            float lowest = 2f;
+            for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
+            {
+                if (build.GetInstalled((PartSlot)i) == null) continue;
+                float condition = build.GetCondition((PartSlot)i);
+                if (condition < lowest)
+                {
+                    lowest = condition;
+                    worst = i;
+                }
+            }
+
+            if (worst < 0) return "";
+            if (lowest <= 0f) return "Carro quebrado: " + ((PartSlot)worst).ToLabel() + ". Sem conserto até o fim.";
+            if (lowest >= 0.995f) return "Carro inteiro. Sem conserto e sem troca de peças até o fim: só acerto.";
+            return "Pior peça: " + ((PartSlot)worst).ToLabel() + " em " + Mathf.RoundToInt(lowest * 100f) + "%. Sem conserto até o fim.";
         }
 
         public override void OnConfirm()
@@ -63,11 +111,12 @@ namespace RachaBrasil.Game
                     Race(null);
                     break;
                 case TournamentPhase.Eliminations:
-                    if (tournament.PlayerMatch != null) Race(tournament.PlayerOpponent);
-                    else WatchRound();
+                    if (tournament.PlayerMatch == null) WatchRound();
+                    else if (Player.build.HasBrokenPart) Forfeit();
+                    else Race(tournament.PlayerOpponent);
                     break;
                 default:
-                    App.Back();
+                    Close();
                     break;
             }
         }
@@ -77,6 +126,10 @@ namespace RachaBrasil.Game
             RaceSetup setup = RaceSetup.Create(tournament.track, tournament.distance, Player.build,
                 opponent != null ? opponent.build : null, opponent != null ? opponent.driver : null, App.NextSeed());
             setup.mode = GameMode.CorridaRapida;
+            setup.openClass = true;
+            setup.category = RaceCategory.Livre;
+            setup.classLabel = Tournament.ClassLabel;
+            setup.wearsCar = true;
             setup.playerName = Player.name;
             if (opponent != null) setup.opponentName = opponent.name;
             App.ApplyRaceSettings(setup);
@@ -92,8 +145,26 @@ namespace RachaBrasil.Game
             else App.Push(RaceScreen.ForTournament(setup, OnHeatRun));
         }
 
+        /// <summary>Carro quebrado e sem conserto: o adversário passa sem correr.</summary>
+        private void Forfeit()
+        {
+            TournamentEntry opponent = tournament.PlayerOpponent;
+            string round = tournament.CurrentRoundName.ToLower();
+            tournament.ForfeitPlayerMatch();
+            tournament.SimulateRound();
+            if (tournament.Phase == TournamentPhase.Finished)
+            {
+                SayChampion();
+                return;
+            }
+
+            message = "Seu carro não alinhou na " + round + ": " + opponent.name + " passou por W.O. Dá para ver como o torneio termina.";
+            messageColor = UiTheme.Red;
+        }
+
         private void OnQualified(RaceResult result)
         {
+            ApplyWear(result);
             LaneResult mine = result.Player;
             bool timed = mine.finished && mine.elapsedTime >= 0f;
             tournament.SetPlayerQualifying(timed ? mine.elapsedTime : -1f);
@@ -107,6 +178,7 @@ namespace RachaBrasil.Game
 
         private void OnHeatRun(RaceResult result)
         {
+            ApplyWear(result);
             TournamentEntry opponent = tournament.PlayerOpponent;
             string round = tournament.CurrentRoundName.ToLower();
             tournament.ReportPlayerMatch(result);
@@ -167,10 +239,17 @@ namespace RachaBrasil.Game
                 case TournamentPhase.Qualifying:
                     return "TOMADA DE TEMPO";
                 case TournamentPhase.Eliminations:
-                    return (tournament.PlayerMatch != null ? "CORRER: " : "VER: ") + tournament.CurrentRoundName.ToUpper();
+                    if (tournament.PlayerMatch == null) return "VER: " + ShortRound();
+                    return Player.build.HasBrokenPart ? "W.O.: CARRO QUEBRADO" : "CORRER: " + ShortRound();
                 default:
-                    return "FECHAR O TORNEIO";
+                    return "FECHAR";
             }
+        }
+
+        private string ShortRound()
+        {
+            string name = tournament.CurrentRoundName.ToUpper();
+            return name.Replace(" DE FINAL", "");
         }
 
         // =====================================================================
@@ -179,8 +258,8 @@ namespace RachaBrasil.Game
 
         public override void Draw()
         {
-            App.Header("TORNEIO", tournament.track.displayName + " · " + tournament.distance.ToLabel() + " · " +
-                                  tournament.entries.Count + " carros · rivais: " + fieldLabel);
+            App.Header(Tournament.Name.ToUpper(), tournament.track.displayName + " · " + tournament.distance.ToLabel() + " · " +
+                                  tournament.entries.Count + " pilotos · mata-mata · rivais: " + fieldLabel);
             Rect area = ContentArea;
             float leftWidth = Mathf.Clamp(area.width * 0.34f, 320f, 420f);
             DrawStandings(new Rect(area.x, area.y, leftWidth, area.height));
@@ -192,24 +271,26 @@ namespace RachaBrasil.Game
             Rect inner = Ui.Panel(rect, "CLASSIFICAÇÃO");
             bool large = UiScale.Large;
             float buttonHeight = large ? 64f : 56f;
-            float messageHeight = Mathf.Min(Ui.TextHeight(message, 14, inner.width, false), 80f);
-            float footer = buttonHeight + messageHeight + 22f;
+            string condition = ConditionLine();
+            float messageHeight = Mathf.Min(Ui.TextHeight(message, 13, inner.width, false), 70f);
+            float footer = buttonHeight + messageHeight + 46f;
 
             List<TournamentEntry> order = tournament.Standings();
             float y = inner.y - 4f;
-            float rowHeight = Mathf.Clamp((rect.yMax - footer - y) / order.Count, 26f, 46f);
+            float rowHeight = Mathf.Min((rect.yMax - footer - y) / order.Count, 46f);
             bool compact = rowHeight < 36f;
+            int rowFont = rowHeight < 24f ? 12 : 14;
             for (int i = 0; i < order.Count; i++)
             {
                 TournamentEntry entry = order[i];
-                var row = new Rect(inner.x, y, inner.width, rowHeight - 4f);
+                var row = new Rect(inner.x, y, inner.width, rowHeight - (compact ? 2f : 4f));
                 bool champion = tournament.Champion >= 0 && tournament.entries[tournament.Champion] == entry;
                 Ui.Box(row, champion ? UiTheme.WithAlpha(UiTheme.Yellow, 0.18f) : (entry.isPlayer ? UiTheme.PanelLight : UiTheme.PanelDark));
                 if (entry.isPlayer) Ui.Box(new Rect(row.x, row.y, 4f, row.height), PlayerColor);
 
                 Color nameColor = entry.eliminated ? UiTheme.TextFaint : (entry.isPlayer ? PlayerColor : UiTheme.Text);
                 Color dim = entry.eliminated ? UiTheme.TextFaint : UiTheme.TextDim;
-                Ui.Label(new Rect(row.x + 10f, row.y, 34f, row.height), (i + 1) + "º", 15, dim);
+                Ui.Label(new Rect(row.x + 10f, row.y, 34f, row.height), (i + 1) + "º", compact ? rowFont : 15, dim);
 
                 float timeWidth = 84f;
                 float textX = row.x + 46f;
@@ -217,7 +298,8 @@ namespace RachaBrasil.Game
                 string car = entry.build.car.displayName;
                 if (compact)
                 {
-                    Ui.Label(new Rect(textX, row.y, textWidth, row.height), Fit(entry.name + " · " + car, 14, textWidth, true), 14, nameColor);
+                    Ui.Label(new Rect(textX, row.y, textWidth, row.height), Fit(entry.name + " · " + car, rowFont, textWidth, true), rowFont,
+                        nameColor);
                 }
                 else
                 {
@@ -229,17 +311,25 @@ namespace RachaBrasil.Game
                 string time = entry.qualifyTime >= 0f
                     ? TimeSlip.Number(entry.qualifyTime, 3)
                     : (entry.isPlayer && tournament.Phase == TournamentPhase.Qualifying ? "falta correr" : "sem tempo");
-                Ui.Label(new Rect(row.xMax - timeWidth - 8f, row.y, timeWidth, row.height), time, entry.qualifyTime >= 0f ? 16 : 12,
+                Ui.Label(new Rect(row.xMax - timeWidth - 8f, row.y, timeWidth, row.height), time,
+                    entry.qualifyTime >= 0f ? (compact ? rowFont : 16) : 12,
                     entry.eliminated ? UiTheme.TextFaint : UiTheme.Text, TextAnchor.MiddleRight);
                 y += rowHeight;
             }
 
-            var button = new Rect(inner.x, rect.yMax - buttonHeight - 12f, inner.width, buttonHeight);
-            Ui.Label(new Rect(inner.x, button.y - messageHeight - 8f, inner.width, messageHeight), message, 14, messageColor,
+            bool live = tournament.Phase != TournamentPhase.Finished;
+            float tuneWidth = live ? Mathf.Min(130f, inner.width * 0.34f) : 0f;
+            var button = new Rect(inner.x + (live ? tuneWidth + 8f : 0f), rect.yMax - buttonHeight - 12f,
+                inner.width - (live ? tuneWidth + 8f : 0f), buttonHeight);
+            Ui.Label(new Rect(inner.x, button.y - 26f, inner.width, 20f), Fit(condition, 12, inner.width, false), 12,
+                Player.build.HasBrokenPart ? UiTheme.Red : UiTheme.Yellow, TextAnchor.MiddleLeft, false);
+            Ui.Label(new Rect(inner.x, button.y - 30f - messageHeight, inner.width, messageHeight), message, 13, messageColor,
                 TextAnchor.LowerLeft, false);
+            if (live && Ui.Button(new Rect(inner.x, button.y, tuneWidth, buttonHeight), "ACERTO", ButtonKind.Normal, true, 15, UiIcon.Sliders))
+                OpenTune();
             UiIcon icon = tournament.Phase == TournamentPhase.Finished ? UiIcon.Check
                 : (tournament.Phase == TournamentPhase.Eliminations && tournament.PlayerMatch == null ? UiIcon.Play : UiIcon.Flag);
-            if (Ui.Button(button, StepLabel(), ButtonKind.Primary, true, large ? 20 : 19, icon)) NextStep();
+            if (Ui.Button(button, StepLabel(), ButtonKind.Primary, true, large ? 18 : 17, icon)) NextStep();
         }
 
         private void DrawLadder(Rect rect)
@@ -255,10 +345,11 @@ namespace RachaBrasil.Game
                     "Todo mundo faz uma puxada sozinho. O mais rápido enfrenta o mais lento, o segundo enfrenta o penúltimo, e assim " +
                     "por diante: os dois melhores só podem se encontrar na final.", 15, UiTheme.TextDim);
                 Ui.Paragraph(inner.x, ref y, inner.width,
-                    "Cada bateria vale uma vez só. Quem perde está fora; quem queima a largada ou quebra perde a bateria.", 15,
-                    UiTheme.TextDim);
+                    "Mata-mata de 16 pilotos em pista tratada, com todo tipo de tração. Cada bateria vale uma vez só: quem perde " +
+                    "está fora, e quem queima a largada ou quebra perde a bateria.", 15, UiTheme.TextDim);
                 Ui.Paragraph(inner.x, ref y, inner.width,
-                    "Como na Corrida Rápida, nada custa e nada gasta. O carro é o que estava escolhido ao entrar.", 15, UiTheme.TextDim);
+                    "Do começo ao fim não há conserto nem troca de peças: o que a puxada gastar fica gasto, e carro quebrado perde " +
+                    "por W.O. Entre as puxadas só o acerto pode mudar (botão ACERTO).", 15, UiTheme.Yellow);
                 return;
             }
 
@@ -268,7 +359,8 @@ namespace RachaBrasil.Game
             float cardWidth = Mathf.Min(280f, (inner.width - gap * (columns - 1)) / columns);
             float fieldTop = inner.y + titleHeight;
             float fieldHeight = rect.yMax - 12f - fieldTop;
-            float cardHeight = Mathf.Clamp(fieldHeight / tournament.rounds[0].Length - 10f, 44f, 64f);
+            float cardHeight = Mathf.Clamp(fieldHeight / tournament.rounds[0].Length - 8f, 34f, 64f);
+            nameFont = cardHeight < 44f ? 12 : 14;
 
             for (int r = 0; r < columns; r++)
             {
@@ -309,6 +401,9 @@ namespace RachaBrasil.Game
             }
         }
 
+        // Tamanho da letra dos cartões da chave (menor quando a primeira rodada tem oito baterias).
+        private int nameFont = 14;
+
         private void DrawMatch(Rect card, TournamentMatch match, bool current)
         {
             bool mine = match.Has(tournament.PlayerIndex);
@@ -334,10 +429,10 @@ namespace RachaBrasil.Game
             if (won) Ui.Box(new Rect(row.x, row.y + 2f, 4f, row.height - 4f), UiTheme.Green);
 
             Color color = lost ? UiTheme.TextFaint : (entry.isPlayer ? PlayerColor : UiTheme.Text);
-            float resultWidth = match.played ? 78f : 0f;
+            float resultWidth = match.played ? 62f : 0f;
             float nameWidth = row.width - 46f - resultWidth;
-            Ui.Label(new Rect(row.x + 10f, row.y, 30f, row.height), entry.seed + "º", 12, lost ? UiTheme.TextFaint : UiTheme.TextDim);
-            Ui.Label(new Rect(row.x + 40f, row.y, nameWidth, row.height), Fit(entry.name, 14, nameWidth, true), 14, color);
+            Ui.Label(new Rect(row.x + 10f, row.y, 30f, row.height), entry.seed + "º", 11, lost ? UiTheme.TextFaint : UiTheme.TextDim);
+            Ui.Label(new Rect(row.x + 38f, row.y, nameWidth, row.height), Fit(entry.name, nameFont, nameWidth, true), nameFont, color);
             if (!match.played) return;
 
             string result;
@@ -349,8 +444,10 @@ namespace RachaBrasil.Game
             }
             else if (time >= 0f) result = TimeSlip.Number(time, 3);
             else if (foul == LaneFoul.Quebrou) result = "quebrou";
+            else if (foul == LaneFoul.NaoLargou) result = "W.O.";
             else result = foul == LaneFoul.Desistiu ? "desistiu" : "—";
-            Ui.Label(new Rect(row.xMax - resultWidth - 8f, row.y, resultWidth, row.height), result, 13, resultColor, TextAnchor.MiddleRight);
+            Ui.Label(new Rect(row.xMax - resultWidth - 8f, row.y, resultWidth, row.height), result, nameFont - 1, resultColor,
+                TextAnchor.MiddleRight);
         }
 
         /// <summary>Corta o texto com reticências para caber.</summary>

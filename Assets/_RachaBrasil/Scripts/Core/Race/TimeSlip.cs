@@ -70,7 +70,8 @@ namespace RachaBrasil.Race
             {
                 trackName = setup.track != null ? setup.track.displayName : "",
                 distanceLabel = setup.distance.ToLabel(),
-                categoryLabel = setup.track != null ? CategoryRules.ResolveCategory(setup.track, setup.category).ToLabel() : "",
+                categoryLabel = setup.classLabel ??
+                                (setup.track != null ? CategoryRules.ResolveCategory(setup.track, setup.category).ToLabel() : ""),
                 dateText = dateText,
                 number = number,
                 leftDriver = mine.driverName,
