@@ -326,8 +326,13 @@ namespace RachaBrasil.Game
                 TextAnchor.MiddleCenter);
 
             bool editing = page == Page.Table || page == Page.Params;
-            string state = editing ? (dirty ? "● NÃO SALVO" : "● SALVO") : (Ecu.IsDefault ? "MAPA PADRÃO" : "MAPA PRÓPRIO");
-            Color stateColor = editing ? (dirty ? UiTheme.Orange : UiTheme.Green) : (Ecu.IsDefault ? UiTheme.TextFaint : UiTheme.Blue);
+            Color stateColor;
+            string state = PreparerOffer.MapBadge(workshop, out stateColor);
+            if (editing)
+            {
+                state = dirty ? "● NÃO SALVO" : "● SALVO";
+                stateColor = dirty ? UiTheme.Orange : UiTheme.Green;
+            }
             Ui.Label(new Rect(status.xMax - 170f, status.y, 158f, status.height), state, 12, stateColor, TextAnchor.MiddleRight);
 
             return new Rect(screen.x + 14f, status.yMax + 12f, screen.width - 28f, screen.height - status.height - 24f);
@@ -383,9 +388,15 @@ namespace RachaBrasil.Game
             float y = rect.yMax - footer + 8f;
             string tierText = workshop.Limits.HasAdvancedEcu
                 ? "Módulo completo: todas as funções liberadas."
-                : "Módulo básico: compensações por tempo e pressão por marcha só no módulo completo.";
-            Ui.Label(new Rect(rect.x, y, rect.width - 300f, 44f), tierText, 12, UiTheme.TextFaint, TextAnchor.MiddleLeft, false);
-            if (Ui.Button(new Rect(rect.xMax - 286f, y, 286f, 44f), "GERAR MAPA PADRÃO", ButtonKind.Normal, !Ecu.IsDefault, 14))
+                : "Módulo básico: sem compensações por tempo e pressão por marcha.";
+            const float defaultWidth = 220f;
+            const float preparerWidth = 340f;
+            Ui.Label(new Rect(rect.x, y, rect.width - defaultWidth - preparerWidth - 24f, 44f), tierText, 12, UiTheme.TextFaint,
+                TextAnchor.MiddleLeft, false);
+            if (Ui.Button(new Rect(rect.xMax - defaultWidth - preparerWidth - 12f, y, preparerWidth, 44f), PreparerOffer.ButtonLabel(workshop),
+                    ButtonKind.Primary, PreparerOffer.Available(workshop), 14))
+                PreparerOffer.Open(App, workshop);
+            if (Ui.Button(new Rect(rect.xMax - defaultWidth, y, defaultWidth, 44f), "GERAR MAPA PADRÃO", ButtonKind.Normal, !Ecu.IsDefault, 14))
             {
                 App.Confirm("Gerar o mapa padrão?",
                     "O módulo gera um mapa seguro para as peças montadas: rico e com ponto atrasado, rende no máximo 80% do que o " +

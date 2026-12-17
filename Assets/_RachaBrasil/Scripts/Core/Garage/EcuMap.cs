@@ -66,6 +66,13 @@ namespace RachaBrasil.Garage
         /// </summary>
         public const float DefaultMapPerformance = 0.80f;
 
+        /// <summary>
+        /// Quanto o mapa do preparador rende, no mínimo, do que o motor entrega com o mapa acertado, em
+        /// cada giro do eixo. O 1% que fica é a folga dele: mistura um pouco mais rica e ponto um pouco
+        /// mais atrasado que o limite.
+        /// </summary>
+        public const float PreparerMapPerformance = 0.99f;
+
         /// <summary>Lambda em carga total do mapa padrão gerado: bem rico, para não arriscar o motor.</summary>
         public const float DefaultMapLambda = 0.70f;
 
@@ -80,6 +87,9 @@ namespace RachaBrasil.Garage
         [Tooltip("Mapa padrão de ignição que o módulo gerou para o motor (graus sobre o ponto de referência). " +
                  "Vazio = sem mapa base.")]
         public float[] baseIgnitionByRpmDeg;
+
+        [Tooltip("Peças, combustível, pressão e corte para os quais o preparador fez o mapa (vazio = mapa não é do preparador).")]
+        public string preparerSignature = "";
 
         [Tooltip("Mapa principal de injeção por rotação: compensação sobre o mapa padrão (%). + = mais rico.")]
         public float[] fuelByRpmPct;
@@ -134,6 +144,7 @@ namespace RachaBrasil.Garage
         public void ResetToDefault(int gearCount)
         {
             generated = true;
+            preparerSignature = "";
             fuelByRpmPct = new float[RpmPoints];
             fuelByBoostPct = new float[BoostPoints];
             ignitionByRpmDeg = new float[RpmPoints];
@@ -199,6 +210,7 @@ namespace RachaBrasil.Garage
         /// </summary>
         public void Sanitize(int gearCount)
         {
+            if (preparerSignature == null) preparerSignature = "";
             // O JsonUtility devolve vetor vazio no lugar de nulo: mapa base vazio = sem mapa base.
             if (baseFuelByRpmPct == null || baseFuelByRpmPct.Length == 0 ||
                 baseIgnitionByRpmDeg == null || baseIgnitionByRpmDeg.Length == 0)

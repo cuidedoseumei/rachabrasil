@@ -1215,18 +1215,23 @@ namespace RachaBrasil.Game
         {
             Ui.Box(rect, limits.HasEcu ? new Color(0.20f, 0.10f, 0.10f, 1f) : UiTheme.Panel);
             Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), limits.HasEcu ? UiTheme.Red : UiTheme.Line);
-            float textWidth = rect.width - 300f;
+            const float mapsWidth = 220f;
+            const float preparerWidth = 300f;
+            float textWidth = rect.width - (limits.HasEcu ? mapsWidth + preparerWidth + 36f : 300f);
             if (limits.HasEcu)
             {
                 EcuMap ecu = workshop.Ecu;
                 Ui.Label(new Rect(rect.x + 18f, rect.y + 6f, textWidth, 24f), "INJEÇÃO PROGRAMÁVEL", 16, UiTheme.Text);
                 Ui.Label(new Rect(rect.x + 18f, rect.y + 30f, textWidth, 24f),
-                    (ecu.IsDefault ? "Mapa padrão. " : "Mapa próprio. ") +
+                    PreparerOffer.MapState(workshop) + " " +
                     (limits.HasAdvancedEcu
                         ? "Injeção, ignição, 2-step, compensações por tempo, pressão por marcha e shift light."
                         : "Injeção, ignição, 2-step, pressão de largada e shift light."), 12, UiTheme.TextDim, TextAnchor.MiddleLeft,
                     false);
-                if (Ui.Button(new Rect(rect.xMax - 282f, rect.y + 7f, 270f, rect.height - 14f), "ABRIR OS MAPAS", ButtonKind.Primary, true, 15, icon: UiIcon.Chip))
+                if (Ui.Button(new Rect(rect.xMax - mapsWidth - preparerWidth - 20f, rect.y + 7f, preparerWidth, rect.height - 14f),
+                        PreparerOffer.ButtonLabel(workshop), ButtonKind.Normal, PreparerOffer.Available(workshop), 13))
+                    PreparerOffer.Open(App, workshop);
+                if (Ui.Button(new Rect(rect.xMax - mapsWidth - 12f, rect.y + 7f, mapsWidth, rect.height - 14f), "ABRIR OS MAPAS", ButtonKind.Primary, true, 15, icon: UiIcon.Chip))
                     App.Push(new EcuScreen(workshop));
             }
             else

@@ -21,6 +21,31 @@ namespace RachaBrasil.Career
         /// <summary>Pintura do carro inteiro na funilaria (carreira; no modo livre é de graça).</summary>
         public const int PaintJobPrice = 1200;
 
+        /// <summary>Acerto do preparador: o mais barato (carro fraco e simples) e o mais caro.</summary>
+        public const int PreparerMinPrice = 1000;
+        public const int PreparerMaxPrice = 20000;
+        /// <summary>Quanto cada cv acima de 100 (com o mapa acertado) soma ao acerto do preparador.</summary>
+        public const float PreparerPricePerCv = 12f;
+        /// <summary>Multiplicadores de complexidade do acerto do preparador.</summary>
+        public const float PreparerTurboFactor = 1.25f;
+        public const float PreparerTwinTurboFactor = 1.10f;
+        public const float PreparerMethanolFactor = 1.15f;
+        public const float PreparerNitromethaneFactor = 1.40f;
+        public const float PreparerAdvancedEcuFactor = 1.10f;
+        public const float PreparerSpecialPartFactor = 1.05f;
+
+        /// <summary>
+        /// Preço do acerto do preparador: R$ 1.000 mais <see cref="PreparerPricePerCv"/> por cv acima de 100,
+        /// vezes a complexidade, arredondado a R$ 100, entre <see cref="PreparerMinPrice"/> e
+        /// <see cref="PreparerMaxPrice"/>.
+        /// </summary>
+        public static int PreparerTunePrice(float tunedPowerCv, float complexity)
+        {
+            float price = (PreparerMinPrice + PreparerPricePerCv * Mathf.Max(0f, tunedPowerCv - 100f)) * Mathf.Max(1f, complexity);
+            int rounded = Mathf.RoundToInt(price / 100f) * 100;
+            return Mathf.Clamp(rounded, PreparerMinPrice, PreparerMaxPrice);
+        }
+
         /// <summary>Bico na oficina do Seu Zé: só aparece quando o dinheiro está abaixo do limite.</summary>
         public const int OddJobPay = 400;
         public const int OddJobMoneyLimit = 800;

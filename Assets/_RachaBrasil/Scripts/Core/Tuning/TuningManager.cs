@@ -24,6 +24,22 @@ namespace RachaBrasil.Tuning
         public bool allowsTireWidth;
     }
 
+    /// <summary>Orçamento do acerto do preparador: preço, o porquê do preço e o carro antes e depois.</summary>
+    public sealed class PreparerQuote
+    {
+        /// <summary>Preço (0 no modo livre).</summary>
+        public int price;
+        /// <summary>Preço na carreira (mostrado também no modo livre, para referência).</summary>
+        public int careerPrice;
+        /// <summary>Potência com o mapa do preparador, que entra no preço.</summary>
+        public float tunedPowerCv;
+        /// <summary>O que deixa o projeto mais complexo (e mais caro), em pt-BR. Vazio = projeto simples.</summary>
+        public List<string> complexity = new List<string>();
+        public float complexityFactor = 1f;
+        /// <summary>O carro como está e com o mapa do preparador.</summary>
+        public BuildComparison comparison;
+    }
+
     /// <summary>Antes e depois de uma mudança: o que a oficina mostra antes de o jogador gastar.</summary>
     public sealed class BuildComparison
     {
@@ -759,6 +775,133 @@ namespace RachaBrasil.Tuning
         {
             TuningRules.ClampTune(Build);
             Invalidate();
+        }
+
+        // =====================================================================
+        //  ACERTO DO PREPARADOR
+        // =====================================================================
+
+        private PreparerQuote preparerQuote;
+        private int preparerQuoteAt = -1;
+
+        /// <summary>
+        /// Orçamento do preparador para o carro como está (null sem injeção programável). Recalculado só
+        /// quando o carro muda.
+        /// </summary>
+        public PreparerQuote PreparerQuote
+        {
+            get
+            {
+                if (!Limits.HasEcu) return null;
+                if (preparerQuote == null || preparerQuoteAt != changeCount)
+                {
+                    preparerQuote = MakePreparerQuote();
+                    preparerQuoteAt = changeCount;
+                }
+
+                return preparerQuote;
+            }
+        }
+
+        /// <summary>O mapa no carro é do preparador e foi feito para o carro como está.</summary>
+        public bool HasCurrentPreparerMap
+        {
+            get { return CarPhysicsCalculator.HasCurrentPreparerMap(Build); }
+        }
+
+        /// <summary>O mapa no carro é do preparador, mas o carro mudou depois (peças, combustível, pressão ou corte).</summary>
+        public bool HasOutdatedPreparerMap
+        {
+            get { return CarPhysicsCalculator.HasOutdatedPreparerMap(Build); }
+        }
+
+        /// <summary>
+        /// Paga o preparador, que analisa as peças montadas e grava nos mapas de injeção e ignição um
+        /// acerto com 99% do que o motor dá (<see cref="CarPhysicsCalculator.GeneratePreparerEcuMap"/>).
+        /// </summary>
+        public bool HirePreparer(out string reason)
+        {
+            reason = null;
+            PreparerQuote quote = PreparerQuote;
+            if (quote == null)
+            {
+                reason = "Precisa de injeção programável.";
+                return false;
+            }
+
+            if (HasCurrentPreparerMap)
+            {
+                reason = "O mapa do preparador já está feito para este carro.";
+                return false;
+            }
+
+            if (!Pay(quote.price, out reason)) return false;
+            PreparerTune(Build);
+            ApplyTune();
+            ReviewAutoTune();
+            return true;
+        }
+
+        /// <summary>
+        /// O serviço do preparador: o mapa com 99% e, com mais potência, a largada de novo (giro do
+        /// two-step, pressão de largada e embreagem), como em ACERTAR A LARGADA.
+        /// </summary>
+        private void PreparerTune(CarBuild build)
+        {
+            CarPhysicsCalculator.GeneratePreparerEcuMap(build);
+            if (TuningRules.HasTwoStep(build) || TuningRules.GetLimits(build).canEditClutch)
+                BuildPresets.TuneLaunch(build, referenceTrack, referenceDistance);
+        }
+
+        private PreparerQuote MakePreparerQuote()
+        {
+            CarBuild copy = Build.Clone();
+            PreparerTune(copy);
+            var quote = new PreparerQuote { comparison = new BuildComparison { before = Summary, after = Evaluate(copy) } };
+            quote.tunedPowerCv = quote.comparison.after.dyno.peakPowerCv;
+
+            PartData turbo = Build.GetPart(PartSlot.Turbina);
+            if (Build.HasTurbo)
+            {
+                bool twin = turbo != null && turbo.turboCount >= 2;
+                quote.complexityFactor *= EconomyRules.PreparerTurboFactor;
+                if (twin) quote.complexityFactor *= EconomyRules.PreparerTwinTurboFactor;
+                quote.complexity.Add(twin ? "biturbo" : "turbo");
+            }
+
+            if (Build.fuel == FuelType.Metanol)
+            {
+                quote.complexityFactor *= EconomyRules.PreparerMethanolFactor;
+                quote.complexity.Add("metanol");
+            }
+            else if (Build.fuel == FuelType.Nitrometano)
+            {
+                quote.complexityFactor *= EconomyRules.PreparerNitromethaneFactor;
+                quote.complexity.Add("nitrometano");
+            }
+
+            if (Limits.HasAdvancedEcu)
+            {
+                quote.complexityFactor *= EconomyRules.PreparerAdvancedEcuFactor;
+                quote.complexity.Add("módulo completo");
+            }
+
+            int special = 0;
+            for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
+            {
+                PartData part = Build.GetPart((PartSlot)i);
+                if (part != null && part.IsSpecialOrder) special++;
+            }
+
+            if (special > 0)
+            {
+                quote.complexityFactor *= Mathf.Pow(EconomyRules.PreparerSpecialPartFactor, special);
+                quote.complexity.Add(special == 1 ? "1 peça sob medida" : special + " peças sob medida");
+            }
+
+            quote.careerPrice = EconomyRules.PreparerTunePrice(quote.tunedPowerCv, quote.complexityFactor);
+            quote.price = IsSandbox ? 0 : quote.careerPrice;
+            return quote;
         }
 
         // =====================================================================

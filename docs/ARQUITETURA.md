@@ -101,6 +101,7 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 | `CarPhysicsCalculator.Simulation.cs` | `CreateRunState` + `Step` (um passo da puxada, usado em tempo real), piloto automático, `SimulateRun` (puxada inteira: IA, previsão, fantasma). |
 | `CarPhysicsCalculator.Reliability.cs` | Risco de quebra por causa, sorteio determinístico, `EstimateBreakdown`, `ComputeWear`. |
 | `CarPhysicsCalculator.Ecu.cs` | Os mapas da injeção programável (seção 5.8): mistura (lambda), ponto total, compensações por tempo, corte progressivo, calor do 2-step, `ReadEcu` (a leitura que a tela dos mapas mostra). |
+| `CarPhysicsCalculator.Preparer.cs` | O mapa do preparador (seção 5.10): `GeneratePreparerEcuMap` (99% do mapa acertado, com mais folga até a detonação), `PreparerSignature` e `HasCurrentPreparerMap`/`HasOutdatedPreparerMap`. |
 | `CarPhysicsCalculator.Datalog.cs` | O datalogger (seção 5.9): `ReadLogSample` (os canais de um instante da puxada) e `SimulateRunLog` (puxada simulada já gravada). |
 | `RunLog.cs` | `RunLog` (a gravação: amostras, marcas, resultado), `RunLogger` (grava durante a puxada, 50 vezes por segundo), `RunLogAnalysis` (as leituras em pt-BR: pobre, rico, detonação, bicos, patinou, corte, empinou) e `RunLogBook` (as últimas 6 gravações de cada carro, só enquanto o jogo está aberto). |
 | `CarPhysicsCalculator.Diagnostics.cs` | `Diagnose` (avisos da oficina em pt-BR) e `Evaluate` (resumo completo para a UI). |
@@ -151,7 +152,7 @@ As regras da corrida, sem cena e sem MonoBehaviour (seção 6).
 | Arquivo | Responsabilidade |
 |---------|------------------|
 | `PartInsight.cs` | O painel técnico de cada categoria na oficina: a ficha da peça montada (medidas, taxa, cilindrada, vazão, capacidade...) e barras de quanto o carro usa dela (torque no miolo, pressão no motor, bicos, bomba, turbina, transmissão, corte × giro seguro). |
-| `TuningManager.cs` | Uma sessão de oficina sobre um `CarBuild`. Com `PlayerProfile` é a carreira (cobra, guarda a peça tirada, vende usada, conserta); sem perfil é o modo livre (tudo de graça, nada gasta). `GetOffers(slot)` lista as peças com preço e motivo de bloqueio (`GetOffer(peça)` uma só); `GetTireWidths`/`GetTireSize` dão as larguras de pneu à venda e o pneu na largura escolhida; `CanFit` confere a montagem do motor antes de montar; `AllowsSpecialOrder`/`GetSpecialOrder`/`SimulateSpecialOrder`/`BuySpecialOrder` são a encomenda sob medida (com a simulação da montagem); `Preview(peça ou combustível)` devolve um `BuildComparison` (cv, kgfm, tempo e risco antes/depois) sem mexer no carro; `Set*` são o acerto (Nível 2), sempre dentro de `Limits`; `AutoTuneLaunch` acerta o giro do two-step e, com turbina e injeção programável, a pressão de largada e a rampa (e diz se largar sem two-step é melhor); montar a peça que traz o two-step, a pressão de largada ou a embreagem deslizante já acerta a largada; todo acerto automático tem a margem de `TuneSafety`, e o que ficou sem margem vai em `AutoTuneIssues` (e no topo dos avisos de `Summary`) até a próxima mudança no carro; `Ecu`/`ApplyEcu`/`ResetEcu` editam os mapas da injeção e `SnapshotTune`/`RestoreTune` dão o "cancelar" da tela dos mapas; `Repair`/`RepairAll`; `Summary` é o `PerformanceSummary` do carro na pista de referência; o evento `Changed` avisa a tela. |
+| `TuningManager.cs` | Uma sessão de oficina sobre um `CarBuild`. Com `PlayerProfile` é a carreira (cobra, guarda a peça tirada, vende usada, conserta); sem perfil é o modo livre (tudo de graça, nada gasta). `GetOffers(slot)` lista as peças com preço e motivo de bloqueio (`GetOffer(peça)` uma só); `GetTireWidths`/`GetTireSize` dão as larguras de pneu à venda e o pneu na largura escolhida; `CanFit` confere a montagem do motor antes de montar; `AllowsSpecialOrder`/`GetSpecialOrder`/`SimulateSpecialOrder`/`BuySpecialOrder` são a encomenda sob medida (com a simulação da montagem); `Preview(peça ou combustível)` devolve um `BuildComparison` (cv, kgfm, tempo e risco antes/depois) sem mexer no carro; `Set*` são o acerto (Nível 2), sempre dentro de `Limits`; `AutoTuneLaunch` acerta o giro do two-step e, com turbina e injeção programável, a pressão de largada e a rampa (e diz se largar sem two-step é melhor); montar a peça que traz o two-step, a pressão de largada ou a embreagem deslizante já acerta a largada; todo acerto automático tem a margem de `TuneSafety`, e o que ficou sem margem vai em `AutoTuneIssues` (e no topo dos avisos de `Summary`) até a próxima mudança no carro; `Ecu`/`ApplyEcu`/`ResetEcu` editam os mapas da injeção; `PreparerQuote`/`HirePreparer` são o acerto do preparador (orçamento com antes e depois, cobrança, mapa de 99% e largada acertada de novo) e `SnapshotTune`/`RestoreTune` dão o "cancelar" da tela dos mapas; `Repair`/`RepairAll`; `Summary` é o `PerformanceSummary` do carro na pista de referência; o evento `Changed` avisa a tela. |
 
 ### 3.6 Carreira — `Scripts/Core/Career` (namespace `RachaBrasil.Career`)
 
@@ -227,6 +228,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `Tests/EditMode/SoundSynthTests.cs` | 12 testes do som: duração, pico e volume de cada efeito, laços sem estalo na emenda, motor com número inteiro de ciclos, faixa de frequência audível em alto-falante pequeno, mistura do motor. |
 | `Tests/EditMode/RecordedEngineSoundTests.cs` | Laços de motor gerados por carro: escolha entre som original e esportivo, leitura do WAV, e cada arquivo de `Resources/Audio/Motores` presente, no giro certo e sem estalo na emenda. |
 | `Tests/EditMode/EcuMapTests.cs` | 17 testes dos mapas da injeção: mapa padrão não muda nada, injeção original ignora os mapas, mistura pobre/rica, ponto por rotação e por pressão, calor do 2-step, compensações por tempo, pressão por marcha, shift light, save. |
+| `Tests/EditMode/PreparerTests.cs` | 13 testes do preparador: 99% do acertado em cada giro sem detonar, mais folga que o mapa no limite, mais rápido que o mapa padrão, largada acertada de novo nos bólidos, o resto do acerto fica, preço de R$ 1.000 a R$ 20.000, cobrança na carreira, grátis no modo livre, mapa desatualizado quando o carro muda, save. |
 | `Tests/EditMode/DataloggerTests.cs` | 13 testes do datalogger: gravar não muda a puxada, 50 amostras por segundo desde o 2-step, marcas, canais iguais à leitura da injeção, atraso do 2-step, mapa pobre, carro original, livro de gravações e as leituras. |
 | `Tests/EditMode/TestGarage.cs` | Atalhos para montar carros nos testes. |
 
@@ -762,6 +764,30 @@ marcha, aceleração e temperatura do pneu, 50 vezes por segundo, e as faixas do
   amostras de troca de marcha não contam para mistura, ponto e bicos.
 - O ponto do canal é o ponto total aproximado (`EcuMap.ReferenceIgnitionDeg` + mapa); a tela dos mapas
   usa a mesma referência no gráfico de ignição.
+
+### 5.10 Acerto do preparador (`CarPhysicsCalculator.Preparer.cs`, `TuningManager.HirePreparer`)
+
+Serviço pago da oficina para quem tem injeção programável e não quer acertar os mapas sozinho.
+
+- **O mapa.** Em cada giro do eixo, o preparador parte do mapa acertado (`BestEcuTorqueKgfm`) e
+  procura, entre as misturas um pouco mais ricas e os pontos um pouco mais atrasados, o que rende pelo
+  menos 99% (`EcuMap.PreparerMapPerformance`) com a maior folga até a detonação. Grava isso nos mapas
+  de injeção e ignição por rotação, como diferença sobre o mapa padrão (que continua por baixo), e
+  zera as compensações por pressão. 2-step, compensações por tempo, pressão por marcha, shift light,
+  corte e pressão do turbo não mudam.
+- **A largada.** Com mais potência, a largada antiga patina: o serviço também roda o acerto de
+  largada (`BuildPresets.TuneLaunch`: giro do two-step, pressão de largada, embreagem), com a margem
+  de `TuneSafety`.
+- **O preço** (`EconomyRules.PreparerTunePrice`): R$ 1.000 + R$ 12 por cv acima de 100 (potência com
+  o mapa do preparador), vezes a complexidade (turbo ×1,25, biturbo ×1,10 a mais, metanol ×1,15,
+  nitrometano ×1,40, módulo completo ×1,10, ×1,05 por peça sob medida), arredondado a R$ 100, entre
+  R$ 1.000 e R$ 20.000. No modo livre é de graça (o orçamento mostra o preço da carreira).
+- **O orçamento** (`PreparerQuote`) mostra o carro antes e depois (cv e tempo na pista de referência)
+  antes de pagar.
+- **Mapa desatualizado.** `EcuMap.preparerSignature` guarda as peças, o combustível, a pressão e o
+  corte para os quais o mapa foi feito. Se algum muda, a oficina avisa ("PREPARADOR: CARRO MUDOU") e o
+  botão vira REFAZER ACERTO. Com o mapa em dia, o botão fica desligado (MAPA DO PREPARADOR OK).
+  Gerar o mapa padrão tira o mapa do preparador.
 
 ## 6. A corrida (Etapa 2)
 
