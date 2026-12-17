@@ -461,6 +461,40 @@ namespace RachaBrasil.Game
             Label(rect, text, size, color, anchor);
         }
 
+        /// <summary>
+        /// Texto com marcação de cor do IMGUI (&lt;color=#rrggbbaa&gt;...&lt;/color&gt;). As cores vêm das
+        /// marcas; o texto sem marca sai em <paramref name="color"/>.
+        /// </summary>
+        public void RichLabel(Rect rect, string text, int size, Color color, TextAnchor anchor = TextAnchor.UpperLeft, bool bold = true)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            GUIStyle style = StyleFor(size, bold, false);
+            bool rich = style.richText;
+            style.richText = true;
+            style.alignment = anchor;
+            Color previousColor = GUI.color;
+            Color previousText = style.normal.textColor;
+            GUI.color = Color.white;
+            style.normal.textColor = color;
+            GUI.Label(rect, text, style);
+            style.normal.textColor = previousText;
+            GUI.color = previousColor;
+            style.richText = rich;
+        }
+
+        /// <summary>Altura de um texto com marcação de cor (as marcas não contam como letras).</summary>
+        public float RichTextHeight(string text, int size, float width, bool bold = true)
+        {
+            if (string.IsNullOrEmpty(text)) return 0f;
+            GUIStyle style = StyleFor(size, bold, false);
+            bool rich = style.richText;
+            style.richText = true;
+            content.text = text;
+            float height = style.CalcHeight(content, width);
+            style.richText = rich;
+            return height;
+        }
+
         /// <summary>Altura que o texto ocupa quebrando as linhas nessa largura.</summary>
         public float TextHeight(string text, int size, float width, bool bold = true)
         {

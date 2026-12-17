@@ -62,8 +62,10 @@ namespace RachaBrasil.Game
             if (MenuButton(new Rect(left, y, columnWidth, height), Profile == null ? "CARREIRA" : "CONTINUAR CARREIRA", careerLine,
                     ButtonKind.Primary, UiIcon.Trophy))
             {
-                if (Profile == null) App.Push(new NewCareerScreen());
-                else App.Push(new CareerHubScreen());
+                if (Profile != null) App.Push(new CareerHubScreen());
+                else if (!Settings.tutorialDone)
+                    App.Push(RaceScreen.ForTutorial(() => App.Replace(new NewCareerScreen()), "COMEÇAR A CARREIRA"));
+                else App.Push(new NewCareerScreen());
             }
 
             y += height + gap;
@@ -252,7 +254,7 @@ namespace RachaBrasil.Game
             var view = new Rect(area.x + (area.width - width) * 0.5f, area.y, width, area.height);
             GameSettings settings = Settings;
 
-            Ui.BeginScroll(view, ref scroll, 950f);
+            Ui.BeginScroll(view, ref scroll, 1040f);
             float y = 0f;
             float w = view.width - 12f;
 
@@ -263,6 +265,12 @@ namespace RachaBrasil.Game
             Note(ref y, w, "Mostra no painel o giro em que o seu carro sai melhor com o pneu daquela puxada.");
             settings.proTree = Ui.Toggle(new Rect(0f, y, w, 50f), "Pinheirinho Pro (os três amarelos juntos)", settings.proTree);
             Note(ref y, w, "Vale nas pistas oficiais. Na No Prep a largada é sempre na lanterna.");
+
+            Ui.Box(new Rect(0f, y, w, 60f), UiTheme.Panel);
+            Ui.Label(new Rect(14f, y, w - 260f, 60f), "Tutorial: uma corrida guiada, do burnout à chegada", 16, UiTheme.Text);
+            if (Ui.Button(new Rect(w - 230f, y + 8f, 220f, 44f), "VER O TUTORIAL", ButtonKind.Normal, true, 15, UiIcon.Flag))
+                App.Push(RaceScreen.ForTutorial(null, "VOLTAR ÀS OPÇÕES"));
+            y += 68f;
 
             Section(ref y, w, "SOM");
             Volume(y, w, "Volume dos efeitos", ref settings.sfxVolume);
