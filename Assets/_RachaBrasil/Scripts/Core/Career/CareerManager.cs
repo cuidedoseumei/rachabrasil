@@ -494,6 +494,72 @@ namespace RachaBrasil.Career
         }
 
         // =====================================================================
+        //  EVENTOS ESPECIAIS (Apocalipse e Meia Milha)
+        // =====================================================================
+
+        /// <summary>O carro selecionado pode se inscrever num evento especial? Confere carro inteiro, pista e dinheiro.</summary>
+        public bool CanEnterSpecial(TrackData track, RaceDistance distance, int entryFee, out string reason)
+        {
+            CarBuild build = Profile.ActiveCar;
+            if (build == null)
+            {
+                reason = "Você ainda não tem carro. Passe na concessionária.";
+                return false;
+            }
+
+            if (!CategoryRules.CanEnterOpen(build, track, distance, out reason)) return false;
+            if (Profile.money < entryFee)
+            {
+                reason = "A inscrição custa " + EconomyRules.Money(entryFee) + ". Faltam " +
+                         EconomyRules.Money(entryFee - Profile.money) + ".";
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>Cobra a inscrição do evento especial e conta a participação.</summary>
+        public void EnterSpecial(string eventId, int entryFee)
+        {
+            Spend(entryFee);
+            Profile.GetProgress(eventId, true).attempts++;
+        }
+
+        /// <summary>
+        /// Fecha uma puxada de evento especial: o desgaste e a quebra ficam no carro, e a puxada entra
+        /// nas estatísticas e nos recordes. O dinheiro só sai no fim do evento.
+        /// </summary>
+        /// <param name="heat">Puxada contra adversário (conta vitória ou derrota); falso para passada solo.</param>
+        public void RecordSpecialRun(CarBuild build, RaceResult result, string trackId, RaceDistance distance, bool heat)
+        {
+            LaneResult mine = result.Player;
+            if (mine.wear != null) build.ApplyWear(mine.wear.wearBySlot, mine.wear.failure);
+
+            CareerStats stats = Profile.stats;
+            stats.races++;
+            if (heat)
+            {
+                if (result.playerWon) stats.wins++;
+                else stats.losses++;
+            }
+
+            if (mine.redLight) stats.redLights++;
+            if (mine.failure != FailureType.None) stats.breakdowns++;
+            if (mine.launched && !mine.redLight && mine.reactionTime >= 0f &&
+                (stats.bestReaction < 0f || mine.reactionTime < stats.bestReaction))
+                stats.bestReaction = mine.reactionTime;
+            if (mine.finished && !mine.redLight)
+                Profile.RegisterTime(trackId, distance, build.car.id, mine.elapsedTime, mine.trapSpeedKmh, mine.reactionTime);
+        }
+
+        /// <summary>Paga o prêmio do evento especial. <paramref name="won"/> = ficou em primeiro (campeão ou 1º geral).</summary>
+        public void PaySpecialPrize(string eventId, int prize, bool won)
+        {
+            Earn(prize);
+            if (won) Profile.GetProgress(eventId, true).wins++;
+        }
+
+        // =====================================================================
         //  REDE DE SEGURANÇA
         // =====================================================================
 

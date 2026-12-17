@@ -280,13 +280,37 @@ namespace RachaBrasil.Game
 
             // O Apocalipse usa o carro, a pista e a distância daqui; a preparação e o nível do piloto do
             // adversário valem para os quinze rivais.
-            float cupWidth = Mathf.Min(230f, w * 0.42f);
-            var cup = new Rect(go.xMax - cupWidth, go.y, cupWidth, go.height);
-            go.width -= cupWidth + 10f;
-            if (Ui.Button(go, blockedReason == null ? "LARGAR" : "NÃO PODE LARGAR", ButtonKind.Primary, blockedReason == null, 24,
+            // A Meia Milha usa o carro e os rivais daqui, mas sempre na pista de 804 m.
+            float cupWidth = Mathf.Min(176f, w * 0.29f);
+            var mile = new Rect(go.xMax - cupWidth, go.y, cupWidth, go.height);
+            var cup = new Rect(mile.x - cupWidth - 8f, go.y, cupWidth, go.height);
+            go.width -= (cupWidth + 8f) * 2f;
+            if (Ui.Button(go, blockedReason == null ? "LARGAR" : "NÃO PODE", ButtonKind.Primary, blockedReason == null, 22,
                     blockedReason == null ? UiIcon.Flag : UiIcon.None))
                 Go();
-            if (Ui.Button(cup, Tournament.Name.ToUpper(), ButtonKind.Normal, true, 17, UiIcon.Trophy)) StartTournament();
+            if (Ui.Button(cup, Tournament.Name.ToUpper(), ButtonKind.Normal, true, 15, UiIcon.Trophy)) StartTournament();
+            if (Ui.Button(mile, HalfMileEvent.Name.ToUpper(), ButtonKind.Normal, true, 15, UiIcon.Gauge)) StartHalfMile();
+        }
+
+        /// <summary>A Meia Milha: velocidade em 804 m, por tração, na única pista comprida o bastante.</summary>
+        private void StartHalfMile()
+        {
+            SavedQuickRace choice = Choice;
+            TrackData track = Database.GetTrack(SpecialEvents.HalfMileTrackId);
+            CarBuild player = App.GetSandboxCar(choice.carId);
+
+            string reason = SpecialEvents.HalfMileTrackBlock(track);
+            if (reason == null) CategoryRules.CanEnterOpen(player, track, HalfMileEvent.Distance, out reason);
+            if (reason != null)
+            {
+                App.Toast(reason, UiTheme.Orange, 6f);
+                return;
+            }
+
+            App.SaveNow();
+            HalfMileEvent halfMile = SpecialEvents.CreateHalfMile(Database, player, "Você", track, Preps[choice.opponentPrep],
+                choice.opponentSkill, App.NextSeed());
+            App.Push(new HalfMileScreen(halfMile, Preps[choice.opponentPrep].ToLabel()));
         }
 
         /// <summary>O torneio Apocalipse: 16 pilotos, pista tratada, categoria aberta.</summary>
@@ -663,7 +687,7 @@ namespace RachaBrasil.Game
             {
                 if (kind == Kind.Tournament)
                 {
-                    App.Confirm("Desistir?", "No torneio a puxada vale uma vez só: desistir agora é ficar sem tempo ou perder a bateria.",
+                    App.Confirm("Desistir?", "No evento a puxada vale uma vez só: desistir agora é ficar sem marca ou perder a bateria.",
                         "DESISTIR", GiveUp, ButtonKind.Danger);
                 }
                 else if (career)

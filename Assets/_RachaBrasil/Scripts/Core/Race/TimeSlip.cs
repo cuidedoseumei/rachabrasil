@@ -64,7 +64,9 @@ namespace RachaBrasil.Race
         {
             LaneResult mine = result.Player;
             LaneResult theirs = result.Opponent;
-            bool quarter = setup.distance == RaceDistance.M402;
+            // As parciais vão até onde a pista vai: 201 m; 201 e 402 m; ou 201, 402 e 804 m.
+            bool pastEighth = setup.distance != RaceDistance.M201;
+            bool pastQuarter = setup.distance == RaceDistance.M804;
 
             var slip = new TimeSlip
             {
@@ -85,11 +87,16 @@ namespace RachaBrasil.Race
             slip.Add("Reação", Reaction(mine), theirs != null ? Reaction(theirs) : null, true);
             slip.Add("60 pés", Time(mine, mine.time60ft), theirs != null ? Time(theirs, theirs.time60ft) : null);
             slip.Add("100 m", Time(mine, mine.time100), theirs != null ? Time(theirs, theirs.time100) : null);
-            if (quarter)
+            if (pastEighth)
             {
                 slip.Add("201 m", Time(mine, mine.time201), theirs != null ? Time(theirs, theirs.time201) : null);
                 slip.Add("km/h", Speed(mine, mine.time201, mine.speed201Kmh), theirs != null ? Speed(theirs, theirs.time201, theirs.speed201Kmh) : null);
-                slip.Add("300 m", Time(mine, mine.time300), theirs != null ? Time(theirs, theirs.time300) : null);
+            }
+
+            if (pastQuarter)
+            {
+                slip.Add("402 m", Time(mine, mine.time402), theirs != null ? Time(theirs, theirs.time402) : null);
+                slip.Add("km/h", Speed(mine, mine.time402, mine.speed402Kmh), theirs != null ? Speed(theirs, theirs.time402, theirs.speed402Kmh) : null);
             }
 
             slip.Add(setup.distance.ToLabel(), Final(mine), theirs != null ? Final(theirs) : null, true);

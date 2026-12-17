@@ -6,7 +6,7 @@ using RachaBrasil.Race;
 
 namespace RachaBrasil.Tests
 {
-    /// <summary>Testes da papeleta: as parciais novas (100 m e 300 m) e o cartão montado do resultado.</summary>
+    /// <summary>Testes da papeleta: as parciais (60 pés, 100 m, 201 m, 402 m, conforme a pista) e o cartão montado do resultado.</summary>
     [TestFixture]
     public class TimeSlipTests
     {
@@ -34,6 +34,8 @@ namespace RachaBrasil.Tests
                 time201 = run.time201,
                 speed201Kmh = run.speed201Kmh,
                 time300 = run.time300,
+                time402 = run.state != null ? run.state.time402 : -1f,
+                speed402Kmh = run.state != null ? run.state.speed402Ms * PhysicsConstants.MsToKmh : 0f,
                 elapsedTime = run.elapsedTime,
                 trapSpeedKmh = run.trapSpeedKmh,
                 run = run
@@ -108,12 +110,32 @@ namespace RachaBrasil.Tests
             };
 
             TimeSlip slip = TimeSlip.Build(setup, result, null, 1);
-            Assert.AreEqual(8, slip.rows.Count);
+            Assert.AreEqual(7, slip.rows.Count);
             Assert.AreEqual(TimeSlip.Number(mine.speed201Kmh, 2), Value(slip, "km/h", true, 0));
             Assert.AreEqual(TimeSlip.Number(mine.trapSpeedKmh, 2), Value(slip, "km/h", true, 1));
-            Assert.AreEqual(TimeSlip.Number(mine.time300, 3), Value(slip, "300 m"));
+            for (int i = 0; i < slip.rows.Count; i++) Assert.AreNotEqual("300 m", slip.rows[i].label);
             Assert.AreEqual(TimeSlip.Number(mine.elapsedTime, 3), Value(slip, "402 m"));
             Assert.Greater(mine.trapSpeedKmh, mine.speed201Kmh);
+        }
+
+        [Test]
+        public void HalfMileSlip_ShowsEveryPartialUpToTheFinish()
+        {
+            CarBuild player = TestGarage.Build("opalao_4100");
+            TrackData track = TestGarage.Track("aeroporto_abandonado");
+            RaceSetup setup = RaceSetup.Create(track, RaceDistance.M804, player, null, null, 7);
+            RunResult mine = TestGarage.Run(player, track, RaceDistance.M804);
+            Assert.IsTrue(mine.finished);
+            var result = new RaceResult { lanes = new[] { Lane(0, "Você", mine, 0.1f) }, winnerLane = -1 };
+
+            TimeSlip slip = TimeSlip.Build(setup, result, null, 3);
+            string[] labels = { "Reação", "60 pés", "100 m", "201 m", "km/h", "402 m", "km/h", "804 m", "km/h" };
+            Assert.AreEqual(labels.Length, slip.rows.Count);
+            for (int i = 0; i < labels.Length; i++) Assert.AreEqual(labels[i], slip.rows[i].label);
+            Assert.AreEqual(TimeSlip.Number(mine.state.time402, 3), Value(slip, "402 m"));
+            Assert.AreEqual(TimeSlip.Number(mine.elapsedTime, 3), Value(slip, "804 m"));
+            Assert.Greater(mine.elapsedTime, mine.state.time402);
+            Assert.Greater(mine.trapSpeedKmh, mine.state.speed402Ms * PhysicsConstants.MsToKmh - 0.01f);
         }
 
         [Test]

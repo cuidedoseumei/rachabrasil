@@ -40,7 +40,9 @@ namespace RachaBrasil.Physics
         /// <summary>Pneu patinando (mais de 10%).</summary>
         WheelSpin = 32,
         /// <summary>Frente levantando.</summary>
-        FrontLift = 64
+        FrontLift = 64,
+        /// <summary>Controle de tração ativo atuando (atraso de ponto, corte ou pressão).</summary>
+        TractionControl = 128
     }
 
     /// <summary>Uma amostra do datalogger.</summary>

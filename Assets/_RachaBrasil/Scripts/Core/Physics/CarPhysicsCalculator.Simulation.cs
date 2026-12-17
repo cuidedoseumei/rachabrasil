@@ -124,23 +124,29 @@ namespace RachaBrasil.Physics
             if (st.broken) rpm = Mathf.MoveTowards(st.rpm, 0f, 5000f * dt);
             st.rpm = rpm;
 
+            // Controle de tração ativo (injeção completa): lê a patinação do passo anterior.
+            UpdateTractionControl(s, st, shifting, dt);
+
             // ------------------------------------------------------------- turbo
             // Troca comum tira o pé (a pressão cai); engate rápido mantém a turbina cheia. O blow-off deixa a
             // turbina girando na troca (volta a encher logo); sem ele o compressor engasga.
             float boostThrottle = shifting && !s.powerShift ? s.blowOffRetention * throttle : throttle;
             float nitroCv = NitroCvNow(s, st, rpm, throttle, shifting);
             float flowBonus = 1f + PhysicsConstants.NitroSpoolBonus * nitroCv / Mathf.Max(1f, s.naReferencePowerCv);
-            st.boostBar = UpdateBoost(s, st.boostBar, rpm, boostThrottle, flowBonus, dt, LaunchBoostCap(s, st));
+            st.boostBar = UpdateBoost(s, st.boostBar, rpm, boostThrottle, flowBonus, dt,
+                TractionBoostCap(s, st, LaunchBoostCap(s, st)));
 
             // ------------------------------------------------------------- motor
-            // Compensações por tempo da injeção: ponto por tempo e rotação por tempo (corte).
-            st.ecuTimeTimingDeg = timeTiming;
+            // Compensações por tempo da injeção: ponto por tempo e rotação por tempo (corte). O
+            // controle de tração atrasa o ponto (menos torque e menos detonação) e depois corta.
+            st.ecuTimeTimingDeg = timeTiming - st.tcRetardDeg;
             float lean = 0f;
             float torque = st.broken ? 0f : EngineTorqueKgfm(s, rpm, st.boostBar, throttle, out lean, st.ecuTimeTimingDeg);
             if (nitroCv > 0f && !st.broken) torque = ApplyNitro(s, rpm, st.boostBar, torque, nitroCv, ref lean);
             st.nitroCv = nitroCv;
             if (nitroCv > 0f) st.nitroTime += dt;
             if (st.onLimiter && torque > 0f) torque *= PhysicsConstants.LimiterTorqueFactor;
+            if (st.tcCut > 0f && torque > 0f) torque *= 1f - st.tcCut;
             st.ecuTractionCut = false;
             if (s.ecuRpmByTime != null && torque > 0f && !st.onLimiter)
             {

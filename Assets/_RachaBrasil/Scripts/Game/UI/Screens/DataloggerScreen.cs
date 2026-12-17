@@ -61,6 +61,7 @@ namespace RachaBrasil.Game
             new FlagRow { label = "PATINANDO", flags = LogFlags.WheelSpin, color = new Color(1f, 0.36f, 0.31f, 0.95f) },
             new FlagRow { label = "TROCA", flags = LogFlags.Shifting, color = new Color(0.92f, 0.92f, 0.95f, 0.9f) },
             new FlagRow { label = "CORTE", flags = LogFlags.Limiter | LogFlags.TimeCut, color = new Color(1f, 0.58f, 0.18f, 0.95f) },
+            new FlagRow { label = "C. TRAÇÃO", flags = LogFlags.TractionControl, color = new Color(0.36f, 0.86f, 0.55f, 0.95f) },
             new FlagRow { label = "EMPINANDO", flags = LogFlags.FrontLift, color = new Color(0.70f, 0.45f, 1f, 0.95f) }
         };
 
@@ -535,7 +536,7 @@ namespace RachaBrasil.Game
                 y = Row(inner.x, y, w, "60 pés", current.time60ft > 0f ? F(current.time60ft, 3) + " s" : "—",
                     compare != null && compare.time60ft > 0f && current.time60ft > 0f ? Delta(current.time60ft - compare.time60ft, 3, " s") : null,
                     compare != null && current.time60ft <= compare.time60ft);
-                if (current.distance == RaceDistance.M402)
+                if (current.distance != RaceDistance.M201)
                     y = Row(inner.x, y, w, "201 m", current.time201 > 0f ? F(current.time201, 3) + " s" : "—", null, true);
                 y = Row(inner.x, y, w, "Final", current.finished ? F(current.trapSpeedKmh, 1) + " km/h" : "—", null, true);
                 y = Row(inner.x, y, w, "Largada", F(current.launchRpm, 0) + " rpm" + (current.launchedOnTwoStep ? " no 2-step" : ""),
