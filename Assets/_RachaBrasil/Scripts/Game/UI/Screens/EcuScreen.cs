@@ -1510,32 +1510,32 @@ namespace RachaBrasil.Game
             bool editing = (page == Page.Table || page == Page.Params) && snapshot != null;
 
             DynoResult dyno = summary.dyno;
-            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Potência",
-                Mathf.RoundToInt(dyno.peakPowerCv) + " cv a " + Mathf.RoundToInt(dyno.peakPowerRpm / 50f) * 50 + " rpm", UiTheme.Text, 14);
-            y += 21f;
+            float half = (w - 6f) * 0.5f;
+            UiWidgets.BigStat(Ui, new Rect(inner.x, y, half, 72f), "Potência", Mathf.RoundToInt(dyno.peakPowerCv) + " cv",
+                "a " + Mathf.RoundToInt(dyno.peakPowerRpm / 50f) * 50 + " rpm", UiTheme.Yellow);
+            UiWidgets.BigStat(Ui, new Rect(inner.x + half + 6f, y, half, 72f), "Torque", Num(dyno.peakTorqueKgfm, 1) + " kgfm",
+                "a " + Mathf.RoundToInt(dyno.peakTorqueRpm / 50f) * 50 + " rpm", UiTheme.Blue);
+            y += 76f;
             if (editing) y = Delta(inner.x, y, w, Signed(dyno.peakPowerCv - beforePower, 0, " cv"), dyno.peakPowerCv >= beforePower - 0.5f);
-
-            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Torque",
-                Num(dyno.peakTorqueKgfm, 1) + " kgfm a " + Mathf.RoundToInt(dyno.peakTorqueRpm / 50f) * 50 + " rpm", UiTheme.Text, 14);
-            y += 27f;
+            y += 4f;
 
             Ui.Label(new Rect(inner.x, y, w, 18f), workshop.ReferenceTrack.displayName.ToUpper() + " · " + workshop.ReferenceDistance.ToLabel(),
-                11, UiTheme.Yellow);
+                12, UiTheme.Yellow);
             y += 20f;
             RunResult run = summary.predictedRun;
-            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Tempo previsto",
-                run.finished ? Num(run.elapsedTime, 3) + " s" : "não completa", run.finished ? UiTheme.Text : UiTheme.Red, 15);
-            y += 21f;
+            UiWidgets.BigRow(Ui, new Rect(inner.x, y, w, 36f), "Tempo previsto",
+                run.finished ? Num(run.elapsedTime, 3) + " s" : "não completa", run.finished ? UiTheme.Text : UiTheme.Red);
+            y += 36f;
             if (editing && run.finished && beforeFinished)
                 y = Delta(inner.x, y, w, Signed(run.elapsedTime - beforeTime, 3, " s"), run.elapsedTime <= beforeTime + 0.0005f);
-            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "60 pés / final",
-                run.finished ? Num(run.time60ft, 3) + " s · " + Num(run.trapSpeedKmh, 0) + " km/h" : "—", UiTheme.Text, 14);
-            y += 27f;
+            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 25f), "60 pés / final",
+                run.finished ? Num(run.time60ft, 3) + " s · " + Num(run.trapSpeedKmh, 0) + " km/h" : "—", UiTheme.Text, 16);
+            y += 31f;
 
             float risk = summary.breakdown.totalRisk;
             Color riskColor = UiWidgets.RiskColor(risk);
-            Ui.Label(new Rect(inner.x, y, w * 0.6f, 20f), "Risco de quebra", 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
-            Ui.Label(new Rect(inner.x, y, w, 20f), UiWidgets.Percent(risk), 15, riskColor, TextAnchor.MiddleRight);
+            Ui.Label(new Rect(inner.x, y, w * 0.6f, 20f), "Risco de quebra", 15, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+            Ui.Label(new Rect(inner.x, y, w, 20f), UiWidgets.Percent(risk), 18, riskColor, TextAnchor.MiddleRight);
             y += 22f;
             Ui.Bar(new Rect(inner.x, y, w, 8f), Mathf.Sqrt(Mathf.Clamp01(risk)), riskColor);
             y += 12f;
@@ -1553,11 +1553,11 @@ namespace RachaBrasil.Game
             List<BuildWarning> warnings = summary.warnings;
             for (int i = 0; i < warnings.Count && y < buttonY - 40f; i++)
             {
-                float height = Mathf.Min(Ui.TextHeight(warnings[i].message, 11, w - 18f, false) + 8f, buttonY - y - 6f);
+                float height = Mathf.Min(Ui.TextHeight(warnings[i].message, 13, w - 18f, false) + 8f, buttonY - y - 6f);
                 Color color = UiWidgets.SeverityColor(warnings[i].severity);
                 Ui.Box(new Rect(inner.x, y, w, height), UiTheme.PanelDark);
                 Ui.Box(new Rect(inner.x, y, 3f, height), color);
-                Ui.Label(new Rect(inner.x + 9f, y + 4f, w - 14f, height - 8f), warnings[i].message, 11, color, TextAnchor.UpperLeft, false);
+                Ui.Label(new Rect(inner.x + 9f, y + 4f, w - 14f, height - 8f), warnings[i].message, 13, color, TextAnchor.UpperLeft, false);
                 y += height + 5f;
             }
 

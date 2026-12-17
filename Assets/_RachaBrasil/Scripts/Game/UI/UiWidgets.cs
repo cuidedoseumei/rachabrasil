@@ -78,6 +78,30 @@ namespace RachaBrasil.Game
             ui.Label(new Rect(rect.x + rect.width * 0.40f, rect.y, rect.width * 0.60f, rect.height), value, size, valueColor, TextAnchor.MiddleRight);
         }
 
+        /// <summary>
+        /// Bloco de número grande (como no dinamômetro): nome pequeno em cima, valor em letra de
+        /// placar e uma linha de detalhe embaixo. A altura do retângulo manda no tamanho da letra.
+        /// </summary>
+        public static void BigStat(Ui ui, Rect rect, string label, string value, string detail, Color valueColor)
+        {
+            bool small = rect.height < 66f;
+            ui.Box(rect, UiTheme.PanelDark);
+            ui.LabelLine(new Rect(rect.x + 9f, rect.y + 4f, rect.width - 14f, 16f), label.ToUpperInvariant(), 11, UiTheme.TextDim,
+                TextAnchor.MiddleLeft, false);
+            ui.LabelLine(new Rect(rect.x + 9f, rect.y + (small ? 17f : 19f), rect.width - 14f, small ? 22f : 32f), value, small ? 22 : 30,
+                valueColor, TextAnchor.MiddleLeft, true, true);
+            ui.LabelLine(new Rect(rect.x + 9f, rect.yMax - (small ? 19f : 21f), rect.width - 14f, 17f), detail, small ? 12 : 13,
+                UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+        }
+
+        /// <summary>Linha com o nome à esquerda e um número grande de placar à direita.</summary>
+        public static void BigRow(Ui ui, Rect rect, string label, string value, Color valueColor)
+        {
+            ui.Label(new Rect(rect.x, rect.y, rect.width * 0.55f, rect.height), label, 16, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+            ui.LabelLine(new Rect(rect.x + rect.width * 0.40f, rect.y, rect.width * 0.60f, rect.height), value, rect.height < 32f ? 23 : 30,
+                valueColor, TextAnchor.MiddleRight, true, true);
+        }
+
         public static void Stat(Ui ui, Rect rect, string label, string value)
         {
             Stat(ui, rect, label, value, UiTheme.Text);
@@ -139,7 +163,7 @@ namespace RachaBrasil.Game
             {
                 var group = (PartGroup)i;
                 float condition = GroupCondition(build, group);
-                ui.Label(new Rect(rect.x, y, rect.width * 0.46f, rowHeight), group.ToLabel(), 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                ui.Label(new Rect(rect.x, y, rect.width * 0.46f, rowHeight), group.ToLabel(), rowHeight >= 21f ? 15 : 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
                 var bar = new Rect(rect.x + rect.width * 0.46f, y + rowHeight * 0.5f - 5f, rect.width * 0.38f, 10f);
                 ui.Bar(bar, condition, UiTheme.Health(condition));
                 if (condition <= 0f)
@@ -150,7 +174,7 @@ namespace RachaBrasil.Game
                 else
                 {
                     ui.Label(new Rect(bar.xMax + 4f, y, rect.xMax - bar.xMax - 4f, rowHeight),
-                        Mathf.RoundToInt(condition * 100f) + "%", 12, UiTheme.Text, TextAnchor.MiddleRight);
+                        Mathf.RoundToInt(condition * 100f) + "%", rowHeight >= 21f ? 14 : 12, UiTheme.Text, TextAnchor.MiddleRight);
                 }
                 y += rowHeight;
             }
