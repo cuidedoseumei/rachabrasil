@@ -493,8 +493,8 @@ namespace RachaBrasil.Game
             float x = rect.x + 18f;
             float width = rect.width - 210f;
             Color nameColor = unlocked ? UiTheme.Text : UiTheme.TextFaint;
-            Ui.Label(new Rect(x, rect.y + 8f, width, 26f), (careerEvent.isBoss ? "DESAFIO · " : "") + careerEvent.name, 18, nameColor);
-            Ui.Label(new Rect(x, rect.y + 36f, width, 20f),
+            Ui.LabelLine(new Rect(x, rect.y + 8f, width, 26f), (careerEvent.isBoss ? "DESAFIO · " : "") + careerEvent.name, 18, nameColor);
+            Ui.LabelLine(new Rect(x, rect.y + 36f, width, 20f),
                 track.displayName + " · " + careerEvent.distance.ToLabel() + " · " + careerEvent.ClassLabel, 13,
                 UiTheme.TextDim, TextAnchor.MiddleLeft, false);
             Ui.Label(new Rect(x, rect.y + 58f, width, 36f), unlocked ? careerEvent.description : lockReason, 12,

@@ -419,6 +419,31 @@ namespace RachaBrasil.Game
             GUI.color = previous;
         }
 
+        /// <summary>
+        /// Texto que tem de caber numa linha só (nome de peça, de prova, de piloto): se passar da largura a
+        /// letra diminui até 75% e, se ainda assim não couber, o fim vira reticências. Sem isso o texto
+        /// quebrava em duas linhas e caía por cima da linha de baixo em janela estreita.
+        /// </summary>
+        public void LabelLine(Rect rect, string text, int size, Color color, TextAnchor anchor = TextAnchor.MiddleLeft,
+            bool bold = true, bool display = false)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            int min = Mathf.Max(9, Mathf.CeilToInt(size * 0.75f));
+            while (size > min && TextWidth(text, size, bold, display) > rect.width) size--;
+            if (TextWidth(text, size, bold, display) > rect.width)
+            {
+                int keep = text.Length - 1;
+                while (keep > 1 && TextWidth(text.Substring(0, keep).TrimEnd() + "…", size, bold, display) > rect.width) keep--;
+                text = text.Substring(0, keep).TrimEnd() + "…";
+            }
+
+            GUIStyle style = StyleFor(size, bold, display);
+            bool wrap = style.wordWrap;
+            style.wordWrap = false;
+            Label(rect, text, size, color, anchor, bold, display);
+            style.wordWrap = wrap;
+        }
+
         private GUIStyle StyleFor(int size, bool bold, bool display)
         {
             EnsureStyles();

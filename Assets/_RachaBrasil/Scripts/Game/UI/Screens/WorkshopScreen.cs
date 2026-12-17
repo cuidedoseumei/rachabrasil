@@ -571,8 +571,8 @@ namespace RachaBrasil.Game
             InfoButton(new Rect(rect.x + 13f, rect.y + (rect.height - 40f) * 0.5f, 40f, 40f), key, title, info, status, statusColor);
             float x = rect.x + 63f;
             float width = rect.width - 63f - rightWidth - 8f;
-            Ui.Label(new Rect(x, rect.y + 7f, width, 24f), title, title.Length > 30 && width < 380f ? 14 : 16, titleColor);
-            Ui.Label(new Rect(x, rect.y + 32f, width, 20f), status, 13, statusColor, TextAnchor.MiddleLeft, status != null && status.Length < 60);
+            Ui.LabelLine(new Rect(x, rect.y + 7f, width, 24f), title, 16, titleColor);
+            Ui.LabelLine(new Rect(x, rect.y + 32f, width, 20f), status, 13, statusColor, TextAnchor.MiddleLeft, status != null && status.Length < 60);
         }
 
         private void SelectSlot(PartSlot newSlot)
