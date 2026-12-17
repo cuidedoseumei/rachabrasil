@@ -37,6 +37,7 @@ namespace RachaBrasil.Game
         private DynoResult pinned;
         private RunResult run201;
         private RunResult run402;
+        private RunResult run804;
 
         private float sweep;
         private bool sweeping;
@@ -72,6 +73,7 @@ namespace RachaBrasil.Game
             DriverProfile driver = DriverProfile.Ideal();
             run201 = reference.supports201 ? CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, driver, RunOptions.Prediction()) : null;
             run402 = reference.supports402 ? CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M402, driver, RunOptions.Prediction()) : null;
+            run804 = reference.supports804 ? CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M804, driver, RunOptions.Prediction()) : null;
 
             ComputeScales();
             engineRpm = spec.idleRpm;
@@ -483,6 +485,12 @@ namespace RachaBrasil.Game
             if (run402 != null)
             {
                 UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "402 m", RunText(run402), UiTheme.Text, 14);
+                y += 21f;
+            }
+
+            if (run804 != null)
+            {
+                UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "804 m", RunText(run804), UiTheme.Text, 14);
                 y += 21f;
             }
 

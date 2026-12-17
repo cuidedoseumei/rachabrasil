@@ -39,6 +39,20 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void DistanceButton_CyclesOnlyThroughWhatTheTrackOffers()
+        {
+            Assert.AreEqual(3, Airport.DistanceCount);
+            Assert.AreEqual(RaceDistance.M402, Airport.NextDistance(RaceDistance.M201));
+            Assert.AreEqual(RaceDistance.M804, Airport.NextDistance(RaceDistance.M402));
+            Assert.AreEqual(RaceDistance.M201, Airport.NextDistance(RaceDistance.M804));
+
+            TrackData velopark = TestGarage.Velopark;
+            Assert.AreEqual(2, velopark.DistanceCount);
+            Assert.AreEqual(RaceDistance.M201, velopark.NextDistance(RaceDistance.M402));
+            Assert.AreEqual(RaceDistance.M201, velopark.NextDistance(RaceDistance.M804));
+        }
+
+        [Test]
         public void HalfMileRun_IsLongerAndFasterThanTheQuarter()
         {
             CarBuild build = TestGarage.Build("opalao_4100");

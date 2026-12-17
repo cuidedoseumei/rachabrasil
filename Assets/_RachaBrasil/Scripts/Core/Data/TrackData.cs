@@ -84,6 +84,24 @@ namespace RachaBrasil.Data
             return distance == RaceDistance.M201 ? supports201 : (distance == RaceDistance.M804 ? supports804 : supports402);
         }
 
+        /// <summary>Quantas distâncias a pista oferece (201, 402 e 804 m).</summary>
+        public int DistanceCount
+        {
+            get { return (supports201 ? 1 : 0) + (supports402 ? 1 : 0) + (supports804 ? 1 : 0); }
+        }
+
+        /// <summary>A próxima distância que a pista oferece, em roda: 201 → 402 → 804 → 201.</summary>
+        public RaceDistance NextDistance(RaceDistance current)
+        {
+            for (int step = 1; step <= 3; step++)
+            {
+                var next = (RaceDistance)(((int)current + step) % 3);
+                if (Supports(next)) return next;
+            }
+
+            return current;
+        }
+
         public float GetShutdownLengthM(RaceDistance distance)
         {
             return distance == RaceDistance.M201 ? shutdownLength201M : (distance == RaceDistance.M804 ? shutdownLength804M : shutdownLength402M);

@@ -108,7 +108,7 @@ namespace RachaBrasil.Game
                 else
                 {
                     track = Database.GetTrack(App.Data.quickRace.trackId) ?? Database.tracks[0];
-                    distance = (RaceDistance)Mathf.Clamp(App.Data.quickRace.distance, 0, 1);
+                    distance = (RaceDistance)Mathf.Clamp(App.Data.quickRace.distance, 0, 2);
                 }
 
                 workshop = new TuningManager(Database, build, profile, track, distance);
@@ -261,9 +261,9 @@ namespace RachaBrasil.Game
                 workshop.SetReference(next, workshop.ReferenceDistance);
             }
 
-            bool both = track.supports201 && track.supports402;
+            bool both = track.DistanceCount > 1;
             if (Ui.Button(new Rect(inner.xMax - 80f, y, 80f, 32f), workshop.ReferenceDistance.ToLabel(), ButtonKind.Normal, both, 13))
-                workshop.SetReference(track, workshop.ReferenceDistance == RaceDistance.M201 ? RaceDistance.M402 : RaceDistance.M201);
+                workshop.SetReference(track, track.NextDistance(workshop.ReferenceDistance));
             y += 38f;
 
             RunResult run = summary.predictedRun;
