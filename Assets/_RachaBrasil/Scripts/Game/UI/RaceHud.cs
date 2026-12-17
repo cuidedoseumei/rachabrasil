@@ -238,7 +238,8 @@ namespace RachaBrasil.Game
         private void DrawHeader(DragRaceSession session)
         {
             RaceSetup setup = session.Setup;
-            string category = setup.track.enforcesCategories ? setup.category.ToLabel() : "No Prep — categoria livre";
+            string category = setup.openRules ? "Evento especial — categoria livre"
+                : setup.track.enforcesCategories ? setup.category.ToLabel() : "No Prep — categoria livre";
             Box(new Rect(safeLeft + 12f, 10f, 330f, 62f), new Color(0f, 0f, 0f, 0.55f));
             Text(new Rect(safeLeft + 22f, 12f, 320f, 26f), setup.track.displayName + " · " + setup.distance.ToLabel(), 18, Color.white, TextAnchor.MiddleLeft);
             Text(new Rect(safeLeft + 22f, 38f, 320f, 20f), category, 13, new Color(0.85f, 0.85f, 0.85f), TextAnchor.MiddleLeft);

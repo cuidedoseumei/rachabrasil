@@ -137,7 +137,7 @@ namespace RachaBrasil.Data
         /// Em pistas No Prep qualquer carro inteiro entra (categoria livre).
         /// </summary>
         public static bool CanEnter(CarBuild build, TrackData track, RaceDistance distance,
-            RaceCategory category, out string reason)
+            RaceCategory category, out string reason, bool openEvent = false)
         {
             reason = null;
             if (!track.Supports(distance))
@@ -152,7 +152,8 @@ namespace RachaBrasil.Data
                 return false;
             }
 
-            if (!track.enforcesCategories) return true;
+            // Evento especial em pista oficial: vale a regra da No Prep.
+            if (!track.enforcesCategories || openEvent) return true;
 
             if (category == RaceCategory.Livre)
             {

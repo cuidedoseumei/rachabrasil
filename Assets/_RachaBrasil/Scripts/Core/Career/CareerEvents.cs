@@ -44,6 +44,17 @@ namespace RachaBrasil.Career
         public bool isBoss;
         /// <summary>Aposta máxima do "acordo da puxada" (só em No Prep). 0 = sem aposta.</summary>
         public int maxBet;
+        /// <summary>
+        /// Evento especial: pista oficial (preparada), mas sem categoria, como no No Prep. Entra
+        /// qualquer carro inteiro, tração integral inclusive. Sem aposta, que é coisa de rua.
+        /// </summary>
+        public bool openRules;
+
+        /// <summary>A classe para mostrar na tela.</summary>
+        public string ClassLabel
+        {
+            get { return openRules ? "Livre (evento especial)" : eventClass.ToLabel(); }
+        }
     }
 
     /// <summary>
@@ -168,19 +179,22 @@ namespace RachaBrasil.Career
                 "Os carros mais rápidos do país, 402 metros, pista perfeita.",
                 new RivalSpec("Carol do G4", "golzera_g4", CarPrep.Bolido, 0.90f),
                 new RivalSpec("Doutor do Maverick", "mavericao_v8", CarPrep.Bolido, 0.90f));
-            Add(events, database, "t6_desafio", "Rei da Reta", 6, "aeroporto_abandonado", RaceDistance.M402, EventClass.Livre, 3.0f, true,
-                "A última puxada. Mais de mil cavalos do outro lado e nenhuma regra.",
+            // A final é em pista colada: com cola a tração 4x4 deixa de decidir sozinha, e quem
+            // preparou bem o carro chega lá com qualquer tração.
+            CareerEvent final = Add(events, database, "t6_desafio", "Rei da Reta", 6, "curitiba_aic", RaceDistance.M402, EventClass.Livre, 3.0f, true,
+                "A última puxada, a convite do autódromo: pista colada, mais de mil cavalos do outro lado e nenhuma regra.",
                 new RivalSpec("Rei da Reta", "godzilla_gt_erre", CarPrep.Bolido, 0.95f));
+            if (final != null) final.openRules = true;
 
             return events;
         }
 
-        private static void Add(List<CareerEvent> events, GameDatabase database, string id, string name, int tier,
+        private static CareerEvent Add(List<CareerEvent> events, GameDatabase database, string id, string name, int tier,
             string trackId, RaceDistance distance, EventClass eventClass, float prizeFactor, bool boss,
             string description, params RivalSpec[] rivals)
         {
             TrackData track = database.GetTrack(trackId);
-            if (track == null) return;
+            if (track == null) return null;
 
             // Carro bloqueado (ainda sem som próprio) não entra como adversário: vai o liberado
             // mais parecido, de mesma tração.
@@ -207,6 +221,7 @@ namespace RachaBrasil.Career
                 maxBet = track.isNoPrep ? Round(track.basePrizeBRL * money * 0.75f) : 0
             };
             events.Add(careerEvent);
+            return careerEvent;
         }
 
         private static int Round(float value)

@@ -330,7 +330,8 @@ aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em toda
 - `Classify` devolve a categoria natural do carro (a UI usa para sugerir a inscrição).
 - **Tração integral não tem categoria oficial**: Lancerão Evo, Audizão RS-Três, Porschão Nove-Onze
   Turbo e Godzilla GT-Erre só correm nas pistas No Prep (categoria Livre). `Classify` devolve `Livre`
-  para eles e `CanEnter` recusa qualquer pista oficial explicando o motivo.
+  para eles e `CanEnter` recusa qualquer pista oficial explicando o motivo (menos num evento especial
+  da carreira, que usa a regra da No Prep em pista oficial; seção 11.2).
 - Carro com peça quebrada (durabilidade 0) não pode se inscrever em lugar nenhum.
 
 ### 4.6 Durabilidade
@@ -1048,10 +1049,14 @@ degrau, e vencê-lo libera o degrau seguinte, com pistas, adversários e carros 
 | 3 · Turbo de Rua | Turbo Radial (DTR/TTR) | Aeroporto, ECPA Piracicaba, Interlagos, Velopark |
 | 4 · Turbo Forte | Turbo Radial e Turbo Slick | Reta 011, Curitiba, Londrina, Aeroporto |
 | 5 · Bólidos | Turbo Slick (DTS/TTS) | Aeroporto, Velopark, Interlagos, Curitiba |
-| 6 · Lendas | Turbo Slick e livre | Reta 011, Aeroporto, Velopark |
+| 6 · Lendas | Turbo Slick e livre | Reta 011, Aeroporto, Velopark, Curitiba (final) |
 
 As provas de No Prep (Reta 011 e Aeroporto Abandonado) são sempre de classe livre: entra qualquer carro
-inteiro, inclusive tração integral. O adversário de cada evento é montado por `BuildPresets` na classe
+inteiro, inclusive tração integral. A final da carreira (Rei da Reta, 402 m) é um **evento especial**
+(`CareerEvent.openRules`): corre em Curitiba, pista colada, mas com a regra da No Prep, sem categoria e
+sem aposta. Na pista colada a tração 4x4 do rival deixa de decidir sozinha, e quem preparou bem o carro
+chega lá com qualquer tração. `CareerManager.CanEnter`, `CategoryRules.CanEnter(..., openEvent)` e
+`RaceSetup.openRules` deixam passar o carro sem categoria só nesse evento. O adversário de cada evento é montado por `BuildPresets` na classe
 do evento, e a tela mostra em que casa de tempo ele anda.
 
 ### 11.3 Fluxo de uma corrida da carreira

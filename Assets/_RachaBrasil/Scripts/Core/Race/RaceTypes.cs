@@ -157,6 +157,8 @@ namespace RachaBrasil.Race
         public TrackData track;
         public RaceDistance distance = RaceDistance.M201;
         public RaceCategory category = RaceCategory.Livre;
+        /// <summary>Evento especial: pista oficial sem categoria (entra qualquer carro inteiro).</summary>
+        public bool openRules;
         public GameMode mode = GameMode.CorridaRapida;
 
         public CarBuild playerBuild;
@@ -231,8 +233,8 @@ namespace RachaBrasil.Race
                 return false;
             }
 
-            RaceCategory entered = CategoryRules.ResolveCategory(track, category);
-            return CategoryRules.CanEnter(playerBuild, track, distance, entered, out reason);
+            RaceCategory entered = openRules ? RaceCategory.Livre : CategoryRules.ResolveCategory(track, category);
+            return CategoryRules.CanEnter(playerBuild, track, distance, entered, out reason, openRules);
         }
     }
 
