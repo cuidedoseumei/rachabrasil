@@ -36,7 +36,8 @@ namespace RachaBrasil.Tests
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
             {
                 var slot = (PartSlot)i;
-                if (slot == PartSlot.Turbina) continue;
+                // Nitro e lastro não são "a melhor peça": um soma potência por fora, o outro só pesa.
+                if (slot == PartSlot.Turbina || slot == PartSlot.Nitro || slot == PartSlot.Lastro) continue;
                 PartData best = db.GetParts(slot).Where(p => { string r; return build.CanInstall(p, out r); })
                     .OrderByDescending(p => p.tier).FirstOrDefault();
                 if (best != null) build.Install(best);

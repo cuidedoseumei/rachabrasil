@@ -287,7 +287,7 @@ namespace RachaBrasil.Tests
         {
             // Cerâmica para o torque chegar ao câmbio (a original patinaria e aliviaria a caixa).
             CarBuild weak = TestGarage.Build("golzera_quadrado_ap", "miolo_forjado", "injecao_programavel", "turbina_media",
-                "pneu_slick", "embreagem_ceramica");
+                "pneu_slick", "embreagem_ceramica", "ignicao_bobinas_individuais");
             weak.fuel = FuelType.Etanol;
             weak.tune.boostBar = 1.8f;
             CarBuild strong = TestGarage.GolzeraTurbo(1.8f, true, "pneu_slick");

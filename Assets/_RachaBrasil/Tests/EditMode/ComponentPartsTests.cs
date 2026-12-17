@@ -101,7 +101,9 @@ namespace RachaBrasil.Tests
         [Test]
         public void SafeRpm_SumsTheSprings_AndTakesTheWeakestOfTheBottomEnd()
         {
-            CarBuild build = TestGarage.Build("golzera_quadrado_ap", "molas_titanio", "pistoes_forjados_competicao");
+            // Bomba de óleo externa: a original não passa de 15% acima do corte de fábrica.
+            CarBuild build = TestGarage.Build("golzera_quadrado_ap", "molas_titanio", "pistoes_forjados_competicao",
+                "bomba_oleo_externa_1");
             float redline = build.car.engine.redlineRpm;
             Assert.AreEqual(redline + 1500f, TuningRules.GetSafeRpm(build), 1f, "Bielas originais seguram o giro");
 

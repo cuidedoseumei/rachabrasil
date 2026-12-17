@@ -303,7 +303,7 @@ namespace RachaBrasil.Career
 
         public int GetRunCost(CareerEvent careerEvent, CarBuild build)
         {
-            return careerEvent.entryFee + (build != null ? EconomyRules.FuelCost(build.fuel) : 0);
+            return careerEvent.entryFee + EconomyRules.RunConsumablesCost(build);
         }
 
         /// <summary>Prêmio que o evento paga agora: cheio na primeira vitória, reduzido nas revanches.</summary>
@@ -373,7 +373,7 @@ namespace RachaBrasil.Career
             }
 
             int moneyBefore = Profile.money;
-            int fuelCost = EconomyRules.FuelCost(build.fuel);
+            int fuelCost = EconomyRules.RunConsumablesCost(build);
             Spend(careerEvent.entryFee + fuelCost);
 
             bet.amount = Mathf.Clamp(bet.amount, 0, Mathf.Min(careerEvent.maxBet, Profile.money));

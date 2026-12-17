@@ -728,6 +728,9 @@ namespace RachaBrasil.Race
             else if (lane.timedOut || !st.finished) r.foul = LaneFoul.NaoCompletou;
             else if (lane.overran) r.foul = LaneFoul.PassouDaAreaDeEscape;
             else if (lane.parachuteRequired && !st.parachuteDeployed) r.foul = LaneFoul.SemParaquedas;
+            else if (ShutdownRulesEnforced && r.finished &&
+                     CategoryRules.RequiredCageLevel(r.elapsedTime, Setup.distance) > lane.spec.cageLevel)
+                r.foul = LaneFoul.SemGaiola;
 
             r.wear = CarPhysicsCalculator.ComputeWear(lane.spec, run);
             if (lane.overran)
@@ -748,6 +751,7 @@ namespace RachaBrasil.Race
                     return false;
                 case LaneFoul.SemParaquedas:
                 case LaneFoul.PassouDaAreaDeEscape:
+                case LaneFoul.SemGaiola:
                     return ShutdownRulesEnforced;
                 default:
                     return true;
@@ -760,7 +764,7 @@ namespace RachaBrasil.Race
         ///      caminho nunca vence, nem quando o outro queima; se ninguém completa, não há vencedor.
         ///   1. Queimou (pista oficial) perde na hora — "o primeiro erro é o pior".
         ///   2. Quem não completa (quebrou, não largou, parou) perde para quem completou.
-        ///   3. Falta depois da chegada (paraquedas, área de escape) desclassifica em pista oficial.
+        ///   3. Falta depois da chegada (paraquedas, área de escape, gaiola) desclassifica em pista oficial.
         ///   4. Entre dois carros válidos, ganha quem cruza a linha primeiro (reação + tempo).
         /// Em No Prep só valem as regras 2 e 4: chegou na frente, levou.
         /// </summary>
@@ -851,6 +855,7 @@ namespace RachaBrasil.Race
                 case LaneFoul.SemParaquedas: return "não abriu o paraquedas obrigatório";
                 case LaneFoul.PassouDaAreaDeEscape: return "não parou na área de escape";
                 case LaneFoul.Desistiu: return "desistiu";
+                case LaneFoul.SemGaiola: return "andou abaixo do tempo que exige gaiola";
                 default: return "sem faltas";
             }
         }

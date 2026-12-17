@@ -308,6 +308,127 @@ namespace RachaBrasil.Data
         [Tooltip("Atrito disponível para frenagem após a chegada (slick de arrancada freia mal).")]
         public float brakingMu = 0.9f;
 
+        // ------------------------------------------------------ PESO (todas as peças)
+        [Header("Peso (qualquer peça)")]
+        [Tooltip("Peso a mais (kg; negativo = alívio) em relação à peça original.")]
+        public float weightDeltaKg;
+
+        [Tooltip("Peso a mais em fração do peso de fábrica do carro (alívio de peso: -0,05 = 5% mais leve).")]
+        public float curbWeightDeltaFraction;
+
+        [Range(0f, 1f)]
+        [Tooltip("Que parte do peso a mais (ou a menos) fica no eixo dianteiro.")]
+        public float weightFrontShare = 0.5f;
+
+        [Tooltip("O peso a mais vai sobre o eixo de tração (lastro), seja ele qual for.")]
+        public bool weightOverDriveAxle;
+
+        [Tooltip("Peso que muda de lugar (kg) do eixo dianteiro para o de tração, sem mudar o total (bateria na traseira).")]
+        public float weightMovedToDriveAxleKg;
+
+        [Tooltip("Altura do centro de gravidade a mais (mm; negativo = mais baixo).")]
+        public float cgHeightDeltaMm;
+
+        // --------------------------------------------- MOTOR: VOLANTE, ÓLEO, ACESSÓRIOS
+        [Header("Volante, polias, cárter e bomba de óleo")]
+        [Tooltip("Volante: multiplica a inércia do volante (que é parte da inércia do motor). 1 = original.")]
+        public float flywheelInertiaMult = 1f;
+
+        [Tooltip("Polias e acessórios: multiplica a potência que chega no volante (menos arrasto de acessórios).")]
+        public float accessoryPowerMult = 1f;
+
+        [Tooltip("Cárter: aceleração (g) até onde o óleo fica no pescador. 0 = original.")]
+        public float oilControlG;
+
+        [Tooltip("Cárter seco: o óleo fica num reservatório e precisa de bomba externa com estágios de retorno.")]
+        public bool drySump;
+
+        [Tooltip("Bomba de óleo externa: número de estágios (1 de pressão + os de retorno). 0 = bomba interna.")]
+        public int oilPumpStages;
+
+        // ------------------------------------------------- IGNIÇÃO, NITRO, ÁGUA-METANOL
+        [Header("Ignição, nitro e água-metanol")]
+        [Tooltip("Ignição: carga no cilindro (bar de pressão equivalentes) que a faísca ainda acende. 0 = original.")]
+        public float ignitionMaxLoadBar;
+
+        [Tooltip("Ignição: graus a menos de detonação (vela fria). Positivo = alivia.")]
+        public float ignitionKnockReliefDeg;
+
+        [Tooltip("Nitro: potência a mais (cv) do kit no máximo.")]
+        public float nitroShotCv;
+
+        [Tooltip("Nitro molhado: o kit traz o próprio combustível. Seco: o combustível a mais vem dos bicos.")]
+        public bool nitroWet;
+
+        [Tooltip("Nitro: giro mínimo em que o kit abre (rpm).")]
+        public float nitroMinRpm;
+
+        [Tooltip("Nitro: custo de recarga por puxada no máximo (R$).")]
+        public int nitroRefillBRL;
+
+        [Range(0f, 1f)]
+        [Tooltip("Água-metanol: quanto alivia a detonação por bar de pressão (0,3 = 30%).")]
+        public float waterMethKnockRelief;
+
+        [Range(0f, 1f)]
+        [Tooltip("Água-metanol: quanto esfria o ar comprimido (soma ao intercooler).")]
+        public float waterMethCooling;
+
+        // -------------------------------------------------------------- BLOW-OFF
+        [Header("Blow-off")]
+        [Range(0f, 1f)]
+        [Tooltip("Quanto da rotação da turbina sobra depois de uma troca com o pé tirado (0 = sem válvula: o " +
+                 "compressor engasga e freia a turbina).")]
+        public float blowOffRetention;
+
+        // ------------------------------------------------- CÂMBIO AUTOMÁTICO E CONVERSOR
+        [Header("Câmbio automático e conversor")]
+        [Tooltip("Câmbio automático (planetário + conversor de torque, sem embreagem).")]
+        public bool isAutomatic;
+
+        [Tooltip("Câmbio automático: as relações de fábrica dele.")]
+        public float[] automaticGearRatios;
+
+        [Tooltip("Conversor: giro de estol (rpm) com o motor dando todo o torque, carro parado.")]
+        public float converterStallRpm;
+
+        [Tooltip("Conversor: multiplicação de torque no estol (2,0 = dobra).")]
+        public float converterStallTorqueRatio = 2f;
+
+        // ------------------------------------------------ CARDÃ, RODAS, PNEU DA FRENTE
+        [Header("Cardã, rodas e pneus da frente")]
+        [Tooltip("Cardã, rodas e pneus da frente: multiplica a inércia que gira (1 = original).")]
+        public float rotatingInertiaMult = 1f;
+
+        [Tooltip("Rodas com beadlock: o pneu não gira no aro com pouca pressão.")]
+        public bool beadlock;
+
+        [Tooltip("Pneus da frente: multiplica a resistência ao rolamento do eixo que não traciona.")]
+        public float frontRollingMult = 1f;
+
+        // ------------------------------------------------ BARRAS, AMORTECEDORES, GAIOLA
+        [Header("Barras de tração, amortecedores e gaiola")]
+        [Range(0f, 1f)]
+        [Tooltip("Barras de tração / amortecedores: controle de transferência de peso somado ao da suspensão.")]
+        public float tractionControlBonus;
+
+        [Tooltip("Four-link: anti-squat regulável no acerto.")]
+        public bool adjustableAntiSquat;
+
+        [Range(0f, 1f)]
+        [Tooltip("Amortecedores: quanto a regulagem de extensão e compressão mexe no carro (0 = não regula).")]
+        public float damperRange;
+
+        [Tooltip("Amortecedores: regulagem de extensão e compressão no acerto.")]
+        public bool adjustableDampers;
+
+        [Range(0f, 1f)]
+        [Tooltip("Gaiola: rigidez que ela dá ao monobloco (0 = nenhuma, 1 = gaiola completa).")]
+        public float chassisStiffness;
+
+        [Tooltip("Gaiola: nível de proteção (1 = santo antônio, 2 = gaiola de 6 pontos, 3 = gaiola completa).")]
+        public int cageLevel;
+
         // ----------------------------------------------------------- SOB MEDIDA
         /// <summary>
         /// As medidas, se esta peça é uma encomenda sob medida (special order); null nas peças do catálogo.
@@ -406,6 +527,24 @@ namespace RachaBrasil.Data
                 case PartSlot.Suspensao: return 0.04f;
                 case PartSlot.Pneus:
                 case PartSlot.Paraquedas: return 0.03f;
+                case PartSlot.Rodas: return 0.03f;
+                case PartSlot.Amortecedores: return 0.015f;
+                case PartSlot.Volante:
+                case PartSlot.Cardan: return 0.01f;
+                case PartSlot.Polias:
+                case PartSlot.Carter:
+                case PartSlot.BombaOleo:
+                case PartSlot.Ignicao:
+                case PartSlot.BlowOff:
+                case PartSlot.PneusDianteiros: return 0.005f;
+                // Sem nitro, sem gaiola, sem lastro...: o "original" não é peça nenhuma.
+                case PartSlot.Nitro:
+                case PartSlot.AguaMetanol:
+                case PartSlot.Conversor:
+                case PartSlot.BarrasTracao:
+                case PartSlot.Gaiola:
+                case PartSlot.Alivio:
+                case PartSlot.Lastro: return 0f;
                 default: return 0.015f;
             }
         }

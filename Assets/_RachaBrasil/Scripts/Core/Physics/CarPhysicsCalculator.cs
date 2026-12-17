@@ -107,9 +107,7 @@ namespace RachaBrasil.Physics
             s.intakeTempFactor = Mathf.Sqrt(PhysicsConstants.ReferenceTempK / (273.15f + tempC));
 
             // ------------------------------------------------------------- chassi
-            s.massKg = chassis.curbWeightKg + PhysicsConstants.DriverMassKg;
-            s.frontWeightFraction = chassis.frontWeightFraction;
-            s.cgHeightM = chassis.cgHeightM;
+            ResolveWeight(s, build, chassis);
             s.wheelbaseM = chassis.wheelbaseM;
             s.dragArea = chassis.dragCoefficient * chassis.frontalAreaM2;
             s.tireRadiusM = chassis.tireDiameterM * 0.5f;
@@ -156,6 +154,13 @@ namespace RachaBrasil.Physics
             s.lowEndDeficit = PhysicsConstants.BaseLowEndDeficit + lowEndLoss;
             s.engineInertia = PhysicsConstants.EngineInertiaBaseKgM2 +
                               PhysicsConstants.EngineInertiaPerLiterKgM2 * s.displacementL;
+            // Volante leve: menos inércia (sobe de giro mais rápido, mas segura menos o giro na saída).
+            PartData flywheel = build.GetPart(PartSlot.Volante);
+            float flywheelMult = flywheel != null && flywheel.flywheelInertiaMult > 0f ? flywheel.flywheelInertiaMult : 1f;
+            float inertiaMult = 1f - PhysicsConstants.FlywheelInertiaShare + PhysicsConstants.FlywheelInertiaShare * flywheelMult;
+            s.engineInertia *= inertiaMult;
+            s.freeRevRateMult = 1f / Mathf.Sqrt(inertiaMult);
+            ResolveOilAndAccessories(s, build);
 
             // Motor cansado rende menos: até -12% com miolo/cabeçote no fim.
             float engineCondition = Mathf.Min(build.GetCondition(PartSlot.Pistoes), build.GetCondition(PartSlot.Cabecote));
@@ -181,6 +186,7 @@ namespace RachaBrasil.Physics
             // Índice de detonação (graus). > 0 = detonando. Cresce com ponto, taxa do motor e pressão.
             s.knockBaseDeg = timing + engine.knockSensitivityDeg - fuel.knockToleranceDeg +
                              EngineAssembly.CompressionKnockDegPerPoint * compression;
+            ResolveIgnitionAndNitro(s, build, limits);
             s.fuelFlowCapCv = FuelFlowCapacityCv(build);
             // Bico ou bomba gastos entregam menos combustível: perto do limite a mistura empobrece e detona.
             float injectionCondition = Mathf.Min(build.GetCondition(PartSlot.Bicos), build.GetCondition(PartSlot.Bomba));
@@ -227,6 +233,22 @@ namespace RachaBrasil.Physics
                 s.chargeCoolingExponent += (1f - s.chargeCoolingExponent) * coolerEfficiency * PhysicsConstants.IntercoolerDensityShare;
                 s.knockPerBarMult = 1f - PhysicsConstants.IntercoolerKnockRelief * coolerEfficiency;
 
+                // Água-metanol: esfria o ar e segura a detonação com pressão (rende menos no álcool, que já é frio).
+                PartData waterMeth = build.GetPart(PartSlot.AguaMetanol);
+                if (waterMeth != null && (waterMeth.waterMethKnockRelief > 0f || waterMeth.waterMethCooling > 0f))
+                {
+                    float scale = WaterMethFuelScale(build.fuel);
+                    s.knockPerBarMult *= 1f - Mathf.Clamp01(waterMeth.waterMethKnockRelief) * scale;
+                    s.chargeCoolingExponent += (1f - s.chargeCoolingExponent) * Mathf.Clamp01(waterMeth.waterMethCooling) *
+                                               scale * PhysicsConstants.IntercoolerDensityShare;
+                }
+
+                // Blow-off: quanto da rotação da turbina sobra numa troca com o pé tirado.
+                PartData blowOff = build.GetPart(PartSlot.BlowOff);
+                float retention = blowOff != null ? blowOff.blowOffRetention : 0f;
+                float floor = turbo.isFactoryMatchedTurbo ? PhysicsConstants.FactoryBlowOffRetention : PhysicsConstants.NoBlowOffRetention;
+                s.blowOffRetention = Mathf.Max(retention, floor);
+
                 s.spoolStartFlow = s.spoolFullFlow * PhysicsConstants.SpoolStartFraction;
 
                 s.hasLaunchBoost = limits.canEditLaunchBoost;
@@ -238,9 +260,9 @@ namespace RachaBrasil.Physics
 
             // -------------------------------------------------------- transmissão
             bool customRatios = limits.canEditRatios && tune.gearRatios != null &&
-                                tune.gearRatios.Length == car.GearCount;
-            s.gearRatios = (float[])(customRatios ? tune.gearRatios : car.gearbox.gearRatios).Clone();
-            s.finalDrive = limits.canEditRatios ? tune.finalDrive : car.gearbox.finalDrive;
+                                tune.gearRatios.Length == build.GearCount;
+            s.gearRatios = (float[])(customRatios ? tune.gearRatios : build.StockGearRatios).Clone();
+            s.finalDrive = limits.canEditRatios ? tune.finalDrive : build.StockFinalDrive;
             s.gearCount = s.gearRatios.Length;
             s.shiftTimeSec = car.gearbox.shiftTimeSec;
             if (gearbox != null && gearbox.shiftTimeSec > 0f)
@@ -277,6 +299,19 @@ namespace RachaBrasil.Physics
                 default: s.drivetrainEfficiency = PhysicsConstants.DrivetrainEfficiencyAwd; break;
             }
 
+            // Câmbio automático: o conversor de torque faz o papel da embreagem.
+            s.isAutomatic = build.IsAutomatic;
+            if (s.isAutomatic)
+            {
+                PartData converter = build.GetPart(PartSlot.Conversor);
+                s.converterStallRpm = converter != null && converter.converterStallRpm > 0f ? converter.converterStallRpm : 2400f;
+                s.converterStallRatio = converter != null && converter.converterStallTorqueRatio > 1f
+                    ? converter.converterStallTorqueRatio
+                    : 2f;
+                s.drivetrainEfficiency *= PhysicsConstants.AutomaticEfficiencyMult;
+                s.clutchSlipper = false;
+            }
+
             // ------------------------------------------------------------- tração
             float trackGrip = track != null ? track.gripCoefficient : 0.90f;
             s.trackBumpiness = track != null ? track.bumpiness : 0f;
@@ -295,10 +330,13 @@ namespace RachaBrasil.Physics
             s.gearboxTorqueCapacityKgfm = car.gearbox.torqueCapacityKgfm * GearboxCapacityMult(build, out weakestGearbox);
             s.torqueFailure = weakestTorque.TorqueFailure();
             s.boostFailure = weakestBoost.BoostFailure();
-            s.gearboxFailure = weakestGearbox == PartSlot.Diferencial ? FailureType.SemieixoQuebrado : FailureType.CambioQuebrado;
+            s.overRevFailure = TuningRules.IsRevLimitedByOilPump(build) ? FailureType.BronzinaFundida : FailureType.ValvulaFlutuou;
+            s.gearboxFailure = weakestGearbox == PartSlot.Diferencial ? FailureType.SemieixoQuebrado
+                : weakestGearbox == PartSlot.Cardan ? FailureType.CardanQuebrado
+                : FailureType.CambioQuebrado;
 
             float internalsCondition = MinCondition(build, BottomEndSlots);
-            float gearboxCondition = MinCondition(build, DrivelineSlots);
+            float gearboxCondition = MinCondition(build, DrivelineSlotsFor(build));
             s.engineHazardMult = WornHazard(Mathf.Min(internalsCondition, MinCondition(build, TopEndSlots)));
             s.gearboxHazardMult = WornHazard(gearboxCondition);
             s.engineFatigueK = PhysicsConstants.EngineFatigueK * Squared(1f - Mathf.Clamp01(internalsCondition));
@@ -317,6 +355,8 @@ namespace RachaBrasil.Physics
 
             // ---------------------------------- derivados: pico de potência e trocas
             ResolvePowerBand(s);
+            ResolveChassisFlex(s, build);
+            if (s.isAutomatic) s.converterK = ConverterK(s, s.converterStallRpm);
             s.shiftRpm = ComputeShiftPoints(s);
             ApplyShiftLightOverrides(s, build);
             return s;
@@ -364,6 +404,14 @@ namespace RachaBrasil.Physics
             { PartSlot.Cabecote, PartSlot.Comando, PartSlot.Molas, PartSlot.Junta };
 
         private static readonly PartSlot[] DrivelineSlots = { PartSlot.Cambio, PartSlot.Diferencial };
+
+        /// <summary>Tração traseira e integral: o cardã também é elo da transmissão.</summary>
+        private static readonly PartSlot[] DrivelineSlotsWithShaft = { PartSlot.Cambio, PartSlot.Diferencial, PartSlot.Cardan };
+
+        private static PartSlot[] DrivelineSlotsFor(CarBuild build)
+        {
+            return build.car.Drivetrain == DrivetrainType.FWD ? DrivelineSlots : DrivelineSlotsWithShaft;
+        }
 
         private static float MinCondition(CarBuild build, PartSlot[] slots)
         {
@@ -437,11 +485,12 @@ namespace RachaBrasil.Physics
         /// <summary>Múltiplo do torque que o câmbio original aguenta: o MENOR entre câmbio e diferencial/semieixos.</summary>
         public static float GearboxCapacityMult(CarBuild build, out PartSlot weakest)
         {
-            weakest = DrivelineSlots[0];
+            PartSlot[] slots = DrivelineSlotsFor(build);
+            weakest = slots[0];
             float min = float.MaxValue;
-            for (int i = 0; i < DrivelineSlots.Length; i++)
+            for (int i = 0; i < slots.Length; i++)
             {
-                PartSlot slot = DrivelineSlots[i];
+                PartSlot slot = slots[i];
                 PartData part = build.GetPart(slot);
                 float value = (part != null ? part.gearboxCapacityMult : 1f) * WornCapacity(build.GetCondition(slot));
                 if (value < min)
@@ -562,7 +611,9 @@ namespace RachaBrasil.Physics
                 timingMult = TimingMult(s.timingDeg + extraTimingDeg);
             }
 
-            torque *= s.fuelPowerMult * timingMult * s.engineHealthMult;
+            torque *= s.fuelPowerMult * timingMult * s.engineHealthMult * s.engineOutputMult;
+            // Faísca fraca para a pressão no cilindro: o motor falha.
+            if (s.hasTurbo) torque *= MisfireMult(s, Mathf.Max(0f, boostBar));
 
             float t = Mathf.Clamp01(throttle);
             float engineBrake = PhysicsConstants.EngineBrakeFraction * s.peakTorqueKgfmNa *

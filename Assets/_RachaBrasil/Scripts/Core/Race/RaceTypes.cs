@@ -59,7 +59,9 @@ namespace RachaBrasil.Race
         /// <summary>Não parou dentro da área de escape.</summary>
         PassouDaAreaDeEscape = 6,
         /// <summary>Desistiu da corrida (perde sempre, inclusive a aposta).</summary>
-        Desistiu = 7
+        Desistiu = 7,
+        /// <summary>Andou abaixo do tempo que exige gaiola (pista oficial) sem a gaiola do nível pedido.</summary>
+        SemGaiola = 8
     }
 
     public enum RaceEventType

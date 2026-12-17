@@ -46,6 +46,13 @@ namespace RachaBrasil.Save
         public EcuMap ecu;
         /// <summary>Cor escolhida (id de <c>CarPaints</c>); vazio ou ausente em save antigo = cor de fábrica.</summary>
         public string paintId;
+        /// <summary>Falso em save antigo: nitro, anti-squat e amortecedores ficam no padrão.</summary>
+        public bool chassisTune;
+        public float nitroShotPct;
+        public float nitroDelaySec;
+        public float antiSquatPct;
+        public float damperFront;
+        public float damperRear;
         public List<SavedPart> parts = new List<SavedPart>();
     }
 

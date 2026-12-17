@@ -171,6 +171,8 @@ namespace RachaBrasil.Game
                     BuildPresets.Apply(Database, build, Preps[i]);
                     List<BuildWarning> issues = BuildPresets.TuneForTrack(build, Database.GetTrack(choice.trackId),
                         (RaceDistance)choice.distance);
+                    if (BuildPresets.FitRequiredCage(Database, build, Database.GetTrack(choice.trackId), (RaceDistance)choice.distance))
+                        issues = BuildPresets.TuneForTrack(build, Database.GetTrack(choice.trackId), (RaceDistance)choice.distance);
                     Changed();
                     // Acerto com margem de segurança; se uma peça não deixa, avisa qual.
                     if (issues.Count > 0)

@@ -78,7 +78,7 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 | `FuelType.cs` | Enum + tabela fixa `FuelDatabase` dos 4 combustíveis. |
 | `CategoryRules.cs` | Regras de DA/TA/DTR/TTR/DTS/TTS/Livre: classificar e validar inscrição. |
 | `GameDatabase.cs` | Registro central (listas + busca por ID). O save guarda só IDs. As variações se refazem pelo ID: pneu na largura escolhida (`pneu_slick~w:255`) e peça sob medida (`virabrequim_billet~so:stroke=6`; o formato antigo `comando_272~so:6:0` ainda abre). |
-| `SpecialOrders.cs` | Special order: uma por componente (pistões, bielas, virabrequim, bloco, cabeçote, comando, turbina, bicos), a última opção da lista. O jogador escolhe o material (forjado em toda categoria; billet onde o catálogo tem billet, que só vale nas categorias Slick e no No Prep), configura as medidas e paga a peça anterior (a melhor do catálogo naquele material) + 40%; sai na hora. A turbina é feita do zero: uma ou duas, rotor do compressor e carcaça fria (A/R), rotor da turbina e carcaça quente (A/R), e eixo (bucha, roletado ou cerâmico). A vazão é a do lado que segura menos (compressor ou lado quente); a montagem recusa rotor de turbina fora de 0,78–1,10× o do compressor e carcaça fria apertada demais para o rotor (surge), e avisa eixo de bucha com rotor de 70 mm ou mais. O eixo muda pressão máxima (−0,3 / 0 / +0,3 bar), resposta e desgaste. Encomendas antigas abrem com o rotor da turbina casado com o do compressor. |
+| `SpecialOrders.cs` | Special order: uma por componente (pistões, bielas, virabrequim, bloco, cabeçote, comando, turbina, bicos e o alívio de peso), a última opção da lista. O alívio sob medida é painel por painel (interior 5%, capô 2%, vidros 2,5%, portas 3%, teto 1,5%, para-lamas 1,5%, porta-malas 1% do peso de fábrica; todos = o estágio 3) e custa os painéis escolhidos + 40%. O jogador escolhe o material (forjado em toda categoria; billet onde o catálogo tem billet, que só vale nas categorias Slick e no No Prep), configura as medidas e paga a peça anterior (a melhor do catálogo naquele material) + 40%; sai na hora. A turbina é feita do zero: uma ou duas, rotor do compressor e carcaça fria (A/R), rotor da turbina e carcaça quente (A/R), e eixo (bucha, roletado ou cerâmico). A vazão é a do lado que segura menos (compressor ou lado quente); a montagem recusa rotor de turbina fora de 0,78–1,10× o do compressor e carcaça fria apertada demais para o rotor (surge), e avisa eixo de bucha com rotor de 70 mm ou mais. O eixo muda pressão máxima (−0,3 / 0 / +0,3 bar), resposta e desgaste. Encomendas antigas abrem com o rotor da turbina casado com o do compressor. |
 | `StarterCatalog.cs` | Catálogo inicial em código: 17 carros, 27 peças, 7 pistas. Só os carros de `CarsWithEngineSound` (com som de motor próprio) ficam liberados; os outros ficam bloqueados (`CarData.locked`): fora das listas e trocados nos adversários pelo liberado mais parecido. |
 
 ### 3.2 Garagem — `Scripts/Core/Garage` (namespace `RachaBrasil.Garage`)
@@ -278,8 +278,34 @@ O teste `Dyno_EveryStockCar_MatchesFactorySheet` garante isso para os 17 carros 
 | **Suspensão** | Original · Rosca · Drag com Wheelie Bar | Uso da transferência de peso, o quanto copia pista irregular, barra anti-empinada. |
 | **Pneus** | Rua · Radial · Radial Largo · Slick | Atrito base (rua = do carro / 1,50 / 1,50 / 2,30), dependência do tratamento da pista, largura, pressão ideal, janela de temperatura do burnout, perda ao patinar. Radial e slick são vendidos na largura que o jogador escolher (`TireSizes`: de 10 em 10 mm, da original do carro até a maior que cabe na caixa de roda, mesmo preço; o ID carrega a medida, ex. `pneu_slick~w:255`). O slick vai até 10" (255 mm) em qualquer carro, mesmo onde a caixa de roda original é menor (roda e caixa trabalhadas, como na arrancada), e a largura pesa mais nele (expoente 0,6 contra 0,3 dos outros). Mais largo segura mais, mas rola mais duro e a roda pesa mais para girar. |
 
+#### 4.2.1 Peças acrescentadas depois da divisão por componente (`StarterCatalog.AddLaterParts`)
+
+Cada lugar novo tem uma peça original (nível 0) que não muda nada: save antigo abre com ela.
+
+| Grupo | Lugar | Opções | O que muda |
+|-------|-------|--------|------------|
+| Motor | Volante | original · aliviado · aço leve · alumínio | Inércia do motor (55% dela é o volante): sobe giro mais rápido, segura menos o tranco. |
+| Motor | Polias e acessórios | originais · aliviadas · sem acessórios · bomba d'água elétrica | +1,5% a +4,5% de potência, menos peso. |
+| Motor | Cárter | original (1,1 g) · com defletor (1,6 g) · de arrancada (2,4 g) · seco (4,5 g) | Até quantos g o óleo fica no pescador. Acima disso a bronzina fica seca: λ = 0,6 × (g / limite − 1)² por segundo (quebra `BronzinaFundida`). Cárter seco precisa de bomba com estágio de retorno. |
+| Motor | Bomba de óleo | original · externa de 1 a 5 estágios | A original segura até 1,15× o corte de fábrica (o giro seguro passa a ser o menor entre cabeçote/miolo e bomba). A externa tira o limite; cada estágio de retorno (até 4) faz vácuo no cárter: +0,3% de potência (+0,8% no cárter seco) e −4% de desgaste do miolo. |
+| Alimentação | Ignição | original · velas e cabos (1,8 bar) · bobinas individuais (3,5 bar) · capacitiva (9 bar) | A original acende 1,0 bar de carga (turbo de fábrica: a pressão de fábrica + 0,5). Acima disso falha: perde 30% do torque por bar a mais, até 60%. O nitro conta como carga (cv do nitro / cv do motor aspirado). |
+| Alimentação | Nitro | sem · seco 75 cv · molhado 150 · placa 250 · fogger 400 | cv a mais depois do atraso do acerto, acima do giro mínimo do kit e com o pé no fundo; o seco usa os bicos (pode empobrecer). Detona (0,03°/cv/L; 30% disso com injeção programável), ajuda a turbina a encher. Recarga por puxada = preço do kit × abertura. Só nas categorias Slick e Livre. |
+| Alimentação | Água-metanol | sem · simples · progressivo · competição | Menos detonação e ar mais frio; rende menos no etanol (50%), metanol (25%) e nitrometano (15%). |
+| Turbo | Blow-off | sem · simples · dupla · eletrônica | Quanto a turbina fica cheia nas trocas sem engate rápido (sem: 15%; turbo de fábrica 35%; até 85%); sem ela o compressor engasga e gasta. |
+| Transmissão | Câmbio automático | Pauerglaide (2 marchas) · Turbo-Hidra 400 (3) · Pauerglaide de competição | Só tração traseira. Não tem embreagem: o conversor de torque acopla. Traz relações próprias (o diferencial de partida é recalculado). |
+| Transmissão | Conversor | original (2400 rpm) · 3500 · 4500 · 5500 · 6500 | Giro de estol e multiplicação de torque (2,2× a 1,8×) no automático. Torque da bomba = (giro/K)², K calibrado para o estol nominal. |
+| Transmissão | Cardã | original · reforçado · alumínio · carbono | Entra no elo mais fraco da transmissão (quebra `CardanQuebrado`) e na inércia girante. Tração dianteira não tem. |
+| Chassi | Rodas | originais · liga leve · forjadas · beadlock | Inércia e peso; a beadlock roda o pneu de arrancada 20% mais vazio e segura 5% a mais. |
+| Chassi | Pneus da frente | originais · estreitos · de competição | Só tração traseira: rolam mais solto e giram mais leve. |
+| Chassi | Barras de tração | originais · barras · four-link · four-link de competição | Controle da transferência de peso; o four-link tem anti-squat no acerto (ideal = 70% + 30% pela aderência − 30% pela irregularidade da pista). |
+| Chassi | Amortecedores | originais · esportivos · de arrancada (reguláveis) · dupla regulagem | Controle e o quanto copiam o piso; os reguláveis têm frente e traseira no acerto (na tração dianteira o efeito é o contrário). |
+| Carroceria | Alívio de peso | sem · estágio 1 (−5%) · 2 (−10%) · 3 (−16,5%) · sob medida | Tira peso de fábrica e baixa o centro de gravidade. |
+| Carroceria | Gaiola | sem · santo antônio · 6 pontos · completa (aço) · completa (cromo-molibdênio) | Rigidez: sem gaiola, muita potência por tonelada torce o monobloco e tira até 8% da tração. Exigida por tempo nas pistas oficiais (seção 4.5). |
+| Carroceria | Lastro e bateria | sem · bateria no porta-malas · 25 · 50 · 100 kg | Peso sobre o eixo de tração, para chegar ao peso mínimo da categoria. |
+
 Nível 2 (acerto fino, `TuneSetup`): pressão de turbo, corte de giro e two-step, pressão de largada,
-ponto de ignição (±10°), relações de marcha e diferencial, calibragem dos pneus. `TuningRules.GetLimits`
+ponto de ignição (±10°), relações de marcha e diferencial, calibragem dos pneus, abertura e atraso do
+nitro, anti-squat do four-link e amortecedores dianteiro e traseiro. `TuningRules.GetLimits`
 informa o que está liberado: sem injeção programável a pressão fica na mola da wastegate e não há
 two-step nem pressão de largada (carro com launch control de fábrica tem two-step, mas não fixa a
 pressão); sem câmbio forjado as relações são as de fábrica. Com injeção programável o acerto também
@@ -316,15 +342,20 @@ aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em toda
 
 ### 4.5 Categorias (`CategoryRules`)
 
-| Categoria | Tração | Motor | Pneu | Nitrometano |
-|-----------|--------|-------|------|-------------|
-| DA — Dianteira Aspirado | dianteira | aspirado | qualquer | não |
-| TA — Traseira Aspirado | traseira | aspirado | qualquer | não |
-| DTR — Dianteira Turbo Radial | dianteira | turbo | rua ou radial | não |
-| TTR — Traseira Turbo Radial | traseira | turbo | rua ou radial | não |
-| DTS — Dianteira Turbo Slick | dianteira | turbo | qualquer | sim |
-| TTS — Traseira Turbo Slick | traseira | turbo | qualquer | sim |
-| Livre | — | — | — | sim |
+| Categoria | Tração | Motor | Pneu | Nitrometano, nitro e billet | Peso mínimo (sem piloto) |
+|-----------|--------|-------|------|-----------------------------|--------------------------|
+| DA — Dianteira Aspirado | dianteira | aspirado | qualquer | não | 90% do de fábrica |
+| TA — Traseira Aspirado | traseira | aspirado | qualquer | não | 90% |
+| DTR — Dianteira Turbo Radial | dianteira | turbo | rua ou radial | não | 88% |
+| TTR — Traseira Turbo Radial | traseira | turbo | rua ou radial | não | 88% |
+| DTS — Dianteira Turbo Slick | dianteira | turbo | qualquer | sim | 80% |
+| TTS — Traseira Turbo Slick | traseira | turbo | qualquer | sim | 80% |
+| Livre | — | — | — | sim | livre |
+
+- **Gaiola por tempo** nas pistas oficiais: abaixo de 11,5 s nos 402 m (7,35 s nos 201 m) pede santo
+  antônio; abaixo de 10,0 s (6,4 s) gaiola de 6 pontos; abaixo de 8,5 s (5,5 s) gaiola completa. Quem
+  anda abaixo do tempo sem a gaiola do nível é desclassificado (`LaneFoul.SemGaiola`); o diagnóstico
+  avisa antes e os rivais saem da oficina com a gaiola que o tempo deles pede (`BuildPresets.FitRequiredCage`).
 
 - Pistas oficiais (`enforcesCategories`) só aceitam as 6 categorias e o carro precisa se enquadrar;
   `CanEnter` devolve o motivo em pt-BR quando recusa. Pistas No Prep aceitam qualquer coisa.
@@ -872,6 +903,7 @@ Detalhes que valem a pena saber:
 | Não completar (quebrou, não largou, parou no meio) | perde para quem completou | igual |
 | Paraquedas obrigatório e não aberto | desclassifica | fica registrado, não muda o vencedor |
 | Passar do fim da área de escape acima de 30 km/h | desclassifica | fica registrado, não muda o vencedor |
+| Andar abaixo do tempo que exige gaiola sem ela (seção 4.5) | desclassifica | não vale |
 | Dois carros válidos | ganha quem cruza a linha primeiro (reação + tempo de pista) | igual |
 
 - O "acordo da puxada" também pode dar metros de vantagem a um dos lados
@@ -1055,7 +1087,8 @@ ou no modo livre.
 | Bico na oficina | R$ 400, só com menos de R$ 800 no bolso |
 | Conserto fiado | De graça quando o carro está quebrado e o dinheiro não paga o conserto; a peça volta com 36% |
 
-Cada puxada cobra a inscrição da pista e o combustível, e depois aplica o desgaste e a quebra calculados
+Cada puxada cobra a inscrição da pista, o combustível e a recarga do nitro (`RunConsumablesCost`: o
+preço da recarga do kit × a abertura do acerto), e depois aplica o desgaste e a quebra calculados
 pelo motor de física (seções 4.6 e 5.5). Carro com peça quebrada não se inscreve.
 
 **Acordo da puxada (só No Prep):** dá para apostar por fora até o teto do evento, em três acordos:

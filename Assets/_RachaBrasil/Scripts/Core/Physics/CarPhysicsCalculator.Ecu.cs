@@ -337,9 +337,9 @@ namespace RachaBrasil.Physics
         /// </summary>
         public static bool GenerateDefaultEcuMap(CarBuild build)
         {
-            if (build.tune.ecu == null) build.tune.ecu = EcuMap.CreateDefault(build.car.GearCount);
+            if (build.tune.ecu == null) build.tune.ecu = EcuMap.CreateDefault(build.GearCount);
             EcuMap ecu = build.tune.ecu;
-            ecu.ResetToDefault(build.car.GearCount);
+            ecu.ResetToDefault(build.GearCount);
             ecu.ClearBaseMap();
             TuningRules.ClampTune(build);
             if (!TuningRules.GetLimits(build).HasEcu) return false;

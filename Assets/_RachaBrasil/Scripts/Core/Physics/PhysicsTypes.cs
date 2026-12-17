@@ -190,6 +190,8 @@ namespace RachaBrasil.Physics
         public FailureType torqueFailure = FailureType.BielaQuebrada;
         public FailureType boostFailure = FailureType.JuntaQueimada;
         public FailureType gearboxFailure = FailureType.CambioQuebrado;
+        /// <summary>Giro acima do seguro: a válvula flutua, ou a bronzina funde se é a bomba de óleo que limita.</summary>
+        public FailureType overRevFailure = FailureType.ValvulaFlutuou;
         /// <summary>Intercooler: multiplica a detonação por bar de pressão (1 = sem intercooler).</summary>
         public float knockPerBarMult = 1f;
         /// <summary>Risco da turbina gasta (já com o fator de desgaste): λ = k × (pressão / máxima)².</summary>
@@ -198,6 +200,49 @@ namespace RachaBrasil.Physics
         // ---- pista
         public float trackBumpiness;
         public bool isNoPrep;
+
+        // ---- peças acrescentadas depois (volante, óleo, ignição, nitro, automático, chassi)
+        /// <summary>Potência que chega ao volante (polias e vácuo do cárter seco). 1 = original.</summary>
+        public float engineOutputMult = 1f;
+        /// <summary>Quanto mais rápido o motor sobe de giro solto (volante leve). 1 = original.</summary>
+        public float freeRevRateMult = 1f;
+        /// <summary>Aceleração (g) até onde o óleo fica no pescador.</summary>
+        public float oilControlG = 99f;
+        /// <summary>Giro em que a bomba de óleo interna cavita.</summary>
+        public float oilPumpMaxRpm = 99999f;
+        /// <summary>Cárter seco sem estágio de retorno: o óleo não volta para o tanque.</summary>
+        public bool drySumpNoScavenge;
+        /// <summary>Desgaste do miolo com o vácuo do cárter (bomba externa com retorno). 1 = original.</summary>
+        public float bottomEndWearMult = 1f;
+        /// <summary>Carga no cilindro (bar equivalentes) que a ignição ainda acende.</summary>
+        public float ignitionMaxLoadBar = 99f;
+        /// <summary>Potência do motor aspirado no pico (cv): base para converter nitro em "bar equivalentes".</summary>
+        public float naReferencePowerCv = 100f;
+        /// <summary>Nitro na dose do acerto (cv); 0 = sem nitro.</summary>
+        public float nitroCv;
+        public bool nitroWet;
+        public float nitroMinRpm;
+        public float nitroDelaySec;
+        /// <summary>Graus de detonação por cv de nitro.</summary>
+        public float nitroKnockDegPerCv;
+        /// <summary>Quanto da rotação da turbina sobra na troca com o pé tirado (blow-off).</summary>
+        public float blowOffRetention = 1f;
+        /// <summary>Câmbio automático com conversor de torque (sem embreagem).</summary>
+        public bool isAutomatic;
+        public float converterStallRpm;
+        public float converterStallRatio = 2f;
+        /// <summary>Fator de capacidade do conversor: torque da bomba = (giro / K)² (kgfm).</summary>
+        public float converterK;
+        /// <summary>Inércia de cada roda livre (kg·m²).</summary>
+        public float freeWheelInertia;
+        /// <summary>Inércia do cardã (kg·m², do lado do câmbio).</summary>
+        public float driveshaftInertia;
+        /// <summary>Multiplica o atrito de rolamento do carro todo (pneus finos na frente).</summary>
+        public float rollingAxleFactor = 1f;
+        /// <summary>Perda de aderência pela torção do monobloco (0..1).</summary>
+        public float chassisFlexLoss;
+        /// <summary>Nível da gaiola (regra das pistas oficiais).</summary>
+        public int cageLevel;
     }
 
     /// <summary>Comandos do piloto em um passo da simulação (jogador ou IA).</summary>
@@ -338,6 +383,12 @@ namespace RachaBrasil.Physics
         public float clutchSlipEnergyKj;
         /// <summary>Torque (kgfm, lado do motor) passando pelo câmbio neste passo: o da embreagem enquanto ela patina.</summary>
         public float driveTorqueKgfm;
+        /// <summary>Nitro aberto neste passo (cv); 0 = fechado.</summary>
+        public float nitroCv;
+        /// <summary>Tempo com o nitro aberto (s): vira o custo da recarga.</summary>
+        public float nitroTime;
+        /// <summary>Maior aceleração da puxada (g).</summary>
+        public float peakAccelG;
         public bool wheelSpinning;
         /// <summary>Frente levantando (empinada) — a câmera usa para empinar a carroceria.</summary>
         public bool frontLifting;
@@ -348,6 +399,7 @@ namespace RachaBrasil.Physics
         public FailureType torqueFailure = FailureType.BielaQuebrada;
         public FailureType boostFailure = FailureType.JuntaQueimada;
         public FailureType gearboxFailure = FailureType.CambioQuebrado;
+        public FailureType overRevFailure = FailureType.ValvulaFlutuou;
 
         // ---- cronometragem (todos os tempos abaixo já são ET: contados a partir do rollout)
         public float targetDistanceM;
@@ -377,6 +429,8 @@ namespace RachaBrasil.Physics
         public float hazardBoost;
         public float hazardFuel;
         public float hazardTurbo;
+        /// <summary>Falta de óleo: cárter que não segura o óleo na largada ou bomba cavitando.</summary>
+        public float hazardOil;
 
         // ---- sintomas antes da quebra (0 = nenhum, 1 = aviso, 2 = crítico)
         public int symptomLevel;
@@ -507,6 +561,8 @@ namespace RachaBrasil.Physics
         public float overBoostRisk;
         public float fuelRisk;
         public float turboRisk;
+        /// <summary>Falta de óleo (cárter que não segura o óleo na largada).</summary>
+        public float oilRisk;
         public FailureType mostLikelyFailure;
         public float peakEngineStress;
         public float peakGearboxStress;
@@ -558,7 +614,19 @@ namespace RachaBrasil.Physics
         /// <summary>O acerto automático não achou acerto com margem de segurança: uma peça não deixa.</summary>
         AcertoSemMargem = 25,
         /// <summary>Detonação leve (dentro da faixa): não quebra, mas gasta o miolo.</summary>
-        DetonacaoLeve = 26
+        DetonacaoLeve = 26,
+        /// <summary>A ignição não acende a carga (pressão + nitro): o motor falha em cima.</summary>
+        FalhaDeIgnicao = 27,
+        /// <summary>O óleo foge do pescador na largada (cárter) ou o cárter seco está sem bomba de estágios.</summary>
+        FaltaDeOleo = 28,
+        /// <summary>O tempo previsto exige gaiola na pista oficial e o carro não tem.</summary>
+        GaiolaObrigatoria = 29,
+        /// <summary>Abaixo do peso mínimo da categoria.</summary>
+        AbaixoDoPesoMinimo = 30,
+        /// <summary>Muita potência por peso sem gaiola: o monobloco torce e perde tração.</summary>
+        MonoblocoTorcendo = 31,
+        /// <summary>Anti-squat do four-link longe do ideal da pista.</summary>
+        AntiSquatErrado = 32
     }
 
     /// <summary>Um aviso do diagnóstico, pronto para a UI da oficina.</summary>

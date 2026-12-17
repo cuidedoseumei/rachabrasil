@@ -866,7 +866,7 @@ namespace RachaBrasil.Game
 
         private TableDef BoostByGearTable(VehicleSpec spec, EcuMap ecu)
         {
-            int gears = build.car.GearCount;
+            int gears = build.GearCount;
             bool advanced = workshop.Limits.HasAdvancedEcu;
             var labels = new string[gears];
             labels[0] = "LARG./1ª";
@@ -909,7 +909,7 @@ namespace RachaBrasil.Game
 
         private TableDef ShiftLightTable(VehicleSpec spec, EcuMap ecu)
         {
-            int count = Mathf.Max(1, build.car.GearCount - 1);
+            int count = Mathf.Max(1, build.GearCount - 1);
             var labels = new string[count];
             for (int g = 0; g < count; g++) labels[g] = (g + 1) + "ª › " + (g + 2) + "ª";
             float min = TuningRules.ShiftLightMinRpm(build);

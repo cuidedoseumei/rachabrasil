@@ -247,9 +247,180 @@ namespace RachaBrasil.Tuning
                     Fact(panel, "Paraquedas", part != null ? "Abre sozinho na chegada" : "Sem paraquedas");
                     Fact(panel, "Velocidade final", F0(summary.predictedRun.trapSpeedKmh) + " km/h");
                     break;
+                default:
+                    LaterParts(panel, build, summary, slot);
+                    break;
             }
 
             return panel;
+        }
+
+        /// <summary>Volante, polias, óleo, ignição, nitro, automático, cardã, rodas, chassi e carroceria.</summary>
+        private static void LaterParts(PartInsightPanel panel, CarBuild build, PerformanceSummary summary, PartSlot slot)
+        {
+            PartData part = panel.part;
+            VehicleSpec s = summary.spec;
+            RunState st = summary.predictedRun != null ? summary.predictedRun.state : null;
+            switch (slot)
+            {
+                case PartSlot.Volante:
+                    Fact(panel, "Inércia", Percent(part != null && part.flywheelInertiaMult > 0f
+                        ? 1f - PhysicsConstants.FlywheelInertiaShare * (1f - part.flywheelInertiaMult) : 1f) + " do motor girando");
+                    Fact(panel, "Sobe giro", Times(s.freeRevRateMult) + " mais rápido");
+                    Fact(panel, "Peso", SignedKg(part != null ? part.weightDeltaKg : 0f));
+                    break;
+                case PartSlot.Polias:
+                    Fact(panel, "Acessórios", Percent(part != null && part.accessoryPowerMult > 0f ? part.accessoryPowerMult : 1f) +
+                                              " de potência");
+                    Fact(panel, "Peso", SignedKg(part != null ? part.weightDeltaKg : 0f));
+                    Fact(panel, "Potência", F0(summary.dyno.peakPowerCv) + " cv a " + Rpm(summary.dyno.peakPowerRpm));
+                    break;
+                case PartSlot.Carter:
+                    Fact(panel, "Tipo", part != null && part.drySump ? "Seco (tanque separado)" : "Úmido");
+                    Fact(panel, "Óleo segura até", s.drySumpNoScavenge ? "Nada: falta a bomba de estágios" : F(s.oilControlG, 1) + " g");
+                    if (st != null)
+                        Gauge(panel, "Aceleração na largada", F(st.peakAccelG, 1) + " de " + F(s.oilControlG, 1) + " g",
+                            Mathf.Max(0.01f, st.peakAccelG / Mathf.Max(0.1f, s.oilControlG)));
+                    Fact(panel, "Chance de fundir", F(summary.breakdown.oilRisk * 100f, 1) + "% por puxada");
+                    break;
+                case PartSlot.BombaOleo:
+                {
+                    int stages = part != null ? part.oilPumpStages : 0;
+                    Fact(panel, "Bomba", stages > 0 ? "Externa de " + stages + (stages == 1 ? " estágio" : " estágios") : "Original, no motor");
+                    Fact(panel, "Estágios de retorno", CarPhysicsCalculator.ScavengeStages(build).ToString());
+                    Fact(panel, "Segura até", s.oilPumpMaxRpm >= 99999f ? "Qualquer giro" : Rpm(s.oilPumpMaxRpm));
+                    PartData sump = build.GetPart(PartSlot.Carter);
+                    float perStage = sump != null && sump.drySump
+                        ? PhysicsConstants.OilVacuumPowerPerStageDry
+                        : PhysicsConstants.OilVacuumPowerPerStageWet;
+                    Fact(panel, "Vácuo no cárter", Percent(1f + perStage * Mathf.Min(4, CarPhysicsCalculator.ScavengeStages(build))) +
+                                                   " de potência");
+                    if (s.oilPumpMaxRpm < 99999f)
+                        Gauge(panel, "Corte × bomba", Rpm(s.revLimitRpm) + " de " + Rpm(s.oilPumpMaxRpm),
+                            s.revLimitRpm / Mathf.Max(1f, s.oilPumpMaxRpm));
+                    break;
+                }
+                case PartSlot.Ignicao:
+                {
+                    float load = (s.hasTurbo ? s.targetBoostBar : 0f) + CarPhysicsCalculator.NitroLoadBar(s, s.nitroCv);
+                    Fact(panel, "Acende até", Bar(s.ignitionMaxLoadBar) + " de carga");
+                    Fact(panel, "Menos detonação", F(part != null ? part.ignitionKnockReliefDeg : 0f, 1) + "°");
+                    Fact(panel, "Carga pedida", Bar(load) + (s.nitroCv > 0f ? " (com nitro)" : ""));
+                    if (load > 0.01f)
+                        Gauge(panel, "Carga × ignição", Bar(load) + " de " + Bar(s.ignitionMaxLoadBar),
+                            load / Mathf.Max(0.1f, s.ignitionMaxLoadBar));
+                    break;
+                }
+                case PartSlot.Nitro:
+                    if (part == null || part.nitroShotCv <= 0f)
+                    {
+                        Fact(panel, "Nitro", "Sem kit");
+                        Fact(panel, "Categorias", "Só Slick (DTS/TTS) e pistas No Prep");
+                        break;
+                    }
+
+                    Fact(panel, "Kit", (part.nitroWet ? "Molhado" : "Seco") + " de " + F0(part.nitroShotCv) + " cv");
+                    Fact(panel, "No acerto", F0(s.nitroCv) + " cv (" + F0(build.tune.nitroShotPct) + "%)");
+                    Fact(panel, "Abre", "Depois de " + F(s.nitroDelaySec, 1) + " s, acima de " + Rpm(s.nitroMinRpm));
+                    Fact(panel, "Recarga", "R$ " + F0(part.nitroRefillBRL * build.tune.nitroShotPct / 100f) + " por puxada");
+                    if (st != null) Fact(panel, "Aberto na puxada", F(st.nitroTime, 1) + " s");
+                    Fact(panel, "Categorias", "Só Slick (DTS/TTS) e pistas No Prep");
+                    break;
+                case PartSlot.AguaMetanol:
+                    Fact(panel, "Injeção", part != null && part.waterMethKnockRelief > 0f ? "Água-metanol" : "Sem injeção");
+                    Fact(panel, "Menos detonação", F((part != null ? part.waterMethKnockRelief : 0f) *
+                                                      CarPhysicsCalculator.WaterMethFuelScale(build.fuel) * 100f, 0) +
+                                                    "% (" + FuelDatabase.Get(build.fuel).displayName + ")");
+                    Fact(panel, "Esfria o ar", F((part != null ? part.waterMethCooling : 0f) *
+                                                 CarPhysicsCalculator.WaterMethFuelScale(build.fuel) * 100f, 0) + "%");
+                    Fact(panel, "Detonação por bar", Percent(s.knockPerBarMult));
+                    break;
+                case PartSlot.BlowOff:
+                    Fact(panel, "Válvula", part != null && part.blowOffRetention > 0f ? part.name : "Sem válvula");
+                    Fact(panel, "Turbina na troca", s.hasTurbo ? F0(s.blowOffRetention * 100f) + "% cheia" : "Motor aspirado");
+                    if (s.powerShift) Fact(panel, "Engate rápido", "Não tira o pé: a válvula quase não trabalha");
+                    break;
+                case PartSlot.Conversor:
+                    if (!s.isAutomatic)
+                    {
+                        Fact(panel, "Conversor", "Só funciona com câmbio automático");
+                        break;
+                    }
+
+                    Fact(panel, "Estol nominal", Rpm(part != null ? part.converterStallRpm : 0f));
+                    Fact(panel, "Estol neste motor", Rpm(s.converterStallRpm));
+                    Fact(panel, "Multiplica", F(s.converterStallRatio, 1) + "× o torque no estol");
+                    Fact(panel, "Largada", st != null ? Rpm(summary.predictedRun.launchRpm) : "-");
+                    break;
+                case PartSlot.Cardan:
+                {
+                    float gearboxMult = CarPhysicsCalculator.GearboxCapacityMult(build, out PartSlot weakest);
+                    Fact(panel, "Aguenta", Times(part != null ? part.gearboxCapacityMult : 1f) + " o original");
+                    Fact(panel, "Conjunto aguenta", F0(build.car.gearbox.torqueCapacityKgfm * gearboxMult) + " kgfm (" +
+                                                    weakest.ToLabel().ToLowerInvariant() + ")");
+                    Fact(panel, "Inércia", Percent(part != null && part.rotatingInertiaMult > 0f ? part.rotatingInertiaMult : 1f));
+                    if (s.drivetrain == DrivetrainType.FWD) Fact(panel, "Tração dianteira", "Não tem cardã");
+                    else
+                        Gauge(panel, "Carga na transmissão", F0(summary.breakdown.peakGearboxStress * 100f) + "% do que aguenta",
+                            Mathf.Max(0.01f, summary.breakdown.peakGearboxStress));
+                    break;
+                }
+                case PartSlot.Rodas:
+                    Fact(panel, "Inércia", Percent(part != null && part.rotatingInertiaMult > 0f ? part.rotatingInertiaMult : 1f));
+                    Fact(panel, "Peso", SignedKg(part != null ? part.weightDeltaKg : 0f));
+                    Fact(panel, "Beadlock", part != null && part.beadlock ? "Sim: roda mais vazio sem o pneu girar no aro" : "Não");
+                    break;
+                case PartSlot.PneusDianteiros:
+                    Fact(panel, "Pneus da frente", part != null ? part.name : "Originais");
+                    Fact(panel, "Rolamento", Percent(part != null && part.frontRollingMult > 0f ? part.frontRollingMult : 1f) +
+                                             " na frente");
+                    Fact(panel, "Peso", SignedKg(part != null ? part.weightDeltaKg : 0f));
+                    break;
+                case PartSlot.BarrasTracao:
+                    Fact(panel, "Controle da transferência", "+" + F((part != null ? part.tractionControlBonus : 0f) * 100f, 0) + "%");
+                    if (part != null && part.adjustableAntiSquat && s.drivetrain != DrivetrainType.FWD)
+                    {
+                        float ideal = CarPhysicsCalculator.IdealAntiSquatPct(s.trackGrip, s.trackBumpiness);
+                        Fact(panel, "Anti-squat", F0(build.tune.antiSquatPct) + "% (ideal nesta pista: " + F0(ideal) + "%)");
+                    }
+                    Fact(panel, "Peso", SignedKg(part != null ? part.weightDeltaKg : 0f));
+                    break;
+                case PartSlot.Amortecedores:
+                    Fact(panel, "Controle da transferência", "+" + F((part != null ? part.tractionControlBonus : 0f) * 100f, 0) + "%");
+                    Fact(panel, "Copia o piso", "+" + F((part != null ? part.bumpCompliance : 0f) * 100f, 0) + "%");
+                    Fact(panel, "Regulagem", part != null && part.adjustableDampers
+                        ? "Frente " + F0(build.tune.damperFront * 100f) + "% · traseira " + F0(build.tune.damperRear * 100f) + "%"
+                        : "Fixa");
+                    break;
+                case PartSlot.Gaiola:
+                {
+                    Fact(panel, "Gaiola", CategoryRules.CageLevelName(s.cageLevel));
+                    Fact(panel, "Rigidez", F((part != null ? part.chassisStiffness : 0f) * 100f, 0) + "%");
+                    Fact(panel, "Tração perdida na torção", F(s.chassisFlexLoss * 100f, 1) + "%");
+                    Fact(panel, "Peso", SignedKg(part != null ? part.weightDeltaKg : 0f));
+                    RaceDistance d = summary.predictedRun != null ? summary.predictedRun.distance : RaceDistance.M402;
+                    float et = summary.predictedRun != null && summary.predictedRun.finished ? summary.predictedRun.elapsedTime : 0f;
+                    int required = CategoryRules.RequiredCageLevel(et, d);
+                    Fact(panel, "Exigida na pista oficial", required > 0
+                        ? CategoryRules.CageLevelName(required) + " (" + F(et, 2) + " s)"
+                        : "Nenhuma neste tempo");
+                    break;
+                }
+                case PartSlot.Alivio:
+                case PartSlot.Lastro:
+                {
+                    RaceCategory category = CategoryRules.Classify(build);
+                    float minKg = CategoryRules.MinWeightKg(build, category);
+                    Fact(panel, slot == PartSlot.Alivio ? "Alívio" : "Lastro", part != null ? part.name : "Nenhum");
+                    Fact(panel, "Peso", F0(build.WeightKg) + " kg sem piloto (fábrica " + F0(build.car.chassis.curbWeightKg) + " kg)");
+                    Fact(panel, "Na frente", F0(s.frontWeightFraction * 100f) + "% com o piloto");
+                    Fact(panel, "Mínimo da " + category, minKg > 0f ? F0(minKg) + " kg" : "Sem mínimo");
+                    if (minKg > 0f)
+                        Gauge(panel, "Folga até o mínimo", F0(build.WeightKg - minKg) + " kg",
+                            Mathf.Max(0.01f, minKg / Mathf.Max(1f, build.WeightKg)));
+                    break;
+                }
+            }
         }
 
         // ------------------------------------------------------------ medidores
@@ -339,6 +510,12 @@ namespace RachaBrasil.Tuning
         private static string Bar(float value)
         {
             return F(value, 2) + " bar";
+        }
+
+        private static string SignedKg(float kg)
+        {
+            if (Mathf.Abs(kg) < 0.5f) return "De fábrica";
+            return (kg > 0f ? "+" : "−") + F0(Mathf.Abs(kg)) + " kg";
         }
 
         private static string Times(float value)
