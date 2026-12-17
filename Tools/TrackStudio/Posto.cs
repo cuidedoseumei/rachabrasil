@@ -21,6 +21,8 @@ namespace RachaBrasil.TrackStudio
             public PixelCanvas[] frames;
             public float x;
             public float y;
+            /// <summary>Deslocamento do canto esquerdo em relação ao pivô (m).</summary>
+            public float offsetX;
             public float parallax;
             public float tile;
             public int order;
@@ -69,7 +71,8 @@ namespace RachaBrasil.TrackStudio
                     item.frames[i] = Get(item.keys[i], prop.frames[i]);
                 }
 
-                item.x = prop.along - prop.pivot.x * item.frames[0].Width / SceneryArt.Ppu;
+                item.x = prop.along;
+                item.offsetX = -prop.pivot.x * item.frames[0].Width / SceneryArt.Ppu;
                 item.y = prop.y - prop.pivot.y * item.frames[0].Height / SceneryArt.Ppu;
                 items.Add(item);
             }
@@ -107,7 +110,7 @@ namespace RachaBrasil.TrackStudio
                 }
 
                 float along = item.x;
-                float x = along + item.parallax * (camX - along);
+                float x = along + item.parallax * (camX - along) + item.offsetX;
                 int px = Mathf.RoundToInt((x - left) * SceneryArt.Ppu);
                 int py = Mathf.RoundToInt((item.y - bottom) * SceneryArt.Ppu);
                 if (px > fullW || py > fullH || px + canvas.Width < 0 || py + canvas.Height < 0) continue;
@@ -195,6 +198,7 @@ namespace RachaBrasil.TrackStudio
                 PostoItem item = items[n];
                 if (n > 0) json.Append(',');
                 json.Append("{\"x\":").Append(item.x.ToString("0.###", inv)).Append(",\"y\":").Append(item.y.ToString("0.###", inv));
+                if (item.offsetX != 0f) json.Append(",\"ox\":").Append(item.offsetX.ToString("0.###", inv));
                 if (item.parallax != 0f) json.Append(",\"p\":").Append(item.parallax.ToString("0.###", inv));
                 if (item.tile > 0f) json.Append(",\"tile\":").Append(item.tile.ToString("0.###", inv));
                 if (item.motion == (int)PropMotion.Talk) json.Append(",\"talk\":").Append(item.phase.ToString("0.##", inv));

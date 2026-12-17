@@ -17,6 +17,11 @@ namespace RachaBrasil.Game
     /// </summary>
     public sealed class QuickRaceScreen : GameScreen
     {
+        public override string BackdropShot
+        {
+            get { return "corrida"; }
+        }
+
         private static readonly CarPrep[] Preps =
         {
             CarPrep.Original, CarPrep.Mexido, CarPrep.AspiradoForte, CarPrep.TurboDeRua, CarPrep.TurboForte, CarPrep.Bolido
