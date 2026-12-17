@@ -73,12 +73,12 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 |---------|------------------|
 | `GameEnums.cs` | `DrivetrainType`, `PartSlot` (7 slots), `TireType`, `RaceCategory`, `RaceDistance`, `FailureType`, `GameMode`... e os rótulos em pt-BR (`ToLabel()`). |
 | `CarData.cs` | ScriptableObject do carro de fábrica: `EngineSpec` (curva base, corte, limites do miolo original, geometria interna: diâmetro, curso, biela e taxa de compressão), `GearboxSpec` (relações, capacidade de torque), `ChassisSpec` (tração, peso, distribuição, entre-eixos, CG, Cx, área frontal, pneu). |
-| `PartData.cs` | ScriptableObject de peça. Uma classe para os 7 slots (Miolo, Cabeçote, Turbina, Injeção, Câmbio, Suspensão, Pneus); cada slot usa o seu bloco de campos. Preço por carro e custo de reparo. |
+| `PartData.cs` | ScriptableObject de peça. Uma classe para os 7 slots (Miolo, Cabeçote, Turbina, Injeção, Câmbio, Suspensão, Pneus); cada slot usa o seu bloco de campos. Preço por carro e custo de reparo. O nome é o mesmo em qualquer carro ("Bicos 60 lb", "Comando 272°"), sem o motor. |
 | `TrackData.cs` | ScriptableObject de pista: aderência, tratamento, irregularidade, altitude, temperatura, distâncias, área de escape, se exige categoria, se queimar largada desclassifica, velocidade que obriga paraquedas, inscrição e prêmio. |
 | `FuelType.cs` | Enum + tabela fixa `FuelDatabase` dos 4 combustíveis. |
 | `CategoryRules.cs` | Regras de DA/TA/DTR/TTR/DTS/TTS/Livre: classificar e validar inscrição. |
 | `GameDatabase.cs` | Registro central (listas + busca por ID). O save guarda só IDs. As variações se refazem pelo ID: pneu na largura escolhida (`pneu_slick~w:255`) e peça sob medida (`virabrequim_billet~so:stroke=6`; o formato antigo `comando_272~so:6:0` ainda abre). |
-| `SpecialOrders.cs` | Special order: uma por componente (pistões, bielas, virabrequim, bloco, cabeçote, comando, turbina, bicos), a última opção da lista. O jogador escolhe o material (forjado em toda categoria; billet onde o catálogo tem billet, que só vale nas categorias Slick e no No Prep), configura as medidas e paga a peça anterior (a melhor do catálogo naquele material) + 40%; sai na hora. A turbina é feita do zero: uma ou duas, roda do compressor e A/R. |
+| `SpecialOrders.cs` | Special order: uma por componente (pistões, bielas, virabrequim, bloco, cabeçote, comando, turbina, bicos), a última opção da lista. O jogador escolhe o material (forjado em toda categoria; billet onde o catálogo tem billet, que só vale nas categorias Slick e no No Prep), configura as medidas e paga a peça anterior (a melhor do catálogo naquele material) + 40%; sai na hora. A turbina é feita do zero: uma ou duas, rotor do compressor e carcaça fria (A/R), rotor da turbina e carcaça quente (A/R), e eixo (bucha, roletado ou cerâmico). A vazão é a do lado que segura menos (compressor ou lado quente); a montagem recusa rotor de turbina fora de 0,78–1,10× o do compressor e carcaça fria apertada demais para o rotor (surge), e avisa eixo de bucha com rotor de 70 mm ou mais. O eixo muda pressão máxima (−0,3 / 0 / +0,3 bar), resposta e desgaste. Encomendas antigas abrem com o rotor da turbina casado com o do compressor. |
 | `StarterCatalog.cs` | Catálogo inicial em código: 17 carros, 27 peças, 7 pistas. Só os carros de `CarsWithEngineSound` (com som de motor próprio) ficam liberados; os outros ficam bloqueados (`CarData.locked`): fora das listas e trocados nos adversários pelo liberado mais parecido. |
 
 ### 3.2 Garagem — `Scripts/Core/Garage` (namespace `RachaBrasil.Garage`)
@@ -96,7 +96,7 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 
 | Arquivo | Conteúdo |
 |---------|----------|
-| `CarPhysicsCalculator.cs` | `BuildSpec` (montagem → números), curva de torque, combustível, ponto, detonação, turbo (pressão em regime e lag), `ComputeDyno`, pontos de troca. |
+| `CarPhysicsCalculator.cs` | `BuildSpec` (montagem → números), `SafeBoostBar` (pressão segura: original × a peça mais fraca entre junta, pistões, bloco e cabeçote, mas nunca abaixo do piso `boostFloorBar` das quatro; com as quatro do topo — junta o-ring, pistões Pro, bloco e cabeçote billet — o piso é 5,5 bar, `TopEngineBoostFloorBar`, para motor fraco de fábrica também chegar lá), curva de torque, combustível, ponto, detonação, turbo (pressão em regime e lag), `ComputeDyno`, pontos de troca. |
 | `CarPhysicsCalculator.Traction.cs` | Atrito do pneu, temperatura (burnout), transferência de peso, limite de tração, frenagem e paraquedas. |
 | `CarPhysicsCalculator.Simulation.cs` | `CreateRunState` + `Step` (um passo da puxada, usado em tempo real), piloto automático, `SimulateRun` (puxada inteira: IA, previsão, fantasma). |
 | `CarPhysicsCalculator.Reliability.cs` | Risco de quebra por causa, sorteio determinístico, `EstimateBreakdown`, `ComputeWear`. |
@@ -276,7 +276,7 @@ O teste `Dyno_EveryStockCar_MatchesFactorySheet` garante isso para os 17 carros 
 | **Embreagem** | Original · Cerâmica + Platô Reforçado · Multidisco Deslizante de Arrancada | Quanto torque segura (1,5× / 2,6× o torque de fábrica do motor; a deslizante, pressão base + contrapesos, até ~8×), como pega na largada (seção 5.2), o tranco que passa ao câmbio e quanto aguenta de calor. A deslizante é regulada no acerto. Gasta com a energia que patinou. |
 | **Câmbio** | Original · Forjado · Engate Rápido | Torque que aguenta (1,3× / 2,6× / 4,5× a capacidade de projeto do carro; o original segura turbo leve até ~0,8 bar), tempo de troca (original / 0,32 s / 0,09 s sem tirar o pé), libera editar relações. |
 | **Suspensão** | Original · Rosca · Drag com Wheelie Bar | Uso da transferência de peso, o quanto copia pista irregular, barra anti-empinada. |
-| **Pneus** | Rua · Radial · Radial Largo · Slick | Atrito base (rua = do carro / 1,50 / 1,50 / 2,30), dependência do tratamento da pista, largura, pressão ideal, janela de temperatura do burnout, perda ao patinar. Radial e slick são vendidos na largura que o jogador escolher (`TireSizes`: de 10 em 10 mm, da original do carro até a maior que cabe na caixa de roda, mesmo preço; o ID carrega a medida, ex. `pneu_slick~w:255`). Mais largo segura mais, mas rola mais duro e a roda pesa mais para girar. |
+| **Pneus** | Rua · Radial · Radial Largo · Slick | Atrito base (rua = do carro / 1,50 / 1,50 / 2,30), dependência do tratamento da pista, largura, pressão ideal, janela de temperatura do burnout, perda ao patinar. Radial e slick são vendidos na largura que o jogador escolher (`TireSizes`: de 10 em 10 mm, da original do carro até a maior que cabe na caixa de roda, mesmo preço; o ID carrega a medida, ex. `pneu_slick~w:255`). O slick vai até 10" (255 mm) em qualquer carro, mesmo onde a caixa de roda original é menor (roda e caixa trabalhadas, como na arrancada), e a largura pesa mais nele (expoente 0,6 contra 0,3 dos outros). Mais largo segura mais, mas rola mais duro e a roda pesa mais para girar. |
 
 Nível 2 (acerto fino, `TuneSetup`): pressão de turbo, corte de giro e two-step, pressão de largada,
 ponto de ignição (±10°), relações de marcha e diferencial, calibragem dos pneus. `TuningRules.GetLimits`
@@ -535,7 +535,7 @@ Opalão 4.1 enchem a 1250 / 1750 / 2750 rpm e dão praticamente o mesmo tempo.
 ### 5.3 Aderência
 
 ```
-μ = μ do pneu × aderência da pista ^ sensibilidade × (largura / 205 mm)^0,3
+μ = μ do pneu × aderência da pista ^ sensibilidade × (largura / 205 mm)^0,3 (slick: ^0,6)
       × calibragem × piso irregular × desgaste × temperatura (burnout)
 ```
 
@@ -555,7 +555,9 @@ Dianteira:  F = μ × peso dianteiro / (1 + μ × k × h/L)     o peso sai do ei
 Integral:   F = μ × peso total × eficiência
 ```
 
-Tração traseira sem wheelie bar é limitada antes de usar 100% do peso (a frente levanta).
+Tração traseira sem wheelie bar é limitada antes de usar 100% do peso (a frente levanta). Na dianteira,
+k vai de 1 (suspensão original) a 0 (suspensão drag no máximo: a traseira travada não deixa o carro
+sentar, e a frente não perde peso), em `FwdTransferUseStock`/`FwdTransferUseDrag`.
 
 **Patinação.** O carro e o conjunto rodas+motor são dois corpos. Se a força pedida passa do limite, a
 roda dispara (o giro sobe até o corte), o atrito cai para o cinético (`spinLoss` do pneu) e o carro

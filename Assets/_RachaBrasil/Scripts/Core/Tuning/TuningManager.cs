@@ -387,10 +387,10 @@ namespace RachaBrasil.Tuning
 
         // ------------------------------------------------------------ largura do pneu
 
-        /// <summary>As larguras de pneu à venda para este carro (mm), da mais estreita à mais larga.</summary>
-        public List<float> GetTireWidths()
+        /// <summary>As larguras deste pneu à venda para este carro (mm), da mais estreita à mais larga.</summary>
+        public List<float> GetTireWidths(PartData tire)
         {
-            return TireSizes.WidthsFor(Build.car);
+            return TireSizes.WidthsFor(Build.car, tire);
         }
 
         /// <summary>Largura desta peça de pneu neste carro (mm).</summary>
@@ -406,7 +406,7 @@ namespace RachaBrasil.Tuning
         public PartData GetTireSize(PartData basePart, float widthMm)
         {
             if (!TireSizes.Allows(basePart)) return basePart;
-            float standard = TireSizes.Nearest(Build.car, TireSizes.WidthMm(basePart, Build.car));
+            float standard = TireSizes.Nearest(Build.car, TireSizes.WidthMm(basePart, Build.car), basePart);
             if (Mathf.Abs(widthMm - standard) < 0.5f) return basePart;
             return database.GetTireSize(basePart, widthMm) ?? basePart;
         }

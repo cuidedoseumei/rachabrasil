@@ -88,9 +88,44 @@ namespace RachaBrasil.Tests
         {
             CarBuild build = CarBuild.CreateStock(Db.GetCar(Fusca), Db);
             string reason;
-            Assert.IsFalse(build.CanInstall(Db.GetPart("pneu_slick~w:255"), out reason));
+            Assert.IsFalse(build.CanInstall(Db.GetPart("pneu_drag_radial~w:255"), out reason));
             StringAssert.Contains("225 mm", reason);
-            Assert.IsTrue(build.CanInstall(Db.GetPart("pneu_slick~w:225"), out reason), reason);
+            Assert.IsTrue(build.CanInstall(Db.GetPart("pneu_drag_radial~w:225"), out reason), reason);
+            // O slick vai até 10 polegadas, e não passa disso.
+            Assert.IsFalse(build.CanInstall(Db.GetPart("pneu_slick~w:265"), out reason));
+            StringAssert.Contains("255 mm", reason);
+        }
+
+        [Test]
+        public void Slick_GoesUpTo10Inches_InAnyCar()
+        {
+            PartData slick = Db.GetPart("pneu_slick");
+            PartData radial = Db.GetPart("pneu_drag_radial");
+            foreach (CarData car in Db.cars)
+            {
+                List<float> widths = TireSizes.WidthsFor(car, slick);
+                float widest = widths[widths.Count - 1];
+                Assert.AreEqual(Mathf.Max(TireSizes.SlickMaxWidthMm, TireSizes.WidthsFor(car)[TireSizes.WidthsFor(car).Count - 1]), widest, car.id);
+                Assert.GreaterOrEqual(widest, 255f, car.id);
+                // O slick do catálogo vem no mais largo; o radial continua na caixa de roda.
+                Assert.AreEqual(TireSizes.MaxFor(car, slick), TireSizes.WidthMm(slick, car), car.id);
+                Assert.LessOrEqual(TireSizes.WidthMm(radial, car), car.chassis.maxTireWidthMm, car.id);
+            }
+
+            // O Gol (caixa de 225 mm) monta o slick de 10" e anda nele.
+            CarBuild gol = TestGarage.Build("golzera_quadrado_ap", "pneu_slick~w:255");
+            string reason;
+            Assert.IsTrue(gol.CanInstall(Db.GetPart("pneu_slick~w:255"), out reason), reason);
+            Assert.AreEqual(255f, Spec(gol).tireWidthMm);
+            StringAssert.Contains("10\"", Db.GetPart("pneu_slick~w:255").displayName);
+        }
+
+        [Test]
+        public void TenInchSlick_GripsMore_ThanTheWheelWellOne()
+        {
+            float narrow = Spec(TestGarage.Build("golzera_quadrado_ap", "pneu_slick~w:225")).muPeak;
+            float wide = Spec(TestGarage.Build("golzera_quadrado_ap", "pneu_slick~w:255")).muPeak;
+            Assert.AreEqual(Mathf.Pow(255f / 225f, PhysicsConstants.SlickWidthExponent), wide / narrow, 0.001f);
         }
 
         [Test]

@@ -630,14 +630,17 @@ namespace RachaBrasil.Game
             }
         }
 
-        /// <summary>Seletor "‹ 225 mm ›" da largura do pneu: da original do carro até a maior que cabe na caixa de roda.</summary>
+        /// <summary>
+        /// Seletor "‹ 225 mm ›" da largura do pneu: da original do carro até a maior que cabe na caixa de
+        /// roda (no slick, até 10 polegadas em qualquer carro).
+        /// </summary>
         private void DrawTireWidth(Rect rect, PartData basePart, PartData shown)
         {
             Ui.Label(new Rect(rect.x, rect.y - 20f, rect.width, 18f), "LARGURA", 11, UiTheme.TextDim, TextAnchor.MiddleCenter);
-            List<float> widths = workshop.GetTireWidths();
-            float current = TireSizes.Nearest(build.car, workshop.GetTireWidth(shown));
+            List<float> widths = workshop.GetTireWidths(basePart);
+            float current = TireSizes.Nearest(build.car, workshop.GetTireWidth(shown), basePart);
             int index = Mathf.Max(0, widths.IndexOf(current));
-            int step = Ui.Stepper(rect, current.ToString("0") + " mm", widths.Count > 1, 14);
+            int step = Ui.Stepper(rect, TireSizes.Label(current, basePart), widths.Count > 1, 14);
             if (step == 0) return;
             index = Mathf.Clamp(index + step, 0, widths.Count - 1);
             tireWidthChoice[basePart] = widths[index];
@@ -811,19 +814,24 @@ namespace RachaBrasil.Game
                 y += 24f;
             }
 
-            // ---- as medidas
+            // ---- as medidas (em duas colunas quando são muitas, como na turbina)
             SpecialOrderMeasure[] measures = SpecialOrders.Measures(slot);
-            float stepperWidth = Mathf.Min(300f, leftWidth);
+            int columns = measures.Length > 4 ? 2 : 1;
+            float columnWidth = (leftWidth - (columns - 1) * 12f) / columns;
+            float stepperWidth = Mathf.Min(300f, columnWidth);
+            float top = y;
             for (int i = 0; i < measures.Length; i++)
             {
                 SpecialOrderMeasure measure = measures[i];
-                Ui.Label(new Rect(x, y, leftWidth, 18f), measure.label.ToUpperInvariant(), 11, UiTheme.TextDim);
-                y += 19f;
-                int step = Ui.Stepper(new Rect(x, y, stepperWidth, 38f),
-                    SpecialOrders.ValueText(slot, build.car, i, specialValues[i]), true, 14);
+                float mx = x + (i % columns) * (columnWidth + 12f);
+                float my = top + (i / columns) * 65f;
+                Ui.Label(new Rect(mx, my, columnWidth, 18f), measure.label.ToUpperInvariant(), 11, UiTheme.TextDim);
+                int step = Ui.Stepper(new Rect(mx, my + 19f, stepperWidth, 38f),
+                    SpecialOrders.ValueText(slot, build.car, i, specialValues[i]), true, columns > 1 ? 13 : 14);
                 if (step != 0) specialValues[i] = measure.Snap(specialValues[i] + step * measure.step);
-                y += 46f;
             }
+
+            y = top + (measures.Length + columns - 1) / columns * 65f;
 
             custom = workshop.GetSpecialOrder(slot, specialBillet, specialValues);
             string reason;
@@ -924,10 +932,21 @@ namespace RachaBrasil.Game
                     SimStat(x, ref y, width, "Perde em baixa", Whole(custom.lowEndTorqueLoss * 100f) + "%", null);
                     break;
                 case PartSlot.Turbina:
-                    SimStat(x, ref y, width, "Vazão", Whole(custom.turboFlowCapacityCv) + " cv", null);
+                {
+                    float compressor = SpecialOrders.TurboSideCv(custom, true);
+                    float turbine = SpecialOrders.TurboSideCv(custom, false);
+                    SimStat(x, ref y, width, "Compressor sopra", Whole(compressor) + " cv", null);
+                    SimStat(x, ref y, width, "Turbina dá conta de", Whole(turbine) + " cv", null);
+                    SimStat(x, ref y, width, "Vazão (a menor)", Whole(custom.turboFlowCapacityCv) + " cv" +
+                                                               (turbine < compressor - 1f ? " · o lado quente segura" : ""), null);
+                    SimStat(x, ref y, width, "Rotor turbina / compressor",
+                        Whole(custom.turboTurbineWheelMm / Mathf.Max(1f, custom.turboCompressorWheelMm) * 100f) + "% (" +
+                        Whole(SpecialOrders.TurboMinTurbineOfCompressor * 100f) + " a " + Whole(SpecialOrders.TurboMaxTurbineOfCompressor * 100f) + "%)",
+                        null);
                     SimStat(x, ref y, width, "Pressão máxima", Num(custom.turboMaxBoostBar, 2) + " bar", null);
                     SimStat(x, ref y, width, "Enche em", Num(custom.turboSpoolTimeSec, 2) + " s", null);
                     break;
+                }
                 case PartSlot.Bicos:
                     SimStat(x, ref y, width, "Vazão neste motor", Whole(custom.InjectorFlowCv(build.car.engine)) + " cv na gasolina", null);
                     break;

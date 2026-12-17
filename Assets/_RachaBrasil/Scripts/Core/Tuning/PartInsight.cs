@@ -182,7 +182,13 @@ namespace RachaBrasil.Tuning
                     Fact(panel, "Vazão", F0(s.turboFlowCapCv) + " cv");
                     Fact(panel, "Pressão máxima", Bar(s.turboMaxBoostBar));
                     Fact(panel, "Pressão cheia a", Rpm(summary.dyno.fullBoostRpm));
-                    if (part.turboAR > 0f) Fact(panel, "A/R", F(part.turboAR, 2));
+                    if (part.turboCompressorWheelMm > 0f)
+                    {
+                        Fact(panel, "Rotores", F0(part.turboCompressorWheelMm) + " / " + F0(part.turboTurbineWheelMm) + " mm");
+                        Fact(panel, "Carcaças (A/R)", F(part.turboColdAR, 2) + " fria / " + F(part.turboAR, 2) + " quente");
+                        Fact(panel, "Eixo", SpecialOrders.ShaftName(part.turboShaft));
+                    }
+                    else if (part.turboAR > 0f) Fact(panel, "A/R", F(part.turboAR, 2));
                     Fact(panel, "Enche em", F(s.spoolTimeSec, 2) + " s");
                     Gauge(panel, "Vazão usada", F0(summary.dyno.peakPowerCv) + " de " + F0(s.turboFlowCapCv) + " cv",
                         summary.dyno.peakPowerCv / Mathf.Max(1f, s.turboFlowCapCv));

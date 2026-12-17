@@ -373,6 +373,7 @@ namespace RachaBrasil.Data
             p = Part("pistoes_forjados_pro", "Pistões Forjados Pro (Saia Reforçada)", PartSlot.Pistoes, 4, 19000, 0.006f,
                 "Forjados de arrancada com pino grosso, saia e cabeça reforçadas: acompanham bielas billet e junta com o-ring.");
             Strength(p, 7.0f, 8.0f, 2000f);
+            p.boostFloorBar = PhysicsConstants.TopEngineBoostFloorBar;
             parts.Add(p);
 
             // ---- bielas
@@ -438,6 +439,7 @@ namespace RachaBrasil.Data
             p = Part("bloco_billet", "Bloco Billet", PartSlot.Bloco, 3, 45000, 0.001f,
                 "Usinado de um bloco maciço de alumínio: 10× o original. Billet: só nas categorias Slick e no No Prep.");
             Strength(p, 10.0f, 10.0f, 0f);
+            p.boostFloorBar = PhysicsConstants.TopEngineBoostFloorBar;
             p.isBillet = true;
             p.maxBoreOversizeMm = 5f;
             p.maxStrokeGain = 0.28f;
@@ -475,6 +477,7 @@ namespace RachaBrasil.Data
                 "Usinado de um bloco maciço: +22% de fluxo e vedação para pressão absurda. Billet: só nas categorias Slick e no No Prep.");
             Flow(p, 1.22f, 0f, 0f);
             p.boostToleranceMult = 8.0f;
+            p.boostFloorBar = PhysicsConstants.TopEngineBoostFloorBar;
             p.isBillet = true;
             p.valveSizeMm = 2f;
             parts.Add(p);
@@ -559,8 +562,9 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("junta_oring", "O-ring no Bloco + Prisioneiros", PartSlot.Junta, 3, 6500, 0.002f,
-                "Anel de aço cravado no bloco em volta de cada cilindro: 8× a pressão do original.");
+                "Anel de aço cravado no bloco em volta de cada cilindro: 8× a pressão do original. Com pistões Pro, bloco e cabeçote billet, qualquer motor aguenta 5,5 bar.");
             p.boostToleranceMult = 8.0f;
+            p.boostFloorBar = PhysicsConstants.TopEngineBoostFloorBar;
             parts.Add(p);
 
             // ======================================================= ALIMENTAÇÃO

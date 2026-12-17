@@ -67,7 +67,7 @@ namespace RachaBrasil.Data
     ///   Bloco ........ altura do deck                      (competição ou billet)
     ///   Cabeçote ..... válvulas de admissão                (CNC ou billet)
     ///   Comando ...... duração e levante
-    ///   Turbina ...... uma ou duas, roda do compressor, A/R
+    ///   Turbina ...... uma ou duas, rotor do compressor, carcaça fria, rotor da turbina, carcaça quente, eixo
     ///   Bicos ........ vazão e bicos por cilindro
     ///
     /// Se a peça cabe com as outras (a biela não tem comprimento infinito) quem diz é a montagem do motor
@@ -106,13 +106,44 @@ namespace RachaBrasil.Data
         public const float CamLowEndPerDeg = 0.006f;
         public const float CamAirflowPerLiftMm = 0.012f;
 
-        // ---- turbina: a partir da roda do compressor (mm) e do A/R
-        /// <summary>cv na gasolina por mm² de roda (0,25 × 78² ≈ 1500 cv, a .82 do catálogo).</summary>
+        // ---- turbina: os dois rotores, as duas carcaças e o eixo
+        //   compressor (lado frio): o rotor diz quanto ar ela sopra e até que pressão; a carcaça fria
+        //     maior solta mais ar em cima e demora um pouco mais para encher.
+        //   turbina (lado quente): o rotor e a carcaça quente têm de dar conta de girar o compressor.
+        //     Rotor pequeno ou carcaça apertada enchem cedo, mas seguram o escape e limitam a vazão;
+        //     grandes soltam o motor em cima e enchem tarde.
+        //   eixo: bucha, roletado ou roletado cerâmico (gira mais leve e aguenta mais rotação).
+        /// <summary>cv na gasolina por mm² do rotor do compressor (0,25 × 78² ≈ 1500 cv, a .82 do catálogo).</summary>
         public const float TurboCvPerWheelMm2 = 0.25f;
         public const float TurboSpoolFlowPerCv = 9f;
+        /// <summary>Vazão do lado quente por unidade de A/R da carcaça quente (em torno de 0,82).</summary>
         public const float TurboArFlowPerUnit = 0.42f;
         public const float TurboArSpoolPerUnit = 1.17f;
         public const float TurboReferenceAr = 0.82f;
+        /// <summary>Vazão e enchimento por unidade de A/R da carcaça fria (em torno de 0,70).</summary>
+        public const float TurboColdArFlowPerUnit = 0.30f;
+        public const float TurboColdArSpoolPerUnit = 0.50f;
+        public const float TurboReferenceColdAr = 0.70f;
+        /// <summary>
+        /// Rotor da turbina "casado": esta fração do rotor do compressor gira ele na carcaça quente de
+        /// referência, sem sobrar nem faltar. Menor segura a vazão; maior enche mais tarde.
+        /// </summary>
+        public const float TurboMatchedTurbineOfCompressor = 0.95f;
+        public const float TurboTurbineSpoolExponent = 0.6f;
+        /// <summary>Rotor da turbina entre estas frações do compressor; fora disso a turbina não fecha.</summary>
+        public const float TurboMinTurbineOfCompressor = 0.78f;
+        public const float TurboMaxTurbineOfCompressor = 1.10f;
+        /// <summary>A carcaça fria precisa de A/R mínimo para o rotor: 0,40 no de 44 mm, +0,005 por mm.</summary>
+        public const float TurboMinColdArAt44 = 0.40f;
+        public const float TurboMinColdArPerMm = 0.005f;
+        public const float TurboMaxBoostCapBar = 5f;
+
+        /// <summary>O eixo da turbina.</summary>
+        public const int ShaftBucha = 0, ShaftRoletado = 1, ShaftCeramico = 2;
+        /// <summary>Por eixo (bucha, roletado, cerâmico): pressão máxima a mais, tempo de enchimento e desgaste.</summary>
+        private static readonly float[] ShaftBoostBar = { -0.3f, 0f, 0.3f };
+        private static readonly float[] ShaftSpoolMult = { 1.25f, 1f, 0.85f };
+        private static readonly float[] ShaftWearMult = { 1.4f, 1f, 0.8f };
 
         private sealed class Spec
         {
@@ -149,8 +180,11 @@ namespace RachaBrasil.Data
                 new SpecialOrderMeasure("lift", "Levante", 9f, 16f, 0.5f, 12f)),
             new Spec(PartSlot.Turbina, "biturbo_082_roletado", null,
                 new SpecialOrderMeasure("count", "Turbinas", 1f, 2f, 1f, 2f),
-                new SpecialOrderMeasure("wheel", "Roda do compressor", 44f, 96f, 2f, 78f),
-                new SpecialOrderMeasure("ar", "A/R da carcaça quente", 0.52f, 1.30f, 0.06f, 0.82f)),
+                new SpecialOrderMeasure("wheel", "Rotor do compressor", 44f, 96f, 2f, 78f),
+                new SpecialOrderMeasure("car", "Carcaça fria (A/R)", 0.40f, 1.00f, 0.05f, 0.70f),
+                new SpecialOrderMeasure("twheel", "Rotor da turbina", 36f, 104f, 2f, 74f),
+                new SpecialOrderMeasure("ar", "Carcaça quente (A/R)", 0.52f, 1.30f, 0.06f, 0.82f),
+                new SpecialOrderMeasure("shaft", "Eixo", 0f, 2f, 1f, 1f)),
             new Spec(PartSlot.Bicos, "bicos_nitro", null,
                 new SpecialOrderMeasure("lb", "Vazão de cada bico", 40f, 600f, 10f, 400f),
                 new SpecialOrderMeasure("per", "Bicos por cilindro", 1f, 4f, 1f, 4f))
@@ -207,15 +241,31 @@ namespace RachaBrasil.Data
         {
             float[] values = Defaults(slot);
             SpecialOrderMeasure[] measures = Measures(slot);
+            bool turbineGiven = false;
             for (int k = 0; k + 1 < keyValues.Length; k += 2)
             {
                 string key = (string)keyValues[k];
                 float value = Convert.ToSingle(keyValues[k + 1], CultureInfo.InvariantCulture);
+                if (key == "twheel") turbineGiven = true;
                 for (int i = 0; i < measures.Length; i++)
                     if (measures[i].key == key) values[i] = value;
             }
 
+            // Turbina: sem o rotor da turbina, vem o casado com o compressor pedido.
+            if (slot == PartSlot.Turbina && !turbineGiven)
+            {
+                int wheel = IndexOf(measures, "wheel"), turbine = IndexOf(measures, "twheel");
+                if (wheel >= 0 && turbine >= 0) values[turbine] = MatchedTurbineWheelMm(values[wheel]);
+            }
+
             return values;
+        }
+
+        private static int IndexOf(SpecialOrderMeasure[] measures, string key)
+        {
+            for (int i = 0; i < measures.Length; i++)
+                if (measures[i].key == key) return i;
+            return -1;
         }
 
         /// <summary>Preço da encomenda: a peça base + 40%.</summary>
@@ -295,10 +345,36 @@ namespace RachaBrasil.Data
             for (int i = 0; i < measures.Length; i++)
             {
                 float value;
-                values[i] = byKey != null && byKey.TryGetValue(measures[i].key, out value) ? value : measures[i].defaultValue;
+                if (byKey != null && byKey.TryGetValue(measures[i].key, out value)) values[i] = value;
+                // Turbina encomendada antes de dar para escolher o rotor da turbina: vem o casado com o compressor.
+                else if (slot == PartSlot.Turbina && measures[i].key == "twheel" && byKey != null && byKey.ContainsKey("wheel"))
+                    values[i] = MatchedTurbineWheelMm(byKey["wheel"]);
+                else values[i] = measures[i].defaultValue;
             }
 
             return values;
+        }
+
+        /// <summary>O rotor da turbina casado com este rotor de compressor (mm, no passo da medida).</summary>
+        public static float MatchedTurbineWheelMm(float compressorWheelMm)
+        {
+            return 2f * Mathf.Round(TurboMatchedTurbineOfCompressor * compressorWheelMm * 0.5f);
+        }
+
+        /// <summary>A/R mínimo da carcaça fria para este rotor de compressor.</summary>
+        public static float MinColdAr(float compressorWheelMm)
+        {
+            return TurboMinColdArAt44 + TurboMinColdArPerMm * Mathf.Max(0f, compressorWheelMm - 44f);
+        }
+
+        public static string ShaftName(int shaft)
+        {
+            switch (shaft)
+            {
+                case ShaftBucha: return "Bucha";
+                case ShaftCeramico: return "Roletado cerâmico";
+                default: return "Roletado";
+            }
         }
 
         private static string Number(float value)
@@ -338,9 +414,9 @@ namespace RachaBrasil.Data
                     part.boreOversizeMm = v[1];
                     part.compressionHeightDeltaMm = v[2];
                     float lowered = Mathf.Max(0f, -v[2]);
-                    part.boostToleranceMult = Mathf.Max(0.5f, basePart.boostToleranceMult *
-                                                              (1f - CompressionBoostTolerancePerPoint * v[0]) *
-                                                              (1f - PinHeightBoostPerMm * lowered));
+                    float tolerance = (1f - CompressionBoostTolerancePerPoint * v[0]) * (1f - PinHeightBoostPerMm * lowered);
+                    part.boostToleranceMult = Mathf.Max(0.5f, basePart.boostToleranceMult * tolerance);
+                    part.boostFloorBar = basePart.boostFloorBar * Mathf.Max(0f, tolerance);
                     part.revLimitBonusRpm = basePart.revLimitBonusRpm + PinHeightRevPerMm * lowered;
                     break;
                 }
@@ -373,18 +449,8 @@ namespace RachaBrasil.Data
                     break;
                 }
                 case PartSlot.Turbina:
-                {
-                    int count = Mathf.RoundToInt(v[0]);
-                    float wheel = v[1], ar = v[2] - TurboReferenceAr;
-                    float perTurboCv = TurboCvPerWheelMm2 * wheel * wheel;
-                    part.turboCount = count;
-                    part.turboAR = v[2];
-                    part.turboFlowCapacityCv = count * perTurboCv * (1f + TurboArFlowPerUnit * ar);
-                    part.turboFullSpoolFlow = count * perTurboCv * TurboSpoolFlowPerCv * (1f + TurboArSpoolPerUnit * ar);
-                    part.turboMaxBoostBar = Mathf.Clamp(1.2f + 0.036f * wheel, 2f, 4.5f);
-                    part.turboSpoolTimeSec = 0.25f + 0.0058f * wheel;
+                    ApplyTurbo(part, basePart, v);
                     break;
-                }
                 case PartSlot.Bicos:
                     part.injectorLbPerHour = v[0];
                     part.injectorsPerCylinder = Mathf.RoundToInt(v[1]);
@@ -393,6 +459,50 @@ namespace RachaBrasil.Data
 
             part.description = "Feita sob medida: " + Summary(part, null) + ".";
             return part;
+        }
+
+        /// <summary>
+        /// Os números da turbina sob medida a partir das medidas (turbinas, rotor do compressor, carcaça fria,
+        /// rotor da turbina, carcaça quente, eixo). A vazão é a menor entre o lado frio e o quente.
+        /// </summary>
+        private static void ApplyTurbo(PartData part, PartData basePart, float[] v)
+        {
+            int count = Mathf.RoundToInt(v[0]);
+            float wheel = v[1], cold = v[2], turbine = v[3], hot = v[4];
+            int shaft = Mathf.Clamp(Mathf.RoundToInt(v[5]), ShaftBucha, ShaftCeramico);
+            float matched = TurboMatchedTurbineOfCompressor * wheel;
+
+            float wheelCv = TurboCvPerWheelMm2 * wheel * wheel;
+            float compressorCv = wheelCv * (1f + TurboColdArFlowPerUnit * (cold - TurboReferenceColdAr));
+            float turbineCv = TurboCvPerWheelMm2 * (turbine / TurboMatchedTurbineOfCompressor) *
+                              (turbine / TurboMatchedTurbineOfCompressor) * (1f + TurboArFlowPerUnit * (hot - TurboReferenceAr));
+
+            part.turboCount = count;
+            part.turboAR = hot;
+            part.turboColdAR = cold;
+            part.turboCompressorWheelMm = wheel;
+            part.turboTurbineWheelMm = turbine;
+            part.turboShaft = shaft;
+            part.turboFlowCapacityCv = count * Mathf.Min(compressorCv, turbineCv);
+            part.turboFullSpoolFlow = count * wheelCv * TurboSpoolFlowPerCv *
+                                      (1f + TurboArSpoolPerUnit * (hot - TurboReferenceAr)) *
+                                      (1f + TurboColdArSpoolPerUnit * (cold - TurboReferenceColdAr)) *
+                                      Mathf.Pow(turbine / matched, TurboTurbineSpoolExponent);
+            part.turboMaxBoostBar = Mathf.Clamp(1.2f + 0.036f * wheel + ShaftBoostBar[shaft], 2f, TurboMaxBoostCapBar);
+            part.turboSpoolTimeSec = (0.25f + 0.0029f * (wheel + turbine / TurboMatchedTurbineOfCompressor)) * ShaftSpoolMult[shaft];
+            part.baseWearPerRun = basePart.baseWearPerRun * ShaftWearMult[shaft];
+        }
+
+        /// <summary>Vazão de um lado só da turbina sob medida (cv, todas as turbinas): o compressor ou a turbina.</summary>
+        public static float TurboSideCv(PartData part, bool compressorSide)
+        {
+            if (part == null || part.turboCompressorWheelMm <= 0f) return part != null ? part.turboFlowCapacityCv : 0f;
+            float wheel = part.turboCompressorWheelMm, turbine = part.turboTurbineWheelMm;
+            float side = compressorSide
+                ? TurboCvPerWheelMm2 * wheel * wheel * (1f + TurboColdArFlowPerUnit * (part.turboColdAR - TurboReferenceColdAr))
+                : TurboCvPerWheelMm2 * (turbine / TurboMatchedTurbineOfCompressor) * (turbine / TurboMatchedTurbineOfCompressor) *
+                  (1f + TurboArFlowPerUnit * (part.turboAR - TurboReferenceAr));
+            return Mathf.Max(1, part.turboCount) * side;
         }
 
         private static string OrderName(PartData basePart, float[] v)
@@ -514,9 +624,14 @@ namespace RachaBrasil.Data
                 case PartSlot.Comando:
                     return index == 0 ? Dec(value, 0) + "°" : Dec(value, 1) + " mm";
                 case PartSlot.Turbina:
-                    if (index == 0) return Mathf.RoundToInt(value) >= 2 ? "Duas (biturbo)" : "Uma";
-                    if (index == 1) return Dec(value, 0) + " mm (~" + Mathf.RoundToInt(TurboCvPerWheelMm2 * value * value / 10f) * 10 + " cv cada)";
-                    return Dec(value, 2);
+                    switch (index)
+                    {
+                        case 0: return Mathf.RoundToInt(value) >= 2 ? "Duas (biturbo)" : "Uma";
+                        case 1: return Dec(value, 0) + " mm (~" + Mathf.RoundToInt(TurboCvPerWheelMm2 * value * value / 10f) * 10 + " cv cada)";
+                        case 3: return Dec(value, 0) + " mm";
+                        case 5: return ShaftName(Mathf.RoundToInt(value));
+                        default: return Dec(value, 2);
+                    }
                 case PartSlot.Bicos:
                     return index == 0 ? Dec(value, 0) + " lb/h" : Dec(value, 0);
                 default:

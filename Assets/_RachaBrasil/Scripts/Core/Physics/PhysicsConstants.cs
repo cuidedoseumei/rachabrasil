@@ -135,9 +135,26 @@ namespace RachaBrasil.Physics
         /// </summary>
         public const float ClutchSlipWearRefKj = 60f;
 
+        /// <summary>
+        /// Pressão segura mínima (bar) de um motor com as quatro peças do topo (junta com o-ring, pistões
+        /// Pro, bloco e cabeçote billet), seja qual for o motor original.
+        /// </summary>
+        public const float TopEngineBoostFloorBar = 5.5f;
+
         // -------------------------------------------------------------------- tração
         public const float ReferenceTireWidthMm = 205f;
         public const float TireWidthExponent = 0.30f;
+        /// <summary>
+        /// No slick de arrancada a largura pesa mais: borracha mole, mais área de contato e parede
+        /// que torce e assenta no chão. É ele que dá chão aos carros mais fortes.
+        /// </summary>
+        public const float SlickWidthExponent = 0.60f;
+        /// <summary>
+        /// Tração dianteira: fração da transferência de peso que ainda tira peso da frente, sem e com a
+        /// suspensão de arrancada no máximo (traseira travada que não deixa o carro sentar).
+        /// </summary>
+        public const float FwdTransferUseStock = 1.00f;
+        public const float FwdTransferUseDrag = 0.00f;
         public const float PressureGripLoss = 0.35f;
         public const float MinPressureGripFactor = 0.65f;
         public const float NoPrepPressureFactor = 0.90f;
