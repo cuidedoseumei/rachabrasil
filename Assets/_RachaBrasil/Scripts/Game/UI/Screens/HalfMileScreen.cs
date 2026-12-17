@@ -304,7 +304,7 @@ namespace RachaBrasil.Game
                 return;
             }
 
-            float rowHeight = Mathf.Clamp(list.height / order.Count, 34f, 46f);
+            float rowHeight = Mathf.Clamp(list.height / order.Count, 26f, 46f);
             bool scrolls = rowHeight * order.Count > list.height + 1f;
             if (scrolls) Ui.BeginScroll(list, ref scroll, rowHeight * order.Count);
             float x = scrolls ? 0f : list.x;
@@ -312,7 +312,7 @@ namespace RachaBrasil.Game
             float width = list.width - (scrolls ? 12f : 0f);
             bool showPasses = width >= 560f;
             for (int i = 0; i < order.Count; i++)
-                DrawRow(new Rect(x, top + i * rowHeight, width, rowHeight - 4f), order[i], i + 1, showPasses);
+                DrawRow(new Rect(x, top + i * rowHeight, width, rowHeight - (rowHeight < 36f ? 2f : 4f)), order[i], i + 1, showPasses);
             if (scrolls) Ui.EndScroll();
         }
 
@@ -331,10 +331,18 @@ namespace RachaBrasil.Game
             float textX = row.x + 46f;
             float textWidth = row.width - 46f - speedWidth - passesWidth - 12f;
             string tag = tab == 0 ? " · " + ShortCategory(entry.Drivetrain) : "";
-            Ui.Label(new Rect(textX, row.y + 1f, textWidth, row.height * 0.56f), Fit(entry.name, 15, textWidth, true), 15, nameColor);
-            Ui.Label(new Rect(textX, row.y + row.height * 0.52f, textWidth, row.height * 0.44f),
-                Fit(entry.build.car.displayName + tag + (entry.broken ? " · quebrou" : ""), 12, textWidth, false), 12,
-                entry.broken ? UiTheme.Red : UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+            string car = entry.build.car.displayName + tag + (entry.broken ? " · quebrou" : "");
+            if (row.height < 34f)
+            {
+                // Lista cheia (a geral): uma linha só por piloto.
+                Ui.Label(new Rect(textX, row.y, textWidth, row.height), Fit(entry.name + " · " + car, 13, textWidth, true), 13, nameColor);
+            }
+            else
+            {
+                Ui.Label(new Rect(textX, row.y + 1f, textWidth, row.height * 0.56f), Fit(entry.name, 15, textWidth, true), 15, nameColor);
+                Ui.Label(new Rect(textX, row.y + row.height * 0.52f, textWidth, row.height * 0.44f), Fit(car, 12, textWidth, false), 12,
+                    entry.broken ? UiTheme.Red : UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+            }
 
             if (showPasses)
             {
@@ -351,7 +359,7 @@ namespace RachaBrasil.Game
 
             Ui.Label(new Rect(row.xMax - speedWidth - 8f, row.y, speedWidth, row.height),
                 marked ? TimeSlip.Number(entry.bestSpeedKmh, 1) + " km/h" : (halfMile.PassesDone == 0 ? "falta correr" : "sem marca"),
-                marked ? 16 : 12, marked ? UiTheme.Text : UiTheme.TextFaint, TextAnchor.MiddleRight);
+                marked ? (row.height < 34f ? 14 : 16) : 12, marked ? UiTheme.Text : UiTheme.TextFaint, TextAnchor.MiddleRight);
         }
 
         private static string ShortCategory(DrivetrainType drivetrain)
