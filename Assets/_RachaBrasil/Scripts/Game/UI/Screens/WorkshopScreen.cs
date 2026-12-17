@@ -37,6 +37,7 @@ namespace RachaBrasil.Game
                 case PartGroup.AdmissaoEscape: return UiIcon.Pipe;
                 case PartGroup.Turbo: return UiIcon.Turbo;
                 case PartGroup.Transmissao: return UiIcon.Cog;
+                case PartGroup.Carroceria: return UiIcon.Car;
                 default: return UiIcon.Tire;
             }
         }
@@ -555,6 +556,7 @@ namespace RachaBrasil.Game
                 case PartGroup.AdmissaoEscape: return "ADM./ESCAPE";
                 case PartGroup.Turbo: return "TURBO";
                 case PartGroup.Transmissao: return "TRANSMISSÃO";
+                case PartGroup.Carroceria: return "CARROCERIA";
                 default: return "CHASSI";
             }
         }
@@ -738,11 +740,14 @@ namespace RachaBrasil.Game
             bool billet = SpecialOrders.AllowsBillet(slot);
             PartData basePart = workshop.GetSpecialOrderBase(slot, false);
             int price = workshop.GetSpecialOrderPrice(slot, false);
-            string info = "Você define as medidas para o seu motor e a oficina simula a montagem antes de fazer. " +
-                          (billet ? "Forjada ou billet. " : "") + "Sai na hora. Custa 40% a mais que a peça anterior (" +
-                          (basePart != null ? basePart.displayName : "") + (billet ? " ou a billet" : "") + ").";
+            string info = slot == PartSlot.Alivio
+                ? "Você escolhe painel por painel o que sai do carro (interior, capô, vidros, portas, teto, para-lamas, " +
+                  "porta-malas). Sai na hora. Cada painel custa 40% a mais que no estágio 3."
+                : "Você define as medidas para o seu motor e a oficina simula a montagem antes de fazer. " +
+                  (billet ? "Forjada ou billet. " : "") + "Sai na hora. Custa 40% a mais que a peça anterior (" +
+                  (basePart != null ? basePart.displayName : "") + (billet ? " ou a billet" : "") + ").";
             RowText(rect, "sobmedida", UiTheme.Panel, UiTheme.Yellow, "SOB MEDIDA · " + slot.ToLabel().ToUpperInvariant(), UiTheme.Yellow,
-                workshop.IsSandbox ? "Livre" : "a partir de " + Money(price),
+                workshop.IsSandbox ? "Livre" : (slot == PartSlot.Alivio ? "até " : "a partir de ") + Money(price),
                 price <= workshop.Money ? UiTheme.Green : UiTheme.Red, info, 12f + 190f);
             if (Ui.Button(new Rect(rect.xMax - 12f - 190f, rect.y + (rect.height - 42f) * 0.5f, 190f, 42f), "CONFIGURAR", ButtonKind.Primary, true, 15,
                     icon: UiIcon.Sliders))
@@ -950,6 +955,24 @@ namespace RachaBrasil.Game
                 case PartSlot.Bicos:
                     SimStat(x, ref y, width, "Vazão neste motor", Whole(custom.InjectorFlowCv(build.car.engine)) + " cv na gasolina", null);
                     break;
+                case PartSlot.Alivio:
+                {
+                    CarBuild after = build.Clone();
+                    after.Install(custom);
+                    RaceCategory category = CategoryRules.Classify(build);
+                    float minKg = CategoryRules.MinWeightKg(build, category);
+                    SimStat(x, ref y, width, "Peso sem piloto", Whole(after.WeightKg) + " kg", Whole(build.WeightKg) + " kg");
+                    SimStat(x, ref y, width, "Sai do carro", Num(-custom.curbWeightDeltaFraction * 100f, 1) + "% · " +
+                                                             Whole(custom.weightFrontShare * 100f) + "% da frente", null);
+                    SimStat(x, ref y, width, "Mínimo da " + category, minKg > 0f ? Whole(minKg) + " kg" : "Sem mínimo", null);
+                    if (minKg > 0f && after.WeightKg < minKg - 0.5f)
+                    {
+                        const string below = "Abaixo do mínimo: nas pistas oficiais precisa de lastro.";
+                        Ui.Label(new Rect(x, y, width, 20f), below, 12, UiTheme.Orange, TextAnchor.MiddleLeft, false);
+                        y += 21f;
+                    }
+                    break;
+                }
             }
 
             for (int i = 0; i < sim.warnings.Count; i++)
@@ -964,7 +987,10 @@ namespace RachaBrasil.Game
             {
                 BuildComparison preview = GetPreview(custom);
                 y = Mathf.Max(y + 4f, rect.yMax - 2f * line - 8f);
-                SimStat(x, ref y, width, "Giro seguro", Whole(preview.after.spec.safeRpm) + " rpm", Whole(preview.before.spec.safeRpm) + " rpm");
+                if (slot == PartSlot.Alivio)
+                    SimStat(x, ref y, width, "Com o piloto", Whole(preview.after.spec.massKg) + " kg", Whole(preview.before.spec.massKg) + " kg");
+                else
+                    SimStat(x, ref y, width, "Giro seguro", Whole(preview.after.spec.safeRpm) + " rpm", Whole(preview.before.spec.safeRpm) + " rpm");
                 Ui.Label(new Rect(x, y, width, line), DeltaText(preview), 12, UiTheme.Yellow, TextAnchor.MiddleLeft, false);
             }
         }
@@ -1075,7 +1101,7 @@ namespace RachaBrasil.Game
             int gears = tune.gearRatios != null ? tune.gearRatios.Length : 0;
             const float rowHeight = 58f;
             const float ecuHeight = 66f;
-            float contentHeight = (10 + gears) * rowHeight + 74f + ecuHeight;
+            float contentHeight = (15 + gears) * rowHeight + 74f + ecuHeight;
 
             Ui.BeginScroll(rect, ref tuneScroll, contentHeight);
             float y = 0f;
@@ -1133,7 +1159,9 @@ namespace RachaBrasil.Game
             y += rowHeight;
 
             // Embreagem deslizante: o que ela segura parada (molas) e no corte (molas + contrapesos).
-            const string clutchWhy = "Só a embreagem multidisco deslizante tem regulagem.";
+            string clutchWhy = build.IsAutomatic
+                ? "Câmbio automático: quem acopla o motor é o conversor de torque."
+                : "Só a embreagem multidisco deslizante tem regulagem.";
             VehicleSpec clutchSpec = summary.spec;
             string clutchHold = limits.canEditClutch
                 ? "Segura " + Num(CarPhysicsCalculator.ClutchCapacityColdKgfm(clutchSpec, clutchSpec.twoStepRpm), 0) +
@@ -1180,6 +1208,57 @@ namespace RachaBrasil.Game
                     "Este pneu trabalha melhor perto de " + Num(summary.spec.optimalTirePressurePsi, 0) + " psi", tune.tirePressurePsi,
                     limits.pressureMin, limits.pressureMax, 0.5f, true, null, out value))
                 workshop.SetTirePressure(value);
+            y += rowHeight;
+
+            // Nitro: quanto do kit abre e quanto tempo depois da largada (cedo demais só patina).
+            PartData nitroKit = build.GetPart(PartSlot.Nitro);
+            float nitroCvNow = nitroKit != null ? nitroKit.nitroShotCv * tune.nitroShotPct / 100f : 0f;
+            const string nitroWhy = "Sem kit de nitro (Alimentação).";
+            if (TuneRow(new Rect(0f, y, width, rowHeight), "Nitro: abertura", Num(tune.nitroShotPct, 0) + "%",
+                    limits.canEditNitro
+                        ? Num(nitroCvNow, 0) + " cv de " + Num(nitroKit.nitroShotCv, 0) + " · recarga " +
+                          Money(EconomyRules.NitroRefillCost(build)) + " por puxada"
+                        : null,
+                    tune.nitroShotPct, TuningRules.NitroShotMinPct, TuningRules.NitroShotMaxPct, 5f, limits.canEditNitro, nitroWhy,
+                    out value))
+                workshop.SetNitroShot(value);
+            y += rowHeight;
+
+            if (TuneRow(new Rect(0f, y, width, rowHeight), "Nitro: atraso depois da largada", Num(tune.nitroDelaySec, 1) + " s",
+                    limits.canEditNitro
+                        ? "Abre acima de " + Num(nitroKit.nitroMinRpm, 0) + " rpm. Cedo demais o pneu só patina"
+                        : null,
+                    tune.nitroDelaySec, 0f, TuningRules.NitroDelayMaxSec, 0.1f, limits.canEditNitro, nitroWhy, out value))
+                workshop.SetNitroDelay(value);
+            y += rowHeight;
+
+            float idealSquat = CarPhysicsCalculator.IdealAntiSquatPct(summary.spec.trackGrip, summary.spec.trackBumpiness);
+            if (TuneRow(new Rect(0f, y, width, rowHeight), "Four-link: anti-squat", Num(tune.antiSquatPct, 0) + "%",
+                    limits.canEditAntiSquat
+                        ? "Nesta pista o carro planta melhor perto de " + Num(idealSquat, 0) + "%. Alto demais sapateia no piso ruim"
+                        : null,
+                    tune.antiSquatPct, TuningRules.AntiSquatMinPct, TuningRules.AntiSquatMaxPct, 5f, limits.canEditAntiSquat,
+                    "Só o four-link (Chassi > Barras de tração) tem regulagem.", out value))
+                workshop.SetAntiSquat(value);
+            y += rowHeight;
+
+            const string damperWhy = "Só os amortecedores de arrancada reguláveis (Chassi > Amortecedores).";
+            bool frontWheel = build.car.Drivetrain == DrivetrainType.FWD;
+            if (TuneRow(new Rect(0f, y, width, rowHeight), "Amortecedor dianteiro (extensão)", Num(tune.damperFront * 100f, 0) + "%",
+                    limits.canEditDampers
+                        ? (frontWheel ? "Duro segura o peso na frente, no eixo de tração"
+                                      : "Macio deixa a frente subir e joga peso para trás (cuidado com o empinar)")
+                        : null,
+                    tune.damperFront * 100f, 0f, 100f, 5f, limits.canEditDampers, damperWhy, out value))
+                workshop.SetDampers(value / 100f, tune.damperRear);
+            y += rowHeight;
+
+            if (TuneRow(new Rect(0f, y, width, rowHeight), "Amortecedor traseiro (compressão)", Num(tune.damperRear * 100f, 0) + "%",
+                    limits.canEditDampers
+                        ? "Duro planta o pneu na saída; na pista irregular copia pior o piso"
+                        : null,
+                    tune.damperRear * 100f, 0f, 100f, 5f, limits.canEditDampers, damperWhy, out value))
+                workshop.SetDampers(tune.damperFront, value / 100f);
             y += rowHeight;
 
             const string ratioWhy = "Relações fixas: precisa de um câmbio que aceite engrenagens sob medida.";

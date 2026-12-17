@@ -31,7 +31,8 @@ namespace RachaBrasil.Physics
                 allowFailures = options.allowFailures,
                 torqueFailure = s.torqueFailure,
                 boostFailure = s.boostFailure,
-                gearboxFailure = s.gearboxFailure
+                gearboxFailure = s.gearboxFailure,
+                overRevFailure = s.overRevFailure
             };
 
             if (options.allowFailures)
@@ -102,8 +103,15 @@ namespace RachaBrasil.Physics
             if (st.wheelSpeedMs < speed) st.wheelSpeedMs = speed;
 
             float coupledRpm = st.wheelSpeedMs * rpmPerMs;
-            if (!st.clutchLocked && (st.broken || shifting || coupledRpm >= st.rpm ||
-                                     (st.clutchEngaging && !s.clutchSlipper && st.clutchRefTorqueKgfm <= 0f)))
+            // Câmbio automático: o conversor nunca trava; o motor gira solto, puxado pela bomba do conversor.
+            bool automatic = s.isAutomatic;
+            if (automatic)
+            {
+                st.clutchLocked = false;
+                st.clutchEngaging = false;
+            }
+            else if (!st.clutchLocked && (st.broken || shifting || coupledRpm >= st.rpm ||
+                                          (st.clutchEngaging && !s.clutchSlipper && st.clutchRefTorqueKgfm <= 0f)))
             {
                 st.clutchLocked = true;
                 st.clutchEngaging = false;
@@ -116,17 +124,29 @@ namespace RachaBrasil.Physics
             if (st.broken) rpm = Mathf.MoveTowards(st.rpm, 0f, 5000f * dt);
             st.rpm = rpm;
 
+            // Controle de tração ativo (injeção completa): lê a patinação do passo anterior.
+            UpdateTractionControl(s, st, shifting, dt);
+
             // ------------------------------------------------------------- turbo
-            // Troca comum tira o pé (a pressão cai); engate rápido mantém a turbina cheia.
-            float boostThrottle = shifting && !s.powerShift ? 0f : throttle;
-            st.boostBar = UpdateBoost(s, st.boostBar, rpm, boostThrottle, 1f, dt, LaunchBoostCap(s, st));
+            // Troca comum tira o pé (a pressão cai); engate rápido mantém a turbina cheia. O blow-off deixa a
+            // turbina girando na troca (volta a encher logo); sem ele o compressor engasga.
+            float boostThrottle = shifting && !s.powerShift ? s.blowOffRetention * throttle : throttle;
+            float nitroCv = NitroCvNow(s, st, rpm, throttle, shifting);
+            float flowBonus = 1f + PhysicsConstants.NitroSpoolBonus * nitroCv / Mathf.Max(1f, s.naReferencePowerCv);
+            st.boostBar = UpdateBoost(s, st.boostBar, rpm, boostThrottle, flowBonus, dt,
+                TractionBoostCap(s, st, LaunchBoostCap(s, st)));
 
             // ------------------------------------------------------------- motor
-            // Compensações por tempo da injeção: ponto por tempo e rotação por tempo (corte).
-            st.ecuTimeTimingDeg = timeTiming;
+            // Compensações por tempo da injeção: ponto por tempo e rotação por tempo (corte). O
+            // controle de tração atrasa o ponto (menos torque e menos detonação) e depois corta.
+            st.ecuTimeTimingDeg = timeTiming - st.tcRetardDeg;
             float lean = 0f;
             float torque = st.broken ? 0f : EngineTorqueKgfm(s, rpm, st.boostBar, throttle, out lean, st.ecuTimeTimingDeg);
+            if (nitroCv > 0f && !st.broken) torque = ApplyNitro(s, rpm, st.boostBar, torque, nitroCv, ref lean);
+            st.nitroCv = nitroCv;
+            if (nitroCv > 0f) st.nitroTime += dt;
             if (st.onLimiter && torque > 0f) torque *= PhysicsConstants.LimiterTorqueFactor;
+            if (st.tcCut > 0f && torque > 0f) torque *= 1f - st.tcCut;
             st.ecuTractionCut = false;
             if (s.ecuRpmByTime != null && torque > 0f && !st.onLimiter)
             {
@@ -139,7 +159,7 @@ namespace RachaBrasil.Physics
             }
 
             // Torque acima do que a embreagem segura: ela solta e patina.
-            if (!clutchSlipping && !shifting && !st.broken && torque > ClutchCapacityKgfm(s, st, rpm))
+            if (!automatic && !clutchSlipping && !shifting && !st.broken && torque > ClutchCapacityKgfm(s, st, rpm))
             {
                 clutchSlipping = true;
                 st.clutchLocked = false;
@@ -149,11 +169,35 @@ namespace RachaBrasil.Physics
             // Embreagem patinando: o câmbio recebe o torque dela; o que sobra (ou falta) do motor
             // acelera (ou derruba) o giro do motor. Pressão no two-step vira força na saída e o
             // motor fica no giro, com a turbina cheia; pouca força derruba o giro (o carro "morre").
-            float clutchTorque = clutchSlipping ? ClutchTorqueKgfm(s, st, rpm) : 0f;
-            float driveTorque = clutchSlipping ? clutchTorque : torque;
-            if (shifting) driveTorque = s.powerShift ? torque * PhysicsConstants.PowerShiftTorqueFactor : 0f;
+            float clutchTorque;
+            float driveTorque;
+            if (automatic)
+            {
+                // Conversor: a bomba puxa (giro/K)² do motor e a turbina devolve isso multiplicado.
+                clutchTorque = st.broken ? 0f : ConverterPumpTorqueKgfm(s, rpm, coupledRpm);
+                driveTorque = st.broken ? 0f : ConverterTurbineTorqueKgfm(s, rpm, coupledRpm);
+                if (shifting) driveTorque *= PhysicsConstants.PowerShiftTorqueFactor;
+            }
+            else
+            {
+                clutchTorque = clutchSlipping ? ClutchTorqueKgfm(s, st, rpm) : 0f;
+                driveTorque = clutchSlipping ? clutchTorque : torque;
+                if (shifting) driveTorque = s.powerShift ? torque * PhysicsConstants.PowerShiftTorqueFactor : 0f;
+            }
             st.driveTorqueKgfm = driveTorque;
-            if (clutchSlipping)
+            if (automatic)
+            {
+                // Giro do motor implícito (o conversor é duro perto do acoplamento): Δ = dt·A·(T − Tb) / (1 + dt·A·dTb/drpm).
+                if (!st.broken)
+                {
+                    const float probe = 20f;
+                    float slope = Mathf.Max(0f, (ConverterPumpTorqueKgfm(s, rpm + probe, coupledRpm) - clutchTorque) / probe);
+                    float gain = PhysicsConstants.KgfmToNm * 60f / (2f * Mathf.PI * Mathf.Max(s.engineInertia, 0.01f));
+                    float delta = dt * gain * (torque - clutchTorque) / (1f + dt * gain * slope);
+                    st.rpm = Mathf.Clamp(rpm + delta, s.idleRpm, s.revLimitRpm);
+                }
+            }
+            else if (clutchSlipping)
             {
                 float slipOmega = Mathf.Max(0f, rpm - coupledRpm) * 2f * Mathf.PI / 60f;
                 st.clutchSlipEnergyKj += clutchTorque * PhysicsConstants.KgfmToNm * slipOmega * dt / 1000f;
@@ -170,17 +214,18 @@ namespace RachaBrasil.Physics
                 dragArea += PhysicsConstants.ParachuteCdA *
                             Mathf.Clamp01(st.parachuteTimer / PhysicsConstants.ParachuteDeployTimeSec);
             float dragForce = 0.5f * s.airDensity * dragArea * speed * speed;
-            float rollingForce = speed > 0.05f ? s.rollingResistance * weight : 0f;
+            float rollingForce = speed > 0.05f ? s.rollingResistance * weight * s.rollingAxleFactor : 0f;
             float brakeForce = speed > 0.05f ? Mathf.Clamp01(input.brake) * s.brakingMu * weight : 0f;
             float resistance = dragForce + rollingForce + brakeForce;
 
             // ------------------------------------------------------------ tração
             // Dois corpos: o CARRO (massa + rodas livres) e o conjunto GIRANTE (rodas de tração +
             // inércia do motor refletida pela marcha, quando a embreagem está casada).
-            float wheelMass = PhysicsConstants.WheelInertiaKgM2 / (radius * radius);
+            float wheelMass = (s.freeWheelInertia > 0f ? s.freeWheelInertia : PhysicsConstants.WheelInertiaKgM2) / (radius * radius);
             float drivenWheelMass = DriveWheelInertia(s) / (radius * radius);
             int drivenWheels = s.drivetrain == DrivetrainType.AWD ? 4 : 2;
-            float rotatingMass = drivenWheels * drivenWheelMass;
+            float rotatingMass = drivenWheels * drivenWheelMass +
+                                 s.driveshaftInertia * s.finalDrive * s.finalDrive / (radius * radius);
             if (!clutchSlipping && !shifting && !st.broken) rotatingMass += EngineEquivalentMass(s, ratio);
             float carMass = s.massKg + (4 - drivenWheels) * wheelMass;
 
@@ -204,8 +249,22 @@ namespace RachaBrasil.Physics
                 accel = (tractionForce - resistance) / carMass;
 
                 // O que sobra de força acelera a roda e o motor: o giro dispara rumo ao corte.
-                float wheelAccel = (engineForce - tractionForce) / rotatingMass;
-                newWheelSpeed = st.wheelSpeedMs + wheelAccel * dt;
+                if (automatic && !st.broken)
+                {
+                    // Turbina do conversor: a força cai quando a roda alcança o motor (implícito, para não oscilar).
+                    const float probeRpm = 20f;
+                    float forcePerTorque = PhysicsConstants.KgfmToNm * ratio * s.drivetrainEfficiency / radius;
+                    float torqueSlope = (ConverterTurbineTorqueKgfm(s, rpm, coupledRpm + probeRpm) -
+                                         ConverterTurbineTorqueKgfm(s, rpm, coupledRpm)) / probeRpm;
+                    if (shifting) torqueSlope *= PhysicsConstants.PowerShiftTorqueFactor;
+                    float forceSlope = Mathf.Min(0f, torqueSlope * forcePerTorque * rpmPerMs);
+                    newWheelSpeed = st.wheelSpeedMs + dt * (engineForce - tractionForce) / (rotatingMass - dt * forceSlope);
+                }
+                else
+                {
+                    float wheelAccel = (engineForce - tractionForce) / rotatingMass;
+                    newWheelSpeed = st.wheelSpeedMs + wheelAccel * dt;
+                }
                 if (clutchSlipping)
                 {
                     // A embreagem arrasta a roda no máximo até o giro do motor.
@@ -239,6 +298,7 @@ namespace RachaBrasil.Physics
             RecordCheckpoints(st, newDistance, newTime, newSpeed);
 
             st.accelMs2 = accel;
+            if (!st.finished && accel / PhysicsConstants.Gravity > st.peakAccelG) st.peakAccelG = accel / PhysicsConstants.Gravity;
             st.speedMs = newSpeed;
             st.distanceM = newDistance;
             st.time = newTime;
@@ -246,7 +306,7 @@ namespace RachaBrasil.Physics
 
             if (!st.broken && !st.finished)
             {
-                float gearboxTorque = clutchSlipping ? clutchTorque : torque;
+                float gearboxTorque = automatic ? driveTorque : clutchSlipping ? clutchTorque : torque;
                 float tyreTorque = tractionLimit * radius / (ratio * s.drivetrainEfficiency) / PhysicsConstants.KgfmToNm;
                 AccumulateStress(s, st, rpm, torque, gearboxTorque, tyreTorque, lean, st.wheelSpinning, throttle, dt);
             }
@@ -328,13 +388,32 @@ namespace RachaBrasil.Physics
             st.twoStepActive = twoStep;
 
             float targetRpm = twoStep ? s.twoStepRpm : Mathf.Lerp(s.idleRpm, s.revLimitRpm, throttle);
-            st.rpm = Mathf.MoveTowards(st.rpm, targetRpm, PhysicsConstants.FreeRevRateRpmPerSec * dt);
+            float freeRev = PhysicsConstants.FreeRevRateRpmPerSec * s.freeRevRateMult * dt;
+            if (s.isAutomatic)
+            {
+                // Trava de largada (transbrake): o carro parado segura a turbina do conversor; o motor sobe só
+                // até o giro em que o torque dele iguala o que a bomba pede (o estol), e faz força enchendo o turbo.
+                float lean;
+                float engine = EngineTorqueKgfm(s, st.rpm, st.boostBar, throttle, out lean, 0f);
+                float pump = ConverterPumpTorqueKgfm(s, st.rpm, 0f);
+                const float probe = 20f;
+                float slope = Mathf.Max(0f, (ConverterPumpTorqueKgfm(s, st.rpm + probe, 0f) - pump) / probe);
+                float gain = PhysicsConstants.KgfmToNm * 60f / (2f * Mathf.PI * Mathf.Max(s.engineInertia, 0.01f));
+                float loaded = st.rpm + dt * gain * (engine - pump) / (1f + dt * gain * slope);
+                float next = Mathf.Min(loaded, Mathf.MoveTowards(st.rpm, targetRpm, freeRev));
+                st.rpm = Mathf.Clamp(next, s.idleRpm, s.revLimitRpm);
+            }
+            else
+            {
+                st.rpm = Mathf.MoveTowards(st.rpm, targetRpm, freeRev);
+            }
             st.onLimiter = !twoStep && st.rpm >= s.revLimitRpm - 1f;
             if (st.onLimiter) st.limiterTime += dt;
             if (st.rpm > st.maxRpm) st.maxRpm = st.rpm;
 
             if (twoStep) st.twoStepTime += dt;
-            float flowBonus = twoStep ? s.twoStepSpoolBonus : PhysicsConstants.NoLoadSpoolFactor;
+            // No automático o motor faz força contra o conversor: a turbina enche como em carga.
+            float flowBonus = twoStep ? s.twoStepSpoolBonus : s.isAutomatic ? 1f : PhysicsConstants.NoLoadSpoolFactor;
             st.boostBar = UpdateBoost(s, st.boostBar, st.rpm, throttle, flowBonus, dt, LaunchBoostCap(s, st));
 
             if (input.launch)
@@ -344,10 +423,10 @@ namespace RachaBrasil.Physics
                 st.launchedOnTwoStep = twoStep;
                 // A embreagem passa o torque que o motor faz no giro e na pressão da largada.
                 float launchLean;
-                st.clutchRefTorqueKgfm = s.clutchGrab *
+                st.clutchRefTorqueKgfm = s.isAutomatic ? 0f : s.clutchGrab *
                                          Mathf.Max(0f, EngineTorqueKgfm(s, st.rpm, st.boostBar, 1f, out launchLean, TimeTimingDeg(s, 0f)));
                 st.clutchLocked = false;
-                st.clutchEngaging = true;
+                st.clutchEngaging = !s.isAutomatic;
                 st.time = 0f;
                 st.twoStepActive = false;
             }
@@ -462,6 +541,12 @@ namespace RachaBrasil.Physics
             float ratio = s.gearRatios[st.gear - 1] * s.finalDrive;
             float groundRpm = st.speedMs / (2f * Mathf.PI * s.tireRadiusM) * 60f * ratio;
             float shiftAt = Mathf.Min(s.shiftRpm[st.gear - 1] + shiftErrorRpm, s.revLimitRpm - 50f);
+            if (s.isAutomatic)
+            {
+                // Automático: o motor gira acima da roda (o conversor patina um pouco); troca pelo giro do motor
+                // quando a turbina já acoplou, ou pela roda quase no ponto.
+                return groundRpm >= shiftAt * 0.93f || (st.rpm >= shiftAt && groundRpm >= 0.8f * st.rpm);
+            }
             if (groundRpm >= shiftAt) return true;
             // Patinando no corte com o chão quase no giro de troca: sobe marcha para matar a patinação.
             return st.onLimiter && groundRpm >= shiftAt * 0.92f;

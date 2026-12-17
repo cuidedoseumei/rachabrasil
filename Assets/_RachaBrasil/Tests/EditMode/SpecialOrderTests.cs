@@ -24,7 +24,7 @@ namespace RachaBrasil.Tests
         private static readonly PartSlot[] OrderSlots =
         {
             PartSlot.Pistoes, PartSlot.Bielas, PartSlot.Virabrequim, PartSlot.Bloco,
-            PartSlot.Cabecote, PartSlot.Comando, PartSlot.Turbina, PartSlot.Bicos
+            PartSlot.Cabecote, PartSlot.Comando, PartSlot.Turbina, PartSlot.Bicos, PartSlot.Alivio
         };
 
         private static GameDatabase Db

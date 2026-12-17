@@ -728,6 +728,31 @@ namespace RachaBrasil.Tuning
             ApplyTune();
         }
 
+        public void SetNitroShot(float pct)
+        {
+            Build.tune.nitroShotPct = pct;
+            ApplyTune();
+        }
+
+        public void SetNitroDelay(float seconds)
+        {
+            Build.tune.nitroDelaySec = seconds;
+            ApplyTune();
+        }
+
+        public void SetAntiSquat(float pct)
+        {
+            Build.tune.antiSquatPct = pct;
+            ApplyTune();
+        }
+
+        public void SetDampers(float front, float rear)
+        {
+            Build.tune.damperFront = front;
+            Build.tune.damperRear = rear;
+            ApplyTune();
+        }
+
         public void SetRevLimit(float rpm)
         {
             Build.tune.revLimitRpm = rpm;

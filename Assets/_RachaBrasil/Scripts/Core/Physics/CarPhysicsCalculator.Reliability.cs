@@ -49,7 +49,7 @@ namespace RachaBrasil.Physics
             float overRev = rpm / s.safeRpm - 1f;
             float rpmHazard = overRev > 0f ? PhysicsConstants.OverRevK * overRev * overRev : 0f;
 
-            float knock = KnockIndexDeg(s, rpm, st.boostBar, lean, st.ecuTimeTimingDeg);
+            float knock = KnockIndexDeg(s, rpm, st.boostBar, lean, st.ecuTimeTimingDeg) + s.nitroKnockDegPerCv * st.nitroCv;
             float knockHazard = KnockHazard(knock) * throttle;
 
             float overBoost = s.hasTurbo ? st.boostBar / s.safeBoostBar - 1f : 0f;
@@ -57,12 +57,16 @@ namespace RachaBrasil.Physics
 
             float fuelHazard = s.fuelBaseHazard * throttle;
 
+            // Falta de óleo: aceleração acima do que o cárter segura (o óleo foge do pescador).
+            float oilHazard = throttle > 0.5f ? OilStarvationHazard(s, Mathf.Max(0f, st.accelMs2) / PhysicsConstants.Gravity) : 0f;
+
             float wornMult = s.engineHazardMult;
             torqueHazard *= wornMult;
             rpmHazard *= wornMult;
             knockHazard *= wornMult;
             boostHazard *= wornMult;
             fuelHazard *= wornMult;
+            oilHazard *= wornMult;
 
             // Fadiga do miolo gasto (já leva o desgaste no fator) entra como biela.
             torqueHazard += s.engineFatigueK * engineStress * engineStress;
@@ -80,14 +84,16 @@ namespace RachaBrasil.Physics
             st.hazardBoost += boostHazard * dt;
             st.hazardFuel += fuelHazard * dt;
             st.hazardTurbo += turboHazard * dt;
+            st.hazardOil += oilHazard * dt;
             st.engineHazard = st.hazardTorque + st.hazardRpm + st.hazardKnock + st.hazardBoost + st.hazardFuel +
-                              st.hazardTurbo;
+                              st.hazardTurbo + st.hazardOil;
 
             // ---- câmbio. Tranco de largada: o volante do motor descarrega a energia do giro de
             // largada no câmbio, mas só até o que o pneu e a embreagem seguram; pneu patinando ou
             // embreagem deslizando aliviam o tranco.
             float shockTorque = 0f;
-            if (st.gear == 1 && st.time < PhysicsConstants.LaunchShockDurationSec && !spinning)
+            // O conversor do automático amortece o tranco: não há embreagem batendo.
+            if (st.gear == 1 && st.time < PhysicsConstants.LaunchShockDurationSec && !spinning && !s.isAutomatic)
             {
                 float passing = Mathf.Max(gearboxTorque, 0f);
                 float room = Mathf.Min(tyreTorque, ClutchCapacityKgfm(s, st, st.launchRpm)) - passing;
@@ -133,11 +139,12 @@ namespace RachaBrasil.Physics
             {
                 FailureType cause = st.torqueFailure;
                 float worst = torqueHazard;
-                if (rpmHazard > worst) { worst = rpmHazard; cause = FailureType.ValvulaFlutuou; }
+                if (rpmHazard > worst) { worst = rpmHazard; cause = st.overRevFailure; }
                 if (knockHazard > worst) { worst = knockHazard; cause = FailureType.PistaoFurado; }
                 if (boostHazard > worst) { worst = boostHazard; cause = st.boostFailure; }
                 if (fuelHazard > worst) { worst = fuelHazard; cause = FailureType.MotorExplodiu; }
-                if (turboHazard > worst) { cause = FailureType.TurbinaEstourou; }
+                if (turboHazard > worst) { worst = turboHazard; cause = FailureType.TurbinaEstourou; }
+                if (oilHazard > worst) { cause = FailureType.BronzinaFundida; }
                 Break(st, cause);
             }
             else if (st.gearboxHazard >= st.gearboxFailThreshold)
@@ -182,11 +189,12 @@ namespace RachaBrasil.Physics
         {
             FailureType cause = st.torqueFailure;
             float worst = st.hazardTorque;
-            if (st.hazardRpm > worst) { worst = st.hazardRpm; cause = FailureType.ValvulaFlutuou; }
+            if (st.hazardRpm > worst) { worst = st.hazardRpm; cause = st.overRevFailure; }
             if (st.hazardKnock > worst) { worst = st.hazardKnock; cause = FailureType.PistaoFurado; }
             if (st.hazardBoost > worst) { worst = st.hazardBoost; cause = st.boostFailure; }
             if (st.hazardFuel > worst) { worst = st.hazardFuel; cause = FailureType.MotorExplodiu; }
-            if (st.hazardTurbo > worst) { cause = FailureType.TurbinaEstourou; }
+            if (st.hazardTurbo > worst) { worst = st.hazardTurbo; cause = FailureType.TurbinaEstourou; }
+            if (st.hazardOil > worst) { cause = FailureType.BronzinaFundida; }
             return cause;
         }
 
@@ -224,6 +232,7 @@ namespace RachaBrasil.Physics
                 overBoostRisk = HazardToProbability(st.hazardBoost),
                 fuelRisk = HazardToProbability(st.hazardFuel),
                 turboRisk = HazardToProbability(st.hazardTurbo),
+                oilRisk = HazardToProbability(st.hazardOil),
                 peakEngineStress = st.peakEngineStress,
                 peakGearboxStress = st.peakGearboxStress
             };
@@ -232,11 +241,12 @@ namespace RachaBrasil.Physics
             report.mostLikelyFailure = FailureType.None;
             float worst = 0.0005f;
             if (st.hazardTorque > worst) { worst = st.hazardTorque; report.mostLikelyFailure = st.torqueFailure; }
-            if (st.hazardRpm > worst) { worst = st.hazardRpm; report.mostLikelyFailure = FailureType.ValvulaFlutuou; }
+            if (st.hazardRpm > worst) { worst = st.hazardRpm; report.mostLikelyFailure = st.overRevFailure; }
             if (st.hazardKnock > worst) { worst = st.hazardKnock; report.mostLikelyFailure = FailureType.PistaoFurado; }
             if (st.hazardBoost > worst) { worst = st.hazardBoost; report.mostLikelyFailure = st.boostFailure; }
             if (st.hazardFuel > worst) { worst = st.hazardFuel; report.mostLikelyFailure = FailureType.MotorExplodiu; }
             if (st.hazardTurbo > worst) { worst = st.hazardTurbo; report.mostLikelyFailure = FailureType.TurbinaEstourou; }
+            if (st.hazardOil > worst) { worst = st.hazardOil; report.mostLikelyFailure = FailureType.BronzinaFundida; }
             if (st.gearboxHazard > worst) { report.mostLikelyFailure = st.gearboxFailure; }
             return report;
         }
@@ -319,7 +329,8 @@ namespace RachaBrasil.Physics
 
             // ---- motor (parte de baixo): esforço, detonação e corte
             float bottomEndFactor = fuel * (1f + 2.5f * Mathf.Max(0f, st.peakEngineStress - 0.6f)) *
-                                    KnockWearMult(st) * limiterFactor;
+                                    KnockWearMult(st) * limiterFactor * s.bottomEndWearMult *
+                                    (1f + 0.5f * Mathf.Min(1f, st.hazardOil * 10f));
             Wear(wear, baseWear, PartSlot.Pistoes, bottomEndFactor * KnockPistonWearMult(st));
             Wear(wear, baseWear, PartSlot.Bielas, bottomEndFactor);
             Wear(wear, baseWear, PartSlot.Virabrequim, bottomEndFactor);
@@ -335,9 +346,11 @@ namespace RachaBrasil.Physics
 
             if (s.hasTurbo)
             {
+                // Trocas sem blow-off: o compressor engasga a cada troca.
+                float surge = s.powerShift ? 0f : PhysicsConstants.CompressorSurgeWearPerShift * st.shiftCount * (1f - s.blowOffRetention);
                 Wear(wear, baseWear, PartSlot.Turbina, sqrtFuel *
                     (1f + 2f * Mathf.Max(0f, st.maxBoostBar / Mathf.Max(s.turboMaxBoostBar, 0.1f) - 0.7f)) *
-                    (1f + PhysicsConstants.TwoStepHeatWearK * st.twoStepTime * Mathf.Max(0f, s.twoStepHeat - 1f)));
+                    (1f + PhysicsConstants.TwoStepHeatWearK * st.twoStepTime * Mathf.Max(0f, s.twoStepHeat - 1f)) * (1f + surge));
                 Wear(wear, baseWear, PartSlot.Wastegate, sqrtFuel);
                 Wear(wear, baseWear, PartSlot.Intercooler, 1f);
             }
@@ -354,11 +367,17 @@ namespace RachaBrasil.Physics
             float drivelineFactor = (1f + 2.5f * Mathf.Max(0f, st.peakGearboxStress - 0.6f)) * (1f + 0.04f * st.shiftCount);
             Wear(wear, baseWear, PartSlot.Cambio, drivelineFactor);
             Wear(wear, baseWear, PartSlot.Diferencial, 1f + 2.5f * Mathf.Max(0f, st.peakGearboxStress - 0.6f));
+            if (s.drivetrain != DrivetrainType.FWD)
+                Wear(wear, baseWear, PartSlot.Cardan, 1f + 2.5f * Mathf.Max(0f, st.peakGearboxStress - 0.6f));
 
-            Wear(wear, baseWear, PartSlot.Embreagem, 1f + st.clutchSlipEnergyKj / PhysicsConstants.ClutchSlipWearRefKj);
+            // No automático a embreagem fica parada (o conversor trabalha no lugar dela).
+            if (!s.isAutomatic)
+                Wear(wear, baseWear, PartSlot.Embreagem, 1f + st.clutchSlipEnergyKj / PhysicsConstants.ClutchSlipWearRefKj);
 
             // ---- chassi
             Wear(wear, baseWear, PartSlot.Suspensao, (1f + 2f * s.trackBumpiness) * (st.frontLiftTime > 0.2f ? 1.5f : 1f));
+            Wear(wear, baseWear, PartSlot.Amortecedores, 1f + 2f * s.trackBumpiness);
+            if (s.drivetrain == DrivetrainType.RWD) Wear(wear, baseWear, PartSlot.PneusDianteiros, 1f);
             Wear(wear, baseWear, PartSlot.Pneus, (1f + 0.5f * st.spinTime) * (1f + 0.6f * st.burnoutOverheatSec) *
                                                  (s.isNoPrep ? 1.3f : 1f));
             if (st.parachuteDeployed) Wear(wear, baseWear, PartSlot.Paraquedas, 1f);
@@ -404,6 +423,16 @@ namespace RachaBrasil.Physics
                     break;
                 case FailureType.SemieixoQuebrado:
                     wear[(int)PartSlot.Cambio] += 0.10f;
+                    break;
+                case FailureType.CardanQuebrado:
+                    // Cardã solto bate no assoalho e arranca a saída do câmbio.
+                    wear[(int)PartSlot.Cambio] += 0.10f;
+                    wear[(int)PartSlot.Diferencial] += 0.05f;
+                    break;
+                case FailureType.BronzinaFundida:
+                    // Bronzina fundida: risca o virabrequim e leva as bielas.
+                    wear[(int)PartSlot.Bielas] += 0.35f;
+                    wear[(int)PartSlot.Bloco] += 0.10f;
                     break;
             }
 

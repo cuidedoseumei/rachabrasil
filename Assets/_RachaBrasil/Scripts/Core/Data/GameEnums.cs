@@ -71,7 +71,41 @@ namespace RachaBrasil.Data
         Suspensao = 19,
         Pneus = 20,
         /// <summary>Opcional (pode ficar vazio). Abre sozinho depois da chegada.</summary>
-        Paraquedas = 21
+        Paraquedas = 21,
+        // ---- Peças acrescentadas depois (no fim, para o save antigo continuar valendo).
+        //      Todas têm uma "original/sem" de nível 0, que o carro de fábrica já traz.
+        /// <summary>Volante do motor: a inércia que o motor gira.</summary>
+        Volante = 22,
+        /// <summary>Polias e acessórios (alternador, bomba d'água, direção hidráulica, ar).</summary>
+        Polias = 23,
+        /// <summary>Cárter: segura o óleo no pescador quando o carro acelera forte.</summary>
+        Carter = 24,
+        /// <summary>Bomba de óleo: a interna original ou uma externa de 1 a 5 estágios (cárter seco).</summary>
+        BombaOleo = 25,
+        /// <summary>Ignição: bobinas, velas e cabos. Faísca fraca falha com muita pressão no cilindro.</summary>
+        Ignicao = 26,
+        /// <summary>Óxido nitroso.</summary>
+        Nitro = 27,
+        /// <summary>Injeção de água e metanol (esfria o ar e segura a detonação com turbo).</summary>
+        AguaMetanol = 28,
+        /// <summary>Válvula de alívio (blow-off) da pressão do turbo nas trocas.</summary>
+        BlowOff = 29,
+        /// <summary>Conversor de torque (só trabalha com câmbio automático).</summary>
+        Conversor = 30,
+        /// <summary>Cardã (eixo de transmissão) dos carros de tração traseira e integral.</summary>
+        Cardan = 31,
+        Rodas = 32,
+        /// <summary>Pneus da frente (só nos carros de tração traseira).</summary>
+        PneusDianteiros = 33,
+        /// <summary>Barras de tração / four-link do eixo traseiro.</summary>
+        BarrasTracao = 34,
+        Amortecedores = 35,
+        /// <summary>Santo antônio ou gaiola de proteção.</summary>
+        Gaiola = 36,
+        /// <summary>Alívio de peso da carroceria.</summary>
+        Alivio = 37,
+        /// <summary>Lastro e posição da bateria.</summary>
+        Lastro = 38
     }
 
     /// <summary>Grupos de componentes, como a oficina mostra.</summary>
@@ -83,7 +117,9 @@ namespace RachaBrasil.Data
         AdmissaoEscape = 3,
         Turbo = 4,
         Transmissao = 5,
-        Chassi = 6
+        Chassi = 6,
+        /// <summary>Alívio de peso, gaiola e lastro.</summary>
+        Carroceria = 7
     }
 
     /// <summary>Composto do pneu de tração.</summary>
@@ -141,7 +177,9 @@ namespace RachaBrasil.Data
         VirabrequimQuebrado = 9,
         BlocoRachado = 10,
         SemieixoQuebrado = 11,  // diferencial/semieixo mais fraco que o câmbio
-        CabecoteTrincado = 12   // pressão acima do que o cabeçote aguenta
+        CabecoteTrincado = 12,  // pressão acima do que o cabeçote aguenta
+        BronzinaFundida = 13,   // faltou óleo (cárter que não segura o óleo na largada, bomba que cavita no alto giro)
+        CardanQuebrado = 14     // torque acima do que o cardã aguenta (tração traseira e integral)
     }
 
     /// <summary>Modos de jogo (os menus da Etapa 3 usam este enum).</summary>
@@ -156,8 +194,8 @@ namespace RachaBrasil.Data
     /// <summary>Textos de exibição (pt-BR) e utilidades dos enums.</summary>
     public static class GameEnumExtensions
     {
-        public const int PartSlotCount = 22;
-        public const int PartGroupCount = 7;
+        public const int PartSlotCount = 39;
+        public const int PartGroupCount = 8;
 
         /// <summary>Grupo da oficina a que o componente pertence.</summary>
         public static PartGroup Group(this PartSlot slot)
@@ -168,6 +206,10 @@ namespace RachaBrasil.Data
                 case PartSlot.Bielas:
                 case PartSlot.Virabrequim:
                 case PartSlot.Bloco:
+                case PartSlot.Volante:
+                case PartSlot.Polias:
+                case PartSlot.Carter:
+                case PartSlot.BombaOleo:
                     return PartGroup.Motor;
                 case PartSlot.Cabecote:
                 case PartSlot.Comando:
@@ -177,6 +219,9 @@ namespace RachaBrasil.Data
                 case PartSlot.Modulo:
                 case PartSlot.Bicos:
                 case PartSlot.Bomba:
+                case PartSlot.Ignicao:
+                case PartSlot.Nitro:
+                case PartSlot.AguaMetanol:
                     return PartGroup.Alimentacao;
                 case PartSlot.Admissao:
                 case PartSlot.Escape:
@@ -184,22 +229,47 @@ namespace RachaBrasil.Data
                 case PartSlot.Turbina:
                 case PartSlot.Wastegate:
                 case PartSlot.Intercooler:
+                case PartSlot.BlowOff:
                     return PartGroup.Turbo;
                 case PartSlot.Cambio:
                 case PartSlot.Embreagem:
                 case PartSlot.Diferencial:
+                case PartSlot.Conversor:
+                case PartSlot.Cardan:
                     return PartGroup.Transmissao;
+                case PartSlot.Alivio:
+                case PartSlot.Gaiola:
+                case PartSlot.Lastro:
+                    return PartGroup.Carroceria;
                 default:
                     return PartGroup.Chassi;
             }
         }
 
+        /// <summary>
+        /// Ordem dos componentes na oficina (a do enum, com os acrescentados depois ao lado dos parentes:
+        /// o conversor junto do câmbio, os pneus da frente junto dos de tração).
+        /// </summary>
+        private static readonly PartSlot[] WorkshopOrder =
+        {
+            PartSlot.Pistoes, PartSlot.Bielas, PartSlot.Virabrequim, PartSlot.Bloco, PartSlot.Volante, PartSlot.Carter,
+            PartSlot.BombaOleo, PartSlot.Polias,
+            PartSlot.Cabecote, PartSlot.Comando, PartSlot.Molas, PartSlot.Junta,
+            PartSlot.Modulo, PartSlot.Bicos, PartSlot.Bomba, PartSlot.Ignicao, PartSlot.Nitro, PartSlot.AguaMetanol,
+            PartSlot.Admissao, PartSlot.Escape,
+            PartSlot.Turbina, PartSlot.Wastegate, PartSlot.Intercooler, PartSlot.BlowOff,
+            PartSlot.Cambio, PartSlot.Conversor, PartSlot.Embreagem, PartSlot.Cardan, PartSlot.Diferencial,
+            PartSlot.Suspensao, PartSlot.Amortecedores, PartSlot.BarrasTracao, PartSlot.Rodas, PartSlot.Pneus,
+            PartSlot.PneusDianteiros, PartSlot.Paraquedas,
+            PartSlot.Alivio, PartSlot.Gaiola, PartSlot.Lastro
+        };
+
         /// <summary>Componentes de um grupo, na ordem da oficina.</summary>
         public static PartSlot[] Slots(this PartGroup group)
         {
             var list = new System.Collections.Generic.List<PartSlot>();
-            for (int i = 0; i < PartSlotCount; i++)
-                if (((PartSlot)i).Group() == group) list.Add((PartSlot)i);
+            for (int i = 0; i < WorkshopOrder.Length; i++)
+                if (WorkshopOrder[i].Group() == group) list.Add(WorkshopOrder[i]);
             return list.ToArray();
         }
 
@@ -213,6 +283,7 @@ namespace RachaBrasil.Data
                 case PartGroup.AdmissaoEscape: return "Admissão e escape";
                 case PartGroup.Turbo: return "Turbo";
                 case PartGroup.Transmissao: return "Transmissão";
+                case PartGroup.Carroceria: return "Carroceria";
                 default: return "Chassi";
             }
         }
@@ -263,6 +334,23 @@ namespace RachaBrasil.Data
                 case PartSlot.Diferencial: return "Diferencial e semieixos";
                 case PartSlot.Suspensao: return "Suspensão";
                 case PartSlot.Paraquedas: return "Paraquedas";
+                case PartSlot.Volante: return "Volante do motor";
+                case PartSlot.Polias: return "Polias e acessórios";
+                case PartSlot.Carter: return "Cárter";
+                case PartSlot.BombaOleo: return "Bomba de óleo";
+                case PartSlot.Ignicao: return "Ignição";
+                case PartSlot.Nitro: return "Nitro";
+                case PartSlot.AguaMetanol: return "Água-metanol";
+                case PartSlot.BlowOff: return "Blow-off";
+                case PartSlot.Conversor: return "Conversor de torque";
+                case PartSlot.Cardan: return "Cardã";
+                case PartSlot.Rodas: return "Rodas";
+                case PartSlot.PneusDianteiros: return "Pneus da frente";
+                case PartSlot.BarrasTracao: return "Barras de tração";
+                case PartSlot.Amortecedores: return "Amortecedores";
+                case PartSlot.Gaiola: return "Gaiola";
+                case PartSlot.Alivio: return "Alívio de peso";
+                case PartSlot.Lastro: return "Lastro e bateria";
                 default: return "Pneus";
             }
         }
@@ -307,6 +395,8 @@ namespace RachaBrasil.Data
                 case FailureType.BlocoRachado: return "Bloco rachado";
                 case FailureType.SemieixoQuebrado: return "Semieixo quebrado";
                 case FailureType.CabecoteTrincado: return "Cabeçote trincado";
+                case FailureType.BronzinaFundida: return "Bronzina fundida (faltou óleo)";
+                case FailureType.CardanQuebrado: return "Cardã quebrado";
                 default: return "Sem quebra";
             }
         }
@@ -332,6 +422,8 @@ namespace RachaBrasil.Data
                 case FailureType.BlocoRachado: return critical ? "Bloco cedendo, água no óleo!" : "Motor esquentando demais";
                 case FailureType.SemieixoQuebrado: return critical ? "Semieixo estalando!" : "Estalo na transmissão";
                 case FailureType.CabecoteTrincado: return critical ? "Cabeçote cedendo, fumaça branca!" : "Água sumindo do radiador";
+                case FailureType.BronzinaFundida: return critical ? "Sem pressão de óleo!" : "Luz do óleo piscando";
+                case FailureType.CardanQuebrado: return critical ? "Cardã batendo no assoalho!" : "Vibração no túnel do cardã";
                 default: return critical ? "Carro no limite!" : "Barulho estranho";
             }
         }
@@ -339,7 +431,8 @@ namespace RachaBrasil.Data
         /// <summary>A quebra é da transmissão (e não do motor)?</summary>
         public static bool IsGearbox(this FailureType failure)
         {
-            return failure == FailureType.CambioQuebrado || failure == FailureType.SemieixoQuebrado;
+            return failure == FailureType.CambioQuebrado || failure == FailureType.SemieixoQuebrado ||
+                   failure == FailureType.CardanQuebrado;
         }
 
         /// <summary>Componente destruído por cada tipo de quebra.</summary>
@@ -357,6 +450,8 @@ namespace RachaBrasil.Data
                 case FailureType.PistaoQuebrado: return PartSlot.Pistoes;
                 case FailureType.VirabrequimQuebrado: return PartSlot.Virabrequim;
                 case FailureType.BlocoRachado: return PartSlot.Bloco;
+                case FailureType.BronzinaFundida: return PartSlot.Virabrequim;
+                case FailureType.CardanQuebrado: return PartSlot.Cardan;
                 default: return PartSlot.Bielas;
             }
         }

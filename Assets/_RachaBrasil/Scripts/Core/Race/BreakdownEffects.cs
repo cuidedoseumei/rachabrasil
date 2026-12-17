@@ -230,6 +230,22 @@ namespace RachaBrasil.Race
                     p.hoodSmoke = SmokeTint.White; p.hoodSmoke01 = 0.9f;
                     p.jolt01 = 0.4f;
                     break;
+                case FailureType.BronzinaFundida:
+                    // Bronzina fundida (faltou óleo): o motor trava rangendo, fumaça de óleo queimado no cofre.
+                    p.impact = Sfx.CrankSnap;
+                    p.rattleWhileRolling = true;
+                    p.fluid = FluidKind.Oil; p.leak01 = 0.25f; p.leakFrom = LeakSource.Engine;
+                    p.exhaustSmoke = SmokeTint.Blue; p.exhaustSmoke01 = 0.5f;
+                    p.hoodSmoke = SmokeTint.Grey; p.hoodSmoke01 = 0.5f;
+                    p.fireChance = 0.06f; p.sparks = 4; p.jolt01 = 0.85f;
+                    break;
+                case FailureType.CardanQuebrado:
+                    // Cardã partido: estalo seco, o tubo batendo e raspando no assoalho, faísca por baixo do carro.
+                    p.impact = Sfx.AxleSnap;
+                    p.rattleWhileRolling = true;
+                    p.fluid = FluidKind.Oil; p.leak01 = 0.15f; p.leakFrom = LeakSource.Gearbox;
+                    p.debris = 3; p.sparks = 20; p.jolt01 = 0.9f;
+                    break;
                 default:
                     p.exhaustSmoke = SmokeTint.Grey; p.exhaustSmoke01 = 0.6f;
                     break;
@@ -340,6 +356,7 @@ namespace RachaBrasil.Race
                 case FailureType.VirabrequimQuebrado:
                 case FailureType.PistaoQuebrado:
                 case FailureType.MotorExplodiu:
+                case FailureType.BronzinaFundida:
                     return new SymptomSound
                     {
                         loop = SoundLoop.SymptomKnock, reference = KnockRefRpm,
@@ -357,6 +374,7 @@ namespace RachaBrasil.Race
                     return new SymptomSound { loop = SoundLoop.SymptomTurboScreech, reference = KnockRefRpm, smoke = SmokeTint.Blue };
                 case FailureType.CambioQuebrado:
                 case FailureType.SemieixoQuebrado:
+                case FailureType.CardanQuebrado:
                     return new SymptomSound
                     {
                         loop = SoundLoop.SymptomGearWhine, followsWheel = true, reference = GearWhineRefMs,

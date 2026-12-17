@@ -61,6 +61,7 @@ namespace RachaBrasil.Game
             new FlagRow { label = "PATINANDO", flags = LogFlags.WheelSpin, color = new Color(1f, 0.36f, 0.31f, 0.95f) },
             new FlagRow { label = "TROCA", flags = LogFlags.Shifting, color = new Color(0.92f, 0.92f, 0.95f, 0.9f) },
             new FlagRow { label = "CORTE", flags = LogFlags.Limiter | LogFlags.TimeCut, color = new Color(1f, 0.58f, 0.18f, 0.95f) },
+            new FlagRow { label = "C. TRAÇÃO", flags = LogFlags.TractionControl, color = new Color(0.36f, 0.86f, 0.55f, 0.95f) },
             new FlagRow { label = "EMPINANDO", flags = LogFlags.FrontLift, color = new Color(0.70f, 0.45f, 1f, 0.95f) }
         };
 

@@ -80,7 +80,7 @@ namespace RachaBrasil.Tests
         [Test]
         public void SafeRpm_DoesNotChange_WithStockGeometry()
         {
-            CarBuild build = TestGarage.Build("golzera_quadrado_ap", "molas_titanio", "virabrequim_forjado");
+            CarBuild build = TestGarage.Build("golzera_quadrado_ap", "molas_titanio", "virabrequim_forjado", "bomba_oleo_externa_1");
             Assert.AreEqual(build.car.engine.redlineRpm + 1500f + TuningRules.BottomEndRevBonus(build), TuningRules.GetSafeRpm(build), 0.5f);
         }
     }

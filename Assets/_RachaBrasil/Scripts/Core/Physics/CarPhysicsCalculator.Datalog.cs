@@ -22,6 +22,7 @@ namespace RachaBrasil.Physics
             float torque = st.broken ? 0f : EngineTorqueKgfm(s, rpm, boost, st.throttle, out lean, timeTiming);
             if (torque > 0f && st.onLimiter) torque *= PhysicsConstants.LimiterTorqueFactor;
             if (torque > 0f && st.ecuTractionCut) torque *= TractionCutFactor(s, rpm, st.time);
+            if (torque > 0f && st.launched && st.tcCut > 0f) torque *= 1f - st.tcCut;
 
             float fuelPct = EcuFuelPct(s, rpm, boost);
             float timing = EcuMap.ReferenceIgnitionDeg(s.hasTurbo, s.idleRpm, s.stockPeakTorqueRpm, rpm) +
@@ -40,6 +41,7 @@ namespace RachaBrasil.Physics
             if (st.launched && !st.clutchLocked) flags |= LogFlags.ClutchSlip;
             if (st.launched && st.wheelSpinning) flags |= LogFlags.WheelSpin;
             if (st.launched && st.frontLifting) flags |= LogFlags.FrontLift;
+            if (st.launched && st.tcActive) flags |= LogFlags.TractionControl;
 
             return new RunLogSample
             {

@@ -136,7 +136,8 @@ namespace RachaBrasil.Physics
             {
                 warnings.Add(new BuildWarning(BuildWarningType.MioloSobrecarregado,
                     risk.torqueRisk > 0.10f ? WarningSeverity.Critico : WarningSeverity.Atencao,
-                    "O motor faz " + F1(dyno.peakTorqueKgfm) + " kgfm para um miolo que aguenta " +
+                    "O motor faz " + F1(Mathf.Max(dyno.peakTorqueKgfm, run.state.peakTorqueKgfm)) + " kgfm" +
+                    (s.nitroCv > 0f ? " com o nitro" : "") + " para um miolo que aguenta " +
                     F1(s.engineTorqueCapacityKgfm) + " kgfm. O elo mais fraco é: " + weakestTorque.ToLabel().ToLowerInvariant() +
                     ". Chance de " + s.torqueFailure.ToLabel().ToLowerInvariant() + ": " + Pct(risk.torqueRisk) +
                     " por puxada. Reforce esse componente ou baixe a pressão."));
@@ -163,12 +164,24 @@ namespace RachaBrasil.Physics
                     "×). Atrase o ponto se não quiser trocar peça."));
             }
 
+            bool oilPumpLimits = TuningRules.IsRevLimitedByOilPump(build);
             if (s.revLimitRpm > s.safeRpm + 50f)
             {
                 warnings.Add(new BuildWarning(BuildWarningType.GiroAcimaDoSeguro,
                     risk.overRevRisk > 0.10f ? WarningSeverity.Critico : WarningSeverity.Atencao,
-                    "Corte de giro em " + F0(s.revLimitRpm) + " rpm, acima do giro seguro (" + F0(s.safeRpm) +
-                    " rpm) para estas molas, pistões, bielas e virabrequim. As válvulas podem flutuar."));
+                    oilPumpLimits
+                        ? "Corte de giro em " + F0(s.revLimitRpm) + " rpm, acima do que a bomba de óleo original segura (" +
+                          F0(s.safeRpm) + " rpm): falta pressão e a bronzina funde. Monte uma bomba de óleo externa " +
+                          "(Motor) ou baixe o corte."
+                        : "Corte de giro em " + F0(s.revLimitRpm) + " rpm, acima do giro seguro (" + F0(s.safeRpm) +
+                          " rpm) para estas molas, pistões, bielas e virabrequim. As válvulas podem flutuar."));
+            }
+            else if (oilPumpLimits && dyno.peakPowerRpm >= s.revLimitRpm - 150f)
+            {
+                warnings.Add(new BuildWarning(BuildWarningType.CorteBaixo, WarningSeverity.Info,
+                    "A bomba de óleo original não segura mais que " + F0(s.oilPumpMaxRpm) + " rpm e o motor ainda ganha " +
+                    "potência ali. Com uma bomba de óleo externa o cabeçote e o miolo deixam girar até " +
+                    F0(TuningRules.GetValvetrainSafeRpm(build)) + " rpm."));
             }
 
             if (s.revLimitRpm < s.safeRpm - 300f && dyno.peakPowerRpm >= s.revLimitRpm - 150f)
@@ -318,7 +331,7 @@ namespace RachaBrasil.Physics
             // (é o controle de tração dela): nela só avisa quando o calor já tira a aderência.
             float heatShare = s.clutchHeatHalfKj > 0f ? rs.clutchSlipEnergyKj / s.clutchHeatHalfKj : 0f;
             bool slipperOverheats = s.clutchSlipper && heatShare > 0.5f;
-            if (s.clutchSlipper ? slipperOverheats : rs.clutchOverloadTime > 0.3f)
+            if (!s.isAutomatic && (s.clutchSlipper ? slipperOverheats : rs.clutchOverloadTime > 0.3f))
             {
                 WarningSeverity severity = (s.clutchSlipper ? heatShare > 1f : rs.clutchOverloadTime > 2f)
                     ? WarningSeverity.Critico : WarningSeverity.Atencao;
@@ -327,11 +340,12 @@ namespace RachaBrasil.Physics
                 warnings.Add(new BuildWarning(BuildWarningType.EmbreagemPatinando, severity, s.clutchSlipper
                     ? "A embreagem deslizante " + slipped + " e perde aderência com o calor: a regulagem é fraca para " +
                       "este motor. Suba o contrapeso (aperta no giro alto) ou a pressão base, ou use \"Acertar a largada sozinho\"."
-                    : "A embreagem segura " + F1(s.clutchCapacityKgfm) + " kgfm e o motor faz " + F1(dyno.peakTorqueKgfm) +
+                    : "A embreagem segura " + F1(s.clutchCapacityKgfm) + " kgfm e o motor faz " +
+                      F1(Mathf.Max(dyno.peakTorqueKgfm, rs.peakTorqueKgfm)) + (s.nitroCv > 0f ? " com o nitro" : "") +
                       " kgfm: ela " + slipped + ", esquenta e gasta. Monte uma embreagem mais forte."));
             }
 
-            if (s.clutchSlipper &&
+            if (s.clutchSlipper && !s.isAutomatic &&
                 Mathf.Abs(build.tune.clutchBasePct - TuningRules.ClutchBaseDefaultPct) < 0.01f &&
                 Mathf.Abs(build.tune.clutchCounterweightG - TuningRules.ClutchCounterweightDefaultG) < 0.01f)
             {
@@ -347,6 +361,73 @@ namespace RachaBrasil.Physics
                 warnings.Add(new BuildWarning(BuildWarningType.SuspensaoNoPrep, WarningSeverity.Atencao,
                     "Pista sem tratamento e irregular com suspensão original: o pneu não copia o chão. " +
                     "No Prep pede suspensão de rosca ou drag."));
+            }
+
+            // ------------------------------------------------ IGNIÇÃO, ÓLEO, CHASSI
+            float ignitionLoad = (s.hasTurbo ? s.targetBoostBar : 0f) + NitroLoadBar(s, s.nitroCv);
+            if (ignitionLoad > s.ignitionMaxLoadBar + 0.05f)
+            {
+                float loss = 1f - MisfireMult(s, ignitionLoad);
+                warnings.Add(new BuildWarning(BuildWarningType.FalhaDeIgnicao,
+                    loss > 0.10f ? WarningSeverity.Critico : WarningSeverity.Atencao,
+                    "A ignição acende até " + F1(s.ignitionMaxLoadBar) + " bar de carga e o motor pede " + F1(ignitionLoad) +
+                    " bar" + (s.nitroCv > 0f ? " (com o nitro)" : "") + ": a faísca apaga e o motor falha, perdendo até " +
+                    F0(loss * 100f) + "% do torque em cima. Monte velas e cabos, bobinas individuais ou ignição capacitiva."));
+            }
+
+            if (s.drySumpNoScavenge)
+            {
+                warnings.Add(new BuildWarning(BuildWarningType.FaltaDeOleo, WarningSeverity.Critico,
+                    "Cárter seco sem bomba externa de estágios: o óleo não volta para o tanque e a bronzina funde. " +
+                    "Monte uma bomba de óleo externa com 2 ou mais estágios."));
+            }
+            else if (risk.oilRisk >= 0.005f)
+            {
+                warnings.Add(new BuildWarning(BuildWarningType.FaltaDeOleo,
+                    risk.oilRisk > 0.03f ? WarningSeverity.Critico : WarningSeverity.Atencao,
+                    "O carro chega a " + F1(rs.peakAccelG) + " g na largada e o óleo deste cárter aguenta " + F1(s.oilControlG) +
+                    " g: ele foge do pescador e a bronzina fica seca. Chance de fundir: " + Pct(risk.oilRisk) +
+                    " por puxada. Monte um cárter com defletor, de arrancada ou seco."));
+            }
+
+            if (track != null && track.enforcesCategories && run.finished)
+            {
+                int cage = CategoryRules.RequiredCageLevel(run.elapsedTime, distance);
+                if (cage > s.cageLevel)
+                {
+                    warnings.Add(new BuildWarning(BuildWarningType.GaiolaObrigatoria, WarningSeverity.Critico,
+                        "Tempo previsto de " + F2(run.elapsedTime) + " s nos " + distance.ToLabel() + ": a pista oficial exige " +
+                        CategoryRules.CageLevelName(cage) + " abaixo de " + F2(CategoryRules.CageEtLimitSec(cage, distance)) +
+                        " s. Sem ela a puxada é desclassificada. Monte na oficina (Carroceria)."));
+                }
+
+                RaceCategory category = CategoryRules.Classify(build);
+                float minKg = CategoryRules.MinWeightKg(build, category);
+                if (minKg > 0f && build.WeightKg < minKg - 0.5f)
+                {
+                    warnings.Add(new BuildWarning(BuildWarningType.AbaixoDoPesoMinimo, WarningSeverity.Critico,
+                        "O carro pesa " + F0(build.WeightKg) + " kg sem piloto e o mínimo da " + category + " é " + F0(minKg) +
+                        " kg: não pode correr nas pistas oficiais. Ponha lastro ou alivie menos (Carroceria)."));
+                }
+            }
+
+            if (s.chassisFlexLoss > 0.02f)
+            {
+                warnings.Add(new BuildWarning(BuildWarningType.MonoblocoTorcendo, WarningSeverity.Info,
+                    "Muita potência para o peso: o monobloco torce na largada e o pneu perde " + F0(s.chassisFlexLoss * 100f) +
+                    "% de tração. Uma gaiola endurece o carro."));
+            }
+
+            PartData bars = build.GetPart(PartSlot.BarrasTracao);
+            if (bars != null && bars.adjustableAntiSquat && s.drivetrain != DrivetrainType.FWD)
+            {
+                float ideal = IdealAntiSquatPct(s.trackGrip, s.trackBumpiness);
+                if (Mathf.Abs(build.tune.antiSquatPct - ideal) > 20f)
+                {
+                    warnings.Add(new BuildWarning(BuildWarningType.AntiSquatErrado, WarningSeverity.Info,
+                        "Anti-squat do four-link em " + F0(build.tune.antiSquatPct) + "%: nesta pista o carro planta melhor perto de " +
+                        F0(ideal) + "%. Ajuste no Acerto."));
+                }
             }
 
             // ----------------------------------------------------------- DESGASTE

@@ -68,6 +68,7 @@ namespace RachaBrasil.Physics
             s.ecuTimingByTimeDeg = null;
             s.ecuRpmByTime = null;
             s.boostCapByGear = null;
+            s.tcSlipTarget = null;
             s.ecuBaseFuelByRpmPct = null;
             s.ecuBaseIgnitionByRpmDeg = null;
 
@@ -107,6 +108,20 @@ namespace RachaBrasil.Physics
                     s.ecuTimingByTimeDeg = (float[])ecu.timingByTimeDeg.Clone();
                 if (ecu.timeRpmEnabled)
                     s.ecuRpmByTime = (float[])ecu.rpmByTime.Clone();
+
+                // Controle de tração ativo: o FT-600 vem com os sensores de roda (tração x livre).
+                if (ecu.tractionEnabled && ecu.tractionSlipPct != null &&
+                    (ecu.tractionRetardDeg > 0f || ecu.tractionCutPct > 0f || (s.hasTurbo && ecu.tractionBoostCutBar > 0f)))
+                {
+                    s.tcSlipTarget = new float[ecu.tractionSlipPct.Length];
+                    for (int i = 0; i < s.tcSlipTarget.Length; i++) s.tcSlipTarget[i] = ecu.tractionSlipPct[i] * 0.01f;
+                    s.tcMinSlip = ecu.tractionMinSlipPct * 0.01f;
+                    s.tcReaction = ecu.tractionReaction;
+                    s.tcMaxRetardDeg = ecu.tractionRetardDeg;
+                    s.tcMaxCut = ecu.tractionCutPct * 0.01f;
+                    s.tcBoostCutBar = s.hasTurbo ? ecu.tractionBoostCutBar : 0f;
+                    s.tcStartSec = ecu.tractionStartSec;
+                }
 
                 if (s.hasTurbo)
                 {
@@ -230,6 +245,78 @@ namespace RachaBrasil.Physics
             return Mathf.Clamp(timing, PhysicsConstants.EcuTimingMinDeg, PhysicsConstants.EcuTimingMaxDeg);
         }
 
+        // =====================================================================
+        //  CONTROLE DE TRAÇÃO ATIVO
+        // =====================================================================
+
+        /// <summary>Quanto o nível do controle sobe por segundo, por ponto de reação, a cada 10% de erro.</summary>
+        public const float TractionLevelRatePerReaction = 1.5f;
+
+        /// <summary>Quantas vezes mais rápido o controle devolve a potência do que tira.</summary>
+        public const float TractionReleaseFactor = 4f;
+
+        /// <summary>Alvo de patinação (fração) do controle de tração no instante <paramref name="timeSec"/>.</summary>
+        public static float TractionSlipTarget(VehicleSpec s, float timeSec)
+        {
+            return s.tcSlipTarget != null ? EcuMap.Interpolate(EcuMap.TimeAxisSec, s.tcSlipTarget, timeSec) : float.MaxValue;
+        }
+
+        /// <summary>
+        /// Controle de tração ativo, como no módulo: compara a roda de tração com a roda livre
+        /// (<see cref="RunState.slip"/>, do passo anterior). Patinou acima do mínimo e do alvo, ele
+        /// entra; o nível sobe com o erro e com a reação (1 a 10). Primeiro atrasa o ponto até o
+        /// máximo; se não segurar, corta ignição também. Abaixo do alvo, devolve aos poucos. Parado
+        /// na troca e antes do tempo de início.
+        /// </summary>
+        public static void UpdateTractionControl(VehicleSpec s, RunState st, bool shifting, float dt)
+        {
+            if (s.tcSlipTarget == null || st.broken || !st.launched || st.time < s.tcStartSec)
+            {
+                st.tcLevel = 0f;
+                st.tcRetardDeg = 0f;
+                st.tcCut = 0f;
+                st.tcActive = false;
+                return;
+            }
+
+            if (!shifting)
+            {
+                float target = TractionSlipTarget(s, st.time);
+                float slip = st.slip;
+                if (st.tcLevel > 0f || (slip > s.tcMinSlip && slip > target))
+                {
+                    // Sobe com o erro; abaixo do alvo devolve mais rápido (não segura o motor à toa).
+                    float error = Mathf.Clamp(slip - target, -0.15f, 0.30f);
+                    if (error < 0f) error *= TractionReleaseFactor;
+                    float stages = (s.tcMaxRetardDeg > 0f ? 1f : 0f) + (s.tcMaxCut > 0f ? 1f : 0f);
+                    st.tcLevel = Mathf.Clamp(st.tcLevel + dt * TractionLevelRatePerReaction * s.tcReaction * error / 0.10f, 0f,
+                        Mathf.Max(1f, stages));
+                }
+            }
+
+            float level = st.tcLevel;
+            if (s.tcMaxRetardDeg > 0f)
+            {
+                st.tcRetardDeg = Mathf.Min(level, 1f) * s.tcMaxRetardDeg;
+                st.tcCut = Mathf.Clamp01(level - 1f) * s.tcMaxCut;
+            }
+            else
+            {
+                st.tcRetardDeg = 0f;
+                st.tcCut = Mathf.Min(level, 1f) * s.tcMaxCut;
+            }
+
+            st.tcActive = level > 0f;
+        }
+
+        /// <summary>Pressão máxima com o controle de tração tirando pressão (bar).</summary>
+        public static float TractionBoostCap(VehicleSpec s, RunState st, float capBar)
+        {
+            if (!st.tcActive || s.tcBoostCutBar <= 0f) return capBar;
+            float top = Mathf.Min(capBar, s.targetBoostBar);
+            return Mathf.Max(0f, top - s.tcBoostCutBar * Mathf.Min(1f, st.tcLevel));
+        }
+
         /// <summary>Graus do ponto por tempo no instante <paramref name="timeSec"/> depois da largada.</summary>
         public static float TimeTimingDeg(VehicleSpec s, float timeSec)
         {
@@ -337,9 +424,9 @@ namespace RachaBrasil.Physics
         /// </summary>
         public static bool GenerateDefaultEcuMap(CarBuild build)
         {
-            if (build.tune.ecu == null) build.tune.ecu = EcuMap.CreateDefault(build.car.GearCount);
+            if (build.tune.ecu == null) build.tune.ecu = EcuMap.CreateDefault(build.GearCount);
             EcuMap ecu = build.tune.ecu;
-            ecu.ResetToDefault(build.car.GearCount);
+            ecu.ResetToDefault(build.GearCount);
             ecu.ClearBaseMap();
             TuningRules.ClampTune(build);
             if (!TuningRules.GetLimits(build).HasEcu) return false;
