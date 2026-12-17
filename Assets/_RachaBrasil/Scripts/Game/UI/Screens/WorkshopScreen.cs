@@ -24,6 +24,11 @@ namespace RachaBrasil.Game
     /// </summary>
     public sealed class WorkshopScreen : GameScreen
     {
+        public override string BackdropShot
+        {
+            get { return "dinamometro"; }
+        }
+
         private static readonly string[] TabNames = { "PEÇAS", "ACERTO", "COMBUSTÍVEL", "REPAROS" };
         private static readonly UiIcon[] TabIcons = { UiIcon.Piston, UiIcon.Sliders, UiIcon.Drop, UiIcon.Wrench };
 

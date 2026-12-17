@@ -15,6 +15,11 @@ namespace RachaBrasil.Game
     /// </summary>
     public sealed class CareerHubScreen : GameScreen
     {
+        public override string BackdropShot
+        {
+            get { return "carreira"; }
+        }
+
         private PerformanceSummary summary;
         private TrackData referenceTrack;
 
