@@ -727,7 +727,7 @@ namespace RachaBrasil.Game
             }
         }
 
-        private static PixelCanvas ParkedCar(CarBlueprint blueprint, Color32 paint, Color32 light, bool mirror)
+        public static PixelCanvas ParkedCar(CarBlueprint blueprint, Color32 paint, Color32 light, bool mirror)
         {
             CarSideMetrics metrics;
             PixelCanvas body = CarBlueprints.DrawSide(blueprint, paint, 0.6f, CarBlueprints.SidePpu, out metrics);
