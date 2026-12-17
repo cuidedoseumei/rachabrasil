@@ -687,25 +687,37 @@ namespace RachaBrasil.Game
             Rect area = ContentArea;
             CarBuild build = race.setup.playerBuild;
 
+            // Os dois painéis ocupam a altura toda; os botões ficam no pé do painel da direita.
             float half = (area.width - 16f) * 0.5f;
-            var moneyRect = new Rect(area.x, area.y, half, area.height - 70f);
-            var carRect = new Rect(area.x + half + 16f, area.y, half, area.height - 70f);
+            var moneyRect = new Rect(area.x, area.y, half, area.height);
+            var carRect = new Rect(area.x + half + 16f, area.y, half, area.height);
 
-            // ---- dinheiro
+            // ---- dinheiro: o carro e o saldo em destaque, depois a conta linha a linha
             Rect inner = Ui.Panel(moneyRect, "CAIXA DA CORRIDA");
             float y = inner.y;
+            int moneyRows = 3 + (race.bet.amount > 0 ? 1 : 0);
+            float heroHeight = Mathf.Clamp(inner.height - moneyRows * 30f - 150f, 84f, 190f);
+            var hero = new Rect(inner.x, y, inner.width, heroHeight);
+            Ui.Box(hero, UiTheme.PanelDark);
+            Ui.Box(new Rect(hero.x, hero.y, hero.width, 3f), outcome.won ? UiTheme.Green : UiTheme.Red);
+            float carWidth = hero.width * 0.46f;
+            UiWidgets.DrawCar(Ui, new Rect(hero.x + 10f, hero.y + 12f, carWidth - 14f, hero.height - 22f), build);
+            var saldo = new Rect(hero.x + carWidth, hero.y, hero.width - carWidth - 14f, hero.height);
+            // O saldo conta de zero até o valor: dá para ver o dinheiro entrando (ou saindo).
+            int net = Mathf.RoundToInt(outcome.net * Ease.OutCubic(Ease.Progress(shownAt, App.Feel.moneyCountSeconds)));
+            float mid = saldo.y + saldo.height * 0.5f;
+            Ui.Label(new Rect(saldo.x, mid - 44f, saldo.width, 20f), "SALDO DA CORRIDA", 12, UiTheme.TextDim, TextAnchor.MiddleRight);
+            Ui.Label(new Rect(saldo.x, mid - 24f, saldo.width, 44f), (outcome.net >= 0 ? "+" : "−") + Money(Mathf.Abs(net)), 34,
+                outcome.net >= 0 ? UiTheme.Green : UiTheme.Red, TextAnchor.MiddleRight);
+            Ui.Label(new Rect(saldo.x, mid + 22f, saldo.width, 20f), "Caixa agora: " + Money(outcome.moneyAfter), 13, UiTheme.Text,
+                TextAnchor.MiddleRight, false);
+            y += heroHeight + 10f;
+
             MoneyRow(inner, ref y, "Prêmio" + (outcome.won && !outcome.firstWin ? " (revanche)" : ""), outcome.prize);
             if (race.bet.amount > 0) MoneyRow(inner, ref y, "Aposta (" + DealName(race.bet.deal) + ")", outcome.betResult);
             MoneyRow(inner, ref y, "Inscrição", -outcome.entryFee);
             MoneyRow(inner, ref y, "Combustível", -outcome.fuelCost);
-            Ui.Box(new Rect(inner.x, y + 2f, inner.width, 2f), UiTheme.Line);
-            y += 10f;
-            Ui.Label(new Rect(inner.x, y, inner.width * 0.5f, 32f), "Saldo da corrida", 17, UiTheme.Text);
-            // O saldo conta de zero até o valor: dá para ver o dinheiro entrando (ou saindo).
-            int net = Mathf.RoundToInt(outcome.net * Ease.OutCubic(Ease.Progress(shownAt, App.Feel.moneyCountSeconds)));
-            Ui.Label(new Rect(inner.x, y, inner.width, 32f), (outcome.net >= 0 ? "+" : "−") + Money(Mathf.Abs(net)), 22,
-                outcome.net >= 0 ? UiTheme.Green : UiTheme.Red, TextAnchor.MiddleRight);
-            y += 44f;
+            y += 8f;
 
             if (outcome.newBestTime)
                 Notice(inner, ref y, "Novo recorde pessoal nesta pista!", UiTheme.Blue);
@@ -717,40 +729,51 @@ namespace RachaBrasil.Game
             if (!outcome.won && Career.CanDoOddJob)
                 Notice(inner, ref y, "O caixa está baixo: na garagem dá para fazer um bico.", UiTheme.TextDim);
 
-            // ---- carro
+            // ---- carro: as barras se espalham pela altura que sobra acima dos avisos e dos botões
             inner = Ui.Panel(carRect, "O QUE A PUXADA GASTOU");
             y = inner.y;
+            const float buttonHeight = 54f;
+            string failureText = outcome.failure != FailureType.None
+                ? "Quebra: " + outcome.failure.ToLabel() + ". O carro não corre até consertar." : null;
+            string repairText = outcome.repairCost > 0 ? "Revisão completa na oficina: " + Money(outcome.repairCost) + "." : null;
+            float noticesHeight = 0f;
+            if (failureText != null) noticesHeight += Ui.TextHeight(failureText, 14, inner.width - 16f) + 18f;
+            if (repairText != null) noticesHeight += Ui.TextHeight(repairText, 14, inner.width - 16f) + 18f;
+            int groups = GameEnumExtensions.PartGroupCount;
+            float rowHeight = Mathf.Clamp((inner.height - buttonHeight - 16f - noticesHeight) / groups, 26f, 46f);
+            int labelSize = rowHeight >= 34f ? 16 : 14;
             // Um grupo por linha (motor, cabeçote...), mostrando o componente mais gasto dele.
-            for (int i = 0; i < GameEnumExtensions.PartGroupCount; i++)
+            for (int i = 0; i < groups; i++)
             {
                 var partGroup = (PartGroup)i;
                 float before = UiWidgets.GroupCondition(partGroup, s => outcome.conditionBefore[(int)s]);
                 float after = UiWidgets.GroupCondition(partGroup, s => outcome.conditionAfter[(int)s]);
-                Ui.Label(new Rect(inner.x, y, inner.width * 0.34f, 26f), partGroup.ToLabel(), 14, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
-                var bar = new Rect(inner.x + inner.width * 0.34f, y + 8f, inner.width * 0.36f, 10f);
+                Ui.Label(new Rect(inner.x, y, inner.width * 0.34f, rowHeight), partGroup.ToLabel(), labelSize, UiTheme.TextDim,
+                    TextAnchor.MiddleLeft, false);
+                float barHeight = rowHeight >= 34f ? 14f : 10f;
+                var bar = new Rect(inner.x + inner.width * 0.34f, y + (rowHeight - barHeight) * 0.5f, inner.width * 0.36f, barHeight);
                 Ui.Bar(bar, before, UiTheme.WithAlpha(UiTheme.Red, 0.8f)); // a ponta vermelha é o que se perdeu
                 Ui.Box(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(after), bar.height), UiTheme.Health(after));
                 string text = after <= 0f
                     ? "QUEBROU"
                     : Mathf.RoundToInt(after * 100f) + "%" + (before - after > 0.0005f ? "  (−" + Num((before - after) * 100f, 1) + ")" : "");
-                Ui.Label(new Rect(bar.xMax + 6f, y, inner.xMax - bar.xMax - 6f, 26f), text, 13, after <= 0f ? UiTheme.Red : UiTheme.Text,
-                    TextAnchor.MiddleRight);
-                y += 28f;
+                Ui.Label(new Rect(bar.xMax + 6f, y, inner.xMax - bar.xMax - 6f, rowHeight), text, labelSize - 1,
+                    after <= 0f ? UiTheme.Red : UiTheme.Text, TextAnchor.MiddleRight);
+                y += rowHeight;
             }
 
             y += 8f;
-            if (outcome.failure != FailureType.None)
-                Notice(inner, ref y, "Quebra: " + outcome.failure.ToLabel() + ". O carro não corre até consertar.", UiTheme.Red);
-            if (outcome.repairCost > 0)
-                Notice(inner, ref y, "Revisão completa na oficina: " + Money(outcome.repairCost) + ".",
-                    outcome.hasBrokenPart ? UiTheme.Orange : UiTheme.TextDim);
+            if (failureText != null) Notice(inner, ref y, failureText, UiTheme.Red);
+            if (repairText != null) Notice(inner, ref y, repairText, outcome.hasBrokenPart ? UiTheme.Orange : UiTheme.TextDim);
 
             // ---- botões
-            float by = area.yMax - 56f;
-            if (Ui.Button(new Rect(area.xMax - 280f, by, 280f, 54f), "CONTINUAR", ButtonKind.Primary, icon: UiIcon.Play))
-                App.Back();
-            if (Ui.Button(new Rect(area.xMax - 500f, by, 208f, 54f), "IR PARA A OFICINA", ButtonKind.Normal, true, 15, icon: UiIcon.Wrench))
+            float by = inner.yMax - buttonHeight;
+            float workshopWidth = Mathf.Min(230f, inner.width * 0.44f);
+            if (Ui.Button(new Rect(inner.x, by, workshopWidth, buttonHeight), "IR PARA A OFICINA", ButtonKind.Normal, true, 15, icon: UiIcon.Wrench))
                 App.Replace(new WorkshopScreen(build, Profile, "OFICINA"));
+            if (Ui.Button(new Rect(inner.x + workshopWidth + 10f, by, inner.width - workshopWidth - 10f, buttonHeight), "CONTINUAR",
+                    ButtonKind.Primary, icon: UiIcon.Play))
+                App.Back();
         }
 
         private void MoneyRow(Rect inner, ref float y, string label, int value)
