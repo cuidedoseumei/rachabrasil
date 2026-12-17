@@ -77,10 +77,10 @@ namespace RachaBrasil.Game
                 .Append(" (").Append(workshop.ReferenceDistance.ToLabel()).Append("), dentro da margem de segurança:\n");
             foreach (string line in job.Changes) text.Append("· ").Append(line).Append('\n');
 
-            text.Append('\n').Append(Mathf.RoundToInt(c.before.dyno.peakPowerCv)).Append(" → ")
+            text.Append("\nDe ").Append(Mathf.RoundToInt(c.before.dyno.peakPowerCv)).Append(" para ")
                 .Append(Mathf.RoundToInt(c.after.dyno.peakPowerCv)).Append(" cv");
             if (c.before.predictedRun.finished && c.after.predictedRun.finished)
-                text.Append(" · ").Append(Seconds(c.before.predictedRun.elapsedTime)).Append(" → ")
+                text.Append(" · de ").Append(Seconds(c.before.predictedRun.elapsedTime)).Append(" para ")
                     .Append(Seconds(c.after.predictedRun.elapsedTime)).Append(" s");
             text.Append(".\n");
 

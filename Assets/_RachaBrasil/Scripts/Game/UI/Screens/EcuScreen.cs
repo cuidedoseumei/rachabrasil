@@ -330,7 +330,7 @@ namespace RachaBrasil.Game
             string state = PreparerOffer.MapBadge(workshop, out stateColor);
             if (editing)
             {
-                state = dirty ? "● NÃO SALVO" : "● SALVO";
+                state = dirty ? "• NÃO SALVO" : "• SALVO";
                 stateColor = dirty ? UiTheme.Orange : UiTheme.Green;
             }
             Ui.Label(new Rect(status.xMax - 170f, status.y, 158f, status.height), state, 12, stateColor, TextAnchor.MiddleRight);
@@ -1036,7 +1036,7 @@ namespace RachaBrasil.Game
             }
 
             if (table.markerCell >= 0)
-                Ui.Label(new Rect(grid.x, y, grid.width, 16f), "▬ amarelo: " + table.markerLabel, 10, UiTheme.Yellow, TextAnchor.MiddleLeft,
+                Ui.Label(new Rect(grid.x, y, grid.width, 16f), "— amarelo: " + table.markerLabel, 10, UiTheme.Yellow, TextAnchor.MiddleLeft,
                     false);
             y += 20f;
 
@@ -1153,7 +1153,7 @@ namespace RachaBrasil.Game
             }
             else if (table.allowShiftAll && rest > 200f)
             {
-                Ui.Label(new Rect(x, rect.y - 16f, rest, 16f), "TABELA INTEIRA", 10, UiTheme.TextFaint, TextAnchor.MiddleCenter, false);
+                Ui.Label(new Rect(x, rect.y - 19f, rest, 16f), "TABELA INTEIRA", 10, UiTheme.TextFaint, TextAnchor.MiddleCenter, false);
                 float half = (rest - 6f) * 0.5f;
                 bool any = table.cellEnabled == null || table.cellEnabled(0);
                 if (Ui.RepeatButton(new Rect(x, rect.y, half, rect.height), "− tudo", any)) ShiftAll(table, count, -table.step);

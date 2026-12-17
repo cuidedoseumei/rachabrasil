@@ -267,7 +267,7 @@ namespace RachaBrasil.Game
         private void DrawProgress(DragRaceSession session)
         {
             float width = UiScale.Pick(500f, 420f);
-            float x0 = TopCenterX(width * 0.5f + 8f) - width * 0.5f;
+            float x0 = TopBandX(ref width, 12f);
             const float y = 16f;
             UiSkin.Glass(new Rect(x0 - 12f, y - 7f, width + 24f, 26f), 13f);
             UiSkin.Fill(new Rect(x0, y + 4.5f, width, 3f), new Color(1f, 1f, 1f, 0.28f), 1.5f);
@@ -377,8 +377,9 @@ namespace RachaBrasil.Game
 
             // Na interface ampliada a instrução quebra em duas linhas numa caixa mais estreita.
             float boxWidth = UiScale.Pick(580f, 436f);
-            float boxHeight = UiScale.Pick(54f, 72f);
-            float x = TopCenterX(boxWidth * 0.5f) - boxWidth * 0.5f;
+            float x = TopBandX(ref boxWidth, 0f);
+            // Em janela estreita a caixa encolhe e a instrução quebra em duas linhas.
+            float boxHeight = boxWidth < 520f ? 72f : 54f;
             const float y = 40f;
             UiSkin.Glass(new Rect(x, y, boxWidth, boxHeight), 14f, 0.66f);
             Title(new Rect(x, y + 2f, boxWidth, 24f), title, 18, UiTheme.Yellow, TextAnchor.MiddleCenter);
@@ -406,13 +407,17 @@ namespace RachaBrasil.Game
         }
 
         /// <summary>
-        /// Centro da faixa do alto (tira de posição e instrução). Na interface ampliada a tela virtual
-        /// é mais estreita: a faixa anda para a direita para não ficar embaixo do quadro da pista.
+        /// Posição da faixa do alto (tira de posição e instrução): centralizada quando cabe. Em tela
+        /// estreita (janela 16:10 ou 4:3, interface ampliada) ela anda para a direita do quadro da pista
+        /// e, se ainda assim não couber antes do botão 2-STEP ou da borda, encolhe.
         /// </summary>
-        private float TopCenterX(float halfWidth)
+        private float TopBandX(ref float width, float inset)
         {
-            float cx = virtualWidth * 0.5f;
-            return UiScale.Large ? Mathf.Max(cx, safeLeft + 12f + 330f + 14f + halfWidth) : cx;
+            float left = safeLeft + 12f + 330f + UiScale.Pick(8f, 14f) + inset;
+            bool touch = input != null && input.TouchUiVisible;
+            float right = (touch ? RaceTouchLayout.TwoStep.x * virtualWidth - 8f : virtualWidth - safeRight - 12f) - inset;
+            width = Mathf.Max(240f, Mathf.Min(width, right - left));
+            return Mathf.Clamp(virtualWidth * 0.5f - width * 0.5f, left, Mathf.Max(left, right - width));
         }
 
         private void DrawDashboard(DragRaceSession session)

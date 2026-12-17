@@ -508,9 +508,9 @@ namespace RachaBrasil.Career
             lines.Add("Mapas de injeção e ignição com 99% do motor e folga até a detonação.");
 
             if (after.HasTurbo && limits.canEditBoost && Mathf.Abs(a.boostBar - b.boostBar) > 0.001f)
-                lines.Add("Pressão do turbo: " + Bar(a.boostBar) + " → " + Bar(b.boostBar) + " bar.");
+                lines.Add("Pressão do turbo: de " + Bar(a.boostBar) + " para " + Bar(b.boostBar) + " bar.");
             if (Mathf.Abs(a.revLimitRpm - b.revLimitRpm) > 1f)
-                lines.Add("Corte: " + Rpm(a.revLimitRpm) + " → " + Rpm(b.revLimitRpm) + " rpm.");
+                lines.Add("Corte: de " + Rpm(a.revLimitRpm) + " para " + Rpm(b.revLimitRpm) + " rpm.");
 
             if (limits.hasTwoStep)
             {

@@ -483,7 +483,9 @@ namespace RachaBrasil.Game
             }
 
             // Pílula escura com o contorno e o brilho na cor do aviso.
-            float radius = Mathf.Min(22f, rect.height * 0.5f);
+            // No cabeçalho o aviso tapa o título inteiro: com canto de pílula as letras sobravam nas pontas.
+            float radius = headerShown ? UiSkin.Radius : Mathf.Min(22f, rect.height * 0.5f);
+            if (headerShown) rect = new Rect(rect.x - 6f, rect.y, rect.width + 6f, rect.height);
             UiSkin.Glow(rect, UiTheme.WithAlpha(toastColor, 0.30f), 12f);
             UiSkin.Fill(rect, new Color(0.02f, 0.04f, 0.08f, headerShown ? 1f : 0.95f), radius);
             UiSkin.Stroke(rect, UiTheme.WithAlpha(toastColor, 0.85f), 1.5f, radius);

@@ -107,9 +107,9 @@ namespace RachaBrasil.Game
                     UiWidgets.SeverityColor(worst.severity), TextAnchor.UpperLeft, false);
 
             Ui.Label(new Rect(wearRect.x, wearRect.y, wearRect.width, 22f), "ESTADO DAS PEÇAS", 12, UiTheme.Yellow);
-            // Nove peças: as linhas encolhem se o painel for baixo, para a linha da revisão caber.
-            float rowHeight = Mathf.Clamp((wearRect.height - 26f - 26f) / GameEnumExtensions.PartSlotCount, 16f, 22f);
-            float used = UiWidgets.ConditionBars(Ui, new Rect(wearRect.x, wearRect.y + 26f, wearRect.width, rowHeight * GameEnumExtensions.PartSlotCount), build, rowHeight);
+            // Sete grupos de peças: as linhas encolhem se o painel for baixo, para a linha da revisão caber.
+            float rowHeight = Mathf.Clamp((wearRect.height - 26f - 26f) / GameEnumExtensions.PartGroupCount, 16f, 22f);
+            float used = UiWidgets.ConditionBars(Ui, new Rect(wearRect.x, wearRect.y + 26f, wearRect.width, rowHeight * GameEnumExtensions.PartGroupCount), build, rowHeight);
             int repair = build.GetTotalRepairCost();
             if (repair > 0)
                 Ui.Label(new Rect(wearRect.x, wearRect.y + 30f + used, wearRect.width, 22f),

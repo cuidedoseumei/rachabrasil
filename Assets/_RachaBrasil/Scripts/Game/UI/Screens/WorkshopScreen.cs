@@ -1032,7 +1032,7 @@ namespace RachaBrasil.Game
             bool changed = before != null && before != value;
             float labelWidth = width * 0.34f;
             Ui.Label(new Rect(x, y, labelWidth, 20f), label, 12, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
-            Ui.Label(new Rect(x + labelWidth, y, width - labelWidth, 20f), value + (changed ? "  ← " + before : ""), 12,
+            Ui.Label(new Rect(x + labelWidth, y, width - labelWidth, 20f), value + (changed ? "  (antes " + before + ")" : ""), 12,
                 changed ? UiTheme.Yellow : UiTheme.Text, TextAnchor.MiddleRight);
             y += 21f;
         }

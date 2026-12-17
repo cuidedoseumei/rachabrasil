@@ -450,9 +450,11 @@ namespace RachaBrasil.Game
 
                 float x = X(row, e.time);
                 float width = text.Length * 8.5f + 10f;
-                if (x - width * 0.5f < lastX + 2f) continue;
-                Ui.Label(new Rect(x - width * 0.5f, row.y, width, row.height), text, 12, color, TextAnchor.MiddleCenter);
-                lastX = x + width * 0.5f;
+                // O rótulo do fim do gráfico (a chegada) não pode passar da borda do quadro.
+                float left = Mathf.Clamp(x - width * 0.5f, row.x, Mathf.Max(row.x, row.xMax - width));
+                if (left < lastX + 2f) continue;
+                Ui.Label(new Rect(left, row.y, width, row.height), text, 12, color, TextAnchor.MiddleCenter);
+                lastX = left + width;
             }
         }
 
@@ -493,8 +495,8 @@ namespace RachaBrasil.Game
             for (float t = Mathf.Ceil(viewFrom / labelEvery) * labelEvery; t <= viewTo + 0.001f; t += labelEvery)
             {
                 float x = X(axis, t);
-                Ui.Label(new Rect(x - 30f, axis.y, 60f, axis.height), F(t, tick < 1f ? 1 : 0) + " s", 12, UiTheme.TextDim,
-                    TextAnchor.MiddleCenter, false);
+                Ui.Label(new Rect(Mathf.Min(x - 30f, axis.xMax - 50f), axis.y, 60f, axis.height), F(t, tick < 1f ? 1 : 0) + " s", 12,
+                    UiTheme.TextDim, TextAnchor.MiddleCenter, false);
             }
         }
 
