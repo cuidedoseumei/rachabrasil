@@ -495,7 +495,7 @@ namespace RachaBrasil.Game
             Color nameColor = unlocked ? UiTheme.Text : UiTheme.TextFaint;
             Ui.Label(new Rect(x, rect.y + 8f, width, 26f), (careerEvent.isBoss ? "DESAFIO · " : "") + careerEvent.name, 18, nameColor);
             Ui.Label(new Rect(x, rect.y + 36f, width, 20f),
-                track.displayName + " · " + careerEvent.distance.ToLabel() + " · " + careerEvent.eventClass.ToLabel(), 13,
+                track.displayName + " · " + careerEvent.distance.ToLabel() + " · " + careerEvent.ClassLabel, 13,
                 UiTheme.TextDim, TextAnchor.MiddleLeft, false);
             Ui.Label(new Rect(x, rect.y + 58f, width, 36f), unlocked ? careerEvent.description : lockReason, 12,
                 unlocked ? UiTheme.TextFaint : UiTheme.Orange, TextAnchor.UpperLeft, false);
@@ -551,7 +551,8 @@ namespace RachaBrasil.Game
             y += 22f;
             if (build != null)
             {
-                string category = track.enforcesCategories ? CareerManager.ResolveCategory(careerEvent, build).ToLabel() : "Livre — vale tudo";
+                string category = track.enforcesCategories && !careerEvent.openRules
+                    ? CareerManager.ResolveCategory(careerEvent, build).ToLabel() : "Livre — vale tudo";
                 UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 22f), "Sua categoria", category, UiTheme.Blue, 13);
                 y += 26f;
             }

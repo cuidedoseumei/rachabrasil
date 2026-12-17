@@ -169,7 +169,7 @@ namespace RachaBrasil.Data
         }
 
         /// <summary>
-        /// Inscrição em prova de categoria aberta (torneio Apocalipse): só a distância e as peças
+        /// Inscrição em prova de categoria aberta (torneio Apocalipse, final da carreira): só a distância e as peças
         /// inteiras contam, em qualquer pista e com qualquer tração.
         /// </summary>
         public static bool CanEnterOpen(CarBuild build, TrackData track, RaceDistance distance, out string reason)
