@@ -336,7 +336,7 @@ namespace RachaBrasil.Tuning
                     Fact(panel, "Detonação por bar", Percent(s.knockPerBarMult));
                     break;
                 case PartSlot.BlowOff:
-                    Fact(panel, "Válvula", part != null && part.blowOffRetention > 0f ? part.name : "Sem válvula");
+                    Fact(panel, "Válvula", part != null && part.blowOffRetention > 0f ? part.displayName : "Sem válvula");
                     Fact(panel, "Turbina na troca", s.hasTurbo ? F0(s.blowOffRetention * 100f) + "% cheia" : "Motor aspirado");
                     if (s.powerShift) Fact(panel, "Engate rápido", "Não tira o pé: a válvula quase não trabalha");
                     break;
@@ -371,7 +371,7 @@ namespace RachaBrasil.Tuning
                     Fact(panel, "Beadlock", part != null && part.beadlock ? "Sim: roda mais vazio sem o pneu girar no aro" : "Não");
                     break;
                 case PartSlot.PneusDianteiros:
-                    Fact(panel, "Pneus da frente", part != null ? part.name : "Originais");
+                    Fact(panel, "Pneus da frente", part != null ? part.displayName : "Originais");
                     Fact(panel, "Rolamento", Percent(part != null && part.frontRollingMult > 0f ? part.frontRollingMult : 1f) +
                                              " na frente");
                     Fact(panel, "Peso", SignedKg(part != null ? part.weightDeltaKg : 0f));
@@ -411,7 +411,7 @@ namespace RachaBrasil.Tuning
                 {
                     RaceCategory category = CategoryRules.Classify(build);
                     float minKg = CategoryRules.MinWeightKg(build, category);
-                    Fact(panel, slot == PartSlot.Alivio ? "Alívio" : "Lastro", part != null ? part.name : "Nenhum");
+                    Fact(panel, slot == PartSlot.Alivio ? "Alívio" : "Lastro", part != null ? part.displayName : "Nenhum");
                     Fact(panel, "Peso", F0(build.WeightKg) + " kg sem piloto (fábrica " + F0(build.car.chassis.curbWeightKg) + " kg)");
                     Fact(panel, "Na frente", F0(s.frontWeightFraction * 100f) + "% com o piloto");
                     Fact(panel, "Mínimo da " + category, minKg > 0f ? F0(minKg) + " kg" : "Sem mínimo");
