@@ -56,9 +56,10 @@ namespace RachaBrasil.Game
             {
                 Ui.Label(new Rect(rect.x + 30f, rect.y + 60f, rect.width - 60f, 40f), "Sua garagem está vazia", 26, UiTheme.Text,
                     TextAnchor.MiddleCenter);
-                Ui.Label(new Rect(rect.x + 30f, rect.y + 110f, rect.width - 60f, 60f),
+                Ui.Label(new Rect(rect.x + 30f, rect.y + 110f, rect.width - 60f, 90f),
                     "Passe na concessionária e escolha o seu primeiro carro. Com " + Money(Profile.money) +
-                    " dá para levar um nacional antigo e ainda sobra para as primeiras inscrições.", 16, UiTheme.TextDim,
+                    " dá para levar um nacional antigo e ainda sobra para as primeiras inscrições — ou, na aba USADOS, " +
+                    "um carro melhor e cansado, para consertar aos poucos.", 16, UiTheme.TextDim,
                     TextAnchor.UpperCenter, false);
                 return;
             }
@@ -234,24 +235,56 @@ namespace RachaBrasil.Game
         }
     }
 
-    /// <summary>Concessionária: os carros do catálogo, liberados conforme o degrau da carreira.</summary>
+    /// <summary>
+    /// Concessionária: os carros novos do catálogo, liberados conforme o degrau da carreira, e a loja de
+    /// usados, com carros de até um degrau acima, gastos, que andam como os novos do degrau.
+    /// </summary>
     public sealed class DealershipScreen : GameScreen
     {
+        private static readonly string[] TabNames = { "NOVOS", "USADOS" };
+
         private readonly List<CarData> cars = new List<CarData>();
+        private UsedCarLotStock usedLot;
         private float scroll;
+        private int tab;
+
+        public DealershipScreen(bool usedTab = false)
+        {
+            tab = usedTab ? 1 : 0;
+        }
 
         public override void OnShow()
         {
             cars.Clear();
             cars.AddRange(Database.AvailableCars);
             cars.Sort((a, b) => a.careerTier != b.careerTier ? a.careerTier.CompareTo(b.careerTier) : a.priceBRL.CompareTo(b.priceBRL));
+            usedLot = null;
         }
 
         public override void Draw()
         {
-            App.Header("CONCESSIONÁRIA", "Os carros saem originais de fábrica — a preparação é com você", true);
+            if (tab == 1 && usedLot == null) usedLot = Career.GetUsedLot();
+            App.Header("CONCESSIONÁRIA", tab == 0
+                ? "Os carros saem originais de fábrica — a preparação é com você"
+                : "Usados de até um degrau acima: gastos, andam como os novos do degrau — o conserto é com você", true);
             Rect area = ContentArea;
 
+            int chosen = Ui.Tabs(new Rect(area.x, area.y, Mathf.Min(area.width, 420f), 40f), TabNames, tab);
+            if (chosen != tab)
+            {
+                tab = chosen;
+                scroll = 0f;
+            }
+
+            var list = new Rect(area.x, area.y + 50f, area.width, area.height - 50f);
+            if (tab == 0) DrawNewCars(list);
+            else DrawUsedCars(list);
+        }
+
+        // ------------------------------------------------------------------ novos
+
+        private void DrawNewCars(Rect area)
+        {
             const float rowHeight = 112f;
             const float gap = 8f;
             int columns = area.width >= 1230f ? 2 : 1;
@@ -321,6 +354,122 @@ namespace RachaBrasil.Game
 
             App.SaveNow();
             App.Toast(car.displayName + " na garagem!", UiTheme.Green);
+            App.Back();
+        }
+
+        // ------------------------------------------------------------------ usados
+
+        private void DrawUsedCars(Rect area)
+        {
+            string trackLine = usedLot.track != null ? usedLot.track.displayName + " " + usedLot.distance.ToLabel() : "";
+            string band = usedLot.newSlowest > 0f
+                ? "Novos do degrau " + usedLot.tier + " em " + trackLine + ": " + Num(usedLot.newFastest, 2) + " a " +
+                  Num(usedLot.newSlowest, 2) + " s."
+                : "";
+            int races = Career.UsedLotRacesUntilRefresh;
+            Ui.Label(new Rect(area.x, area.y, area.width, 22f),
+                band + "  Carros novos na loja em " + races + (races == 1 ? " corrida." : " corridas."), 13, UiTheme.TextDim,
+                TextAnchor.MiddleLeft, false);
+            area = new Rect(area.x, area.y + 28f, area.width, area.height - 28f);
+
+            List<UsedCarListing> listings = usedLot.listings;
+            if (listings.Count == 0)
+            {
+                Ui.Label(new Rect(area.x, area.y + 40f, area.width, 40f), "A loja está vazia: volte depois de umas corridas.", 18,
+                    UiTheme.TextDim, TextAnchor.MiddleCenter);
+                return;
+            }
+
+            const float rowHeight = 172f;
+            const float gap = 8f;
+            int columns = area.width >= 1230f ? 2 : 1;
+            float columnWidth = (area.width - 12f - (columns - 1) * gap) / columns;
+            int rows = Mathf.CeilToInt(listings.Count / (float)columns);
+
+            Ui.BeginScroll(area, ref scroll, rows * (rowHeight + gap));
+            for (int i = 0; i < listings.Count; i++)
+            {
+                int column = i % columns;
+                int row = i / columns;
+                DrawUsedCar(new Rect(column * (columnWidth + gap), row * (rowHeight + gap), columnWidth, rowHeight), listings[i]);
+            }
+
+            Ui.EndScroll();
+        }
+
+        private void DrawUsedCar(Rect rect, UsedCarListing listing)
+        {
+            CarData car = listing.Car;
+            string reason;
+            bool canBuy = Career.CanBuyUsed(listing, out reason);
+
+            Ui.Panel(rect);
+            var preview = new Rect(rect.x + 8f, rect.y + 10f, 150f, rect.height - 20f);
+            Ui.Box(preview, UiTheme.PanelDark);
+            UiWidgets.DrawCar(Ui, new Rect(preview.x + 6f, preview.y + 10f, preview.width - 12f, preview.height - 20f), listing.build);
+
+            float x = preview.xMax + 12f;
+            float width = rect.xMax - x - 166f;
+            string name = car.NameWithYear;
+            Ui.Label(new Rect(x, rect.y + 6f, width, 26f), name, name.Length > 27 ? 15 : 18, UiTheme.Text);
+            Ui.Label(new Rect(x, rect.y + 30f, width, 18f), "Vende: " + listing.sellerName + " · " + UsedCarLot.PrepLabel(listing.prep), 12,
+                UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+            Ui.Label(new Rect(x, rect.y + 48f, width, 18f), listing.conditionNote, 12,
+                listing.hasBrokenPart ? UiTheme.Red : UiTheme.Orange, TextAnchor.MiddleLeft, false);
+
+            // Uma linha por número: em tela larga a coluna do cartão fica estreita para dois lado a lado.
+            float sy = rect.y + 68f;
+            const float line = 19f;
+            float statWidth = Mathf.Min(width, 360f);
+            UiWidgets.Stat(Ui, new Rect(x, sy, statWidth, line), listing.hasBrokenPart ? "Tempo (sem a quebra)" : "Tempo como está",
+                Num(listing.predictedTime, 2) + " s", UiTheme.Text, 13);
+            sy += line;
+            UiWidgets.Stat(Ui, new Rect(x, sy, statWidth, line), "Consertado", Num(listing.repairedTime, 2) + " s", UiTheme.Green, 13);
+            sy += line;
+            UiWidgets.Stat(Ui, new Rect(x, sy, statWidth, line), "Risco por puxada", UiWidgets.Percent(listing.riskPerRun),
+                UiWidgets.RiskColor(listing.riskPerRun), 13);
+            sy += line;
+            UiWidgets.Stat(Ui, new Rect(x, sy, statWidth, line), "Revisão completa", Money(listing.repairCost), UiTheme.Text, 13);
+            sy += line + 2f;
+            if (listing.hasBrokenPart)
+                Ui.Label(new Rect(x, sy, width, 18f), "Não anda até consertar: " + UsedCarLot.BrokenLabel(listing.brokenSlot) + " sai por " +
+                                                      Money(listing.brokenRepairCost) + ".", 12, UiTheme.Red, TextAnchor.MiddleLeft, false);
+
+            var side = new Rect(rect.xMax - 160f, rect.y + 10f, 150f, rect.height - 20f);
+            Ui.Label(new Rect(side.x, side.y, side.width, 28f), Money(listing.price), 19, UiTheme.Green, TextAnchor.MiddleRight);
+            Ui.Label(new Rect(side.x, side.y + 26f, side.width, 18f), "Novo: " + Money(car.priceBRL), 12, UiTheme.TextDim,
+                TextAnchor.MiddleRight, false);
+            Ui.Label(new Rect(side.x, side.y + 44f, side.width, 18f), "Degrau " + car.careerTier, 12, UiTheme.TextFaint,
+                TextAnchor.MiddleRight, false);
+
+            if (Ui.Button(new Rect(side.x, side.yMax - 42f, side.width, 42f), "COMPRAR", ButtonKind.Primary, canBuy, 15, icon: UiIcon.Cash))
+            {
+                UsedCarListing chosen = listing;
+                App.Confirm("Comprar " + car.displayName + " usado?",
+                    "Custa " + Money(listing.price) + " e vem como está" +
+                    (listing.hasBrokenPart ? ", parado (" + UsedCarLot.BrokenLabel(listing.brokenSlot) + ")" : "") +
+                    ". A revisão completa na oficina sai por " + Money(listing.repairCost) + ". Vai sobrar " +
+                    Money(Profile.money - listing.price) + ".", "COMPRAR", () => BuyUsed(chosen));
+            }
+            else if (!canBuy && reason != null)
+            {
+                Ui.Label(new Rect(side.x - 60f, side.yMax - 64f, side.width + 60f, 18f), reason, 12, UiTheme.Orange,
+                    TextAnchor.MiddleRight, false);
+            }
+        }
+
+        private void BuyUsed(UsedCarListing listing)
+        {
+            string reason;
+            CarBuild build = Career.BuyUsed(listing, out reason);
+            if (build == null)
+            {
+                App.Toast(reason, UiTheme.Red);
+                return;
+            }
+
+            App.SaveNow();
+            App.Toast(listing.Car.displayName + " usado na garagem! Passe na oficina para o conserto.", UiTheme.Green, 3.5f);
             App.Back();
         }
     }

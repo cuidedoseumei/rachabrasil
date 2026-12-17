@@ -84,6 +84,11 @@ O progresso é gravado sozinho em `racha_brasil_save.json`, na pasta `Applicatio
 O que conferir no editor:
 
 - Carreira nova: escolher o apelido, comprar um carro na concessionária e ver o dinheiro cair.
+- Concessionária › USADOS: carros de até um degrau acima (um Kadett já no começo), cada um com o que o
+  dono anterior montou e um desgaste sorteado para andar na faixa de tempo dos carros novos do degrau
+  (às vezes parado, com uma peça quebrada). A primeira vaga é sempre um carro de cima que cabe no
+  dinheiro inicial. Na oficina, o conserto devolve o tempo "consertado" do anúncio; depois, a preparação
+  é a mesma de qualquer carro. A loja troca os carros a cada 3 corridas (`Core/Career/UsedCarLot.cs`).
 - Oficina: cada peça mostra a diferença de cv, kgfm, tempo e risco **antes** da compra; montar turbina
   grande em motor 1.0 ou subir a pressão com miolo original faz aparecerem os avisos e o risco.
 - Dinamômetro: "Fixar como referência", trocar uma peça e ver as duas curvas.
