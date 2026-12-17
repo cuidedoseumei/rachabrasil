@@ -888,8 +888,9 @@ namespace RachaBrasil.Game
             float theirsX = panel.x + panel.width * 0.70f;
             float y = panel.y + 78f;
 
-            Title(new Rect(mineX, y, 220f, 24f), mine.driverName, 18, UiTheme.Blue, TextAnchor.MiddleLeft);
-            if (theirs != null) Title(new Rect(theirsX, y, 220f, 24f), theirs.driverName, 18, UiTheme.Orange, TextAnchor.MiddleLeft);
+            float nameWidth = theirsX - mineX - 14f;
+            TitleFit(new Rect(mineX, y, nameWidth, 24f), mine.driverName, 18, UiTheme.Blue);
+            if (theirs != null) TitleFit(new Rect(theirsX, y, Mathf.Min(nameWidth, panel.xMax - theirsX - 16f), 24f), theirs.driverName, 18, UiTheme.Orange);
             y += 24f;
             Text(new Rect(mineX, y, 220f, 20f), mine.carName, 13, new Color(0.8f, 0.8f, 0.8f), TextAnchor.MiddleLeft);
             if (theirs != null) Text(new Rect(theirsX, y, 220f, 20f), theirs.carName, 13, new Color(0.8f, 0.8f, 0.8f), TextAnchor.MiddleLeft);
@@ -1055,6 +1056,35 @@ namespace RachaBrasil.Game
             float width = displayStyle.CalcSize(new GUIContent(text)).x;
             displayStyle.wordWrap = true;
             return width;
+        }
+
+        /// <summary>Título numa linha só: nome comprido diminui a letra e, no limite, termina em reticências.</summary>
+        private void TitleFit(Rect rect, string text, int size, Color color)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            int pixels = UiFonts.Scaled(size, true);
+            int min = Mathf.CeilToInt(pixels * 0.75f);
+            bool wrap = displayStyle.wordWrap;
+            displayStyle.wordWrap = false;
+            while (pixels > min && LineWidth(displayStyle, pixels, text) > rect.width) pixels--;
+            if (LineWidth(displayStyle, pixels, text) > rect.width)
+            {
+                int keep = text.Length - 1;
+                while (keep > 1 && LineWidth(displayStyle, pixels, text.Substring(0, keep).TrimEnd() + "…") > rect.width) keep--;
+                text = text.Substring(0, keep).TrimEnd() + "…";
+            }
+
+            Draw(displayStyle, pixels, rect, text, color, TextAnchor.MiddleLeft, true);
+            displayStyle.wordWrap = wrap;
+        }
+
+        private static readonly GUIContent measure = new GUIContent();
+
+        private static float LineWidth(GUIStyle style, int pixels, string text)
+        {
+            style.fontSize = pixels;
+            measure.text = text;
+            return style.CalcSize(measure).x;
         }
 
         private static void Draw(GUIStyle style, int size, Rect rect, string text, Color color, TextAnchor anchor, bool shadow)

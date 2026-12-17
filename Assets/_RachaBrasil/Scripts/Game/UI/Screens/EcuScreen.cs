@@ -1036,9 +1036,9 @@ namespace RachaBrasil.Game
             }
 
             if (table.markerCell >= 0)
-                Ui.Label(new Rect(grid.x, y, grid.width, 16f), "— amarelo: " + table.markerLabel, 10, UiTheme.Yellow, TextAnchor.MiddleLeft,
+                Ui.Label(new Rect(grid.x, y + 3f, grid.width, 16f), "— amarelo: " + table.markerLabel, 10, UiTheme.Yellow, TextAnchor.MiddleLeft,
                     false);
-            y += 20f;
+            y += 24f;
 
             DrawTableControls(new Rect(rect.x, y, rect.width, controlsHeight), table, count);
             DrawSaveCancel(new Rect(rect.x, rect.yMax - footerHeight + 2f, rect.width, footerHeight - 2f));

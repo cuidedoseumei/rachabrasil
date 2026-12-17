@@ -283,12 +283,17 @@ namespace RachaBrasil.Game
             float y = inner.y - 6f;
             float w = inner.width;
 
-            Ui.Box(new Rect(inner.x, y, w, 78f), UiTheme.PanelDark);
+            // Com a prévia de pintura e a de conta-giros abertas juntas, o quadro do carro encolhe para os
+            // avisos lá embaixo não ficarem com menos de uma caixa à vista.
+            bool twoPreviews = paintPreview != null && paintPreview != build.paintId &&
+                               tachPreview != null && tachPreview != build.tachId;
+            float carBox = twoPreviews ? 52f : 78f;
+            Ui.Box(new Rect(inner.x, y, w, carBox), UiTheme.PanelDark);
             // Na carreira as setas só mostram a cor; a funilaria cobra no PINTAR.
             string shownPaint = paintPreview ?? build.paintId;
-            UiWidgets.DrawCar(Ui, new Rect(inner.x + 40f, y + 8f, w - 80f, 62f), build.car, build.TireType == TireType.Slick,
+            UiWidgets.DrawCar(Ui, new Rect(inner.x + 40f, y + 6f, w - 80f, carBox - 14f), build.car, build.TireType == TireType.Slick,
                 UiWidgets.PaintColorOf(build.car, shownPaint));
-            y += 84f;
+            y += carBox + 6f;
             y += DrawPaint(new Rect(inner.x, y, w, 30f), shownPaint);
             y += DrawTach(new Rect(inner.x, y, w, 30f), tachPreview ?? build.tachId);
 
@@ -1491,7 +1496,8 @@ namespace RachaBrasil.Game
                     15, condition <= 0f ? UiTheme.Red : UiTheme.Text);
 
                 int cost = workshop.GetRepairCost(partSlot);
-                bool needs = condition < 0.999f;
+                // Peça que aparece como 100% e não custa nada para arrumar conta como inteira.
+                bool needs = cost > 0 || Mathf.RoundToInt(condition * 100f) < 100;
                 string label = !needs ? "INTEIRO" : (cost > 0 ? "REPARAR " + Money(cost) : "REPARAR");
                 if (Ui.Button(new Rect(row.xMax - 212f, row.y + 9f, 200f, 44f), label, condition <= 0f ? ButtonKind.Primary : ButtonKind.Normal,
                         needs && cost <= workshop.Money, 14, icon: UiIcon.Wrench))
