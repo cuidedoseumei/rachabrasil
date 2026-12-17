@@ -290,7 +290,7 @@ namespace RachaBrasil.Game
                                tachPreview != null && tachPreview != build.tachId;
             // No celular a tela virtual é mais baixa (540): o quadro do carro e as linhas encolhem.
             bool compact = rect.height < 520f;
-            float carBox = twoPreviews || compact ? 52f : 78f;
+            float carBox = twoPreviews || compact ? 52f : 62f;
             Ui.Box(new Rect(inner.x, y, w, carBox), UiTheme.PanelDark);
             // Na carreira as setas só mostram a cor; a funilaria cobra no PINTAR.
             string shownPaint = paintPreview ?? build.paintId;
@@ -306,7 +306,7 @@ namespace RachaBrasil.Game
             float buttonY = rect.yMax - 58f;
             float available = buttonY - 8f - y;
             float fixedHeight = SummaryBodyHeight(summary, compact);
-            if (available - fixedHeight >= 56f)
+            if (available - fixedHeight >= 48f)
             {
                 float end = DrawSummaryBody(summary, inner.x, y, w, compact);
                 DrawWarnings(summary.warnings, new Rect(inner.x, end, w, buttonY - 8f - end), true);
@@ -326,34 +326,42 @@ namespace RachaBrasil.Game
 
         private static float SummaryBodyHeight(PerformanceSummary summary, bool compact)
         {
-            float row = compact ? 19f : 21f;
+            float tile = compact ? 60f : 72f;
+            float row = compact ? 22f : 25f;
+            float big = compact ? 28f : 36f;
             bool likely = summary.breakdown.totalRisk >= 0.03f && summary.breakdown.mostLikelyFailure != FailureType.None;
-            return row * 6f + 10f + 20f + 38f + 22f + 12f + (likely ? 18f : 0f) + 6f;
+            return tile + 6f + row * 2f + 6f + 20f + 38f + big + row + 4f + 24f + 14f + (likely ? 20f : 0f) + 6f;
         }
 
-        /// <summary>Potência, pista de referência, previsão e risco. Retorna o y do fim.</summary>
+        /// <summary>
+        /// Potência e torque em números grandes, pista de referência, previsão e risco. Retorna o y do
+        /// fim. As alturas somadas aqui são as mesmas de <see cref="SummaryBodyHeight"/>.
+        /// </summary>
         private float DrawSummaryBody(PerformanceSummary summary, float x, float y, float w, bool compact)
         {
-            float row = compact ? 19f : 21f;
+            float tile = compact ? 60f : 72f;
+            float row = compact ? 22f : 25f;
+            float big = compact ? 28f : 36f;
+            int size = compact ? 15 : 16;
             DynoResult dyno = summary.dyno;
-            UiWidgets.Stat(Ui, new Rect(x, y, w, row), "Potência",
-                Mathf.RoundToInt(dyno.peakPowerCv) + " cv a " + Mathf.RoundToInt(dyno.peakPowerRpm / 50f) * 50 + " rpm", UiTheme.Text, 14);
-            y += row;
-            UiWidgets.Stat(Ui, new Rect(x, y, w, row), "Torque",
-                Num(dyno.peakTorqueKgfm, 1) + " kgfm a " + Mathf.RoundToInt(dyno.peakTorqueRpm / 50f) * 50 + " rpm", UiTheme.Text, 14);
-            y += row;
+            float half = (w - 6f) * 0.5f;
+            UiWidgets.BigStat(Ui, new Rect(x, y, half, tile), "Potência", Mathf.RoundToInt(dyno.peakPowerCv) + " cv",
+                "a " + Mathf.RoundToInt(dyno.peakPowerRpm / 50f) * 50 + " rpm", UiTheme.Yellow);
+            UiWidgets.BigStat(Ui, new Rect(x + half + 6f, y, half, tile), "Torque", Num(dyno.peakTorqueKgfm, 1) + " kgfm",
+                "a " + Mathf.RoundToInt(dyno.peakTorqueRpm / 50f) * 50 + " rpm", UiTheme.Blue);
+            y += tile + 6f;
             UiWidgets.Stat(Ui, new Rect(x, y, w, row), "Peso / tração",
-                Mathf.RoundToInt(summary.spec.massKg) + " kg · " + build.car.Drivetrain.ToLabel(), UiTheme.Text, 14);
+                Mathf.RoundToInt(summary.spec.massKg) + " kg · " + build.car.Drivetrain.ToLabel(), UiTheme.Text, size);
             y += row;
             UiWidgets.Stat(Ui, new Rect(x, y, w, row), "Categoria",
-                CategoryRules.HasOfficialCategory(build) ? CategoryRules.Classify(build).ToString() : "Só No Prep", UiTheme.Blue, 14);
+                CategoryRules.HasOfficialCategory(build) ? CategoryRules.Classify(build).ToString() : "Só No Prep", UiTheme.Blue, size);
             y += row + 6f;
 
             // ---- pista de referência
             TrackData track = workshop.ReferenceTrack;
-            Ui.Label(new Rect(x, y, w, 18f), "PISTA DE REFERÊNCIA", 11, UiTheme.Yellow);
+            Ui.Label(new Rect(x, y, w, 18f), "PISTA DE REFERÊNCIA", 12, UiTheme.Yellow);
             y += 20f;
-            int step = Ui.Stepper(new Rect(x, y, w - 86f, 32f), track.displayName, true, 13);
+            int step = Ui.Stepper(new Rect(x, y, w - 86f, 32f), track.displayName, true, 14);
             if (step != 0)
             {
                 int index = Database.tracks.IndexOf(track);
@@ -362,41 +370,43 @@ namespace RachaBrasil.Game
             }
 
             bool both = track.DistanceCount > 1;
-            if (Ui.Button(new Rect(x + w - 80f, y, 80f, 32f), workshop.ReferenceDistance.ToLabel(), ButtonKind.Normal, both, 13))
+            if (Ui.Button(new Rect(x + w - 80f, y, 80f, 32f), workshop.ReferenceDistance.ToLabel(), ButtonKind.Normal, both, 14))
                 workshop.SetReference(track, track.NextDistance(workshop.ReferenceDistance));
             y += 38f;
 
             RunResult run = summary.predictedRun;
-            UiWidgets.Stat(Ui, new Rect(x, y, w, row), "Tempo previsto",
-                run.finished ? Num(run.elapsedTime, 3) + " s" : "não completa", run.finished ? UiTheme.Text : UiTheme.Red, 15);
-            y += row;
+            UiWidgets.BigRow(Ui, new Rect(x, y, w, big), "Tempo previsto",
+                run.finished ? Num(run.elapsedTime, 3) + " s" : "não completa", run.finished ? UiTheme.Text : UiTheme.Red);
+            y += big;
             UiWidgets.Stat(Ui, new Rect(x, y, w, row), "60 pés / final",
-                run.finished ? Num(run.time60ft, 3) + " s · " + Num(run.trapSpeedKmh, 0) + " km/h" : "—", UiTheme.Text, 14);
+                run.finished ? Num(run.time60ft, 3) + " s · " + Num(run.trapSpeedKmh, 0) + " km/h" : "—", UiTheme.Text, size);
             y += row + 4f;
 
             // ---- risco
             float risk = summary.breakdown.totalRisk;
             Color riskColor = UiWidgets.RiskColor(risk);
-            Ui.Label(new Rect(x, y, w * 0.6f, 20f), "Risco de quebra por puxada", 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
-            Ui.Label(new Rect(x, y, w, 20f), UiWidgets.Percent(risk), 15, riskColor, TextAnchor.MiddleRight);
-            y += 22f;
-            Ui.Bar(new Rect(x, y, w, 8f), Mathf.Sqrt(Mathf.Clamp01(risk)), riskColor);
-            y += 12f;
+            Ui.Label(new Rect(x, y, w * 0.7f, 22f), "Risco de quebra", size - 1, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+            Ui.Label(new Rect(x, y, w, 22f), UiWidgets.Percent(risk), 18, riskColor, TextAnchor.MiddleRight);
+            y += 24f;
+            Ui.Bar(new Rect(x, y, w, 10f), Mathf.Sqrt(Mathf.Clamp01(risk)), riskColor);
+            y += 14f;
             if (risk >= 0.03f && summary.breakdown.mostLikelyFailure != FailureType.None)
             {
-                Ui.Label(new Rect(x, y, w, 18f), "Mais provável: " + summary.breakdown.mostLikelyFailure.ToLabel(), 12, riskColor,
+                Ui.Label(new Rect(x, y, w, 20f), "Mais provável: " + summary.breakdown.mostLikelyFailure.ToLabel(), 14, riskColor,
                     TextAnchor.MiddleLeft, false);
-                y += 18f;
+                y += 20f;
             }
 
             return y + 6f;
         }
 
+        private const int WarningSize = 14;
+
         private float WarningsHeight(List<BuildWarning> warnings, float w)
         {
             if (warnings.Count == 0) return 30f;
             float total = 0f;
-            for (int i = 0; i < warnings.Count; i++) total += Ui.TextHeight(warnings[i].message, 12, w - 26f, false) + 14f;
+            for (int i = 0; i < warnings.Count; i++) total += Ui.TextHeight(warnings[i].message, WarningSize, w - 26f, false) + 14f;
             return total;
         }
 
@@ -413,14 +423,14 @@ namespace RachaBrasil.Game
             float ox = scroll ? 0f : view.x;
             float wy = scroll ? 0f : view.y;
             if (warnings.Count == 0)
-                Ui.Label(new Rect(ox, wy, w, 26f), "Nenhum aviso: o conjunto está coerente.", 12, UiTheme.Green, TextAnchor.MiddleLeft, false);
+                Ui.Label(new Rect(ox, wy, w, 26f), "Nenhum aviso: o conjunto está coerente.", WarningSize, UiTheme.Green, TextAnchor.MiddleLeft, false);
             for (int i = 0; i < warnings.Count; i++)
             {
-                float height = Ui.TextHeight(warnings[i].message, 12, w - 26f, false) + 8f;
+                float height = Ui.TextHeight(warnings[i].message, WarningSize, w - 26f, false) + 8f;
                 Color color = UiWidgets.SeverityColor(warnings[i].severity);
                 Ui.Box(new Rect(ox, wy, w - 8f, height), UiTheme.PanelDark);
                 Ui.Box(new Rect(ox, wy, 4f, height), color);
-                Ui.Label(new Rect(ox + 10f, wy + 4f, w - 26f, height - 8f), warnings[i].message, 12, color, TextAnchor.UpperLeft, false);
+                Ui.Label(new Rect(ox + 10f, wy + 4f, w - 26f, height - 8f), warnings[i].message, WarningSize, color, TextAnchor.UpperLeft, false);
                 wy += height + 6f;
             }
 
