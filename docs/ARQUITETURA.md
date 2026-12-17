@@ -73,12 +73,12 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 |---------|------------------|
 | `GameEnums.cs` | `DrivetrainType`, `PartSlot` (7 slots), `TireType`, `RaceCategory`, `RaceDistance`, `FailureType`, `GameMode`... e os rótulos em pt-BR (`ToLabel()`). |
 | `CarData.cs` | ScriptableObject do carro de fábrica: `EngineSpec` (curva base, corte, limites do miolo original, geometria interna: diâmetro, curso, biela e taxa de compressão), `GearboxSpec` (relações, capacidade de torque), `ChassisSpec` (tração, peso, distribuição, entre-eixos, CG, Cx, área frontal, pneu). |
-| `PartData.cs` | ScriptableObject de peça. Uma classe para os 7 slots (Miolo, Cabeçote, Turbina, Injeção, Câmbio, Suspensão, Pneus); cada slot usa o seu bloco de campos. Preço por carro e custo de reparo. |
+| `PartData.cs` | ScriptableObject de peça. Uma classe para os 7 slots (Miolo, Cabeçote, Turbina, Injeção, Câmbio, Suspensão, Pneus); cada slot usa o seu bloco de campos. Preço por carro e custo de reparo. O nome é o mesmo em qualquer carro ("Bicos 60 lb", "Comando 272°"), sem o motor. |
 | `TrackData.cs` | ScriptableObject de pista: aderência, tratamento, irregularidade, altitude, temperatura, distâncias, área de escape, se exige categoria, se queimar largada desclassifica, velocidade que obriga paraquedas, inscrição e prêmio. |
 | `FuelType.cs` | Enum + tabela fixa `FuelDatabase` dos 4 combustíveis. |
 | `CategoryRules.cs` | Regras de DA/TA/DTR/TTR/DTS/TTS/Livre: classificar e validar inscrição. |
 | `GameDatabase.cs` | Registro central (listas + busca por ID). O save guarda só IDs. As variações se refazem pelo ID: pneu na largura escolhida (`pneu_slick~w:255`) e peça sob medida (`virabrequim_billet~so:stroke=6`; o formato antigo `comando_272~so:6:0` ainda abre). |
-| `SpecialOrders.cs` | Special order: uma por componente (pistões, bielas, virabrequim, bloco, cabeçote, comando, turbina, bicos), a última opção da lista. O jogador escolhe o material (forjado em toda categoria; billet onde o catálogo tem billet, que só vale nas categorias Slick e no No Prep), configura as medidas e paga a peça anterior (a melhor do catálogo naquele material) + 40%; sai na hora. A turbina é feita do zero: uma ou duas, roda do compressor e A/R. |
+| `SpecialOrders.cs` | Special order: uma por componente (pistões, bielas, virabrequim, bloco, cabeçote, comando, turbina, bicos), a última opção da lista. O jogador escolhe o material (forjado em toda categoria; billet onde o catálogo tem billet, que só vale nas categorias Slick e no No Prep), configura as medidas e paga a peça anterior (a melhor do catálogo naquele material) + 40%; sai na hora. A turbina é feita do zero: uma ou duas, rotor do compressor e carcaça fria (A/R), rotor da turbina e carcaça quente (A/R), e eixo (bucha, roletado ou cerâmico). A vazão é a do lado que segura menos (compressor ou lado quente); a montagem recusa rotor de turbina fora de 0,78–1,10× o do compressor e carcaça fria apertada demais para o rotor (surge), e avisa eixo de bucha com rotor de 70 mm ou mais. O eixo muda pressão máxima (−0,3 / 0 / +0,3 bar), resposta e desgaste. Encomendas antigas abrem com o rotor da turbina casado com o do compressor. |
 | `StarterCatalog.cs` | Catálogo inicial em código: 17 carros, 27 peças, 7 pistas. Só os carros de `CarsWithEngineSound` (com som de motor próprio) ficam liberados; os outros ficam bloqueados (`CarData.locked`): fora das listas e trocados nos adversários pelo liberado mais parecido. |
 
 ### 3.2 Garagem — `Scripts/Core/Garage` (namespace `RachaBrasil.Garage`)
@@ -96,7 +96,7 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 
 | Arquivo | Conteúdo |
 |---------|----------|
-| `CarPhysicsCalculator.cs` | `BuildSpec` (montagem → números), curva de torque, combustível, ponto, detonação, turbo (pressão em regime e lag), `ComputeDyno`, pontos de troca. |
+| `CarPhysicsCalculator.cs` | `BuildSpec` (montagem → números), `SafeBoostBar` (pressão segura: original × a peça mais fraca entre junta, pistões, bloco e cabeçote, mas nunca abaixo do piso `boostFloorBar` das quatro; com as quatro do topo — junta o-ring, pistões Pro, bloco e cabeçote billet — o piso é 5,5 bar, `TopEngineBoostFloorBar`, para motor fraco de fábrica também chegar lá), curva de torque, combustível, ponto, detonação, turbo (pressão em regime e lag), `ComputeDyno`, pontos de troca. |
 | `CarPhysicsCalculator.Traction.cs` | Atrito do pneu, temperatura (burnout), transferência de peso, limite de tração, frenagem e paraquedas. |
 | `CarPhysicsCalculator.Simulation.cs` | `CreateRunState` + `Step` (um passo da puxada, usado em tempo real), piloto automático, `SimulateRun` (puxada inteira: IA, previsão, fantasma). |
 | `CarPhysicsCalculator.Reliability.cs` | Risco de quebra por causa, sorteio determinístico, `EstimateBreakdown`, `ComputeWear`. |
@@ -220,7 +220,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 |---------|------------------|
 | `Scripts/Editor/DatabaseGenerator.cs` | Menu **Racha Brasil**: gerar os assets do catálogo, validar o banco, relatório de balanceamento no Console. Regerar mantém os GUIDs. |
 | `Scripts/Editor/RaceSceneBuilder.cs` | Menu **Racha Brasil > Criar Cena do Jogo** (cria `Jogo.unity` com o `GameApp` e a coloca como primeira cena do build) e **Criar Cena de Corrida (Demo)** (a cena da Etapa 2). |
-| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 63 testes do motor de física: uma garantia de design por teste. |
+| `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 65 testes do motor de física: uma garantia de design por teste. |
 | `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
 | `Tests/EditMode/DragRaceSessionTests.cs` | Testes da corrida: fases, pinheirinho, queimada, No Prep, acelerador/freio/paraquedas automáticos, desistência, sintomas de quebra e tirar o pé, desgaste, determinismo. |
 | `Tests/EditMode/CareerAndSaveTests.cs` | 28 testes da Etapa 3: oficina (8), carreira (10), save (7), fantasma e multiplayer (3). |
@@ -277,7 +277,7 @@ O teste `Dyno_EveryStockCar_MatchesFactorySheet` garante isso para os 17 carros 
 | **Embreagem** | Original · Cerâmica + Platô Reforçado · Multidisco Deslizante de Arrancada | Quanto torque segura (1,5× / 2,6× o torque de fábrica do motor; a deslizante, pressão base + contrapesos, até ~8×), como pega na largada (seção 5.2), o tranco que passa ao câmbio e quanto aguenta de calor. A deslizante é regulada no acerto. Gasta com a energia que patinou. |
 | **Câmbio** | Original · Forjado · Engate Rápido | Torque que aguenta (1,3× / 2,6× / 4,5× a capacidade de projeto do carro; o original segura turbo leve até ~0,8 bar), tempo de troca (original / 0,32 s / 0,09 s sem tirar o pé), libera editar relações. |
 | **Suspensão** | Original · Rosca · Drag com Wheelie Bar | Uso da transferência de peso, o quanto copia pista irregular, barra anti-empinada. |
-| **Pneus** | Rua · Radial · Radial Largo · Slick | Atrito base (rua = do carro / 1,50 / 1,50 / 2,30), dependência do tratamento da pista, largura, pressão ideal, janela de temperatura do burnout, perda ao patinar. Radial e slick são vendidos na largura que o jogador escolher (`TireSizes`: de 10 em 10 mm, da original do carro até a maior que cabe na caixa de roda, mesmo preço; o ID carrega a medida, ex. `pneu_slick~w:255`). Mais largo segura mais, mas rola mais duro e a roda pesa mais para girar. |
+| **Pneus** | Rua · Radial · Radial Largo · Slick | Atrito base (rua = do carro / 1,50 / 1,50 / 2,30), dependência do tratamento da pista, largura, pressão ideal, janela de temperatura do burnout, perda ao patinar. Radial e slick são vendidos na largura que o jogador escolher (`TireSizes`: de 10 em 10 mm, da original do carro até a maior que cabe na caixa de roda, mesmo preço; o ID carrega a medida, ex. `pneu_slick~w:255`). O slick vai até 10" (255 mm) em qualquer carro, mesmo onde a caixa de roda original é menor (roda e caixa trabalhadas, como na arrancada), e a largura pesa mais nele (expoente 0,6 contra 0,3 dos outros). Mais largo segura mais, mas rola mais duro e a roda pesa mais para girar. |
 
 Nível 2 (acerto fino, `TuneSetup`): pressão de turbo, corte de giro e two-step, pressão de largada,
 ponto de ignição (±10°), relações de marcha e diferencial, calibragem dos pneus. `TuningRules.GetLimits`
@@ -332,7 +332,8 @@ aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em toda
 - `Classify` devolve a categoria natural do carro (a UI usa para sugerir a inscrição).
 - **Tração integral não tem categoria oficial**: Lancerão Evo, Audizão RS-Três, Porschão Nove-Onze
   Turbo e Godzilla GT-Erre só correm nas pistas No Prep (categoria Livre). `Classify` devolve `Livre`
-  para eles e `CanEnter` recusa qualquer pista oficial explicando o motivo.
+  para eles e `CanEnter` recusa qualquer pista oficial explicando o motivo (menos num evento especial
+  da carreira, que usa a regra da No Prep em pista oficial; seção 11.2).
 - Carro com peça quebrada (durabilidade 0) não pode se inscrever em lugar nenhum.
 
 ### 4.6 Durabilidade
@@ -345,7 +346,7 @@ aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em toda
 
 | Peça | Multiplicadores |
 |------|-----------------|
-| Miolo | combustível × esforço acima de 60% da capacidade × tempo detonando × tempo no corte |
+| Miolo | combustível × esforço acima de 60% da capacidade × (1 + 0,05 × grau·s de detonação) × tempo no corte; os pistões ainda × (1 + 0,12 × grau·s de detonação) |
 | Cabeçote | √combustível × giro acima do seguro × tempo no corte |
 | Turbina | √combustível × pressão acima de 70% do máximo da turbina |
 | Injeção | combustível corrosivo (metanol, nitrometano) |
@@ -536,7 +537,7 @@ Opalão 4.1 enchem a 1250 / 1750 / 2750 rpm e dão praticamente o mesmo tempo.
 ### 5.3 Aderência
 
 ```
-μ = μ do pneu × aderência da pista ^ sensibilidade × (largura / 205 mm)^0,3
+μ = μ do pneu × aderência da pista ^ sensibilidade × (largura / 205 mm)^0,3 (slick: ^0,6)
       × calibragem × piso irregular × desgaste × temperatura (burnout)
 ```
 
@@ -556,7 +557,9 @@ Dianteira:  F = μ × peso dianteiro / (1 + μ × k × h/L)     o peso sai do ei
 Integral:   F = μ × peso total × eficiência
 ```
 
-Tração traseira sem wheelie bar é limitada antes de usar 100% do peso (a frente levanta).
+Tração traseira sem wheelie bar é limitada antes de usar 100% do peso (a frente levanta). Na dianteira,
+k vai de 1 (suspensão original) a 0 (suspensão drag no máximo: a traseira travada não deixa o carro
+sentar, e a frente não perde peso), em `FwdTransferUseStock`/`FwdTransferUseDrag`.
 
 **Patinação.** O carro e o conjunto rodas+motor são dois corpos. Se a força pedida passa do limite, a
 roda dispara (o giro sobe até o corte), o atrito cai para o cinético (`spinLoss` do pneu) e o carro
@@ -591,7 +594,7 @@ Cada causa gera um risco por segundo (λ). A chance na puxada é `P = 1 − e^(�
 |-------|---------------|-------|
 | Torque acima do miolo | 1,78 × max(0, torque/capacidade − 0,70)^4,1 + fadiga | biela quebrada |
 | Giro acima do seguro | 0,75 × (rpm/seguro − 1)² | válvula flutuou |
-| Detonação | 0,003 × índice² × acelerador | pistão furado |
+| Detonação | 0,003 × (índice² − 1,5²) × acelerador, só com índice acima de 1,5° | pistão furado |
 | Pressão acima da segura | 0,15 × (pressão/segura − 1)² | junta queimada |
 | Combustível | risco próprio (metanol 0,0004; nitrometano 0,010) | motor explodiu |
 | Turbina gasta | 0,075 × (1 − durabilidade)³ × (pressão / pressão máxima da turbina)² | turbina estourou |
@@ -601,6 +604,15 @@ Cada causa gera um risco por segundo (λ). A chance na puxada é `P = 1 − e^(�
 índice de detonação (graus) = ponto + tendência do motor − margem do combustível
                               + 4° por bar de turbo + 25° × mistura pobre
 ```
+
+Faixa de detonação leve (`PhysicsConstants.KnockLightBandDeg` = 1,5°): até 1,5° além do limite o motor
+detona sem risco de furar pistão, só gasta o miolo (`KnockWearMult`/`KnockPistonWearMult`, pela detonação
+acumulada em grau·s com o pé no fundo). Acima da faixa o risco volta pela curva 0,003 × (índice² − 1,5²),
+contínua na borda e perto da antiga (0,003 × índice²) com muita detonação. Golzera turbo gasolina 1,0 bar
+forjado no topo da faixa (+1,5°): 0,15 s mais rápido que 1° antes da detonação, pistão gasta 2,75×
+(dura ~104 puxadas em vez de ~286), bielas 1,4×; a +2° volta o risco (1,9%). A oficina mostra
+"Detonação leve: X° de 1,5°, só gasta o miolo" no ponto, o diagnóstico dá o aviso `DetonacaoLeve`
+(atenção, com o desgaste a mais) e o datalogger separa "detonação leve" de "risco de furar pistão".
 
 O "tranco" é a largada com pneu que gruda: a inércia do motor girando no giro da largada parando
 contra o câmbio. Na 1ª, nos primeiros 0,6 s e sem patinar, soma ao torque da caixa
@@ -1082,10 +1094,14 @@ degrau, e vencê-lo libera o degrau seguinte, com pistas, adversários e carros 
 | 3 · Turbo de Rua | Turbo Radial (DTR/TTR) | Aeroporto, ECPA Piracicaba, Interlagos, Velopark |
 | 4 · Turbo Forte | Turbo Radial e Turbo Slick | Reta 011, Curitiba, Londrina, Aeroporto |
 | 5 · Bólidos | Turbo Slick (DTS/TTS) | Aeroporto, Velopark, Interlagos, Curitiba |
-| 6 · Lendas | Turbo Slick e livre | Reta 011, Aeroporto, Velopark |
+| 6 · Lendas | Turbo Slick e livre | Reta 011, Aeroporto, Velopark, Curitiba (final) |
 
 As provas de No Prep (Reta 011 e Aeroporto Abandonado) são sempre de classe livre: entra qualquer carro
-inteiro, inclusive tração integral. O adversário de cada evento é montado por `BuildPresets` na classe
+inteiro, inclusive tração integral. A final da carreira (Rei da Reta, 402 m) é um **evento especial**
+(`CareerEvent.openRules`): corre em Curitiba, pista colada, mas com a regra da No Prep, sem categoria e
+sem aposta. Na pista colada a tração 4x4 do rival deixa de decidir sozinha, e quem preparou bem o carro
+chega lá com qualquer tração. Usa o mesmo caminho do torneio Apocalipse: `CategoryRules.CanEnterOpen` na
+inscrição e `RaceSetup.openClass`/`classLabel` na corrida. O adversário de cada evento é montado por `BuildPresets` na classe
 do evento, e a tela mostra em que casa de tempo ele anda.
 
 ### 11.3 Fluxo de uma corrida da carreira

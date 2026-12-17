@@ -168,6 +168,28 @@ namespace RachaBrasil.Data
             return IsEligible(build, category, out reason);
         }
 
+        /// <summary>
+        /// Inscrição em prova de categoria aberta (torneio Apocalipse, final da carreira): só a distância e as peças
+        /// inteiras contam, em qualquer pista e com qualquer tração.
+        /// </summary>
+        public static bool CanEnterOpen(CarBuild build, TrackData track, RaceDistance distance, out string reason)
+        {
+            reason = null;
+            if (!track.Supports(distance))
+            {
+                reason = "Esta pista não realiza provas de " + distance.ToLabel() + ".";
+                return false;
+            }
+
+            if (build.HasBrokenPart)
+            {
+                reason = "O carro está com peça quebrada.";
+                return false;
+            }
+
+            return true;
+        }
+
         /// <summary>Categoria efetiva de uma prova: a escolhida na pista oficial, Livre na No Prep.</summary>
         public static RaceCategory ResolveCategory(TrackData track, RaceCategory requested)
         {

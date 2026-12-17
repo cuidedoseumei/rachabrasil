@@ -146,10 +146,72 @@ namespace RachaBrasil.Tests
             Assert.Greater(big.turboSpoolTimeSec, small.turboSpoolTimeSec);
             Assert.AreEqual(2f * small.turboFlowCapacityCv, twin.turboFlowCapacityCv, 1f);
             Assert.AreEqual(2, twin.turboCount);
-            Assert.Greater(openAr.turboFlowCapacityCv, small.turboFlowCapacityCv);
+            // Com o rotor da turbina casado, o compressor é o limite: abrir a carcaça quente só faz encher mais tarde.
+            Assert.AreEqual(small.turboFlowCapacityCv, openAr.turboFlowCapacityCv, 1f);
             Assert.Greater(openAr.turboFullSpoolFlow, small.turboFullSpoolFlow, "Carcaça mais aberta enche mais tarde");
             StringAssert.Contains("Turbina", small.displayName);
             StringAssert.Contains("Biturbo", twin.displayName);
+        }
+
+        [Test]
+        public void Turbo_HousingsWheelsAndShaft_AllChangeTheTurbo()
+        {
+            PartData baseTurbo = Order(PartSlot.Turbina, false, "count", 1, "wheel", 70f);
+            Assert.AreEqual(SpecialOrders.MatchedTurbineWheelMm(70f), baseTurbo.turboTurbineWheelMm, "Sem pedir, vem o rotor da turbina casado");
+
+            // Carcaça fria maior: mais ar em cima, enche um pouco mais tarde.
+            PartData bigCold = Order(PartSlot.Turbina, false, "count", 1, "wheel", 70f, "car", 0.85f);
+            Assert.Greater(bigCold.turboFlowCapacityCv, baseTurbo.turboFlowCapacityCv * 0.999f);
+            Assert.Greater(bigCold.turboFullSpoolFlow, baseTurbo.turboFullSpoolFlow);
+
+            // Rotor da turbina menor: enche antes, mas o lado quente segura a vazão.
+            PartData smallHot = Order(PartSlot.Turbina, false, "count", 1, "wheel", 70f, "twheel", 58f);
+            Assert.Less(smallHot.turboFullSpoolFlow, baseTurbo.turboFullSpoolFlow);
+            Assert.Less(smallHot.turboFlowCapacityCv, baseTurbo.turboFlowCapacityCv);
+            Assert.Less(SpecialOrders.TurboSideCv(smallHot, false), SpecialOrders.TurboSideCv(smallHot, true));
+
+            // Eixo: cerâmico enche mais rápido, aguenta mais pressão e gasta menos; bucha, o contrário.
+            PartData bucha = Order(PartSlot.Turbina, false, "count", 1, "wheel", 70f, "shaft", 0f);
+            PartData ceramic = Order(PartSlot.Turbina, false, "count", 1, "wheel", 70f, "shaft", 2f);
+            Assert.Less(ceramic.turboSpoolTimeSec, baseTurbo.turboSpoolTimeSec);
+            Assert.Greater(bucha.turboSpoolTimeSec, baseTurbo.turboSpoolTimeSec);
+            Assert.Greater(ceramic.turboMaxBoostBar, bucha.turboMaxBoostBar);
+            Assert.Less(ceramic.baseWearPerRun, bucha.baseWearPerRun);
+            StringAssert.Contains("eixo roletado cerâmico", SpecialOrders.Summary(ceramic, null).ToLowerInvariant());
+        }
+
+        [Test]
+        public void Turbo_ThatDoesNotClose_CannotBeOrdered()
+        {
+            CarBuild build = TestGarage.Build(Car);
+            PlayerProfile profile;
+            TuningManager workshop = Workshop(build, 1000000, out profile);
+            string reason;
+
+            // Rotor da turbina pequeno demais para girar o compressor.
+            PartData weak = Order(PartSlot.Turbina, false, "count", 1, "wheel", 80f, "twheel", 56f);
+            EngineAssembly a = workshop.SimulateSpecialOrder(weak);
+            Assert.IsFalse(a.Feasible);
+            Assert.AreEqual("turbo-rotor", a.problems[0].code);
+            Assert.IsFalse(workshop.CanFit(weak, out reason));
+            StringAssert.Contains("pequeno demais", reason);
+
+            // Carcaça fria apertada para o rotor grande: surge.
+            PartData tight = Order(PartSlot.Turbina, false, "count", 1, "wheel", 90f, "car", 0.45f);
+            Assert.AreEqual("turbo-carcaca", workshop.SimulateSpecialOrder(tight).problems[0].code);
+
+            // Casada, fecha.
+            Assert.IsTrue(workshop.SimulateSpecialOrder(Order(PartSlot.Turbina, false, "count", 1, "wheel", 80f)).Feasible);
+        }
+
+        [Test]
+        public void OldTurboOrders_StillOpen_WithTheMatchedTurbineWheel()
+        {
+            PartData old = Db.GetPart("biturbo_082_roletado~so:count=1;wheel=82;ar=0.88");
+            Assert.IsNotNull(old);
+            Assert.AreEqual(SpecialOrders.MatchedTurbineWheelMm(82f), old.turboTurbineWheelMm);
+            Assert.AreEqual(SpecialOrders.TurboReferenceColdAr, old.turboColdAR, 0.001f);
+            Assert.AreEqual(SpecialOrders.ShaftRoletado, old.turboShaft);
         }
 
         [Test]

@@ -292,6 +292,33 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void TheFinal_IsASpecialEvent_OnAPreparedTrack_ThatAnyCarEnters()
+        {
+            CareerEvent final = new CareerManager(Db, CareerManager.CreateNewProfile("Teste")).GetEvent("t6_desafio");
+            Assert.IsTrue(final.openRules);
+            Assert.IsFalse(Db.GetTrack(final.trackId).isNoPrep, "A final é em pista preparada.");
+            Assert.AreEqual(0, final.maxBet, "Sem aposta fora da rua.");
+
+            // Tração integral e aspirado com nitrometano (sem categoria oficial) entram.
+            foreach (string carId in new[] { "lancerao_evo", "fusqueta_1600" })
+            {
+                PlayerProfile profile = ProfileWith(carId, 5000000);
+                if (carId == "fusqueta_1600") profile.ActiveCar.fuel = FuelType.Nitrometano;
+                for (int tier = 1; tier <= 5; tier++) profile.GetProgress("t" + tier + "_desafio", true).wins = 1;
+                profile.GetProgress("t6_aeroporto", true).wins = 1;
+                profile.GetProgress("t6_velopark", true).wins = 1;
+                var career = new CareerManager(Db, profile);
+
+                string reason;
+                Assert.IsTrue(career.CanEnter(final, profile.ActiveCar, out reason), carId + ": " + reason);
+                CareerRace race = career.EnterEvent(final, new BetTerms(), 1, true, out reason);
+                Assert.IsNotNull(race, carId + ": " + reason);
+                Assert.IsTrue(race.setup.openClass);
+                Assert.IsTrue(race.setup.Validate(out reason), carId + ": " + reason);
+            }
+        }
+
+        [Test]
         public void EnteringAnEvent_ChargesEntryAndFuel()
         {
             PlayerProfile profile = ProfileWith("uninho_bota", 3000);
@@ -464,7 +491,9 @@ namespace RachaBrasil.Tests
                 Assert.IsNotNull(track, careerEvent.id);
                 Assert.IsTrue(track.Supports(careerEvent.distance), careerEvent.id);
                 Assert.Greater(careerEvent.prize, careerEvent.entryFee, careerEvent.id);
-                Assert.AreEqual(careerEvent.eventClass == EventClass.Livre, track.isNoPrep, careerEvent.id + ": classe x pista");
+                // Livre só na No Prep, ou no evento especial (pista oficial com a regra da No Prep).
+                Assert.AreEqual(careerEvent.eventClass == EventClass.Livre, track.isNoPrep || careerEvent.openRules,
+                    careerEvent.id + ": classe x pista");
 
                 foreach (RivalSpec rival in careerEvent.rivals)
                 {
@@ -475,7 +504,10 @@ namespace RachaBrasil.Tests
                     RaceCategory category = CareerManager.ResolveCategory(careerEvent, build);
 
                     string reason;
-                    Assert.IsTrue(CategoryRules.CanEnter(build, track, careerEvent.distance, category, out reason),
+                    bool fits = careerEvent.openRules
+                        ? CategoryRules.CanEnterOpen(build, track, careerEvent.distance, out reason)
+                        : CategoryRules.CanEnter(build, track, careerEvent.distance, category, out reason);
+                    Assert.IsTrue(fits,
                         careerEvent.id + " / " + rival.name + ": " + reason);
 
                     VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);

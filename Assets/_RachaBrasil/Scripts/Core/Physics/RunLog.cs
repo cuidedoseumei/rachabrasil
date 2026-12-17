@@ -501,10 +501,14 @@ namespace RachaBrasil.Physics
 
             if (log.broken)
                 Add(list, LogFindingLevel.Problem, "Quebrou: " + log.failure.ToLabel() + ".", EventTime(log, RunLogEventType.Failure));
-            if (worstKnock > 0.05f)
-                Add(list, worstKnock > 1f ? LogFindingLevel.Problem : LogFindingLevel.Attention,
+            if (worstKnock > PhysicsConstants.KnockLightBandDeg)
+                Add(list, LogFindingLevel.Problem,
                     "Detonação de " + F(worstKnock, 1) + "° além do limite a " + F(knockRpm, 0) +
-                    " rpm. Atrase o ponto ou enriqueça nessa faixa.", knockTime);
+                    " rpm: risco de furar pistão. Atrase o ponto ou enriqueça nessa faixa.", knockTime);
+            else if (worstKnock > 0.05f)
+                Add(list, LogFindingLevel.Attention,
+                    "Detonação leve de " + F(worstKnock, 1) + "° a " + F(knockRpm, 0) +
+                    " rpm: não quebra, mas gasta o miolo. Atrase o ponto para poupar as peças.", knockTime);
             if (leanest >= LeanLambda)
                 Add(list, LogFindingLevel.Problem, "Mistura pobre: lambda " + F(leanest, 2) + " a " + F(leanRpm, 0) +
                                                    " rpm. Enriqueça o mapa nessa rotação.", leanTime);

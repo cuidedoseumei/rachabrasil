@@ -47,10 +47,12 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void EngineParts_ShowTheEngineName()
+        public void PartNames_DoNotCarryTheEngine()
         {
             CarData golzera = Db.GetCar("golzera_quadrado_ap");
-            Assert.AreEqual("Comando 272° p/ APzão 1.8", Db.GetPart("comando_272").DisplayNameFor(golzera));
+            CarData chevette = Db.GetCar("chevettao_tubarao");
+            Assert.AreEqual("Comando 272°", Db.GetPart("comando_272").DisplayNameFor(golzera));
+            Assert.AreEqual("Bicos 60 lb", Db.GetPart("bicos_60").DisplayNameFor(chevette));
             Assert.AreEqual("Comando Original", Db.GetPart("comando_original").DisplayNameFor(golzera));
             Assert.AreEqual("Turbina .48", Db.GetPart("turbina_048").DisplayNameFor(golzera));
         }

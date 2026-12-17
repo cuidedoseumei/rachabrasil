@@ -44,6 +44,7 @@ namespace RachaBrasil.Game
         private readonly CarBuild build;
         private readonly PlayerProfile profile;
         private readonly string title;
+        private readonly bool tuneOnly;
 
         private TuningManager workshop;
         private int tab;
@@ -84,11 +85,13 @@ namespace RachaBrasil.Game
         private bool stale = true;
 
         /// <param name="profile">Perfil da carreira (a oficina cobra) ou nulo para o modo livre.</param>
-        public WorkshopScreen(CarBuild build, PlayerProfile profile, string title)
+        /// <param name="tuneOnly">Só o acerto: sem trocar peça, sem combustível e sem reparo (torneio Apocalipse).</param>
+        public WorkshopScreen(CarBuild build, PlayerProfile profile, string title, bool tuneOnly = false)
         {
             this.build = build;
             this.profile = profile;
             this.title = title;
+            this.tuneOnly = tuneOnly;
         }
 
         public override void OnShow()
@@ -139,13 +142,22 @@ namespace RachaBrasil.Game
         public override void Draw()
         {
             RefreshCaches();
-            string subtitle = build.car.NameWithYear + (workshop.IsSandbox ? " · modo livre: tudo de graça e nada gasta" : "");
+            string subtitle = build.car.NameWithYear +
+                              (tuneOnly ? " · só acerto: sem conserto e sem troca de peças até o fim do torneio"
+                                  : (workshop.IsSandbox ? " · modo livre: tudo de graça e nada gasta" : ""));
             App.Header(title, subtitle, !workshop.IsSandbox);
             Rect area = ContentArea;
 
             float summaryWidth = Mathf.Min(372f, area.width * 0.36f);
             var left = new Rect(area.x, area.y, area.width - summaryWidth - 14f, area.height);
             var right = new Rect(left.xMax + 14f, area.y, summaryWidth, area.height);
+
+            if (tuneOnly)
+            {
+                DrawTune(left);
+                DrawSummary(right);
+                return;
+            }
 
             tab = Ui.Tabs(new Rect(left.x, left.y, left.width, 42f), TabNames, tab, 6f, TabIcons);
             var body = new Rect(left.x, left.y + 52f, left.width, left.height - 52f);
@@ -618,14 +630,17 @@ namespace RachaBrasil.Game
             }
         }
 
-        /// <summary>Seletor "‹ 225 mm ›" da largura do pneu: da original do carro até a maior que cabe na caixa de roda.</summary>
+        /// <summary>
+        /// Seletor "‹ 225 mm ›" da largura do pneu: da original do carro até a maior que cabe na caixa de
+        /// roda (no slick, até 10 polegadas em qualquer carro).
+        /// </summary>
         private void DrawTireWidth(Rect rect, PartData basePart, PartData shown)
         {
             Ui.Label(new Rect(rect.x, rect.y - 20f, rect.width, 18f), "LARGURA", 11, UiTheme.TextDim, TextAnchor.MiddleCenter);
-            List<float> widths = workshop.GetTireWidths();
-            float current = TireSizes.Nearest(build.car, workshop.GetTireWidth(shown));
+            List<float> widths = workshop.GetTireWidths(basePart);
+            float current = TireSizes.Nearest(build.car, workshop.GetTireWidth(shown), basePart);
             int index = Mathf.Max(0, widths.IndexOf(current));
-            int step = Ui.Stepper(rect, current.ToString("0") + " mm", widths.Count > 1, 14);
+            int step = Ui.Stepper(rect, TireSizes.Label(current, basePart), widths.Count > 1, 14);
             if (step == 0) return;
             index = Mathf.Clamp(index + step, 0, widths.Count - 1);
             tireWidthChoice[basePart] = widths[index];
@@ -799,19 +814,24 @@ namespace RachaBrasil.Game
                 y += 24f;
             }
 
-            // ---- as medidas
+            // ---- as medidas (em duas colunas quando são muitas, como na turbina)
             SpecialOrderMeasure[] measures = SpecialOrders.Measures(slot);
-            float stepperWidth = Mathf.Min(300f, leftWidth);
+            int columns = measures.Length > 4 ? 2 : 1;
+            float columnWidth = (leftWidth - (columns - 1) * 12f) / columns;
+            float stepperWidth = Mathf.Min(300f, columnWidth);
+            float top = y;
             for (int i = 0; i < measures.Length; i++)
             {
                 SpecialOrderMeasure measure = measures[i];
-                Ui.Label(new Rect(x, y, leftWidth, 18f), measure.label.ToUpperInvariant(), 11, UiTheme.TextDim);
-                y += 19f;
-                int step = Ui.Stepper(new Rect(x, y, stepperWidth, 38f),
-                    SpecialOrders.ValueText(slot, build.car, i, specialValues[i]), true, 14);
+                float mx = x + (i % columns) * (columnWidth + 12f);
+                float my = top + (i / columns) * 65f;
+                Ui.Label(new Rect(mx, my, columnWidth, 18f), measure.label.ToUpperInvariant(), 11, UiTheme.TextDim);
+                int step = Ui.Stepper(new Rect(mx, my + 19f, stepperWidth, 38f),
+                    SpecialOrders.ValueText(slot, build.car, i, specialValues[i]), true, columns > 1 ? 13 : 14);
                 if (step != 0) specialValues[i] = measure.Snap(specialValues[i] + step * measure.step);
-                y += 46f;
             }
+
+            y = top + (measures.Length + columns - 1) / columns * 65f;
 
             custom = workshop.GetSpecialOrder(slot, specialBillet, specialValues);
             string reason;
@@ -912,10 +932,21 @@ namespace RachaBrasil.Game
                     SimStat(x, ref y, width, "Perde em baixa", Whole(custom.lowEndTorqueLoss * 100f) + "%", null);
                     break;
                 case PartSlot.Turbina:
-                    SimStat(x, ref y, width, "Vazão", Whole(custom.turboFlowCapacityCv) + " cv", null);
+                {
+                    float compressor = SpecialOrders.TurboSideCv(custom, true);
+                    float turbine = SpecialOrders.TurboSideCv(custom, false);
+                    SimStat(x, ref y, width, "Compressor sopra", Whole(compressor) + " cv", null);
+                    SimStat(x, ref y, width, "Turbina dá conta de", Whole(turbine) + " cv", null);
+                    SimStat(x, ref y, width, "Vazão (a menor)", Whole(custom.turboFlowCapacityCv) + " cv" +
+                                                               (turbine < compressor - 1f ? " · o lado quente segura" : ""), null);
+                    SimStat(x, ref y, width, "Rotor turbina / compressor",
+                        Whole(custom.turboTurbineWheelMm / Mathf.Max(1f, custom.turboCompressorWheelMm) * 100f) + "% (" +
+                        Whole(SpecialOrders.TurboMinTurbineOfCompressor * 100f) + " a " + Whole(SpecialOrders.TurboMaxTurbineOfCompressor * 100f) + "%)",
+                        null);
                     SimStat(x, ref y, width, "Pressão máxima", Num(custom.turboMaxBoostBar, 2) + " bar", null);
                     SimStat(x, ref y, width, "Enche em", Num(custom.turboSpoolTimeSec, 2) + " s", null);
                     break;
+                }
                 case PartSlot.Bicos:
                     SimStat(x, ref y, width, "Vazão neste motor", Whole(custom.InjectorFlowCv(build.car.engine)) + " cv na gasolina", null);
                     break;
@@ -1127,13 +1158,18 @@ namespace RachaBrasil.Game
 
             // Quanto o ponto rende e quanto falta para detonar com a pressão e o combustível de agora.
             float knockIndex = CarPhysicsCalculator.MaxKnockIndexDeg(summary.spec);
-            bool knocking = limits.canEditTiming && knockIndex > 0.05f;
+            // Até a faixa leve a detonação só gasta o miolo; acima dela fura pistão.
+            bool knocking = limits.canEditTiming && knockIndex > PhysicsConstants.KnockLightBandDeg;
+            bool lightKnock = !knocking && knockIndex > 0.05f;
             string timingHint = "Torque " + Signed((CarPhysicsCalculator.TimingMult(tune.ignitionTimingDeg) - 1f) * 100f, 1, "%") +
                                 " (máx. +" + Mathf.RoundToInt(PhysicsConstants.TimingMbtGain * 100f) + "% em +" +
                                 Mathf.RoundToInt(PhysicsConstants.TimingMbtDeg) + "°). " +
                                 (knocking
-                                    ? "DETONANDO: " + Num(knockIndex, 1) + "° além do limite"
-                                    : "Sobram " + Num(-knockIndex, 1) + "° até detonar");
+                                    ? "DETONANDO: " + Num(knockIndex, 1) + "° além do limite, risco de furar pistão"
+                                    : lightKnock
+                                        ? "Detonação leve: " + Num(knockIndex, 1) + "° de " +
+                                          Num(PhysicsConstants.KnockLightBandDeg, 1) + "°, só gasta o miolo"
+                                        : "Sobram " + Num(-knockIndex, 1) + "° até detonar");
             if (TuneRow(new Rect(0f, y, width, rowHeight), "Ponto de ignição", Signed(tune.ignitionTimingDeg, 1, "°"),
                     timingHint, tune.ignitionTimingDeg, limits.timingMin,
                     limits.timingMax, 0.5f, limits.canEditTiming, "Precisa de injeção programável.", out value, knocking))

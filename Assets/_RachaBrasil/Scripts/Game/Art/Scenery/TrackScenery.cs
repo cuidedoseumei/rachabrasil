@@ -591,7 +591,7 @@ namespace RachaBrasil.Game
                 new Vector2(0.5f, 0.5f));
 
             // Placas de distância.
-            foreach (int number in new[] { 100, 201, 402 })
+            foreach (int number in new[] { 100, 201, 402, 804 })
             {
                 if (number > ctx.raceDistanceM + 0.5f) continue;
                 int n = number;

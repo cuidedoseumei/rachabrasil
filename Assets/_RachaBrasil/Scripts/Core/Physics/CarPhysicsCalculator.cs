@@ -291,7 +291,7 @@ namespace RachaBrasil.Physics
             PartSlot weakestGearbox;
             s.engineTorqueCapacityKgfm = engine.stockInternalsTorqueLimitKgfm *
                                          EngineTorqueCapacityMult(build, out weakestTorque);
-            s.safeBoostBar = engine.stockSafeBoostBar * BoostToleranceMult(build, out weakestBoost);
+            s.safeBoostBar = SafeBoostBar(build, out weakestBoost);
             s.gearboxTorqueCapacityKgfm = car.gearbox.torqueCapacityKgfm * GearboxCapacityMult(build, out weakestGearbox);
             s.torqueFailure = weakestTorque.TorqueFailure();
             s.boostFailure = weakestBoost.BoostFailure();
@@ -394,6 +394,25 @@ namespace RachaBrasil.Physics
             }
 
             return min;
+        }
+
+        /// <summary>
+        /// Pressão segura do motor (bar): a do motor original vezes o múltiplo da peça mais fraca. Com as quatro
+        /// peças do topo (junta com o-ring, pistões Pro, bloco e cabeçote billet) o motor já não é o original,
+        /// e aguenta pelo menos o piso delas, seja qual for o motor de fábrica: motor pequeno de pressão
+        /// original baixa (Fusca, Chevette) não fica preso abaixo dos outros.
+        /// </summary>
+        public static float SafeBoostBar(CarBuild build, out PartSlot weakest)
+        {
+            float fromStock = build.car.engine.stockSafeBoostBar * BoostToleranceMult(build, out weakest);
+            float floor = float.MaxValue;
+            for (int i = 0; i < BoostSlots.Length; i++)
+            {
+                PartData part = build.GetPart(BoostSlots[i]);
+                floor = Mathf.Min(floor, part != null ? part.boostFloorBar : 0f);
+            }
+
+            return Mathf.Max(fromStock, floor);
         }
 
         /// <summary>Múltiplo da pressão segura do motor original: o MENOR entre junta, pistões, bloco e cabeçote.</summary>

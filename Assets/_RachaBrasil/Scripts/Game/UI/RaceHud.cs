@@ -238,7 +238,7 @@ namespace RachaBrasil.Game
         private void DrawHeader(DragRaceSession session)
         {
             RaceSetup setup = session.Setup;
-            string category = setup.track.enforcesCategories ? setup.category.ToLabel() : "No Prep — categoria livre";
+            string category = setup.classLabel ?? (setup.track.enforcesCategories ? setup.category.ToLabel() : "No Prep — categoria livre");
             Box(new Rect(safeLeft + 12f, 10f, 330f, 62f), new Color(0f, 0f, 0f, 0.55f));
             Text(new Rect(safeLeft + 22f, 12f, 320f, 26f), setup.track.displayName + " · " + setup.distance.ToLabel(), 18, Color.white, TextAnchor.MiddleLeft);
             Text(new Rect(safeLeft + 22f, 38f, 320f, 20f), category, 13, new Color(0.85f, 0.85f, 0.85f), TextAnchor.MiddleLeft);
@@ -716,8 +716,10 @@ namespace RachaBrasil.Game
 
             Row("Reação", Reaction(mine), theirs != null ? Reaction(theirs) : null, labelX, mineX, theirsX, ref y);
             Row("60 pés", LapTime(mine.time60ft), theirs != null ? LapTime(theirs.time60ft) : null, labelX, mineX, theirsX, ref y);
-            if (session.Setup.distance == RaceDistance.M402)
+            if (session.Setup.distance != RaceDistance.M201)
                 Row("Parcial 201 m", LapTime(mine.time201), theirs != null ? LapTime(theirs.time201) : null, labelX, mineX, theirsX, ref y);
+            if (session.Setup.distance == RaceDistance.M804)
+                Row("Parcial 402 m", LapTime(mine.time402), theirs != null ? LapTime(theirs.time402) : null, labelX, mineX, theirsX, ref y);
             Row("Tempo de pista (" + session.Setup.distance.ToLabel() + ")", LapTime(mine.elapsedTime, count),
                 theirs != null ? LapTime(theirs.elapsedTime, count) : null, labelX, mineX, theirsX, ref y);
             Row("Velocidade final", Speed(mine, count), theirs != null ? Speed(theirs, count) : null, labelX, mineX, theirsX, ref y);

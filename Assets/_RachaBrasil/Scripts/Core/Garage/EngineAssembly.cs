@@ -81,6 +81,9 @@ namespace RachaBrasil.Garage
         public float strokeGain, maxStrokeGain;
         public float intakeValveMm, maxIntakeValveMm;
         public float camLiftMm, springMaxLiftMm;
+        /// <summary>Turbina sob medida (0 = não é): rotores (mm), carcaça fria e eixo.</summary>
+        public float turboCompressorWheelMm, turboTurbineWheelMm, turboColdAr;
+        public int turboShaft = -1;
         /// <summary>Giro seguro da parte de baixo em relação ao de fábrica, pela aceleração do pistão (1 = igual).</summary>
         public float rodRevFactor = 1f;
 
@@ -180,7 +183,17 @@ namespace RachaBrasil.Garage
             a.camLiftMm = cam != null && cam.camLiftMm > 0f ? cam.camLiftMm : DefaultCamLiftMm;
             a.springMaxLiftMm = springs != null && springs.springMaxLiftMm > 0f ? springs.springMaxLiftMm : DefaultSpringMaxLiftMm;
 
+            PartData turbo = getPart(PartSlot.Turbina);
+            if (turbo != null && turbo.turboCompressorWheelMm > 0f)
+            {
+                a.turboCompressorWheelMm = turbo.turboCompressorWheelMm;
+                a.turboTurbineWheelMm = turbo.turboTurbineWheelMm;
+                a.turboColdAr = turbo.turboColdAR;
+                a.turboShaft = turbo.turboShaft;
+            }
+
             a.Check(block, crank);
+            a.CheckTurbo();
             return a;
         }
 
@@ -232,6 +245,36 @@ namespace RachaBrasil.Garage
                 problems.Add(new AssemblyIssue("taxa",
                     "Taxa de " + Dec(compressionRatio, 1) + ":1 (máximo " + Dec(MaxCompressionRatio, 0) +
                     ":1): o domo do pistão encosta nas válvulas."));
+        }
+
+        /// <summary>
+        /// A turbina sob medida tem de fechar: o rotor da turbina precisa dar conta de girar o do compressor
+        /// (nem pequeno, nem grande demais para o eixo), e a carcaça fria precisa ter espaço para o rotor.
+        /// </summary>
+        private void CheckTurbo()
+        {
+            if (turboCompressorWheelMm <= 0f) return;
+            float ratio = turboTurbineWheelMm / turboCompressorWheelMm;
+            if (ratio < SpecialOrders.TurboMinTurbineOfCompressor - 0.001f)
+                problems.Add(new AssemblyIssue("turbo-rotor",
+                    "Rotor da turbina de " + Mm(turboTurbineWheelMm, 0) + " é pequeno demais para o compressor de " +
+                    Mm(turboCompressorWheelMm, 0) + ": não tem força para girar a roda fria (mínimo " +
+                    Mm(Mathf.Ceil(SpecialOrders.TurboMinTurbineOfCompressor * turboCompressorWheelMm), 0) + ")."));
+            else if (ratio > SpecialOrders.TurboMaxTurbineOfCompressor + 0.001f)
+                problems.Add(new AssemblyIssue("turbo-rotor",
+                    "Rotor da turbina de " + Mm(turboTurbineWheelMm, 0) + " não cabe no mesmo eixo do compressor de " +
+                    Mm(turboCompressorWheelMm, 0) + " (máximo " +
+                    Mm(Mathf.Floor(SpecialOrders.TurboMaxTurbineOfCompressor * turboCompressorWheelMm), 0) + ")."));
+
+            float minCold = SpecialOrders.MinColdAr(turboCompressorWheelMm);
+            if (turboColdAr < minCold - 0.001f)
+                problems.Add(new AssemblyIssue("turbo-carcaca",
+                    "Carcaça fria A/R " + Dec(turboColdAr, 2) + " não comporta o rotor de " + Mm(turboCompressorWheelMm, 0) +
+                    ": o compressor entra em surge (mínimo " + Dec(Mathf.Ceil(minCold * 20f) / 20f, 2) + ")."));
+
+            if (turboShaft == SpecialOrders.ShaftBucha && turboCompressorWheelMm >= 70f)
+                warnings.Add(new AssemblyIssue("turbo-bucha",
+                    "Eixo de bucha com rotor de " + Mm(turboCompressorWheelMm, 0) + ": enche mais devagar e gasta mais rápido."));
         }
 
         /// <summary>Problemas desta montagem que a outra (a de antes) não tinha.</summary>

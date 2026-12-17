@@ -56,12 +56,14 @@ namespace RachaBrasil.Physics
                 s.tireHeatRate = tire.burnoutHeatRate;
             }
 
-            // Largura escolhida na compra (TireSizes) ou a padrão do pneu; nunca mais que a caixa de roda.
+            // Largura escolhida na compra (TireSizes) ou a padrão do pneu; nunca mais que cabe no carro
+            // (a caixa de roda, ou 10 polegadas no slick).
             s.tireWidthMm = tire != null && tire.tireWidthMm > 0f
-                ? Mathf.Min(tire.tireWidthMm, chassis.maxTireWidthMm)
+                ? Mathf.Min(tire.tireWidthMm, TireSizes.MaxFor(build.car, tire))
+                : tire != null ? TireSizes.WidthMm(tire, build.car)
                 : Mathf.Lerp(chassis.stockTireWidthMm, chassis.maxTireWidthMm, widthFraction);
             float widthFactor = Mathf.Pow(s.tireWidthMm / PhysicsConstants.ReferenceTireWidthMm,
-                PhysicsConstants.TireWidthExponent);
+                s.tireType == TireType.Slick ? PhysicsConstants.SlickWidthExponent : PhysicsConstants.TireWidthExponent);
 
             s.optimalTirePressurePsi = optimalPressure * (s.isNoPrep ? PhysicsConstants.NoPrepPressureFactor : 1f);
             float pressureDeviation = (tune.tirePressurePsi - s.optimalTirePressurePsi) / s.optimalTirePressurePsi;
@@ -101,7 +103,7 @@ namespace RachaBrasil.Physics
                     break;
                 case DrivetrainType.FWD:
                     // Dianteira: peso indo para trás alivia o pneu de tração. Suspensão travada evita isso.
-                    s.transferUse = Mathf.Lerp(1.00f, 0.35f, control);
+                    s.transferUse = Mathf.Lerp(PhysicsConstants.FwdTransferUseStock, PhysicsConstants.FwdTransferUseDrag, control);
                     break;
                 default:
                     s.transferUse = 1f;

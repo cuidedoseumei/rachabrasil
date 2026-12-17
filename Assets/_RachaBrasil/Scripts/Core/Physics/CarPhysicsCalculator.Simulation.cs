@@ -378,6 +378,12 @@ namespace RachaBrasil.Physics
                 st.boostAt60ft = st.boostBar;
             }
 
+            if (st.time100 < 0f && newDistance >= PhysicsConstants.Distance100M)
+                st.time100 = Interpolate(PhysicsConstants.Distance100M, x0, newDistance, st.time, newTime) - st.rolloutTime;
+
+            if (st.time300 < 0f && newDistance >= PhysicsConstants.Distance300M)
+                st.time300 = Interpolate(PhysicsConstants.Distance300M, x0, newDistance, st.time, newTime) - st.rolloutTime;
+
             if (st.time201 < 0f && newDistance >= PhysicsConstants.Distance201M)
             {
                 st.time201 = Interpolate(PhysicsConstants.Distance201M, x0, newDistance, st.time, newTime) - st.rolloutTime;
@@ -519,8 +525,10 @@ namespace RachaBrasil.Physics
                 reactionTimeSec = reactionTimeSec,
                 launchRpm = st.launchRpm,
                 time60ft = st.time60ft,
+                time100 = st.time100,
                 time201 = st.time201,
                 speed201Kmh = st.speed201Ms * PhysicsConstants.MsToKmh,
+                time300 = st.time300,
                 state = st
             };
 
