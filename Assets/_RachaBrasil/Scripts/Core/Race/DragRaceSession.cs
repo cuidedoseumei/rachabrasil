@@ -701,6 +701,8 @@ namespace RachaBrasil.Race
                 time201 = st.time201,
                 speed201Kmh = st.time201 >= 0f ? st.speed201Ms * PhysicsConstants.MsToKmh : 0f,
                 time300 = st.time300,
+                time402 = st.time402,
+                speed402Kmh = st.time402 >= 0f ? st.speed402Ms * PhysicsConstants.MsToKmh : 0f,
                 failure = st.failure,
                 failureDistanceM = st.failureDistanceM,
                 parachuteRequired = lane.parachuteRequired,

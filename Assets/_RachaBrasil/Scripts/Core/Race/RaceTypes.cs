@@ -271,6 +271,9 @@ namespace RachaBrasil.Race
         /// <summary>Velocidade ao passar pelos 201 m (km/h). 0 se não chegou lá.</summary>
         public float speed201Kmh;
         public float time300 = -1f;
+        /// <summary>Parcial dos 402 m (só existe na meia milha, onde a chegada é depois).</summary>
+        public float time402 = -1f;
+        public float speed402Kmh;
         public float trapSpeedKmh;
         /// <summary>Reação + tempo da saída até a linha: é o que decide a corrida.</summary>
         public float totalTime = -1f;

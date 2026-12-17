@@ -535,7 +535,7 @@ namespace RachaBrasil.Game
                 y = Row(inner.x, y, w, "60 pés", current.time60ft > 0f ? F(current.time60ft, 3) + " s" : "—",
                     compare != null && compare.time60ft > 0f && current.time60ft > 0f ? Delta(current.time60ft - compare.time60ft, 3, " s") : null,
                     compare != null && current.time60ft <= compare.time60ft);
-                if (current.distance == RaceDistance.M402)
+                if (current.distance != RaceDistance.M201)
                     y = Row(inner.x, y, w, "201 m", current.time201 > 0f ? F(current.time201, 3) + " s" : "—", null, true);
                 y = Row(inner.x, y, w, "Final", current.finished ? F(current.trapSpeedKmh, 1) + " km/h" : "—", null, true);
                 y = Row(inner.x, y, w, "Largada", F(current.launchRpm, 0) + " rpm" + (current.launchedOnTwoStep ? " no 2-step" : ""),

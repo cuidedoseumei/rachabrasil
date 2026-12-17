@@ -64,6 +64,12 @@ namespace RachaBrasil.Career
         /// <summary>Multiplicador de prêmio e inscrição de cada degrau sobre os valores base da pista.</summary>
         private static readonly float[] TierMoney = { 1f, 2.4f, 6f, 16f, 40f, 90f };
 
+        /// <summary>Quanto o dinheiro do degrau vale sobre os valores base da pista.</summary>
+        public static float MoneyFactor(int tier)
+        {
+            return TierMoney[tier < 1 ? 0 : (tier > MaxTier ? MaxTier - 1 : tier - 1)];
+        }
+
         public static string TierName(int tier)
         {
             return TierNames[tier < 1 ? 0 : (tier > MaxTier ? MaxTier - 1 : tier - 1)];

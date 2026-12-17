@@ -1054,6 +1054,9 @@ namespace RachaBrasil.Data
             tracks.Add(Track("aeroporto_abandonado", "Aeroporto Abandonado", "Interior - GO",
                 "Pista de pouso esquecida: concreto sem tratamento, mas comprida. No Prep de 201 e 402 m, categoria livre.",
                 TrackPrepLevel.NoPrep, 0.66f, 0.35f, 800f, 30f, true, true, 1200f, 1000f, true, 0, 1800, 2));
+            // A única pista comprida o bastante para a meia milha (evento especial).
+            tracks[tracks.Count - 1].supports804 = true;
+            tracks[tracks.Count - 1].shutdownLength804M = 900f;
 
             return tracks;
         }

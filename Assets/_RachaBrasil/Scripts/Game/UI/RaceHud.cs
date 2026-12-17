@@ -716,8 +716,10 @@ namespace RachaBrasil.Game
 
             Row("Reação", Reaction(mine), theirs != null ? Reaction(theirs) : null, labelX, mineX, theirsX, ref y);
             Row("60 pés", LapTime(mine.time60ft), theirs != null ? LapTime(theirs.time60ft) : null, labelX, mineX, theirsX, ref y);
-            if (session.Setup.distance == RaceDistance.M402)
+            if (session.Setup.distance != RaceDistance.M201)
                 Row("Parcial 201 m", LapTime(mine.time201), theirs != null ? LapTime(theirs.time201) : null, labelX, mineX, theirsX, ref y);
+            if (session.Setup.distance == RaceDistance.M804)
+                Row("Parcial 402 m", LapTime(mine.time402), theirs != null ? LapTime(theirs.time402) : null, labelX, mineX, theirsX, ref y);
             Row("Tempo de pista (" + session.Setup.distance.ToLabel() + ")", LapTime(mine.elapsedTime, count),
                 theirs != null ? LapTime(theirs.elapsedTime, count) : null, labelX, mineX, theirsX, ref y);
             Row("Velocidade final", Speed(mine, count), theirs != null ? Speed(theirs, count) : null, labelX, mineX, theirsX, ref y);

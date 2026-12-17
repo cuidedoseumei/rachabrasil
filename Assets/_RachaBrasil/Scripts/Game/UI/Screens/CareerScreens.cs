@@ -137,6 +137,10 @@ namespace RachaBrasil.Game
                 App.Push(new EventsScreen());
             y += height + 8f + gap;
 
+            if (Ui.Button(new Rect(rect.x, y, rect.width, height - 8f), "EVENTOS ESPECIAIS", ButtonKind.Normal, hasCar, 16, icon: UiIcon.Trophy))
+                App.Push(new SpecialEventsScreen());
+            y += height - 8f + gap;
+
             if (Ui.Button(new Rect(rect.x, y, rect.width, height), "OFICINA", ButtonKind.Normal, hasCar, icon: UiIcon.Wrench))
                 App.Push(new WorkshopScreen(build, Profile, "OFICINA"));
             y += height + gap;

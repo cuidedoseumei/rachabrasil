@@ -112,7 +112,9 @@ namespace RachaBrasil.Data
     public enum RaceDistance
     {
         M201 = 0,
-        M402 = 1
+        M402 = 1,
+        /// <summary>Meia milha: só nos eventos especiais, em pista comprida.</summary>
+        M804 = 2
     }
 
     /// <summary>Nível de tratamento (cola/VHT) da pista.</summary>
@@ -215,15 +217,15 @@ namespace RachaBrasil.Data
             }
         }
 
-        /// <summary>Distância em metros (1/8 e 1/4 de milha: 201 m e 402 m).</summary>
+        /// <summary>Distância em metros (1/8, 1/4 e 1/2 milha: 201 m, 402 m e 804 m).</summary>
         public static float Meters(this RaceDistance distance)
         {
-            return distance == RaceDistance.M201 ? 201.168f : 402.336f;
+            return distance == RaceDistance.M201 ? 201.168f : (distance == RaceDistance.M804 ? 804.672f : 402.336f);
         }
 
         public static string ToLabel(this RaceDistance distance)
         {
-            return distance == RaceDistance.M201 ? "201 m" : "402 m";
+            return distance == RaceDistance.M201 ? "201 m" : (distance == RaceDistance.M804 ? "804 m" : "402 m");
         }
 
         public static string ToLabel(this DrivetrainType drivetrain)

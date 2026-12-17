@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using RachaBrasil.Audio;
+using RachaBrasil.Career;
 using RachaBrasil.Data;
 using RachaBrasil.Garage;
 using RachaBrasil.Physics;
@@ -13,8 +15,9 @@ namespace RachaBrasil.Game
     /// ficam em <see cref="Tournament"/>; aqui é a tela e o desgaste do carro do jogador.
     ///
     /// Do começo ao fim não há conserto nem troca de peças: cada puxada gasta o carro e o desgaste
-    /// fica (o botão ACERTO abre a oficina só com o acerto). Como o carro é o do modo livre, ele volta
-    /// a ficar inteiro quando o torneio fecha. O torneio vive enquanto a tela está aberta: sair é abandonar.
+    /// fica (o botão ACERTO abre a oficina só com o acerto). No modo livre o carro volta a ficar inteiro
+    /// quando o torneio fecha; na carreira o carro é o do jogador, o desgaste é de verdade e o torneio
+    /// vale inscrição e prêmio. O torneio vive enquanto a tela está aberta: sair é abandonar.
     /// </summary>
     public sealed class TournamentScreen : GameScreen
     {
@@ -23,16 +26,26 @@ namespace RachaBrasil.Game
 
         private readonly Tournament tournament;
         private readonly string fieldLabel;
+        /// <summary>Degrau da carreira que define inscrição e prêmios. 0 = modo livre (sem dinheiro).</summary>
+        private readonly int careerTier;
+        private bool prizeSettled;
         private string message;
         private Color messageColor = UiTheme.TextDim;
 
-        public TournamentScreen(Tournament tournament, string fieldLabel)
+        /// <param name="careerTier">Degrau da carreira (inscrição já paga). 0 = modo livre.</param>
+        public TournamentScreen(Tournament tournament, string fieldLabel, int careerTier = 0)
         {
             this.tournament = tournament;
             this.fieldLabel = fieldLabel;
+            this.careerTier = careerTier;
             message = "Os rivais já marcaram tempo. Faça a sua tomada de tempo: ela define a sua posição na chave.";
-            // O carro entra inteiro; daqui até o fim o que gastar fica gasto.
-            Player.build.RepairAll();
+            // No modo livre o carro entra inteiro; daqui até o fim o que gastar fica gasto.
+            if (!InCareer) Player.build.RepairAll();
+        }
+
+        private bool InCareer
+        {
+            get { return careerTier > 0; }
         }
 
         private TournamentEntry Player
@@ -52,27 +65,57 @@ namespace RachaBrasil.Game
                 return;
             }
 
-            App.Confirm("Sair do " + Tournament.Name + "?", "O torneio não fica guardado: saindo agora ele é abandonado.", "SAIR", Close,
-                ButtonKind.Danger);
+            App.Confirm("Sair do " + Tournament.Name + "?",
+                InCareer
+                    ? "O torneio não fica guardado: saindo agora ele é abandonado, a inscrição não volta e o desgaste fica no carro."
+                    : "O torneio não fica guardado: saindo agora ele é abandonado.", "SAIR", Close, ButtonKind.Danger);
         }
 
-        /// <summary>Fecha o torneio e devolve o carro do modo livre inteiro.</summary>
+        /// <summary>Fecha o torneio. No modo livre o carro volta a ficar inteiro; na carreira fica como terminou.</summary>
         private void Close()
         {
-            Player.build.RepairAll();
+            if (!InCareer) Player.build.RepairAll();
             App.Back();
         }
 
         private void OpenTune()
         {
-            App.Push(new WorkshopScreen(Player.build, null, "ACERTO · " + Tournament.Name.ToUpper(), true));
+            App.Push(new WorkshopScreen(Player.build, InCareer ? Profile : null, "ACERTO · " + Tournament.Name.ToUpper(), true));
         }
 
-        /// <summary>O desgaste (e a quebra) da puxada fica no carro até o fim do torneio.</summary>
-        private void ApplyWear(RaceResult result)
+        /// <summary>
+        /// O desgaste (e a quebra) da puxada fica no carro até o fim do torneio. Na carreira a puxada
+        /// também entra nas estatísticas e o jogo é gravado.
+        /// </summary>
+        private void ApplyWear(RaceResult result, bool heat)
         {
+            if (InCareer)
+            {
+                Career.RecordSpecialRun(Player.build, result, tournament.track.id, tournament.distance, heat);
+                App.SaveNow();
+                return;
+            }
+
             WearReport wear = result.Player.wear;
             if (wear != null) Player.build.ApplyWear(wear.wearBySlot, wear.failure);
+        }
+
+        /// <summary>
+        /// Na carreira, paga o prêmio assim que o destino do jogador está decidido (campeão, vice ou
+        /// semifinalista) e diz quanto foi. Devolve o texto para juntar à mensagem.
+        /// </summary>
+        private string SettlePrize()
+        {
+            if (!InCareer || prizeSettled) return "";
+            int place = SpecialEvents.ApocalipsePlace(tournament);
+            if (place < 0) return "";
+            prizeSettled = true;
+            int prize = SpecialEvents.ApocalipsePrizeFor(tournament.track, careerTier, place);
+            Career.PaySpecialPrize(SpecialEvents.ApocalipseId, prize, place == 1);
+            App.SaveNow();
+            if (prize <= 0) return " Sem prêmio desta vez: paga do semifinalista para cima.";
+            App.Sound.Play(Sfx.Cash);
+            return " Prêmio de " + (place == 1 ? "campeão" : (place == 2 ? "vice" : "semifinalista")) + ": " + Money(prize) + ".";
         }
 
         /// <summary>A peça em pior estado, para o jogador saber quanto carro ainda tem.</summary>
@@ -125,7 +168,7 @@ namespace RachaBrasil.Game
         {
             RaceSetup setup = RaceSetup.Create(tournament.track, tournament.distance, Player.build,
                 opponent != null ? opponent.build : null, opponent != null ? opponent.driver : null, App.NextSeed());
-            setup.mode = GameMode.CorridaRapida;
+            setup.mode = InCareer ? GameMode.Carreira : GameMode.CorridaRapida;
             setup.openClass = true;
             setup.category = RaceCategory.Livre;
             setup.classLabel = Tournament.ClassLabel;
@@ -158,13 +201,14 @@ namespace RachaBrasil.Game
                 return;
             }
 
-            message = "Seu carro não alinhou na " + round + ": " + opponent.name + " passou por W.O. Dá para ver como o torneio termina.";
+            message = "Seu carro não alinhou na " + round + ": " + opponent.name + " passou por W.O. Dá para ver como o torneio termina." +
+                      SettlePrize();
             messageColor = UiTheme.Red;
         }
 
         private void OnQualified(RaceResult result)
         {
-            ApplyWear(result);
+            ApplyWear(result, false);
             LaneResult mine = result.Player;
             bool timed = mine.finished && mine.elapsedTime >= 0f;
             tournament.SetPlayerQualifying(timed ? mine.elapsedTime : -1f);
@@ -178,7 +222,7 @@ namespace RachaBrasil.Game
 
         private void OnHeatRun(RaceResult result)
         {
-            ApplyWear(result);
+            ApplyWear(result, true);
             TournamentEntry opponent = tournament.PlayerOpponent;
             string round = tournament.CurrentRoundName.ToLower();
             tournament.ReportPlayerMatch(result);
@@ -199,7 +243,7 @@ namespace RachaBrasil.Game
             }
             else
             {
-                message = "Você caiu na " + round + " para " + opponent.name + ". Dá para ver como o torneio termina.";
+                message = "Você caiu na " + round + " para " + opponent.name + ". Dá para ver como o torneio termina." + SettlePrize();
                 messageColor = UiTheme.Red;
             }
         }
@@ -220,12 +264,12 @@ namespace RachaBrasil.Game
             TournamentEntry champion = tournament.entries[tournament.Champion];
             if (champion.isPlayer)
             {
-                message = "Você é o campeão do torneio!";
+                message = "Você é o campeão do torneio!" + SettlePrize();
                 messageColor = UiTheme.Yellow;
             }
             else
             {
-                message = champion.name + " é o campeão, de " + champion.build.car.displayName + ".";
+                message = champion.name + " é o campeão, de " + champion.build.car.displayName + "." + SettlePrize();
                 messageColor = Player.eliminated && tournament.rounds[tournament.rounds.Length - 1][0].Has(tournament.PlayerIndex)
                     ? UiTheme.Orange
                     : UiTheme.TextDim;
@@ -259,7 +303,7 @@ namespace RachaBrasil.Game
         public override void Draw()
         {
             App.Header(Tournament.Name.ToUpper(), tournament.track.displayName + " · " + tournament.distance.ToLabel() + " · " +
-                                  tournament.entries.Count + " pilotos · mata-mata · rivais: " + fieldLabel);
+                                  tournament.entries.Count + " pilotos · mata-mata · rivais: " + fieldLabel, InCareer);
             Rect area = ContentArea;
             float leftWidth = Mathf.Clamp(area.width * 0.34f, 320f, 420f);
             DrawStandings(new Rect(area.x, area.y, leftWidth, area.height));
@@ -350,6 +394,16 @@ namespace RachaBrasil.Game
                 Ui.Paragraph(inner.x, ref y, inner.width,
                     "Do começo ao fim não há conserto nem troca de peças: o que a puxada gastar fica gasto, e carro quebrado perde " +
                     "por W.O. Entre as puxadas só o acerto pode mudar (botão ACERTO).", 15, UiTheme.Yellow);
+                if (InCareer)
+                {
+                    TrackData track = tournament.track;
+                    Ui.Paragraph(inner.x, ref y, inner.width,
+                        "Prêmios: campeão " + Money(SpecialEvents.ApocalipsePrizeFor(track, careerTier, 1)) + " · vice " +
+                        Money(SpecialEvents.ApocalipsePrizeFor(track, careerTier, 2)) + " · semifinalista " +
+                        Money(SpecialEvents.ApocalipsePrizeFor(track, careerTier, 3)) +
+                        ". O carro é o seu: o desgaste e as quebras do torneio ficam nele.", 15, UiTheme.Green);
+                }
+
                 return;
             }
 
