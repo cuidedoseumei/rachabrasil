@@ -202,13 +202,14 @@ namespace RachaBrasil.Game
                 "primeiras inscrições — e mais nada.", 17, UiTheme.Text);
             y += 6f;
             Ui.Paragraph(inner.x, ref y, inner.width,
-                "Ganhe corridas para juntar dinheiro, prepare o carro na oficina e suba de degrau: de Rua até Lendas. " +
-                "Cada degrau libera pistas, adversários e carros melhores.", 16, UiTheme.TextDim);
+                "São 6 níveis, de Estreante a Lenda, com 8 etapas cada: 4 rachas de rua e 4 provas em pista tratada. " +
+                "O adversário anda parelho com o seu carro; o que sobe a cada etapa é a experiência do piloto. " +
+                "Vencer a final do nível libera o próximo e carros melhores.", 16, UiTheme.TextDim);
             y += 6f;
             Ui.Paragraph(inner.x, ref y, inner.width,
                 "Aqui tudo gasta: cada puxada desgasta as peças, e peça errada quebra. Motor quebrado só volta a correr " +
-                "depois do conserto. Nas pistas oficiais vale a categoria (DA, TA, DTR, TTR, DTS, TTS); na No Prep é livre " +
-                "e ainda dá para apostar.", 16, UiTheme.TextDim);
+                "depois do conserto. Nas pistas oficiais vale a categoria (DA, TA, DTR, TTR, DTS, TTS); na rua é livre.", 16,
+                UiTheme.TextDim);
 
             y += 18f;
             Ui.Label(new Rect(inner.x, y, 200f, 44f), "Apelido do piloto", 16, UiTheme.Text);

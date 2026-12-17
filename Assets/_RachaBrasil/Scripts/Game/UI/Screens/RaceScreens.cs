@@ -594,7 +594,7 @@ namespace RachaBrasil.Game
             else App.Back();
         }
 
-        /// <summary>Largar a corrida no meio. Na carreira ela termina sem o jogador e conta como derrota (perde a aposta).</summary>
+        /// <summary>Largar a corrida no meio. Na carreira ela termina sem o jogador e conta como derrota.</summary>
         private void GiveUp()
         {
             paused = false;

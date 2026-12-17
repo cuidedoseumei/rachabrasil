@@ -383,7 +383,7 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void Rival_IsAnotherCar_WithAboutTheSameTime_AndTheStagesExperience()
+        public void Rival_IsUsuallyAnotherCar_WithAboutTheSameTime_AndTheStagesExperience()
         {
             // (carro, preparação, nível, etapa): rua e pista tratada, aspirado, turbo radial, slick e 4x4.
             var cases = new[]
@@ -410,8 +410,11 @@ namespace RachaBrasil.Tests
 
                 CareerRival rival = career.GetRival(careerEvent, player);
                 Assert.IsNotNull(rival, label);
+                // Outro carro; o mesmo modelo só quando ele é o único da tração ou quando nenhum outro anda parelho.
                 bool onlyOfItsKind = Db.AvailableCars.FindAll(car => car.Drivetrain == player.car.Drivetrain).Count == 1;
-                if (!onlyOfItsKind) Assert.AreNotEqual(player.car.id, rival.car.id, label + ": outro carro");
+                if (!onlyOfItsKind && rival.car.id == player.car.id)
+                    Assert.Less(System.Math.Abs(rival.predictedTime - rival.playerTime) / rival.playerTime, RivalMatcher.SameModelAbove,
+                        label + ": o mesmo modelo só se for para ficar parelho");
                 Assert.AreEqual(player.car.Drivetrain, rival.car.Drivetrain, label + ": mesma tração");
                 Assert.AreEqual(careerEvent.rivalSkill, rival.skill, 1e-5f, label);
                 StringAssert.StartsWith(careerEvent.rivalNickname, rival.name);
@@ -425,6 +428,19 @@ namespace RachaBrasil.Tests
                 Assert.Less(gap, 0.06f, label + ": tempo previsto parelho");
                 Assert.AreSame(rival, career.GetRival(careerEvent, player), "Carro igual: mesmo adversário (guardado)");
             }
+        }
+
+        [Test]
+        public void TheSlowestCar_RacesItsOwnModel_WhenNoOtherCarIsClose()
+        {
+            // O Chevettão original é o traseiro mais lento: nenhum outro fica a 2% dele na Reta 011.
+            PlayerProfile profile = ProfileWith("chevettao_tubarao", 50000);
+            var career = new CareerManager(Db, profile);
+            CareerEvent careerEvent = career.GetStage(1, 1);
+            CareerRival rival = career.GetRival(careerEvent, profile.ActiveCar);
+            Assert.IsNotNull(rival);
+            Assert.AreEqual("chevettao_tubarao", rival.car.id, "o mesmo modelo, já que nenhum outro anda parelho");
+            Assert.Less(System.Math.Abs(rival.predictedTime - rival.playerTime) / rival.playerTime, RivalMatcher.SameModelAbove);
         }
 
         [Test]

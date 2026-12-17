@@ -92,17 +92,26 @@ namespace RachaBrasil.Career
             float playerTime = PredictTime(player, track, distance);
             EventClass eventClass = ClassFor(category);
 
-            var options = new List<Candidate>();
-            CollectCandidates(database, player, track, distance, category, eventClass, true, playerTime, options);
-            // Sem outro carro da mesma tração que caiba: aceita o mesmo modelo do jogador.
-            if (options.Count == 0) CollectCandidates(database, player, track, distance, category, eventClass, false, playerTime, options);
-            if (options.Count == 0) return null;
-
             // Carro do jogador que não completa: o adversário mais lento que houver.
             float target = playerTime > 0f ? playerTime : float.MaxValue;
-            float bestGap = float.MaxValue;
-            for (int i = 0; i < options.Count; i++)
-                bestGap = System.Math.Min(bestGap, Gap(options[i].time, target));
+
+            var options = new List<Candidate>();
+            CollectCandidates(database, player, track, distance, category, eventClass, true, playerTime, options);
+            float bestGap = BestGap(options, target);
+            // Nenhum outro carro da mesma tração fica parelho (o mais lento de todos, original, por exemplo):
+            // o mesmo modelo do jogador entra se chegar mais perto.
+            if (options.Count == 0 || (playerTime > 0f && bestGap > playerTime * SameModelAbove))
+            {
+                var same = new List<Candidate>();
+                CollectCandidates(database, player, track, distance, category, eventClass, false, playerTime, same);
+                if (same.Count > 0 && BestGap(same, target) < bestGap)
+                {
+                    options = same;
+                    bestGap = BestGap(options, target);
+                }
+            }
+
+            if (options.Count == 0) return null;
 
             // Entre os mais parelhos, o sorteio fixo da etapa escolhe (a mesma etapa dá o mesmo adversário).
             float tolerance = playerTime > 0f ? bestGap + playerTime * CloseEnough : bestGap;
@@ -121,6 +130,17 @@ namespace RachaBrasil.Career
                 predictedTime = chosen.time,
                 playerTime = playerTime
             };
+        }
+
+        /// <summary>Acima desta diferença (fração do tempo do jogador), o mesmo modelo do jogador pode ser o adversário.</summary>
+        public const float SameModelAbove = 0.02f;
+
+        private static float BestGap(List<Candidate> options, float target)
+        {
+            float best = float.MaxValue;
+            for (int i = 0; i < options.Count; i++)
+                best = System.Math.Min(best, Gap(options[i].time, target));
+            return best;
         }
 
         private static float Gap(float time, float target)
