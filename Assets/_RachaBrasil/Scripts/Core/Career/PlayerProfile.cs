@@ -69,6 +69,10 @@ namespace RachaBrasil.Career
         public int helpCount;
         /// <summary>Quantos bicos o jogador já fez na oficina.</summary>
         public int oddJobs;
+        /// <summary>Leva da loja de usados a que <see cref="usedLotSold"/> se refere.</summary>
+        public int usedLotBatch;
+        /// <summary>Vagas da leva atual da loja de usados já vendidas ao jogador.</summary>
+        public readonly List<int> usedLotSold = new List<int>();
 
         /// <summary>Carro selecionado para correr (o primeiro da garagem se a seleção se perdeu).</summary>
         public CarBuild ActiveCar

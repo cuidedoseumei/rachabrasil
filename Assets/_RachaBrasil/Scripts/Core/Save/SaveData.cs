@@ -83,6 +83,9 @@ namespace RachaBrasil.Save
         public CareerStats stats = new CareerStats();
         public int helpCount;
         public int oddJobs;
+        /// <summary>Loja de usados: leva atual e as vagas dela já compradas.</summary>
+        public int usedLotBatch;
+        public List<int> usedLotSold = new List<int>();
     }
 
     /// <summary>Opções do jogador.</summary>
