@@ -88,27 +88,41 @@ namespace RachaBrasil.Game
             Ui.Label(new Rect(statsRect.x, statsRect.y, statsRect.width, 22f), "PREVISÃO · " + referenceTrack.displayName + " 201 m", 12, UiTheme.Yellow);
             float sy = statsRect.y + 26f;
             RunResult run = summary.predictedRun;
-            UiWidgets.Stat(Ui, new Rect(statsRect.x, sy, statsRect.width, 24f), "Tempo de pista",
-                run.finished ? Num(run.elapsedTime, 3) + " s" : "não completa");
-            sy += 24f;
-            UiWidgets.Stat(Ui, new Rect(statsRect.x, sy, statsRect.width, 24f), "Velocidade final",
-                run.finished ? Num(run.trapSpeedKmh, 1) + " km/h" : "—");
-            sy += 24f;
-            UiWidgets.Stat(Ui, new Rect(statsRect.x, sy, statsRect.width, 24f), "Risco por puxada",
-                UiWidgets.Percent(summary.breakdown.totalRisk), UiWidgets.RiskColor(summary.breakdown.totalRisk));
-            sy += 24f;
-            UiWidgets.Stat(Ui, new Rect(statsRect.x, sy, statsRect.width, 24f), "Combustível",
-                FuelDatabase.Get(build.fuel).displayName);
-            sy += 30f;
+            // Com altura sobrando (computador), o tempo vira número grande e as linhas crescem.
+            bool roomy = statsRect.height >= 250f;
+            float statRow = roomy ? 28f : 24f;
+            int statSize = roomy ? 17 : 15;
+            if (roomy)
+            {
+                UiWidgets.BigRow(Ui, new Rect(statsRect.x, sy, statsRect.width, 38f), "Tempo de pista",
+                    run.finished ? Num(run.elapsedTime, 3) + " s" : "não completa", run.finished ? UiTheme.Text : UiTheme.Red);
+                sy += 40f;
+            }
+            else
+            {
+                UiWidgets.Stat(Ui, new Rect(statsRect.x, sy, statsRect.width, statRow), "Tempo de pista",
+                    run.finished ? Num(run.elapsedTime, 3) + " s" : "não completa");
+                sy += statRow;
+            }
+
+            UiWidgets.Stat(Ui, new Rect(statsRect.x, sy, statsRect.width, statRow), "Velocidade final",
+                run.finished ? Num(run.trapSpeedKmh, 1) + " km/h" : "—", UiTheme.Text, statSize);
+            sy += statRow;
+            UiWidgets.Stat(Ui, new Rect(statsRect.x, sy, statsRect.width, statRow), "Risco por puxada",
+                UiWidgets.Percent(summary.breakdown.totalRisk), UiWidgets.RiskColor(summary.breakdown.totalRisk), statSize);
+            sy += statRow;
+            UiWidgets.Stat(Ui, new Rect(statsRect.x, sy, statsRect.width, statRow), "Combustível",
+                FuelDatabase.Get(build.fuel).displayName, UiTheme.Text, statSize);
+            sy += statRow + 6f;
 
             BuildWarning worst = WorstWarning(summary);
             if (worst != null && sy + 40f < statsRect.yMax)
-                Ui.Label(new Rect(statsRect.x, sy, statsRect.width, statsRect.yMax - sy), worst.message, 13,
+                Ui.Label(new Rect(statsRect.x, sy, statsRect.width, statsRect.yMax - sy), worst.message, roomy ? 15 : 13,
                     UiWidgets.SeverityColor(worst.severity), TextAnchor.UpperLeft, false);
 
             Ui.Label(new Rect(wearRect.x, wearRect.y, wearRect.width, 22f), "ESTADO DAS PEÇAS", 12, UiTheme.Yellow);
             // Sete grupos de peças: as linhas encolhem se o painel for baixo, para a linha da revisão caber.
-            float rowHeight = Mathf.Clamp((wearRect.height - 26f - 26f) / GameEnumExtensions.PartGroupCount, 16f, 22f);
+            float rowHeight = Mathf.Clamp((wearRect.height - 26f - 26f) / GameEnumExtensions.PartGroupCount, 16f, 27f);
             float used = UiWidgets.ConditionBars(Ui, new Rect(wearRect.x, wearRect.y + 26f, wearRect.width, rowHeight * GameEnumExtensions.PartGroupCount), build, rowHeight);
             int repair = build.GetTotalRepairCost();
             if (repair > 0)
