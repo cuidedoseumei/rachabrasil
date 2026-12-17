@@ -58,7 +58,9 @@ namespace RachaBrasil.Game
         /// <summary>Pisca de vez em quando (lâmpada ruim, giroflex).</summary>
         Blink,
         /// <summary>Flash quando um carro passa na frente (fotógrafo).</summary>
-        FlashOnPass
+        FlashOnPass,
+        /// <summary>Troca de pose de vez em quando, cada um no seu tempo (gente conversando no posto).</summary>
+        Talk
     }
 
     /// <summary>Objeto do cenário num lugar fixo da pista (ou de uma faixa em parallax).</summary>
