@@ -123,5 +123,41 @@ namespace RachaBrasil.Tests
             Assert.GreaterOrEqual(Top(PartSlot.Pistoes).boostToleranceMult, Top(PartSlot.Junta).boostToleranceMult);
             Assert.IsFalse(Top(PartSlot.Pistoes).isBillet, "Pistão não é peça billet: vale em todas as categorias.");
         }
+
+        [Test]
+        public void TopEngineInternals_HoldTheSamePressure_InAWeakOrAStrongEngine()
+        {
+            // O Fusca original aguenta pouca pressão; com junta o-ring, pistões, bloco e cabeçote do topo
+            // ele chega ao mesmo piso de um motor forte, senão nunca alcança o rival no fim da carreira.
+            string[] top = { "junta_oring", "pistoes_forjados_pro", "bloco_billet", "cabecote_billet" };
+            CarBuild fusca = TestGarage.Build("fusqueta_1600", top);
+            Assert.GreaterOrEqual(CarPhysicsCalculator.SafeBoostBar(fusca, out _),
+                PhysicsConstants.TopEngineBoostFloorBar - 0.001f);
+
+            // Falta uma (a junta): vale o original × a peça mais fraca, que fica abaixo do piso.
+            CarBuild noGasket = TestGarage.Build("fusqueta_1600", top.Skip(1).ToArray());
+            PartSlot weakest;
+            float safe = CarPhysicsCalculator.SafeBoostBar(noGasket, out weakest);
+            Assert.Less(safe, PhysicsConstants.TopEngineBoostFloorBar);
+            Assert.AreEqual(PartSlot.Junta, weakest);
+        }
+
+        [Test]
+        public void DragSuspension_KeepsTheWeightOnTheFront_OfAFrontWheelDriveCar()
+        {
+            TrackData noPrep = TestGarage.Track("aeroporto_abandonado");
+            // Gol turbo com força para patinar: aí é a suspensão que decide quanto ele traciona.
+            CarBuild stock = TestGarage.GolzeraTurbo(1.6f, true, "pneu_slick");
+            CarBuild drag = TestGarage.GolzeraTurbo(1.6f, true, "pneu_slick");
+            TestGarage.InstallAll(drag, "suspensao_drag");
+
+            VehicleSpec dragSpec = CarPhysicsCalculator.BuildSpec(drag, noPrep);
+            Assert.AreEqual(PhysicsConstants.FwdTransferUseDrag, dragSpec.transferUse, 0.001f);
+            Assert.Greater(CarPhysicsCalculator.BuildSpec(stock, noPrep).transferUse, dragSpec.transferUse);
+
+            // Menos peso saindo da frente = sai melhor nos primeiros 60 pés.
+            Assert.Less(TestGarage.Run(drag, noPrep, RaceDistance.M402).time60ft,
+                TestGarage.Run(stock, noPrep, RaceDistance.M402).time60ft);
+        }
     }
 }

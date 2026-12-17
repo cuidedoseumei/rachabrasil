@@ -7,8 +7,10 @@ namespace RachaBrasil.Data
 {
     /// <summary>
     /// Largura do pneu de arrancada (radial semi-slick e slick): o jogador escolhe a medida na compra,
-    /// de 10 em 10 mm, da largura original do carro até a maior que cabe na caixa de roda. O pneu de
-    /// rua não tem escolha: é o que veio no carro. Slick continua proibido nas categorias Radial.
+    /// de 10 em 10 mm, da largura original do carro até a maior que cabe na caixa de roda. O slick vai
+    /// até 10 polegadas (<see cref="SlickMaxWidthMm"/>) em qualquer carro: a caixa de roda é trabalhada
+    /// para ele, como nos carros de arrancada de verdade. O pneu de rua não tem escolha: é o que veio no
+    /// carro. Slick continua proibido nas categorias Radial.
     ///
     /// Como na peça sob medida (<see cref="SpecialOrders"/>), o pneu numa largura é uma cópia do pneu
     /// do catálogo e o ID carrega a medida ("pneu_slick~w:255"): o save e o estoque guardam só o ID e
@@ -28,6 +30,14 @@ namespace RachaBrasil.Data
         public const float MinWidthMm = 145f;
         public const float MaxWidthMm = 365f;
 
+        /// <summary>
+        /// O slick vai até 10 polegadas (254 mm, a medida "…5" mais perto é 255) em qualquer carro, mesmo
+        /// que não caiba na caixa de roda original. Carro com caixa maior continua indo até ela.
+        /// </summary>
+        public const float SlickMaxWidthMm = 255f;
+
+        public const float MmPerInch = 25.4f;
+
         /// <summary>O pneu do catálogo aceita escolher a largura? (Radial e slick; o de rua, não.)</summary>
         public static bool Allows(PartData part)
         {
@@ -41,35 +51,49 @@ namespace RachaBrasil.Data
             if (car == null) return tire != null && tire.tireWidthMm > 0f ? tire.tireWidthMm : 0f;
             ChassisSpec chassis = car.chassis;
             if (tire != null && tire.tireWidthMm > 0f) return tire.tireWidthMm;
+            // O pneu do catálogo vem numa fração entre a largura original e a caixa de roda; o mais largo
+            // (fração 1) vem no máximo dele, que no slick é 10 polegadas.
             float fraction = tire != null ? tire.widthFraction : 0f;
+            if (fraction >= 0.999f) return MaxFor(car, tire);
             return Mathf.Lerp(chassis.stockTireWidthMm, chassis.maxTireWidthMm, fraction);
         }
 
-        /// <summary>Maior largura que cabe na caixa de roda deste carro (mm).</summary>
-        public static float MaxFor(CarData car)
+        /// <summary>O pneu é slick (vai até 10 polegadas em qualquer carro)?</summary>
+        public static bool IsSlick(PartData tire)
         {
-            return car != null ? car.chassis.maxTireWidthMm : MaxWidthMm;
+            return tire != null && tire.tireType == TireType.Slick;
         }
 
         /// <summary>
-        /// As medidas à venda para este carro, da mais estreita à mais larga: de 10 em 10 mm, da
-        /// largura original até a maior que cabe.
+        /// Maior largura deste pneu neste carro (mm): a da caixa de roda, ou 10 polegadas no slick se a
+        /// caixa for menor.
         /// </summary>
-        public static List<float> WidthsFor(CarData car)
+        public static float MaxFor(CarData car, PartData tire = null)
+        {
+            float arch = car != null ? car.chassis.maxTireWidthMm : MaxWidthMm;
+            return IsSlick(tire) ? Mathf.Max(arch, SlickMaxWidthMm) : arch;
+        }
+
+        /// <summary>
+        /// As medidas à venda deste pneu para este carro, da mais estreita à mais larga: de 10 em 10 mm,
+        /// da largura original até a maior (<see cref="MaxFor"/>).
+        /// </summary>
+        public static List<float> WidthsFor(CarData car, PartData tire = null)
         {
             var widths = new List<float>();
             if (car == null) return widths;
+            float max = MaxFor(car, tire);
             float from = Snap(Mathf.Max(MinWidthMm, car.chassis.stockTireWidthMm), true);
-            float to = Snap(Mathf.Min(MaxWidthMm, car.chassis.maxTireWidthMm), false);
+            float to = Snap(Mathf.Min(MaxWidthMm, max), false);
             for (float w = from; w <= to + 0.01f; w += StepMm) widths.Add(w);
-            if (widths.Count == 0) widths.Add(Snap(car.chassis.maxTireWidthMm, false));
+            if (widths.Count == 0) widths.Add(Snap(max, false));
             return widths;
         }
 
-        /// <summary>A medida à venda mais perto desta largura, neste carro.</summary>
-        public static float Nearest(CarData car, float widthMm)
+        /// <summary>A medida à venda deste pneu mais perto desta largura, neste carro.</summary>
+        public static float Nearest(CarData car, float widthMm, PartData tire = null)
         {
-            List<float> widths = WidthsFor(car);
+            List<float> widths = WidthsFor(car, tire);
             float best = widths.Count > 0 ? widths[0] : widthMm;
             for (int i = 1; i < widths.Count; i++)
                 if (Mathf.Abs(widths[i] - widthMm) < Mathf.Abs(best - widthMm)) best = widths[i];
@@ -89,10 +113,11 @@ namespace RachaBrasil.Data
         {
             reason = null;
             if (tire == null || car == null || tire.tireWidthMm <= 0f) return true;
-            if (tire.tireWidthMm > car.chassis.maxTireWidthMm + 0.5f)
+            float max = MaxFor(car, tire);
+            if (tire.tireWidthMm > max + 0.5f)
             {
                 reason = "Pneu de " + Number(tire.tireWidthMm) + " mm não cabe na caixa de roda: neste carro vai até " +
-                         Number(car.chassis.maxTireWidthMm) + " mm.";
+                         Number(max) + " mm.";
                 return false;
             }
 
@@ -132,11 +157,20 @@ namespace RachaBrasil.Data
             PartData part = basePart.CreateCopy();
             part.id = MakeId(basePart, widthMm);
             part.name = "Part_" + part.id;
-            part.displayName = basePart.displayName + " " + Number(widthMm) + " mm";
+            part.displayName = basePart.displayName + " " + Label(widthMm, basePart);
             part.tireWidthMm = widthMm;
             part.sizeBase = basePart;
-            part.description = "Medida " + Number(widthMm) + " mm. " + basePart.description;
+            part.description = "Medida " + Label(widthMm, basePart) + ". " + basePart.description;
             return part;
+        }
+
+        /// <summary>A medida como a loja mostra: "225 mm", e no slick também em polegadas ("255 mm · 10\"").</summary>
+        public static string Label(float widthMm, PartData tire)
+        {
+            string text = Number(widthMm) + " mm";
+            if (!IsSlick(tire)) return text;
+            float inches = widthMm / MmPerInch;
+            return text + " · " + inches.ToString("0.#", CultureInfo.InvariantCulture).Replace('.', ',') + "\"";
         }
 
         private static string Number(float value)

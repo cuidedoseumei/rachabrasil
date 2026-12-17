@@ -27,6 +27,7 @@ namespace RachaBrasil.BalanceSim
             if (args.Length > 0 && args[0] == "scen") { Scenarios(); return 0; }
             if (args.Length > 0 && args[0] == "catalog") { Catalog(); return 0; }
             if (args.Length > 0 && args[0] == "career") { Career(); return 0; }
+            if (args.Length > 0 && args[0] == "teto") { Teto.Run(db, args); return 0; }
             if (args.Length > 0 && args[0] == "grip") { Grip(); return 0; }
             if (args.Length > 0 && args[0] == "launch") { Launch(); return 0; }
             StockTable();

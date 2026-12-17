@@ -50,6 +50,10 @@ namespace RachaBrasil.Data
                  "Vale o MENOR entre os quatro.")]
         public float boostToleranceMult = 1f;
 
+        [Tooltip("Peças do topo (junta com o-ring, pistões Pro, bloco e cabeçote billet): pressão segura mínima (bar), " +
+                 "seja qual for o motor original. Só vale quando as quatro têm; vale a MENOR. 0 = não tem.")]
+        public float boostFloorBar;
+
         [Tooltip("Giro extra seguro (rpm) sobre o corte de fábrica. Pistões, bielas e virabrequim: vale o menor " +
                  "dos três (parte de baixo). Molas e válvulas: soma (parte de cima).")]
         public float revLimitBonusRpm;
@@ -135,6 +139,18 @@ namespace RachaBrasil.Data
 
         [Tooltip("Turbina sob medida: A/R da carcaça quente. 0 = não informado.")]
         public float turboAR;
+
+        [Tooltip("Turbina sob medida: A/R da carcaça fria (do compressor). 0 = não informado.")]
+        public float turboColdAR;
+
+        [Tooltip("Turbina sob medida: diâmetro do rotor do compressor (mm). 0 = não informado.")]
+        public float turboCompressorWheelMm;
+
+        [Tooltip("Turbina sob medida: diâmetro do rotor da turbina, o do lado quente (mm). 0 = não informado.")]
+        public float turboTurbineWheelMm;
+
+        [Tooltip("Turbina sob medida: eixo (0 = bucha, 1 = roletado, 2 = roletado cerâmico). -1 = não informado.")]
+        public int turboShaft = -1;
 
         [Tooltip("Pressão fixa da válvula de alívio quando NÃO há controle eletrônico de pressão (bar).")]
         public float wastegateSpringBar = 0.5f;
@@ -348,13 +364,12 @@ namespace RachaBrasil.Data
         }
 
         /// <summary>
-        /// Nome na loja para este carro. As peças são universais, mas as do motor mostram o motor:
-        /// "Comando 272° p/ APzão 1.8". A original mostra só o nome.
+        /// Nome na loja para este carro. As peças são universais e aparecem só com o nome ("Bicos 60 lb",
+        /// "Comando 272°"), sem o motor do carro.
         /// </summary>
         public string DisplayNameFor(CarData car)
         {
-            if (car == null || basePriceBRL <= 0 || !slot.IsEngineSpecific()) return displayName;
-            return displayName + " p/ " + car.engine.engineName;
+            return displayName;
         }
 
         /// <summary>Preço da peça para um carro específico.</summary>

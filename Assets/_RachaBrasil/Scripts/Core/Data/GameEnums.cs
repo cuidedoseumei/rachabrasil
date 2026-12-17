@@ -201,14 +201,6 @@ namespace RachaBrasil.Data
             return list.ToArray();
         }
 
-        /// <summary>Peças do motor: o nome na loja leva o nome do motor ("... p/ APzão 1.8").</summary>
-        public static bool IsEngineSpecific(this PartSlot slot)
-        {
-            PartGroup group = slot.Group();
-            return group == PartGroup.Motor || group == PartGroup.Cabecote ||
-                   group == PartGroup.AdmissaoEscape || slot == PartSlot.Bicos;
-        }
-
         public static string ToLabel(this PartGroup group)
         {
             switch (group)
