@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 73bc11d6c66764f28a93750213fd2e07
+guid: 47a47fdff99648c3b12bd9dcd8965b9c
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Liberation Sans
+  - Barlow Semi Condensed SemiBold
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

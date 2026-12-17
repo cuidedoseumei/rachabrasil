@@ -343,14 +343,18 @@ namespace RachaBrasil.Game
 
         private void DrawBackground()
         {
-            Ui.Box(new Rect(0f, 0f, Ui.Width, Ui.Height), UiTheme.Background);
+            // Azul-noite em degradê, com duas manchas de luz (azul em cima, ciano embaixo à direita).
+            var full = new Rect(0f, 0f, Ui.Width, Ui.Height);
+            UiSkin.Gradient(full, UiTheme.Background, UiTheme.BackgroundDeep, 0f);
+            UiSkin.Halo(new Rect(-Ui.Width * 0.35f, -Ui.Height * 0.75f, Ui.Width * 1.1f, Ui.Height * 1.5f), new Color(0.16f, 0.45f, 1f, 0.26f));
+            UiSkin.Halo(new Rect(Ui.Width * 0.55f, Ui.Height * 0.45f, Ui.Width * 0.9f, Ui.Height * 1.1f), new Color(0f, 0.78f, 1f, 0.12f));
             // Faixa quadriculada de linha de chegada no pé da tela.
-            const float cell = 12f;
+            const float cell = 8f;
             int columns = Mathf.CeilToInt(Ui.Width / cell);
             for (int i = 0; i < columns; i++)
             {
                 bool odd = (i & 1) == 1;
-                Ui.Box(new Rect(i * cell, Ui.Height - cell, cell, cell), odd ? new Color(1f, 1f, 1f, 0.07f) : new Color(0f, 0f, 0f, 0.25f));
+                Ui.Flat(new Rect(i * cell, Ui.Height - cell, cell, cell), odd ? new Color(1f, 1f, 1f, 0.07f) : new Color(0f, 0f, 0f, 0.30f));
             }
         }
 
@@ -379,8 +383,10 @@ namespace RachaBrasil.Game
             headerHasMoney = showMoney && Profile != null;
             Rect safe = Ui.Safe;
             float top = Mathf.Max(safe.y, 0f);
-            Ui.Box(new Rect(0f, 0f, Ui.Width, top + HeaderHeight), UiTheme.PanelDark);
-            Ui.Box(new Rect(0f, top + HeaderHeight - 3f, Ui.Width, 3f), UiTheme.Yellow);
+            UiSkin.Gradient(new Rect(0f, 0f, Ui.Width, top + HeaderHeight), new Color(0.07f, 0.105f, 0.19f, 1f),
+                new Color(0.03f, 0.05f, 0.10f, 1f), 0f);
+            Ui.Flat(new Rect(0f, top + HeaderHeight - 2f, Ui.Width, 2f), UiTheme.WithAlpha(UiTheme.Blue, 0.75f));
+            UiSkin.Gradient(new Rect(0f, top + HeaderHeight, Ui.Width, 10f), UiTheme.WithAlpha(UiTheme.Blue, 0.16f), Color.clear, 0f);
 
             Rect area = ContentArea;
             float x = area.x;
@@ -476,9 +482,12 @@ namespace RachaBrasil.Game
                 rect = new Rect(Ui.Safe.x + (Ui.Safe.width - width) * 0.5f, y, width, height);
             }
 
-            Ui.Box(rect, new Color(0.02f, 0.02f, 0.03f, headerShown ? 1f : 0.94f));
-            Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), toastColor);
-            Ui.Label(new Rect(rect.x + 20f, rect.y, rect.width - 40f, rect.height), toastText, 17, toastColor, TextAnchor.MiddleCenter);
+            // Pílula escura com o contorno e o brilho na cor do aviso.
+            float radius = Mathf.Min(22f, rect.height * 0.5f);
+            UiSkin.Glow(rect, UiTheme.WithAlpha(toastColor, 0.30f), 12f);
+            UiSkin.Fill(rect, new Color(0.02f, 0.04f, 0.08f, headerShown ? 1f : 0.95f), radius);
+            UiSkin.Stroke(rect, UiTheme.WithAlpha(toastColor, 0.85f), 1.5f, radius);
+            Ui.Label(new Rect(rect.x + 20f, rect.y, rect.width - 40f, rect.height), toastText, 17, toastColor, TextAnchor.MiddleCenter, true, true);
         }
 
         /// <summary>
@@ -510,13 +519,12 @@ namespace RachaBrasil.Game
         {
             BusyWork work = busy;
             work.shownFrames++;
-            Ui.Box(new Rect(0f, 0f, Ui.Width, Ui.Height), new Color(0f, 0f, 0f, 0.72f));
+            Ui.Flat(new Rect(0f, 0f, Ui.Width, Ui.Height), new Color(0.01f, 0.02f, 0.05f, 0.78f));
 
             float width = Mathf.Min(Ui.Width - 40f, 560f);
             const float height = 190f;
             var rect = new Rect((Ui.Width - width) * 0.5f, (Ui.Height - height) * 0.5f, width, height);
-            Ui.Box(rect, UiTheme.Panel);
-            Ui.Box(new Rect(rect.x, rect.y, rect.width, 4f), UiTheme.Yellow);
+            Ui.Window(rect);
             Ui.Label(new Rect(rect.x + 24f, rect.y + 14f, rect.width - 48f, 34f), work.title, 22, UiTheme.Yellow);
 
             int dots = 1 + (int)(Time.unscaledTime * 2.5f) % 3;
@@ -526,8 +534,7 @@ namespace RachaBrasil.Game
 
             float progress = Mathf.Clamp01(work.progress != null ? work.progress() : 0f);
             var bar = new Rect(rect.x + 24f, rect.y + 102f, rect.width - 48f, 14f);
-            Ui.Box(bar, UiTheme.Background);
-            Ui.Box(new Rect(bar.x, bar.y, bar.width * progress, bar.height), UiTheme.Yellow);
+            Ui.Bar(bar, progress, UiTheme.Blue);
             if (Ui.Button(new Rect(rect.xMax - 24f - 180f, rect.yMax - 62f, 180f, 42f), "CANCELAR", ButtonKind.Normal))
                 busy = null;
         }
@@ -562,15 +569,15 @@ namespace RachaBrasil.Game
         private void DrawDialog()
         {
             Dialog current = dialog;
-            Ui.Box(new Rect(0f, 0f, Ui.Width, Ui.Height), new Color(0f, 0f, 0f, 0.72f));
+            Ui.Flat(new Rect(0f, 0f, Ui.Width, Ui.Height), new Color(0.01f, 0.02f, 0.05f, 0.78f));
 
             float width = Mathf.Min(Ui.Width - 40f, 620f);
             float textHeight = Ui.TextHeight(current.message, 17, width - 48f, false);
             float height = 64f + textHeight + 90f;
             var rect = new Rect((Ui.Width - width) * 0.5f, (Ui.Height - height) * 0.5f, width, height);
-            Ui.Box(rect, UiTheme.Panel);
-            Ui.Box(new Rect(rect.x, rect.y, rect.width, 4f), UiTheme.Yellow);
-            Ui.Label(new Rect(rect.x + 24f, rect.y + 14f, rect.width - 48f, 34f), current.title, 22, UiTheme.Yellow);
+            Ui.Window(rect);
+            Ui.Label(new Rect(rect.x + 24f, rect.y + 14f, rect.width - 48f, 34f), current.title, 23, UiTheme.Yellow);
+            Ui.Flat(new Rect(rect.x + 24f, rect.y + 52f, rect.width - 48f, 1f), UiTheme.Line);
             Ui.Label(new Rect(rect.x + 24f, rect.y + 60f, rect.width - 48f, textHeight), current.message, 17, UiTheme.Text,
                 TextAnchor.UpperLeft, false);
 

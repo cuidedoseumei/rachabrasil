@@ -46,6 +46,8 @@ namespace RachaBrasil.Save
         public EcuMap ecu;
         /// <summary>Cor escolhida (id de <c>CarPaints</c>); vazio ou ausente em save antigo = cor de fábrica.</summary>
         public string paintId;
+        /// <summary>Conta-giros de arrancada (id de <c>CarTachs</c>); vazio ou ausente em save antigo = painel de série.</summary>
+        public string tachId;
         public List<SavedPart> parts = new List<SavedPart>();
     }
 

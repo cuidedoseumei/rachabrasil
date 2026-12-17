@@ -220,6 +220,62 @@ namespace RachaBrasil.Game
             return rect.height * 2f + 12f;
         }
 
+        /// <summary>Conta-giros escolhido nas setas e ainda não pago (carreira); null = nenhum.</summary>
+        private string tachPreview;
+
+        /// <summary>
+        /// Seletor do painel da corrida: o de série ou o conta-giros de arrancada, de fundo claro ou
+        /// escuro. Na carreira aparece a linha "INSTALAR · R$ 900 / VOLTAR" embaixo, como na pintura.
+        /// Retorna a altura usada.
+        /// </summary>
+        private float DrawTach(Rect rect, string shownTach)
+        {
+            bool pending = tachPreview != null && tachPreview != build.tachId;
+            // Amostra do mostrador ao lado do seletor.
+            float swatch = rect.height - 8f;
+            var dot = new Vector2(rect.x + swatch * 0.5f, rect.y + rect.height * 0.5f);
+            TachChoice shown = CarTachs.Find(shownTach);
+            UiSkin.Disc(dot, swatch * 0.5f, new Color(0.06f, 0.06f, 0.07f, 1f));
+            UiSkin.Disc(dot, swatch * 0.5f - 3f, shown == null ? new Color(0.10f, 0.16f, 0.28f, 1f)
+                : (shown.darkFace ? new Color(0.13f, 0.14f, 0.18f, 1f) : new Color(0.96f, 0.96f, 0.95f, 1f)));
+            if (shown != null) UiSkin.Disc(dot, 2.5f, new Color(0.92f, 0.16f, 0.11f, 1f));
+            else UiSkin.Fill(new Rect(dot.x - 6f, dot.y - 1.5f, 12f, 3f), UiTheme.Blue, 1.5f);
+
+            int step = Ui.Stepper(new Rect(rect.x + swatch + 8f, rect.y, rect.width - swatch - 8f, rect.height), CarTachs.NameOf(shownTach), true, 13);
+            if (step != 0)
+            {
+                string next = CarTachs.Step(shownTach, step);
+                string reason;
+                if (workshop.TachCost(next) == 0) { workshop.InstallTach(next, out reason); tachPreview = null; }
+                else tachPreview = next == build.tachId ? null : next;
+            }
+
+            if (!pending) return rect.height + 6f;
+
+            float y = rect.yMax + 6f;
+            float cancelWidth = 96f;
+            int cost = workshop.TachCost(tachPreview);
+            bool affordable = workshop.Money >= cost;
+            if (Ui.Button(new Rect(rect.x, y, rect.width - cancelWidth - 6f, rect.height),
+                    affordable ? "INSTALAR · " + Money(cost) : "INSTALAR · faltam " + Money(cost - workshop.Money),
+                    ButtonKind.Primary, affordable, 13))
+            {
+                string reason;
+                string name = CarTachs.NameOf(tachPreview);
+                if (workshop.InstallTach(tachPreview, out reason))
+                {
+                    tachPreview = null;
+                    App.MarkDirty();
+                    App.Toast("Instalado: " + name + ".", UiTheme.Green);
+                }
+                else App.Toast(reason, UiTheme.Red);
+            }
+
+            if (Ui.Button(new Rect(rect.xMax - cancelWidth, y, cancelWidth, rect.height), "VOLTAR", ButtonKind.Normal, true, 12, icon: UiIcon.Back))
+                tachPreview = null;
+            return rect.height * 2f + 12f;
+        }
+
         private void DrawSummary(Rect rect)
         {
             PerformanceSummary summary = workshop.Summary;
@@ -234,6 +290,7 @@ namespace RachaBrasil.Game
                 UiWidgets.PaintColorOf(build.car, shownPaint));
             y += 84f;
             y += DrawPaint(new Rect(inner.x, y, w, 30f), shownPaint);
+            y += DrawTach(new Rect(inner.x, y, w, 30f), tachPreview ?? build.tachId);
 
             DynoResult dyno = summary.dyno;
             UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Potência",

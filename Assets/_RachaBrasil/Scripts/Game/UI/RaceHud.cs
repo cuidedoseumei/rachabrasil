@@ -7,9 +7,11 @@ using UnityEngine;
 namespace RachaBrasil.Game
 {
     /// <summary>
-    /// Painel provisório da corrida, desenhado com IMGUI: pinheirinho, barra de temperatura do
-    /// burnout com a Zona Ideal, conta-giros redondo com shift light (<see cref="TachometerArt"/>), marcha, velocidade, pressão
-    /// de turbo, instruções de cada fase, avisos da frenagem automática e o resultado.
+    /// Painel da corrida, desenhado com IMGUI no visual "Noite de racha" (<see cref="UiSkin"/>):
+    /// pinheirinho, barra de temperatura do burnout com a Zona Ideal, marcha, velocidade, pressão de
+    /// turbo, instruções de cada fase, avisos da frenagem automática, pedais e botão de troca de toque
+    /// e o resultado. O giro aparece no painel digital de série (uma barra) ou, se o carro tem o
+    /// acessório (<see cref="CarTachs"/>), no conta-giros redondo com shift light (<see cref="TachometerArt"/>).
     ///
     /// Este HUD só desenha — os botões de toque são lidos pelo <see cref="RaceInput"/>. No jogo
     /// completo os menus em volta da corrida (pausa, continuar, de novo) são da <see cref="RaceScreen"/>;
@@ -39,7 +41,7 @@ namespace RachaBrasil.Game
         [HideInInspector] public GameFeel feel;
 
         private GUIStyle labelStyle;
-        private Texture2D pixel;
+        private GUIStyle displayStyle;
         private float virtualWidth;
         private Rect safeGui;
         private float safeLeft;
@@ -54,6 +56,10 @@ namespace RachaBrasil.Game
 
         private const float DialRadius = 98f;
         private const float SidePanelWidth = 176f;
+        /// <summary>Raio do disco da marcha no painel de série.</summary>
+        private const float GearRadius = 50f;
+        /// <summary>Onde começa a faixa vermelha da barra de giro (fração do corte).</summary>
+        private const float RedZoneStart = 0.92f;
 
         public void Bind(DragRaceManager manager, RaceInput raceInput)
         {
@@ -192,7 +198,7 @@ namespace RachaBrasil.Game
             {
                 if (!string.IsNullOrEmpty(idleMessage))
                 {
-                    Box(new Rect(virtualWidth * 0.5f - 420f, 250f, 840f, 190f), new Color(0f, 0f, 0f, 0.78f));
+                    UiSkin.Glass(new Rect(virtualWidth * 0.5f - 420f, 250f, 840f, 190f), 16f, 0.88f);
                     Text(new Rect(virtualWidth * 0.5f - 400f, 262f, 800f, 110f), idleMessage, 24, Color.white, TextAnchor.MiddleCenter);
                     Text(new Rect(virtualWidth * 0.5f - 400f, 380f, 800f, 50f), resultHint, 16, new Color(0.8f, 0.8f, 0.8f), TextAnchor.MiddleCenter);
                 }
@@ -225,25 +231,36 @@ namespace RachaBrasil.Game
                             new Color(1f, 1f, 1f, 0.6f), TextAnchor.MiddleCenter);
                 }
 
-                if (toast != null && Time.unscaledTime < toastUntil)
-                    Text(new Rect(0f, 232f, virtualWidth, 50f), toast, 34, toastColor, TextAnchor.MiddleCenter);
+                if (toast != null && Time.unscaledTime < toastUntil) DrawToast();
 
                 Color flash = feel != null ? feel.Flash : Color.clear;
-                if (flash.a > 0f) Box(new Rect(0f, 0f, virtualWidth, VirtualHeight), flash);
+                if (flash.a > 0f) UiSkin.Flat(new Rect(0f, 0f, virtualWidth, VirtualHeight), flash);
             }
 
             GUI.matrix = previous;
+        }
+
+        /// <summary>Aviso da corrida: pílula de vidro com o contorno e o brilho na cor do aviso.</summary>
+        private void DrawToast()
+        {
+            const int size = 30;
+            float width = Mathf.Min(virtualWidth - 40f, DisplayWidth(toast, size) + 64f);
+            var rect = new Rect((virtualWidth - width) * 0.5f, 230f, width, 54f);
+            UiSkin.Glow(rect, new Color(toastColor.r, toastColor.g, toastColor.b, 0.35f), 14f);
+            UiSkin.Fill(rect, new Color(0.02f, 0.04f, 0.08f, 0.88f), 27f);
+            UiSkin.Stroke(rect, new Color(toastColor.r, toastColor.g, toastColor.b, 0.9f), 2f, 27f);
+            Title(rect, toast, size, toastColor, TextAnchor.MiddleCenter);
         }
 
         private void DrawHeader(DragRaceSession session)
         {
             RaceSetup setup = session.Setup;
             string category = setup.classLabel ?? (setup.track.enforcesCategories ? setup.category.ToLabel() : "No Prep — categoria livre");
-            Box(new Rect(safeLeft + 12f, 10f, 330f, 62f), new Color(0f, 0f, 0f, 0.55f));
-            Text(new Rect(safeLeft + 22f, 12f, 320f, 26f), setup.track.displayName + " · " + setup.distance.ToLabel(), 18, Color.white, TextAnchor.MiddleLeft);
-            Text(new Rect(safeLeft + 22f, 38f, 320f, 20f), category, 13, new Color(0.85f, 0.85f, 0.85f), TextAnchor.MiddleLeft);
-            Text(new Rect(safeLeft + 22f, 54f, 320f, 16f), setup.playerBuild.car.displayName +
-                (setup.IsSolo ? "  (solo)" : "  ×  " + setup.opponentBuild.car.displayName), 12, new Color(0.75f, 0.85f, 1f), TextAnchor.MiddleLeft);
+            UiSkin.Glass(new Rect(safeLeft + 12f, 10f, 330f, 62f), 12f);
+            Title(new Rect(safeLeft + 24f, 12f, 310f, 26f), setup.track.displayName + " · " + setup.distance.ToLabel(), 19, Color.white, TextAnchor.MiddleLeft);
+            Text(new Rect(safeLeft + 24f, 37f, 310f, 18f), category, 12, UiTheme.TextDim, TextAnchor.MiddleLeft);
+            Text(new Rect(safeLeft + 24f, 52f, 310f, 16f), setup.playerBuild.car.displayName +
+                (setup.IsSolo ? "  (solo)" : "  ×  " + setup.opponentBuild.car.displayName), 12, UiTheme.Blue, TextAnchor.MiddleLeft);
         }
 
         /// <summary>Tira no alto com a posição dos dois carros até a linha de chegada.</summary>
@@ -252,16 +269,18 @@ namespace RachaBrasil.Game
             float width = UiScale.Pick(500f, 420f);
             float x0 = TopCenterX(width * 0.5f + 8f) - width * 0.5f;
             const float y = 16f;
-            Box(new Rect(x0 - 8f, y - 6f, width + 16f, 24f), new Color(0f, 0f, 0f, 0.55f));
-            Box(new Rect(x0, y + 5f, width, 2f), new Color(1f, 1f, 1f, 0.5f));
-            Box(new Rect(x0 + width - 3f, y - 2f, 3f, 16f), Color.white);
+            UiSkin.Glass(new Rect(x0 - 12f, y - 7f, width + 24f, 26f), 13f);
+            UiSkin.Fill(new Rect(x0, y + 4.5f, width, 3f), new Color(1f, 1f, 1f, 0.28f), 1.5f);
+            UiSkin.Flat(new Rect(x0 + width - 3f, y - 2f, 3f, 16f), Color.white);
 
             for (int i = session.Lanes.Length - 1; i >= 0; i--)
             {
                 RaceLane lane = session.Lanes[i];
                 float t = Mathf.Clamp01(lane.TrackPositionM / session.RaceDistanceM);
-                Color color = i == 0 ? new Color(0.25f, 0.7f, 1f) : new Color(1f, 0.35f, 0.3f);
-                Box(new Rect(x0 + t * (width - 10f), y + (i == 0 ? 6f : -2f), 10f, 8f), color);
+                Color color = i == 0 ? UiTheme.Blue : UiTheme.Orange;
+                var marker = new Rect(x0 + t * (width - 14f), y + (i == 0 ? 6f : -3f), 14f, 9f);
+                UiSkin.Halo(new Rect(marker.x - 8f, marker.y - 9f, 30f, 27f), new Color(color.r, color.g, color.b, 0.55f));
+                UiSkin.Fill(marker, color, 4.5f);
             }
         }
 
@@ -278,26 +297,25 @@ namespace RachaBrasil.Game
 
             if (tree.Mode == TreeMode.Lanterna)
             {
-                Box(new Rect(cx - 60f, top, 120f, 96f), new Color(0f, 0f, 0f, 0.72f));
-                Bulb(cx, top + 40f, 26f, tree.Green ? new Color(1f, 1f, 0.75f) : new Color(0.18f, 0.18f, 0.2f));
+                UiSkin.Glass(new Rect(cx - 60f, top, 120f, 96f), 14f);
+                Bulb(cx, top + 40f, 26f, new Color(1f, 1f, 0.75f), tree.Green);
                 Text(new Rect(cx - 60f, top + 70f, 120f, 22f), tree.Green ? "VAI!" : "LANTERNA", 15, Color.white, TextAnchor.MiddleCenter);
                 return;
             }
 
-            Box(new Rect(cx - 52f, top, 104f, 148f), new Color(0f, 0f, 0f, 0.78f));
-            var off = new Color(0.18f, 0.18f, 0.2f);
+            UiSkin.Glass(new Rect(cx - 52f, top - 4f, 104f, 158f), 14f, 0.86f);
             var beam = new Color(1f, 0.9f, 0.45f);
             var amber = new Color(1f, 0.66f, 0.08f);
             for (int i = 0; i < 2; i++)
             {
                 float x = cx + (i == 0 ? -22f : 22f);
-                Bulb(x, top + 22f, 6f, tree.PreStage[i] ? beam : off);
-                Bulb(x, top + 38f, 6f, tree.Stage[i] ? beam : off);
-                Bulb(x, top + 58f, 9f, tree.Amber1 ? amber : off);
-                Bulb(x, top + 79f, 9f, tree.Amber2 ? amber : off);
-                Bulb(x, top + 100f, 9f, tree.Amber3 ? amber : off);
-                Bulb(x, top + 121f, 9f, tree.Green && !tree.Red[i] ? new Color(0.25f, 1f, 0.35f) : off);
-                Bulb(x, top + 139f, 6f, tree.Red[i] ? new Color(1f, 0.2f, 0.16f) : off);
+                Bulb(x, top + 22f, 6f, beam, tree.PreStage[i]);
+                Bulb(x, top + 38f, 6f, beam, tree.Stage[i]);
+                Bulb(x, top + 58f, 9f, amber, tree.Amber1);
+                Bulb(x, top + 79f, 9f, amber, tree.Amber2);
+                Bulb(x, top + 100f, 9f, amber, tree.Amber3);
+                Bulb(x, top + 121f, 9f, new Color(0.25f, 1f, 0.35f), tree.Green && !tree.Red[i]);
+                Bulb(x, top + 139f, 6f, new Color(1f, 0.2f, 0.16f), tree.Red[i]);
             }
 
             Text(new Rect(cx - 52f, top + 1f, 52f, 14f), "VOCÊ", 10, Color.white, TextAnchor.MiddleCenter);
@@ -362,8 +380,8 @@ namespace RachaBrasil.Game
             float boxHeight = UiScale.Pick(54f, 72f);
             float x = TopCenterX(boxWidth * 0.5f) - boxWidth * 0.5f;
             const float y = 40f;
-            Box(new Rect(x, y, boxWidth, boxHeight), new Color(0f, 0f, 0f, 0.5f));
-            Text(new Rect(x, y + 2f, boxWidth, 24f), title, 17, new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleCenter);
+            UiSkin.Glass(new Rect(x, y, boxWidth, boxHeight), 14f, 0.66f);
+            Title(new Rect(x, y + 2f, boxWidth, 24f), title, 18, UiTheme.Yellow, TextAnchor.MiddleCenter);
             Text(new Rect(x + 8f, y + 26f, boxWidth - 16f, boxHeight - 30f), line, 15, Color.white, TextAnchor.MiddleCenter);
         }
 
@@ -405,31 +423,38 @@ namespace RachaBrasil.Game
             bool shiftLight = player.ShiftLight;
             bool limiter = player.state != null && player.state.onLimiter;
             bool blink = Mathf.FloorToInt(Time.unscaledTime * 14f) % 2 == 0;
+            TachChoice tach = CarTachs.Find(session.Setup.playerBuild != null ? session.Setup.playerBuild.tachId : null);
 
-            // Conta-giros redondo no meio; marcha e velocidade à esquerda; turbo, 2-step e tempo à direita.
-            var dial = new Vector2(cx, VirtualHeight - DialRadius - 8f);
-            var left = new Rect(cx - DialRadius - 10f - SidePanelWidth, VirtualHeight - 112f, SidePanelWidth, 92f);
-            var right = new Rect(cx + DialRadius + 10f, left.y, SidePanelWidth, left.height);
+            // No meio: o conta-giros redondo (acessório) ou a marcha do painel de série.
+            // Marcha e velocidade à esquerda; turbo, 2-step e tempo à direita.
+            float centerHalf = tach != null ? DialRadius : GearRadius + 6f;
+            var left = new Rect(cx - centerHalf - 10f - SidePanelWidth, VirtualHeight - 112f, SidePanelWidth, 92f);
+            var right = new Rect(cx + centerHalf + 10f, left.y, SidePanelWidth, left.height);
             bool hintShown = launchHintRpm > 0f && player.stage != LaneStage.Burnout;
             bool rightUsed = spec.hasTurbo || spec.hasTwoStep || player.launched || hintShown;
-            Box(left, new Color(0f, 0f, 0f, 0.72f));
-            if (rightUsed) Box(right, new Color(0f, 0f, 0f, 0.72f));
-            DrawTachometer(dial, DialRadius, player, shiftLight || (limiter && blink));
+            UiSkin.Glass(left, 16f);
+            if (rightUsed) UiSkin.Glass(right, 16f);
 
-            // Marcha.
-            Box(new Rect(left.x + 10f, left.y + 12f, 68f, 68f), new Color(0.1f, 0.1f, 0.12f, 1f));
             string gear = player.stage == LaneStage.Burnout ? "B" : player.Gear.ToString();
             float gearScale = feel != null ? feel.GearScale : 1f;
-            Text(new Rect(left.x - 11f, left.y - 9f, 110f, 110f), gear, Mathf.RoundToInt(52f * gearScale),
-                shiftLight ? new Color(0.35f, 0.8f, 1f) : Color.white, TextAnchor.MiddleCenter);
+            string speed = Mathf.RoundToInt(player.SpeedMs * 3.6f).ToString();
+            if (tach != null)
+            {
+                DrawTachometer(new Vector2(cx, VirtualHeight - DialRadius - 8f), DialRadius, player, shiftLight || (limiter && blink), tach.darkFace);
+                DrawGear(new Vector2(left.x + 46f, left.y + 46f), 36f, gear, gearScale, shiftLight);
+                Title(new Rect(left.x + 88f, left.y + 12f, left.width - 94f, 44f), speed, 36, Color.white, TextAnchor.MiddleCenter);
+                Text(new Rect(left.x + 88f, left.y + 56f, left.width - 94f, 18f), "KM/H", 11, UiTheme.TextDim, TextAnchor.MiddleCenter);
+            }
+            else
+            {
+                DrawRpmBar(new Rect(left.x, left.y - 44f, right.xMax - left.x, 36f), player, shiftLight || (limiter && blink));
+                DrawGear(new Vector2(cx, left.y + 46f), GearRadius, gear, gearScale, shiftLight);
+                Title(new Rect(left.x, left.y + 8f, left.width, 54f), speed, 46, Color.white, TextAnchor.MiddleCenter);
+                Text(new Rect(left.x, left.y + 62f, left.width, 18f), "KM/H", 11, UiTheme.TextDim, TextAnchor.MiddleCenter);
+            }
 
-            // Velocidade.
-            Text(new Rect(left.x + 86f, left.y + 14f, left.width - 92f, 40f), Mathf.RoundToInt(player.SpeedMs * 3.6f).ToString(), 34,
-                Color.white, TextAnchor.MiddleCenter);
-            Text(new Rect(left.x + 86f, left.y + 54f, left.width - 92f, 20f), "km/h", 14, new Color(0.75f, 0.75f, 0.78f), TextAnchor.MiddleCenter);
-
-            float x = right.x + 10f;
-            float w = right.width - 20f;
+            float x = right.x + 14f;
+            float w = right.width - 28f;
             if (spec.hasTurbo)
             {
                 // Pressão de largada (injeção programável): vale no two-step e, depois de soltar o
@@ -439,17 +464,19 @@ namespace RachaBrasil.Game
                                  (rs == null || !rs.launched ||
                                   (rs.gear <= 1 && rs.launchedOnTwoStep &&
                                    (spec.launchBoostRampSec >= TuningRules.LaunchBoostRampHoldSec - 0.001f || rs.time < spec.launchBoostRampSec)));
-                // Acima da pressão segura do miolo a junta corre risco: texto e barra em laranja.
+                // Acima da pressão segura do miolo a junta corre risco: número e barra em laranja.
                 bool overSafe = player.BoostOverSafe;
-                Color boostColor = overSafe ? new Color(1f, 0.6f, 0.15f) : new Color(0.35f, 0.8f, 1f);
-                Text(new Rect(x, right.y + 6f, w, 22f), "Turbo " + Seconds(Mathf.Max(0f, player.BoostBar), 2) +
-                    (launchCap ? " · larg." : " bar"), 16, overSafe ? boostColor : new Color(0.6f, 0.9f, 1f), TextAnchor.MiddleLeft);
+                Color boostColor = overSafe ? UiTheme.Orange : UiTheme.Blue;
+                Text(new Rect(x, right.y + 6f, w, 22f), launchCap ? "TURBO · LARG." : "TURBO", 11, UiTheme.TextDim, TextAnchor.MiddleLeft);
+                Title(new Rect(x, right.y + 4f, w, 24f), Seconds(Mathf.Max(0f, player.BoostBar), 2) + " bar", 19, boostColor, TextAnchor.MiddleRight);
                 float maxBoost = Mathf.Max(0.3f, spec.targetBoostBar);
-                Box(new Rect(x, right.y + 30f, w, 8f), new Color(0.16f, 0.16f, 0.18f));
-                Box(new Rect(x, right.y + 30f, w * Mathf.Clamp01(player.BoostBar / maxBoost), 8f), boostColor);
+                var bar = new Rect(x, right.y + 30f, w, 8f);
+                UiSkin.Fill(bar, new Color(1f, 1f, 1f, 0.10f), 4f);
+                float filled = w * Mathf.Clamp01(player.BoostBar / maxBoost);
+                if (filled > 1f) UiSkin.Fill(new Rect(x, bar.y, Mathf.Max(8f, filled), 8f), boostColor, 4f);
                 // Marca da pressão segura do miolo.
                 if (spec.safeBoostBar < maxBoost)
-                    Box(new Rect(x + w * spec.safeBoostBar / maxBoost - 1f, right.y + 26f, 2f, 16f), new Color(1f, 0.35f, 0.25f));
+                    UiSkin.Flat(new Rect(x + w * spec.safeBoostBar / maxBoost - 1f, right.y + 26f, 2f, 16f), new Color(1f, 0.35f, 0.25f));
             }
 
             if (spec.hasTwoStep)
@@ -459,33 +486,95 @@ namespace RachaBrasil.Game
                 bool keyboard = input == null || !input.TouchUiVisible;
                 Text(new Rect(x, right.y + 42f, w, 20f), (keyboard ? "[T] " : "") + "2-step " + Mathf.RoundToInt(spec.twoStepRpm) +
                     " · " + (on ? "LIGADO" : "desligado"), 12,
-                    active ? new Color(1f, 0.6f, 0.15f) : (on ? Color.white : new Color(0.6f, 0.6f, 0.6f)), TextAnchor.MiddleLeft);
+                    active ? UiTheme.Orange : (on ? Color.white : UiTheme.TextFaint), TextAnchor.MiddleLeft);
             }
 
             if (player.launched && player.state != null)
             {
                 float elapsed = player.state.finished ? player.state.finishTime : player.state.ElapsedTime;
-                Text(new Rect(x, right.y + 64f, w, 22f), "Tempo " + Seconds(Mathf.Max(0f, elapsed), 3) + " s", 16, Color.white, TextAnchor.MiddleLeft);
+                Text(new Rect(x, right.y + 64f, w, 22f), "TEMPO", 11, UiTheme.TextDim, TextAnchor.MiddleLeft);
+                Title(new Rect(x, right.y + 62f, w, 24f), Seconds(Mathf.Max(0f, elapsed), 3) + " s", 19, Color.white, TextAnchor.MiddleRight);
             }
             else if (hintShown)
             {
-                // Dica do mecânico: o giro em que este carro, com este pneu, sai melhor (marcado em verde no aro).
+                // Dica do mecânico: o giro em que este carro, com este pneu, sai melhor (marcado em verde).
                 bool close = Mathf.Abs(player.Rpm - launchHintRpm) < 350f;
-                Text(new Rect(x, right.y + 64f, w, 22f), "Largar a ~" + Mathf.RoundToInt(launchHintRpm / 100f) * 100 + " rpm", 15,
-                    close ? new Color(0.4f, 1f, 0.5f) : new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleLeft);
+                Text(new Rect(x, right.y + 64f, w, 22f), "Largar a ~" + Mathf.RoundToInt(launchHintRpm / 100f) * 100 + " rpm", 14,
+                    close ? UiTheme.Green : UiTheme.Yellow, TextAnchor.MiddleLeft);
             }
 
             if (shiftLight && session.Phase == RacePhase.Running && !session.Setup.autoShift && blink)
-                Text(new Rect(right.x - 20f, right.y - 52f, right.width + 40f, 46f), "TROCA!", 40, new Color(0.35f, 0.8f, 1f), TextAnchor.MiddleCenter);
+                Title(new Rect(right.x - 20f, right.y - (tach != null ? 52f : 96f), right.width + 40f, 46f), "TROCA!", 38, UiTheme.Blue, TextAnchor.MiddleCenter);
             if (player.state != null && player.state.wheelSpinning && session.Phase == RacePhase.Running)
-                Text(new Rect(cx - 250f, 100f, 500f, 26f), "PATINANDO!", 20, new Color(1f, 0.8f, 0.2f), TextAnchor.MiddleCenter);
+                Title(new Rect(cx - 250f, 100f, 500f, 26f), "PATINANDO!", 21, UiTheme.Yellow, TextAnchor.MiddleCenter);
+        }
+
+        /// <summary>A marcha num disco escuro com anel aceso: ciano, e dourado com clarão na hora de trocar.</summary>
+        private void DrawGear(Vector2 center, float radius, string gear, float gearScale, bool shiftLight)
+        {
+            Color ring = shiftLight ? UiTheme.Yellow : UiTheme.Blue;
+            UiSkin.Halo(new Rect(center.x - radius * 1.7f, center.y - radius * 1.7f, radius * 3.4f, radius * 3.4f),
+                new Color(ring.r, ring.g, ring.b, shiftLight ? 0.75f : 0.38f));
+            UiSkin.Disc(center, radius, new Color(0.02f, 0.04f, 0.09f, 0.94f));
+            UiSkin.Ring(center, radius, Mathf.Max(3f, radius * 0.085f), ring);
+            Title(new Rect(center.x - radius * 1.5f, center.y - radius * 1.5f, radius * 3f, radius * 3f), gear,
+                Mathf.RoundToInt(radius * 1.16f * gearScale), Color.white, TextAnchor.MiddleCenter);
+        }
+
+        /// <summary>
+        /// Painel digital de série (carro sem o conta-giros de arrancada): o giro numa barra, com a
+        /// faixa vermelha perto do corte, a marca verde do giro de largada e o número ao lado.
+        /// </summary>
+        private void DrawRpmBar(Rect rect, RaceLane player, bool lampOn)
+        {
+            VehicleSpec spec = player.spec;
+            float maxRpm = Mathf.Max(1000f, spec.revLimitRpm);
+
+            // A barra tem um pouco de inércia, como o ponteiro.
+            float now = Time.unscaledTime;
+            float dt = Mathf.Clamp(now - needleTime, 0f, 0.1f);
+            needleTime = now;
+            needleRpm = Mathf.Lerp(needleRpm, player.Rpm, 1f - Mathf.Exp(-30f * dt));
+
+            UiSkin.Glass(rect, rect.height * 0.5f);
+            if (lampOn) UiSkin.Glow(rect, new Color(UiTheme.Blue.r, UiTheme.Blue.g, UiTheme.Blue.b, 0.8f), 18f);
+
+            const float numberWidth = 118f;
+            var track = new Rect(rect.x + 16f, rect.y + rect.height * 0.5f - 6f, rect.width - 32f - numberWidth, 12f);
+            UiSkin.Fill(track, new Color(1f, 1f, 1f, 0.10f), 6f);
+            // Faixa vermelha: os últimos 8% antes do corte de giro.
+            float redFrom = track.x + track.width * RedZoneStart;
+            UiSkin.Fill(new Rect(redFrom, track.y, track.xMax - redFrom, track.height), new Color(1f, 0.25f, 0.20f, 0.45f),
+                new Vector4(0f, 6f, 6f, 0f));
+
+            float t = Mathf.Clamp01(needleRpm / maxRpm);
+            float filled = track.width * t;
+            if (filled > 1f)
+            {
+                Color fill = lampOn ? Color.white : (t >= RedZoneStart ? UiTheme.Red : UiTheme.Blue);
+                UiSkin.Gradient(new Rect(track.x, track.y, Mathf.Max(12f, filled), track.height), fill,
+                    new Color(fill.r * 0.6f, fill.g * 0.6f, fill.b * 0.6f, 1f), 6f);
+            }
+
+            // Marcas de 1000 em 1000 rpm.
+            for (float rpm = 1000f; rpm < maxRpm - 1f; rpm += 1000f)
+                UiSkin.Flat(new Rect(track.x + track.width * rpm / maxRpm - 0.5f, track.y + 2f, 1f, track.height - 4f), new Color(0f, 0f, 0f, 0.45f));
+
+            // Marca verde: o giro bom de largada, enquanto o carro está alinhando.
+            if (launchHintRpm > 0f && !player.launched && player.stage != LaneStage.Burnout)
+                UiSkin.Fill(new Rect(track.x + track.width * Mathf.Clamp01(launchHintRpm / maxRpm) - 2.5f, track.y - 5f, 5f, track.height + 10f),
+                    new Color(0.3f, 1f, 0.4f), 2.5f);
+
+            Title(new Rect(track.xMax + 6f, rect.y, numberWidth - 46f, rect.height), (Mathf.RoundToInt(player.Rpm / 10f) * 10).ToString(), 20,
+                lampOn ? UiTheme.Blue : Color.white, TextAnchor.MiddleRight);
+            Text(new Rect(rect.xMax - 50f, rect.y + 1f, 40f, rect.height), "RPM", 11, UiTheme.TextDim, TextAnchor.MiddleLeft);
         }
 
         /// <summary>
         /// Conta-giros redondo (texturas em <see cref="TachometerArt"/>): shift light na haste, aro,
         /// números de 1000 em 1000, visor digital, marca do giro de largada e o ponteiro.
         /// </summary>
-        private void DrawTachometer(Vector2 center, float radius, RaceLane player, bool lampOn)
+        private void DrawTachometer(Vector2 center, float radius, RaceLane player, bool lampOn, bool darkFace)
         {
             VehicleSpec spec = player.spec;
             int thousands = TachometerArt.ScaleThousands(spec.revLimitRpm);
@@ -505,9 +594,9 @@ namespace RachaBrasil.Game
             if (lampOn) GUI.DrawTexture(Square(lens, radius * 0.70f), TachometerArt.Glow);
             GUI.DrawTexture(Square(lens, radius * TachometerArt.LensRadius), lampOn ? TachometerArt.LensOn : TachometerArt.LensOff);
 
-            GUI.DrawTexture(Square(center, radius), TachometerArt.Face(thousands, spec.revLimitRpm));
+            GUI.DrawTexture(Square(center, radius), TachometerArt.Face(thousands, spec.revLimitRpm, darkFace));
 
-            var ink = new Color(0.07f, 0.07f, 0.08f);
+            Color ink = darkFace ? new Color(0.95f, 0.96f, 0.98f) : new Color(0.07f, 0.07f, 0.08f);
             int numberSize = Mathf.RoundToInt(radius * 0.21f);
             for (int k = 0; k <= thousands; k++)
             {
@@ -516,12 +605,12 @@ namespace RachaBrasil.Game
             }
 
             PlainText(new Rect(center.x - 40f, center.y + radius * 0.22f, 80f, 16f), "x1000 rpm", Mathf.RoundToInt(radius * 0.11f),
-                new Color(0.35f, 0.35f, 0.38f), TextAnchor.MiddleCenter);
+                darkFace ? new Color(0.62f, 0.66f, 0.72f) : new Color(0.35f, 0.35f, 0.38f), TextAnchor.MiddleCenter);
 
             // Visor digital no canto vazio da escala, onde a foto tem a caixinha de ajuste.
             var display = new Rect(center.x + radius * 0.34f, center.y - radius * 0.38f, radius * 0.56f, radius * 0.60f);
-            Box(display, new Color(0.22f, 0.22f, 0.25f));
-            Box(new Rect(display.x + 1f, display.y + 1f, display.width - 2f, display.height - 2f), new Color(0.05f, 0.05f, 0.06f));
+            UiSkin.Fill(display, darkFace ? new Color(0.36f, 0.38f, 0.44f) : new Color(0.22f, 0.22f, 0.25f), 4f);
+            UiSkin.Fill(new Rect(display.x + 1f, display.y + 1f, display.width - 2f, display.height - 2f), new Color(0.03f, 0.04f, 0.06f), 3f);
             PlainText(new Rect(display.x, display.y + 2f, display.width, display.height * 0.4f), "RPM", Mathf.RoundToInt(radius * 0.13f),
                 Color.white, TextAnchor.MiddleCenter);
             PlainText(new Rect(display.x, display.y + display.height * 0.42f, display.width, display.height * 0.5f),
@@ -533,7 +622,7 @@ namespace RachaBrasil.Game
             {
                 float hintAngle = TachometerArt.AngleFor(launchHintRpm, maxRpm);
                 Rotated(center, hintAngle, () =>
-                    Box(new Rect(center.x - radius * 0.03f, center.y - radius, radius * 0.06f, radius * 0.16f), new Color(0.3f, 1f, 0.4f)));
+                    UiSkin.Flat(new Rect(center.x - radius * 0.03f, center.y - radius, radius * 0.06f, radius * 0.16f), new Color(0.3f, 1f, 0.4f)));
             }
 
             float angle = TachometerArt.AngleFor(needleRpm, maxRpm);
@@ -565,18 +654,19 @@ namespace RachaBrasil.Game
 
             RaceLane player = session.Player;
             VehicleSpec spec = player.spec;
-            var bar = new Rect(safeLeft + 22f, 108f, 310f, 20f);
-            Box(new Rect(safeLeft + 12f, 80f, 330f, 58f), new Color(0f, 0f, 0f, 0.6f));
+            var bar = new Rect(safeLeft + 26f, 108f, 302f, 18f);
+            UiSkin.Glass(new Rect(safeLeft + 12f, 80f, 330f, 58f), 12f);
 
-            Box(bar, new Color(0.18f, 0.32f, 0.6f));
             float zoneStart = bar.x + bar.width * spec.tireOptTempMin;
             float zoneEnd = bar.x + bar.width * spec.tireOptTempMax;
-            Box(new Rect(zoneStart, bar.y, zoneEnd - zoneStart, bar.height), new Color(0.2f, 0.8f, 0.3f));
-            Box(new Rect(zoneEnd, bar.y, bar.xMax - zoneEnd, bar.height), new Color(0.85f, 0.2f, 0.15f));
+            UiSkin.Fill(bar, new Color(0.16f, 0.36f, 0.75f), 9f);
+            UiSkin.Fill(new Rect(zoneEnd, bar.y, bar.xMax - zoneEnd, bar.height), new Color(0.88f, 0.22f, 0.17f), new Vector4(0f, 9f, 9f, 0f));
+            UiSkin.Flat(new Rect(zoneStart, bar.y, zoneEnd - zoneStart, bar.height), new Color(0.2f, 0.82f, 0.36f));
+            UiSkin.Stroke(bar, new Color(1f, 1f, 1f, 0.18f), 1f, 9f);
 
             float marker = bar.x + bar.width * Mathf.Clamp01(player.tireTemp01);
-            Box(new Rect(marker - 3f, bar.y - 5f, 6f, bar.height + 10f), Color.white);
-            Box(new Rect(marker - 1f, bar.y - 5f, 2f, bar.height + 10f), Color.black);
+            UiSkin.Fill(new Rect(marker - 4f, bar.y - 5f, 8f, bar.height + 10f), new Color(0f, 0f, 0f, 0.7f), 4f);
+            UiSkin.Fill(new Rect(marker - 2.5f, bar.y - 4f, 5f, bar.height + 8f), Color.white, 2.5f);
 
             string status;
             Color color;
@@ -614,10 +704,11 @@ namespace RachaBrasil.Game
             Color red = new Color(1f, 0.22f, 0.16f);
             Color fill = critical ? (blink ? red : new Color(0.55f, 0.1f, 0.08f)) : orange;
 
-            var bar = new Rect(safeLeft + 22f, 108f, 310f, 20f);
-            Box(new Rect(safeLeft + 12f, 80f, 330f, 58f), new Color(0f, 0f, 0f, 0.6f));
-            Box(bar, new Color(0.18f, 0.18f, 0.2f));
-            Box(new Rect(bar.x, bar.y, bar.width * st.Distress, bar.height), fill);
+            var bar = new Rect(safeLeft + 26f, 108f, 302f, 18f);
+            var plate = new Rect(safeLeft + 12f, 80f, 330f, 58f);
+            UiSkin.Glass(plate, 12f);
+            if (critical) UiSkin.Stroke(plate, new Color(red.r, red.g, red.b, blink ? 0.9f : 0.4f), 2f, 12f);
+            CornerBar(bar, st.Distress, fill);
 
             string part = st.symptomCause.IsGearbox() ? "CÂMBIO" : "MOTOR";
             Text(new Rect(bar.x, bar.y - 25f, bar.width, 20f), part + " · " + st.symptomCause.SymptomLabel(st.symptomLevel), 13,
@@ -635,17 +726,25 @@ namespace RachaBrasil.Game
             float past = player.state.distanceM - player.state.targetDistanceM;
             float remaining = Mathf.Max(0f, session.ShutdownLengthM - past);
 
-            Text(new Rect(cx - 300f, 130f, 600f, 54f), "FREANDO", 46, blink ? Color.white : new Color(1f, 0.3f, 0.2f), TextAnchor.MiddleCenter);
+            Title(new Rect(cx - 300f, 130f, 600f, 54f), "FREANDO", 44, blink ? Color.white : new Color(1f, 0.3f, 0.2f), TextAnchor.MiddleCenter);
             if (player.parachuteRequired && !player.spec.hasParachute && blink)
-                Text(new Rect(cx - 400f, 186f, 800f, 40f), "SEM PARAQUEDAS!", 30, new Color(1f, 0.85f, 0.2f), TextAnchor.MiddleCenter);
+                Title(new Rect(cx - 400f, 186f, 800f, 40f), "SEM PARAQUEDAS!", 30, new Color(1f, 0.85f, 0.2f), TextAnchor.MiddleCenter);
 
             // Quanto resta de área de escape.
-            var bar = new Rect(safeLeft + 22f, 108f, 310f, 14f);
-            Box(new Rect(safeLeft + 12f, 80f, 330f, 52f), new Color(0f, 0f, 0f, 0.6f));
-            Box(bar, new Color(0.16f, 0.16f, 0.18f));
+            var bar = new Rect(safeLeft + 26f, 108f, 302f, 14f);
+            UiSkin.Glass(new Rect(safeLeft + 12f, 80f, 330f, 52f), 12f);
             float fraction = Mathf.Clamp01(remaining / Mathf.Max(1f, session.ShutdownLengthM));
-            Box(new Rect(bar.x, bar.y, bar.width * fraction, bar.height), fraction > 0.3f ? new Color(0.3f, 0.85f, 0.4f) : new Color(1f, 0.3f, 0.2f));
+            CornerBar(bar, fraction, fraction > 0.3f ? new Color(0.3f, 0.85f, 0.4f) : new Color(1f, 0.3f, 0.2f));
             Text(new Rect(bar.x, bar.y - 25f, bar.width, 20f), "ÁREA DE ESCAPE · " + Mathf.RoundToInt(remaining) + " m", 13, Color.white, TextAnchor.MiddleLeft);
+        }
+
+        /// <summary>Barra arredondada das caixas do canto (motor, área de escape).</summary>
+        private static void CornerBar(Rect bar, float value01, Color fill)
+        {
+            float radius = bar.height * 0.5f;
+            UiSkin.Fill(bar, new Color(1f, 1f, 1f, 0.10f), radius);
+            float width = bar.width * Mathf.Clamp01(value01);
+            if (width > 1f) UiSkin.Fill(new Rect(bar.x, bar.y, Mathf.Max(bar.height, width), bar.height), fill, radius);
         }
 
         private void DrawTouchButtons(DragRaceSession session)
@@ -659,27 +758,102 @@ namespace RachaBrasil.Game
             // Depois da largada acelerador e freio são automáticos: os pedais somem.
             bool beforeLaunch = phase == RacePhase.Burnout || phase == RacePhase.Staging || phase == RacePhase.Tree;
             if (beforeLaunch)
-                TouchButton(RaceTouchLayout.Throttle, "ACELERA", input.IsHeld(RaceTouchLayout.Throttle));
+                Pedal(RaceTouchLayout.Throttle, "ACELERADOR", UiTheme.Blue, false, input.IsHeld(RaceTouchLayout.Throttle));
             if (phase == RacePhase.Staging || phase == RacePhase.Tree)
-                TouchButton(RaceTouchLayout.Brake, "FREIO\n(solte para largar)", input.IsHeld(RaceTouchLayout.Brake));
+                Pedal(RaceTouchLayout.Brake, "FREIO · EMBREAGEM\nsolte para largar", UiTheme.Orange, true, input.IsHeld(RaceTouchLayout.Brake));
             if (phase == RacePhase.Running && !session.Setup.autoShift)
-                TouchButton(RaceTouchLayout.Shift, "TROCA", session.Player.ShiftLight);
+                ShiftButton(RaceTouchLayout.Shift, session.Player.ShiftLight, input.IsHeld(RaceTouchLayout.Shift));
             // Carro dando sinal de quebra: o freio volta como "tirar o pé" (desiste e salva o carro).
             RunState st = session.Player.state;
             if (phase == RacePhase.Running && st != null && st.symptomLevel >= 1 && !st.broken && !st.finished &&
                 !session.Player.gaveUp)
-                TouchButton(RaceTouchLayout.Brake, "TIRAR\nO PÉ", st.symptomLevel >= 2);
+                Pedal(RaceTouchLayout.Brake, "TIRAR O PÉ\nsalva o motor", st.symptomLevel >= 2 ? UiTheme.Red : UiTheme.Orange, true,
+                    input.IsHeld(RaceTouchLayout.Brake));
 
             if (phase == RacePhase.Burnout) TouchButton(RaceTouchLayout.Action, "ALINHAR", session.Player.TireInIdealZone);
             else if (phase == RacePhase.Shutdown && session.Player.stage == LaneStage.Done) TouchButton(RaceTouchLayout.Action, "PULAR", false);
         }
 
+        /// <summary>Botão de toque comum (alinhar, pular, 2-step): vidro, e dourado quando é a hora dele.</summary>
         private void TouchButton(Rect normalized, string label, bool highlighted)
         {
             Rect rect = RaceTouchLayout.ToGui(normalized, safeGui);
-            Box(rect, highlighted ? new Color(1f, 0.8f, 0.2f, 0.55f) : new Color(1f, 1f, 1f, 0.18f));
-            Box(new Rect(rect.x, rect.y, rect.width, 3f), new Color(1f, 1f, 1f, 0.55f));
-            Text(rect, label, 18, Color.white, TextAnchor.MiddleCenter);
+            float radius = Mathf.Min(18f, rect.height * 0.3f);
+            if (highlighted)
+            {
+                UiSkin.Glow(rect, new Color(UiTheme.Yellow.r, UiTheme.Yellow.g, UiTheme.Yellow.b, 0.55f), 16f);
+                UiSkin.Gradient(rect, new Color(1f, 0.88f, 0.48f, 0.94f), new Color(0.95f, 0.62f, 0.02f, 0.94f), radius);
+                UiSkin.Stroke(rect, new Color(1f, 0.96f, 0.8f, 0.8f), 1.5f, radius);
+                PlainTitle(rect, label, 20, UiTheme.Dark, TextAnchor.MiddleCenter);
+                return;
+            }
+
+            UiSkin.Glass(rect, radius, 0.62f);
+            UiSkin.Stroke(rect, new Color(0.63f, 0.78f, 1f, 0.45f), 1.5f, radius);
+            Title(rect, label, 20, Color.white, TextAnchor.MiddleCenter);
+        }
+
+        /// <summary>
+        /// Pedal de toque: placa de vidro com anel aceso na cor do pedal e as travessas da sapata no
+        /// meio. O acelerador é alto e estreito, o freio/embreagem é largo. Apertado, acende inteiro.
+        /// </summary>
+        private void Pedal(Rect normalized, string label, Color color, bool wide, bool held)
+        {
+            Rect area = RaceTouchLayout.ToGui(normalized, safeGui);
+            float labelHeight = label.IndexOf('\n') >= 0 ? 40f : 24f;
+            float available = area.height - labelHeight - 6f;
+            float height = Mathf.Min(available, wide ? area.width * 0.62f : area.width * 0.95f);
+            float width = Mathf.Min(area.width, wide ? height * 1.25f : height * 0.70f);
+            var plate = new Rect(area.x + (area.width - width) * 0.5f, area.y + (available - height) * 0.5f + (held ? 3f : 0f), width, height);
+            float radius = Mathf.Min(24f, width * 0.22f);
+
+            UiSkin.Glow(plate, new Color(color.r, color.g, color.b, held ? 0.85f : 0.45f), held ? 20f : 14f);
+            if (!held) UiSkin.Fill(new Rect(plate.x, plate.y + 5f, plate.width, plate.height), new Color(0f, 0f, 0f, 0.45f), radius);
+            UiSkin.Gradient(plate, held ? new Color(color.r * 0.55f, color.g * 0.55f, color.b * 0.55f, 0.92f) : new Color(0.16f, 0.24f, 0.38f, 0.84f),
+                held ? new Color(color.r * 0.22f, color.g * 0.22f, color.b * 0.22f, 0.94f) : new Color(0.04f, 0.06f, 0.12f, 0.88f), radius);
+            UiSkin.Stroke(plate, color, held ? 3.5f : 2.5f, radius);
+            UiSkin.Flat(new Rect(plate.x + radius, plate.y + 3f, plate.width - radius * 2f, 1f), new Color(1f, 1f, 1f, 0.25f));
+
+            // Travessas da sapata do pedal.
+            float inset = width * 0.21f;
+            float top = plate.y + height * 0.16f;
+            float span = height * 0.68f;
+            int bars = Mathf.Clamp(Mathf.RoundToInt(span / 17f), 3, 9);
+            float pitch = span / bars;
+            float thick = pitch * 0.46f;
+            Color lit = held ? Color.white : color;
+            for (int i = 0; i < bars; i++)
+                UiSkin.Fill(new Rect(plate.x + inset, top + i * pitch + (pitch - thick) * 0.5f, width - inset * 2f, thick),
+                    new Color(lit.r, lit.g, lit.b, held ? 0.95f : 0.85f), thick * 0.5f);
+
+            Text(new Rect(area.x - 30f, area.yMax - labelHeight, area.width + 60f, labelHeight), label, 13, Color.white, TextAnchor.MiddleCenter);
+        }
+
+        /// <summary>
+        /// Botão da troca de marcha: redondo e dourado, com a seta para cima. Quando a shift light
+        /// acende ele pulsa com um clarão em volta.
+        /// </summary>
+        private void ShiftButton(Rect normalized, bool shiftNow, bool held)
+        {
+            Rect area = RaceTouchLayout.ToGui(normalized, safeGui);
+            const float labelHeight = 22f;
+            float radius = Mathf.Min(area.width, area.height - labelHeight - 4f) * 0.5f;
+            var center = new Vector2(area.x + area.width * 0.5f, area.y + radius + (held ? 3f : 0f));
+            float pulse = shiftNow ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 18f) : 0f;
+
+            float halo = radius * (shiftNow ? 2.1f + 0.25f * pulse : 1.6f);
+            UiSkin.Halo(new Rect(center.x - halo, center.y - halo, halo * 2f, halo * 2f),
+                new Color(UiTheme.Yellow.r, UiTheme.Yellow.g, UiTheme.Yellow.b, shiftNow ? 0.75f + 0.25f * pulse : 0.40f));
+            if (!held) UiSkin.Disc(new Vector2(center.x, center.y + 6f), radius, new Color(0.45f, 0.27f, 0f, 1f));
+            var face = new Rect(center.x - radius, center.y - radius, radius * 2f, radius * 2f);
+            Color top = shiftNow ? Color.Lerp(new Color(1f, 0.90f, 0.54f, 1f), Color.white, pulse * 0.7f) : new Color(1f, 0.90f, 0.54f, 1f);
+            UiSkin.Gradient(face, top, held ? new Color(0.75f, 0.46f, 0f, 1f) : new Color(0.93f, 0.58f, 0f, 1f), radius);
+            UiSkin.Ring(center, radius, 2f, new Color(1f, 0.97f, 0.82f, 0.85f));
+            UiSkin.Ring(center, radius + 5f, 3f, new Color(UiTheme.Yellow.r, UiTheme.Yellow.g, UiTheme.Yellow.b, shiftNow ? 0.55f + 0.4f * pulse : 0.25f));
+            float arrow = radius * 1.25f;
+            UiSkin.Chevron(new Rect(center.x - arrow * 0.5f, center.y - arrow * 0.56f, arrow, arrow), UiTheme.Dark);
+
+            Text(new Rect(area.x, area.yMax - labelHeight, area.width, labelHeight), "TROCA", 13, Color.white, TextAnchor.MiddleCenter);
         }
 
         // ---------------------------------------------------------------- resultado
@@ -690,14 +864,16 @@ namespace RachaBrasil.Game
             if (result == null) return;
 
             Rect panel = ResultLayout.Panel(virtualWidth, VirtualHeight, safeLeft, safeRight);
-            Box(panel, new Color(0f, 0f, 0f, 0.86f));
-            Box(new Rect(panel.x, panel.y, panel.width, 4f), result.playerWon ? new Color(0.3f, 1f, 0.45f) : new Color(1f, 0.35f, 0.3f));
+            Color mood = result.playerWon ? new Color(0.3f, 1f, 0.45f) : (session.Setup.IsSolo ? UiTheme.Blue : new Color(1f, 0.35f, 0.3f));
+            UiSkin.Glow(panel, new Color(mood.r, mood.g, mood.b, 0.30f), 18f);
+            UiSkin.Glass(panel, 16f, 0.90f);
+            UiSkin.Stroke(panel, new Color(mood.r, mood.g, mood.b, 0.55f), 1.5f, 16f);
 
             Color headlineColor = result.playerWon ? new Color(0.4f, 1f, 0.5f) : (session.Setup.IsSolo ? Color.white : new Color(1f, 0.45f, 0.4f));
             // A manchete entra crescendo e os números principais contam de zero até o valor.
             int headlineSize = Mathf.RoundToInt(30f * (feel != null ? feel.BannerScale : 1f));
             if (headlineSize >= 1)
-                Text(new Rect(panel.x, panel.y + 4f, panel.width, 70f), result.headline, headlineSize, headlineColor, TextAnchor.MiddleCenter);
+                Title(new Rect(panel.x, panel.y + 4f, panel.width, 70f), result.headline, headlineSize, headlineColor, TextAnchor.MiddleCenter);
             float count = feel != null ? feel.Count01 : 1f;
 
             LaneResult mine = result.Player;
@@ -707,8 +883,8 @@ namespace RachaBrasil.Game
             float theirsX = panel.x + panel.width * 0.70f;
             float y = panel.y + 78f;
 
-            Text(new Rect(mineX, y, 220f, 24f), mine.driverName, 17, new Color(0.45f, 0.8f, 1f), TextAnchor.MiddleLeft);
-            if (theirs != null) Text(new Rect(theirsX, y, 220f, 24f), theirs.driverName, 17, new Color(1f, 0.5f, 0.45f), TextAnchor.MiddleLeft);
+            Title(new Rect(mineX, y, 220f, 24f), mine.driverName, 18, UiTheme.Blue, TextAnchor.MiddleLeft);
+            if (theirs != null) Title(new Rect(theirsX, y, 220f, 24f), theirs.driverName, 18, UiTheme.Orange, TextAnchor.MiddleLeft);
             y += 24f;
             Text(new Rect(mineX, y, 220f, 20f), mine.carName, 13, new Color(0.8f, 0.8f, 0.8f), TextAnchor.MiddleLeft);
             if (theirs != null) Text(new Rect(theirsX, y, 220f, 20f), theirs.carName, 13, new Color(0.8f, 0.8f, 0.8f), TextAnchor.MiddleLeft);
@@ -746,9 +922,10 @@ namespace RachaBrasil.Game
         {
             // Na interface ampliada o painel tem a tela inteira de altura: as linhas respiram mais.
             bool large = UiScale.Large;
-            Text(new Rect(labelX, y, mineX - labelX - 8f, 26f), label, large ? 17 : 16, new Color(0.8f, 0.8f, 0.8f), TextAnchor.MiddleLeft);
-            Text(new Rect(mineX, y, 220f, 26f), mine, large ? 20 : 18, Color.white, TextAnchor.MiddleLeft);
-            if (theirs != null) Text(new Rect(theirsX, y, 220f, 26f), theirs, large ? 20 : 18, Color.white, TextAnchor.MiddleLeft);
+            UiSkin.Flat(new Rect(labelX, y - 2f, theirsX + 220f - labelX, 1f), new Color(1f, 1f, 1f, 0.07f));
+            Text(new Rect(labelX, y, mineX - labelX - 8f, 26f), label, large ? 16 : 15, UiTheme.TextDim, TextAnchor.MiddleLeft);
+            Title(new Rect(mineX, y, 220f, 26f), mine, large ? 21 : 19, Color.white, TextAnchor.MiddleLeft);
+            if (theirs != null) Title(new Rect(theirsX, y, 220f, 26f), theirs, large ? 21 : 19, Color.white, TextAnchor.MiddleLeft);
             y += large ? 35f : 30f;
         }
 
@@ -818,68 +995,79 @@ namespace RachaBrasil.Game
 
         private void EnsureStyles()
         {
-            if (pixel == null)
-            {
-                pixel = new Texture2D(1, 1, TextureFormat.RGBA32, false);
-                pixel.SetPixel(0, 0, Color.white);
-                pixel.Apply();
-                pixel.hideFlags = HideFlags.HideAndDontSave;
-            }
-
             if (labelStyle == null)
             {
                 labelStyle = new GUIStyle(GUI.skin.label);
                 UiFonts.Apply(labelStyle, true);
                 labelStyle.wordWrap = true;
                 labelStyle.richText = false;
+                labelStyle.clipping = TextClipping.Overflow;
+                labelStyle.padding = new RectOffset(0, 0, 0, 0);
+
+                displayStyle = new GUIStyle(labelStyle);
+                UiFonts.ApplyDisplay(displayStyle);
             }
         }
 
-        private void Box(Rect rect, Color color)
+        /// <summary>Luz do pinheirinho: redonda, com clarão em volta quando acesa.</summary>
+        private static void Bulb(float cx, float cy, float radius, Color color, bool on)
         {
-            if (rect.width <= 0f || rect.height <= 0f) return;
-            Color previous = GUI.color;
-            GUI.color = color;
-            GUI.DrawTexture(rect, pixel);
-            GUI.color = previous;
-        }
-
-        private void Bulb(float cx, float cy, float radius, Color color)
-        {
-            // "Círculo" em três retângulos: combina com o resto do painel em pixel.
-            Box(new Rect(cx - radius, cy - radius * 0.5f, radius * 2f, radius), color);
-            Box(new Rect(cx - radius * 0.5f, cy - radius, radius, radius * 2f), color);
-            Box(new Rect(cx - radius * 0.8f, cy - radius * 0.8f, radius * 1.6f, radius * 1.6f), color);
+            var center = new Vector2(cx, cy);
+            if (on) UiSkin.Halo(new Rect(cx - radius * 2.6f, cy - radius * 2.6f, radius * 5.2f, radius * 5.2f), new Color(color.r, color.g, color.b, 0.85f));
+            UiSkin.Disc(center, radius, on ? color : new Color(0.13f, 0.15f, 0.20f));
+            if (on) UiSkin.Disc(new Vector2(cx - radius * 0.28f, cy - radius * 0.30f), radius * 0.34f, new Color(1f, 1f, 1f, 0.55f));
+            else UiSkin.Ring(center, radius, 1f, new Color(1f, 1f, 1f, 0.10f));
         }
 
         /// <summary>Texto sem sombra (no mostrador branco do conta-giros).</summary>
         private void PlainText(Rect rect, string text, int size, Color color, TextAnchor anchor)
         {
-            if (string.IsNullOrEmpty(text)) return;
-            labelStyle.fontSize = size;
-            labelStyle.alignment = anchor;
-            Color previous = GUI.color;
-            GUI.color = color;
-            GUI.Label(rect, text, labelStyle);
-            GUI.color = previous;
+            Draw(displayStyle, UiFonts.Scaled(size, true), rect, text, color, anchor, false);
         }
 
+        /// <summary>Texto comum, com sombra para ficar legível por cima da pista.</summary>
         private void Text(Rect rect, string text, int size, Color color, TextAnchor anchor)
         {
-            if (string.IsNullOrEmpty(text)) return;
-            labelStyle.fontSize = size;
-            labelStyle.alignment = anchor;
+            Draw(labelStyle, UiFonts.Scaled(size, false), rect, text, color, anchor, true);
+        }
+
+        /// <summary>Título ou número: fonte condensada e inclinada, com sombra.</summary>
+        private void Title(Rect rect, string text, int size, Color color, TextAnchor anchor)
+        {
+            Draw(displayStyle, UiFonts.Scaled(size, true), rect, text, color, anchor, true);
+        }
+
+        /// <summary>Título sem sombra (texto escuro em cima de botão dourado).</summary>
+        private void PlainTitle(Rect rect, string text, int size, Color color, TextAnchor anchor)
+        {
+            Draw(displayStyle, UiFonts.Scaled(size, true), rect, text, color, anchor, false);
+        }
+
+        private float DisplayWidth(string text, int size)
+        {
+            displayStyle.fontSize = UiFonts.Scaled(size, true);
+            displayStyle.wordWrap = false;
+            float width = displayStyle.CalcSize(new GUIContent(text)).x;
+            displayStyle.wordWrap = true;
+            return width;
+        }
+
+        private static void Draw(GUIStyle style, int size, Rect rect, string text, Color color, TextAnchor anchor, bool shadow)
+        {
+            if (string.IsNullOrEmpty(text) || size < 1) return;
+            style.fontSize = size;
+            style.alignment = anchor;
             Color previous = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, color.a * 0.85f);
-            GUI.Label(new Rect(rect.x + 1.5f, rect.y + 1.5f, rect.width, rect.height), text, labelStyle);
+            if (shadow)
+            {
+                GUI.color = new Color(0f, 0f, 0f, color.a * 0.85f);
+                GUI.Label(new Rect(rect.x + 1.5f, rect.y + 1.5f, rect.width, rect.height), text, style);
+            }
+
             GUI.color = color;
-            GUI.Label(rect, text, labelStyle);
+            GUI.Label(rect, text, style);
             GUI.color = previous;
         }
 
-        private void OnDestroy()
-        {
-            if (pixel != null) Destroy(pixel);
-        }
     }
 }

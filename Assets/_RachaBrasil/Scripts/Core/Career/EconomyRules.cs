@@ -21,6 +21,12 @@ namespace RachaBrasil.Career
         /// <summary>Pintura do carro inteiro na funilaria (carreira; no modo livre é de graça).</summary>
         public const int PaintJobPrice = 1200;
 
+        /// <summary>Conta-giros de arrancada com shift light, instalado (carreira; no modo livre é de graça).</summary>
+        public const int TachPrice = 900;
+
+        /// <summary>Trocar só o mostrador (claro por escuro ou o contrário) de um conta-giros já instalado.</summary>
+        public const int TachFaceSwapPrice = 250;
+
         /// <summary>Acerto do preparador: o mais barato (carro fraco e simples) e o mais caro.</summary>
         public const int PreparerMinPrice = 1000;
         public const int PreparerMaxPrice = 20000;

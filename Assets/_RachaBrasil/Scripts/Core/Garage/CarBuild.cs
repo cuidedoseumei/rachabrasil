@@ -38,6 +38,9 @@ namespace RachaBrasil.Garage
         /// <summary>Cor escolhida pelo jogador (id de <see cref="CarPaints"/>); vazio = cor de fábrica.</summary>
         public string paintId = "";
 
+        /// <summary>Conta-giros de arrancada montado (id de <see cref="CarTachs"/>); vazio = painel de série.</summary>
+        public string tachId = "";
+
         /// <summary>A cor com que o carro é desenhado: a escolhida ou a de fábrica do modelo.</summary>
         public Color PaintColor
         {
@@ -253,7 +256,8 @@ namespace RachaBrasil.Garage
                 instanceId = instanceId,
                 fuel = fuel,
                 tune = tune.Clone(),
-                paintId = paintId
+                paintId = paintId,
+                tachId = tachId
             };
             for (int i = 0; i < parts.Length; i++)
                 copy.parts[i] = parts[i] != null ? parts[i].Clone() : null;

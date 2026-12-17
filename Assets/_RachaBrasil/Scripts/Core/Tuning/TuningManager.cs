@@ -1057,6 +1057,42 @@ namespace RachaBrasil.Tuning
         }
 
         // =====================================================================
+        //  CONTA-GIROS
+        // =====================================================================
+
+        /// <summary>
+        /// Quanto custa deixar o carro com este conta-giros (id de <c>CarTachs</c>): de graça no modo
+        /// livre e para tirar; na carreira, o preço do instrumento, ou só o do mostrador se o carro
+        /// já tem um conta-giros.
+        /// </summary>
+        public int TachCost(string tachId)
+        {
+            if (IsSandbox || CarTachs.Find(tachId) == null) return 0;
+            return CarTachs.Find(Build.tachId) != null ? EconomyRules.TachFaceSwapPrice : EconomyRules.TachPrice;
+        }
+
+        /// <summary>Instala o conta-giros (vazio = volta ao painel de série).</summary>
+        public bool InstallTach(string tachId, out string reason)
+        {
+            reason = null;
+            if (!string.IsNullOrEmpty(tachId) && CarTachs.Find(tachId) == null)
+            {
+                reason = "Conta-giros desconhecido.";
+                return false;
+            }
+
+            if ((tachId ?? "") == (Build.tachId ?? ""))
+            {
+                reason = "O carro já está com este painel.";
+                return false;
+            }
+
+            if (!Pay(TachCost(tachId), out reason)) return false;
+            Build.tachId = tachId ?? "";
+            return true;
+        }
+
+        // =====================================================================
         //  REPARO
         // =====================================================================
 

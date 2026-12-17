@@ -35,8 +35,9 @@ namespace RachaBrasil.Game
 
             // Faixa do título: alta no computador; no celular, uma linha só, com o lema à direita.
             float bar = large ? 66f : 150f;
-            Ui.Box(new Rect(0f, 0f, Ui.Width, bar), UiTheme.PanelDark);
-            Ui.Box(new Rect(0f, bar, Ui.Width, 4f), UiTheme.Yellow);
+            UiSkin.Gradient(new Rect(0f, 0f, Ui.Width, bar), new Color(0.07f, 0.105f, 0.19f, 0.85f), new Color(0.03f, 0.05f, 0.10f, 0.92f), 0f);
+            Ui.Flat(new Rect(0f, bar, Ui.Width, 2f), UiTheme.WithAlpha(UiTheme.Blue, 0.75f));
+            UiSkin.Gradient(new Rect(0f, bar + 2f, Ui.Width, 12f), UiTheme.WithAlpha(UiTheme.Blue, 0.16f), Color.clear, 0f);
             if (large)
             {
                 Ui.Label(new Rect(left, 4f, 460f, 58f), "RACHA BRASIL", 44, UiTheme.Yellow);
@@ -45,6 +46,7 @@ namespace RachaBrasil.Game
             }
             else
             {
+                Ui.Label(new Rect(left + 3f, 26f, 760f, 76f), "RACHA BRASIL", 62, new Color(0f, 0f, 0f, 0.55f));
                 Ui.Label(new Rect(left, 22f, 760f, 76f), "RACHA BRASIL", 62, UiTheme.Yellow);
                 Ui.Label(new Rect(left + 4f, 98f, 760f, 30f), "ARRANCADA · 201 m e 402 m · DO CARRO DE RUA AO BÓLIDO", 16, UiTheme.TextDim);
             }
@@ -97,8 +99,9 @@ namespace RachaBrasil.Game
             {
                 var panel = new Rect(showX, top, showWidth, large ? y + height - top : 380f);
                 Ui.Panel(panel);
-                Ui.Box(new Rect(panel.x, panel.yMax - 96f, panel.width, 96f), UiTheme.PanelDark);
-                Ui.Box(new Rect(panel.x, panel.yMax - 100f, panel.width, 4f), new Color(1f, 1f, 1f, 0.12f));
+                UiSkin.Fill(new Rect(panel.x + 1f, panel.yMax - 96f, panel.width - 2f, 95f), new Color(0.02f, 0.035f, 0.075f, 0.85f),
+                    new Vector4(0f, 0f, UiSkin.Radius, UiSkin.Radius));
+                Ui.Flat(new Rect(panel.x + 1f, panel.yMax - 97f, panel.width - 2f, 1f), UiTheme.Line);
                 UiWidgets.DrawCar(Ui, new Rect(panel.x + 30f, panel.y + 40f, panel.width - 60f, panel.height - 150f), showcase, false, showcasePaint);
                 Ui.Label(new Rect(panel.x + 20f, panel.yMax - 90f, panel.width - 40f, 34f), showcase.NameWithYear, 24, UiTheme.Text);
                 Ui.Label(new Rect(panel.x + 20f, panel.yMax - 56f, panel.width - 40f, 22f), UiWidgets.FactoryLine(showcase), 14,

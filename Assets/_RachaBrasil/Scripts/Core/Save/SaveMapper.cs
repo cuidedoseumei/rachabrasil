@@ -34,7 +34,8 @@ namespace RachaBrasil.Save
                 finalDrive = build.tune.finalDrive,
                 tirePressurePsi = build.tune.tirePressurePsi,
                 ecu = build.tune.ecu != null ? build.tune.ecu.Clone() : null,
-                paintId = build.paintId ?? ""
+                paintId = build.paintId ?? "",
+                tachId = build.tachId ?? ""
             };
 
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
@@ -61,6 +62,7 @@ namespace RachaBrasil.Save
             CarBuild build = CarBuild.CreateStock(car, database);
             if (!string.IsNullOrEmpty(saved.instanceId)) build.instanceId = saved.instanceId;
             build.paintId = CarPaints.Find(saved.paintId) != null ? saved.paintId : "";
+            build.tachId = CarTachs.Find(saved.tachId) != null ? saved.tachId : "";
 
             bool hasTurbo = false;
             bool hasParachute = false;

@@ -50,6 +50,9 @@ namespace RachaBrasil.Game
         private static readonly Color Silver = new Color32(150, 152, 160, 255);
         private static readonly Color FaceWhite = new Color32(246, 246, 242, 255);
         private static readonly Color TickBlack = new Color32(18, 18, 20, 255);
+        private static readonly Color FaceBlack = new Color32(12, 13, 17, 255);
+        private static readonly Color FaceBlackCenter = new Color32(34, 37, 46, 255);
+        private static readonly Color TickWhite = new Color32(240, 242, 246, 255);
         private static readonly Color RedZone = new Color32(214, 34, 30, 255);
         private static readonly Color NeedleRed = new Color32(236, 40, 28, 255);
         private static readonly Color NeedleDark = new Color32(150, 18, 14, 255);
@@ -83,12 +86,13 @@ namespace RachaBrasil.Game
         // =====================================================================
 
         /// <summary>Aro e mostrador, com os traços e a faixa vermelha a partir do corte de giro.</summary>
-        public static Texture2D Face(int thousands, float redlineRpm)
+        /// <param name="dark">Mostrador preto com traços brancos (falso = branco com traços pretos).</param>
+        public static Texture2D Face(int thousands, float redlineRpm, bool dark = false)
         {
             float maxRpm = thousands * 1000f;
             float redline = Mathf.Round(Mathf.Clamp(redlineRpm, 1000f, maxRpm) / 100f) * 100f;
-            string key = "face_" + thousands + "_" + Mathf.RoundToInt(redline);
-            return Get(key, 384, 384, 3, (x, y) => FaceSample(x * 2f - 1f, y * 2f - 1f, maxRpm, redline));
+            string key = "face_" + thousands + "_" + Mathf.RoundToInt(redline) + (dark ? "_escuro" : "");
+            return Get(key, 384, 384, 3, (x, y) => FaceSample(x * 2f - 1f, y * 2f - 1f, maxRpm, redline, dark));
         }
 
         /// <summary>Ponteiro apontando para cima: ponta no topo da textura, centro de giro a <see cref="NeedleTip"/> dela.</summary>
@@ -127,7 +131,7 @@ namespace RachaBrasil.Game
 
         // ---------------------------------------------------------------- formas
 
-        private static Color FaceSample(float u, float v, float maxRpm, float redline)
+        private static Color FaceSample(float u, float v, float maxRpm, float redline, bool dark)
         {
             float d = Mathf.Sqrt(u * u + v * v);
             if (d > 1f) return Clear;
@@ -142,8 +146,9 @@ namespace RachaBrasil.Game
 
             if (d > FaceRadius) return Color.Lerp(Silver, Color.white, Mathf.Clamp01(-v) * 0.5f);
 
-            // Mostrador branco, escurecendo de leve perto do aro.
-            Color color = FaceWhite * (1f - 0.11f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, FaceRadius, d)));
+            // Mostrador branco, escurecendo de leve perto do aro; o escuro clareia de leve no meio.
+            float edge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, FaceRadius, d));
+            Color color = dark ? Color.Lerp(FaceBlackCenter, FaceBlack, Mathf.Clamp01(d / FaceRadius)) : FaceWhite * (1f - 0.11f * edge);
             color.a = 1f;
 
             float theta = Mathf.Atan2(u, -v) * Mathf.Rad2Deg;
@@ -159,7 +164,7 @@ namespace RachaBrasil.Game
             bool major = tick % 5 == 0; // um traço grande a cada 1000 rpm
             float inner = major ? 0.68f : 0.755f;
             float halfWidth = major ? 0.017f : 0.0075f;
-            if (d >= inner && d <= 0.83f && across <= halfWidth) color = TickBlack;
+            if (d >= inner && d <= 0.83f && across <= halfWidth) color = dark ? TickWhite : TickBlack;
             return color;
         }
 
