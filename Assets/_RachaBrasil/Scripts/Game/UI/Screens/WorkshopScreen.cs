@@ -288,7 +288,9 @@ namespace RachaBrasil.Game
             // avisos lá embaixo não ficarem com menos de uma caixa à vista.
             bool twoPreviews = paintPreview != null && paintPreview != build.paintId &&
                                tachPreview != null && tachPreview != build.tachId;
-            float carBox = twoPreviews ? 52f : 78f;
+            // No celular a tela virtual é mais baixa (540): o quadro do carro e as linhas encolhem.
+            bool compact = rect.height < 520f;
+            float carBox = twoPreviews || compact ? 52f : 78f;
             Ui.Box(new Rect(inner.x, y, w, carBox), UiTheme.PanelDark);
             // Na carreira as setas só mostram a cor; a funilaria cobra no PINTAR.
             string shownPaint = paintPreview ?? build.paintId;
@@ -298,25 +300,60 @@ namespace RachaBrasil.Game
             y += DrawPaint(new Rect(inner.x, y, w, 30f), shownPaint);
             y += DrawTach(new Rect(inner.x, y, w, 30f), tachPreview ?? build.tachId);
 
+
+            // Do resumo de potência até os avisos. Se sobrar pouco espaço para os avisos (tela baixa do
+            // celular, prévia de pintura aberta), o bloco inteiro rola junto em vez de sumir atrás do botão.
+            float buttonY = rect.yMax - 58f;
+            float available = buttonY - 8f - y;
+            float fixedHeight = SummaryBodyHeight(summary, compact);
+            if (available - fixedHeight >= 56f)
+            {
+                float end = DrawSummaryBody(summary, inner.x, y, w, compact);
+                DrawWarnings(summary.warnings, new Rect(inner.x, end, w, buttonY - 8f - end), true);
+            }
+            else
+            {
+                float total = fixedHeight + WarningsHeight(summary.warnings, w);
+                Ui.BeginScroll(new Rect(inner.x, y, w, available), ref warningScroll, total);
+                float end = DrawSummaryBody(summary, 0f, 0f, w - 8f, compact);
+                DrawWarnings(summary.warnings, new Rect(0f, end, w, total - end), false);
+                Ui.EndScroll();
+            }
+
+            if (Ui.Button(new Rect(inner.x, buttonY, w, 46f), "DINAMÔMETRO", ButtonKind.Primary, true, 17, UiIcon.Gauge))
+                App.Push(new DynoScreen(build, workshop.ReferenceTrack, workshop.IsSandbox ? "Modo livre" : "Carreira"));
+        }
+
+        private static float SummaryBodyHeight(PerformanceSummary summary, bool compact)
+        {
+            float row = compact ? 19f : 21f;
+            bool likely = summary.breakdown.totalRisk >= 0.03f && summary.breakdown.mostLikelyFailure != FailureType.None;
+            return row * 6f + 10f + 20f + 38f + 22f + 12f + (likely ? 18f : 0f) + 6f;
+        }
+
+        /// <summary>Potência, pista de referência, previsão e risco. Retorna o y do fim.</summary>
+        private float DrawSummaryBody(PerformanceSummary summary, float x, float y, float w, bool compact)
+        {
+            float row = compact ? 19f : 21f;
             DynoResult dyno = summary.dyno;
-            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Potência",
+            UiWidgets.Stat(Ui, new Rect(x, y, w, row), "Potência",
                 Mathf.RoundToInt(dyno.peakPowerCv) + " cv a " + Mathf.RoundToInt(dyno.peakPowerRpm / 50f) * 50 + " rpm", UiTheme.Text, 14);
-            y += 21f;
-            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Torque",
+            y += row;
+            UiWidgets.Stat(Ui, new Rect(x, y, w, row), "Torque",
                 Num(dyno.peakTorqueKgfm, 1) + " kgfm a " + Mathf.RoundToInt(dyno.peakTorqueRpm / 50f) * 50 + " rpm", UiTheme.Text, 14);
-            y += 21f;
-            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Peso / tração",
+            y += row;
+            UiWidgets.Stat(Ui, new Rect(x, y, w, row), "Peso / tração",
                 Mathf.RoundToInt(summary.spec.massKg) + " kg · " + build.car.Drivetrain.ToLabel(), UiTheme.Text, 14);
-            y += 21f;
-            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Categoria",
+            y += row;
+            UiWidgets.Stat(Ui, new Rect(x, y, w, row), "Categoria",
                 CategoryRules.HasOfficialCategory(build) ? CategoryRules.Classify(build).ToString() : "Só No Prep", UiTheme.Blue, 14);
-            y += 27f;
+            y += row + 6f;
 
             // ---- pista de referência
             TrackData track = workshop.ReferenceTrack;
-            Ui.Label(new Rect(inner.x, y, w, 18f), "PISTA DE REFERÊNCIA", 11, UiTheme.Yellow);
+            Ui.Label(new Rect(x, y, w, 18f), "PISTA DE REFERÊNCIA", 11, UiTheme.Yellow);
             y += 20f;
-            int step = Ui.Stepper(new Rect(inner.x, y, w - 86f, 32f), track.displayName, true, 13);
+            int step = Ui.Stepper(new Rect(x, y, w - 86f, 32f), track.displayName, true, 13);
             if (step != 0)
             {
                 int index = Database.tracks.IndexOf(track);
@@ -325,64 +362,69 @@ namespace RachaBrasil.Game
             }
 
             bool both = track.DistanceCount > 1;
-            if (Ui.Button(new Rect(inner.xMax - 80f, y, 80f, 32f), workshop.ReferenceDistance.ToLabel(), ButtonKind.Normal, both, 13))
+            if (Ui.Button(new Rect(x + w - 80f, y, 80f, 32f), workshop.ReferenceDistance.ToLabel(), ButtonKind.Normal, both, 13))
                 workshop.SetReference(track, track.NextDistance(workshop.ReferenceDistance));
             y += 38f;
 
             RunResult run = summary.predictedRun;
-            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Tempo previsto",
+            UiWidgets.Stat(Ui, new Rect(x, y, w, row), "Tempo previsto",
                 run.finished ? Num(run.elapsedTime, 3) + " s" : "não completa", run.finished ? UiTheme.Text : UiTheme.Red, 15);
-            y += 21f;
-            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "60 pés / final",
+            y += row;
+            UiWidgets.Stat(Ui, new Rect(x, y, w, row), "60 pés / final",
                 run.finished ? Num(run.time60ft, 3) + " s · " + Num(run.trapSpeedKmh, 0) + " km/h" : "—", UiTheme.Text, 14);
-            y += 25f;
+            y += row + 4f;
 
             // ---- risco
             float risk = summary.breakdown.totalRisk;
             Color riskColor = UiWidgets.RiskColor(risk);
-            Ui.Label(new Rect(inner.x, y, w * 0.6f, 20f), "Risco de quebra por puxada", 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
-            Ui.Label(new Rect(inner.x, y, w, 20f), UiWidgets.Percent(risk), 15, riskColor, TextAnchor.MiddleRight);
+            Ui.Label(new Rect(x, y, w * 0.6f, 20f), "Risco de quebra por puxada", 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+            Ui.Label(new Rect(x, y, w, 20f), UiWidgets.Percent(risk), 15, riskColor, TextAnchor.MiddleRight);
             y += 22f;
-            Ui.Bar(new Rect(inner.x, y, w, 8f), Mathf.Sqrt(Mathf.Clamp01(risk)), riskColor);
+            Ui.Bar(new Rect(x, y, w, 8f), Mathf.Sqrt(Mathf.Clamp01(risk)), riskColor);
             y += 12f;
             if (risk >= 0.03f && summary.breakdown.mostLikelyFailure != FailureType.None)
             {
-                Ui.Label(new Rect(inner.x, y, w, 18f), "Mais provável: " + summary.breakdown.mostLikelyFailure.ToLabel(), 12, riskColor,
+                Ui.Label(new Rect(x, y, w, 18f), "Mais provável: " + summary.breakdown.mostLikelyFailure.ToLabel(), 12, riskColor,
                     TextAnchor.MiddleLeft, false);
                 y += 18f;
             }
 
-            y += 6f;
+            return y + 6f;
+        }
 
-            // ---- avisos
-            float buttonY = rect.yMax - 58f;
-            var warningsView = new Rect(inner.x, y, w, buttonY - y - 8f);
-            List<BuildWarning> warnings = summary.warnings;
-            if (warningsView.height > 30f)
+        private float WarningsHeight(List<BuildWarning> warnings, float w)
+        {
+            if (warnings.Count == 0) return 30f;
+            float total = 0f;
+            for (int i = 0; i < warnings.Count; i++) total += Ui.TextHeight(warnings[i].message, 12, w - 26f, false) + 14f;
+            return total;
+        }
+
+        /// <summary>Avisos do conjunto; com <paramref name="scroll"/> rolam dentro do retângulo.</summary>
+        private void DrawWarnings(List<BuildWarning> warnings, Rect view, bool scroll)
+        {
+            float w = view.width;
+            if (scroll)
             {
-                float total = 0f;
-                for (int i = 0; i < warnings.Count; i++) total += Ui.TextHeight(warnings[i].message, 12, w - 26f, false) + 14f;
-                if (warnings.Count == 0) total = 30f;
-
-                Ui.BeginScroll(warningsView, ref warningScroll, total);
-                float wy = 0f;
-                if (warnings.Count == 0)
-                    Ui.Label(new Rect(0f, 0f, w, 26f), "Nenhum aviso: o conjunto está coerente.", 12, UiTheme.Green, TextAnchor.MiddleLeft, false);
-                for (int i = 0; i < warnings.Count; i++)
-                {
-                    float height = Ui.TextHeight(warnings[i].message, 12, w - 26f, false) + 8f;
-                    Color color = UiWidgets.SeverityColor(warnings[i].severity);
-                    Ui.Box(new Rect(0f, wy, w - 8f, height), UiTheme.PanelDark);
-                    Ui.Box(new Rect(0f, wy, 4f, height), color);
-                    Ui.Label(new Rect(10f, wy + 4f, w - 26f, height - 8f), warnings[i].message, 12, color, TextAnchor.UpperLeft, false);
-                    wy += height + 6f;
-                }
-
-                Ui.EndScroll();
+                if (view.height <= 30f) return;
+                Ui.BeginScroll(view, ref warningScroll, WarningsHeight(warnings, w));
             }
 
-            if (Ui.Button(new Rect(inner.x, buttonY, w, 46f), "DINAMÔMETRO", ButtonKind.Primary, true, 17, UiIcon.Gauge))
-                App.Push(new DynoScreen(build, workshop.ReferenceTrack, workshop.IsSandbox ? "Modo livre" : "Carreira"));
+            float ox = scroll ? 0f : view.x;
+            float wy = scroll ? 0f : view.y;
+            if (warnings.Count == 0)
+                Ui.Label(new Rect(ox, wy, w, 26f), "Nenhum aviso: o conjunto está coerente.", 12, UiTheme.Green, TextAnchor.MiddleLeft, false);
+            for (int i = 0; i < warnings.Count; i++)
+            {
+                float height = Ui.TextHeight(warnings[i].message, 12, w - 26f, false) + 8f;
+                Color color = UiWidgets.SeverityColor(warnings[i].severity);
+                Ui.Box(new Rect(ox, wy, w - 8f, height), UiTheme.PanelDark);
+                Ui.Box(new Rect(ox, wy, 4f, height), color);
+                Ui.Label(new Rect(ox + 10f, wy + 4f, w - 26f, height - 8f), warnings[i].message, 12, color, TextAnchor.UpperLeft, false);
+                wy += height + 6f;
+            }
+
+            if (scroll) Ui.EndScroll();
         }
 
         // =====================================================================
@@ -407,7 +449,7 @@ namespace RachaBrasil.Game
                     SelectSlot(chipGroup.Slots()[0]);
                 Ui.Icon(new Rect(chip.x + (chip.width - 24f) * 0.5f, chip.y + 5f, 24f, 24f), GroupIcon(chipGroup),
                     current ? UiTheme.Yellow : UiTheme.TextDim);
-                Ui.Label(new Rect(chip.x + 2f, chip.y + 30f, chip.width - 4f, 18f), GroupChipName(chipGroup), chip.width < 110f ? 11 : 12,
+                Ui.LabelLine(new Rect(chip.x + 2f, chip.y + 30f, chip.width - 4f, 18f), GroupChipName(chipGroup), chip.width < 110f ? 11 : 12,
                     UiTheme.Text, TextAnchor.MiddleCenter);
                 DrawConditionBar(chip, WorstCondition(chipGroup.Slots()));
             }
@@ -420,7 +462,7 @@ namespace RachaBrasil.Game
                 PartSlot chipSlot = slots[i];
                 var chip = new Rect(rect.x + i * (slotWidth + gap), slotY, slotWidth, chipHeight);
                 if (Ui.Button(chip, chipSlot.ToLabel().ToUpperInvariant(), chipSlot == slot ? ButtonKind.Selected : ButtonKind.Quiet, true,
-                        chip.width < 150f ? 11 : 13))
+                        chip.width < 80f ? 10 : chip.width < 150f ? 11 : 13))
                     SelectSlot(chipSlot);
                 DrawConditionBar(chip, build.GetInstalled(chipSlot) != null ? build.GetCondition(chipSlot) : 1f);
             }
@@ -1393,18 +1435,19 @@ namespace RachaBrasil.Game
             Ui.Box(rect, limits.HasEcu ? new Color(0.20f, 0.10f, 0.10f, 1f) : UiTheme.Panel);
             Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), limits.HasEcu ? UiTheme.Red : UiTheme.Line);
             const float mapsWidth = 220f;
-            const float preparerWidth = 300f;
+            float preparerWidth = Mathf.Min(300f, rect.width * 0.38f);
             float textWidth = rect.width - (limits.HasEcu ? mapsWidth + preparerWidth + 36f : 300f);
             if (limits.HasEcu)
             {
                 EcuMap ecu = workshop.Ecu;
-                Ui.Label(new Rect(rect.x + 18f, rect.y + 6f, textWidth, 24f), "INJEÇÃO PROGRAMÁVEL", 16, UiTheme.Text);
-                Ui.Label(new Rect(rect.x + 18f, rect.y + 30f, textWidth, 24f),
-                    PreparerOffer.MapState(workshop) + " " +
-                    (limits.HasAdvancedEcu
+                Ui.LabelLine(new Rect(rect.x + 18f, rect.y + 6f, textWidth, 24f), "INJEÇÃO PROGRAMÁVEL", 16, UiTheme.Text);
+                // Na tela estreita do celular só cabe o estado do mapa; a lista do que a injeção faz fica para a tela larga.
+                string about = PreparerOffer.MapState(workshop);
+                if (textWidth >= 420f)
+                    about += " " + (limits.HasAdvancedEcu
                         ? "Injeção, ignição, 2-step, compensações por tempo, pressão por marcha e shift light."
-                        : "Injeção, ignição, 2-step, pressão de largada e shift light."), 12, UiTheme.TextDim, TextAnchor.MiddleLeft,
-                    false);
+                        : "Injeção, ignição, 2-step, pressão de largada e shift light.");
+                Ui.LabelLine(new Rect(rect.x + 18f, rect.y + 30f, textWidth, 24f), about, 12, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
                 if (Ui.Button(new Rect(rect.xMax - mapsWidth - preparerWidth - 20f, rect.y + 7f, preparerWidth, rect.height - 14f),
                         PreparerOffer.ButtonLabel(workshop), ButtonKind.Normal, PreparerOffer.Available(workshop), 13))
                     PreparerOffer.Open(App, workshop);

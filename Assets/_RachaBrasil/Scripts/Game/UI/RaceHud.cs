@@ -293,7 +293,11 @@ namespace RachaBrasil.Game
             // Fica no canto superior direito, fora do caminho dos carros.
             ChristmasTree tree = session.Tree;
             float cx = virtualWidth - safeRight - 74f;
-            const float top = 112f;
+            // Com os botões de toque, o TROCA aparece nessa coluna assim que o carro larga: o painel das
+            // luzes fica à esquerda dele para um não cobrir o outro.
+            if (input != null && input.TouchUiVisible)
+                cx = safeLeft + RaceTouchLayout.Shift.x * (virtualWidth - safeLeft - safeRight) - 72f;
+            float top = input != null && input.TouchUiVisible ? 122f : 112f;
 
             if (tree.Mode == TreeMode.Lanterna)
             {

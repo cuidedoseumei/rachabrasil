@@ -52,8 +52,7 @@ namespace RachaBrasil.Physics
                         " km/h: o paraquedas é obrigatório. O seu abre sozinho depois da chegada.")
                     : new BuildWarning(BuildWarningType.ParaquedasObrigatorio, WarningSeverity.Critico,
                         "Velocidade final prevista de " + F0(run.trapSpeedKmh) +
-                        " km/h e o carro está sem paraquedas: só no freio ele não para na área de escape. " +
-                        "Instale um paraquedas na oficina."));
+                        " km/h e o carro está sem paraquedas: só no freio ele não para na área de escape."));
             }
 
             return summary;
@@ -86,21 +85,18 @@ namespace RachaBrasil.Physics
                         : "só enche a " + F0(fullBoostRpm) + " rpm (corte em " + F0(s.revLimitRpm) + ")";
                     warnings.Add(new BuildWarning(BuildWarningType.TurboGrandeDemais, WarningSeverity.Critico,
                         "Turbina grande demais para um motor " + F1(s.displacementL) + ": " + when +
-                        ". Turbo lag severo — o carro sai morto, pior ainda nos 201 m. Use uma turbina menor, " +
-                        "comando mais bravo ou mais giro."));
+                        ". Turbo lag severo: o carro sai morto."));
                 }
                 else if (fullBoostRpm > s.revLimitRpm * 0.72f)
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.TurboGrandeDemais, WarningSeverity.Atencao,
-                        "A turbina só enche a " + F0(fullBoostRpm) + " rpm: faixa útil estreita. " +
-                        "Encurte o câmbio para não cair fora da pressão nas trocas."));
+                        "A turbina só enche a " + F0(fullBoostRpm) + " rpm: faixa útil estreita."));
                 }
 
                 if (!s.hasTwoStep && fullBoostRpm > s.revLimitRpm * 0.5f)
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.TurboSemTwoStep, WarningSeverity.Atencao,
-                        "Sem two-step a turbina não enche com o carro parado: a largada sai sem pressão. " +
-                        "Instale um módulo com two-step (de corte ou injeção programável)."));
+                        "Sem two-step a turbina não enche com o carro parado: a largada sai sem pressão."));
                 }
 
                 float choke = TurboChokeLoss(s);
@@ -108,14 +104,14 @@ namespace RachaBrasil.Physics
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.TurbinaAfogada, WarningSeverity.Atencao,
                         "Turbina pequena demais para este motor: falta vazão em alta e você perde cerca de " +
-                        F0(choke * 100f) + "% da potência. Use uma turbina maior."));
+                        F0(choke * 100f) + "% da potência."));
                 }
 
                 if (turbo != null && !turbo.isFactoryMatchedTurbo && (injection == null || !injection.hasBoostControl))
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.TurbinaSemInjecao, WarningSeverity.Atencao,
                         "Sem controle eletrônico a pressão fica presa na mola da válvula (" + F2(s.targetBoostBar) +
-                        " bar). Instale um módulo com controlador de pressão para ajustar."));
+                        " bar)."));
                 }
 
                 // Pressão alta demais para junta/cabeçote.
@@ -140,7 +136,7 @@ namespace RachaBrasil.Physics
                     (s.nitroCv > 0f ? " com o nitro" : "") + " para um miolo que aguenta " +
                     F1(s.engineTorqueCapacityKgfm) + " kgfm. O elo mais fraco é: " + weakestTorque.ToLabel().ToLowerInvariant() +
                     ". Chance de " + s.torqueFailure.ToLabel().ToLowerInvariant() + ": " + Pct(risk.torqueRisk) +
-                    " por puxada. Reforce esse componente ou baixe a pressão."));
+                    " por puxada."));
             }
 
             // Só avisa quando a detonação já pesa no risco (>= 0,5% por puxada).
@@ -151,7 +147,7 @@ namespace RachaBrasil.Physics
                     risk.knockRisk > 0.10f ? WarningSeverity.Critico : WarningSeverity.Atencao,
                     "Ponto e pressão demais para " + fuel.displayName + ": o motor está detonando (" + F1(knock) +
                     "° além do limite). Risco de furar pistão: " + Pct(risk.knockRisk) +
-                    ". Atrase o ponto, baixe a pressão ou troque de combustível."));
+                    "."));
             }
             else if (knock > 0.05f && run != null && run.state.knockDegTime > 0f)
             {
@@ -161,7 +157,7 @@ namespace RachaBrasil.Physics
                     "Detonação leve (" + F1(knock) + "° além do limite, a faixa vai até " +
                     F1(PhysicsConstants.KnockLightBandDeg) + "°): não fura pistão, mas o miolo gasta " +
                     F1(wearMult) + "× mais rápido (pistões " + F1(wearMult * KnockPistonWearMult(run.state)) +
-                    "×). Atrase o ponto se não quiser trocar peça."));
+                    "×)."));
             }
 
             bool oilPumpLimits = TuningRules.IsRevLimitedByOilPump(build);
@@ -171,8 +167,7 @@ namespace RachaBrasil.Physics
                     risk.overRevRisk > 0.10f ? WarningSeverity.Critico : WarningSeverity.Atencao,
                     oilPumpLimits
                         ? "Corte de giro em " + F0(s.revLimitRpm) + " rpm, acima do que a bomba de óleo original segura (" +
-                          F0(s.safeRpm) + " rpm): falta pressão e a bronzina funde. Monte uma bomba de óleo externa " +
-                          "(Motor) ou baixe o corte."
+                          F0(s.safeRpm) + " rpm): falta pressão e a bronzina funde."
                         : "Corte de giro em " + F0(s.revLimitRpm) + " rpm, acima do giro seguro (" + F0(s.safeRpm) +
                           " rpm) para estas molas, pistões, bielas e virabrequim. As válvulas podem flutuar."));
             }
@@ -180,8 +175,7 @@ namespace RachaBrasil.Physics
             {
                 warnings.Add(new BuildWarning(BuildWarningType.CorteBaixo, WarningSeverity.Info,
                     "A bomba de óleo original não segura mais que " + F0(s.oilPumpMaxRpm) + " rpm e o motor ainda ganha " +
-                    "potência ali. Com uma bomba de óleo externa o cabeçote e o miolo deixam girar até " +
-                    F0(TuningRules.GetValvetrainSafeRpm(build)) + " rpm."));
+                    "potência ali."));
             }
 
             if (s.revLimitRpm < s.safeRpm - 300f && dyno.peakPowerRpm >= s.revLimitRpm - 150f)
@@ -189,7 +183,7 @@ namespace RachaBrasil.Physics
                 warnings.Add(new BuildWarning(BuildWarningType.CorteBaixo, WarningSeverity.Info,
                     "O motor ainda está ganhando potência quando bate no corte (" + F0(s.revLimitRpm) +
                     " rpm). Com estas molas e este miolo dá para girar até " + F0(s.safeRpm) +
-                    " rpm com segurança: suba o corte de giro no mapa."));
+                    " rpm com segurança."));
             }
 
             // -------------------------------------------------------- COMBUSTÍVEL
@@ -210,8 +204,8 @@ namespace RachaBrasil.Physics
                     "Os bicos não dão conta: falta " + F0(lean * 100f) + "% de combustível em alta. " +
                     fuel.displayName + " consome " + F1(fuel.flowFactor) + "× o volume da gasolina — " +
                     (InjectorFlowCv(build) <= FuelPumpCapacityCv(build)
-                        ? "instale bicos de maior vazão."
-                        : "a bomba é o limite: instale uma bomba maior.")));
+                        ? "o limite são os bicos."
+                        : "o limite é a bomba.")));
             }
 
             // Mapa da injeção: pobre esquenta e detona; rico demais e ponto atrasado (como o mapa padrão
@@ -234,7 +228,7 @@ namespace RachaBrasil.Physics
                     warnings.Add(new BuildWarning(BuildWarningType.MisturaRicaNoMapa, WarningSeverity.Info,
                         "Mistura rica em carga total no mapa de injeção (lambda " + F2(LambdaFor(s, richest)) +
                         "): segura, mas afoga o motor e perde " + F0(richLoss * 100f) +
-                        "% de potência nessa faixa. Empobrecer o mapa (de olho na lambda e na detonação) rende mais."));
+                        "% de potência nessa faixa."));
                 }
 
                 float knockMargin = -MaxKnockIndexDeg(s);
@@ -243,7 +237,7 @@ namespace RachaBrasil.Physics
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.PontoAtrasadoNoMapa, WarningSeverity.Info,
                         "Ponto de ignição conservador: sobram " + F0(knockMargin) +
-                        "° até a detonação em carga total. Adiantar o mapa de ignição rende mais potência."));
+                        "° até a detonação em carga total."));
                 }
             }
 
@@ -266,8 +260,7 @@ namespace RachaBrasil.Physics
                     spinFraction > 0.70f ? WarningSeverity.Critico : WarningSeverity.Atencao,
                     "Potência demais para o pneu " + s.tireType.ToLabel() + " " + F0(s.tireWidthMm) +
                     " mm: com o acelerador a 100% o carro fica queimando pneu " + F0(spinFraction * 100f) +
-                    "% do tempo nas 3 primeiras marchas. Use pneu mais largo ou mais macio, acerte a " +
-                    "calibragem, melhore a suspensão ou baixe a pressão do turbo."));
+                    "% do tempo nas 3 primeiras marchas."));
             }
 
             // Pneu mais cheio que o ideal segura menos mas rola mais solto: em carro que não patina é
@@ -281,7 +274,7 @@ namespace RachaBrasil.Physics
                     F0(s.optimalTirePressurePsi) + " psi): " +
                     (signedDeviation < 0f
                         ? "o pneu murcho segura menos e ainda arrasta mais."
-                        : "o pneu segura menos e o carro patina. Mais cheio só compensa em carro que não destraciona.")));
+                        : "o pneu segura menos e o carro patina.")));
             }
 
             // ------------------------------------------------------------ CÂMBIO
@@ -289,10 +282,6 @@ namespace RachaBrasil.Physics
             // for claramente mais rápida, a relação atual está errada para esta distância.
             if (run.finished)
             {
-                PartData gearbox = build.GetPart(PartSlot.Cambio);
-                string howTo = gearbox != null && gearbox.allowsCustomRatios
-                    ? ""
-                    : " (para mudar as relações é preciso um câmbio com engrenagens forjadas ou de engate rápido)";
                 float shorterEt = SimulateWithFinalDrive(s, distance, GearingProbeFactor, run.launchRpm);
                 float longerEt = SimulateWithFinalDrive(s, distance, 1f / GearingProbeFactor, run.launchRpm);
                 float threshold = run.elapsedTime * (1f - GearingProbeGain);
@@ -301,17 +290,13 @@ namespace RachaBrasil.Physics
                 if (shorterEt > 0f && shorterEt < threshold && shorterEt <= longerEt)
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.CambioLongo, WarningSeverity.Atencao,
-                        "Câmbio longo demais para os " + distance.ToLabel() + ": o carro cruza a linha em " +
-                        st.gear + "ª a " + F0(st.rpm) + " rpm e passa pouco tempo na faixa de potência máxima (" +
-                        F0(s.dynoPeakPowerRpm) + " rpm). Encurtando 12% ele ganha " +
-                        F2(run.elapsedTime - shorterEt) + " s" + howTo + "."));
+                        "Câmbio longo demais para os " + distance.ToLabel() + ": cruza a linha em " +
+                        st.gear + "ª a " + F0(st.rpm) + " rpm."));
                 }
                 else if (longerEt > 0f && longerEt < threshold)
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.CambioCurto, WarningSeverity.Atencao,
-                        "Câmbio curto demais para os " + distance.ToLabel() + ": as marchas acabam cedo e o carro perde " +
-                        "tempo trocando ou no corte. Alongando 12% ele ganha " +
-                        F2(run.elapsedTime - longerEt) + " s" + howTo + "."));
+                        "Câmbio curto demais para os " + distance.ToLabel() + "."));
                 }
             }
 
@@ -322,7 +307,7 @@ namespace RachaBrasil.Physics
                     "A transmissão aguenta " + F1(s.gearboxTorqueCapacityKgfm) + " kgfm e está recebendo " +
                     F1(risk.peakGearboxStress * s.gearboxTorqueCapacityKgfm) +
                     " kgfm com o tranco da largada. O elo mais fraco é: " + weakestGearbox.ToLabel().ToLowerInvariant() +
-                    ". Chance de quebrar: " + Pct(risk.gearboxRisk) + " por puxada. Reforce esse componente ou largue com menos giro."));
+                    ". Chance de quebrar: " + Pct(risk.gearboxRisk) + " por puxada."));
             }
 
             // --------------------------------------------------------- EMBREAGEM
@@ -339,10 +324,10 @@ namespace RachaBrasil.Physics
                                  F0(rs.clutchSlipEnergyKj) + " kJ de calor)";
                 warnings.Add(new BuildWarning(BuildWarningType.EmbreagemPatinando, severity, s.clutchSlipper
                     ? "A embreagem deslizante " + slipped + " e perde aderência com o calor: a regulagem é fraca para " +
-                      "este motor. Suba o contrapeso (aperta no giro alto) ou a pressão base, ou use \"Acertar a largada sozinho\"."
+                      "este motor."
                     : "A embreagem segura " + F1(s.clutchCapacityKgfm) + " kgfm e o motor faz " +
                       F1(Mathf.Max(dyno.peakTorqueKgfm, rs.peakTorqueKgfm)) + (s.nitroCv > 0f ? " com o nitro" : "") +
-                      " kgfm: ela " + slipped + ", esquenta e gasta. Monte uma embreagem mais forte."));
+                      " kgfm: ela " + slipped + ", esquenta e gasta."));
             }
 
             if (s.clutchSlipper && !s.isAutomatic &&
@@ -351,16 +336,14 @@ namespace RachaBrasil.Physics
             {
                 warnings.Add(new BuildWarning(BuildWarningType.EmbreagemSemAcerto, WarningSeverity.Info,
                     "Embreagem deslizante no ajuste de fábrica (" + F0(TuningRules.ClutchBaseDefaultPct) + "% de base, " +
-                    F0(TuningRules.ClutchCounterweightDefaultG) + " g de contrapeso): ela só rende acertada para o carro e " +
-                    "a pista. Regule no Acerto ou use \"Acertar a largada sozinho\"."));
+                    F0(TuningRules.ClutchCounterweightDefaultG) + " g de contrapeso): ela só rende acertada para o carro e a pista."));
             }
 
             // --------------------------------------------------------- SUSPENSÃO
             if (s.isNoPrep && suspension != null && suspension.tier == 0)
             {
                 warnings.Add(new BuildWarning(BuildWarningType.SuspensaoNoPrep, WarningSeverity.Atencao,
-                    "Pista sem tratamento e irregular com suspensão original: o pneu não copia o chão. " +
-                    "No Prep pede suspensão de rosca ou drag."));
+                    "Pista sem tratamento e irregular com suspensão original: o pneu não copia o chão."));
             }
 
             // ------------------------------------------------ IGNIÇÃO, ÓLEO, CHASSI
@@ -372,14 +355,13 @@ namespace RachaBrasil.Physics
                     loss > 0.10f ? WarningSeverity.Critico : WarningSeverity.Atencao,
                     "A ignição acende até " + F1(s.ignitionMaxLoadBar) + " bar de carga e o motor pede " + F1(ignitionLoad) +
                     " bar" + (s.nitroCv > 0f ? " (com o nitro)" : "") + ": a faísca apaga e o motor falha, perdendo até " +
-                    F0(loss * 100f) + "% do torque em cima. Monte velas e cabos, bobinas individuais ou ignição capacitiva."));
+                    F0(loss * 100f) + "% do torque em cima."));
             }
 
             if (s.drySumpNoScavenge)
             {
                 warnings.Add(new BuildWarning(BuildWarningType.FaltaDeOleo, WarningSeverity.Critico,
-                    "Cárter seco sem bomba externa de estágios: o óleo não volta para o tanque e a bronzina funde. " +
-                    "Monte uma bomba de óleo externa com 2 ou mais estágios."));
+                    "Cárter seco sem bomba externa de estágios: o óleo não volta para o tanque e a bronzina funde."));
             }
             else if (risk.oilRisk >= 0.005f)
             {
@@ -387,7 +369,7 @@ namespace RachaBrasil.Physics
                     risk.oilRisk > 0.03f ? WarningSeverity.Critico : WarningSeverity.Atencao,
                     "O carro chega a " + F1(rs.peakAccelG) + " g na largada e o óleo deste cárter aguenta " + F1(s.oilControlG) +
                     " g: ele foge do pescador e a bronzina fica seca. Chance de fundir: " + Pct(risk.oilRisk) +
-                    " por puxada. Monte um cárter com defletor, de arrancada ou seco."));
+                    " por puxada."));
             }
 
             if (track != null && track.enforcesCategories && run.finished)
@@ -398,7 +380,7 @@ namespace RachaBrasil.Physics
                     warnings.Add(new BuildWarning(BuildWarningType.GaiolaObrigatoria, WarningSeverity.Critico,
                         "Tempo previsto de " + F2(run.elapsedTime) + " s nos " + distance.ToLabel() + ": a pista oficial exige " +
                         CategoryRules.CageLevelName(cage) + " abaixo de " + F2(CategoryRules.CageEtLimitSec(cage, distance)) +
-                        " s. Sem ela a puxada é desclassificada. Monte na oficina (Carroceria)."));
+                        " s. Sem ela a puxada é desclassificada."));
                 }
 
                 RaceCategory category = CategoryRules.Classify(build);
@@ -407,7 +389,7 @@ namespace RachaBrasil.Physics
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.AbaixoDoPesoMinimo, WarningSeverity.Critico,
                         "O carro pesa " + F0(build.WeightKg) + " kg sem piloto e o mínimo da " + category + " é " + F0(minKg) +
-                        " kg: não pode correr nas pistas oficiais. Ponha lastro ou alivie menos (Carroceria)."));
+                        " kg: não pode correr nas pistas oficiais."));
                 }
             }
 
@@ -415,7 +397,7 @@ namespace RachaBrasil.Physics
             {
                 warnings.Add(new BuildWarning(BuildWarningType.MonoblocoTorcendo, WarningSeverity.Info,
                     "Muita potência para o peso: o monobloco torce na largada e o pneu perde " + F0(s.chassisFlexLoss * 100f) +
-                    "% de tração. Uma gaiola endurece o carro."));
+                    "% de tração."));
             }
 
             PartData bars = build.GetPart(PartSlot.BarrasTracao);
@@ -426,7 +408,7 @@ namespace RachaBrasil.Physics
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.AntiSquatErrado, WarningSeverity.Info,
                         "Anti-squat do four-link em " + F0(build.tune.antiSquatPct) + "%: nesta pista o carro planta melhor perto de " +
-                        F0(ideal) + "%. Ajuste no Acerto."));
+                        F0(ideal) + "%."));
                 }
             }
 
@@ -441,7 +423,7 @@ namespace RachaBrasil.Physics
                     warnings.Add(new BuildWarning(BuildWarningType.PecaGasta,
                         condition < 0.15f ? WarningSeverity.Critico : WarningSeverity.Atencao,
                         slot.ToLabel() + " com " + F0(condition * 100f) +
-                        "% de vida útil: rende menos e quebra mais fácil. Faça a manutenção."));
+                        "% de vida útil: rende menos e quebra mais fácil."));
                 }
             }
 
