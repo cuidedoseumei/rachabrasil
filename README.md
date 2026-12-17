@@ -145,10 +145,14 @@ O que conferir:
   potência e detonação, rica protege e perde força. "Gerar mapa padrão" volta tudo ao começo, que anda
   igual ao carro sem mexer nos mapas.
 - **ACERTO DO PREPARADOR** (na aba Acerto e no menu da tela da injeção): o preparador analisa as
-  peças montadas e faz os mapas de injeção e ignição com 99% do que o motor dá, com folga até a
-  detonação, e acerta a largada de novo. Custa de R$ 1.000 a R$ 20.000 pela potência e pela
-  complexidade (turbo, metanol/nitrometano, módulo completo, peças sob medida); no modo livre é de
-  graça. Trocar peça, combustível, pressão ou corte depois pede um acerto novo.
+  peças montadas e acerta o carro inteiro para o menor tempo na pista de referência, sem passar de
+  0,5% de risco de quebra por puxada: mapas de injeção e ignição com 99% do que o motor dá (com folga
+  até a detonação), pressão do turbo, corte, largada, 2-step, shift light de cada marcha e, na FT-600,
+  pressão por marcha e compensações por tempo; o que não ganha tempo fica no automático. Ele trabalha
+  numa tela de espera e depois mostra o que mudou e o ganho antes de você pagar. Custa de R$ 1.000 a
+  R$ 20.000 pela potência e pela complexidade (turbo, metanol/nitrometano, módulo completo, peças sob
+  medida); no modo livre é de graça. Trocar peça, combustível, pressão ou corte depois pede um acerto
+  novo.
 - O bloco **DATALOGGER** da tela da injeção (e o botão DATALOGGER no resultado da corrida) mostra
   a puxada gravada: rotação, pressão, lambda, ponto, detonação, bicos, patinação e mais, desde o
   2-step até a chegada. Arraste no gráfico para ler os valores, compare duas puxadas e use "Simular

@@ -31,13 +31,101 @@ namespace RachaBrasil.Tuning
         public int price;
         /// <summary>Preço na carreira (mostrado também no modo livre, para referência).</summary>
         public int careerPrice;
-        /// <summary>Potência com o mapa do preparador, que entra no preço.</summary>
+        /// <summary>
+        /// Potência que entra no preço: a do mapa do preparador na maior pressão com margem de segurança
+        /// (a conta rápida do orçamento; o acerto completo pode mudar um pouco).
+        /// </summary>
         public float tunedPowerCv;
         /// <summary>O que deixa o projeto mais complexo (e mais caro), em pt-BR. Vazio = projeto simples.</summary>
         public List<string> complexity = new List<string>();
         public float complexityFactor = 1f;
-        /// <summary>O carro como está e com o mapa do preparador.</summary>
-        public BuildComparison comparison;
+    }
+
+    /// <summary>
+    /// O preparador trabalhando numa cópia do carro (<see cref="PreparerTuner.Steps"/>): o jogo chama
+    /// <see cref="Step"/> aos poucos e, no fim, mostra o antes e depois para o jogador decidir se paga.
+    /// </summary>
+    public sealed class PreparerJob
+    {
+        private readonly TuningManager owner;
+        private readonly CarBuild work;
+        private readonly int changeAt;
+        private readonly IEnumerator<PreparerStep> steps;
+
+        /// <summary>O orçamento de quando o preparador começou.</summary>
+        public readonly PreparerQuote quote;
+
+        /// <summary>O que ele está acertando agora (pt-BR, minúsculo).</summary>
+        public string Stage { get; private set; }
+
+        /// <summary>Quanto já foi (0 a 1).</summary>
+        public float Progress { get; private set; }
+
+        public bool Done { get; private set; }
+
+        /// <summary>O carro como está e com o acerto do preparador (só no fim).</summary>
+        public BuildComparison Comparison { get; private set; }
+
+        /// <summary>O que o preparador mudou, uma linha por ajuste (só no fim).</summary>
+        public List<string> Changes { get; private set; }
+
+        /// <summary>
+        /// Preço pela potência que o carro ficou de verdade (só no fim; 0 no modo livre). Nunca passa do
+        /// orçamento do botão.
+        /// </summary>
+        public int Price { get; private set; }
+
+        /// <summary>O mesmo preço na carreira (mostrado também no modo livre).</summary>
+        public int CareerPrice { get; private set; }
+
+        internal PreparerJob(TuningManager owner, CarBuild build, PreparerQuote quote, int changeAt, TrackData track,
+            RaceDistance distance)
+        {
+            this.owner = owner;
+            this.quote = quote;
+            this.changeAt = changeAt;
+            work = build.Clone();
+            steps = PreparerTuner.Steps(work, track, distance).GetEnumerator();
+            Stage = PreparerTuner.StageMap;
+        }
+
+        /// <summary>Faz mais um pedaço do acerto. Devolve false quando terminou.</summary>
+        public bool Step()
+        {
+            if (Done) return false;
+            if (steps.MoveNext())
+            {
+                Stage = steps.Current.stage;
+                Progress = steps.Current.progress;
+                return true;
+            }
+
+            Comparison = new BuildComparison { before = owner.Summary, after = owner.Evaluate(work) };
+            Changes = PreparerTuner.Describe(owner.Build, work);
+            CareerPrice = Mathf.Min(quote.careerPrice,
+                EconomyRules.PreparerTunePrice(Comparison.after.dyno.peakPowerCv, quote.complexityFactor));
+            Price = quote.price > 0 ? CareerPrice : 0;
+            Stage = PreparerTuner.StageDone;
+            Progress = 1f;
+            Done = true;
+            return false;
+        }
+
+        /// <summary>Faz o acerto inteiro de uma vez.</summary>
+        public void RunToEnd()
+        {
+            while (Step()) { }
+        }
+
+        internal bool IsFor(TuningManager manager, int change)
+        {
+            return manager == owner && change == changeAt;
+        }
+
+        internal TuneSetup Result
+        {
+            get { return work.tune; }
+        }
     }
 
     /// <summary>Antes e depois de uma mudança: o que a oficina mostra antes de o jogador gastar.</summary>
@@ -209,7 +297,7 @@ namespace RachaBrasil.Tuning
             get { return TuningRules.GetLimits(Build); }
         }
 
-        private PerformanceSummary Evaluate(CarBuild build)
+        internal PerformanceSummary Evaluate(CarBuild build)
         {
             return CarPhysicsCalculator.Evaluate(build, referenceTrack, referenceDistance, CategoryRules.Classify(build));
         }
@@ -816,49 +904,81 @@ namespace RachaBrasil.Tuning
         }
 
         /// <summary>
-        /// Paga o preparador, que analisa as peças montadas e grava nos mapas de injeção e ignição um
-        /// acerto com 99% do que o motor dá (<see cref="CarPhysicsCalculator.GeneratePreparerEcuMap"/>).
+        /// Chama o preparador: ele acerta uma cópia do carro aos pedaços (<see cref="PreparerJob.Step"/>)
+        /// e só no fim o jogador vê o resultado e decide se paga. Null se não houver o que fazer.
         /// </summary>
-        public bool HirePreparer(out string reason)
+        public PreparerJob StartPreparer()
+        {
+            PreparerQuote quote = PreparerQuote;
+            if (quote == null || HasCurrentPreparerMap) return null;
+            return new PreparerJob(this, Build, quote, changeCount, referenceTrack, referenceDistance);
+        }
+
+        /// <summary>
+        /// Paga o preparador e passa para o carro o acerto que ele fez (<see cref="PreparerTuner"/>):
+        /// mapa com 99%, pressão, corte, largada, 2-step, shift light e, com o módulo completo, pressão por
+        /// marcha e compensações por tempo.
+        /// </summary>
+        public bool HirePreparer(PreparerJob job, out string reason)
         {
             reason = null;
-            PreparerQuote quote = PreparerQuote;
-            if (quote == null)
+            if (job == null || PreparerQuote == null)
             {
                 reason = "Precisa de injeção programável.";
                 return false;
             }
 
-            if (HasCurrentPreparerMap)
+            if (!job.Done)
             {
-                reason = "O mapa do preparador já está feito para este carro.";
+                reason = "O preparador ainda não terminou.";
                 return false;
             }
 
-            if (!Pay(quote.price, out reason)) return false;
-            PreparerTune(Build);
+            if (!job.IsFor(this, changeCount))
+            {
+                reason = "O carro mudou depois do acerto: chame o preparador de novo.";
+                return false;
+            }
+
+            if (HasCurrentPreparerMap)
+            {
+                reason = "O acerto do preparador já está feito para este carro.";
+                return false;
+            }
+
+            if (!Pay(job.Price, out reason)) return false;
+            Build.tune = job.Result.Clone();
             ApplyTune();
             ReviewAutoTune();
             return true;
         }
 
-        /// <summary>
-        /// O serviço do preparador: o mapa com 99% e, com mais potência, a largada de novo (giro do
-        /// two-step, pressão de largada e embreagem), como em ACERTAR A LARGADA.
-        /// </summary>
-        private void PreparerTune(CarBuild build)
+        /// <summary>Chama o preparador e paga o acerto de uma vez (sem mostrar o resultado antes).</summary>
+        public bool HirePreparer(out string reason)
         {
-            CarPhysicsCalculator.GeneratePreparerEcuMap(build);
-            if (TuningRules.HasTwoStep(build) || TuningRules.GetLimits(build).canEditClutch)
-                BuildPresets.TuneLaunch(build, referenceTrack, referenceDistance);
+            PreparerJob job = StartPreparer();
+            if (job == null)
+            {
+                reason = PreparerQuote == null ? "Precisa de injeção programável." : "O acerto do preparador já está feito para este carro.";
+                return false;
+            }
+
+            job.RunToEnd();
+            return HirePreparer(job, out reason);
         }
 
+        /// <summary>
+        /// Orçamento rápido: a potência que entra no preço é a do mapa do preparador na maior pressão
+        /// com margem de segurança (<see cref="PreparerTuner.SafeBoost"/>), sem o acerto inteiro.
+        /// </summary>
         private PreparerQuote MakePreparerQuote()
         {
             CarBuild copy = Build.Clone();
-            PreparerTune(copy);
-            var quote = new PreparerQuote { comparison = new BuildComparison { before = Summary, after = Evaluate(copy) } };
-            quote.tunedPowerCv = quote.comparison.after.dyno.peakPowerCv;
+            PreparerTuner.SafeBoost(copy, referenceTrack, referenceDistance);
+            var quote = new PreparerQuote
+            {
+                tunedPowerCv = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(copy, referenceTrack)).peakPowerCv
+            };
 
             PartData turbo = Build.GetPart(PartSlot.Turbina);
             if (Build.HasTurbo)

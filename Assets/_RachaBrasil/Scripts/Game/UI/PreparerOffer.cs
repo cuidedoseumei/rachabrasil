@@ -55,37 +55,46 @@ namespace RachaBrasil.Game
             return workshop.Ecu.IsDefault ? "MAPA PADRÃO" : "MAPA PRÓPRIO";
         }
 
-        /// <summary>Mostra o orçamento e, se o jogador aceitar, paga e grava o mapa do preparador.</summary>
+        /// <summary>
+        /// Chama o preparador: ele acerta uma cópia do carro (com a tela de espera), depois mostra o que
+        /// mudou, o ganho e o preço; se o jogador aceitar, paga e o acerto vai para o carro.
+        /// </summary>
         public static void Open(GameApp app, TuningManager workshop)
         {
-            PreparerQuote quote = workshop.PreparerQuote;
-            if (quote == null) return;
-            BuildComparison c = quote.comparison;
+            PreparerJob job = workshop.StartPreparer();
+            if (job == null) return;
+            app.RunBusy("Preparador acertando o carro", job.Step, () => job.Done ? "Pronto" : "Acertando " + job.Stage, () => job.Progress,
+                () => ShowResult(app, workshop, job));
+        }
+
+        private static void ShowResult(GameApp app, TuningManager workshop, PreparerJob job)
+        {
+            PreparerQuote quote = job.quote;
+            BuildComparison c = job.Comparison;
 
             var text = new System.Text.StringBuilder();
-            text.Append("O preparador analisa as peças montadas e faz os mapas de injeção e ignição com 99% do que o motor dá, ")
-                .Append("com uma folga até a detonação, e acerta a largada (two-step, pressão de largada e embreagem) para a potência nova.\n\n");
-            text.Append(Mathf.RoundToInt(c.before.dyno.peakPowerCv)).Append(" → ").Append(Mathf.RoundToInt(c.after.dyno.peakPowerCv))
-                .Append(" cv");
+            text.Append("Acerto para ").Append(workshop.ReferenceTrack != null ? workshop.ReferenceTrack.displayName : "a pista")
+                .Append(" (").Append(workshop.ReferenceDistance.ToLabel()).Append("), dentro da margem de segurança:\n");
+            foreach (string line in job.Changes) text.Append("· ").Append(line).Append('\n');
+
+            text.Append('\n').Append(Mathf.RoundToInt(c.before.dyno.peakPowerCv)).Append(" → ")
+                .Append(Mathf.RoundToInt(c.after.dyno.peakPowerCv)).Append(" cv");
             if (c.before.predictedRun.finished && c.after.predictedRun.finished)
                 text.Append(" · ").Append(Seconds(c.before.predictedRun.elapsedTime)).Append(" → ")
-                    .Append(Seconds(c.after.predictedRun.elapsedTime)).Append(" s em ").Append(workshop.ReferenceTrack.displayName)
-                    .Append(" (").Append(workshop.ReferenceDistance.ToLabel()).Append(")");
+                    .Append(Seconds(c.after.predictedRun.elapsedTime)).Append(" s");
             text.Append(".\n");
 
-            text.Append(quote.price > 0 ? "Preço: " + EconomyRules.Money(quote.price) : "De graça no modo livre (na carreira, " +
-                                                                                          EconomyRules.Money(quote.careerPrice) + ")");
-            text.Append(", pela potência (").Append(Mathf.RoundToInt(quote.tunedPowerCv)).Append(" cv)");
+            text.Append(job.Price > 0 ? "Preço: " + EconomyRules.Money(job.Price) : "De graça no modo livre (na carreira, " +
+                                                                                     EconomyRules.Money(job.CareerPrice) + ")");
+            text.Append(", pela potência (").Append(Mathf.RoundToInt(c.after.dyno.peakPowerCv)).Append(" cv)");
             if (quote.complexity.Count > 0) text.Append(" e pela complexidade: ").Append(string.Join(", ", quote.complexity.ToArray()));
-            text.Append(".\n\n");
-            text.Append("Compensações por pressão ficam zeradas; 2-step, compensações por tempo, pressão por marcha, shift light, ")
-                .Append("corte e pressão do turbo não mudam. Trocar peça, combustível, pressão ou corte depois pede um acerto novo.");
+            text.Append(".\nTrocar peça, combustível, pressão ou corte depois pede um acerto novo.");
 
-            string yes = quote.price > 0 ? "PAGAR " + EconomyRules.Money(quote.price) : "FAZER O ACERTO";
+            string yes = job.Price > 0 ? "PAGAR " + EconomyRules.Money(job.Price) : "GRAVAR O ACERTO";
             app.Confirm("Acerto do preparador", text.ToString(), yes, () =>
             {
                 string reason;
-                if (workshop.HirePreparer(out reason)) app.Toast("Mapa do preparador gravado.", UiTheme.Green);
+                if (workshop.HirePreparer(job, out reason)) app.Toast("Acerto do preparador gravado.", UiTheme.Green);
                 else app.Toast(reason ?? "Não deu para fazer o acerto.", UiTheme.Red);
             });
         }

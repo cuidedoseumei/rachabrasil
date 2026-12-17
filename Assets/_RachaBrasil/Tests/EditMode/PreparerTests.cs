@@ -117,7 +117,7 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void PreparerMap_KeepsTheOtherSettings_AndShowsAsChangesOverTheDefault()
+        public void PreparerMapAlone_KeepsTheOtherSettings_AndShowsAsChangesOverTheDefault()
         {
             CarBuild build = GolzeraPro(1.6f);
             EcuMap ecu = build.tune.ecu;
@@ -142,14 +142,122 @@ namespace RachaBrasil.Tests
                 CarBuild build = BuildPresets.Create(TestGarage.Database, TestGarage.Database.GetCar(carId), CarPrep.Bolido);
                 CarPhysicsCalculator.GenerateDefaultEcuMap(build);
                 var workshop = new TuningManager(TestGarage.Database, build, null, TestGarage.Velopark, RaceDistance.M201);
-                BuildComparison quote = workshop.PreparerQuote.comparison;
-                Assert.Less(quote.TimeDeltaSec, -0.1f, carId);
+                PreparerJob job = workshop.StartPreparer();
+                job.RunToEnd();
+                Assert.Less(job.Comparison.TimeDeltaSec, -0.1f, carId);
 
                 string reason;
-                Assert.IsTrue(workshop.HirePreparer(out reason), reason);
-                Assert.AreEqual(quote.after.predictedRun.elapsedTime, workshop.Summary.predictedRun.elapsedTime, 0.0001f,
-                    "O orçamento mostra o que o carro fica: " + carId);
+                Assert.IsTrue(workshop.HirePreparer(job, out reason), reason);
+                Assert.AreEqual(job.Comparison.after.predictedRun.elapsedTime, workshop.Summary.predictedRun.elapsedTime, 0.0001f,
+                    "O resultado mostrado é o que o carro fica: " + carId);
+                Assert.LessOrEqual(TuneSafety.EngineRisk(workshop.Summary.predictedRun.state), TuneSafety.MaxRiskPerRun + 0.0001f,
+                    "Dentro da margem de segurança: " + carId);
             }
+        }
+
+        // ------------------------------------------------------------ o acerto completo
+
+        [Test]
+        public void FullTune_UndoesABadSetupInEverySettingTheCarHas()
+        {
+            // Turbo com módulo completo, two-step e controle de pressão: tudo que o preparador mexe.
+            CarBuild build = GolzeraPro(1.6f);
+            TuneLimits limits = TuningRules.GetLimits(build);
+            Assert.IsTrue(limits.HasAdvancedEcu && limits.hasTwoStep && limits.canEditBoost);
+
+            // Acerto ruim em tudo.
+            EcuMap ecu = build.tune.ecu;
+            build.tune.boostBar = limits.boostMin;
+            build.tune.revLimitRpm = limits.revLimitMin;
+            ecu.twoStepRetardDeg = 25f;
+            ecu.twoStepEnrichPct = 0f;
+            float shiftMin = TuningRules.ShiftLightMinRpm(build);
+            for (int i = 0; i < ecu.shiftRpm.Length; i++) ecu.shiftRpm[i] = shiftMin;
+            ecu.timeTimingEnabled = true;
+            for (int i = 0; i < ecu.timingByTimeDeg.Length; i++) ecu.timingByTimeDeg[i] = EcuMap.TimeTimingMinDeg;
+            TuningRules.ClampTune(build);
+            float bad = TestGarage.Run(build, TestGarage.Velopark, RaceDistance.M201).elapsedTime;
+
+            Assert.IsTrue(PreparerTuner.Tune(build, TestGarage.Velopark, RaceDistance.M201));
+            ecu = build.tune.ecu; // o acerto pode vir num objeto novo
+            PerformanceSummary tuned = CarPhysicsCalculator.Evaluate(build, TestGarage.Velopark, RaceDistance.M201);
+
+            Assert.Less(tuned.predictedRun.elapsedTime, bad - 0.3f);
+            Assert.Greater(build.tune.boostBar, limits.boostMin + 0.5f, "Pressão");
+            Assert.Greater(build.tune.revLimitRpm, limits.revLimitMin, "Corte");
+            for (int i = 0; i < ecu.shiftRpm.Length; i++) Assert.AreNotEqual(shiftMin, ecu.shiftRpm[i], "Shift light da " + (i + 1) + "ª");
+            Assert.IsFalse(ecu.timeTimingEnabled && ecu.timingByTimeDeg[4] <= EcuMap.TimeTimingMinDeg, "Ponto por tempo");
+            Assert.AreEqual(PreparerTuner.TwoStepEnrichFor(ecu.twoStepRetardDeg), ecu.twoStepEnrichPct, 0.01f,
+                "2-step sem esquentar a turbina mais que o de fábrica");
+            Assert.LessOrEqual(TuneSafety.EngineRisk(tuned.predictedRun.state), TuneSafety.MaxRiskPerRun + 0.0001f);
+            Assert.IsTrue(CarPhysicsCalculator.HasCurrentPreparerMap(build));
+        }
+
+        [Test]
+        public void FullTune_IsAtLeastAsFastAsMapAndLaunchAlone()
+        {
+            CarBuild build = GolzeraPro(1.6f);
+            CarBuild mapOnly = build.Clone();
+            CarPhysicsCalculator.GeneratePreparerEcuMap(mapOnly);
+            BuildPresets.TuneLaunch(mapOnly, TestGarage.Velopark, RaceDistance.M201);
+
+            PreparerTuner.Tune(build, TestGarage.Velopark, RaceDistance.M201);
+
+            Assert.LessOrEqual(TestGarage.Run(build, TestGarage.Velopark, RaceDistance.M201).elapsedTime,
+                TestGarage.Run(mapOnly, TestGarage.Velopark, RaceDistance.M201).elapsedTime + 0.002f);
+        }
+
+        [Test]
+        public void FullTune_WithTheBasicModule_LeavesTimeCompsAndBoostByGearAlone()
+        {
+            CarBuild build = GolzeraAspiratedEcu();
+            Assert.IsFalse(TuningRules.GetLimits(build).HasAdvancedEcu);
+            PreparerTuner.Tune(build, TestGarage.Velopark, RaceDistance.M201);
+            EcuMap ecu = build.tune.ecu;
+
+            Assert.IsFalse(ecu.timeTimingEnabled);
+            Assert.IsFalse(ecu.timeRpmEnabled);
+            foreach (float bar in ecu.boostByGearBar) Assert.AreEqual(0f, bar);
+            Assert.AreEqual(0f, build.tune.boostBar, "Aspirado não ganha pressão");
+            Assert.IsTrue(CarPhysicsCalculator.HasCurrentPreparerMap(build));
+        }
+
+        [Test]
+        public void TwoStepEnrichment_KeepsTheFactoryHeat()
+        {
+            Assert.AreEqual(EcuMap.DefaultTwoStepEnrichPct, PreparerTuner.TwoStepEnrichFor(EcuMap.DefaultTwoStepRetardDeg), 0.01f);
+            Assert.AreEqual(EcuMap.DefaultTwoStepEnrichPct, PreparerTuner.TwoStepEnrichFor(5f), 0.01f, "Nunca menos que o de fábrica");
+            Assert.AreEqual(40f, PreparerTuner.TwoStepEnrichFor(15f), 0.01f);
+        }
+
+        [Test]
+        public void Job_WorksOnACopy_ReportsProgress_AndIsRefusedIfTheCarChanged()
+        {
+            CarBuild build = GolzeraPro(1.6f);
+            var workshop = new TuningManager(TestGarage.Database, build, null, TestGarage.Velopark, RaceDistance.M201);
+            PreparerJob job = workshop.StartPreparer();
+            string reason;
+
+            Assert.IsFalse(workshop.HirePreparer(job, out reason), "Ainda não terminou");
+            float last = 0f;
+            int steps = 0;
+            while (job.Step())
+            {
+                Assert.GreaterOrEqual(job.Progress, last - 0.0001f);
+                Assert.IsFalse(string.IsNullOrEmpty(job.Stage));
+                last = job.Progress;
+                steps++;
+            }
+
+            Assert.Greater(steps, 10, "Aos pedaços");
+            Assert.AreEqual(1f, job.Progress);
+            Assert.IsTrue(build.tune.ecu.IsDefault, "O carro só muda quando o jogador aceita");
+            Assert.Greater(job.Changes.Count, 1);
+            StringAssert.Contains("99%", job.Changes[0]);
+
+            workshop.SetRevLimit(build.tune.revLimitRpm - 300f);
+            Assert.IsFalse(workshop.HirePreparer(job, out reason));
+            StringAssert.Contains("mudou", reason);
         }
 
         [Test]
@@ -185,7 +293,7 @@ namespace RachaBrasil.Tests
             Assert.Greater(turbo.price, simple.price);
             Assert.Contains("turbo", turbo.complexity);
             Assert.Contains("módulo completo", turbo.complexity);
-            Assert.Greater(turbo.comparison.after.dyno.peakPowerCv, turbo.comparison.before.dyno.peakPowerCv);
+            Assert.Greater(turbo.tunedPowerCv, CarPhysicsCalculator.Evaluate(GolzeraPro(1.6f), TestGarage.Velopark, RaceDistance.M201).dyno.peakPowerCv);
         }
 
         // ------------------------------------------------------------ oficina
@@ -201,7 +309,13 @@ namespace RachaBrasil.Tests
             string reason;
 
             Assert.GreaterOrEqual(price, EconomyRules.PreparerMinPrice);
-            Assert.IsTrue(workshop.HirePreparer(out reason), reason);
+            PreparerJob job = workshop.StartPreparer();
+            job.RunToEnd();
+            Assert.LessOrEqual(job.Price, price, "Nunca mais caro que o orçamento do botão");
+            Assert.AreEqual(Mathf.Min(price, EconomyRules.PreparerTunePrice(job.Comparison.after.dyno.peakPowerCv,
+                workshop.PreparerQuote.complexityFactor)), job.Price, "Pela potência que o carro ficou");
+            price = job.Price;
+            Assert.IsTrue(workshop.HirePreparer(job, out reason), reason);
             Assert.AreEqual(30000 - price, profile.money);
             Assert.IsTrue(workshop.HasCurrentPreparerMap);
             Assert.Less(workshop.Summary.predictedRun.elapsedTime, before);
@@ -245,8 +359,8 @@ namespace RachaBrasil.Tests
             workshop.HirePreparer(out reason);
             Assert.IsFalse(workshop.HasOutdatedPreparerMap);
 
-            workshop.SetBoost(1.6f);
-            Assert.IsTrue(workshop.HasOutdatedPreparerMap, "Mais pressão: o mapa foi feito para outra");
+            workshop.SetBoost(build.tune.boostBar - 0.3f);
+            Assert.IsTrue(workshop.HasOutdatedPreparerMap, "Outra pressão: o mapa foi feito para outra");
             Assert.IsFalse(workshop.HasCurrentPreparerMap);
             Assert.IsTrue(workshop.HirePreparer(out reason), "Dá para chamar de novo: " + reason);
             Assert.IsTrue(workshop.HasCurrentPreparerMap);
