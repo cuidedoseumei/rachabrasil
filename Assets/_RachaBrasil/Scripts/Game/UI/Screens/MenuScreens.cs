@@ -301,9 +301,20 @@ namespace RachaBrasil.Game
             Note(ref y, w, "O fundo da oficina nos menus e o da pista durante a corrida.");
 
             Section(ref y, w, "TELA E CONTROLES");
-            settings.alwaysShowTouchButtons = Ui.Toggle(new Rect(0f, y, w, 50f), "Mostrar os botões de toque no computador",
-                settings.alwaysShowTouchButtons);
-            Note(ref y, w, "No celular eles aparecem sempre. No computador, ligue para pilotar com o mouse.");
+            if (!Application.isMobilePlatform)
+            {
+                settings.alwaysShowTouchButtons = Ui.Toggle(new Rect(0f, y, w, 50f), "Mostrar os botões de toque no computador",
+                    settings.alwaysShowTouchButtons);
+                Note(ref y, w, "No celular eles aparecem sempre. No computador, ligue para pilotar com o mouse.");
+            }
+            else
+            {
+                // No celular não há o que escolher aqui: os botões de toque e a interface grande são fixos.
+                Ui.Box(new Rect(0f, y, w, 50f), UiTheme.Panel);
+                Ui.Label(new Rect(14f, y, w - 28f, 50f), "Botões de toque e interface grande: sempre ligados no celular", 15, UiTheme.TextDim);
+                y += 58f;
+            }
+
             if (!Application.isMobilePlatform)
             {
                 bool large = Ui.Toggle(new Rect(0f, y, w, 50f), "Interface grande (letras e botões maiores)", settings.largeUi);
