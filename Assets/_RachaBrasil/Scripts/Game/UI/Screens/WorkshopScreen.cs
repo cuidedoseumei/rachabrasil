@@ -1127,13 +1127,18 @@ namespace RachaBrasil.Game
 
             // Quanto o ponto rende e quanto falta para detonar com a pressão e o combustível de agora.
             float knockIndex = CarPhysicsCalculator.MaxKnockIndexDeg(summary.spec);
-            bool knocking = limits.canEditTiming && knockIndex > 0.05f;
+            // Até a faixa leve a detonação só gasta o miolo; acima dela fura pistão.
+            bool knocking = limits.canEditTiming && knockIndex > PhysicsConstants.KnockLightBandDeg;
+            bool lightKnock = !knocking && knockIndex > 0.05f;
             string timingHint = "Torque " + Signed((CarPhysicsCalculator.TimingMult(tune.ignitionTimingDeg) - 1f) * 100f, 1, "%") +
                                 " (máx. +" + Mathf.RoundToInt(PhysicsConstants.TimingMbtGain * 100f) + "% em +" +
                                 Mathf.RoundToInt(PhysicsConstants.TimingMbtDeg) + "°). " +
                                 (knocking
-                                    ? "DETONANDO: " + Num(knockIndex, 1) + "° além do limite"
-                                    : "Sobram " + Num(-knockIndex, 1) + "° até detonar");
+                                    ? "DETONANDO: " + Num(knockIndex, 1) + "° além do limite, risco de furar pistão"
+                                    : lightKnock
+                                        ? "Detonação leve: " + Num(knockIndex, 1) + "° de " +
+                                          Num(PhysicsConstants.KnockLightBandDeg, 1) + "°, só gasta o miolo"
+                                        : "Sobram " + Num(-knockIndex, 1) + "° até detonar");
             if (TuneRow(new Rect(0f, y, width, rowHeight), "Ponto de ignição", Signed(tune.ignitionTimingDeg, 1, "°"),
                     timingHint, tune.ignitionTimingDeg, limits.timingMin,
                     limits.timingMax, 0.5f, limits.canEditTiming, "Precisa de injeção programável.", out value, knocking))

@@ -408,6 +408,8 @@ namespace RachaBrasil.Physics
         public float maxSpeedMs;
         public float limiterTime;
         public float knockTime;
+        /// <summary>Detonação acumulada com o pé no fundo: ∫ índice de detonação dt (grau·s).</summary>
+        public float knockDegTime;
         public float leanTime;
         public float spinTime;
         public float spinTimeLowGears;
@@ -550,7 +552,9 @@ namespace RachaBrasil.Physics
         EmbreagemPatinando = 23,
         EmbreagemSemAcerto = 24,
         /// <summary>O acerto automático não achou acerto com margem de segurança: uma peça não deixa.</summary>
-        AcertoSemMargem = 25
+        AcertoSemMargem = 25,
+        /// <summary>Detonação leve (dentro da faixa): não quebra, mas gasta o miolo.</summary>
+        DetonacaoLeve = 26
     }
 
     /// <summary>Um aviso do diagnóstico, pronto para a UI da oficina.</summary>

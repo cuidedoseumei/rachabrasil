@@ -189,6 +189,16 @@ namespace RachaBrasil.Physics
         public const float EngineOverloadExp = 4.1f;
         public const float OverRevK = 0.75f;
         public const float KnockK = 0.003f;
+        /// <summary>
+        /// Faixa de detonação leve: até este índice (graus além do limite) a detonação não fura
+        /// pistão, só gasta o miolo. Acima dela o risco volta pela curva K·(índice² − faixa²),
+        /// que encosta na curva antiga (K·índice²) conforme a detonação aumenta.
+        /// </summary>
+        public const float KnockLightBandDeg = 1.5f;
+        /// <summary>Desgaste extra do miolo (pistões, bielas, virabrequim, bloco) por grau·segundo de detonação.</summary>
+        public const float KnockWearPerDegSec = 0.05f;
+        /// <summary>Desgaste extra só dos pistões (cabeça e canaletas dos anéis) por grau·segundo de detonação.</summary>
+        public const float KnockPistonWearPerDegSec = 0.12f;
         public const float OverBoostK = 0.15f;
         public const float GearboxOverloadStart = 0.90f;
         public const float GearboxOverloadK = 1.0f;

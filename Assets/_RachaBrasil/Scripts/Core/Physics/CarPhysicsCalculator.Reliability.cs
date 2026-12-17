@@ -50,7 +50,7 @@ namespace RachaBrasil.Physics
             float rpmHazard = overRev > 0f ? PhysicsConstants.OverRevK * overRev * overRev : 0f;
 
             float knock = KnockIndexDeg(s, rpm, st.boostBar, lean, st.ecuTimeTimingDeg);
-            float knockHazard = knock > 0f ? PhysicsConstants.KnockK * knock * knock * throttle : 0f;
+            float knockHazard = KnockHazard(knock) * throttle;
 
             float overBoost = s.hasTurbo ? st.boostBar / s.safeBoostBar - 1f : 0f;
             float boostHazard = overBoost > 0f ? PhysicsConstants.OverBoostK * overBoost * overBoost : 0f;
@@ -109,7 +109,11 @@ namespace RachaBrasil.Physics
             if (rpm > st.maxRpm) st.maxRpm = rpm;
             if (st.boostBar > st.maxBoostBar) st.maxBoostBar = st.boostBar;
             if (st.onLimiter) st.limiterTime += dt;
-            if (knock > 0f && throttle > 0.5f) st.knockTime += dt;
+            if (knock > 0f && throttle > 0.5f)
+            {
+                st.knockTime += dt;
+                st.knockDegTime += knock * dt;
+            }
             if (lean > 0.02f && throttle > 0.5f) st.leanTime += dt;
             if (st.frontLifting) st.frontLiftTime += dt;
             if (throttle > 0.95f) st.fullThrottleTime += dt;
@@ -237,6 +241,30 @@ namespace RachaBrasil.Physics
             return report;
         }
 
+        /// <summary>
+        /// Risco por segundo de furar pistão com o pé no fundo. Dentro da faixa de detonação leve
+        /// (<see cref="PhysicsConstants.KnockLightBandDeg"/>) é zero: só gasta o miolo.
+        /// </summary>
+        public static float KnockHazard(float knockIndexDeg)
+        {
+            float band = PhysicsConstants.KnockLightBandDeg;
+            return knockIndexDeg > band
+                ? PhysicsConstants.KnockK * (knockIndexDeg * knockIndexDeg - band * band)
+                : 0f;
+        }
+
+        /// <summary>Quanto a detonação da puxada multiplica o desgaste do miolo (1 = não detonou).</summary>
+        public static float KnockWearMult(RunState st)
+        {
+            return 1f + PhysicsConstants.KnockWearPerDegSec * st.knockDegTime;
+        }
+
+        /// <summary>Desgaste a mais só nos pistões, por cima do <see cref="KnockWearMult"/>.</summary>
+        public static float KnockPistonWearMult(RunState st)
+        {
+            return 1f + PhysicsConstants.KnockPistonWearPerDegSec * st.knockDegTime;
+        }
+
         private static void Wear(float[] wear, float[] baseWear, PartSlot slot, float factor)
         {
             wear[(int)slot] = baseWear[(int)slot] * factor;
@@ -291,8 +319,8 @@ namespace RachaBrasil.Physics
 
             // ---- motor (parte de baixo): esforço, detonação e corte
             float bottomEndFactor = fuel * (1f + 2.5f * Mathf.Max(0f, st.peakEngineStress - 0.6f)) *
-                                    (1f + 0.6f * st.knockTime) * limiterFactor;
-            Wear(wear, baseWear, PartSlot.Pistoes, bottomEndFactor);
+                                    KnockWearMult(st) * limiterFactor;
+            Wear(wear, baseWear, PartSlot.Pistoes, bottomEndFactor * KnockPistonWearMult(st));
             Wear(wear, baseWear, PartSlot.Bielas, bottomEndFactor);
             Wear(wear, baseWear, PartSlot.Virabrequim, bottomEndFactor);
             Wear(wear, baseWear, PartSlot.Bloco, bottomEndFactor);

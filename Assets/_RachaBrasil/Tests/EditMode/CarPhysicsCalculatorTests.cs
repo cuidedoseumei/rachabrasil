@@ -200,6 +200,56 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void KnockHazard_IsZeroInsideTheLightBand_AndRejoinsTheOldCurveAbove()
+        {
+            float band = PhysicsConstants.KnockLightBandDeg;
+            Assert.AreEqual(0f, CarPhysicsCalculator.KnockHazard(0.5f), 0f);
+            Assert.AreEqual(0f, CarPhysicsCalculator.KnockHazard(band), 0f);
+            // Contínua na borda da faixa: não pula de zero para um risco alto.
+            Assert.Less(CarPhysicsCalculator.KnockHazard(band + 0.1f), 0.001f);
+            // Bem acima da faixa fica perto da curva antiga (K·índice²).
+            float old = PhysicsConstants.KnockK * 6f * 6f;
+            Assert.AreEqual(1f, CarPhysicsCalculator.KnockHazard(6f) / old, 0.07f);
+        }
+
+        [Test]
+        public void LightKnock_DoesNotBreak_ButWearsTheBottomEnd()
+        {
+            CarBuild clean = TestGarage.GolzeraTurbo(1.0f, true);
+            clean.fuel = FuelType.GasolinaPremium;
+            clean.tune.ignitionTimingDeg = 0f;
+            float knockAtZero = CarPhysicsCalculator.MaxKnockIndexDeg(CarPhysicsCalculator.BuildSpec(clean, TestGarage.Velopark));
+            clean.tune.ignitionTimingDeg = -knockAtZero - 0.5f; // meio grau antes de detonar
+            CarBuild light = clean.Clone();
+            light.tune.ignitionTimingDeg = -knockAtZero + 1f; // 1° de detonação: dentro da faixa leve
+
+            PerformanceSummary a = CarPhysicsCalculator.Evaluate(clean, TestGarage.Velopark, RaceDistance.M201);
+            PerformanceSummary b = CarPhysicsCalculator.Evaluate(light, TestGarage.Velopark, RaceDistance.M201);
+            Assert.AreEqual(1f, CarPhysicsCalculator.MaxKnockIndexDeg(b.spec), 0.05f);
+            Assert.AreEqual(0f, b.breakdown.knockRisk, 0f, "Detonação leve não fura pistão");
+            Assert.IsTrue(TestGarage.HasWarning(b, BuildWarningType.DetonacaoLeve));
+            Assert.IsFalse(TestGarage.HasWarning(b, BuildWarningType.Detonacao));
+            Assert.IsFalse(TestGarage.HasWarning(a, BuildWarningType.DetonacaoLeve));
+
+            float[] wearClean = CarPhysicsCalculator.ComputeWear(a.spec, a.predictedRun).wearBySlot;
+            float[] wearLight = CarPhysicsCalculator.ComputeWear(b.spec, b.predictedRun).wearBySlot;
+            Assert.Greater(wearLight[(int)PartSlot.Bielas], wearClean[(int)PartSlot.Bielas] * 1.1f);
+            Assert.Greater(wearLight[(int)PartSlot.Pistoes], wearClean[(int)PartSlot.Pistoes] * 1.5f);
+            Assert.Greater(wearLight[(int)PartSlot.Pistoes] / wearClean[(int)PartSlot.Pistoes],
+                wearLight[(int)PartSlot.Bielas] / wearClean[(int)PartSlot.Bielas], "Pistão é o que mais sofre");
+            // Só o miolo: cabeçote e câmbio não gastam mais.
+            Assert.AreEqual(wearClean[(int)PartSlot.Cabecote], wearLight[(int)PartSlot.Cabecote], wearClean[(int)PartSlot.Cabecote] * 0.05f);
+            Assert.AreEqual(wearClean[(int)PartSlot.Cambio], wearLight[(int)PartSlot.Cambio], wearClean[(int)PartSlot.Cambio] * 0.05f);
+
+            // Passando da faixa o risco de furar pistão volta.
+            CarBuild heavy = clean.Clone();
+            heavy.tune.ignitionTimingDeg = -knockAtZero + 3f;
+            PerformanceSummary c = CarPhysicsCalculator.Evaluate(heavy, TestGarage.Velopark, RaceDistance.M201);
+            Assert.Greater(c.breakdown.knockRisk, 0.005f);
+            Assert.IsTrue(TestGarage.HasWarning(c, BuildWarningType.Detonacao));
+        }
+
+        [Test]
         public void Knock_GasolineWithBoostAndAdvance_IsRisky_EthanolIsNot()
         {
             CarBuild build = TestGarage.GolzeraTurbo(1.1f, true);
@@ -703,7 +753,8 @@ namespace RachaBrasil.Tests
             PerformanceSummary freshSummary = CarPhysicsCalculator.Evaluate(fresh, TestGarage.Velopark, RaceDistance.M201);
             PerformanceSummary wornSummary = CarPhysicsCalculator.Evaluate(worn, TestGarage.Velopark, RaceDistance.M201);
             Assert.Less(freshSummary.breakdown.knockRisk, 0.005f);
-            Assert.Greater(wornSummary.breakdown.knockRisk, 0.05f);
+            // Bico gasto empobrece e passa da faixa de detonação leve: volta o risco de furar pistão.
+            Assert.Greater(wornSummary.breakdown.knockRisk, 0.01f);
             Assert.Less(wornSummary.dyno.peakPowerCv, freshSummary.dyno.peakPowerCv);
             // Não é falta de vazão: não pode mandar trocar os bicos por maiores.
             Assert.IsFalse(TestGarage.HasWarning(wornSummary, BuildWarningType.BicosInsuficientes));

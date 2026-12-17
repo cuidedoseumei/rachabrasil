@@ -152,6 +152,16 @@ namespace RachaBrasil.Physics
                     "° além do limite). Risco de furar pistão: " + Pct(risk.knockRisk) +
                     ". Atrase o ponto, baixe a pressão ou troque de combustível."));
             }
+            else if (knock > 0.05f && run != null && run.state.knockDegTime > 0f)
+            {
+                // Faixa leve: não fura pistão, mas o miolo gasta mais rápido a cada puxada.
+                float wearMult = KnockWearMult(run.state);
+                warnings.Add(new BuildWarning(BuildWarningType.DetonacaoLeve, WarningSeverity.Atencao,
+                    "Detonação leve (" + F1(knock) + "° além do limite, a faixa vai até " +
+                    F1(PhysicsConstants.KnockLightBandDeg) + "°): não fura pistão, mas o miolo gasta " +
+                    F1(wearMult) + "× mais rápido (pistões " + F1(wearMult * KnockPistonWearMult(run.state)) +
+                    "×). Atrase o ponto se não quiser trocar peça."));
+            }
 
             if (s.revLimitRpm > s.safeRpm + 50f)
             {
