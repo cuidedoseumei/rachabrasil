@@ -100,7 +100,7 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 | `CarPhysicsCalculator.Traction.cs` | Atrito do pneu, temperatura (burnout), transferência de peso, limite de tração, frenagem e paraquedas. |
 | `CarPhysicsCalculator.Simulation.cs` | `CreateRunState` + `Step` (um passo da puxada, usado em tempo real), piloto automático, `SimulateRun` (puxada inteira: IA, previsão, fantasma). |
 | `CarPhysicsCalculator.Reliability.cs` | Risco de quebra por causa, sorteio determinístico, `EstimateBreakdown`, `ComputeWear`. |
-| `CarPhysicsCalculator.Ecu.cs` | Os mapas da injeção programável (seção 5.8): mistura (lambda), ponto total, compensações por tempo, corte progressivo, calor do 2-step, `ReadEcu` (a leitura que a tela dos mapas mostra). |
+| `CarPhysicsCalculator.Ecu.cs` | Os mapas da injeção programável (seção 5.8): mistura (lambda), ponto total, compensações por tempo, corte progressivo, controle de tração ativo (`UpdateTractionControl`), calor do 2-step, `ReadEcu` (a leitura que a tela dos mapas mostra). |
 | `CarPhysicsCalculator.Preparer.cs` | O mapa do preparador (seção 5.10): `GeneratePreparerEcuMap` (99% do mapa acertado, com mais folga até a detonação), `PreparerSignature` e `HasCurrentPreparerMap`/`HasOutdatedPreparerMap`. O acerto completo do preparador fica em `Career/PreparerTuner.cs`. |
 | `CarPhysicsCalculator.Datalog.cs` | O datalogger (seção 5.9): `ReadLogSample` (os canais de um instante da puxada) e `SimulateRunLog` (puxada simulada já gravada). |
 | `RunLog.cs` | `RunLog` (a gravação: amostras, marcas, resultado), `RunLogger` (grava durante a puxada, 50 vezes por segundo), `RunLogAnalysis` (as leituras em pt-BR: pobre, rico, detonação, bicos, patinou, corte, empinou) e `RunLogBook` (as últimas 6 gravações de cada carro, só enquanto o jogo está aberto). |
@@ -162,7 +162,7 @@ As regras da corrida, sem cena e sem MonoBehaviour (seção 6).
 | `EconomyRules.cs` | Todos os números de dinheiro em um lugar: dinheiro inicial, revenda de carro e peça, prêmio de revanche, bico, conserto fiado e o "acordo da puxada". |
 | `CareerEvents.cs` | Os 24 eventos em 6 degraus (seção 11) e os nomes dos degraus. |
 | `BuildPresets.cs` | Monta carros preparados de exemplo (`CarPrep`: original, mexido, aspirado forte, turbo de rua, turbo forte, bólido) respeitando a classe do evento (`EventClass`). É de onde saem os adversários, os pilotos da casa do multiplayer e as preparações prontas da Corrida Rápida. Os adversários (`Create` com pista) ainda encomendam peças sob medida como um preparador (`OrderSpecialParts`, sempre forjadas): para cada componente do plano da preparação (aspirado: comando, válvulas, pistões de taxa alta; turbo: pistões de taxa baixa, turbina sob medida, bicos; bólido: também o kit stroker, virabrequim de curso longo com pistões de pino mais alto) testam as opções que fecham a montagem na pista e ficam com a de menor tempo + 1,5 s × risco de quebra, desde que o risco não suba mais de 1 ponto percentual no total. As preparações prontas do jogador (`Apply`) continuam só com peças de prateleira. `TuneForTrack` é o acerto automático completo de carro pronto (rival e Corrida Rápida): largada, ponto (a 1,5° da detonação) e `LimitBoost`, que baixa a pressão do pacote até o risco do motor caber na margem de 0,5%; devolve o que não deu para acertar com margem. A embreagem comum do pacote sobe (original → reforçada → cerâmica) até segurar 1,4× o torque do motor. |
-| `PreparerTuner.cs` | O acerto completo do preparador (seção 5.10): pressão, mapa de 99%, corte, largada, 2-step, shift light, pressão por marcha e compensações por tempo para o menor tempo na pista dentro da margem de `TuneSafety`; `Steps` aos pedaços, `SafeBoost` para o orçamento e `Describe` com o que mudou. |
+| `PreparerTuner.cs` | O acerto completo do preparador (seção 5.10): pressão, mapa de 99%, corte, largada, 2-step, shift light, pressão por marcha, compensações por tempo e controle de tração para o menor tempo na pista dentro da margem de `TuneSafety`; `Steps` aos pedaços, `SafeBoost` para o orçamento e `Describe` com o que mudou. |
 | `CareerManager.cs` | As regras: `EnterEvent` (confere degrau, dinheiro, peças inteiras e categoria; cobra inscrição, combustível e aposta; devolve a `CareerRace` com o `RaceSetup`), `CompleteRace` (prêmio, aposta, desgaste, quebra, recorde, degrau novo; devolve o `RaceOutcome` que a tela mostra), compra e venda de carro, bico e conserto fiado. |
 
 ### 3.7 Save — `Scripts/Core/Save` (namespace `RachaBrasil.Save`)
@@ -229,7 +229,8 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `Tests/EditMode/SoundSynthTests.cs` | 12 testes do som: duração, pico e volume de cada efeito, laços sem estalo na emenda, motor com número inteiro de ciclos, faixa de frequência audível em alto-falante pequeno, mistura do motor. |
 | `Tests/EditMode/RecordedEngineSoundTests.cs` | Laços de motor gerados por carro: escolha entre som original e esportivo, leitura do WAV, e cada arquivo de `Resources/Audio/Motores` presente, no giro certo e sem estalo na emenda. |
 | `Tests/EditMode/EcuMapTests.cs` | 17 testes dos mapas da injeção: mapa padrão não muda nada, injeção original ignora os mapas, mistura pobre/rica, ponto por rotação e por pressão, calor do 2-step, compensações por tempo, pressão por marcha, shift light, save. |
-| `Tests/EditMode/PreparerTests.cs` | 18 testes do preparador: 99% do acertado em cada giro sem detonar, mais folga que o mapa no limite, mais rápido que o mapa padrão, o mapa sozinho não mexe no resto, o acerto completo desfaz um acerto ruim em pressão, corte, 2-step, shift light e ponto por tempo e fica dentro da margem, nunca mais lento que mapa + largada, módulo básico sem compensações por tempo, enriquecimento do 2-step, o trabalho aos pedaços numa cópia (recusado se o carro mudou), bólidos mais rápidos e dentro da margem, preço de R$ 1.000 a R$ 20.000, cobrança na carreira, grátis no modo livre, mapa desatualizado quando o carro muda, save. |
+| `Tests/EditMode/PreparerTests.cs` | 18 testes do preparador: 99% do acertado em cada giro sem detonar, mais folga que o mapa no limite, mais rápido que o mapa padrão, o mapa sozinho não mexe no resto, o acerto completo desfaz um acerto ruim em pressão, corte, 2-step, shift light e ponto por tempo e fica dentro da margem, nunca mais lento que mapa + largada, módulo básico sem compensações por tempo nem controle de tração, enriquecimento do 2-step, o trabalho aos pedaços numa cópia (recusado se o carro mudou), bólidos mais rápidos e dentro da margem, preço de R$ 1.000 a R$ 20.000, cobrança na carreira, grátis no modo livre, mapa desatualizado quando o carro muda, save. |
+| `Tests/EditMode/TractionControlTests.cs` | 7 testes do controle de tração: atrasa primeiro e depois corta, devolve mais rápido do que tira, congela na troca, tira pressão; espera a patinação mínima e o tempo de início; na pista lisa segura a patinação e ganha tempo (com a faixa e o atraso no datalogger); módulo básico ou desligado não muda nada; save antigo e limites; save e cópia; o preparador liga onde ganha tempo e descreve. |
 | `Tests/EditMode/DataloggerTests.cs` | 13 testes do datalogger: gravar não muda a puxada, 50 amostras por segundo desde o 2-step, marcas, canais iguais à leitura da injeção, atraso do 2-step, mapa pobre, carro original, livro de gravações e as leituras. |
 | `Tests/EditMode/TestGarage.cs` | Atalhos para montar carros nos testes. |
 
@@ -713,9 +714,10 @@ só no freio, o carro não para em 85% da área de escape.
 
 Modelado a partir do manual de uma injeção programável de verdade (mapa principal por rotação com
 compensação por pressão, mapa de ignição por rotação com compensação por pressão, 2-step, compensações
-por tempo, controle de pressão por marcha e shift light). Os nomes no jogo continuam paródia. Só vale
-com injeção programável instalada (`EcuMap.Tier`): a "FT-300" (nível 1) tem os mapas, o 2-step e o
-shift light; a "FT-600" (nível 2) soma ponto e rotação por tempo e pressão por marcha. **O mapa padrão
+por tempo, controle de pressão por marcha, controle de tração ativo e shift light). Os nomes no jogo
+continuam paródia. Só vale com injeção programável instalada (`EcuMap.Tier`): a "FT-300" (nível 1)
+tem os mapas, o 2-step e o shift light; a "FT-600" (nível 2) soma ponto e rotação por tempo, pressão
+por marcha e controle de tração (vem com os sensores de roda). **O mapa padrão
 não muda nada**: com ele a física dá exatamente os mesmos números de antes (testado).
 
 Eixos: 10 pontos de rotação, de 1500 rpm até o corte arredondado para cima (mínimo 4500); 6 pontos de
@@ -742,6 +744,17 @@ pressão, de 0 até a pressão máxima da turbina. Os valores entre pontos são 
   primeiros 60 pés sem baixar a pressão.
 - **Pressão por marcha** (FT-600): teto de pressão da 2ª marcha em diante (0 = cheia). Junta-se à
   pressão de largada, que vale no 2-step e sobe na rampa da 1ª (seção do turbo).
+- **Controle de tração ativo** (FT-600; `UpdateTractionControl`): como no módulo de verdade, compara
+  a roda de tração com a roda livre (`RunState.slip` do passo anterior) e mira um **alvo de
+  patinação** por tempo depois da largada (tabela de 8 pontos, 2–50%, padrão 12%; o pneu do jogo dá o
+  máximo até 10%). Entra quando a patinação passa do alvo e da **patinação mínima** (padrão 8%). Um
+  nível de 0 a 2 sobe com o erro × o **nível de reação** (1 a 10; 1,5/s por ponto a cada 10% de erro)
+  e desce 4 vezes mais rápido quando o pneu volta a tracionar. De 0 a 1 ele **atrasa o ponto** até o
+  máximo (0–30°, padrão 15°; tira torque e detonação); de 1 a 2 **corta ignição** até o máximo
+  (0–90%, padrão 50%). Sem atraso, vai direto ao corte. No turbo pode **tirar pressão** (0–1,5 bar)
+  enquanto atua (`TractionBoostCap`). Fica parado na troca de marcha e antes do **tempo de início**
+  (0–2 s depois da largada). Vem desligado. Ganha pouco na pista para a qual o carro foi acertado e
+  muito numa pista mais lisa (Golzera turbo forte acertado no Velopark, na Reta 011: 9,85 → 9,29 s).
 - **Shift light por marcha**: giro de troca escolhido (0 = automático, o ponto ideal calculado). O
   piloto automático e a luz do conta-giros passam a usar esse giro.
 
@@ -753,7 +766,8 @@ para a tela mostrar o efeito de cada célula.
 Grava a puxada como o datalogger de uma injeção programável: rotação, velocidade, pressão, lambda,
 ponto, detonação (graus além do limite; negativo é margem), uso dos bicos, patinação, torque do motor,
 marcha, aceleração e temperatura do pneu, 50 vezes por segundo, e as faixas do que estava ligado
-(2-step, embreagem patinando, pneu patinando, troca, corte, frente levantada).
+(2-step, embreagem patinando, pneu patinando, troca, corte, controle de tração atuando, frente
+levantada). O atraso do controle de tração aparece no canal de ponto e o corte no de torque.
 
 - `RunLogger.Record(state, dt)` anda junto com o `Step`; só lê, então gravar não muda a puxada.
   Guarda os 2 s antes da largada (o tempo fica negativo: alinhado no 2-step) e 1 s depois da chegada.
@@ -787,9 +801,12 @@ Serviço pago da oficina para quem tem injeção programável e não quer acerta
      `TwoStepEnrichFor`), shift light de cada marcha (em volta do giro ideal), pressão por marcha
      (FT-600 com turbo; para depois de duas marchas seguidas com pressão cheia), ponto por tempo
      (atraso na largada que some numa rampa) e rotação por tempo (teto de giro que sobe da largada
-     até o corte), e a largada de novo.
+     até o corte), e a largada de novo;
+  3. na segunda volta, por último, o controle de tração (FT-600): alvo de 8 a 20% × reação 3, 5 ou
+     8; depois o tempo de início (0,2 ou 0,4 s), o atraso (10–30°) × o corte (0–90%) e, no turbo, a
+     pressão tirada (0,3 ou 0,6 bar). Fica desligado se não ganhar tempo.
   `Steps` faz isso aos pedaços (`PreparerStep`: etapa e progresso) para o jogo não travar;
-  `Describe` lista o que mudou, em pt-BR. Leva ~0,1 s num aspirado e 1,5–3 s num turbo com FT-600
+  `Describe` lista o que mudou, em pt-BR. Leva ~0,1–1 s num aspirado e 2–4,5 s num turbo com FT-600
   no .NET; no navegador o jogo mostra a tela de espera (`GameApp.RunBusy`).
 - **O preço** (`EconomyRules.PreparerTunePrice`): R$ 1.000 + R$ 12 por cv acima de 100 (potência com
   o mapa do preparador), vezes a complexidade (turbo ×1,25, biturbo ×1,10 a mais, metanol ×1,15,
@@ -1011,7 +1028,10 @@ explica o que ela libera). A tela imita o jeito de um módulo de verdade:
   "− tudo / + tudo". Embaixo, a leitura da célula: lambda, uso dos bicos, diferença para o padrão,
   detonação. A ignição aparece em graus absolutos.
 - **Parâmetros**: ajuste rápido de ignição, 2-step (giro, ponto, enriquecimento, pressão de largada e rampa),
-  pressão do mapa, limitador.
+  pressão do mapa, limitador, atuação do controle de tração (reação, patinação mínima, atraso, corte,
+  pressão tirada e início).
+- **Controle de tração** (Funções de arrancada, FT-600): a tabela do alvo de patinação por tempo, com
+  a chave "Controle de tração ligado", e a tela de atuação.
 - Funções que o módulo não tem aparecem travadas com o motivo (aspirado, FT-300).
 - **SALVAR** grava; **CANCELAR** volta ao que estava ao abrir. Sair com mudança pede "Sair sem salvar?".
   A barra de status mostra o módulo, onde se está, SALVO/NÃO SALVO e MAPA PADRÃO/PRÓPRIO; o painel da

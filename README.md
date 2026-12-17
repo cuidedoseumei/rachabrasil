@@ -141,14 +141,17 @@ O que conferir:
   sozinho" procura os dois.
 - Ainda com injeção programável, **Acerto > ABRIR OS MAPAS** abre a tela da injeção: mapas de injeção
   e de ignição por rotação e por pressão, ponto e enriquecimento do 2-step, shift light por marcha e,
-  na FT-600, ponto e rotação por tempo depois da largada e pressão por marcha. Mistura pobre dá
+  na FT-600, ponto e rotação por tempo depois da largada, pressão por marcha e **controle de tração
+  ativo** (alvo de patinação por tempo; primeiro atrasa o ponto, depois corta ignição, com nível de
+  reação de 1 a 10 e pressão tirada do turbo). Mistura pobre dá
   potência e detonação, rica protege e perde força. "Gerar mapa padrão" volta tudo ao começo, que anda
   igual ao carro sem mexer nos mapas.
 - **ACERTO DO PREPARADOR** (na aba Acerto e no menu da tela da injeção): o preparador analisa as
   peças montadas e acerta o carro inteiro para o menor tempo na pista de referência, sem passar de
   0,5% de risco de quebra por puxada: mapas de injeção e ignição com 99% do que o motor dá (com folga
   até a detonação), pressão do turbo, corte, largada, 2-step, shift light de cada marcha e, na FT-600,
-  pressão por marcha e compensações por tempo; o que não ganha tempo fica no automático. Ele trabalha
+  pressão por marcha, compensações por tempo e controle de tração; o que não ganha tempo fica no
+  automático. Ele trabalha
   numa tela de espera e depois mostra o que mudou e o ganho antes de você pagar. Custa de R$ 1.000 a
   R$ 20.000 pela potência e pela complexidade (turbo, metanol/nitrometano, módulo completo, peças sob
   medida); no modo livre é de graça. Trocar peça, combustível, pressão ou corte depois pede um acerto

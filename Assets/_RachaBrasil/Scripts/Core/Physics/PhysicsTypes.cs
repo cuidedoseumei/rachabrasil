@@ -110,6 +110,23 @@ namespace RachaBrasil.Physics
         public float twoStepEnrichPct;
         /// <summary>Teto de pressão de cada marcha (índice 0 = 1ª); <see cref="float.MaxValue"/> = cheia.</summary>
         public float[] boostCapByGear;
+        /// <summary>
+        /// Controle de tração ativo (injeção completa): alvo de patinação por tempo depois da largada
+        /// (fração, 0,12 = 12%) ou nulo se desligado.
+        /// </summary>
+        public float[] tcSlipTarget;
+        /// <summary>Patinação mínima para o controle atuar (fração).</summary>
+        public float tcMinSlip;
+        /// <summary>Nível de reação (1 a 10).</summary>
+        public float tcReaction;
+        /// <summary>Atraso de ponto máximo (graus), primeiro passo do controle.</summary>
+        public float tcMaxRetardDeg;
+        /// <summary>Corte de ignição máximo (0 a 0,9), segundo passo.</summary>
+        public float tcMaxCut;
+        /// <summary>Pressão tirada do turbo com o controle atuando (bar).</summary>
+        public float tcBoostCutBar;
+        /// <summary>Segundos depois da largada até o controle atuar.</summary>
+        public float tcStartSec;
 
         // ---- transmissão
         public float[] gearRatios;
@@ -312,6 +329,17 @@ namespace RachaBrasil.Physics
         public float ecuTimeTimingDeg;
         /// <summary>A rotação por tempo (controle de tração da injeção) está cortando agora.</summary>
         public bool ecuTractionCut;
+        /// <summary>
+        /// Nível do controle de tração ativo: 0 = parado; 0 a 1 = atrasando o ponto; 1 a 2 = cortando
+        /// ignição também.
+        /// </summary>
+        public float tcLevel;
+        /// <summary>Graus que o controle de tração está atrasando agora.</summary>
+        public float tcRetardDeg;
+        /// <summary>Fração do torque que o controle de tração está cortando agora (0 a 0,9).</summary>
+        public float tcCut;
+        /// <summary>O controle de tração está atuando agora.</summary>
+        public bool tcActive;
         /// <summary>Tempo segurando no two-step antes de largar (s): calor no escape.</summary>
         public float twoStepTime;
 

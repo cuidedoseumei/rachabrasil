@@ -208,7 +208,7 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void FullTune_WithTheBasicModule_LeavesTimeCompsAndBoostByGearAlone()
+        public void FullTune_WithTheBasicModule_LeavesTimeCompsBoostByGearAndTractionAlone()
         {
             CarBuild build = GolzeraAspiratedEcu();
             Assert.IsFalse(TuningRules.GetLimits(build).HasAdvancedEcu);
@@ -217,6 +217,7 @@ namespace RachaBrasil.Tests
 
             Assert.IsFalse(ecu.timeTimingEnabled);
             Assert.IsFalse(ecu.timeRpmEnabled);
+            Assert.IsFalse(ecu.tractionEnabled);
             foreach (float bar in ecu.boostByGearBar) Assert.AreEqual(0f, bar);
             Assert.AreEqual(0f, build.tune.boostBar, "Aspirado não ganha pressão");
             Assert.IsTrue(CarPhysicsCalculator.HasCurrentPreparerMap(build));
