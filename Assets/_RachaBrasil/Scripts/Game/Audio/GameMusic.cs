@@ -97,6 +97,8 @@ namespace RachaBrasil.Game
                 return null;
             }
 
+            // Sem isto o navegador (WebGL) às vezes nunca chega a decodificar a música.
+            if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
             clips[songId] = clip;
             return clip;
         }
