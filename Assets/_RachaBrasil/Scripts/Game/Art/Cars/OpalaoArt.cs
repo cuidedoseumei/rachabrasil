@@ -33,7 +33,8 @@ namespace RachaBrasil.Game
                 rearOverhangM = 1.22f,
                 frontOverhangM = 0.69f,
                 drawSide = DrawSide,
-                drawWheel = CarWheelArt.Hubcap
+                drawWheel = CarWheelArt.FullDomeCap,
+                drawPaintedWheel = CarWheelArt.FullDomeCap
             };
         }
 

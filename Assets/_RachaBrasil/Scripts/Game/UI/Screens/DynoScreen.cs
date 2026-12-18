@@ -15,6 +15,11 @@ namespace RachaBrasil.Game
     /// </summary>
     public sealed class DynoScreen : GameScreen
     {
+        public override string BackdropShot
+        {
+            get { return "dinamometro"; }
+        }
+
         private const float SweepSeconds = 2.4f;
 
         private static readonly Color32 PlotBack = new Color32(14, 16, 22, 255);

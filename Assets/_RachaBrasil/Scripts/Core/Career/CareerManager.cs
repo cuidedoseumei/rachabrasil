@@ -271,6 +271,101 @@ namespace RachaBrasil.Career
         }
 
         // =====================================================================
+        //  LOJA DE USADOS
+        // =====================================================================
+
+        private UsedCarLotStock usedLot;
+
+        /// <summary>Pista e distância em que a loja de usados mede os carros: a primeira etapa do nível, em 201 m.</summary>
+        public TrackData UsedLotReferenceTrack
+        {
+            get
+            {
+                List<CareerEvent> tierEvents = GetEvents(CurrentLevel);
+                TrackData track = tierEvents.Count > 0 ? database.GetTrack(tierEvents[0].trackId) : null;
+                return track ?? database.tracks[0];
+            }
+        }
+
+        /// <summary>Corridas até a loja de usados trocar os carros.</summary>
+        public int UsedLotRacesUntilRefresh
+        {
+            get { return UsedCarLot.RacesUntilRefresh(Profile.stats.races); }
+        }
+
+        /// <summary>
+        /// A leva atual da loja de usados (troca a cada <see cref="UsedCarLot.RacesPerRefresh"/> corridas e
+        /// quando o nível sobe), sem os carros que o jogador já comprou dela. Monta na primeira consulta.
+        /// </summary>
+        public UsedCarLotStock GetUsedLot()
+        {
+            int batch = UsedCarLot.BatchFor(Profile.stats.races);
+            int tier = CurrentLevel;
+            if (Profile.usedLotBatch != batch)
+            {
+                Profile.usedLotBatch = batch;
+                Profile.usedLotSold.Clear();
+            }
+
+            if (usedLot == null || usedLot.batch != batch || usedLot.tier != tier)
+                usedLot = UsedCarLot.Generate(database, tier, batch, UsedCarLot.StableHash(Profile.playerName),
+                    UsedLotReferenceTrack);
+
+            var available = new UsedCarLotStock
+            {
+                batch = usedLot.batch,
+                tier = usedLot.tier,
+                track = usedLot.track,
+                distance = usedLot.distance,
+                newFastest = usedLot.newFastest,
+                newSlowest = usedLot.newSlowest
+            };
+            for (int i = 0; i < usedLot.listings.Count; i++)
+                if (!Profile.usedLotSold.Contains(usedLot.listings[i].index)) available.listings.Add(usedLot.listings[i]);
+            return available;
+        }
+
+        public bool CanBuyUsed(UsedCarListing listing, out string reason)
+        {
+            reason = null;
+            if (listing == null || listing.build == null)
+            {
+                reason = "Carro inválido.";
+                return false;
+            }
+
+            if (Profile.usedLotSold.Contains(listing.index))
+            {
+                reason = "Este carro já foi vendido.";
+                return false;
+            }
+
+            if (Profile.money < listing.price)
+            {
+                reason = "Faltam " + EconomyRules.Money(listing.price - Profile.money) + ".";
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Compra o usado como está (peças, desgaste e peça quebrada incluídos) e já o seleciona. A trava de
+        /// degrau da concessionária não vale aqui: o carro de cima vem gasto, andando como os novos do degrau.
+        /// </summary>
+        public CarBuild BuyUsed(UsedCarListing listing, out string reason)
+        {
+            if (!CanBuyUsed(listing, out reason)) return null;
+            Spend(listing.price);
+            CarBuild build = listing.build.Clone();
+            build.instanceId = System.Guid.NewGuid().ToString("N");
+            Profile.garage.Add(build);
+            Profile.activeCarInstanceId = build.instanceId;
+            Profile.usedLotSold.Add(listing.index);
+            return build;
+        }
+
+        // =====================================================================
         //  INSCRIÇÃO
         // =====================================================================
 
