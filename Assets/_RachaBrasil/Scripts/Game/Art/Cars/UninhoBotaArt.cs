@@ -19,6 +19,7 @@ namespace RachaBrasil.Game
         private static readonly Color32 Black = new Color32(24, 24, 28, 255);
         private static readonly Color32 BlackLight = new Color32(56, 56, 62, 255);
         private static readonly Color32 Band = new Color32(62, 64, 70, 255);
+        private static readonly Color32 BandLight = new Color32(160, 164, 172, 255);
         private static readonly Color32 Letter = new Color32(150, 154, 162, 255);
         private static readonly Color32 LampRed = new Color32(166, 20, 24, 255);
         private static readonly Color32 LampAmber = new Color32(240, 150, 40, 255);
@@ -35,7 +36,7 @@ namespace RachaBrasil.Game
                 rearOverhangM = 0.57f,
                 frontOverhangM = 0.71f,
                 drawSide = DrawSide,
-                drawWheel = CarWheelArt.Hubcap
+                drawWheel = CarWheelArt.FourWindow
             };
         }
 
@@ -59,6 +60,10 @@ namespace RachaBrasil.Game
             p.Rect(PlaceholderArt.Shade(c.Base, 0.90f), 0f, 0f, length, 0.62f);
             p.TopLight(c.Lighter, 0.70f);
 
+            // Vinco do ombro logo abaixo dos vidros.
+            p.Rect(c.Lighter, 0.10f, 0.90f, 3.20f, 0.90f + px);
+            p.Rect(c.Dark, 0.10f, 0.90f - px, 3.20f, 0.90f);
+
             // Vidros: o traseiro lateral grande, coluna do meio preta e o vidro da porta,
             // emoldurados de preto como no Uno.
             p.Poly(Black, 0.36f, 0.955f, 0.40f, 1.30f, 0.47f, 1.38f, 2.03f, 1.37f, 2.46f, 0.955f);
@@ -80,18 +85,22 @@ namespace RachaBrasil.Game
             p.Rect(Black, 1.34f, 0.765f, 1.44f, 0.80f);
             p.Rect(LampAmber, 2.64f, 0.71f, 2.70f, 0.74f);
 
-            // Faixa cinza do 1.5R entre as rodas, com filete claro em cima e o letreiro.
-            p.Rect(Band, 0.88f, 0.37f, 2.62f, 0.53f);
+            // Faixa do 1.5R entre as rodas, com filete claro em cima e o letreiro: cinza-escura
+            // em carro claro, prata em carro escuro (como no Uno preto).
+            bool darkPaint = c.Base.r + c.Base.g + c.Base.b < 270;
+            Color32 band = darkPaint ? BandLight : Band;
+            Color32 letter = darkPaint ? Band : Letter;
+            p.Rect(band, 0.88f, 0.37f, 2.62f, 0.53f);
             p.Rect(Chrome, 0.88f, 0.53f, 2.62f, 0.53f + px);
-            p.Rect(Letter, 2.02f, 0.43f, 2.40f, 0.47f);
-            p.Rect(Band, 2.17f, 0.43f, 2.19f, 0.47f);
+            p.Rect(letter, 2.02f, 0.43f, 2.40f, 0.47f);
+            p.Rect(band, 2.17f, 0.43f, 2.19f, 0.47f);
 
             // Soleira preta de ponta a ponta.
             p.Rect(Black, 0f, 0f, length, 0.37f);
 
-            // Caixas de roda.
-            p.Ellipse(Well, rear, 0.28f, 0.34f, 0.33f);
-            p.Ellipse(Well, front, 0.28f, 0.34f, 0.30f);
+            // Caixas de roda justas no pneu, como no Uno.
+            p.Ellipse(Well, rear, 0.28f, 0.31f, 0.31f);
+            p.Ellipse(Well, front, 0.28f, 0.31f, 0.29f);
 
             // Lanterna traseira (âmbar em cima, vermelha embaixo) e pisca no canto da frente.
             p.Rect(LampAmber, 0.04f, 0.76f, 0.15f, 0.84f);

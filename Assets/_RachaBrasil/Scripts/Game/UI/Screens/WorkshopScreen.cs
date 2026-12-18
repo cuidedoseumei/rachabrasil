@@ -108,8 +108,10 @@ namespace RachaBrasil.Game
                 RaceDistance distance = RaceDistance.M201;
                 if (profile != null && Career != null)
                 {
-                    List<CareerEvent> events = Career.GetEvents(Career.CurrentTier);
-                    track = events.Count > 0 ? Database.GetTrack(events[0].trackId) : Database.tracks[0];
+                    CareerEvent next = Career.NextEvent;
+                    track = next != null ? Database.GetTrack(next.trackId) : null;
+                    if (track == null) track = Database.tracks[0];
+                    if (next != null && track.Supports(next.distance)) distance = next.distance;
                 }
                 else
                 {

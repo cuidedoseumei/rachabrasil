@@ -77,13 +77,15 @@ namespace RachaBrasil.Game
             float gap = large ? 8f : 10f;
 
             string careerLine = Profile == null
-                ? "Compre um nacional velho com " + Money(EconomyRules.StartingMoney) + " e suba de degrau"
-                : Money(Profile.money) + " · Degrau " + Career.CurrentTier + " — " + CareerEvents.TierName(Career.CurrentTier);
+                ? "Compre um nacional velho com " + Money(EconomyRules.StartingMoney) + " e encare 6 níveis de 8 etapas"
+                : Money(Profile.money) + " · Nível " + Career.CurrentLevel + " — " + CareerEvents.LevelName(Career.CurrentLevel);
             if (MenuButton(new Rect(left, y, columnWidth, height), Profile == null ? "CARREIRA" : "CONTINUAR CARREIRA", careerLine,
                     ButtonKind.Primary, UiIcon.Trophy, "carreira"))
             {
-                if (Profile == null) App.Push(new NewCareerScreen());
-                else App.Push(new CareerHubScreen());
+                if (Profile != null) App.Push(new CareerHubScreen());
+                else if (!Settings.tutorialDone)
+                    App.Push(RaceScreen.ForTutorial(() => App.Replace(new NewCareerScreen()), "COMEÇAR A CARREIRA"));
+                else App.Push(new NewCareerScreen());
             }
 
             y += height + gap;
@@ -227,13 +229,14 @@ namespace RachaBrasil.Game
                 "primeiras inscrições — e mais nada.", 17, UiTheme.Text);
             y += 6f;
             Ui.Paragraph(inner.x, ref y, inner.width,
-                "Ganhe corridas para juntar dinheiro, prepare o carro na oficina e suba de degrau: de Rua até Lendas. " +
-                "Cada degrau libera pistas, adversários e carros melhores.", 16, UiTheme.TextDim);
+                "São 6 níveis, de Estreante a Lenda, com 8 etapas cada: 4 rachas de rua e 4 provas em pista tratada. " +
+                "O adversário anda parelho com o seu carro; o que sobe a cada etapa é a experiência do piloto. " +
+                "Vencer a final do nível libera o próximo e carros melhores.", 16, UiTheme.TextDim);
             y += 6f;
             Ui.Paragraph(inner.x, ref y, inner.width,
                 "Aqui tudo gasta: cada puxada desgasta as peças, e peça errada quebra. Motor quebrado só volta a correr " +
-                "depois do conserto. Nas pistas oficiais vale a categoria (DA, TA, DTR, TTR, DTS, TTS); na No Prep é livre " +
-                "e ainda dá para apostar.", 16, UiTheme.TextDim);
+                "depois do conserto. Nas pistas oficiais vale a categoria (DA, TA, DTR, TTR, DTS, TTS); na rua é livre.", 16,
+                UiTheme.TextDim);
 
             y += 18f;
             Ui.Label(new Rect(inner.x, y, 200f, 44f), "Apelido do piloto", 16, UiTheme.Text);
@@ -282,7 +285,7 @@ namespace RachaBrasil.Game
             var view = new Rect(area.x + (area.width - width) * 0.5f, area.y, width, area.height);
             GameSettings settings = Settings;
 
-            Ui.BeginScroll(view, ref scroll, 950f);
+            Ui.BeginScroll(view, ref scroll, 1040f);
             float y = 0f;
             float w = view.width - 12f;
 
@@ -293,6 +296,12 @@ namespace RachaBrasil.Game
             Note(ref y, w, "Mostra no painel o giro em que o seu carro sai melhor com o pneu daquela puxada.");
             settings.proTree = Ui.Toggle(new Rect(0f, y, w, 50f), "Pinheirinho Pro (os três amarelos juntos)", settings.proTree);
             Note(ref y, w, "Vale nas pistas oficiais. Na No Prep a largada é sempre na lanterna.");
+
+            Ui.Box(new Rect(0f, y, w, 60f), UiTheme.Panel);
+            Ui.Label(new Rect(14f, y, w - 260f, 60f), "Tutorial: uma corrida guiada, do burnout à chegada", 16, UiTheme.Text);
+            if (Ui.Button(new Rect(w - 230f, y + 8f, 220f, 44f), "VER O TUTORIAL", ButtonKind.Normal, true, 15, UiIcon.Flag))
+                App.Push(RaceScreen.ForTutorial(null, "VOLTAR ÀS OPÇÕES"));
+            y += 68f;
 
             Section(ref y, w, "SOM");
             Volume(y, w, "Volume dos efeitos", ref settings.sfxVolume);

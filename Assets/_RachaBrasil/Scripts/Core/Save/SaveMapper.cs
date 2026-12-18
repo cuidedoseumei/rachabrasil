@@ -144,6 +144,8 @@ namespace RachaBrasil.Save
             saved.stats = profile.stats;
             saved.helpCount = profile.helpCount;
             saved.oddJobs = profile.oddJobs;
+            saved.usedLotBatch = profile.usedLotBatch;
+            saved.usedLotSold.AddRange(profile.usedLotSold);
             saved.events.AddRange(profile.events);
             saved.bestTimes.AddRange(profile.bestTimes);
             for (int i = 0; i < profile.garage.Count; i++)
@@ -174,8 +176,10 @@ namespace RachaBrasil.Save
                 activeCarInstanceId = saved.activeCarInstanceId,
                 stats = saved.stats ?? new CareerStats(),
                 helpCount = saved.helpCount,
-                oddJobs = saved.oddJobs
+                oddJobs = saved.oddJobs,
+                usedLotBatch = saved.usedLotBatch
             };
+            if (saved.usedLotSold != null) profile.usedLotSold.AddRange(saved.usedLotSold);
 
             if (saved.cars != null)
             {

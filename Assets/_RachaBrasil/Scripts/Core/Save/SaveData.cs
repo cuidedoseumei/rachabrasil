@@ -83,6 +83,9 @@ namespace RachaBrasil.Save
         public CareerStats stats = new CareerStats();
         public int helpCount;
         public int oddJobs;
+        /// <summary>Loja de usados: leva atual e as vagas dela já compradas.</summary>
+        public int usedLotBatch;
+        public List<int> usedLotSold = new List<int>();
     }
 
     /// <summary>Opções do jogador.</summary>
@@ -103,6 +106,8 @@ namespace RachaBrasil.Save
         public float sfxVolume = 0.8f;
         /// <summary>Volume do som ambiente (oficina, pista), 0..1.</summary>
         public float ambienceVolume = 0.6f;
+        /// <summary>O tutorial da primeira corrida já foi feito (ou pulado): não abre mais sozinho na carreira nova.</summary>
+        public bool tutorialDone;
     }
 
     /// <summary>Últimas escolhas da Corrida Rápida, para a tela abrir como o jogador deixou.</summary>
