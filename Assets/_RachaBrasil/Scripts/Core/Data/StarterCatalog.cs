@@ -232,7 +232,7 @@ namespace RachaBrasil.Data
                 "O sedã que nunca quebra: 1.8 16V flex com corrente no comando.",
                 Engine("Um-Zê-Zê 1.8 VVT-i Flex", 1794, 4, 136f, 6000f, 17.5f, 4200f, 6400f, 30f, 0.9f, 1f),
                 Gearbox(4.312f, 0.45f, 24f, 3.166f, 1.904f, 1.310f, 1.031f, 0.815f),
-                Chassis(DrivetrainType.FWD, 1110f, 0.61f, 2.60f, 0.52f, 0.30f, 2.10f, 0.615f, 195f, 235f, 1.00f)));
+                Chassis(DrivetrainType.FWD, 1110f, 0.61f, 2.60f, 0.52f, 0.30f, 2.10f, 0.632f, 205f, 235f, 1.00f)));
 
             cars.Add(Car("dusterzao_4x4", "Dusterzão 4x4", 2015, CarEra.Anos2000Atuais, 50000, 2, 1.2f,
                 "Utilitário 2.0 com tração nas quatro e primeira curtíssima. Sai do lugar como trator.",
@@ -295,7 +295,7 @@ namespace RachaBrasil.Data
             Look(cars, "dusterzao_4x4", CarBodyStyle.Hatch, 0.80f, 0.40f, 0.10f);
             Look(cars, "etiozinho", CarBodyStyle.Hatch, 0.93f, 0.93f, 0.92f);
             Look(cars, "upzinho_tsi", CarBodyStyle.Hatch, 0.85f, 0.08f, 0.08f);
-            Look(cars, "virtusao_tsi", CarBodyStyle.Seda, 0.55f, 0.57f, 0.60f);
+            Look(cars, "virtusao_tsi", CarBodyStyle.Seda, 0.10f, 0.15f, 0.30f);
 
             for (int i = 0; i < cars.Count; i++)
                 cars[i].locked = System.Array.IndexOf(CarsWithEngineSound, cars[i].id) < 0;
