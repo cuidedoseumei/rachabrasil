@@ -1,7 +1,7 @@
 """Gera as músicas do Racha Brasil.
 
 Uso: python3 render.py <pasta de saída> [id da música ...]
-Sem ids, gera todas (também as opções de options.py). Para cada música sai <id>.wav (32 kHz, estéreo) pronta para tocar em laço:
+Sem ids, gera todas. Para cada música sai <id>.wav (32 kHz, estéreo) pronta para tocar em laço:
 o fim emenda no começo (o eco que passa do fim volta para o começo do arquivo).
 """
 import os
@@ -13,7 +13,6 @@ import soundfile as sf
 
 import synth as S
 from songs import SONGS
-from options import OPTIONS
 
 STEP_COMP = {
     # passo, duração (semicolcheias), força
@@ -262,7 +261,7 @@ def _third_below(deg):
 
 def main(out, ids):
     os.makedirs(out, exist_ok=True)
-    for spec in SONGS + OPTIONS:
+    for spec in SONGS:
         if ids and spec["id"] not in ids:
             continue
         st = {}
