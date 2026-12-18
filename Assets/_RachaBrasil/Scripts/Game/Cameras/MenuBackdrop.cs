@@ -38,6 +38,8 @@ namespace RachaBrasil.Game
 
         private readonly List<StripView> strips = new List<StripView>();
         private readonly List<PropView> moving = new List<PropView>();
+        private readonly List<SpriteRenderer> leaners = new List<SpriteRenderer>();
+        private float leanersShown = 1f;
         private readonly List<Texture2D> textures = new List<Texture2D>();
         private readonly List<Sprite> sprites = new List<Sprite>();
 
@@ -154,6 +156,7 @@ namespace RachaBrasil.Game
                 SpriteRenderer renderer = SceneKit.Sprite(world, prop.key, frames[0], prop.order);
                 renderer.transform.localPosition = new Vector3(prop.along, prop.y, -seq * DepthStep);
                 seq++;
+                if (prop.group == PostoScenery.LeanGroup) leaners.Add(renderer);
                 if (prop.parallax != 0f || prop.motion == PropMotion.Talk)
                     moving.Add(new PropView { prop = prop, renderer = renderer, frames = frames });
             }
@@ -203,6 +206,8 @@ namespace RachaBrasil.Game
         {
             strips.Clear();
             moving.Clear();
+            leaners.Clear();
+            leanersShown = 1f;
             if (sky != null) Object.Destroy(sky.gameObject);
             sky = null;
             if (world != null) Object.Destroy(world.gameObject);
@@ -256,6 +261,19 @@ namespace RachaBrasil.Game
                 StripView strip = strips[i];
                 float group = SceneryView.Snap(camX, strip.parallax, strip.tile);
                 strip.transform.localPosition = new Vector3(group - (strip.copies / 2) * strip.tile, strip.y, strip.z);
+            }
+
+            // Quem está encostado nos carros sai de cena nos modos que mostram os carros inteiros.
+            float wanted = PostoScenery.HidesLeaners(shot.id) ? 0f : 1f;
+            if (!Mathf.Approximately(leanersShown, wanted) || dt <= 0f)
+            {
+                leanersShown = Mathf.MoveTowards(leanersShown, wanted, dt * 3.5f);
+                var tint = new Color(1f, 1f, 1f, leanersShown);
+                for (int i = 0; i < leaners.Count; i++)
+                {
+                    leaners[i].color = tint;
+                    leaners[i].enabled = leanersShown > 0.01f;
+                }
             }
 
             for (int i = 0; i < moving.Count; i++)
