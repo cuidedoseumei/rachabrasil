@@ -241,6 +241,25 @@ namespace RachaBrasil.Game
 
         private int nickname;
 
+        public override void OnShow()
+        {
+            // Começa num apelido que nenhuma carreira salva usa, para elas não se confundirem na lista.
+            for (int i = 0; i < Nicknames.Length; i++)
+            {
+                if (NameTaken(Nicknames[i])) continue;
+                nickname = i;
+                break;
+            }
+        }
+
+        private bool NameTaken(string name)
+        {
+            if (Profile != null && Profile.playerName == name) return true;
+            foreach (SavedCareer saved in App.Data.shelvedCareers)
+                if (saved.playerName == name) return true;
+            return false;
+        }
+
         public override void Draw()
         {
             App.Header("NOVA CARREIRA");
