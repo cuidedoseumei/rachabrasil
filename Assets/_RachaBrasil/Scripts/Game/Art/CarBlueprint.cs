@@ -249,6 +249,13 @@ namespace RachaBrasil.Game
                 Register(ChevettinhoSrArt.Create());
                 Register(BrasilinhaArt.Create());
                 Register(CentoQuarentinhaArt.Create());
+                Register(AudizaoRsDoisArt.Create());
+                Register(TempraoTurboArt.Create());
+                Register(CalibraoArt.Create());
+                Register(AstraoGsiArt.Create());
+                Register(CorsinhaGsiArt.Create());
+                Register(OmegaoCdArt.Create());
+                Register(GolzeraBolaGtiArt.Create());
                 return byId;
             }
         }
