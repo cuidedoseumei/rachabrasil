@@ -1306,7 +1306,9 @@ namespace RachaBrasil.Game
             y += rowHeight;
 
             // Quanto o ponto rende e quanto falta para detonar com a pressão e o combustível de agora.
-            float knockIndex = CarPhysicsCalculator.MaxKnockIndexDeg(summary.spec);
+            // (a detonação da puxada: o pior caso do mapa supõe a pressão cheia onde a turbina ainda não encheu)
+            float knockIndex = CarPhysicsCalculator.RunKnockDeg(summary.spec,
+                summary.predictedRun != null ? summary.predictedRun.state : null);
             // Até a faixa leve a detonação só gasta o miolo; acima dela fura pistão.
             bool knocking = limits.canEditTiming && knockIndex > PhysicsConstants.KnockLightBandDeg;
             bool lightKnock = !knocking && knockIndex > 0.05f;
