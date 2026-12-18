@@ -51,8 +51,8 @@ namespace RachaBrasil.Game
         /// <summary>Enquadramentos: o geral do menu e um para cada modo.</summary>
         public static readonly PostoShot[] Shots =
         {
-            new PostoShot("menu", 0f, 3.0f, 5.4f, 5.5f),
-            new PostoShot("carreira", 0.6f, 0.15f, 3.0f, 0.8f),
+            new PostoShot("menu", 0f, 2.55f, 5.4f, 5.5f),
+            new PostoShot("carreira", 0.6f, -0.35f, 3.0f, 0.8f),
             new PostoShot("corrida", 16.8f, 2.7f, 5.0f, 1.2f),
             new PostoShot("dinamometro", -19.8f, 2.7f, 3.9f, 1.0f),
             new PostoShot("multiplayer", 5.2f, 1.9f, 3.7f, 1.4f),
