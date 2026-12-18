@@ -47,11 +47,11 @@ namespace RachaBrasil.Game
             float length = front + 0.71f;
             float px = p.Pixel;
 
-            // Lataria: traseira quase em pé, teto alto e reto, para-brisa deitado e o capô
+            // Lataria: tampa traseira reta e quase em pé, teto alto e reto, para-brisa deitado e o capô
             // descendo forte até o bico baixo.
             p.Poly(c.Base,
-                0.04f, 0.40f, 0.037f, 0.58f, 0.05f, 0.85f, 0.073f, 1.03f, 0.20f, 1.29f, 0.30f, 1.39f,
-                0.42f, 1.43f, 2.04f, 1.39f, 2.12f, 1.34f, 2.63f, 1.00f, 3.10f, 0.84f, 3.53f, 0.71f,
+                0.04f, 0.40f, 0.037f, 0.58f, 0.06f, 0.90f, 0.10f, 1.25f, 0.12f, 1.36f, 0.16f, 1.41f,
+                0.24f, 1.43f, 0.42f, 1.43f, 2.04f, 1.39f, 2.12f, 1.34f, 2.63f, 1.00f, 3.10f, 0.84f, 3.53f, 0.71f,
                 3.60f, 0.66f, 3.62f, 0.52f, 3.60f, 0.40f, 3.40f, 0.30f, 0.60f, 0.27f, 0.20f, 0.33f);
             p.SealBody();
 
