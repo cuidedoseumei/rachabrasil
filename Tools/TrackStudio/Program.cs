@@ -22,6 +22,7 @@ namespace RachaBrasil.TrackStudio
             }
 
             if (only == "medir") return Measure();
+            if (only == "placas") return RenderBoards(outDir);
             if (only == "posto" || only == "posto-web") return RenderPosto(outDir, only == "posto-web");
 
             return RenderTracks(outDir, only);
