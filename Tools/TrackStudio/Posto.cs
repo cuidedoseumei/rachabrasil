@@ -30,6 +30,7 @@ namespace RachaBrasil.TrackStudio
             public bool glow;
             public int motion;
             public float phase;
+            public string group;
         }
 
         private static List<PostoItem> PostoItems(SceneryPlan plan)
@@ -63,7 +64,8 @@ namespace RachaBrasil.TrackStudio
                     seq = seq++,
                     glow = prop.glow,
                     motion = (int)prop.motion,
-                    phase = prop.phase
+                    phase = prop.phase,
+                    group = prop.group
                 };
                 for (int i = 0; i < prop.frames.Length; i++)
                 {
@@ -81,7 +83,8 @@ namespace RachaBrasil.TrackStudio
             return items;
         }
 
-        private static PixelCanvas PostoFrame(SceneryPlan plan, List<PostoItem> items, float camX, float camY, float ortho, float clock, int widthPx)
+        private static PixelCanvas PostoFrame(SceneryPlan plan, List<PostoItem> items, float camX, float camY, float ortho, float clock, int widthPx,
+            bool hideLeaners = false)
         {
             float halfW = ortho * Aspect;
             float scale = widthPx / (halfW * 2f * SceneryArt.Ppu);
@@ -99,6 +102,7 @@ namespace RachaBrasil.TrackStudio
 
             foreach (PostoItem item in items)
             {
+                if (hideLeaners && item.group == PostoScenery.LeanGroup) continue;
                 int index = item.motion == (int)PropMotion.Talk ? PostoScenery.TalkFrame(clock, item.phase, item.frames.Length) : 0;
                 PixelCanvas canvas = item.frames[index];
                 if (item.tile > 0f)
@@ -133,7 +137,7 @@ namespace RachaBrasil.TrackStudio
                 {
                     foreach (PostoShot shot in PostoScenery.Shots)
                     {
-                        PixelCanvas frame = PostoFrame(plan, items, shot.x, shot.y, shot.ortho, 3f, 1280);
+                        PixelCanvas frame = PostoFrame(plan, items, shot.x, shot.y, shot.ortho, 3f, 1280, PostoScenery.HidesLeaners(shot.id));
                         Png.WritePng(Path.Combine(outDir, "posto_" + name + "_" + shot.id + ".png"), frame);
                     }
 
