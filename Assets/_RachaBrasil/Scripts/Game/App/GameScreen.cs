@@ -48,12 +48,27 @@ namespace RachaBrasil.Game
         }
 
         /// <summary>
+        /// A música desta tela (ver <see cref="RachaBrasil.Audio.MusicCatalog"/>). Null = a mesma da tela
+        /// de baixo: as telas de dentro de um menu (oficina, concessionária...) seguem a música dele.
+        /// </summary>
+        public virtual string MusicId
+        {
+            get { return null; }
+        }
+
+        /// <summary>
         /// Canto do posto que a câmera do fundo mostra nesta tela (id de <see cref="PostoShot"/>).
         /// Nulo = fica onde a tela anterior deixou.
         /// </summary>
         public virtual string BackdropShot
         {
             get { return null; }
+        }
+
+        /// <summary>Altura da música nesta tela, 0..1 (1 = normal). Só vale para a tela do topo.</summary>
+        public virtual float MusicLevel
+        {
+            get { return 1f; }
         }
 
         /// <summary>Quanto o fundo é escurecido atrás da tela (0 = cena inteira à mostra; telas cheias de texto pedem mais).</summary>

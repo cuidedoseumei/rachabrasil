@@ -59,6 +59,18 @@ namespace RachaBrasil.Game
             new PostoShot("opcoes", -9.5f, 1.5f, 3.2f, 1.0f)
         };
 
+        /// <summary>Grupo das peças de quem está encostado nos carros.</summary>
+        public const string LeanGroup = "encostado";
+
+        /// <summary>
+        /// Nos três primeiros modos do menu (Carreira, Corrida Rápida, Dinamômetro) ninguém fica
+        /// encostado nos carros: eles aparecem inteiros.
+        /// </summary>
+        public static bool HidesLeaners(string shotId)
+        {
+            return shotId == "carreira" || shotId == "corrida" || shotId == "dinamometro";
+        }
+
         public static PostoShot Shot(string id)
         {
             foreach (PostoShot shot in Shots)
@@ -343,6 +355,15 @@ namespace RachaBrasil.Game
             new[] { NearPose.Idle, NearPose.Idle, NearPose.Film }
         };
 
+        /// <summary>Distância da cadeira de praia ao centro da roda (m).</summary>
+        private const float ChairX = 1.75f;
+
+        /// <summary>De que lado da roda fica a cadeira: à esquerda (−1) na roda ao lado do carro de destaque, para não ficar atrás dele.</summary>
+        private static float ChairSide(Circle circle)
+        {
+            return circle.x > -5f && circle.x < 0f && circle.y < 0f ? -1f : 1f;
+        }
+
         private static readonly SidePose[][] SideTalk =
         {
             new[] { SidePose.Stand, SidePose.Gesture, SidePose.Stand },
@@ -376,7 +397,7 @@ namespace RachaBrasil.Game
         // Na mesma ordem das vagas. O carro de destaque fica com a lateral livre.
         private static readonly Lean[] Leans =
         {
-            new Lean(true, false),
+            new Lean(false, true, 0.45f),
             new Lean(true, false, -0.55f),
             new Lean(false, true),
             new Lean(true, false, 0.5f),
@@ -408,14 +429,14 @@ namespace RachaBrasil.Game
                 if (look.prop != PersonProp.Phone && poses == LeanTalk[1]) poses = LeanTalk[0];
                 look.prop = PersonProp.None;
                 SidePerson(plan, k + "encostado" + index + (atNose ? "f" : "t"), look, poses, screen, !right, true, x, y,
-                    dice.Range(0f, 40f));
+                    dice.Range(0f, 40f)).group = LeanGroup;
             }
 
             if (float.IsNaN(lean.door)) return;
             PersonLook doorLook = PersonLook.Random(dice.Range(0, 100000)).Lit(light);
             doorLook.prop = PersonProp.None;
             Person(plan, k + "porta" + index, doorLook, new[] { NearPose.Crossed, NearPose.Crossed, NearPose.HandsOnHips }, screen, true,
-                slot.x + lean.door, slot.y - 0.1f, dice.Range(0f, 40f));
+                slot.x + lean.door, slot.y - 0.1f, dice.Range(0f, 40f)).group = LeanGroup;
         }
 
         private static void People(SceneryPlan plan, string k, Color32 ambient, Color32 covered, bool night)
@@ -442,6 +463,15 @@ namespace RachaBrasil.Game
                     {
                         float reach = (circle.people - 1) / 4f * 0.7f + 0.62f;
                         SidePose[] side = look.prop == PersonProp.Phone ? SideTalk[SideTalk.Length - 1] : SideTalk[dice.Range(0, SideTalk.Length - 1)];
+                        // Nas rodas com isopor, quem fecha a ponta do lado da cadeira de praia está sentado nela.
+                        bool chairLeft = ChairSide(circle) < 0f;
+                        if (circle.extras && (chairLeft ? leftEnd : rightEnd))
+                        {
+                            SidePerson(plan, k + "p" + (id++), look, side, screen, !chairLeft, false,
+                                circle.x + ChairSide(circle) * (ChairX + 0.12f), circle.y - 0.22f, dice.Range(0f, 40f), true);
+                            continue;
+                        }
+
                         SidePerson(plan, k + "p" + (id++), look, side, screen, rightEnd, false, circle.x + (rightEnd ? reach : -reach),
                             circle.y - 0.04f + dice.Range(-0.05f, 0.05f), dice.Range(0f, 40f));
                         continue;
@@ -456,9 +486,45 @@ namespace RachaBrasil.Game
                 plan.Prop(k + "isopor" + id, () => PostoArt.DrawCooler(light), circle.x + 0.1f, circle.y - 0.05f, Depth(circle.y - 0.05f),
                     new Vector2(0.5f, 0f));
                 Color32 cloth = dice.Pick(new[] { PostoArt.Blue, PostoArt.Orange, new Color32(40, 150, 90, 255) });
-                float chairX = circle.x + 1.75f;
-                plan.Prop(k + "cadeira" + id, () => PostoArt.DrawBeachChair(light, cloth, true), chairX, circle.y - 0.2f,
+                float chairX = circle.x + ChairSide(circle) * ChairX;
+                bool mirror = ChairSide(circle) > 0f;
+                plan.Prop(k + "cadeira" + id, () => PostoArt.DrawBeachChair(light, cloth, mirror), chairX, circle.y - 0.2f,
                     Depth(circle.y - 0.2f), new Vector2(0.5f, 0f));
+            }
+
+            // Mais cadeiras de praia com gente sentada, do lado esquerdo de algumas rodas.
+            foreach (int index in new[] { 4, 6, 8, 10 })
+            {
+                Circle circle = Circles[index];
+                Color32 light = night && Covered(circle.x, circle.y) ? covered : ambient;
+                float x = circle.x - ((circle.people - 1) / 4f * 0.7f + (circle.people >= 5 ? 1.5f : 0.95f));
+                float y = circle.y - 0.18f;
+                Color32 cloth = dice.Pick(new[] { PostoArt.Yellow, PostoArt.Orange, new Color32(40, 150, 90, 255) });
+                plan.Prop(k + "cadeiraE" + index, () => PostoArt.DrawBeachChair(light, cloth, false), x, y, Depth(y), new Vector2(0.5f, 0f));
+                PersonLook look = PersonLook.Random(dice.Range(0, 100000)).Lit(light);
+                SidePose[] poses = look.prop == PersonProp.Phone ? SideTalk[SideTalk.Length - 1] : SideTalk[dice.Range(0, SideTalk.Length - 1)];
+                look.prop = PersonProp.None;
+                SidePerson(plan, k + "sentadoE" + index, look, poses, screen, false, false, x - 0.12f, y - 0.02f, dice.Range(0f, 40f), true);
+            }
+
+            // Bancos encostados na parede, com gente sentada de frente.
+            foreach (Vector3 bench in new[] { new Vector3(1.9f, 2f, 3f), new Vector3(-13.9f, 2f, 2f), new Vector3(12.6f, 2f, 2f) })
+            {
+                float benchX = bench.x;
+                int seats = Mathf.RoundToInt(bench.z);
+                float y = BackY - 0.22f;
+                Color32 light = night && Covered(benchX, y) ? covered : ambient;
+                plan.Prop(k + "banco" + seats, () => PostoArt.DrawBench(light, seats * 0.62f + 0.2f), benchX, y, Depth(y), new Vector2(0.5f, 0f));
+                for (int i = 0; i < seats; i++)
+                {
+                    PersonLook look = PersonLook.Random(dice.Range(0, 100000)).Lit(light);
+                    NearPose[] poses = look.prop == PersonProp.Phone
+                        ? new[] { NearPose.Idle, NearPose.Film, NearPose.Idle }
+                        : dice.Pick(new[] { new[] { NearPose.Idle, NearPose.Crossed }, new[] { NearPose.Idle, NearPose.Point, NearPose.Idle } });
+                    look.prop = PersonProp.None;
+                    Person(plan, k + "banco" + (id++), look, poses, screen, true, benchX + (i - (seats - 1) * 0.5f) * 0.62f, y - 0.03f,
+                        dice.Range(0f, 40f), true);
+                }
             }
 
             // Frentistas, de uniforme amarelo e azul.
@@ -479,36 +545,36 @@ namespace RachaBrasil.Game
             }
         }
 
-        private static void Person(SceneryPlan plan, string key, PersonLook look, NearPose[] poses, Color32 screen, bool front,
-            float x, float y, float phase)
+        private static SceneryProp Person(SceneryPlan plan, string key, PersonLook look, NearPose[] poses, Color32 screen, bool front,
+            float x, float y, float phase, bool sit = false)
         {
             var frames = new System.Func<PixelCanvas>[poses.Length];
             for (int i = 0; i < poses.Length; i++)
             {
                 NearPose pose = poses[i];
-                frames[i] = () => PersonArt.DrawNear(look, pose, screen, front);
+                frames[i] = () => PersonArt.DrawNear(look, pose, screen, front, 164, sit);
             }
 
-            AddPerson(plan, key, frames, x, y, phase);
+            return AddPerson(plan, key, frames, x, y, phase);
         }
 
         /// <summary>Pessoa de perfil; com <paramref name="lean"/>, encostada no que está atrás dela.</summary>
-        private static void SidePerson(SceneryPlan plan, string key, PersonLook look, SidePose[] poses, Color32 screen, bool faceLeft,
-            bool lean, float x, float y, float phase)
+        private static SceneryProp SidePerson(SceneryPlan plan, string key, PersonLook look, SidePose[] poses, Color32 screen, bool faceLeft,
+            bool lean, float x, float y, float phase, bool sit = false)
         {
             var frames = new System.Func<PixelCanvas>[poses.Length];
             for (int i = 0; i < poses.Length; i++)
             {
                 SidePose pose = poses[i];
-                frames[i] = () => PersonArt.DrawSide(look, pose, screen, faceLeft, lean);
+                frames[i] = () => PersonArt.DrawSide(look, pose, screen, faceLeft, lean, sit);
             }
 
-            AddPerson(plan, key, frames, x, y, phase);
+            return AddPerson(plan, key, frames, x, y, phase);
         }
 
-        private static void AddPerson(SceneryPlan plan, string key, System.Func<PixelCanvas>[] frames, float x, float y, float phase)
+        private static SceneryProp AddPerson(SceneryPlan plan, string key, System.Func<PixelCanvas>[] frames, float x, float y, float phase)
         {
-            plan.props.Add(new SceneryProp
+            var person = new SceneryProp
             {
                 key = key,
                 frames = frames,
@@ -518,7 +584,9 @@ namespace RachaBrasil.Game
                 order = Depth(y),
                 motion = PropMotion.Talk,
                 phase = phase
-            });
+            };
+            plan.props.Add(person);
+            return person;
         }
 
         /// <summary>

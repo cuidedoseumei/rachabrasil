@@ -21,6 +21,11 @@ namespace RachaBrasil.Game
     /// </summary>
     public sealed class MultiplayerScreen : GameScreen
     {
+        public override string MusicId
+        {
+            get { return RachaBrasil.Audio.MusicCatalog.Multiplayer; }
+        }
+
         public override string BackdropShot
         {
             get { return "multiplayer"; }

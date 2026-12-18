@@ -505,26 +505,41 @@ namespace RachaBrasil.Game
         public const int NearHeight = 236;
         /// <summary>Pés no chão dentro do desenho de perto (pivô).</summary>
         public const int NearFootY = 4;
+        /// <summary>Altura do assento (px acima dos pés) de quem é desenhado sentado.</summary>
+        public const int SeatPx = 38;
 
         /// <summary>
         /// Pessoa em tamanho real (1,70 m), de costas olhando a pista (perto da câmera) ou de frente
         /// (do outro lado da pista). Pivô: <see cref="NearWidth"/>/2, <see cref="NearFootY"/>.
         /// </summary>
         public static PixelCanvas DrawNear(PersonLook look, NearPose pose, Color32 screenLight, bool front = false,
-            int heightPx = 164)
+            int heightPx = 164, bool sit = false)
         {
             var c = new PixelCanvas(NearWidth, NearHeight);
             int cx = NearWidth / 2;
             float k = heightPx / 164f;
             int foot = NearFootY;
-            int hip = foot + Mathf.RoundToInt(80 * k);
+            int hip = foot + Mathf.RoundToInt((sit ? SeatPx + 6 : 80) * k);
             int shoulder = hip + Mathf.RoundToInt(48 * k);
             int headY = shoulder + Mathf.RoundToInt(16 * k);
             Color32 shadow = PlaceholderArt.Shade(look.pants, 0.78f);
 
             // Pernas e tênis.
             int legW = Mathf.RoundToInt(15 * k);
-            for (int side = -1; side <= 1; side += 2)
+            for (int side = -1; sit && side <= 1; side += 2)
+            {
+                // Sentado, de frente: canela em pé, joelho e a coxa encurtada vindo para a câmera.
+                int x = side < 0 ? cx - legW - 5 : cx + 5;
+                int knee = hip - 4;
+                c.FillRect(x, foot + 6, legW, knee - foot - 6, look.shorts ? look.skin : look.pants);
+                SceneryArt.ShadeRect(c, x + legW - 4, foot + 6, 3, knee - foot - 6, 0.86f);
+                c.FillRect(x - 1, knee - 12, legW + 2, 16, look.pants);
+                c.FillRect(x - 1, knee - 12, legW + 2, 3, shadow);
+                c.FillRect(x - 1, foot, legW + 3, 7, look.shoes);
+                c.FillRect(x - 1, foot, legW + 3, 2, PlaceholderArt.Shade(look.shoes, 0.6f));
+            }
+
+            for (int side = -1; !sit && side <= 1; side += 2)
             {
                 int x = side < 0 ? cx - legW - 1 : cx + 1;
                 c.FillRect(x, foot + 6, legW, hip - foot - 6 + 2, look.pants);
@@ -757,14 +772,14 @@ namespace RachaBrasil.Game
         /// <see cref="DrawNear"/>; encostada, o quadril fica 10 px atrás do pivô.
         /// </summary>
         public static PixelCanvas DrawSide(PersonLook look, SidePose pose, Color32 screenLight, bool faceLeft = false,
-            bool lean = false)
+            bool lean = false, bool sit = false)
         {
             var c = new PixelCanvas(NearWidth, NearHeight);
             int cx = NearWidth / 2;
             int foot = NearFootY;
-            int hipX = lean ? cx - 10 : cx;
-            int hip = foot + (lean ? 77 : 80);
-            int shX = lean ? hipX - 4 : hipX;
+            int hipX = lean ? cx - 10 : sit ? cx - 8 : cx;
+            int hip = foot + (lean ? 77 : sit ? SeatPx + 7 : 80);
+            int shX = lean ? hipX - 4 : sit ? hipX - 3 : hipX;
             int shoulder = hip + 48;
             Color32 farPants = PlaceholderArt.Shade(look.pants, 0.74f);
             Color32 farSkin = PlaceholderArt.Shade(look.skin, 0.8f);
@@ -774,7 +789,8 @@ namespace RachaBrasil.Game
             // Pernas: a de trás primeiro, mais escura.
             float nearFootX = lean ? cx + 5 : hipX - 2;
             float farFootX = lean ? cx + 12 : hipX + 5;
-            SideLeg(c, look, hipX + 2, hip, farFootX, foot, farPants, farSkin, PlaceholderArt.Shade(look.shoes, 0.75f));
+            if (sit) SideSeatLeg(c, look, hipX + 2, hip, 3, foot, farPants, farSkin, PlaceholderArt.Shade(look.shoes, 0.75f));
+            else SideLeg(c, look, hipX + 2, hip, farFootX, foot, farPants, farSkin, PlaceholderArt.Shade(look.shoes, 0.75f));
 
             // Braço de trás, por baixo do tronco.
             float sx = shX + 1;
@@ -788,11 +804,13 @@ namespace RachaBrasil.Game
                     NearArm(c, sx + 2, sy, sx + 5, sy - 28, sx + 16, sy - 12, farSleeve, farSkin, 4.4f);
                     break;
                 default:
-                    NearArm(c, sx + 2, sy, sx + 5, sy - 29, sx + 8, sy - 56, farSleeve, farSkin, 4.4f);
+                    if (sit) NearArm(c, sx + 2, sy, sx + 6, sy - 27, sx + 22, sy - 38, farSleeve, farSkin, 4.4f);
+                    else NearArm(c, sx + 2, sy, sx + 5, sy - 29, sx + 8, sy - 56, farSleeve, farSkin, 4.4f);
                     break;
             }
 
-            SideLeg(c, look, hipX - 1, hip, nearFootX, foot, look.pants, look.skin, look.shoes);
+            if (sit) SideSeatLeg(c, look, hipX - 1, hip, 0, foot, look.pants, look.skin, look.shoes);
+            else SideLeg(c, look, hipX - 1, hip, nearFootX, foot, look.pants, look.skin, look.shoes);
 
             // Tronco.
             SceneryArt.Capsule(c, hipX, hip + 7, shX, shoulder - 11, 12f, look.shirt);
@@ -836,7 +854,9 @@ namespace RachaBrasil.Game
             switch (pose)
             {
                 case SidePose.Stand:
-                    NearArm(c, sx, sy, sx - 1, sy - 30, sx + 2, sy - 58, sleeve, look.skin, 4.6f);
+                    // Sentado, a mão descansa na coxa.
+                    if (sit) NearArm(c, sx, sy, sx + 1, sy - 28, sx + 19, sy - 40, sleeve, look.skin, 4.6f);
+                    else NearArm(c, sx, sy, sx - 1, sy - 30, sx + 2, sy - 58, sleeve, look.skin, 4.6f);
                     break;
                 case SidePose.Gesture:
                     NearArm(c, sx, sy, sx + 4, sy - 28, sx + 25, sy - 13, sleeve, look.skin, 4.6f);
@@ -879,6 +899,20 @@ namespace RachaBrasil.Game
                 SceneryArt.Capsule(c, hipX, hipY, footX, ankleY, 7f, pants);
             }
 
+            int fx = Mathf.RoundToInt(footX);
+            c.FillRect(fx - 7, foot, 20, 7, shoes);
+            c.FillRect(fx - 7, foot, 20, 2, PlaceholderArt.Shade(shoes, 0.6f));
+        }
+
+        /// <summary>Perna de quem está sentado de lado: coxa deitada para a frente, canela em pé.</summary>
+        private static void SideSeatLeg(PixelCanvas c, PersonLook look, float hipX, float hipY, float shift, int foot, Color32 pants,
+            Color32 skin, Color32 shoes)
+        {
+            float kneeX = hipX + 30 + shift;
+            float kneeY = hipY + 1;
+            float footX = kneeX + 2;
+            SceneryArt.Capsule(c, kneeX, kneeY, footX, foot + 8, look.shorts ? 5.6f : 6.4f, look.shorts ? skin : pants);
+            SceneryArt.Capsule(c, hipX, hipY, kneeX, kneeY, 7.2f, pants);
             int fx = Mathf.RoundToInt(footX);
             c.FillRect(fx - 7, foot, 20, 7, shoes);
             c.FillRect(fx - 7, foot, 20, 2, PlaceholderArt.Shade(shoes, 0.6f));
