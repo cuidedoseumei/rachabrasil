@@ -108,6 +108,8 @@ namespace RachaBrasil.Save
         public float ambienceVolume = 0.6f;
         /// <summary>O tutorial da primeira corrida já foi feito (ou pulado): não abre mais sozinho na carreira nova.</summary>
         public bool tutorialDone;
+        /// <summary>Volume da música, 0..1.</summary>
+        public float musicVolume = 0.7f;
     }
 
     /// <summary>Últimas escolhas da Corrida Rápida, para a tela abrir como o jogador deixou.</summary>

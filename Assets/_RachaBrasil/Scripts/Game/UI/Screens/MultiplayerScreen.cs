@@ -26,6 +26,11 @@ namespace RachaBrasil.Game
             get { return "multiplayer"; }
         }
 
+        public override string MusicId
+        {
+            get { return RachaBrasil.Audio.MusicCatalog.Multiplayer; }
+        }
+
         private static readonly string[] TabNames = { "DESAFIOS", "RANKING", "TEMPO REAL" };
 
         private int tab;

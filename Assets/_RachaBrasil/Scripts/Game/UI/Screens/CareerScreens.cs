@@ -20,6 +20,11 @@ namespace RachaBrasil.Game
             get { return "carreira"; }
         }
 
+        public override string MusicId
+        {
+            get { return RachaBrasil.Audio.MusicCatalog.Career; }
+        }
+
         private PerformanceSummary summary;
         private TrackData referenceTrack;
 

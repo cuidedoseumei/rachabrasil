@@ -22,6 +22,11 @@ namespace RachaBrasil.Game
             get { return "corrida"; }
         }
 
+        public override string MusicId
+        {
+            get { return RachaBrasil.Audio.MusicCatalog.QuickRace; }
+        }
+
         private static readonly CarPrep[] Preps =
         {
             CarPrep.Original, CarPrep.Mexido, CarPrep.AspiradoForte, CarPrep.TurboDeRua, CarPrep.TurboForte, CarPrep.Bolido
@@ -375,6 +380,41 @@ namespace RachaBrasil.Game
     /// </summary>
     public sealed class RaceScreen : GameScreen
     {
+        /// <summary>Altura da música na pista fora dos momentos em que ela sobe.</summary>
+        private const float QuietMusic = 0.22f;
+        private DragRaceSession musicSession;
+        private bool musicBurnoutBegan;
+
+        public override string MusicId
+        {
+            get
+            {
+                DragRaceSession session = startError == null ? Session : null;
+                return session != null && session.Setup != null && session.Setup.track != null
+                    ? RachaBrasil.Audio.MusicCatalog.ForTrack(session.Setup.track.id)
+                    : null;
+            }
+        }
+
+        /// <summary>A música da pista só sobe antes do burnout e antes do alinhamento.</summary>
+        public override float MusicLevel
+        {
+            get
+            {
+                DragRaceSession session = startError == null ? Session : null;
+                RaceLane player = session != null ? session.Player : null;
+                if (player == null) return 1f;
+                if (session != musicSession)
+                {
+                    musicSession = session;
+                    musicBurnoutBegan = false;
+                }
+
+                if (player.stage == LaneStage.Burnout && player.burnoutThrottle > 0.05f) musicBurnoutBegan = true;
+                return RachaBrasil.Audio.MusicCatalog.RaceMusicLoud(player.stage, musicBurnoutBegan) ? 1f : QuietMusic;
+            }
+        }
+
         private enum Kind
         {
             Quick,
