@@ -826,5 +826,98 @@ namespace RachaBrasil.Tests
             Assert.AreEqual(1, score.wins);
             Assert.Contains(challenges[1].id, score.beatenChallengeIds);
         }
+
+        // ---------------------------------------------------------------- várias carreiras
+
+        private static SavedCareer Started(string name, int money)
+        {
+            return new SavedCareer { started = true, playerName = name, money = money };
+        }
+
+        [Test]
+        public void CareerSlots_StartingAnother_KeepsTheOldOne()
+        {
+            var data = new SaveData { career = Started("Juca", 9000) };
+
+            CareerSlots.ShelveActive(data);
+            data.career = Started("Bia", 14000);
+
+            Assert.AreEqual(2, CareerSlots.Count(data));
+            Assert.AreEqual("Bia", data.career.playerName);
+            Assert.AreEqual("Juca", data.shelvedCareers[0].playerName);
+            Assert.AreEqual(9000, data.shelvedCareers[0].money);
+        }
+
+        [Test]
+        public void CareerSlots_Activate_SwapsWithoutLosingAnything()
+        {
+            var data = new SaveData { career = Started("Bia", 14000) };
+            data.shelvedCareers.Add(Started("Juca", 9000));
+            data.shelvedCareers.Add(Started("Duda", 300));
+
+            Assert.IsTrue(CareerSlots.Activate(data, 1));
+
+            Assert.AreEqual("Duda", data.career.playerName);
+            Assert.AreEqual(3, CareerSlots.Count(data));
+            var names = new List<string>();
+            foreach (SavedCareer career in data.shelvedCareers) names.Add(career.playerName);
+            CollectionAssert.AreEquivalent(new[] { "Bia", "Juca" }, names);
+            Assert.IsFalse(CareerSlots.Activate(data, 7));
+            Assert.AreEqual("Duda", data.career.playerName);
+        }
+
+        [Test]
+        public void CareerSlots_Deleting_OnlyTouchesThatCareer()
+        {
+            var data = new SaveData { career = Started("Bia", 14000) };
+            data.shelvedCareers.Add(Started("Juca", 9000));
+            data.shelvedCareers.Add(Started("Duda", 300));
+            data.sandboxCars.Add(new SavedCar { carId = "golzera_quadrado_ap" });
+
+            Assert.IsTrue(CareerSlots.DeleteShelved(data, 0));
+            Assert.AreEqual("Duda", data.shelvedCareers[0].playerName);
+            Assert.AreEqual("Bia", data.career.playerName);
+
+            CareerSlots.DeleteActive(data);
+            Assert.IsFalse(CareerSlots.HasActive(data));
+            Assert.AreEqual(1, CareerSlots.Count(data));
+            Assert.AreEqual("Duda", data.shelvedCareers[0].playerName);
+            Assert.AreEqual(1, data.sandboxCars.Count);
+        }
+
+        [Test]
+        public void CareerSlots_LimitsHowManyCareersFit()
+        {
+            var data = new SaveData { career = Started("A", 1) };
+            for (int i = 1; i < CareerSlots.MaxCareers; i++)
+            {
+                Assert.IsTrue(CareerSlots.CanStartAnother(data));
+                CareerSlots.ShelveActive(data);
+                data.career = Started("C" + i, i);
+            }
+
+            Assert.IsFalse(CareerSlots.CanStartAnother(data));
+        }
+
+        [Test]
+        public void Save_WithSeveralCareers_SurvivesJson_AndOldSavesStillLoad()
+        {
+            var data = new SaveData { career = SaveMapper.ToSaved(ProfileWith("golzera_quadrado_ap", 7777)) };
+            data.shelvedCareers.Add(SaveMapper.ToSaved(ProfileWith("fusqueta_1600", 1234)));
+
+            SaveData back = SaveSystem.FromJson(SaveSystem.ToJson(data));
+
+            Assert.AreEqual(1, back.shelvedCareers.Count);
+            PlayerProfile shelved = SaveMapper.ToProfile(back.shelvedCareers[0], Db);
+            Assert.AreEqual(1234, shelved.money);
+            Assert.AreEqual("fusqueta_1600", shelved.ActiveCar.car.id);
+            Assert.AreEqual(7777, SaveMapper.ToProfile(back.career, Db).money);
+
+            // Save de antes das várias carreiras: sem o campo, carrega com a prateleira vazia.
+            SaveData old = SaveSystem.FromJson("{\"version\":1,\"career\":{\"started\":true,\"money\":50}}");
+            Assert.IsNotNull(old);
+            Assert.AreEqual(0, old.shelvedCareers.Count);
+            Assert.AreEqual(50, old.career.money);
+        }
     }
 }
