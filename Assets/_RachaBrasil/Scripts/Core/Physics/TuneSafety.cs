@@ -36,6 +36,49 @@ namespace RachaBrasil.Physics
         /// <summary>Segundos de multa por margem estourada inteira (o dobro do limite = 1 margem).</summary>
         public const float PenaltySec = 10f;
 
+        // Limite de risco de quem está acertando agora (o preparador com ou sem garantia); 0 = o padrão.
+        [System.ThreadStatic] private static float riskLimit;
+        [System.ThreadStatic] private static bool riskLimitCombined;
+
+        /// <summary>
+        /// Risco de quebra por puxada que o acerto automático aceita agora: <see cref="MaxRiskPerRun"/>,
+        /// ou o de <see cref="UseRiskLimit"/> enquanto ele valer.
+        /// </summary>
+        public static float RiskLimit
+        {
+            get { return riskLimit > 0f ? riskLimit : MaxRiskPerRun; }
+        }
+
+        /// <summary>
+        /// Troca o limite de risco até o <c>Dispose</c> (use com <c>using</c>). Com <paramref name="combined"/>,
+        /// motor e câmbio somam no mesmo limite quando o risco do motor entra na conta.
+        /// </summary>
+        public static RiskLimitScope UseRiskLimit(float maxRiskPerRun, bool combined)
+        {
+            return new RiskLimitScope(maxRiskPerRun, combined);
+        }
+
+        /// <summary>Devolve o limite de antes quando acaba.</summary>
+        public struct RiskLimitScope : System.IDisposable
+        {
+            private readonly float previous;
+            private readonly bool previousCombined;
+
+            internal RiskLimitScope(float limit, bool combined)
+            {
+                previous = riskLimit;
+                previousCombined = riskLimitCombined;
+                riskLimit = limit;
+                riskLimitCombined = combined;
+            }
+
+            public void Dispose()
+            {
+                riskLimit = previous;
+                riskLimitCombined = previousCombined;
+            }
+        }
+
         // Formato numérico brasileiro (vírgula decimal) sem depender das culturas instaladas no aparelho.
         private static readonly NumberFormatInfo PtBr = new NumberFormatInfo
         {
@@ -55,6 +98,15 @@ namespace RachaBrasil.Physics
             return Probability(st.engineHazard - st.hazardFuel);
         }
 
+        /// <summary>
+        /// Chance de quebrar o motor ou o câmbio nesta puxada, sem o risco próprio do combustível: o
+        /// risco que o acerto põe (o desgaste e o combustível ficam de fora).
+        /// </summary>
+        public static float TuneRisk(RunState st)
+        {
+            return Probability(st.engineHazard - st.hazardFuel + st.gearboxHazard);
+        }
+
         /// <summary>Fração do calor que a embreagem aguenta usada na puxada.</summary>
         public static float ClutchHeatShare(VehicleSpec s, RunState st)
         {
@@ -68,7 +120,7 @@ namespace RachaBrasil.Physics
         /// </summary>
         public static float LaunchExcess(VehicleSpec s, RunState st)
         {
-            float excess = Over(GearboxRisk(st), MaxRiskPerRun);
+            float excess = Over(GearboxRisk(st), RiskLimit);
             if (s.clutchSlipper) excess += Over(ClutchHeatShare(s, st), MaxSlipperHeatShare);
             return excess;
         }
@@ -76,7 +128,19 @@ namespace RachaBrasil.Physics
         /// <summary>Quanto o risco do motor (sem o do combustível) passou da margem (0 = dentro).</summary>
         public static float EngineExcess(RunState st)
         {
-            return Over(EngineRisk(st), MaxRiskPerRun);
+            return Over(EngineRisk(st), RiskLimit);
+        }
+
+        /// <summary>
+        /// Largada e motor juntos (0 = dentro): o que um acerto que mexe no torque minimiza. No limite
+        /// combinado (<see cref="UseRiskLimit"/>) motor e câmbio dividem o mesmo limite.
+        /// </summary>
+        public static float FullExcess(VehicleSpec s, RunState st)
+        {
+            if (!riskLimitCombined) return LaunchExcess(s, st) + EngineExcess(st);
+            float excess = Over(TuneRisk(st), RiskLimit);
+            if (s.clutchSlipper) excess += Over(ClutchHeatShare(s, st), MaxSlipperHeatShare);
+            return excess;
         }
 
         /// <summary>Tempo com a multa da margem: é o que o acerto automático minimiza.</summary>
@@ -141,7 +205,7 @@ namespace RachaBrasil.Physics
 
             // ---- câmbio e transmissão
             float gearbox = GearboxRisk(st);
-            if (gearbox > MaxRiskPerRun)
+            if (gearbox > RiskLimit)
             {
                 PartSlot weakest;
                 CarPhysicsCalculator.GearboxCapacityMult(build, out weakest);
@@ -164,7 +228,7 @@ namespace RachaBrasil.Physics
             }
 
             float engine = EngineRisk(st);
-            if (engine > MaxRiskPerRun)
+            if (engine > RiskLimit)
             {
                 PartSlot weakest;
                 string cause;

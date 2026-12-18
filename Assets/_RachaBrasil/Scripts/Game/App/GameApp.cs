@@ -637,6 +637,22 @@ namespace RachaBrasil.Game
             };
         }
 
+        /// <summary>
+        /// Pergunta com vários botões, da esquerda para a direita (o primeiro costuma ser o CANCELAR,
+        /// com ação null).
+        /// </summary>
+        public void Choose(string title, string message, string[] labels, ButtonKind[] kinds, Action[] actions)
+        {
+            dialog = new Dialog
+            {
+                title = title,
+                message = message,
+                labels = labels,
+                kinds = kinds,
+                actions = actions
+            };
+        }
+
         /// <summary>Aviso com um botão só.</summary>
         public void Alert(string title, string message)
         {

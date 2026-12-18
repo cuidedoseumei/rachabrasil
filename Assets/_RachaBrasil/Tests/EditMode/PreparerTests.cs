@@ -26,6 +26,16 @@ namespace RachaBrasil.Tests
             return build;
         }
 
+        /// <summary>Golzera turbo com módulo completo e miolo original: a pressão para no risco do motor, não no limite da turbina.</summary>
+        private static CarBuild GolzeraProStockInternals()
+        {
+            CarBuild build = TestGarage.GolzeraTurbo(1.0f, false);
+            TestGarage.InstallAll(build, "injecao_programavel_pro");
+            TuningRules.ClampTune(build);
+            CarPhysicsCalculator.GenerateDefaultEcuMap(build);
+            return build;
+        }
+
         private static CarBuild GolzeraAspiratedEcu()
         {
             CarBuild build = TestGarage.Build("golzera_quadrado_ap");
@@ -189,8 +199,70 @@ namespace RachaBrasil.Tests
             Assert.IsFalse(ecu.timeTimingEnabled && ecu.timingByTimeDeg[4] <= EcuMap.TimeTimingMinDeg, "Ponto por tempo");
             Assert.AreEqual(PreparerTuner.TwoStepEnrichFor(ecu.twoStepRetardDeg), ecu.twoStepEnrichPct, 0.01f,
                 "2-step sem esquentar a turbina mais que o de fábrica");
-            Assert.LessOrEqual(TuneSafety.EngineRisk(tuned.predictedRun.state), TuneSafety.MaxRiskPerRun + 0.0001f);
+            Assert.LessOrEqual(TuneSafety.TuneRisk(tuned.predictedRun.state), PreparerTuner.WarrantyMaxRisk + 0.0001f);
             Assert.IsTrue(CarPhysicsCalculator.HasCurrentPreparerMap(build));
+            Assert.AreEqual(PreparerWarranty.ComGarantia, PreparerTuner.WarrantyOf(build));
+        }
+
+        // ------------------------------------------------------------ com e sem garantia
+
+        [Test]
+        public void Warranty_KeepsTheRiskUnderOnePercent_WithoutWarrantyUnderFive_AndFaster()
+        {
+            CarBuild with = GolzeraProStockInternals();
+            CarBuild without = with.Clone();
+            PreparerTuner.Tune(with, TestGarage.Velopark, RaceDistance.M201, PreparerWarranty.ComGarantia);
+            PreparerTuner.Tune(without, TestGarage.Velopark, RaceDistance.M201, PreparerWarranty.SemGarantia);
+            PerformanceSummary a = CarPhysicsCalculator.Evaluate(with, TestGarage.Velopark, RaceDistance.M201);
+            PerformanceSummary b = CarPhysicsCalculator.Evaluate(without, TestGarage.Velopark, RaceDistance.M201);
+            float riskA = TuneSafety.TuneRisk(a.predictedRun.state);
+            float riskB = TuneSafety.TuneRisk(b.predictedRun.state);
+            TestContext.WriteLine("com garantia: " + a.predictedRun.elapsedTime + " s, " + riskA + ", " + with.tune.boostBar + " bar; " +
+                                  "sem: " + b.predictedRun.elapsedTime + " s, " + riskB + ", " + without.tune.boostBar + " bar");
+
+            Assert.LessOrEqual(riskA, PreparerTuner.WarrantyMaxRisk + 0.0001f, "Com garantia: até 1%");
+            Assert.LessOrEqual(riskB, PreparerTuner.NoWarrantyMaxRisk + 0.0001f, "Sem garantia: até 5%");
+            Assert.Greater(riskB, PreparerTuner.WarrantyMaxRisk, "Sem garantia ele puxa mais o carro");
+            Assert.Less(b.predictedRun.elapsedTime, a.predictedRun.elapsedTime, "e anda mais");
+            Assert.GreaterOrEqual(without.tune.boostBar, with.tune.boostBar);
+            Assert.AreEqual(PreparerWarranty.SemGarantia, PreparerTuner.WarrantyOf(without));
+            Assert.AreEqual(TuneSafety.MaxRiskPerRun, TuneSafety.RiskLimit, "O limite da opção não fica valendo depois");
+        }
+
+        [Test]
+        public void Warranty_CanBeSwapped_ButNotPaidTwice_AndSurvivesTheSave()
+        {
+            CarBuild build = GolzeraProStockInternals();
+            PlayerProfile profile = Career(build, 60000);
+            var workshop = new TuningManager(TestGarage.Database, build, profile, TestGarage.Velopark, RaceDistance.M201);
+            PreparerQuote with = workshop.GetPreparerQuote(PreparerWarranty.ComGarantia);
+            PreparerQuote without = workshop.GetPreparerQuote(PreparerWarranty.SemGarantia);
+            Assert.AreEqual(PreparerWarranty.SemGarantia, without.warranty);
+            Assert.GreaterOrEqual(without.tunedPowerCv, with.tunedPowerCv, "Sem garantia a pressão vai mais alto");
+            string reason;
+
+            Assert.IsTrue(workshop.HirePreparer(out reason, PreparerWarranty.ComGarantia), reason);
+            Assert.IsTrue(workshop.HasCurrentPreparerMapFor(PreparerWarranty.ComGarantia));
+            Assert.IsFalse(workshop.HirePreparer(out reason, PreparerWarranty.ComGarantia), "A mesma opção não se paga duas vezes");
+            StringAssert.Contains("com garantia", reason);
+            int afterFirst = profile.money;
+
+            PreparerJob job = workshop.StartPreparer(PreparerWarranty.SemGarantia);
+            Assert.IsNotNull(job, "Dá para trocar para a outra opção");
+            job.RunToEnd();
+            Assert.LessOrEqual(job.TuneRisk, PreparerTuner.NoWarrantyMaxRisk + 0.0001f);
+            Assert.IsTrue(workshop.HirePreparer(job, out reason), reason);
+            Assert.AreEqual(afterFirst - job.Price, profile.money);
+            Assert.AreEqual(PreparerWarranty.SemGarantia, workshop.CurrentPreparerWarranty);
+            foreach (BuildWarning warning in workshop.AutoTuneIssues)
+                Assert.AreNotEqual(BuildWarningType.AcertoSemMargem, warning.type, "Dentro dos 5% não é aviso: " + warning.message);
+
+            CarBuild loaded = SaveMapper.ToBuild(SaveMapper.ToSaved(build), TestGarage.Database);
+            Assert.IsTrue(CarPhysicsCalculator.HasCurrentPreparerMap(loaded));
+            Assert.AreEqual(PreparerWarranty.SemGarantia, PreparerTuner.WarrantyOf(loaded));
+
+            workshop.ResetEcu();
+            Assert.AreEqual(PreparerWarranty.ComGarantia, PreparerTuner.WarrantyOf(build), "Mapa padrão volta sem a marca");
         }
 
         [Test]
