@@ -119,7 +119,7 @@ namespace RachaBrasil.Game
             {
                 // O carro em si está estacionado no posto, na vaga da frente: aqui fica só a ficha dele.
                 float cardWidth = Mathf.Min(showWidth, 460f);
-                var panel = new Rect(showX + showWidth - cardWidth, y + height - 96f, cardWidth, 96f);
+                var panel = new Rect(showX + showWidth - cardWidth, noteY - (large ? 104f : 112f), cardWidth, 96f);
                 UiSkin.Glass(panel, UiSkin.Radius, 0.86f);
                 Ui.Label(new Rect(panel.x + 20f, panel.yMax - 90f, panel.width - 40f, 34f), showcase.NameWithYear, 24, UiTheme.Text);
                 Ui.Label(new Rect(panel.x + 20f, panel.yMax - 56f, panel.width - 40f, 22f), UiWidgets.FactoryLine(showcase), 14,
@@ -130,7 +130,7 @@ namespace RachaBrasil.Game
 
                 if (Profile != null)
                 {
-                    Ui.Label(new Rect(panel.x, large ? noteY : panel.yMax + 12f, panel.width, 22f),
+                    Ui.Label(new Rect(panel.x, noteY, panel.width, 22f),
                         Profile.playerName + " · " + Profile.stats.wins + " vitórias em " + Profile.stats.races + " corridas", 14,
                         UiTheme.TextDim, TextAnchor.MiddleRight, false);
                 }
