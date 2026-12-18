@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using RachaBrasil.Data;
+using RachaBrasil.Garage;
+using RachaBrasil.Physics;
 using RachaBrasil.Game;
 using UnityEngine;
 
@@ -26,6 +28,7 @@ namespace RachaBrasil.CarStudio
             string outDir = args.Length > 0 ? args[0] : "car-studio";
             string only = args.Length > 1 ? args[1] : null;
             Directory.CreateDirectory(outDir);
+            if (only == "dyno-web") return DynoWeb(outDir, args);
 
             List<CarData> cars = StarterCatalog.CreateCars();
             var sides = new List<PixelCanvas>();
@@ -59,6 +62,58 @@ namespace RachaBrasil.CarStudio
             if (only == null) WritePng(Path.Combine(outDir, "todos.png"), Grid(sides, 3, 10));
             Console.WriteLine("{0} carro(s) em {1}", done, Path.GetFullPath(outDir));
             return 0;
+        }
+
+        // ----------------------------------------------------------- prévia do dinamômetro
+
+        /// <summary>
+        /// Para a prévia web da cena do dinamômetro: carroceria e roda de cada carro em PNG (1 px = 1
+        /// pixel do jogo), eixos e tração, e as curvas do dinamômetro do carro original.
+        ///   dotnet run -- [pasta] dyno-web [id do carro ...]
+        /// </summary>
+        private static int DynoWeb(string outDir, string[] args)
+        {
+            GameDatabase db = StarterCatalog.CreateDatabase();
+            var ci = System.Globalization.CultureInfo.InvariantCulture;
+            var json = new System.Text.StringBuilder("[");
+            for (int a = 2; a < args.Length; a++)
+            {
+                CarData car = db.GetAvailableCar(args[a]);
+                if (car == null)
+                {
+                    Console.WriteLine("carro não encontrado: " + args[a]);
+                    return 1;
+                }
+
+                CarSideArt art = PlaceholderArt.CreateCarSide(car, false);
+                WritePng(Path.Combine(outDir, car.id + "_body.png"), FromTexture(art.body.texture));
+                WritePng(Path.Combine(outDir, car.id + "_wheel.png"), FromTexture(art.wheel.texture));
+                VehicleSpec spec = CarPhysicsCalculator.BuildSpec(CarBuild.CreateStock(car, db), db.tracks[0]);
+                DynoResult dyno = CarPhysicsCalculator.ComputeDyno(spec, 100f);
+                string Arr(float[] v) => "[" + string.Join(",", Array.ConvertAll(v, x => x.ToString("0.##", ci))) + "]";
+                if (json.Length > 1) json.Append(",");
+                json.AppendFormat(ci,
+                    "{{\"id\":\"{0}\",\"name\":\"{1}\",\"ppu\":{2},\"pivot\":[{3},{4}],\"rear\":[{5},{6}],\"front\":[{7},{8}],"
+                    + "\"drive\":\"{9}\",\"turbo\":{10},\"idle\":{11},\"limit\":{12},\"mass\":{13},"
+                    + "\"rpm\":{14},\"cv\":{15},\"wheel\":{16},\"kgfm\":{17},\"bar\":{18},"
+                    + "\"peakCv\":{19},\"peakCvRpm\":{20},\"peakKgfm\":{21},\"peakKgfmRpm\":{22},\"peakWheel\":{23}}}",
+                    car.id, car.NameWithYear, art.body.pixelsPerUnit, art.body.normalizedPivot.x * art.body.texture.width,
+                    art.body.normalizedPivot.y * art.body.texture.height, art.rearAxle.x, art.rearAxle.y, art.frontAxle.x, art.frontAxle.y,
+                    spec.drivetrain, spec.hasTurbo ? "true" : "false", spec.idleRpm, spec.revLimitRpm, spec.massKg,
+                    Arr(dyno.rpm), Arr(dyno.powerCv), Arr(dyno.wheelPowerCv), Arr(dyno.torqueKgfm), Arr(dyno.boostBar ?? new float[0]),
+                    dyno.peakPowerCv, dyno.peakPowerRpm, dyno.peakTorqueKgfm, dyno.peakTorqueRpm, dyno.peakWheelPowerCv);
+                Console.WriteLine("{0}: {1:0} cv a {2:0} rpm, {3}", car.id, dyno.peakPowerCv, dyno.peakPowerRpm, spec.drivetrain);
+            }
+
+            File.WriteAllText(Path.Combine(outDir, "cars.json"), json.Append("]").ToString());
+            return 0;
+        }
+
+        private static PixelCanvas FromTexture(Texture2D texture)
+        {
+            var canvas = new PixelCanvas(texture.width, texture.height);
+            Array.Copy(texture.pixels, canvas.Pixels, texture.pixels.Length);
+            return canvas;
         }
 
         // ----------------------------------------------------------- composição

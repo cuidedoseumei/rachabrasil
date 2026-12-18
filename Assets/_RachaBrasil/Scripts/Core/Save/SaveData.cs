@@ -73,6 +73,8 @@ namespace RachaBrasil.Save
     {
         /// <summary>Falso = ainda não começou uma carreira.</summary>
         public bool started;
+        /// <summary>Quando esta carreira foi gravada pela última vez (ISO 8601, UTC); vazio em save antigo.</summary>
+        public string lastPlayedUtc;
         public string playerName = "Piloto";
         public int money;
         public string activeCarInstanceId;
@@ -142,7 +144,13 @@ namespace RachaBrasil.Save
 
         public int version = CurrentVersion;
         public string savedAtUtc;
+        /// <summary>A carreira em uso.</summary>
         public SavedCareer career = new SavedCareer();
+        /// <summary>
+        /// Outras carreiras guardadas (ver <see cref="CareerSlots"/>): quem começa uma carreira nova
+        /// não perde a anterior. Ausente em save antigo = nenhuma.
+        /// </summary>
+        public List<SavedCareer> shelvedCareers = new List<SavedCareer>();
         /// <summary>Carros do modo livre (Corrida Rápida e Dinamômetro): um acerto por modelo.</summary>
         public List<SavedCar> sandboxCars = new List<SavedCar>();
         public GameSettings settings = new GameSettings();

@@ -81,13 +81,29 @@ namespace RachaBrasil.Game
             float height = large ? 76f : 68f;
             float gap = large ? 8f : 10f;
 
-            string careerLine = Profile == null
-                ? "Compre um nacional velho com " + Money(EconomyRules.StartingMoney) + " e suba de nível"
-                : Money(Profile.money) + " · Nível " + Career.CurrentLevel + " — " + CareerEvents.LevelName(Career.CurrentLevel);
-            if (MenuButton(new Rect(left, y, columnWidth, height), Profile == null ? "CARREIRA" : "CONTINUAR CARREIRA", careerLine,
-                    ButtonKind.Primary, UiIcon.Trophy, "carreira"))
+            int shelved = App.Data.shelvedCareers.Count;
+            string careerLine = Profile != null
+                ? Money(Profile.money) + " · Nível " + Career.CurrentLevel + " — " + CareerEvents.LevelName(Career.CurrentLevel)
+                : shelved > 0
+                    ? (shelved == 1 ? "1 carreira salva" : shelved + " carreiras salvas") + " · continue ou comece outra"
+                    : "Compre um nacional velho com " + Money(EconomyRules.StartingMoney) + " e suba de nível";
+            // Com carreira em andamento, um botão ao lado abre a lista: trocar, apagar ou começar outra.
+            float sideWidth = Profile != null ? (large ? 132f : 122f) : 0f;
+            if (Profile != null)
+            {
+                var side = new Rect(left + columnWidth - sideWidth, y, sideWidth, height);
+                if (Ui.Hover(side)) hoverSeen = "carreira";
+                bool open = Ui.Button(side, "", ButtonKind.Normal);
+                Ui.Icon(new Rect(side.x + side.width * 0.5f - 13f, side.y + 10f, 26f, 26f), UiIcon.Swap, UiTheme.Yellow);
+                Ui.Label(new Rect(side.x, side.yMax - 34f, side.width, 22f), "CARREIRAS", 14, UiTheme.Text, TextAnchor.MiddleCenter);
+                if (open) App.Push(new CareersScreen());
+            }
+
+            if (MenuButton(new Rect(left, y, columnWidth - (sideWidth > 0f ? sideWidth + 8f : 0f), height),
+                    Profile == null ? "CARREIRA" : "CONTINUAR", careerLine, ButtonKind.Primary, UiIcon.Trophy, "carreira"))
             {
                 if (Profile != null) App.Push(new CareerHubScreen());
+                else if (shelved > 0) App.Push(new CareersScreen());
                 else if (!Settings.tutorialDone)
                     App.Push(RaceScreen.ForTutorial(() => App.Replace(new NewCareerScreen()), "COMEÇAR A CARREIRA"));
                 else App.Push(new NewCareerScreen());
@@ -225,6 +241,25 @@ namespace RachaBrasil.Game
 
         private int nickname;
 
+        public override void OnShow()
+        {
+            // Começa num apelido que nenhuma carreira salva usa, para elas não se confundirem na lista.
+            for (int i = 0; i < Nicknames.Length; i++)
+            {
+                if (NameTaken(Nicknames[i])) continue;
+                nickname = i;
+                break;
+            }
+        }
+
+        private bool NameTaken(string name)
+        {
+            if (Profile != null && Profile.playerName == name) return true;
+            foreach (SavedCareer saved in App.Data.shelvedCareers)
+                if (saved.playerName == name) return true;
+            return false;
+        }
+
         public override void Draw()
         {
             App.Header("NOVA CARREIRA");
@@ -248,6 +283,14 @@ namespace RachaBrasil.Game
                 "depois do conserto. Nas pistas oficiais vale a categoria (DA, TA, DTR, TTR, DTS, TTS); na rua é livre.", 16,
                 UiTheme.TextDim);
 
+            if (Profile != null)
+            {
+                y += 6f;
+                Ui.Paragraph(inner.x, ref y, inner.width,
+                    "A carreira de " + Profile.playerName + " fica guardada: dá para voltar a ela pelo botão CARREIRAS do menu.", 15,
+                    UiTheme.Yellow);
+            }
+
             y += 18f;
             Ui.Label(new Rect(inner.x, y, 200f, 44f), "Apelido do piloto", 16, UiTheme.Text);
             int step = Ui.Stepper(new Rect(inner.x + 200f, y, Mathf.Min(420f, inner.width - 200f), 44f), Nicknames[nickname]);
@@ -268,6 +311,162 @@ namespace RachaBrasil.Game
             App.Replace(new CareerHubScreen());
             App.Push(new DealershipScreen());
             App.Toast("Escolha o seu primeiro carro na concessionária.", UiTheme.Yellow, 4f);
+        }
+    }
+
+    /// <summary>
+    /// Carreiras salvas: continuar uma, apagar uma ou começar outra sem perder as que já existem.
+    /// </summary>
+    public sealed class CareersScreen : GameScreen
+    {
+        private sealed class Row
+        {
+            /// <summary>Posição entre as guardadas; -1 = a carreira em uso.</summary>
+            public int index;
+            public string name;
+            public string line1;
+            public string line2;
+        }
+
+        private readonly System.Collections.Generic.List<Row> rows = new System.Collections.Generic.List<Row>();
+        private float scroll;
+
+        public override string MusicId
+        {
+            get { return RachaBrasil.Audio.MusicCatalog.Career; }
+        }
+
+        public override string BackdropShot
+        {
+            get { return "carreira"; }
+        }
+
+        public override void OnShow()
+        {
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            rows.Clear();
+            if (Profile != null) rows.Add(Describe(-1, Profile, null));
+            for (int i = 0; i < App.Data.shelvedCareers.Count; i++)
+            {
+                SavedCareer saved = App.Data.shelvedCareers[i];
+                PlayerProfile profile = SaveMapper.ToProfile(saved, Database);
+                if (profile != null) rows.Add(Describe(i, profile, saved.lastPlayedUtc));
+            }
+        }
+
+        private Row Describe(int index, PlayerProfile profile, string lastPlayedUtc)
+        {
+            int level = new CareerManager(Database, profile).CurrentLevel;
+            CarBuild car = profile.ActiveCar;
+            string garage = profile.garage.Count == 0
+                ? "Sem carro ainda"
+                : (car != null ? car.car.NameWithYear : "Sem carro escolhido") +
+                  (profile.garage.Count > 1 ? " · " + profile.garage.Count + " carros na garagem" : "");
+            string when = "";
+            System.DateTime played;
+            if (!string.IsNullOrEmpty(lastPlayedUtc) && System.DateTime.TryParse(lastPlayedUtc,
+                    System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out played))
+                when = " · jogada em " + played.ToLocalTime().ToString("dd/MM/yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+            return new Row
+            {
+                index = index,
+                name = profile.playerName,
+                line1 = Money(profile.money) + " · Nível " + level + " — " + CareerEvents.LevelName(level) + " · " + profile.stats.wins +
+                        " vitórias em " + profile.stats.races + " corridas",
+                line2 = garage + when
+            };
+        }
+
+        public override void Draw()
+        {
+            App.Header("CARREIRAS");
+            Rect area = ContentArea;
+            float width = Mathf.Min(area.width, 920f);
+            float x = area.x + (area.width - width) * 0.5f;
+            float footer = 108f;
+            float rowHeight = 92f;
+
+            var view = new Rect(x, area.y, width, area.height - footer);
+            Ui.BeginScroll(view, ref scroll, Mathf.Max(rowHeight, rows.Count * (rowHeight + 8f)));
+            float w = view.width - 12f;
+            float y = 0f;
+            if (rows.Count == 0)
+                Ui.Label(new Rect(0f, 0f, w, rowHeight), "Nenhuma carreira salva ainda.", 17, UiTheme.TextDim, TextAnchor.MiddleCenter);
+            for (int i = 0; i < rows.Count; i++)
+            {
+                Row row = rows[i];
+                bool active = row.index < 0;
+                var box = new Rect(0f, y, w, rowHeight);
+                Ui.Box(box, UiTheme.Panel);
+                if (active) Ui.Flat(new Rect(0f, y, 5f, rowHeight), UiTheme.Yellow);
+                float textWidth = w - 350f;
+                Ui.Label(new Rect(18f, y + 8f, textWidth, 30f), row.name + (active ? "  ·  EM USO" : ""), 21, active ? UiTheme.Yellow : UiTheme.Text);
+                Ui.Label(new Rect(18f, y + 40f, textWidth, 22f), row.line1, 14, UiTheme.Text, TextAnchor.MiddleLeft, false);
+                Ui.Label(new Rect(18f, y + 62f, textWidth, 22f), row.line2, 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                if (Ui.Button(new Rect(w - 322f, y + 20f, 176f, 52f), "CONTINUAR", active ? ButtonKind.Primary : ButtonKind.Normal, true, 16, UiIcon.Play))
+                    Continue(row);
+                if (Ui.Button(new Rect(w - 138f, y + 20f, 128f, 52f), "APAGAR", ButtonKind.Danger, true, 15, UiIcon.Trash))
+                    AskDelete(row);
+                y += rowHeight + 8f;
+            }
+
+            Ui.EndScroll();
+
+            // ---- rodapé: carreira nova e gravação
+            float fy = area.yMax - footer + 10f;
+            int count = CareerSlots.Count(App.Data);
+            bool room = CareerSlots.CanStartAnother(App.Data);
+            if (Ui.Button(new Rect(x, fy, 300f, 54f), "NOVA CARREIRA", ButtonKind.Primary, room, 17, UiIcon.Flag))
+                App.Replace(new NewCareerScreen());
+            if (Ui.Button(new Rect(x + width - 232f, fy, 220f, 54f), "SALVAR AGORA", ButtonKind.Normal, true, 16, UiIcon.Check))
+            {
+                App.SaveNow();
+                Refresh();
+                if (App.Saves.LastError == null) App.Toast("Jogo salvo.", UiTheme.Yellow);
+                else App.Toast("Não deu para salvar: " + App.Saves.LastError, UiTheme.Orange, 4f);
+            }
+
+            Ui.Label(new Rect(x, fy + 60f, width, 22f),
+                room
+                    ? count + " de " + CareerSlots.MaxCareers + " carreiras · começar outra não apaga nenhuma · o jogo salva sozinho a cada mudança"
+                    : "Limite de " + CareerSlots.MaxCareers + " carreiras: apague uma para começar outra · o jogo salva sozinho a cada mudança",
+                13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+        }
+
+        private void Continue(Row row)
+        {
+            if (row.index >= 0)
+            {
+                if (!App.SwitchCareer(row.index))
+                {
+                    App.Toast("Essa carreira não pôde ser aberta.", UiTheme.Orange, 4f);
+                    return;
+                }
+
+                App.Toast("Carreira de " + row.name + " em uso. A anterior ficou guardada.", UiTheme.Yellow, 3.5f);
+            }
+
+            App.Replace(new CareerHubScreen());
+        }
+
+        private void AskDelete(Row row)
+        {
+            App.Confirm("Apagar a carreira de " + row.name + "?",
+                "Dinheiro, garagem e progresso dessa carreira serão apagados. As outras carreiras, o modo livre e as opções ficam. " +
+                "Não dá para desfazer.",
+                "APAGAR CARREIRA", () => Delete(row), ButtonKind.Danger);
+        }
+
+        private void Delete(Row row)
+        {
+            if (row.index < 0) App.DeleteActiveCareer();
+            else App.DeleteShelvedCareer(row.index);
+            Refresh();
+            App.Toast("Carreira de " + row.name + " apagada.", UiTheme.Yellow);
         }
     }
 
@@ -355,12 +554,12 @@ namespace RachaBrasil.Game
 
             Section(ref y, w, "SAVE");
             Ui.Box(new Rect(0f, y, w, 70f), UiTheme.Panel);
-            Ui.Label(new Rect(14f, y + 6f, w - 250f, 24f), "Apagar todo o progresso", 16, UiTheme.Text);
+            Ui.Label(new Rect(14f, y + 6f, w - 250f, 24f), "Apagar todo o progresso (para apagar só uma carreira, use CARREIRAS no menu)", 16, UiTheme.Text);
             Ui.Label(new Rect(14f, y + 30f, w - 250f, 34f), App.Saves.FilePath, 11, UiTheme.TextFaint, TextAnchor.UpperLeft, false);
             if (Ui.Button(new Rect(w - 220f, y + 13f, 210f, 44f), "APAGAR SAVE", ButtonKind.Danger, icon: UiIcon.Trash))
             {
                 App.Confirm("Apagar o save?",
-                    "Carreira, garagem, carros do modo livre, fantasmas e opções serão apagados. Não dá para desfazer.",
+                    "Todas as carreiras, garagens, carros do modo livre, fantasmas e opções serão apagados. Não dá para desfazer.",
                     "APAGAR TUDO", Wipe, ButtonKind.Danger);
             }
 
