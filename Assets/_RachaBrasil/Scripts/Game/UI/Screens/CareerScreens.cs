@@ -10,7 +10,7 @@ using UnityEngine;
 namespace RachaBrasil.Game
 {
     /// <summary>
-    /// A garagem da carreira: o carro selecionado, o estado dele, o progresso nos degraus e as
+    /// A garagem da carreira: o carro selecionado, o estado dele, o progresso nos níveis e as
     /// portas para correr, oficina, dinamômetro, concessionária e os outros carros.
     /// </summary>
     public sealed class CareerHubScreen : GameScreen
@@ -32,17 +32,18 @@ namespace RachaBrasil.Game
         {
             summary = null;
             CarBuild build = Profile.ActiveCar;
-            List<CareerEvent> events = Career.GetEvents(Career.CurrentTier);
-            referenceTrack = events.Count > 0 ? Database.GetTrack(events[0].trackId) : Database.tracks[0];
+            CareerEvent next = Career.NextEvent;
+            referenceTrack = next != null ? Database.GetTrack(next.trackId) : null;
+            if (referenceTrack == null) referenceTrack = Database.tracks[0];
             if (build != null)
                 summary = CarPhysicsCalculator.Evaluate(build, referenceTrack, RaceDistance.M201, CategoryRules.Classify(build));
         }
 
         public override void Draw()
         {
-            int tier = Career.CurrentTier;
-            App.Header("GARAGEM", Profile.playerName + " · Degrau " + tier + " de " + CareerEvents.MaxTier + " — " +
-                                  CareerEvents.TierName(tier), true);
+            int level = Career.CurrentLevel;
+            App.Header("GARAGEM", Profile.playerName + " · Nível " + level + " de " + CareerEvents.MaxLevel + " — " +
+                                  CareerEvents.LevelName(level), true);
             Rect area = ContentArea;
             CarBuild build = Profile.ActiveCar;
 
@@ -83,7 +84,7 @@ namespace RachaBrasil.Game
 
             string category = CategoryRules.HasOfficialCategory(build)
                 ? "Categoria nas pistas oficiais: " + CategoryRules.Classify(build).ToLabel()
-                : "Tração integral: só corre nas pistas No Prep";
+                : "Sem categoria oficial: nas pistas tratadas corre na regra livre";
             Ui.Label(new Rect(x, y, width, 22f), category, 14, UiTheme.Blue, TextAnchor.MiddleLeft, false);
             y += 30f;
 
@@ -210,26 +211,26 @@ namespace RachaBrasil.Game
             float px = progress.x + 14f;
             float pw = progress.width - 28f;
             float py = progress.y + 10f;
-            int tier = Career.CurrentTier;
-            Ui.Label(new Rect(px, py, pw, 22f), "PROGRESSO", 12, UiTheme.Yellow);
+            int level = Career.CurrentLevel;
+            Ui.Label(new Rect(px, py, pw, 22f), "PROGRESSO · NÍVEL " + level + " DE " + CareerEvents.MaxLevel, 12, UiTheme.Yellow);
             py += 24f;
 
             if (Career.CareerCompleted)
             {
-                Ui.Label(new Rect(px, py, pw, 44f), "Carreira completa: você venceu a Lenda. Agora é bater os próprios tempos.", 13,
+                Ui.Label(new Rect(px, py, pw, 44f), "Carreira completa: você é o Rei da Reta. Agora é bater os próprios tempos.", 13,
                     UiTheme.Green, TextAnchor.UpperLeft, false);
                 py += 46f;
             }
             else
             {
-                int won = Mathf.Min(Career.CountEventsWon(tier), CareerEvents.WinsToUnlockBoss);
-                Ui.Bar(new Rect(px, py + 4f, pw, 10f), won / (float)CareerEvents.WinsToUnlockBoss, UiTheme.Yellow);
+                int won = Mathf.Min(Career.CountStagesWon(level), CareerEvents.StagesPerLevel);
+                Ui.Bar(new Rect(px, py + 4f, pw, 10f), won / (float)CareerEvents.StagesPerLevel, UiTheme.Yellow);
                 py += 20f;
+                CareerEvent next = Career.NextEvent;
                 Ui.Label(new Rect(px, py, pw, 36f),
-                    won >= CareerEvents.WinsToUnlockBoss
-                        ? "Desafio do degrau liberado: vença para subir."
-                        : "Vença " + CareerEvents.WinsToUnlockBoss + " provas do degrau para abrir o desafio (" + won + " de " +
-                          CareerEvents.WinsToUnlockBoss + ").", 13, UiTheme.TextDim, TextAnchor.UpperLeft, false);
+                    next != null
+                        ? "Etapa " + next.stage + " de " + CareerEvents.StagesPerLevel + ": " + next.name
+                        : won + " de " + CareerEvents.StagesPerLevel + " etapas vencidas.", 13, UiTheme.TextDim, TextAnchor.UpperLeft, false);
                 py += 40f;
             }
 
@@ -255,8 +256,8 @@ namespace RachaBrasil.Game
     }
 
     /// <summary>
-    /// Concessionária: os carros novos do catálogo, liberados conforme o degrau da carreira, e a loja de
-    /// usados, com carros de até um degrau acima, gastos, que andam como os novos do degrau.
+    /// Concessionária: os carros novos do catálogo, liberados conforme o nível da carreira, e a loja de
+    /// usados, com carros de até um nível acima, gastos, que andam como os novos do nível.
     /// </summary>
     public sealed class DealershipScreen : GameScreen
     {
@@ -285,7 +286,7 @@ namespace RachaBrasil.Game
             if (tab == 1 && usedLot == null) usedLot = Career.GetUsedLot();
             App.Header("CONCESSIONÁRIA", tab == 0
                 ? "Os carros saem originais de fábrica — a preparação é com você"
-                : "Usados de até um degrau acima: gastos, andam como os novos do degrau — o conserto é com você", true);
+                : "Usados de até um nível acima: gastos, andam como os novos do nível — o conserto é com você", true);
             Rect area = ContentArea;
 
             int chosen = Ui.Tabs(new Rect(area.x, area.y, Mathf.Min(area.width, 420f), 40f), TabNames, tab);
@@ -344,7 +345,7 @@ namespace RachaBrasil.Game
             var side = new Rect(rect.xMax - 160f, rect.y + 10f, 150f, rect.height - 20f);
             Ui.Label(new Rect(side.x, side.y, side.width, 28f), Money(car.priceBRL), 19, unlocked ? UiTheme.Green : UiTheme.TextFaint,
                 TextAnchor.MiddleRight);
-            Ui.Label(new Rect(side.x, side.y + 26f, side.width, 18f), "Degrau " + car.careerTier, 12, UiTheme.TextDim, TextAnchor.MiddleRight, false);
+            Ui.Label(new Rect(side.x, side.y + 26f, side.width, 18f), "Nível " + car.careerTier, 12, UiTheme.TextDim, TextAnchor.MiddleRight, false);
 
             if (Ui.Button(new Rect(side.x, side.yMax - 42f, side.width, 42f), unlocked ? "COMPRAR" : "BLOQUEADO",
                     ButtonKind.Primary, canBuy, 15, icon: UiIcon.Cash))
@@ -382,7 +383,7 @@ namespace RachaBrasil.Game
         {
             string trackLine = usedLot.track != null ? usedLot.track.displayName + " " + usedLot.distance.ToLabel() : "";
             string band = usedLot.newSlowest > 0f
-                ? "Novos do degrau " + usedLot.tier + " em " + trackLine + ": " + Num(usedLot.newFastest, 2) + " a " +
+                ? "Novos do nível " + usedLot.tier + " em " + trackLine + ": " + Num(usedLot.newFastest, 2) + " a " +
                   Num(usedLot.newSlowest, 2) + " s."
                 : "";
             int races = Career.UsedLotRacesUntilRefresh;
@@ -460,7 +461,7 @@ namespace RachaBrasil.Game
             Ui.Label(new Rect(side.x, side.y, side.width, 28f), Money(listing.price), 19, UiTheme.Green, TextAnchor.MiddleRight);
             Ui.Label(new Rect(side.x, side.y + 26f, side.width, 18f), "Novo: " + Money(car.priceBRL), 12, UiTheme.TextDim,
                 TextAnchor.MiddleRight, false);
-            Ui.Label(new Rect(side.x, side.y + 44f, side.width, 18f), "Degrau " + car.careerTier, 12, UiTheme.TextFaint,
+            Ui.Label(new Rect(side.x, side.y + 44f, side.width, 18f), "Nível " + car.careerTier, 12, UiTheme.TextFaint,
                 TextAnchor.MiddleRight, false);
 
             if (Ui.Button(new Rect(side.x, side.yMax - 42f, side.width, 42f), "COMPRAR", ButtonKind.Primary, canBuy, 15, icon: UiIcon.Cash))
@@ -581,54 +582,56 @@ namespace RachaBrasil.Game
     }
 
     /// <summary>
-    /// As provas da carreira, por degrau. Mostra a inscrição, o prêmio, o adversário e por que o
-    /// carro pode (ou não) entrar; nas pistas No Prep dá para apostar e combinar a "luz".
+    /// As etapas da carreira, por nível: oito em sequência (quatro na rua, quatro em pista tratada).
+    /// Mostra a inscrição, o prêmio, o adversário montado para o carro do jogador e por que o carro
+    /// pode (ou não) entrar.
     /// </summary>
     public sealed class EventsScreen : GameScreen
     {
-        private static readonly float[] BetSteps = { 0f, 0.25f, 0.5f, 1f };
-        private static readonly string[] BetLabels = { "NADA", "25%", "50%", "TUDO" };
-
-        private int tier;
+        private int level;
         private CareerEvent selected;
-        private int betStep;
-        private PullDeal deal = PullDeal.Igual;
         private float scroll;
-        private readonly Dictionary<string, float> rivalTimes = new Dictionary<string, float>();
+
+        // O adversário dá algumas contas de física: feito uma vez por etapa/carro, um quadro depois de pedir
+        // (para a tela mostrar "procurando" em vez de travar).
+        private CareerRival rival;
+        private CareerEvent rivalFor;
+        private string rivalCarKey;
+        private bool rivalRequested;
 
         public override void OnShow()
         {
-            if (tier == 0) tier = Career.CurrentTier;
-            if (selected == null || selected.tier != tier) SelectFirst();
+            if (level == 0) level = Career.CurrentLevel;
+            if (selected == null || selected.level != level) SelectDefault();
+            rivalFor = null; // a oficina pode ter mexido no carro
         }
 
-        private void SelectFirst()
+        private void SelectDefault()
         {
-            List<CareerEvent> events = Career.GetEvents(tier);
-            selected = events.Count > 0 ? events[0] : null;
-            betStep = 0;
-            deal = PullDeal.Igual;
+            CareerEvent next = Career.NextEvent;
+            selected = next != null && next.level == level ? next : Career.GetStage(level, 1);
             scroll = 0f;
         }
 
         public override void Draw()
         {
-            App.Header("PROVAS", "Degrau " + tier + " — " + CareerEvents.TierName(tier), true);
+            App.Header("CARREIRA", "Nível " + level + " — " + CareerEvents.LevelName(level) + " · " +
+                                    Career.CountStagesWon(level) + " de " + CareerEvents.StagesPerLevel + " etapas", true);
             Rect area = ContentArea;
 
-            // ---- degraus
-            var labels = new string[CareerEvents.MaxTier];
-            for (int i = 0; i < labels.Length; i++) labels[i] = (i + 1) + " · " + CareerEvents.TierName(i + 1).ToUpper();
+            // ---- níveis
+            var labels = new string[CareerEvents.MaxLevel];
+            for (int i = 0; i < labels.Length; i++) labels[i] = (i + 1) + " · " + CareerEvents.LevelName(i + 1).ToUpper();
             float tabHeight = 40f;
             float tabWidth = (area.width - 6f * (labels.Length - 1)) / labels.Length;
             for (int i = 0; i < labels.Length; i++)
             {
-                bool open = i + 1 <= Career.CurrentTier;
+                bool open = i + 1 <= Career.CurrentLevel;
                 var tab = new Rect(area.x + i * (tabWidth + 6f), area.y, tabWidth, tabHeight);
-                if (Ui.Button(tab, tabWidth < 150f ? (i + 1).ToString() : labels[i], i + 1 == tier ? ButtonKind.Selected : ButtonKind.Normal, open, 12))
+                if (Ui.Button(tab, tabWidth < 150f ? (i + 1).ToString() : labels[i], i + 1 == level ? ButtonKind.Selected : ButtonKind.Normal, open, 12))
                 {
-                    tier = i + 1;
-                    SelectFirst();
+                    level = i + 1;
+                    SelectDefault();
                 }
             }
 
@@ -637,11 +640,13 @@ namespace RachaBrasil.Game
             var list = new Rect(area.x, top, area.width - detailWidth - 14f, area.yMax - top);
             var detail = new Rect(list.xMax + 14f, top, detailWidth, area.yMax - top);
 
-            List<CareerEvent> events = Career.GetEvents(tier);
-            const float rowHeight = 100f;
-            Ui.BeginScroll(list, ref scroll, events.Count * (rowHeight + 8f));
+            List<CareerEvent> events = Career.GetEvents(level);
+            const float gap = 6f;
+            // Oito etapas: as linhas encolhem para caber sem rolar sempre que der.
+            float rowHeight = Mathf.Clamp((list.height - (events.Count - 1) * gap) / Mathf.Max(1, events.Count), 62f, 92f);
+            Ui.BeginScroll(list, ref scroll, events.Count * (rowHeight + gap));
             for (int i = 0; i < events.Count; i++)
-                DrawEvent(new Rect(0f, i * (rowHeight + 8f), list.width - 12f, rowHeight), events[i]);
+                DrawEvent(new Rect(0f, i * (rowHeight + gap), list.width - 12f, rowHeight), events[i]);
             Ui.EndScroll();
 
             if (selected != null) DrawDetail(detail, selected);
@@ -657,40 +662,35 @@ namespace RachaBrasil.Game
 
             Ui.Box(rect, isSelected ? UiTheme.PanelLight : UiTheme.Panel);
             Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height),
-                careerEvent.isBoss ? UiTheme.Red : (track.isNoPrep ? UiTheme.Orange : UiTheme.Blue));
+                careerEvent.IsFinal ? UiTheme.Red : (careerEvent.street ? UiTheme.Orange : UiTheme.Blue));
             if (isSelected) Ui.Outline(rect, UiTheme.Yellow, 2f);
 
             float x = rect.x + 18f;
             float width = rect.width - 210f;
             Color nameColor = unlocked ? UiTheme.Text : UiTheme.TextFaint;
-            Ui.LabelLine(new Rect(x, rect.y + 8f, width, 26f), (careerEvent.isBoss ? "DESAFIO · " : "") + careerEvent.name, 18, nameColor);
-            Ui.LabelLine(new Rect(x, rect.y + 36f, width, 20f),
-                track.displayName + " · " + careerEvent.distance.ToLabel() + " · " + careerEvent.ClassLabel, 13,
+            Ui.LabelLine(new Rect(x, rect.y + 6f, width, 24f), "ETAPA " + careerEvent.stage + " · " + careerEvent.name, 17, nameColor);
+            Ui.LabelLine(new Rect(x, rect.y + 30f, width, 20f),
+                track.displayName + " · " + careerEvent.distance.ToLabel() + " · " + (careerEvent.street ? "rua, sem preparo" : "pista tratada"), 13,
                 UiTheme.TextDim, TextAnchor.MiddleLeft, false);
-            Ui.Label(new Rect(x, rect.y + 58f, width, 36f), unlocked ? careerEvent.description : lockReason, 12,
-                unlocked ? UiTheme.TextFaint : UiTheme.Orange, TextAnchor.UpperLeft, false);
+            if (rect.height >= 72f)
+                Ui.LabelLine(new Rect(x, rect.y + 50f, width, rect.height - 54f), unlocked ? careerEvent.description : lockReason, 12,
+                    unlocked ? UiTheme.TextFaint : UiTheme.Orange, TextAnchor.UpperLeft, false);
 
             float sx = rect.xMax - 186f;
-            Ui.Label(new Rect(sx, rect.y + 8f, 172f, 24f), Money(Career.GetPrize(careerEvent)), 19, unlocked ? UiTheme.Green : UiTheme.TextFaint,
+            Ui.Label(new Rect(sx, rect.y + 6f, 172f, 24f), Money(Career.GetPrize(careerEvent)), 18, unlocked ? UiTheme.Green : UiTheme.TextFaint,
                 TextAnchor.MiddleRight);
-            Ui.Label(new Rect(sx, rect.y + 32f, 172f, 18f), wins > 0 ? "prêmio de revanche" : "prêmio", 11, UiTheme.TextDim, TextAnchor.MiddleRight, false);
-            Ui.Label(new Rect(sx, rect.y + 52f, 172f, 18f), "Inscrição " + Money(careerEvent.entryFee), 12, UiTheme.TextDim, TextAnchor.MiddleRight, false);
-            Ui.Label(new Rect(sx, rect.y + 72f, 172f, 18f), wins > 0 ? "Vencida " + wins + "x" : "Ainda não vencida", 12,
+            Ui.Label(new Rect(sx, rect.y + 30f, 172f, 18f), "Inscrição " + Money(careerEvent.entryFee), 12, UiTheme.TextDim, TextAnchor.MiddleRight, false);
+            Ui.Label(new Rect(sx, rect.y + 48f, 172f, 18f), wins > 0 ? "Vencida " + wins + "x" : (unlocked ? "A vencer" : "Fechada"), 12,
                 wins > 0 ? UiTheme.Green : UiTheme.TextFaint, TextAnchor.MiddleRight);
 
-            if (Ui.Clicked(rect) && careerEvent != selected)
-            {
-                selected = careerEvent;
-                betStep = 0;
-                deal = PullDeal.Igual;
-            }
+            if (Ui.Clicked(rect) && careerEvent != selected) selected = careerEvent;
         }
 
         private void DrawDetail(Rect rect, CareerEvent careerEvent)
         {
             CarBuild build = Profile.ActiveCar;
             TrackData track = Database.GetTrack(careerEvent.trackId);
-            Rect inner = Ui.Panel(rect, careerEvent.name.ToUpper());
+            Rect inner = Ui.Panel(rect, ("Etapa " + careerEvent.stage + " · " + careerEvent.name).ToUpper());
             float y = inner.y;
             float w = inner.width;
 
@@ -698,18 +698,29 @@ namespace RachaBrasil.Game
             y += 26f;
 
             // ---- adversário
-            RivalSpec rival = Career.PickRival(careerEvent, build);
-            CarData rivalCar = Database.GetCar(rival.carId);
-            Ui.Box(new Rect(inner.x, y, w, 84f), UiTheme.PanelDark);
-            if (rivalCar != null) UiWidgets.DrawCar(Ui, new Rect(inner.x + 6f, y + 12f, 126f, 60f), rivalCar);
+            Ui.Box(new Rect(inner.x, y, w, 104f), UiTheme.PanelDark);
             Ui.Label(new Rect(inner.x + 142f, y + 4f, w - 148f, 20f), "ADVERSÁRIO", 11, UiTheme.Yellow);
-            Ui.Label(new Rect(inner.x + 142f, y + 21f, w - 148f, 24f), rival.name, 17, UiTheme.Text);
-            Ui.Label(new Rect(inner.x + 142f, y + 45f, w - 148f, 17f),
-                (rivalCar != null ? rivalCar.NameWithYear : "?") + " · " + rival.prep.ToLabel(), 12, UiTheme.TextDim,
-                TextAnchor.MiddleLeft, false);
-            Ui.Label(new Rect(inner.x + 142f, y + 62f, w - 148f, 17f), RivalTime(careerEvent, rival, track), 12, UiTheme.TextDim,
-                TextAnchor.MiddleLeft, false);
-            y += 94f;
+            CareerRival current = RivalFor(careerEvent, build);
+            if (current != null)
+            {
+                UiWidgets.DrawCar(Ui, new Rect(inner.x + 6f, y + 16f, 126f, 64f), current.car);
+                Ui.LabelLine(new Rect(inner.x + 142f, y + 21f, w - 148f, 24f), current.name, 17, UiTheme.Text);
+                Ui.LabelLine(new Rect(inner.x + 142f, y + 45f, w - 148f, 17f), current.car.NameWithYear + " · " + current.prep.ToLabel(), 12,
+                    UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                Ui.LabelLine(new Rect(inner.x + 142f, y + 62f, w - 148f, 17f), "Piloto " + CareerEvents.SkillLabel(current.skill), 12,
+                    UiTheme.Orange, TextAnchor.MiddleLeft, false);
+                Ui.LabelLine(new Rect(inner.x + 142f, y + 80f, w - 148f, 17f), PredictionLine(current), 12, UiTheme.TextDim,
+                    TextAnchor.MiddleLeft, false);
+            }
+            else
+            {
+                Ui.Label(new Rect(inner.x + 142f, y + 24f, w - 148f, 60f),
+                    build == null ? "Compre um carro para ver contra quem vai correr."
+                    : rivalFor == careerEvent ? "Nenhum adversário para este carro." : "Procurando um carro à altura do seu...", 13,
+                    UiTheme.TextDim, TextAnchor.UpperLeft, false);
+            }
+
+            y += 114f;
 
             // ---- custos
             int fuelCost = EconomyRules.RunConsumablesCost(build);
@@ -722,58 +733,20 @@ namespace RachaBrasil.Game
             y += 22f;
             if (build != null)
             {
-                string category = track.enforcesCategories && !careerEvent.openRules
-                    ? CareerManager.ResolveCategory(careerEvent, build).ToLabel() : "Livre — vale tudo";
+                string category = careerEvent.street ? "Livre — racha de rua"
+                    : CareerManager.RunsOpenRules(careerEvent, build) ? "Sem categoria oficial — regra livre"
+                    : CareerManager.ResolveCategory(careerEvent, build).ToLabel();
                 UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 22f), "Sua categoria", category, UiTheme.Blue, 13);
                 y += 26f;
             }
 
-            // ---- aposta (só na No Prep)
-            int bet = 0;
-            if (careerEvent.maxBet > 0 && build != null)
-            {
-                int maxBet = Career.GetMaxBet(careerEvent, build);
-                bet = Mathf.RoundToInt(maxBet * BetSteps[betStep] / 10f) * 10;
-                Ui.Label(new Rect(inner.x, y, w, 20f), "APOSTA POR FORA (teto " + Money(careerEvent.maxBet) + ")", 11, UiTheme.Yellow);
-                y += 22f;
-                betStep = Ui.Tabs(new Rect(inner.x, y, w, 34f), BetLabels, betStep, 4f);
-                y += 40f;
-
-                if (bet > 0)
-                {
-                    int dealIndex = Ui.Tabs(new Rect(inner.x, y, w, 34f), new[] { "IGUAL", "PEDIR LUZ", "DAR LUZ" }, (int)deal, 4f);
-                    deal = (PullDeal)dealIndex;
-                    y += 38f;
-                    string dealText;
-                    switch (deal)
-                    {
-                        case PullDeal.PedirLuz:
-                            dealText = "Você larga " + Num(EconomyRules.DealHeadStartM, 0) + " m na frente, mas a aposta paga só " +
-                                       Money(Mathf.RoundToInt(bet * EconomyRules.DealAskedPayout)) + ".";
-                            break;
-                        case PullDeal.DarLuz:
-                            dealText = "O adversário larga " + Num(EconomyRules.DealHeadStartM, 0) + " m na frente e a aposta paga " +
-                                       Money(Mathf.RoundToInt(bet * EconomyRules.DealGavePayout)) + ".";
-                            break;
-                        default:
-                            dealText = "Para-choque com para-choque: ganha " + Money(bet) + " ou perde " + Money(bet) + ".";
-                            break;
-                    }
-
-                    Ui.Label(new Rect(inner.x, y, w, 34f), dealText, 12, UiTheme.TextDim, TextAnchor.UpperLeft, false);
-                    y += 36f;
-                }
-                else
-                {
-                    Ui.Label(new Rect(inner.x, y, w, 20f), maxBet <= 0 ? "Sem dinheiro sobrando para apostar." : "Na No Prep vale o acordo da puxada.", 12,
-                        UiTheme.TextFaint, TextAnchor.UpperLeft, false);
-                    y += 24f;
-                }
-            }
+            Ui.Label(new Rect(inner.x, y, w, 40f),
+                "Os carros andam parelho: quem decide é a reação, a largada e as trocas. Mexeu no carro, o adversário muda junto.", 12,
+                UiTheme.TextFaint, TextAnchor.UpperLeft, false);
 
             // ---- inscrição
             string reason;
-            bool canEnter = Career.CanEnter(careerEvent, build, out reason);
+            bool canEnter = Career.CanEnter(careerEvent, build, out reason) && current != null;
             var button = new Rect(inner.x, rect.yMax - 66f, w, 54f);
             if (!canEnter && reason != null)
             {
@@ -781,40 +754,41 @@ namespace RachaBrasil.Game
                 Ui.Label(new Rect(inner.x, button.y - height - 8f, w, height), reason, 13, UiTheme.Orange, TextAnchor.UpperLeft, false);
             }
 
-            if (Ui.Button(button, canEnter ? "CORRER  ·  " + Money(careerEvent.entryFee + fuelCost + bet) : "NÃO PODE ENTRAR",
+            if (Ui.Button(button, canEnter ? "CORRER  ·  " + Money(careerEvent.entryFee + fuelCost) : "NÃO PODE ENTRAR",
                     ButtonKind.Primary, canEnter, 18, icon: UiIcon.Flag))
-                Enter(careerEvent, bet);
+                Enter(careerEvent);
         }
 
-        /// <summary>Tempo de referência do adversário (o que ele costuma fazer), calculado uma vez por prova.</summary>
-        private string RivalTime(CareerEvent careerEvent, RivalSpec rival, TrackData track)
+        /// <summary>O adversário da etapa: calculado um quadro depois de pedido, e guardado enquanto o carro não muda.</summary>
+        private CareerRival RivalFor(CareerEvent careerEvent, CarBuild build)
         {
-            string key = careerEvent.id + "/" + rival.carId;
-            float time;
-            if (!rivalTimes.TryGetValue(key, out time))
-            {
-                time = -1f;
-                CarData car = Database.GetCar(rival.carId);
-                if (car != null)
-                {
-                    CarBuild build = BuildPresets.Create(Database, car, rival.prep, careerEvent.eventClass, track, careerEvent.distance);
-                    VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
-                    RunResult run = CarPhysicsCalculator.SimulateRun(spec, careerEvent.distance, DriverProfile.FromSkill(rival.skill),
-                        RunOptions.Prediction());
-                    if (run.finished) time = run.elapsedTime;
-                }
+            if (build == null) return null;
+            string carKey = build.instanceId + "|" + build.car.id;
+            if (rivalFor == careerEvent && rivalCarKey == carKey) return rival;
 
-                rivalTimes[key] = time;
+            if (!rivalRequested)
+            {
+                rivalRequested = true; // este quadro mostra "procurando"; a conta vem no próximo
+                return null;
             }
 
-            return time > 0f ? "Anda na casa de " + Num(time, 1) + " s" : "";
+            rivalRequested = false;
+            rival = Career.GetRival(careerEvent, build);
+            rivalFor = careerEvent;
+            rivalCarKey = carKey;
+            return rival;
         }
 
-        private void Enter(CareerEvent careerEvent, int bet)
+        private static string PredictionLine(CareerRival rival)
+        {
+            if (rival.predictedTime <= 0f || rival.playerTime <= 0f) return "";
+            return "Previsto: você " + Num(rival.playerTime, 2) + " s · ele " + Num(rival.predictedTime, 2) + " s";
+        }
+
+        private void Enter(CareerEvent careerEvent)
         {
             string reason;
-            CareerRace race = Career.EnterEvent(careerEvent, new BetTerms { amount = bet, deal = deal }, App.NextSeed(),
-                Settings.autoShift, out reason);
+            CareerRace race = Career.EnterEvent(careerEvent, App.NextSeed(), Settings.autoShift, out reason);
             if (race == null)
             {
                 App.Toast(reason, UiTheme.Red);
@@ -871,7 +845,7 @@ namespace RachaBrasil.Game
             // ---- dinheiro: o carro e o saldo em destaque, depois a conta linha a linha
             Rect inner = Ui.Panel(moneyRect, "CAIXA DA CORRIDA");
             float y = inner.y;
-            int moneyRows = 3 + (race.bet.amount > 0 ? 1 : 0);
+            const int moneyRows = 3;
             float heroHeight = Mathf.Clamp(inner.height - moneyRows * 30f - 150f, 84f, 190f);
             var hero = new Rect(inner.x, y, inner.width, heroHeight);
             Ui.Box(hero, UiTheme.PanelDark);
@@ -890,18 +864,24 @@ namespace RachaBrasil.Game
             y += heroHeight + 10f;
 
             MoneyRow(inner, ref y, "Prêmio" + (outcome.won && !outcome.firstWin ? " (revanche)" : ""), outcome.prize);
-            if (race.bet.amount > 0) MoneyRow(inner, ref y, "Aposta (" + DealName(race.bet.deal) + ")", outcome.betResult);
             MoneyRow(inner, ref y, "Inscrição", -outcome.entryFee);
             MoneyRow(inner, ref y, "Combustível", -outcome.fuelCost);
             y += 8f;
 
             if (outcome.newBestTime)
                 Notice(inner, ref y, "Novo recorde pessoal nesta pista!", UiTheme.Blue);
-            if (outcome.unlockedTier > 0)
-                Notice(inner, ref y, "DEGRAU " + outcome.unlockedTier + " LIBERADO — " + CareerEvents.TierName(outcome.unlockedTier) +
-                                     ": provas novas e carros novos na concessionária.", UiTheme.Yellow);
+            if (outcome.stageCleared && outcome.unlockedLevel == 0 && !outcome.careerCompleted)
+            {
+                CareerEvent next = Career.GetStage(race.careerEvent.level, race.careerEvent.stage + 1);
+                if (next != null)
+                    Notice(inner, ref y, "Etapa " + race.careerEvent.stage + " vencida! Próxima: etapa " + next.stage + " — " + next.name + ".",
+                        UiTheme.Green);
+            }
+            if (outcome.unlockedLevel > 0)
+                Notice(inner, ref y, "NÍVEL " + outcome.unlockedLevel + " LIBERADO — " + CareerEvents.LevelName(outcome.unlockedLevel) +
+                                     ": adversários mais experientes e carros novos na concessionária.", UiTheme.Yellow);
             if (outcome.careerCompleted)
-                Notice(inner, ref y, "Você venceu a Lenda. A carreira está completa!", UiTheme.Yellow);
+                Notice(inner, ref y, "Você é o Rei da Reta. A carreira está completa!", UiTheme.Yellow);
             if (!outcome.won && Career.CanDoOddJob)
                 Notice(inner, ref y, "O caixa está baixo: na garagem dá para fazer um bico.", UiTheme.TextDim);
 
@@ -969,16 +949,6 @@ namespace RachaBrasil.Game
             Ui.Box(new Rect(inner.x, y, 4f, height), color);
             Ui.Label(new Rect(inner.x + 12f, y, inner.width - 16f, height), text, 14, color);
             y += height + 6f;
-        }
-
-        private static string DealName(PullDeal deal)
-        {
-            switch (deal)
-            {
-                case PullDeal.PedirLuz: return "pediu luz";
-                case PullDeal.DarLuz: return "deu luz";
-                default: return "igual";
-            }
         }
     }
 }

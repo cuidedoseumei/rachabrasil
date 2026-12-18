@@ -675,7 +675,7 @@ namespace RachaBrasil.Game
             tutorialHoldUntilFrame = Time.frameCount + 1;
         }
 
-        /// <summary>Largar a corrida no meio. Na carreira ela termina sem o jogador e conta como derrota (perde a aposta).</summary>
+        /// <summary>Largar a corrida no meio. Na carreira ela termina sem o jogador e conta como derrota.</summary>
         private void GiveUp()
         {
             paused = false;
@@ -799,7 +799,7 @@ namespace RachaBrasil.Game
                 {
                     App.Confirm("Desistir?",
                         "A inscrição e o combustível já foram pagos e não voltam. O carro fica sem piloto e a corrida termina como " +
-                        "estiver: se o adversário chegar, é derrota" + (careerRace.bet.amount > 0 ? " e a aposta vai junto." : "."),
+                        "estiver: se o adversário chegar, é derrota.",
                         "DESISTIR", GiveUp, ButtonKind.Danger);
                 }
                 else
