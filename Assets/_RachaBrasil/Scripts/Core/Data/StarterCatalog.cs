@@ -143,6 +143,123 @@ namespace RachaBrasil.Data
                 Gearbox(3.70f, 0.15f, 85f, 4.056f, 2.301f, 1.595f, 1.248f, 1.001f, 0.796f),
                 Chassis(DrivetrainType.AWD, 1750f, 0.54f, 2.78f, 0.49f, 0.27f, 2.30f, 0.708f, 285f, 325f, 1.20f)));
 
+            // ------------------------------------------------- Preparação dos anos 80 e 90 (pedido de 2026-12-18)
+            // Dados de fábrica pesquisados (Quatro Rodas, fichas técnicas); ficam bloqueados até ter
+            // som de motor próprio (CarsWithEngineSound). Carro flex: números no álcool.
+            cars.Add(Car("brasilinha_1600", "Brasilinha 1600", 1978, CarEra.Classicos50a70, 7500, 1, 1.0f,
+                "A perua do Fusca com dupla carburação. Motor a ar lá atrás e espaço para a família toda.",
+                Engine("Boxer 1600 dupla carburação", 1584, 4, 60f, 4600f, 11.7f, 3000f, 5000f, 17f, 0.6f, 1f),
+                Gearbox(4.125f, 0.50f, 16f, 3.80f, 2.06f, 1.32f, 0.89f),
+                Chassis(DrivetrainType.RWD, 890f, 0.40f, 2.40f, 0.52f, 0.45f, 1.95f, 0.620f, 165f, 225f, 0.90f)));
+
+            cars.Add(Car("cento_quarentinha_rallye", "Cento e Quarentinha Rallye", 1980, CarEra.Anos80e90, 9000, 1, 1.0f,
+                "O pequeno polegar: 1.3 com Weber de corpo duplo num carro de 800 kg.",
+                Engine("Fiasa 1.3 Weber", 1297, 4, 72f, 5800f, 10.8f, 4000f, 6200f, 18f, 0.6f, 1f),
+                Gearbox(4.07f, 0.45f, 14f, 4.09f, 2.24f, 1.45f, 0.96f),
+                Chassis(DrivetrainType.FWD, 800f, 0.62f, 2.225f, 0.50f, 0.42f, 1.75f, 0.562f, 145f, 205f, 0.92f)));
+
+            cars.Add(Car("chevettinho_sr", "Chevettinho S/R", 1981, CarEra.Anos80e90, 11000, 1, 1.0f,
+                "O hatch esportivo de faixas: 1.6 de corpo duplo e tração traseira leve.",
+                Engine("1.6 S/R", 1599, 4, 72f, 5800f, 11.6f, 3600f, 6200f, 20f, 0.6f, 1f),
+                Gearbox(3.90f, 0.48f, 18f, 3.746f, 2.157f, 1.378f, 1.00f),
+                Chassis(DrivetrainType.RWD, 898f, 0.53f, 2.395f, 0.50f, 0.42f, 1.80f, 0.575f, 175f, 235f, 0.92f)));
+
+            cars.Add(Car("audizao_rs_dois", "Audizão RS-Dois", 1994, CarEra.Anos80e90, 420000, 5, 3.0f,
+                "A perua montada pela Porsche: cinco cilindros turbo e tração integral. Mais rápida que muito esportivo.",
+                FactoryTurboEngine("Cinco-em-linha 2.2 20V Turbo", 2226, 5, 315f, 6500f, 41.8f, 3000f, 7000f,
+                    1.40f, 3000f, false, 60f, 1.6f, -4f),
+                Gearbox(4.111f, 0.35f, 55f, 3.50f, 1.889f, 1.32f, 1.034f, 0.857f, 0.711f),
+                Chassis(DrivetrainType.AWD, 1595f, 0.57f, 2.597f, 0.52f, 0.34f, 2.00f, 0.628f, 245f, 275f, 1.10f)));
+
+            cars.Add(Car("temprao_turbo", "Temprão Turbo", 1994, CarEra.Anos80e90, 30000, 3, 1.3f,
+                "O primeiro turbo de fábrica nacional em sedã: 165 cv e a turbina que enche lá em cima.",
+                FactoryTurboEngine("Fiasa 2.0 Turbo", 1995, 4, 165f, 5250f, 26.5f, 3000f, 6000f,
+                    0.80f, 3000f, false, 40f, 1.3f, -3f),
+                Gearbox(3.18f, 0.45f, 32f, 3.75f, 2.28f, 1.52f, 1.16f, 0.92f),
+                Chassis(DrivetrainType.FWD, 1275f, 0.63f, 2.543f, 0.52f, 0.32f, 2.10f, 0.590f, 195f, 245f, 1.00f)));
+
+            cars.Add(Car("calibrao_16v", "Calibrão 16V", 1994, CarEra.Anos80e90, 40000, 3, 1.3f,
+                "Cupê importado mais aerodinâmico do seu tempo, com o 2.0 16V que gira alto.",
+                Engine("Família Dois 2.0 16V", 1998, 4, 150f, 6000f, 20.0f, 4800f, 6800f, 34f, 1.0f, 1f),
+                Gearbox(3.55f, 0.45f, 28f, 3.55f, 2.16f, 1.48f, 1.13f, 0.89f),
+                Chassis(DrivetrainType.FWD, 1220f, 0.62f, 2.60f, 0.48f, 0.29f, 1.95f, 0.607f, 205f, 245f, 1.00f)));
+
+            cars.Add(Car("astrao_gsi", "Astrão GSi", 1995, CarEra.Anos80e90, 30000, 2, 1.2f,
+                "O belga de 150 cv: hatch importado com o mesmo 16V do Calibrão.",
+                Engine("Família Dois 2.0 16V", 1998, 4, 150f, 6000f, 20.0f, 4800f, 6800f, 34f, 1.0f, 1f),
+                Gearbox(3.55f, 0.45f, 28f, 3.545f, 2.158f, 1.478f, 1.129f, 0.886f),
+                Chassis(DrivetrainType.FWD, 1100f, 0.62f, 2.517f, 0.50f, 0.32f, 1.95f, 0.596f, 195f, 235f, 1.00f)));
+
+            cars.Add(Car("corsinha_gsi", "Corsinha GSi", 1995, CarEra.Anos80e90, 15000, 2, 1.0f,
+                "O Corsinha bravo: 1.6 16V de 108 cv, câmbio curto e menos de uma tonelada.",
+                Engine("Família Um 1.6 16V", 1598, 4, 108f, 6200f, 14.8f, 4000f, 6800f, 26f, 0.9f, 1f),
+                Gearbox(3.74f, 0.45f, 20f, 3.73f, 2.13f, 1.41f, 1.12f, 0.89f),
+                Chassis(DrivetrainType.FWD, 999f, 0.62f, 2.443f, 0.50f, 0.35f, 1.85f, 0.578f, 185f, 225f, 0.98f)));
+
+            cars.Add(Car("omegao_cd", "Omegão CD 4.1", 1995, CarEra.Anos80e90, 35000, 3, 1.3f,
+                "O sedã de luxo com o seis-em-linha do Opalão, agora com injeção e tração traseira.",
+                Engine("Seis-em-linha 4.1 Injeção", 4093, 6, 168f, 4500f, 29.1f, 3500f, 5500f, 58f, 0.8f, 0f),
+                Gearbox(3.15f, 0.45f, 42f, 3.81f, 2.11f, 1.33f, 1.00f, 0.81f),
+                Chassis(DrivetrainType.RWD, 1449f, 0.52f, 2.73f, 0.52f, 0.30f, 2.10f, 0.627f, 205f, 285f, 0.98f)));
+
+            cars.Add(Car("golzera_bola_gti", "Golzera Bola GTI 16V", 1996, CarEra.Anos80e90, 32000, 2, 1.1f,
+                "A bolinha com o 2.0 16V alemão de 145 cv. O primeiro nacional de pneu 50.",
+                Engine("Dois-litros 16V", 1984, 4, 145f, 6250f, 18.4f, 4800f, 6800f, 34f, 1.0f, 1f),
+                Gearbox(3.89f, 0.45f, 26f, 3.50f, 2.12f, 1.43f, 1.03f, 0.84f),
+                Chassis(DrivetrainType.FWD, 1060f, 0.62f, 2.47f, 0.50f, 0.34f, 1.90f, 0.576f, 195f, 235f, 1.00f)));
+
+            cars.Add(Car("golfao_gti", "Golfão GTI", 2003, CarEra.Anos2000Atuais, 45000, 3, 1.4f,
+                "1.8 20V turbo de 180 cv. Torque cheio desde baixo e a turbina que aceita muito mais.",
+                FactoryTurboEngine("1.8 20V Turbo", 1781, 4, 180f, 5500f, 23.5f, 3500f, 6800f,
+                    0.90f, 2000f, false, 36f, 1.3f, -3f),
+                Gearbox(3.68f, 0.40f, 30f, 3.30f, 1.94f, 1.31f, 1.03f, 0.84f),
+                Chassis(DrivetrainType.FWD, 1344f, 0.61f, 2.515f, 0.52f, 0.31f, 2.10f, 0.632f, 205f, 245f, 1.02f)));
+
+            cars.Add(Car("mareao_turbo", "Mareão Turbo", 2005, CarEra.Anos2000Atuais, 28000, 3, 1.3f,
+                "Cinco cilindros turbo e 182 cv num sedã de família. O nacional mais rápido do seu tempo.",
+                FactoryTurboEngine("Cinco-em-linha 2.0 20V Turbo", 1998, 5, 182f, 6000f, 27f, 2750f, 6500f,
+                    1.00f, 2500f, false, 42f, 1.3f, -3f),
+                Gearbox(3.176f, 0.45f, 32f, 3.80f, 2.235f, 1.52f, 1.156f, 0.914f),
+                Chassis(DrivetrainType.FWD, 1310f, 0.62f, 2.54f, 0.52f, 0.32f, 2.05f, 0.615f, 195f, 245f, 1.00f)));
+
+            cars.Add(Car("civiczao_si", "Civiczão Si", 2007, CarEra.Anos2000Atuais, 60000, 3, 1.5f,
+                "Sedã de 192 cv a 7.800 rpm e câmbio de seis marchas. O VTEC que grita.",
+                Engine("Cá-Vinte 2.0 i-VTEC", 1998, 4, 192f, 7800f, 19.2f, 6100f, 8000f, 34f, 0.8f, 2f),
+                Gearbox(4.765f, 0.35f, 30f, 3.267f, 2.130f, 1.517f, 1.147f, 0.921f, 0.659f),
+                Chassis(DrivetrainType.FWD, 1322f, 0.61f, 2.70f, 0.50f, 0.31f, 2.10f, 0.625f, 215f, 245f, 1.05f)));
+
+            cars.Add(Car("corollao_xei", "Corollão XEi", 2008, CarEra.Anos2000Atuais, 38000, 2, 1.2f,
+                "O sedã que nunca quebra: 1.8 16V flex com corrente no comando.",
+                Engine("Um-Zê-Zê 1.8 VVT-i Flex", 1794, 4, 136f, 6000f, 17.5f, 4200f, 6400f, 30f, 0.9f, 1f),
+                Gearbox(4.312f, 0.45f, 24f, 3.166f, 1.904f, 1.310f, 1.031f, 0.815f),
+                Chassis(DrivetrainType.FWD, 1110f, 0.61f, 2.60f, 0.52f, 0.30f, 2.10f, 0.615f, 195f, 235f, 1.00f)));
+
+            cars.Add(Car("dusterzao_4x4", "Dusterzão 4x4", 2015, CarEra.Anos2000Atuais, 50000, 2, 1.2f,
+                "Utilitário 2.0 com tração nas quatro e primeira curtíssima. Sai do lugar como trator.",
+                Engine("Efe-Quatro-Erre 2.0 Flex", 1998, 4, 142f, 5500f, 20.9f, 3750f, 6200f, 34f, 1.0f, 1f),
+                Gearbox(4.86f, 0.45f, 30f, 4.45f, 2.59f, 1.69f, 1.17f, 0.87f, 0.67f),
+                Chassis(DrivetrainType.AWD, 1353f, 0.60f, 2.673f, 0.60f, 0.40f, 2.60f, 0.686f, 215f, 245f, 0.98f)));
+
+            cars.Add(Car("etiozinho", "Etiozinho 1.5", 2016, CarEra.Anos2000Atuais, 35000, 1, 1.0f,
+                "Hatch simples e leve com 1.5 de corrente. Ninguém espera nada dele.",
+                Engine("Ene-Erre 1.5 Flex", 1496, 4, 96f, 5600f, 13.9f, 4000f, 6200f, 24f, 0.9f, 1f),
+                Gearbox(3.94f, 0.45f, 18f, 3.54f, 1.90f, 1.31f, 0.97f, 0.80f),
+                Chassis(DrivetrainType.FWD, 965f, 0.62f, 2.46f, 0.53f, 0.33f, 2.10f, 0.603f, 185f, 225f, 0.98f)));
+
+            cars.Add(Car("upzinho_tsi", "Upzinho TSI", 2017, CarEra.Anos2000Atuais, 45000, 2, 1.2f,
+                "Três cilindros turbo de injeção direta: 105 cv num carrinho de 950 kg. Remap e vira foguete.",
+                FactoryTurboEngine("TSI 1.0 Três Cilindros", 999, 3, 105f, 5000f, 16.8f, 1500f, 6200f,
+                    1.00f, 1500f, false, 26f, 1.3f, -3f),
+                Gearbox(4.929f, 0.40f, 22f, 3.769f, 2.095f, 1.281f, 0.927f, 0.740f),
+                Chassis(DrivetrainType.FWD, 958f, 0.63f, 2.421f, 0.52f, 0.37f, 2.05f, 0.603f, 185f, 225f, 1.00f)));
+
+            cars.Add(Car("virtusao_tsi", "Virtusão TSI", 2023, CarEra.Anos2000Atuais, 85000, 2, 1.3f,
+                "Sedã de três cilindros turbo com câmbio manual de cinco marchas. Leve para o tamanho.",
+                FactoryTurboEngine("TSI 1.0 Três Cilindros", 999, 3, 116f, 5500f, 16.8f, 1750f, 6200f,
+                    1.00f, 1750f, false, 26f, 1.3f, -3f),
+                Gearbox(3.933f, 0.40f, 22f, 3.769f, 2.095f, 1.281f, 0.927f, 0.740f),
+                Chassis(DrivetrainType.FWD, 1130f, 0.61f, 2.651f, 0.52f, 0.30f, 2.15f, 0.635f, 195f, 225f, 1.00f)));
+
             // Aparência provisória: silhueta e cor de fábrica.
             Look(cars, "fusqueta_1600", CarBodyStyle.Besouro, 0.93f, 0.90f, 0.78f);
             Look(cars, "chevettao_tubarao", CarBodyStyle.Seda, 0.85f, 0.55f, 0.10f);
@@ -161,6 +278,24 @@ namespace RachaBrasil.Data
             Look(cars, "audizao_rs_tres", CarBodyStyle.Hatch, 0.45f, 0.47f, 0.50f);
             Look(cars, "porschao_nove_onze_turbo", CarBodyStyle.Esportivo, 0.95f, 0.80f, 0.10f);
             Look(cars, "godzilla_gt_erre", CarBodyStyle.Esportivo, 0.35f, 0.38f, 0.42f);
+            Look(cars, "brasilinha_1600", CarBodyStyle.Hatch, 0.92f, 0.78f, 0.20f);
+            Look(cars, "cento_quarentinha_rallye", CarBodyStyle.Hatch, 0.80f, 0.10f, 0.08f);
+            Look(cars, "chevettinho_sr", CarBodyStyle.Hatch, 0.08f, 0.08f, 0.09f);
+            Look(cars, "audizao_rs_dois", CarBodyStyle.Hatch, 0.10f, 0.30f, 0.75f);
+            Look(cars, "temprao_turbo", CarBodyStyle.Seda, 0.08f, 0.08f, 0.09f);
+            Look(cars, "calibrao_16v", CarBodyStyle.Esportivo, 0.78f, 0.07f, 0.08f);
+            Look(cars, "astrao_gsi", CarBodyStyle.Hatch, 0.75f, 0.08f, 0.10f);
+            Look(cars, "corsinha_gsi", CarBodyStyle.Hatch, 0.12f, 0.22f, 0.55f);
+            Look(cars, "omegao_cd", CarBodyStyle.Seda, 0.10f, 0.14f, 0.28f);
+            Look(cars, "golzera_bola_gti", CarBodyStyle.Hatch, 0.65f, 0.05f, 0.08f);
+            Look(cars, "golfao_gti", CarBodyStyle.Hatch, 0.68f, 0.70f, 0.72f);
+            Look(cars, "mareao_turbo", CarBodyStyle.Seda, 0.45f, 0.05f, 0.08f);
+            Look(cars, "civiczao_si", CarBodyStyle.Seda, 0.78f, 0.06f, 0.08f);
+            Look(cars, "corollao_xei", CarBodyStyle.Seda, 0.70f, 0.72f, 0.74f);
+            Look(cars, "dusterzao_4x4", CarBodyStyle.Hatch, 0.80f, 0.40f, 0.10f);
+            Look(cars, "etiozinho", CarBodyStyle.Hatch, 0.93f, 0.93f, 0.92f);
+            Look(cars, "upzinho_tsi", CarBodyStyle.Hatch, 0.85f, 0.08f, 0.08f);
+            Look(cars, "virtusao_tsi", CarBodyStyle.Seda, 0.55f, 0.57f, 0.60f);
 
             for (int i = 0; i < cars.Count; i++)
                 cars[i].locked = System.Array.IndexOf(CarsWithEngineSound, cars[i].id) < 0;
