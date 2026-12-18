@@ -10,6 +10,9 @@ namespace RachaBrasil.Game
     /// O dinamômetro: "puxa" o carro no rolo e desenha as curvas de potência (cv) e torque (kgfm)
     /// por giro, com os picos, a potência na roda e a previsão de tempo na pista de referência.
     ///
+    /// O carro aparece preso no rolo, na oficina (<see cref="DynoStage"/>), embaixo do gráfico; os
+    /// números ficam ao lado. Nenhum painel fica por cima do carro.
+    ///
     /// Medir não gasta peça nem dinheiro, em nenhum modo. Dá para fixar a curva atual como
     /// referência, voltar para a oficina, mexer no carro e comparar as duas.
     /// </summary>
@@ -64,6 +67,12 @@ namespace RachaBrasil.Game
         private float engineRpm;
         private float engineBoostBar;
         private float limiterHold;
+        private DynoStage stage;
+        /// <summary>Velocidade da roda no rolo (km/h), para a cena e a leitura ao vivo.</summary>
+        private float rollerKmh;
+        /// <summary>Marcha da puxada × diferencial: a marcha mais perto de 1:1, como num dinamômetro de verdade.</summary>
+        private float pullRatio = 1f;
+        private bool pulledOnce;
         private PixelCanvas canvas;
         private Texture2D texture;
         private bool canvasDirty = true;
@@ -96,13 +105,63 @@ namespace RachaBrasil.Game
             engineBoostBar = 0f;
             limiterHold = 0f;
             App.Sound.StartDyno(build, spec);
+            pullRatio = PullRatio(spec);
+            rollerKmh = 0f;
+            pulledOnce = false;
+            if (stage != null) stage.Dispose();
+            stage = new DynoStage(build, spec.drivetrain);
             StartSweep();
             preRoll = IdleBeforePull;
+        }
+
+        private static float PullRatio(VehicleSpec spec)
+        {
+            float best = 1f;
+            float bestGap = float.MaxValue;
+            if (spec.gearRatios != null)
+            {
+                int count = Mathf.Min(spec.gearCount > 0 ? spec.gearCount : spec.gearRatios.Length, spec.gearRatios.Length);
+                for (int i = 0; i < count; i++)
+                {
+                    float gap = Mathf.Abs(spec.gearRatios[i] - 1f);
+                    if (spec.gearRatios[i] > 0f && gap < bestGap)
+                    {
+                        bestGap = gap;
+                        best = spec.gearRatios[i];
+                    }
+                }
+            }
+
+            return Mathf.Max(0.1f, best * Mathf.Max(0.5f, spec.finalDrive));
+        }
+
+        /// <summary>Velocidade no rolo (km/h) com o motor nesse giro, na marcha da puxada.</summary>
+        private float RollerKmhAt(float rpm)
+        {
+            return rpm / 60f / pullRatio * 2f * Mathf.PI * Mathf.Max(0.2f, spec.tireRadiusM) * 3.6f;
+        }
+
+        private DynoPhase Phase
+        {
+            get
+            {
+                if (sweeping) return preRoll > 0f ? DynoPhase.Idle : DynoPhase.Pull;
+                if (limiterHold > 0f) return DynoPhase.Limiter;
+                return pulledOnce ? DynoPhase.Coast : DynoPhase.Idle;
+            }
+        }
+
+        /// <summary>Pé embaixo agora (puxando ou batendo no corte): a leitura mostra os valores ao vivo.</summary>
+        private bool Live
+        {
+            get { return (sweeping && preRoll <= 0f) || limiterHold > 0f; }
         }
 
         public override void OnHide()
         {
             App.Sound.StopDyno();
+            if (stage != null) stage.Dispose();
+            stage = null;
             if (texture != null) Object.Destroy(texture);
             texture = null;
             canvas = null;
@@ -120,6 +179,7 @@ namespace RachaBrasil.Game
         public override void Update(float deltaTime)
         {
             UpdateEngineSound(deltaTime);
+            UpdateStage(deltaTime);
             if (!sweeping) return;
             if (preRoll > 0f)
             {
@@ -133,6 +193,7 @@ namespace RachaBrasil.Game
             {
                 sweep = 1f;
                 sweeping = false;
+                pulledOnce = true;
                 limiterHold = LimiterSeconds;
             }
         }
@@ -183,6 +244,16 @@ namespace RachaBrasil.Game
             App.Sound.SetDyno(engineRpm, throttle, engineBoostBar, onLimiter);
         }
 
+        /// <summary>Rolos acompanham o motor com o pé embaixo; com o pé fora vão parando pelo próprio peso.</summary>
+        private void UpdateStage(float deltaTime)
+        {
+            if (Live)
+                rollerKmh = RollerKmhAt(engineRpm);
+            else
+                rollerKmh = Mathf.MoveTowards(rollerKmh, 0f, Mathf.Max(25f, rollerKmh * 1.1f) * deltaTime);
+            if (stage != null) stage.Tick(deltaTime, Phase, rollerKmh);
+        }
+
         public override void OnConfirm()
         {
             StartSweep();
@@ -231,12 +302,18 @@ namespace RachaBrasil.Game
 
         public override void Draw()
         {
-            App.Header("DINAMÔMETRO", build.car.NameWithYear + " · " + modeLabel + " · medir não gasta peça nem dinheiro");
             Rect area = ContentArea;
 
+            // Números à direita; à esquerda o gráfico em cima e o carro no rolo embaixo, sem se cobrirem.
             float sideWidth = Mathf.Min(330f, area.width * 0.32f);
-            var graph = new Rect(area.x, area.y, area.width - sideWidth - 14f, area.height);
+            float leftWidth = area.width - sideWidth - 14f;
+            float graphHeight = Mathf.Round(area.height * 0.5f);
+            var graph = new Rect(area.x, area.y, leftWidth, graphHeight);
+            var carZone = new Rect(area.x, graph.yMax + 8f, leftWidth, area.yMax - graph.yMax - 8f);
             var side = new Rect(graph.xMax + 14f, area.y, sideWidth, area.height);
+
+            if (stage != null) stage.Draw(new Rect(0f, 0f, Ui.Width, Ui.Height), carZone);
+            App.Header("DINAMÔMETRO", build.car.NameWithYear + " · " + modeLabel + " · medir não gasta peça nem dinheiro");
 
             DrawGraph(graph);
             DrawReadout(side);
@@ -244,7 +321,10 @@ namespace RachaBrasil.Game
 
         private void DrawGraph(Rect rect)
         {
-            Ui.Panel(rect);
+            // Vidro meio transparente: a parede da oficina aparece por trás.
+            UiSkin.Glow(new Rect(rect.x, rect.y + 3f, rect.width, rect.height), new Color(0f, 0f, 0f, 0.35f), 12f);
+            UiSkin.Gradient(rect, new Color(0.105f, 0.155f, 0.265f, 0.88f), new Color(0.055f, 0.085f, 0.155f, 0.88f), UiSkin.Radius);
+            UiSkin.Stroke(rect, UiTheme.Line, 1f, UiSkin.Radius);
             var plot = new Rect(rect.x + 58f, rect.y + 40f, rect.width - 122f, rect.height - 92f);
 
             // Legenda.
@@ -303,16 +383,8 @@ namespace RachaBrasil.Game
 
             Ui.Label(new Rect(plot.x, plot.yMax + 22f, plot.width, 18f), "giro (× 1000 rpm)", 11, UiTheme.TextFaint, TextAnchor.MiddleCenter, false);
 
-            // Leitura ao vivo durante a puxada; picos depois dela.
-            float needleRpm = Mathf.Lerp(rpmMin, rpmMax, sweep);
-            if (sweeping)
-            {
-                float power = Sample(dyno.rpm, dyno.powerCv, needleRpm);
-                float torque = Sample(dyno.rpm, dyno.torqueKgfm, needleRpm);
-                Ui.Shadowed(new Rect(plot.x + 12f, plot.y + 8f, 400f, 26f),
-                    Mathf.RoundToInt(needleRpm / 50f) * 50 + " rpm · " + Mathf.RoundToInt(power) + " cv · " + Num(torque, 1) + " kgfm", 17, UiTheme.Text);
-            }
-            else
+            // Picos depois da puxada (durante ela, a leitura ao vivo fica no painel do lado).
+            if (!sweeping)
             {
                 PeakLabel(plot, dyno.peakPowerRpm, dyno.peakPowerCv / powerScale, Mathf.RoundToInt(dyno.peakPowerCv) + " cv", UiTheme.Yellow);
                 PeakLabel(plot, dyno.peakTorqueRpm, dyno.peakTorqueKgfm / torqueScale, Num(dyno.peakTorqueKgfm, 1) + " kgfm", UiTheme.Blue);
@@ -442,10 +514,43 @@ namespace RachaBrasil.Game
 
         private void DrawReadout(Rect rect)
         {
-            Rect inner = Ui.Panel(rect, "RESULTADO");
+            bool live = Live;
+            Rect inner = Ui.Panel(rect, live ? "LEITURA AO VIVO" : sweeping ? "MARCHA LENTA" : "RESULTADO");
             float y = inner.y - 4f;
             float w = inner.width;
 
+            if (live || sweeping)
+            {
+                // Pé embaixo: giro, potência, torque e velocidade no rolo na hora.
+                float power = live ? Sample(dyno.rpm, dyno.powerCv, engineRpm) : 0f;
+                float torque = live ? Sample(dyno.rpm, dyno.torqueKgfm, engineRpm) : 0f;
+                Ui.Label(new Rect(inner.x, y, w, 18f), "POTÊNCIA", 11, UiTheme.TextDim);
+                y += 18f;
+                Ui.Label(new Rect(inner.x, y, w, 44f), Mathf.RoundToInt(power) + " cv", 36, UiTheme.Yellow);
+                y += 44f;
+                Ui.Label(new Rect(inner.x, y, w, 20f),
+                    "a " + Mathf.RoundToInt(engineRpm / 50f) * 50 + " rpm · " + Mathf.RoundToInt(rollerKmh) + " km/h no rolo", 13,
+                    UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                y += 30f;
+
+                Ui.Label(new Rect(inner.x, y, w, 18f), "TORQUE", 11, UiTheme.TextDim);
+                y += 18f;
+                Ui.Label(new Rect(inner.x, y, w, 44f), Num(torque, 1) + " kgfm", 36, UiTheme.Blue);
+                y += 44f;
+                Ui.Label(new Rect(inner.x, y, w, 20f), spec.hasTurbo ? "pressão " + Num(engineBoostBar, 2) + " bar" : "aspirado", 13,
+                    UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                y += 28f;
+            }
+            else
+            {
+                DrawPeaks(inner, ref y, w);
+            }
+
+            DrawDetails(rect, inner, y, w);
+        }
+
+        private void DrawPeaks(Rect inner, ref float y, float w)
+        {
             Ui.Label(new Rect(inner.x, y, w, 18f), "POTÊNCIA MÁXIMA", 11, UiTheme.TextDim);
             y += 18f;
             Ui.Label(new Rect(inner.x, y, w, 44f), Mathf.RoundToInt(dyno.peakPowerCv) + " cv", 36, UiTheme.Yellow);
@@ -462,6 +567,10 @@ namespace RachaBrasil.Game
             Ui.Label(new Rect(inner.x, y, w, 20f), "a " + Mathf.RoundToInt(dyno.peakTorqueRpm / 50f) * 50 + " rpm", 13, UiTheme.TextDim,
                 TextAnchor.MiddleLeft, false);
             y += 28f;
+        }
+
+        private void DrawDetails(Rect rect, Rect inner, float y, float w)
+        {
 
             if (spec.hasTurbo)
             {
