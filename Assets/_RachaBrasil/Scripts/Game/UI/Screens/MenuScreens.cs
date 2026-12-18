@@ -275,7 +275,8 @@ namespace RachaBrasil.Game
             y += 6f;
             Ui.Paragraph(inner.x, ref y, inner.width,
                 "São 6 níveis, de Estreante a Lenda, com 8 etapas cada: 4 rachas de rua e 4 provas em pista tratada. " +
-                "O adversário anda parelho com o seu carro; o que sobe a cada etapa é a experiência do piloto. " +
+                "No começo o seu carro anda mais que o do adversário; a cada etapa essa folga diminui e o piloto " +
+                "do outro lado fica mais experiente. " +
                 "Vencer a final do nível libera o próximo e carros melhores.", 16, UiTheme.TextDim);
             y += 6f;
             Ui.Paragraph(inner.x, ref y, inner.width,

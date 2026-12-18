@@ -746,7 +746,7 @@ namespace RachaBrasil.Game
             }
 
             Ui.Label(new Rect(inner.x, y, w, 40f),
-                "Os carros andam parelho: quem decide é a reação, a largada e as trocas. Mexeu no carro, o adversário muda junto.", 12,
+                "Seu carro tem " + Num(careerEvent.playerEdge * 100f, 1) + "% de folga no tempo previsto nesta etapa: o resto é reação, largada e trocas. Mexeu no carro, o adversário muda junto.", 12,
                 UiTheme.TextFaint, TextAnchor.UpperLeft, false);
 
             // ---- inscrição
