@@ -329,5 +329,88 @@ namespace RachaBrasil.Game
             Dots(f, 4, f.rim * 0.20f, f.rim * 0.05f, Mathf.PI * 0.25f, new Color32(70, 74, 82, 255));
             return Finish(f, slick);
         }
+
+        /// <summary>
+        /// Corollão XEi 2008 (opção A): liga de 16" com seis raios largos, cada um com um vinco no
+        /// meio, como a do Corolla Altis 1.8 G de 2008 a 2010.
+        /// </summary>
+        public static PixelCanvas CorollaSixSplit(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = CorollaFace(tireDiameterM, slick, ppu);
+            const int spokes = 6;
+            float step = 2f * Mathf.PI / spokes;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step + 0.30f;
+                Window(f, 0.40f, 0.86f, a + 0.27f, a + step - 0.27f, 0f, Hole);
+                if (f.fine) Spine(f, a, 0.38f, 0.88f);
+            }
+            return CorollaHub(f, slick);
+        }
+
+        /// <summary>
+        /// Corollão XEi 2008 (opção B): liga de 16" com sete raios que se abrem em Y perto do aro,
+        /// como a do Corolla Altis 1.8 G de 2008.
+        /// </summary>
+        public static PixelCanvas CorollaSevenY(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = CorollaFace(tireDiameterM, slick, ppu);
+            const int spokes = 7;
+            float step = 2f * Mathf.PI / spokes;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step + 0.20f;
+                Window(f, 0.34f, 0.88f, a + 0.16f, a + step - 0.16f, 0f, Hole);
+                // A forquilha: janelinha no meio do raio, encostada no aro.
+                if (f.fine) Window(f, 0.66f, 0.88f, a - 0.07f, a + 0.07f, 0f, Hole);
+            }
+            return CorollaHub(f, slick);
+        }
+
+        /// <summary>
+        /// Corollão XEi 2008 (opção C): liga de 16" com cinco pares de raios finos, como a do
+        /// Corolla XLE e S americanos de 2009 e do Altis 2.0 V.
+        /// </summary>
+        public static PixelCanvas CorollaFiveDouble(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = CorollaFace(tireDiameterM, slick, ppu);
+            const int pairs = 5;
+            float step = 2f * Mathf.PI / pairs;
+            for (int i = 0; i < pairs; i++)
+            {
+                float a = i * step + 0.40f;
+                // Janela larga entre os pares e a fresta estreita dentro de cada par.
+                Window(f, 0.34f, 0.88f, a + 0.26f, a + step - 0.26f, 0f, Hole);
+                if (f.fine) Window(f, 0.40f, 0.88f, a - 0.07f, a + 0.07f, 0f, Hole);
+            }
+            return CorollaHub(f, slick);
+        }
+
+        /// <summary>Aro e face prateados das rodas do Corolla.</summary>
+        private static WheelFrame CorollaFace(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.70f);
+            Disc(f, 1f, new Color32(150, 154, 162, 255));
+            Disc(f, f.fine ? 0.93f : 1f, new Color32(200, 204, 212, 255));
+            return f;
+        }
+
+        /// <summary>Miolo com o emblema e as cinco porcas.</summary>
+        private static PixelCanvas CorollaHub(WheelFrame f, bool slick)
+        {
+            Disc(f, 0.32f, new Color32(214, 218, 224, 255));
+            Dots(f, 5, f.rim * 0.21f, f.rim * 0.04f, 0.3f, new Color32(90, 94, 102, 255));
+            if (f.fine) Disc(f, 0.11f, ChromeDark);
+            return Finish(f, slick);
+        }
+
+        /// <summary>Vinco escuro descendo pelo meio de um raio.</summary>
+        private static void Spine(WheelFrame f, float angle, float inner, float outer)
+        {
+            float c = Mathf.Cos(angle), s = Mathf.Sin(angle);
+            f.canvas.Line(Mathf.RoundToInt(f.center + c * f.rim * inner), Mathf.RoundToInt(f.center + s * f.rim * inner),
+                Mathf.RoundToInt(f.center + c * f.rim * outer), Mathf.RoundToInt(f.center + s * f.rim * outer),
+                new Color32(140, 144, 152, 255));
+        }
     }
 }
