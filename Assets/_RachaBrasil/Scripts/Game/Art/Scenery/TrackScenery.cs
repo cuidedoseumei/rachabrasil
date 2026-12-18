@@ -723,13 +723,12 @@ namespace RachaBrasil.Game
             }
         }
 
-        private static PixelCanvas ParkedCar(CarBlueprint blueprint, Color32 paint, Color32 light, bool mirror)
+        public static PixelCanvas ParkedCar(CarBlueprint blueprint, Color32 paint, Color32 light, bool mirror)
         {
             CarSideMetrics metrics;
             PixelCanvas body = CarBlueprints.DrawSide(blueprint, paint, 0.6f, CarBlueprints.SidePpu, out metrics);
-            PixelCanvas wheel = blueprint.drawWheel != null
-                ? blueprint.drawWheel(0.6f, false, CarBlueprints.SidePpu)
-                : PlaceholderArt.DrawWheel(0.6f, false);
+            PixelCanvas wheel = blueprint.DrawWheel(0.6f, false, CarBlueprints.SidePpu, paint)
+                ?? PlaceholderArt.DrawWheel(0.6f, false);
             var c = new PixelCanvas(body.Width, body.Height);
             SceneryArt.Blit(c, body, 0, 0);
             foreach (float axle in new[] { metrics.rearAxleX, metrics.frontAxleX })

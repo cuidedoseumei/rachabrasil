@@ -69,7 +69,7 @@ inicial em memória.
 
 | Modo | O que é |
 |------|---------|
-| **Carreira** | Começa com R$ 14.000: compre um nacional antigo, corra, ganhe prêmio, conserte o que gastou e suba seis degraus até os importados. Tudo custa e tudo gasta. Em **EVENTOS ESPECIAIS** ficam o Apocalipse e a Meia Milha, com inscrição e prêmio que acompanham o degrau (não liberam degrau, valem dinheiro). |
+| **Carreira** | Na primeira vez, antes de escolher o apelido, abre o **tutorial**: uma corrida guiada (Fusqueta contra um novato no Velopark, 201 m, sem gastar nada) que para em cada fase para explicar burnout, alinhamento, largada no verde e troca de marcha, com as teclas e os símbolos da etapa acesos. Pode ser pulado a qualquer momento e revisto em **Opções › VER O TUTORIAL**. Começa com R$ 14.000: compre um nacional antigo, corra, ganhe prêmio, conserte o que gastou e suba seis degraus até os importados. Tudo custa e tudo gasta. Em **EVENTOS ESPECIAIS** ficam o Apocalipse e a Meia Milha, com inscrição e prêmio que acompanham o degrau (não liberam degrau, valem dinheiro). |
 | **Corrida Rápida** | Qualquer carro, pista, distância e adversário, com seis preparações prontas ou a oficina livre. Nada custa, nada gasta. O botão **APOCALIPSE** abre o torneio: mata-mata de 16 pilotos em pista tratada, com todo tipo de tração, tomada de tempo, chave pela classificação (1º × 16º...) e baterias até o campeão. Do começo ao fim não há conserto nem troca de peças, só acerto. O botão **MEIA MILHA** abre o evento de velocidade: 804 m no Aeroporto Abandonado, sem mata-mata, três passadas sozinho valendo a maior velocidade na chegada, com classificação por tração (dianteira, traseira e 4x4) e geral. Para só treinar a meia milha, escolha o Aeroporto Abandonado e aperte o botão da distância até **804 m** (vale também na pista de referência da oficina e no dinamômetro). |
 | **Dinamômetro** | Oficina livre + curva de potência (cv) e torque (kgfm). Dá para fixar uma curva e comparar depois de mexer no carro. |
 | **Multiplayer** | Desafios contra fantasmas e ranking, rodando num serviço local de exemplo atrás de `INetworkRaceService`. O tempo real tem o contrato pronto e responde "sem conexão". |
@@ -84,6 +84,11 @@ O progresso é gravado sozinho em `racha_brasil_save.json`, na pasta `Applicatio
 O que conferir no editor:
 
 - Carreira nova: escolher o apelido, comprar um carro na concessionária e ver o dinheiro cair.
+- Concessionária › USADOS: carros de até um degrau acima (um Kadett já no começo), cada um com o que o
+  dono anterior montou e um desgaste sorteado para andar na faixa de tempo dos carros novos do degrau
+  (às vezes parado, com uma peça quebrada). A primeira vaga é sempre um carro de cima que cabe no
+  dinheiro inicial. Na oficina, o conserto devolve o tempo "consertado" do anúncio; depois, a preparação
+  é a mesma de qualquer carro. A loja troca os carros a cada 3 corridas (`Core/Career/UsedCarLot.cs`).
 - Oficina: cada peça mostra a diferença de cv, kgfm, tempo e risco **antes** da compra; montar turbina
   grande em motor 1.0 ou subir a pressão com miolo original faz aparecerem os avisos e o risco.
 - Dinamômetro: "Fixar como referência", trocar uma peça e ver as duas curvas.

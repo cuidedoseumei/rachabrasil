@@ -151,7 +151,7 @@ namespace RachaBrasil.Data
             Look(cars, "dodjao_charger", CarBodyStyle.Fastback, 0.55f, 0.08f, 0.10f);
             Look(cars, "golzera_quadrado_ap", CarBodyStyle.Hatch, 0.80f, 0.10f, 0.10f);
             Look(cars, "voyageira_gl", CarBodyStyle.Seda, 0.60f, 0.62f, 0.65f);
-            Look(cars, "uninho_bota", CarBodyStyle.Hatch, 0.95f, 0.95f, 0.95f);
+            Look(cars, "uninho_bota", CarBodyStyle.Hatch, 0.10f, 0.10f, 0.11f);
             Look(cars, "kadettao_gsi", CarBodyStyle.Hatch, 0.15f, 0.20f, 0.60f);
             Look(cars, "civiczao_vti", CarBodyStyle.Hatch, 0.12f, 0.30f, 0.72f);
             Look(cars, "golzera_g4", CarBodyStyle.Hatch, 0.70f, 0.72f, 0.75f);
@@ -1469,7 +1469,7 @@ namespace RachaBrasil.Data
                 TrackPrepLevel.Medio, 0.82f, 0.16f, 580f, 27f, true, true, 520f, 450f, false, 200, 1000, 1));
 
             tracks.Add(Track("reta_011", "Reta 011", "Zona Leste - SP",
-                "Racha clandestino de madrugada. Asfalto sujo e ondulado, sem cola, sem categoria e sem área de escape decente. Vale o acordo da puxada.",
+                "Racha clandestino de madrugada. Asfalto sujo e ondulado, sem cola, sem categoria e sem área de escape decente.",
                 TrackPrepLevel.NoPrep, 0.62f, 0.45f, 760f, 18f, true, false, 320f, 0f, true, 0, 1200, 1));
 
             tracks.Add(Track("aeroporto_abandonado", "Aeroporto Abandonado", "Interior - GO",

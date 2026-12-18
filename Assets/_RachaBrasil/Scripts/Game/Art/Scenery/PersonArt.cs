@@ -58,7 +58,19 @@ namespace RachaBrasil.Game
         ArmsUp,
         ArmsUp2,
         Film,
-        Point
+        Point,
+        /// <summary>Braços cruzados (quem está encostado, de papo).</summary>
+        Crossed
+    }
+
+    /// <summary>O que os braços fazem em quem é visto de lado.</summary>
+    public enum SidePose
+    {
+        Stand,
+        Gesture,
+        Point,
+        Phone,
+        Crossed
     }
 
     /// <summary>A aparência de uma pessoa: pele, cabelo, roupa e o que ela carrega.</summary>
@@ -697,6 +709,10 @@ namespace RachaBrasil.Game
                     NearArm(c, rx, sy, rx + upper * 0.9f, sy + 8f * k, rx + upper * 0.9f + fore * 0.8f, sy + 14f * k, sleeve,
                         look.skin, r);
                     break;
+                case NearPose.Crossed:
+                    NearArm(c, lx, sy, lx - 3f, sy - upper * 0.9f, cx + 9f * k, sy - upper * 0.78f, sleeve, look.skin, r);
+                    NearArm(c, rx, sy, rx + 3f, sy - upper * 0.9f, cx - 9f * k, sy - upper * 0.98f, sleeve, look.skin, r);
+                    break;
                 case NearPose.Film:
                 {
                     // Celular erguido: de costas, a gente vê a tela acesa.
@@ -730,6 +746,230 @@ namespace RachaBrasil.Game
             SceneryArt.Capsule(c, sx, sy, ex, ey, radius, sleeve);
             SceneryArt.Capsule(c, ex, ey, hx, hy, radius * 0.85f, skin);
             c.FillCircle(hx, hy, radius + 0.6f, skin);
+        }
+
+        // ------------------------------------------------------------ de lado
+
+        /// <summary>
+        /// Pessoa em tamanho real vista de perfil, olhando para a direita (ou para a esquerda com
+        /// <paramref name="faceLeft"/>). Com <paramref name="lean"/> ela está encostada em algo que
+        /// fica atrás dela (um carro): quadril para trás, pés à frente. Mesmo tamanho e pivô de
+        /// <see cref="DrawNear"/>; encostada, o quadril fica 10 px atrás do pivô.
+        /// </summary>
+        public static PixelCanvas DrawSide(PersonLook look, SidePose pose, Color32 screenLight, bool faceLeft = false,
+            bool lean = false)
+        {
+            var c = new PixelCanvas(NearWidth, NearHeight);
+            int cx = NearWidth / 2;
+            int foot = NearFootY;
+            int hipX = lean ? cx - 10 : cx;
+            int hip = foot + (lean ? 77 : 80);
+            int shX = lean ? hipX - 4 : hipX;
+            int shoulder = hip + 48;
+            Color32 farPants = PlaceholderArt.Shade(look.pants, 0.74f);
+            Color32 farSkin = PlaceholderArt.Shade(look.skin, 0.8f);
+            Color32 sleeve = look.shirtStyle == ShirtStyle.Tank ? look.skin : look.shirt;
+            Color32 farSleeve = PlaceholderArt.Shade(sleeve, 0.78f);
+
+            // Pernas: a de trás primeiro, mais escura.
+            float nearFootX = lean ? cx + 5 : hipX - 2;
+            float farFootX = lean ? cx + 12 : hipX + 5;
+            SideLeg(c, look, hipX + 2, hip, farFootX, foot, farPants, farSkin, PlaceholderArt.Shade(look.shoes, 0.75f));
+
+            // Braço de trás, por baixo do tronco.
+            float sx = shX + 1;
+            float sy = shoulder - 6;
+            switch (pose)
+            {
+                case SidePose.Crossed:
+                    NearArm(c, sx + 2, sy, sx + 7, sy - 27, sx + 17, sy - 31, farSleeve, farSkin, 4.4f);
+                    break;
+                case SidePose.Phone:
+                    NearArm(c, sx + 2, sy, sx + 5, sy - 28, sx + 16, sy - 12, farSleeve, farSkin, 4.4f);
+                    break;
+                default:
+                    NearArm(c, sx + 2, sy, sx + 5, sy - 29, sx + 8, sy - 56, farSleeve, farSkin, 4.4f);
+                    break;
+            }
+
+            SideLeg(c, look, hipX - 1, hip, nearFootX, foot, look.pants, look.skin, look.shoes);
+
+            // Tronco.
+            SceneryArt.Capsule(c, hipX, hip + 7, shX, shoulder - 11, 12f, look.shirt);
+            c.FillRect(hipX - 11, hip - 3, 23, 10, look.shirt);
+            int bandX = Mathf.Min(hipX, shX) - 16;
+            switch (look.shirtStyle)
+            {
+                case ShirtStyle.Stripes:
+                    for (int y = hip; y < shoulder; y += 10) Recolor(c, bandX, y, 34, 4, look.shirt, look.trim);
+                    break;
+                case ShirtStyle.Jersey:
+                    Recolor(c, bandX, shoulder - 3, 34, 4, look.shirt, look.trim);
+                    Recolor(c, shX - 2, hip - 3, 4, 44, look.shirt, look.trim);
+                    break;
+                case ShirtStyle.Vest:
+                    Recolor(c, bandX, hip + 8, 34, 4, look.shirt, look.trim);
+                    Recolor(c, bandX, hip + 30, 34, 4, look.shirt, look.trim);
+                    break;
+            }
+
+            Recolor(c, bandX, hip - 3, 34, 2, look.shirt, PlaceholderArt.Shade(look.shirt, 0.8f));
+
+            // Pescoço e cabeça de perfil.
+            c.FillRect(shX - 2, shoulder - 1, 9, 9, PlaceholderArt.Shade(look.skin, 0.88f));
+            float hx = shX + 3;
+            float hy = shoulder + 27;
+            c.FillEllipse(hx, hy, 11.5f, 13f, look.skin);
+            c.FillRect(Mathf.RoundToInt(hx + 10), Mathf.RoundToInt(hy - 4), 4, 5, look.skin); // nariz
+            c.FillRect(Mathf.RoundToInt(hx + 8), Mathf.RoundToInt(hy - 11), 3, 4, look.skin); // queixo
+            c.FillRect(Mathf.RoundToInt(hx - 3), Mathf.RoundToInt(hy - 3), 3, 6, PlaceholderArt.Shade(look.skin, 0.82f)); // orelha
+            DrawSideHair(c, look, hx, hy);
+            int ex = Mathf.RoundToInt(hx);
+            int ey = Mathf.RoundToInt(hy);
+            c.FillRect(ex + 5, ey, 3, 3, Eye);
+            c.FillRect(ex + 4, ey + 4, 6, 2, PlaceholderArt.Shade(look.hair, 0.9f));
+            bool talking = pose == SidePose.Gesture || pose == SidePose.Point;
+            if (talking) c.FillRect(ex + 6, ey - 10, 5, 4, Mouth);
+            else c.FillRect(ex + 6, ey - 8, 5, 2, PlaceholderArt.Shade(look.skin, 0.7f));
+
+            // Braço da frente, por cima do tronco.
+            switch (pose)
+            {
+                case SidePose.Stand:
+                    NearArm(c, sx, sy, sx - 1, sy - 30, sx + 2, sy - 58, sleeve, look.skin, 4.6f);
+                    break;
+                case SidePose.Gesture:
+                    NearArm(c, sx, sy, sx + 4, sy - 28, sx + 25, sy - 13, sleeve, look.skin, 4.6f);
+                    break;
+                case SidePose.Point:
+                    NearArm(c, sx, sy, sx + 20, sy - 9, sx + 40, sy - 2, sleeve, look.skin, 4.6f);
+                    break;
+                case SidePose.Phone:
+                {
+                    float px = sx + 19;
+                    float py = sy - 8;
+                    NearArm(c, sx, sy, sx + 2, sy - 28, px, py, sleeve, look.skin, 4.6f);
+                    c.FillRect(Mathf.RoundToInt(px) + 1, Mathf.RoundToInt(py) - 1, 4, 17, PhoneBody);
+                    c.FillRect(Mathf.RoundToInt(px), Mathf.RoundToInt(py) + 1, 2, 13, screenLight);
+                    break;
+                }
+                case SidePose.Crossed:
+                    NearArm(c, sx, sy, sx + 2, sy - 28, sx + 17, sy - 24, sleeve, look.skin, 4.6f);
+                    break;
+            }
+
+            if (faceLeft) MirrorX(c);
+            SceneryArt.OutlineAll(c, 2, SceneryArt.Outline);
+            return c;
+        }
+
+        private static void SideLeg(PixelCanvas c, PersonLook look, float hipX, float hipY, float footX, int foot, Color32 pants,
+            Color32 skin, Color32 shoes)
+        {
+            float ankleY = foot + 8;
+            if (look.shorts)
+            {
+                float kx = Mathf.Lerp(hipX, footX, 0.45f);
+                float ky = Mathf.Lerp(hipY, ankleY, 0.45f);
+                SceneryArt.Capsule(c, kx, ky, footX, ankleY, 5.6f, skin);
+                SceneryArt.Capsule(c, hipX, hipY, kx, ky, 7.2f, pants);
+            }
+            else
+            {
+                SceneryArt.Capsule(c, hipX, hipY, footX, ankleY, 7f, pants);
+            }
+
+            int fx = Mathf.RoundToInt(footX);
+            c.FillRect(fx - 7, foot, 20, 7, shoes);
+            c.FillRect(fx - 7, foot, 20, 2, PlaceholderArt.Shade(shoes, 0.6f));
+        }
+
+        private static void DrawSideHair(PixelCanvas c, PersonLook look, float hx, float hy)
+        {
+            HairStyle style = look.hairStyle;
+            if (style == HairStyle.Bald) return;
+            bool cap = style == HairStyle.Cap;
+            float rx = style == HairStyle.Curly ? 15f : 12.6f;
+            float ry = style == HairStyle.Curly ? 16f : 14.2f;
+            for (int y = Mathf.FloorToInt(hy - ry); y <= Mathf.CeilToInt(hy + ry + 1); y++)
+            {
+                for (int x = Mathf.FloorToInt(hx - rx - 1); x <= Mathf.CeilToInt(hx + rx); x++)
+                {
+                    float dx = x + 0.5f - hx;
+                    float dy = y + 0.5f - (hy + 1f);
+                    if (dx * dx / (rx * rx) + dy * dy / (ry * ry) > 1f) continue;
+                    bool top = dy > 6f && dx < 10f;
+                    bool back = dx < -4f && dy > -7f;
+                    if (cap)
+                    {
+                        if (dy > 4f) c.SetPixel(x, y, look.cap);
+                        else if (back) c.SetPixel(x, y, look.hair);
+                    }
+                    else if (style == HairStyle.Hat)
+                    {
+                        if (back && dy < 5f) c.SetPixel(x, y, look.hair);
+                    }
+                    else if (top || back)
+                    {
+                        c.SetPixel(x, y, look.hair);
+                    }
+                }
+            }
+
+            int ix = Mathf.RoundToInt(hx);
+            int iy = Mathf.RoundToInt(hy);
+            switch (style)
+            {
+                case HairStyle.Long:
+                    c.FillRect(ix - 14, iy - 26, 9, 30, look.hair);
+                    break;
+                case HairStyle.Curly:
+                    for (int i = 0; i < 9; i++)
+                    {
+                        float a = Mathf.Lerp(0.25f, 1.25f, i / 8f) * Mathf.PI;
+                        c.FillCircle(hx + Mathf.Cos(a) * 14f, hy + 2 + Mathf.Sin(a) * 14f, 2.6f, PlaceholderArt.Shade(look.hair, 1.15f));
+                    }
+
+                    break;
+                case HairStyle.Bun:
+                    c.FillCircle(hx - 13, hy + 7, 5f, PlaceholderArt.Shade(look.hair, 0.8f));
+                    break;
+                case HairStyle.Cap:
+                    c.FillRect(ix + 7, iy + 5, 14, 3, PlaceholderArt.Shade(look.cap, 0.7f));
+                    break;
+                case HairStyle.Hat:
+                    c.FillRect(ix - 11, iy + 6, 22, 11, look.cap);
+                    c.FillRect(ix - 19, iy + 4, 38, 4, look.cap);
+                    c.FillRect(ix - 11, iy + 8, 22, 2, PlaceholderArt.Shade(look.cap, 0.7f));
+                    break;
+            }
+        }
+
+        /// <summary>Troca uma cor por outra dentro de um retângulo (listras e faixas por cima da roupa já desenhada).</summary>
+        private static void Recolor(PixelCanvas c, int x0, int y0, int width, int height, Color32 from, Color32 to)
+        {
+            for (int y = Mathf.Max(0, y0); y < Mathf.Min(c.Height, y0 + height); y++)
+            {
+                for (int x = Mathf.Max(0, x0); x < Mathf.Min(c.Width, x0 + width); x++)
+                {
+                    Color32 p = c.Pixels[y * c.Width + x];
+                    if (p.a == from.a && p.r == from.r && p.g == from.g && p.b == from.b) c.Pixels[y * c.Width + x] = to;
+                }
+            }
+        }
+
+        private static void MirrorX(PixelCanvas c)
+        {
+            for (int y = 0; y < c.Height; y++)
+            {
+                int row = y * c.Width;
+                for (int x = 0; x < c.Width / 2; x++)
+                {
+                    Color32 t = c.Pixels[row + x];
+                    c.Pixels[row + x] = c.Pixels[row + c.Width - 1 - x];
+                    c.Pixels[row + c.Width - 1 - x] = t;
+                }
+            }
         }
 
         // ------------------------------------------------------------ equipe

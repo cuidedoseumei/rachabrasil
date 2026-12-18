@@ -9,15 +9,15 @@ namespace RachaBrasil.Game
     /// <summary>
     /// Os eventos especiais da carreira, lado a lado: o Apocalipse (mata-mata de 16) e a Meia Milha
     /// (velocidade em 804 m, por tração). Mostra a inscrição, os prêmios e por que o carro pode (ou
-    /// não) entrar. Ficam fora dos degraus: valem dinheiro, não liberam nada.
+    /// não) entrar. Ficam fora dos níveis: valem dinheiro, não liberam nada.
     /// </summary>
     public sealed class SpecialEventsScreen : GameScreen
     {
         public override void Draw()
         {
-            int tier = Career.CurrentTier;
-            App.Header("EVENTOS ESPECIAIS", "Fora dos degraus: valem dinheiro · rivais e prêmios do degrau " + tier + " — " +
-                                            CareerEvents.TierName(tier), true);
+            int tier = Career.CurrentLevel;
+            App.Header("EVENTOS ESPECIAIS", "Fora das etapas: valem dinheiro · rivais e prêmios do nível " + tier + " — " +
+                                            CareerEvents.LevelName(tier), true);
             Rect area = ContentArea;
             float half = (area.width - 16f) * 0.5f;
             DrawApocalipse(new Rect(area.x, area.y, half, area.height), tier);

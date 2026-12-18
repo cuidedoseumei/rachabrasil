@@ -144,6 +144,15 @@ namespace RachaBrasil.Game
         }
 
         /// <summary>
+        /// Pede uma troca de marcha como se o jogador tivesse apertado o botão (vale no próximo passo
+        /// da física). O tutorial usa no botão "TROCAR AGORA" do cartão.
+        /// </summary>
+        public void RequestShift()
+        {
+            pendingShift = true;
+        }
+
+        /// <summary>
         /// Posição do carro para desenhar (m). A física anda em passos de 1/120 s; isto soma o
         /// pedacinho de tempo que ainda não virou passo, para a imagem não dar soquinhos.
         /// </summary>

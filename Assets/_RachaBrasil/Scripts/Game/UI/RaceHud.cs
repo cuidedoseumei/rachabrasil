@@ -39,6 +39,31 @@ namespace RachaBrasil.Game
         [HideInInspector] public bool showLaunchHint = true;
         /// <summary>Animações de resposta (pulo da marcha, clarões, resultado). Sem ele o painel fica parado.</summary>
         [HideInInspector] public GameFeel feel;
+        /// <summary>Não desenhar a caixa de instrução do alto (o tutorial escreve no lugar dela).</summary>
+        [HideInInspector] public bool hideInstruction;
+
+        // Onde cada parte do painel foi desenhada no último quadro, na tela virtual (a mesma dos menus):
+        // o tutorial acende uma luz em volta delas. Vazio = não apareceu.
+        /// <summary>Caixa de instrução do alto (desenhada ou não).</summary>
+        public Rect InstructionRect { get; private set; }
+        /// <summary>Barra de temperatura dos pneus.</summary>
+        public Rect TireBarRect { get; private set; }
+        /// <summary>Pinheirinho (ou lanterna).</summary>
+        public Rect TreeRect { get; private set; }
+        /// <summary>Giro, marcha e velocidade (com a luz de troca).</summary>
+        public Rect DashboardRect { get; private set; }
+
+        /// <summary>Giro bom de largada que o painel está sugerindo (0 = nenhum).</summary>
+        public float LaunchHintRpm
+        {
+            get { return launchHintRpm; }
+        }
+
+        /// <summary>Retângulo de um botão de toque (<see cref="RaceTouchLayout"/>) na tela virtual.</summary>
+        public Rect TouchRect(Rect normalized)
+        {
+            return RaceTouchLayout.ToGui(normalized, safeGui);
+        }
 
         private GUIStyle labelStyle;
         private GUIStyle displayStyle;
@@ -194,6 +219,7 @@ namespace RachaBrasil.Game
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
 
             DragRaceSession session = raceManager != null ? raceManager.Session : null;
+            TireBarRect = TreeRect = DashboardRect = Rect.zero;
             if (session == null)
             {
                 if (!string.IsNullOrEmpty(idleMessage))
@@ -301,13 +327,15 @@ namespace RachaBrasil.Game
 
             if (tree.Mode == TreeMode.Lanterna)
             {
+                TreeRect = new Rect(cx - 60f, top, 120f, 96f);
                 UiSkin.Glass(new Rect(cx - 60f, top, 120f, 96f), 14f);
                 Bulb(cx, top + 40f, 26f, new Color(1f, 1f, 0.75f), tree.Green);
                 Text(new Rect(cx - 60f, top + 70f, 120f, 22f), tree.Green ? "VAI!" : "LANTERNA", 15, Color.white, TextAnchor.MiddleCenter);
                 return;
             }
 
-            UiSkin.Glass(new Rect(cx - 52f, top - 4f, 104f, 158f), 14f, 0.86f);
+            TreeRect = new Rect(cx - 52f, top - 4f, 104f, 158f);
+            UiSkin.Glass(TreeRect, 14f, 0.86f);
             var beam = new Color(1f, 0.9f, 0.45f);
             var amber = new Color(1f, 0.66f, 0.08f);
             for (int i = 0; i < 2; i++)
@@ -385,6 +413,8 @@ namespace RachaBrasil.Game
             // Em janela estreita a caixa encolhe e a instrução quebra em duas linhas.
             float boxHeight = boxWidth < 520f ? 72f : 54f;
             const float y = 40f;
+            InstructionRect = new Rect(x, y, boxWidth, boxHeight);
+            if (hideInstruction) return;
             UiSkin.Glass(new Rect(x, y, boxWidth, boxHeight), 14f, 0.66f);
             Title(new Rect(x, y + 2f, boxWidth, 24f), title, 18, UiTheme.Yellow, TextAnchor.MiddleCenter);
             Text(new Rect(x + 8f, y + 26f, boxWidth - 16f, boxHeight - 30f), line, 15, Color.white, TextAnchor.MiddleCenter);
@@ -408,6 +438,11 @@ namespace RachaBrasil.Game
             GUI.matrix = saved * Matrix4x4.Translate(pivot) * Matrix4x4.Scale(new Vector3(shrink, shrink, 1f)) * Matrix4x4.Translate(-pivot);
             DrawDashboard(session);
             GUI.matrix = saved;
+
+            // O retângulo guardado acompanha a redução em volta do pé da tela.
+            Rect dash = DashboardRect;
+            DashboardRect = new Rect(pivot.x + (dash.x - pivot.x) * shrink, pivot.y + (dash.y - pivot.y) * shrink,
+                dash.width * shrink, dash.height * shrink);
         }
 
         /// <summary>
@@ -441,6 +476,8 @@ namespace RachaBrasil.Game
             var right = new Rect(cx + centerHalf + 10f, left.y, SidePanelWidth, left.height);
             bool hintShown = launchHintRpm > 0f && player.stage != LaneStage.Burnout;
             bool rightUsed = spec.hasTurbo || spec.hasTwoStep || player.launched || hintShown;
+            float dashTop = tach != null ? VirtualHeight - DialRadius * 2f - 16f : left.y - 48f;
+            DashboardRect = new Rect(left.x - 6f, dashTop, right.xMax - left.x + 12f, VirtualHeight - 14f - dashTop);
             UiSkin.Glass(left, 16f);
             if (rightUsed) UiSkin.Glass(right, 16f);
 
@@ -664,7 +701,8 @@ namespace RachaBrasil.Game
             RaceLane player = session.Player;
             VehicleSpec spec = player.spec;
             var bar = new Rect(safeLeft + 26f, 108f, 302f, 18f);
-            UiSkin.Glass(new Rect(safeLeft + 12f, 80f, 330f, 58f), 12f);
+            TireBarRect = new Rect(safeLeft + 12f, 80f, 330f, 58f);
+            UiSkin.Glass(TireBarRect, 12f);
 
             float zoneStart = bar.x + bar.width * spec.tireOptTempMin;
             float zoneEnd = bar.x + bar.width * spec.tireOptTempMax;

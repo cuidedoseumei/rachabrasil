@@ -229,8 +229,7 @@ namespace RachaBrasil.Race
 
         /// <summary>
         /// O jogador desiste: o carro dele tira o pé (ou nem larga), a corrida roda até o fim e a
-        /// puxada dele não vale — perde sempre, mesmo que o adversário erre, e na carreira perde a
-        /// aposta.
+        /// puxada dele não vale — perde sempre, mesmo que o adversário erre.
         /// </summary>
         public void GiveUp()
         {

@@ -2,7 +2,7 @@
   <!--
     Estúdio de pistas: monta a cena da câmera lateral de cada pista fora do Unity (cenário,
     plateia, equipe e carros) e grava em PNG, para conferir o desenho sem abrir o editor.
-    Uso: dotnet run (dentro de Tools/TrackStudio), depois a pasta de saída e o id da pista (ou "pessoas")
+    Uso: dotnet run (dentro de Tools/TrackStudio), depois a pasta de saída e o id da pista (ou "pessoas", "posto", "posto-web")
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
