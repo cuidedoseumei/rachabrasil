@@ -47,30 +47,36 @@ namespace RachaBrasil.Game
         }
 
         /// <summary>
-        /// Corsa GSi 1995 (foto do GSi preto): roda de aro 14 prata em prato, com cinco pás curvas
-        /// que giram para o mesmo lado, cada uma com um friso no meio, e as frestas escuras em curva
-        /// entre elas.
+        /// Corsa GSi 1995 (foto do GSi preto): roda de aro 14 prata, grande no pneu, com cinco raios
+        /// largos que giram para o mesmo lado, cada um com um friso escuro no meio, as cinco janelas
+        /// largas em meia-lua junto do aro e a calota lisa e grande no miolo.
         /// </summary>
         public static PixelCanvas CorsaGsiFan(float tireDiameterM, bool slick, float ppu)
         {
-            var f = Tire(tireDiameterM, slick, ppu, 0.66f);
+            var f = Tire(tireDiameterM, slick, ppu, 0.72f);
             var silver = new Color32(214, 216, 218, 255);
             Disc(f, 1f, new Color32(150, 154, 162, 255));
-            Disc(f, f.fine ? 0.92f : 1f, silver);
-            int blades = f.fine ? 5 : 3;
-            float step = 2f * Mathf.PI / blades;
-            for (int i = 0; i < blades; i++)
+            Disc(f, f.fine ? 0.93f : 1f, silver);
+            int spokes = f.fine ? 5 : 3;
+            float step = 2f * Mathf.PI / spokes;
+            const float outerSpan = 0.72f;
+            for (int i = 0; i < spokes; i++)
             {
                 float a = i * step;
-                Window(f, 0.44f, 0.86f, a, a + 0.36f, 0.80f, Hole);
-                if (f.fine) Curve(f, a + 0.36f + (step - 0.36f) * 0.5f, 0.80f, 0.46f, 0.84f, new Color32(160, 164, 170, 255));
+                // Janela em meia-lua: larga junto do aro e mais curta por dentro, puxada para o lado do
+                // giro, o que deixa os raios largos e curvos.
+                Tapered(f, 0.55f, 0.89f, a + 0.40f, a + 0.40f + 0.32f, a, a + outerSpan, Hole);
+                if (f.fine)
+                {
+                    Curve(f, a + outerSpan + (step - outerSpan) * 0.5f, 0.22f, 0.58f, 0.86f,
+                        new Color32(120, 124, 132, 255));
+                }
             }
-            Disc(f, 0.40f, new Color32(226, 228, 230, 255));
+            Disc(f, 0.38f, new Color32(226, 228, 230, 255));
             if (f.fine)
             {
-                Ring(f, 0.40f, new Color32(176, 180, 186, 255));
-                Dots(f, 4, f.rim * 0.22f, f.rim * 0.05f, 0.4f, new Color32(120, 124, 130, 255));
-                Disc(f, 0.10f, new Color32(186, 190, 196, 255));
+                Ring(f, 0.38f, new Color32(176, 180, 186, 255));
+                Disc(f, 0.12f, new Color32(198, 202, 208, 255));
             }
             return Finish(f, slick);
         }

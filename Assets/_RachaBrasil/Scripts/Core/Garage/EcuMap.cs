@@ -108,6 +108,9 @@ namespace RachaBrasil.Garage
         [Tooltip("Peças, combustível, pressão e corte para os quais o preparador fez o mapa (vazio = mapa não é do preparador).")]
         public string preparerSignature = "";
 
+        [Tooltip("O mapa do preparador é o sem garantia (até 5% de quebra por puxada); falso = com garantia (até 1%).")]
+        public bool preparerNoWarranty;
+
         [Tooltip("Mapa principal de injeção por rotação: compensação sobre o mapa padrão (%). + = mais rico.")]
         public float[] fuelByRpmPct;
 
@@ -186,6 +189,7 @@ namespace RachaBrasil.Garage
         {
             generated = true;
             preparerSignature = "";
+            preparerNoWarranty = false;
             fuelByRpmPct = new float[RpmPoints];
             fuelByBoostPct = new float[BoostPoints];
             ignitionByRpmDeg = new float[RpmPoints];

@@ -799,8 +799,7 @@ namespace RachaBrasil.Physics
             RunAuto(s, st, driver, launchRpm, st.targetDistanceM);
             s.twoStepRpm = tunedTwoStep;
             if (!st.finished || st.broken) return float.MaxValue;
-            float excess = TuneSafety.LaunchExcess(s, st);
-            if (includeEngine) excess += TuneSafety.EngineExcess(st);
+            float excess = includeEngine ? TuneSafety.FullExcess(s, st) : TuneSafety.LaunchExcess(s, st);
             return TuneSafety.Score(st.finishTimeFromLaunch, excess);
         }
 
