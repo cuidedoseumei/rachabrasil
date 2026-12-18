@@ -710,7 +710,7 @@ namespace RachaBrasil.Game
             {
                 UiWidgets.DrawCar(Ui, new Rect(inner.x + 6f, y + 16f, 126f, 64f), current.car);
                 Ui.LabelLine(new Rect(inner.x + 142f, y + 21f, w - 148f, 24f), current.name, 17, UiTheme.Text);
-                Ui.LabelLine(new Rect(inner.x + 142f, y + 45f, w - 148f, 17f), current.car.NameWithYear + " · " + current.prep.ToLabel(), 12,
+                Ui.LabelLine(new Rect(inner.x + 142f, y + 45f, w - 148f, 17f), current.car.NameWithYear + " · " + current.prep.ToLabel() + (current.worn ? " · cansado" : ""), 12,
                     UiTheme.TextDim, TextAnchor.MiddleLeft, false);
                 Ui.LabelLine(new Rect(inner.x + 142f, y + 62f, w - 148f, 17f), "Piloto " + CareerEvents.SkillLabel(current.skill), 12,
                     UiTheme.Orange, TextAnchor.MiddleLeft, false);
@@ -746,7 +746,7 @@ namespace RachaBrasil.Game
             }
 
             Ui.Label(new Rect(inner.x, y, w, 40f),
-                "Os carros andam parelho: quem decide é a reação, a largada e as trocas. Mexeu no carro, o adversário muda junto.", 12,
+                "Seu carro tem " + Num(careerEvent.playerEdge * 100f, 1) + "% de folga no tempo previsto nesta etapa: o resto é reação, largada e trocas. Mexeu no carro, o adversário muda junto.", 12,
                 UiTheme.TextFaint, TextAnchor.UpperLeft, false);
 
             // ---- inscrição

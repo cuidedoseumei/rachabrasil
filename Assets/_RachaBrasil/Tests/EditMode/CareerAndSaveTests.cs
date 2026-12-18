@@ -413,7 +413,7 @@ namespace RachaBrasil.Tests
                 // Outro carro; o mesmo modelo só quando ele é o único da tração ou quando nenhum outro anda parelho.
                 bool onlyOfItsKind = Db.AvailableCars.FindAll(car => car.Drivetrain == player.car.Drivetrain).Count == 1;
                 if (!onlyOfItsKind && rival.car.id == player.car.id)
-                    Assert.Less(System.Math.Abs(rival.predictedTime - rival.playerTime) / rival.playerTime, RivalMatcher.SameModelAbove,
+                    Assert.Less(System.Math.Abs(rival.predictedTime - Target(careerEvent, rival)) / Target(careerEvent, rival), RivalMatcher.SameModelAbove,
                         label + ": o mesmo modelo só se for para ficar parelho");
                 Assert.AreEqual(player.car.Drivetrain, rival.car.Drivetrain, label + ": mesma tração");
                 Assert.AreEqual(careerEvent.rivalSkill, rival.skill, 1e-5f, label);
@@ -422,25 +422,61 @@ namespace RachaBrasil.Tests
                     Assert.AreEqual(CategoryRules.Classify(player), CategoryRules.Classify(rival.build), label + ": mesma categoria");
 
                 Assert.Greater(rival.playerTime, 0f, label);
-                float gap = System.Math.Abs(rival.predictedTime - rival.playerTime) / rival.playerTime;
+                // O alvo é o tempo do jogador mais a folga da etapa; mais rápido que o alvo, o carro vem cansado.
+                float target = Target(careerEvent, rival);
+                float gap = System.Math.Abs(rival.predictedTime - target) / target;
+                Assert.GreaterOrEqual(rival.predictedTime, target * (1f - 0.015f), label + ": não anda mais que o alvo da etapa");
                 TestContext.WriteLine(label + ": " + rival.name + " (" + rival.car.id + " " + rival.prep + ") " +
-                                      rival.predictedTime.ToString("0.000") + " x " + rival.playerTime.ToString("0.000"));
-                Assert.Less(gap, 0.06f, label + ": tempo previsto parelho");
+                                      rival.predictedTime.ToString("0.000") + " x " + rival.playerTime.ToString("0.000") +
+                                      " (alvo " + target.ToString("0.000") + (rival.worn ? ", cansado" : "") + ")");
+                Assert.Less(gap, 0.04f, label + ": tempo previsto no alvo da etapa");
                 Assert.AreSame(rival, career.GetRival(careerEvent, player), "Carro igual: mesmo adversário (guardado)");
             }
         }
 
-        [Test]
-        public void TheSlowestCar_RacesItsOwnModel_WhenNoOtherCarIsClose()
+        private static float Target(CareerEvent careerEvent, CareerRival rival)
         {
-            // O Chevettão original é o traseiro mais lento: nenhum outro fica a 2% dele na Reta 011.
+            return rival.playerTime * (1f + careerEvent.playerEdge);
+        }
+
+        [Test]
+        public void PlayerEdge_IsBigInTheFirstLevel_AndAlmostNothingInTheLast()
+        {
+            float last = float.MaxValue;
+            for (int level = 1; level <= CareerEvents.MaxLevel; level++)
+            for (int stage = 1; stage <= CareerEvents.StagesPerLevel; stage++)
+            {
+                float edge = CareerEvents.PlayerEdge(level, stage);
+                Assert.LessOrEqual(edge, last + 1e-6f, level + "/" + stage + ": a folga só diminui");
+                last = edge;
+            }
+
+            Assert.GreaterOrEqual(CareerEvents.PlayerEdge(1, 1), 0.07f);
+            Assert.LessOrEqual(CareerEvents.PlayerEdge(6, 8), 0.005f);
+        }
+
+        [Test]
+        public void TheSlowestCar_StillGetsASlowerRival_TiredIfNeeded()
+        {
+            // O Chevettão original é o traseiro mais lento: no Estreante o adversário anda uns 8% mais devagar,
+            // nem que o carro dele venha cansado.
             PlayerProfile profile = ProfileWith("chevettao_tubarao", 50000);
             var career = new CareerManager(Db, profile);
             CareerEvent careerEvent = career.GetStage(1, 1);
             CareerRival rival = career.GetRival(careerEvent, profile.ActiveCar);
             Assert.IsNotNull(rival);
-            Assert.AreEqual("chevettao_tubarao", rival.car.id, "o mesmo modelo, já que nenhum outro anda parelho");
-            Assert.Less(System.Math.Abs(rival.predictedTime - rival.playerTime) / rival.playerTime, RivalMatcher.SameModelAbove);
+            float target = Target(careerEvent, rival);
+            TestContext.WriteLine(rival.name + " " + rival.prep + (rival.worn ? " cansado " : " ") + rival.predictedTime + " x " + rival.playerTime);
+            Assert.Greater(rival.predictedTime, rival.playerTime * 1.05f, "o seu carro anda mais");
+            Assert.Less(System.Math.Abs(rival.predictedTime - target) / target, 0.02f);
+
+            // O carro do adversário em corrida é o cansado (peças gastas), e não quebra demais.
+            if (rival.worn)
+            {
+                Assert.Less(rival.build.GetCondition(PartSlot.Pistoes), 1f);
+                TrackData track = Db.GetTrack(careerEvent.trackId);
+                Assert.Less(CarPhysicsCalculator.Evaluate(rival.build, track, careerEvent.distance).breakdown.totalRisk, RivalMatcher.MaxRivalRisk);
+            }
         }
 
         [Test]
