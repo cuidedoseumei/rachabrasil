@@ -115,6 +115,7 @@ namespace RachaBrasil.Physics
             if (rpm > st.maxRpm) st.maxRpm = rpm;
             if (st.boostBar > st.maxBoostBar) st.maxBoostBar = st.boostBar;
             if (st.onLimiter) st.limiterTime += dt;
+            if (throttle > 0.5f && knock > st.maxKnockDeg) st.maxKnockDeg = knock;
             if (knock > 0f && throttle > 0.5f)
             {
                 st.knockTime += dt;

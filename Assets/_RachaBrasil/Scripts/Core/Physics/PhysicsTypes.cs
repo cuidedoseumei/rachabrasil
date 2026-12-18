@@ -494,6 +494,11 @@ namespace RachaBrasil.Physics
         public float knockTime;
         /// <summary>Detonação acumulada com o pé no fundo: ∫ índice de detonação dt (grau·s).</summary>
         public float knockDegTime;
+        /// <summary>
+        /// Maior índice de detonação da puxada com o pé no fundo (graus além do limite; negativo = folga).
+        /// <see cref="float.MinValue"/> se o pé não foi ao fundo.
+        /// </summary>
+        public float maxKnockDeg = float.MinValue;
         public float leanTime;
         public float spinTime;
         public float spinTimeLowGears;

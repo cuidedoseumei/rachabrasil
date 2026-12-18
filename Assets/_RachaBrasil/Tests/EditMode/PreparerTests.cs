@@ -230,6 +230,27 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void KnockWarnings_FollowTheRealRun_NotFullBoostWhereTheTurboHasNotSpooled()
+        {
+            // Golzera "Turbo de rua" com o preparador: 2,1 bar. O pior caso do mapa supõe a pressão cheia
+            // a 3.400 rpm, onde a turbina ainda não encheu, e dava "detonando 2,9°" com 0% de risco.
+            CarBuild build = TestGarage.Build("golzera_quadrado_ap");
+            BuildPresets.Apply(TestGarage.Database, build, CarPrep.TurboDeRua);
+            PreparerTuner.Tune(build, TestGarage.Velopark, RaceDistance.M201);
+            PerformanceSummary summary = CarPhysicsCalculator.Evaluate(build, TestGarage.Velopark, RaceDistance.M201);
+            float runKnock = CarPhysicsCalculator.RunKnockDeg(summary.spec, summary.predictedRun.state);
+
+            Assert.Greater(CarPhysicsCalculator.MaxKnockIndexDeg(summary.spec), PhysicsConstants.KnockLightBandDeg,
+                "O pior caso continua pessimista (é o que os acertos automáticos usam)");
+            Assert.LessOrEqual(runKnock, PhysicsConstants.KnockLightBandDeg, "A puxada de verdade fica na faixa leve");
+            Assert.AreEqual(0f, summary.breakdown.knockRisk, 1e-4f);
+            Assert.IsFalse(TestGarage.HasWarning(summary, BuildWarningType.Detonacao), "Sem aviso de furar pistão com 0% de risco");
+            foreach (BuildWarning warning in summary.warnings)
+                if (warning.type == BuildWarningType.DetonacaoLeve)
+                    StringAssert.Contains(runKnock.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ','), warning.message, "O aviso leve diz a detonação da puxada");
+        }
+
+        [Test]
         public void Warranty_CanBeSwapped_ButNotPaidTwice_AndSurvivesTheSave()
         {
             CarBuild build = GolzeraProStockInternals();

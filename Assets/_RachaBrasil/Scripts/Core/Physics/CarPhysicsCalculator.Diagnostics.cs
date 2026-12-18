@@ -139,9 +139,9 @@ namespace RachaBrasil.Physics
                     " por puxada."));
             }
 
-            // Só avisa quando a detonação já pesa no risco (>= 0,5% por puxada).
-            float knock = MaxKnockIndexDeg(s);
-            if (knock > 0f && risk.knockRisk >= 0.005f)
+            // A detonação da puxada de verdade: além da faixa leve fura pistão; dentro dela só gasta o miolo.
+            float knock = RunKnockDeg(s, run != null ? run.state : null);
+            if (knock > PhysicsConstants.KnockLightBandDeg)
             {
                 warnings.Add(new BuildWarning(BuildWarningType.Detonacao,
                     risk.knockRisk > 0.10f ? WarningSeverity.Critico : WarningSeverity.Atencao,

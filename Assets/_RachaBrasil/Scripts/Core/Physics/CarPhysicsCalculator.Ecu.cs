@@ -381,7 +381,20 @@ namespace RachaBrasil.Physics
             return demand / s.fuelFlowCapCv;
         }
 
-        /// <summary>Pior índice de detonação ao longo do giro com a pressão do mapa cheia.</summary>
+        /// <summary>
+        /// Detonação que a puxada tem de verdade (o maior índice com o pé no fundo, o mesmo que pesa no
+        /// risco e no desgaste); sem puxada, o pior caso de <see cref="MaxKnockIndexDeg"/>. É o que os
+        /// avisos mostram: o pior caso supõe a pressão cheia em giro onde a turbina ainda não encheu.
+        /// </summary>
+        public static float RunKnockDeg(VehicleSpec s, RunState st)
+        {
+            return st != null && st.maxKnockDeg > float.MinValue ? st.maxKnockDeg : MaxKnockIndexDeg(s);
+        }
+
+        /// <summary>
+        /// Pior índice de detonação ao longo do giro com a pressão do mapa cheia (pior caso: serve para
+        /// os acertos automáticos deixarem folga; para avisar o jogador use <see cref="RunKnockDeg"/>).
+        /// </summary>
         public static float MaxKnockIndexDeg(VehicleSpec s)
         {
             if (!s.ecuActive) return KnockIndexDeg(s, s.targetBoostBar, 0f);
