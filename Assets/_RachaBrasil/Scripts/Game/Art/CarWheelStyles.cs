@@ -317,7 +317,7 @@ namespace RachaBrasil.Game
         /// </summary>
         public static PixelCanvas FourWindow(float tireDiameterM, bool slick, float ppu)
         {
-            var f = Tire(tireDiameterM, slick, ppu, 0.64f);
+            var f = Tire(tireDiameterM, slick, ppu, 0.72f);
             Disc(f, 1f, new Color32(150, 154, 162, 255));
             Disc(f, f.fine ? 0.92f : 1f, new Color32(196, 200, 206, 255));
             for (int i = 0; i < 4; i++)
