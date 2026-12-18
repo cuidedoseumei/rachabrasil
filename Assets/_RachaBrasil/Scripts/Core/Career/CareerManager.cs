@@ -390,8 +390,9 @@ namespace RachaBrasil.Career
         private string cachedRivalKey;
 
         /// <summary>
-        /// O adversário da etapa para o carro do jogador: outro carro da mesma tração (e categoria), com o
-        /// mesmo tempo previsto. Guardado enquanto o carro não muda; <paramref name="refresh"/> refaz a conta.
+        /// O adversário da etapa para o carro do jogador: outro carro da mesma tração (e categoria), um pouco
+        /// mais lento que o dele mas nunca abaixo do ritmo da etapa. Guardado enquanto o carro e a tentativa
+        /// não mudam; <paramref name="refresh"/> refaz a conta.
         /// </summary>
         public CareerRival GetRival(CareerEvent careerEvent, CarBuild build, bool refresh = false)
         {
@@ -402,11 +403,14 @@ namespace RachaBrasil.Career
             // O tempo previsto do carro do jogador entra na chave: mexeu no carro, o adversário é refeito.
             float playerTime = RivalMatcher.PredictTime(build, track, careerEvent.distance);
             RaceCategory category = ResolveCategory(careerEvent, build);
+            // Cada tentativa traz outro adversário (outro carro, outra cor) no mesmo ritmo.
+            EventProgress progress = Profile.GetProgress(careerEvent.id, false);
+            int attempt = progress != null ? progress.attempts : 0;
             string key = careerEvent.id + "|" + build.instanceId + "|" + build.car.id + "|" + (int)category + "|" +
-                         Mathf.RoundToInt(playerTime * 1000f);
+                         Mathf.RoundToInt(playerTime * 1000f) + "|" + attempt + "|" + build.paintId;
             if (!refresh && cachedRival != null && cachedRivalKey == key) return cachedRival;
 
-            cachedRival = RivalMatcher.Match(database, careerEvent, build, category);
+            cachedRival = RivalMatcher.Match(database, careerEvent, build, category, attempt);
             cachedRivalKey = key;
             return cachedRival;
         }

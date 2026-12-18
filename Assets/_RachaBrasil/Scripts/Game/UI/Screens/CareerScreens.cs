@@ -708,7 +708,7 @@ namespace RachaBrasil.Game
             CareerRival current = RivalFor(careerEvent, build);
             if (current != null)
             {
-                UiWidgets.DrawCar(Ui, new Rect(inner.x + 6f, y + 16f, 126f, 64f), current.car);
+                UiWidgets.DrawCar(Ui, new Rect(inner.x + 6f, y + 16f, 126f, 64f), current.build);
                 Ui.LabelLine(new Rect(inner.x + 142f, y + 21f, w - 148f, 24f), current.name, 17, UiTheme.Text);
                 Ui.LabelLine(new Rect(inner.x + 142f, y + 45f, w - 148f, 17f), current.car.NameWithYear + " · " + current.prep.ToLabel() + (current.worn ? " · cansado" : ""), 12,
                     UiTheme.TextDim, TextAnchor.MiddleLeft, false);
@@ -745,9 +745,8 @@ namespace RachaBrasil.Game
                 y += 26f;
             }
 
-            Ui.Label(new Rect(inner.x, y, w, 40f),
-                "Seu carro tem " + Num(careerEvent.playerEdge * 100f, 1) + "% de folga no tempo previsto nesta etapa: o resto é reação, largada e trocas. Mexeu no carro, o adversário muda junto.", 12,
-                UiTheme.TextFaint, TextAnchor.UpperLeft, false);
+            Ui.Label(new Rect(inner.x, y, w, 40f), PaceNote(careerEvent, current), 12,
+                current != null && current.playerBelowPace ? UiTheme.Orange : UiTheme.TextFaint, TextAnchor.UpperLeft, false);
 
             // ---- inscrição
             string reason;
@@ -782,6 +781,17 @@ namespace RachaBrasil.Game
             rivalFor = careerEvent;
             rivalCarKey = carKey;
             return rival;
+        }
+
+        /// <summary>O ritmo da etapa e a folga do jogador, ou o aviso de que o carro dele não acompanha.</summary>
+        private static string PaceNote(CareerEvent careerEvent, CareerRival rival)
+        {
+            if (rival == null || rival.stageTime <= 0f)
+                return "Seu carro tem " + Num(careerEvent.playerEdge * 100f, 1) + "% de folga no tempo previsto nesta etapa.";
+            if (rival.playerBelowPace)
+                return "Ritmo da etapa: " + Num(rival.stageTime, 2) + " s previstos. Seu carro não chega nele, então o adversário anda mais. Prepare o carro na oficina.";
+            return "Ritmo da etapa: " + Num(rival.stageTime, 2) + " s. Seu carro anda mais e tem " + Num(careerEvent.playerEdge * 100f, 1) +
+                   "% de folga: o resto é reação, largada e trocas. Correu de novo, vem outro carro.";
         }
 
         private static string PredictionLine(CareerRival rival)

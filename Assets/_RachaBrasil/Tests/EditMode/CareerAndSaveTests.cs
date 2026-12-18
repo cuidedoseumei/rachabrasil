@@ -434,9 +434,84 @@ namespace RachaBrasil.Tests
             }
         }
 
+        /// <summary>O alvo do adversário: a folga do jogador, ou o ritmo da etapa se o carro do jogador não chega nele.</summary>
         private static float Target(CareerEvent careerEvent, CareerRival rival)
         {
-            return rival.playerTime * (1f + careerEvent.playerEdge);
+            float edge = rival.playerTime * (1f + careerEvent.playerEdge);
+            Assert.AreEqual(rival.stageTime > 0f && rival.stageTime < edge, rival.playerBelowPace, "abaixo do ritmo só quando o ritmo anda mais que a folga");
+            return rival.playerBelowPace ? rival.stageTime : edge;
+        }
+
+        [Test]
+        public void Pace_RisesStageByStage_FromBelowTheStockCar_ToAlmostABolido()
+        {
+            float last = float.MinValue;
+            for (int level = 1; level <= CareerEvents.MaxLevel; level++)
+            for (int stage = 1; stage <= CareerEvents.StagesPerLevel; stage++)
+            {
+                float pace = CareerEvents.Pace(level, stage);
+                Assert.GreaterOrEqual(pace, last - 1e-6f, level + "/" + stage + ": o ritmo só sobe");
+                last = pace;
+            }
+
+            Assert.Less(CareerEvents.Pace(1, 1), -0.2f, "o começo do Estreante fica abaixo do carro original");
+            Assert.GreaterOrEqual(CareerEvents.Pace(6, 8), 0.85f, "a última etapa pede quase um bólido");
+        }
+
+        [Test]
+        public void StockCar_WinsTheStart_ButNotTheAmador_WithoutParts()
+        {
+            // O pedido: um carro original não pode ganhar a carreira inteira só com a folga.
+            PlayerProfile profile = ProfileWith("chevettao_tubarao", 50000);
+            var career = new CareerManager(Db, profile);
+            CarBuild player = profile.ActiveCar;
+
+            CareerRival first = career.GetRival(career.GetStage(1, 1), player);
+            Assert.IsFalse(first.playerBelowPace, "a primeira etapa é para carro original");
+            Assert.Greater(first.predictedTime, first.playerTime * 1.05f);
+
+            CareerEvent amador = career.GetStage(2, 1);
+            CareerRival rival = career.GetRival(amador, player);
+            Assert.IsTrue(rival.playerBelowPace, "o Amador pede peças");
+            Assert.Less(rival.predictedTime, rival.playerTime * 0.97f, "o adversário anda mais que o carro original");
+            Assert.Less(System.Math.Abs(rival.predictedTime - rival.stageTime) / rival.stageTime, 0.02f, "no ritmo da etapa");
+
+            // Com o mexido, o Amador volta a ter folga.
+            BuildPresets.Apply(Db, player, CarPrep.Mexido);
+            BuildPresets.TuneForTrack(player, Db.GetTrack(amador.trackId), amador.distance);
+            CareerRival prepared = career.GetRival(amador, player);
+            Assert.IsFalse(prepared.playerBelowPace, "mexido acompanha o começo do Amador");
+            Assert.Greater(prepared.predictedTime, prepared.playerTime);
+        }
+
+        [Test]
+        public void EachAttempt_BringsAnotherCarOrColor_NeverThePlayersColor()
+        {
+            PlayerProfile profile = ProfileWith("chevettao_tubarao", 50000);
+            var career = new CareerManager(Db, profile);
+            CarBuild player = profile.ActiveCar;
+            BuildPresets.Apply(Db, player, CarPrep.Mexido);
+            player.paintId = "vermelho";
+            CareerEvent careerEvent = career.GetStage(1, 2);
+
+            var cars = new HashSet<string>();
+            var paints = new HashSet<string>();
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                profile.GetProgress(careerEvent.id, true).attempts = attempt;
+                CareerRival rival = career.GetRival(careerEvent, player);
+                Assert.IsNotNull(rival);
+                Assert.AreNotEqual("vermelho", rival.build.paintId, "nunca a cor do jogador");
+                cars.Add(rival.car.id);
+                paints.Add(rival.build.paintId);
+                Assert.AreSame(rival, career.GetRival(careerEvent, player), "mesma tentativa: mesmo adversário");
+                float target = Target(careerEvent, rival);
+                Assert.GreaterOrEqual(rival.predictedTime, target * (1f - RivalMatcher.FitTolerance - 0.001f));
+                Assert.LessOrEqual(rival.predictedTime, target * (1f + RivalMatcher.CloseEnough + 0.001f));
+            }
+
+            Assert.GreaterOrEqual(cars.Count, 3, "carros diferentes: " + string.Join(", ", cars));
+            Assert.GreaterOrEqual(paints.Count, 4, "cores diferentes");
         }
 
         [Test]
@@ -458,8 +533,8 @@ namespace RachaBrasil.Tests
         [Test]
         public void TheSlowestCar_StillGetsASlowerRival_TiredIfNeeded()
         {
-            // O Chevettão original é o traseiro mais lento: no Estreante o adversário anda uns 8% mais devagar,
-            // nem que o carro dele venha cansado.
+            // O Chevettão original é o traseiro mais lento: na primeira etapa o adversário anda uns 8% mais
+            // devagar (o ritmo da etapa fica abaixo dele), nem que o carro dele venha cansado.
             PlayerProfile profile = ProfileWith("chevettao_tubarao", 50000);
             var career = new CareerManager(Db, profile);
             CareerEvent careerEvent = career.GetStage(1, 1);

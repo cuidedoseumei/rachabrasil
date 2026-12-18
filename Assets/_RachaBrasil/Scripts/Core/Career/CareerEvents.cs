@@ -5,8 +5,9 @@ namespace RachaBrasil.Career
 {
     /// <summary>
     /// Uma etapa da carreira. O adversário não é fixo: ele é montado na hora da inscrição com outro
-    /// carro de mesma tração e o mesmo tempo previsto que o carro do jogador (<see cref="RivalMatcher"/>).
-    /// O que a etapa define é a pista, a distância, o dinheiro e a experiência do piloto do outro lado.
+    /// carro de mesma tração (<see cref="RivalMatcher"/>), um pouco mais lento que o do jogador, mas nunca
+    /// abaixo do ritmo da etapa. O que a etapa define é a pista, a distância, o dinheiro, o ritmo e a
+    /// experiência do piloto do outro lado.
     /// </summary>
     public sealed class CareerEvent
     {
@@ -29,6 +30,12 @@ namespace RachaBrasil.Career
         /// que o do carro do jogador (grande no Estreante, quase nada na Lenda).
         /// </summary>
         public float playerEdge;
+        /// <summary>
+        /// Ritmo da etapa: quanto o carro do adversário anda, no mínimo, numa escala que vai do carro
+        /// original típico da tração (0) ao bólido típico (1). Sobe a cada etapa: carro sem preparação
+        /// ganha o começo do Estreante e precisa de peças para seguir (<see cref="RivalMatcher.StageTime"/>).
+        /// </summary>
+        public float pace;
         /// <summary>Apelido do piloto adversário; o carro dele entra no nome ("Carol do Opalão").</summary>
         public string rivalNickname;
         /// <summary>Etapa de rua (pista No Prep): sem categoria, entra qualquer carro inteiro.</summary>
@@ -44,8 +51,8 @@ namespace RachaBrasil.Career
     /// <summary>
     /// As etapas da carreira, em código (como o catálogo de carros): seis níveis de dificuldade com
     /// oito etapas cada, corridas em ordem. Etapas 1 a 4 na rua (No Prep), 5 a 8 em pista tratada;
-    /// a 4 e a 8 são de 402 m. O carro do adversário acompanha o do jogador; o que sobe de um nível
-    /// para o outro é a experiência do piloto e o dinheiro em jogo.
+    /// a 4 e a 8 são de 402 m. O carro do adversário acompanha o do jogador, mas sobe de ritmo etapa a
+    /// etapa: para seguir na carreira, o carro do jogador tem de ser preparado.
     /// </summary>
     public static class CareerEvents
     {
@@ -69,6 +76,15 @@ namespace RachaBrasil.Career
         // Folga do jogador (fração do tempo previsto) na primeira e na última etapa de cada nível.
         private static readonly float[] EdgeFirst = { 0.080f, 0.060f, 0.045f, 0.030f, 0.020f, 0.010f };
         private static readonly float[] EdgeLast = { 0.060f, 0.045f, 0.030f, 0.020f, 0.010f, 0.000f };
+
+        // Ritmo (0 = original típico da tração, 1 = bólido típico; escala de tempo logarítmica) na primeira
+        // e na última etapa de cada nível. Os degraus seguem o que o dinheiro da carreira compra para um
+        // carro barato: o Chevettão acertado fica em uns -0,14 original, 0,04 mexido (R$ 11 mil em peças),
+        // 0,17 aspirado forte (R$ 42 mil), 0,52 turbo forte (R$ 80 mil) e 0,9 bólido (R$ 160 mil).
+        // Original ganha o começo do Estreante; o mexido leva até o fim do Amador; o aspirado forte, até o
+        // meio do Nacional; o turbo forte, até o fim da Elite; a Lenda pede bólido.
+        private static readonly float[] PaceFirst = { -0.30f, -0.10f, 0.02f, 0.12f, 0.24f, 0.56f };
+        private static readonly float[] PaceLast = { -0.10f, 0.02f, 0.12f, 0.24f, 0.56f, 0.90f };
 
         private static readonly float[] SkillFirst = { 0.25f, 0.38f, 0.50f, 0.62f, 0.74f, 0.85f };
         private static readonly float[] SkillLast = { 0.40f, 0.53f, 0.65f, 0.77f, 0.88f, 0.97f };
@@ -117,6 +133,14 @@ namespace RachaBrasil.Career
             int i = ClampLevel(level) - 1;
             float t = (System.Math.Max(1, System.Math.Min(stage, StagesPerLevel)) - 1) / (float)(StagesPerLevel - 1);
             return EdgeFirst[i] + (EdgeLast[i] - EdgeFirst[i]) * t;
+        }
+
+        /// <summary>Ritmo mínimo do carro do adversário na etapa (0 = original típico, 1 = bólido típico).</summary>
+        public static float Pace(int level, int stage)
+        {
+            int i = ClampLevel(level) - 1;
+            float t = (System.Math.Max(1, System.Math.Min(stage, StagesPerLevel)) - 1) / (float)(StagesPerLevel - 1);
+            return PaceFirst[i] + (PaceLast[i] - PaceFirst[i]) * t;
         }
 
         /// <summary>Habilidade do adversário: sobe etapa a etapa dentro do nível e de um nível para o outro.</summary>
@@ -182,6 +206,7 @@ namespace RachaBrasil.Career
                 prize = Round(track.basePrizeBRL * money * StagePrize[stage - 1]),
                 rivalSkill = RivalSkill(level, stage),
                 playerEdge = PlayerEdge(level, stage),
+                pace = Pace(level, stage),
                 rivalNickname = Nicknames[(level * 7 + stage * 11) % Nicknames.Length]
             };
             Describe(careerEvent, track);
