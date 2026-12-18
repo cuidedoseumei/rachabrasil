@@ -325,6 +325,8 @@ GROOVES = {
     "shuffle": {"K": "X.......X.x.....", "S": "....X.......X...", "H": "x.xxx.xxx.xxx.xx"},
     "half":    {"K": "X.........x.....", "S": "........X.......", "H": "x.x.x.x.x.x.x.x."},
     "light":   {"K": "x.....o...x.....", "R": "....x.......x...", "H": "x.xox.xox.xox.xo"},
+    "bossa":   {"K": "X..x....X..x....", "R": "x..x..x...x..x..", "H": "o.o.o.o.o.o.o.o.", "G": "oxoooxoooxoooxoo"},
+    "milonga": {"K": "X..x..x.X..x..x.", "S": "....o.......o...", "H": "x.x.x.x.x.x.x.x.", "M": "......x.......x."},
     "none":    {},
 }
 VEL = {"X": 1.0, "x": 0.78, "o": 0.35}
