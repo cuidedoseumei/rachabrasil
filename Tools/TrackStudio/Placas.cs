@@ -17,6 +17,7 @@ namespace RachaBrasil.TrackStudio
 
         private static int RenderBoards(string outDir)
         {
+            SponsorLook chosen = TrackScenery.BoardLook;
             var looks = new[] { SponsorLook.Atual, SponsorLook.Nova, SponsorLook.Gasta, SponsorLook.Luminosa };
             List<TrackData> tracks = StarterCatalog.CreateTracks();
             List<CarData> cars = StarterCatalog.CreateCars();
@@ -80,7 +81,7 @@ namespace RachaBrasil.TrackStudio
                 Console.WriteLine(name);
             }
 
-            TrackScenery.BoardLook = SponsorLook.Atual;
+            TrackScenery.BoardLook = chosen;
             Cache.Clear();
             return 0;
         }

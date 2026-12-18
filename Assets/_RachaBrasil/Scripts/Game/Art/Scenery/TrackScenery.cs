@@ -43,8 +43,8 @@ namespace RachaBrasil.Game
         private static readonly Color32 Sodium = new Color32(255, 170, 70, 255);
         private static readonly Color32 Halogen = new Color32(255, 246, 214, 255);
 
-        /// <summary>Estilo das placas da mureta. Atual até o usuário escolher uma das prévias.</summary>
-        public static SponsorLook BoardLook = SponsorLook.Atual;
+        /// <summary>Estilo das placas da mureta (o usuário escolheu a Nova nas prévias de 2026-12-18).</summary>
+        public static SponsorLook BoardLook = SponsorLook.Nova;
 
         public static readonly string[] Sponsors =
         {
@@ -555,7 +555,9 @@ namespace RachaBrasil.Game
                 {
                     SponsorLook look = BoardLook;
                     SponsorArt.Sponsor who = SponsorArt.Sponsors[index];
-                    int boardSeed = sponsor * 13 + seed;
+                    // Só a gasta varia de uma placa para outra; as outras repetem o mesmo desenho
+                    // por patrocinador (12 sprites no atlas em vez de um por placa).
+                    int boardSeed = look == SponsorLook.Gasta ? sponsor * 13 + seed : index * 13 + 1;
                     // Acende quando a pista é de noite (lido na hora de desenhar).
                     plan.Prop("board_" + look + "_" + index + "_" + boardSeed + (plan.night ? "_n" : ""),
                         () => SponsorArt.Draw(who, look, boardSeed, plan.night, plan.light), x, RoadHalfY + 0.12f,
