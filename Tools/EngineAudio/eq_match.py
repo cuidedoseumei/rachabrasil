@@ -9,6 +9,8 @@ volume médio (RMS) de antes.
 Uso: eq_match.py <laços de entrada> <saída> <arrancada.wav> <gravação real> [mais gravações...]
      [--max-db 9] [--amount 0.8]
 A gravação real pode ser qualquer formato que o ffmpeg leia (.opus, .ogg...). Com várias, usa a média.
+--save-real <arq.npy> grava o espectro médio das gravações; um .npy no lugar de uma gravação usa esse
+espectro (assim um carro sem gravação própria pode usar a média de gravações de outros carros).
 """
 import os, sys, shutil, subprocess, tempfile
 import numpy as np, soundfile as sf
@@ -45,7 +47,9 @@ def main():
     max_db = float(opts.get("--max-db", 9))
     amount = float(opts.get("--amount", 0.8))
     src, out, run, refs = args[0], args[1], args[2], args[3:]
-    real = np.mean([bands(load(r)) for r in refs], axis=0)
+    real = np.mean([np.load(r) if r.endswith(".npy") else bands(load(r)) for r in refs], axis=0)
+    if "--save-real" in opts:
+        np.save(opts["--save-real"], real)
     ours = bands(load(run))
     diff = real - ours
     diff = np.convolve(np.pad(diff, 1, mode="edge"), [0.25, 0.5, 0.25], mode="valid")   # suaviza
