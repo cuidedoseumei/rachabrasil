@@ -366,13 +366,18 @@ namespace RachaBrasil.Career
             return CarPhysicsCalculator.Evaluate(build, track, distance, CategoryRules.Classify(build)).breakdown.totalRisk;
         }
 
-        /// <summary>Os pesos só valem nas peças que gastam e têm conserto com preço.</summary>
+        /// <summary>
+        /// Os pesos só valem nas peças que gastam e têm conserto com preço. Carro aspirado não gasta o grupo
+        /// do turbo (wastegate, intercooler, blow-off "de série" não existem nele).
+        /// </summary>
         private static float[] WeightsFor(CarBuild build, float[] weights)
         {
             var result = new float[weights.Length];
             for (int i = 0; i < weights.Length; i++)
             {
-                InstalledPart installed = build.GetInstalled((PartSlot)i);
+                var slot = (PartSlot)i;
+                if (!build.HasTurbo && slot.Group() == PartGroup.Turbo) continue;
+                InstalledPart installed = build.GetInstalled(slot);
                 if (installed != null && installed.part.GetReferenceValue(build.car) > 0) result[i] = weights[i];
             }
 
