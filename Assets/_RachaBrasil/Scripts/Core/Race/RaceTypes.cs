@@ -58,7 +58,7 @@ namespace RachaBrasil.Race
         SemParaquedas = 5,
         /// <summary>Não parou dentro da área de escape.</summary>
         PassouDaAreaDeEscape = 6,
-        /// <summary>Desistiu da corrida (perde sempre, inclusive a aposta).</summary>
+        /// <summary>Desistiu da corrida (perde sempre).</summary>
         Desistiu = 7,
         /// <summary>Andou abaixo do tempo que exige gaiola (pista oficial) sem a gaiola do nível pedido.</summary>
         SemGaiola = 8
@@ -286,7 +286,7 @@ namespace RachaBrasil.Race
         public bool parachuteRequired;
         public bool parachuteDeployed;
         public bool overran;
-        /// <summary>O piloto desistiu da corrida: não vence, e na carreira perde a aposta.</summary>
+        /// <summary>O piloto desistiu da corrida: não vence.</summary>
         public bool gaveUp;
         public float tireTempAtLaunch;
 

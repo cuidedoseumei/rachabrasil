@@ -64,6 +64,8 @@ namespace RachaBrasil.Game
         private Color toastColor;
         private float toastUntil;
         private bool dirty;
+        private bool backdropFailed;
+        private string backdropShot = "menu";
         private float dirtySince;
         private int raceCounter;
         private bool headerShown;
@@ -90,6 +92,8 @@ namespace RachaBrasil.Game
         public RaceInput RaceInput { get; private set; }
         public DragRaceManager Race { get; private set; }
         public CameraManager Cameras { get; private set; }
+        /// <summary>O posto que aparece atrás dos menus.</summary>
+        public MenuBackdrop Backdrop { get; private set; }
         public RaceHud Hud { get; private set; }
         /// <summary>Todo o som do jogo (sintetizado por código).</summary>
         public GameAudio Sound { get; private set; }
@@ -154,6 +158,7 @@ namespace RachaBrasil.Game
 
             LoadGame();
             SetRaceComponentsActive(false);
+            Backdrop = new MenuBackdrop();
 
             Push(new MainMenuScreen());
             FlushNavigation();
@@ -319,6 +324,7 @@ namespace RachaBrasil.Game
             }
 
             UpdateMusic();
+            UpdateBackdrop(Top, deltaTime);
 
             StepBusy();
             if (dirty && Time.unscaledTime - dirtySince >= AutosaveDelaySec) SaveNow();
@@ -345,7 +351,7 @@ namespace RachaBrasil.Game
             GameScreen top = Top;
             if (top != null)
             {
-                if (!top.ShowsWorld) DrawBackground();
+                if (!top.ShowsWorld) DrawBackground(top);
                 Ui.Enabled = dialog == null && busy == null;
                 top.Draw();
                 Ui.Enabled = true;
@@ -355,6 +361,66 @@ namespace RachaBrasil.Game
             if (busy != null) DrawBusy();
             else if (dialog != null) DrawDialog();
             Ui.End();
+        }
+
+        /// <summary>
+        /// Mantém o posto do fundo: montado com o carro do jogador na vaga de destaque, ligado só
+        /// nos menus e com a câmera no canto que a tela pede.
+        /// </summary>
+        private void UpdateBackdrop(GameScreen top, float deltaTime)
+        {
+            if (Backdrop == null || backdropFailed) return;
+            bool menu = top != null && !top.ShowsWorld;
+            if (!menu)
+            {
+                Backdrop.SetVisible(false);
+                SetRaceCamera(true);
+                return;
+            }
+
+            try
+            {
+                CarBuild active = Profile != null ? Profile.ActiveCar : null;
+                CarBuild featured = active ?? GetSandboxCar(Data.quickRace.carId);
+                // Só remonta (troca de carro ou de pintura) no menu principal, para não travar as outras telas.
+                if (!Backdrop.Ready || top is MainMenuScreen)
+                    Backdrop.Build(transform, Database.cars, featured.car, featured.PaintColor);
+            }
+            catch (Exception exception)
+            {
+                // Sem o posto o menu continua funcionando, com o fundo liso de antes.
+                Debug.LogWarning("Posto do menu não pôde ser montado: " + exception.Message);
+                backdropFailed = true;
+                Backdrop.SetVisible(false);
+                SetRaceCamera(true);
+                return;
+            }
+
+            string shot = top.BackdropShot;
+            if (shot != null) backdropShot = shot;
+            Backdrop.SetVisible(true);
+            SetRaceCamera(false);
+            Backdrop.Tick(deltaTime, PostoScenery.Shot(backdropShot), top.BackdropAside);
+        }
+
+        private void SetRaceCamera(bool on)
+        {
+            Camera raceCamera = Cameras != null && Cameras.Side != null ? Cameras.Side.Camera : null;
+            if (raceCamera != null && raceCamera.enabled != on) raceCamera.enabled = on;
+        }
+
+        private void DrawBackground(GameScreen top)
+        {
+            if (Backdrop != null && Backdrop.Visible)
+            {
+                // O posto aparece por trás: escurece o quanto a tela pedir, para o texto continuar legível.
+                var screen = new Rect(0f, 0f, Ui.Width, Ui.Height);
+                float dim = Mathf.Clamp01(top.BackdropDim);
+                if (dim > 0f) Ui.Flat(screen, UiTheme.WithAlpha(UiTheme.BackgroundDeep, dim));
+                return;
+            }
+
+            DrawBackground();
         }
 
         private void DrawBackground()

@@ -59,14 +59,6 @@ namespace RachaBrasil.Career
         /// <summary>Conserto fiado deixa a peça quebrada neste estado: anda, mas pede reparo de verdade.</summary>
         public const float HelpRepairCondition = 0.36f;
 
-        // ---- "acordo da puxada" (apostas em No Prep)
-        /// <summary>Um carro de luz: metros de vantagem na largada.</summary>
-        public const float DealHeadStartM = 5f;
-        public const float DealEvenPayout = 1.0f;
-        /// <summary>Você pediu luz: ganha menos.</summary>
-        public const float DealAskedPayout = 0.5f;
-        /// <summary>Você deu luz: ganha mais.</summary>
-        public const float DealGavePayout = 1.8f;
 
         public static int FuelCost(FuelType fuel)
         {
@@ -112,16 +104,6 @@ namespace RachaBrasil.Career
 
             float floor = build.car.priceBRL * 0.25f;
             return Mathf.RoundToInt(Mathf.Max(floor, value) / 10f) * 10;
-        }
-
-        public static float DealPayout(PullDeal deal)
-        {
-            switch (deal)
-            {
-                case PullDeal.PedirLuz: return DealAskedPayout;
-                case PullDeal.DarLuz: return DealGavePayout;
-                default: return DealEvenPayout;
-            }
         }
 
         /// <summary>Dinheiro em reais, do jeito que se escreve no Brasil: R$ 12.500.</summary>

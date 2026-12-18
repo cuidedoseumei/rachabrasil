@@ -17,6 +17,24 @@ namespace RachaBrasil.Game
 
         private CarData showcase;
         private Color showcasePaint;
+        /// <summary>Modo sob o ponteiro: a câmera do posto vai até o canto dele.</summary>
+        private string hoverShot;
+        private string hoverSeen;
+
+        public override string BackdropShot
+        {
+            get { return hoverShot ?? "menu"; }
+        }
+
+        public override float BackdropDim
+        {
+            get { return 0f; }
+        }
+
+        public override float BackdropAside
+        {
+            get { return hoverShot != null ? 0.36f : 0f; }
+        }
 
         public override void OnShow()
         {
@@ -24,6 +42,7 @@ namespace RachaBrasil.Game
             CarBuild build = active ?? App.GetSandboxCar(App.Data.quickRace.carId);
             showcase = build.car;
             showcasePaint = build.PaintColor;
+            hoverShot = null;
         }
 
         public override void OnBack()
@@ -39,6 +58,7 @@ namespace RachaBrasil.Game
             float columnWidth = Mathf.Min(large ? 470f : 430f, safe.width * 0.42f);
 
             // Faixa do título: alta no computador; no celular, uma linha só, com o lema à direita.
+            hoverSeen = null;
             float bar = large ? 66f : 150f;
             UiSkin.Gradient(new Rect(0f, 0f, Ui.Width, bar), new Color(0.07f, 0.105f, 0.19f, 0.85f), new Color(0.03f, 0.05f, 0.10f, 0.92f), 0f);
             Ui.Flat(new Rect(0f, bar, Ui.Width, 2f), UiTheme.WithAlpha(UiTheme.Blue, 0.75f));
@@ -62,23 +82,25 @@ namespace RachaBrasil.Game
             float gap = large ? 8f : 10f;
 
             string careerLine = Profile == null
-                ? "Comece com " + Money(EconomyRules.StartingMoney) + " e um nacional velho"
-                : Money(Profile.money) + " · Degrau " + Career.CurrentTier + " — " + CareerEvents.TierName(Career.CurrentTier);
+                ? "Compre um nacional velho com " + Money(EconomyRules.StartingMoney) + " e encare 6 níveis de 8 etapas"
+                : Money(Profile.money) + " · Nível " + Career.CurrentLevel + " — " + CareerEvents.LevelName(Career.CurrentLevel);
             if (MenuButton(new Rect(left, y, columnWidth, height), Profile == null ? "CARREIRA" : "CONTINUAR CARREIRA", careerLine,
-                    ButtonKind.Primary, UiIcon.Trophy))
+                    ButtonKind.Primary, UiIcon.Trophy, "carreira"))
             {
-                if (Profile == null) App.Push(new NewCareerScreen());
-                else App.Push(new CareerHubScreen());
+                if (Profile != null) App.Push(new CareerHubScreen());
+                else if (!Settings.tutorialDone)
+                    App.Push(RaceScreen.ForTutorial(() => App.Replace(new NewCareerScreen()), "COMEÇAR A CARREIRA"));
+                else App.Push(new NewCareerScreen());
             }
 
             y += height + gap;
-            if (MenuButton(new Rect(left, y, columnWidth, height), "CORRIDA RÁPIDA", "Qualquer carro, qualquer pista, sem gastar nada",
-                    ButtonKind.Normal, UiIcon.Bolt))
+            if (MenuButton(new Rect(left, y, columnWidth, height), "CORRIDA RÁPIDA", "Escolha carro e pista e corra, sem gastar nada",
+                    ButtonKind.Normal, UiIcon.Bolt, "corrida"))
                 App.Push(new QuickRaceScreen());
 
             y += height + gap;
-            if (MenuButton(new Rect(left, y, columnWidth, height), "DINAMÔMETRO", "Monte o carro livremente e meça cv e kgfm",
-                    ButtonKind.Normal, UiIcon.Gauge))
+            if (MenuButton(new Rect(left, y, columnWidth, height), "DINAMÔMETRO", "Monte o carro na oficina livre e meça cv e kgfm",
+                    ButtonKind.Normal, UiIcon.Gauge, "dinamometro"))
             {
                 CarBuild build = App.GetSandboxCar(App.Data.quickRace.carId);
                 App.Push(new WorkshopScreen(build, null, "OFICINA LIVRE"));
@@ -86,13 +108,13 @@ namespace RachaBrasil.Game
             }
 
             y += height + gap;
-            if (MenuButton(new Rect(left, y, columnWidth, height), "MULTIPLAYER", "Desafios contra fantasmas · tempo real em breve",
-                    ButtonKind.Normal, UiIcon.People))
+            if (MenuButton(new Rect(left, y, columnWidth, height), "MULTIPLAYER", "Desafie o tempo de outros pilotos · ao vivo em breve",
+                    ButtonKind.Normal, UiIcon.People, "multiplayer"))
                 App.Push(new MultiplayerScreen());
 
             y += height + gap;
-            if (MenuButton(new Rect(left, y, columnWidth, height), "OPÇÕES", "Câmbio automático, botões de toque, som, save",
-                    ButtonKind.Normal, UiIcon.Gear))
+            if (MenuButton(new Rect(left, y, columnWidth, height), "OPÇÕES", "Câmbio automático, botões de toque, som e save",
+                    ButtonKind.Normal, UiIcon.Gear, "opcoes"))
                 App.Push(new SettingsScreen());
 
             float noteY = Ui.Height - (large ? 28f : 46f);
@@ -102,12 +124,10 @@ namespace RachaBrasil.Game
             float showWidth = Mathf.Min(safe.xMax - (large ? 20f : 28f), left + 1224f) - showX;
             if (showWidth > 260f && showcase != null)
             {
-                var panel = new Rect(showX, top, showWidth, large ? y + height - top : 380f);
-                Ui.Panel(panel);
-                UiSkin.Fill(new Rect(panel.x + 1f, panel.yMax - 96f, panel.width - 2f, 95f), new Color(0.02f, 0.035f, 0.075f, 0.85f),
-                    new Vector4(0f, 0f, UiSkin.Radius, UiSkin.Radius));
-                Ui.Flat(new Rect(panel.x + 1f, panel.yMax - 97f, panel.width - 2f, 1f), UiTheme.Line);
-                UiWidgets.DrawCar(Ui, new Rect(panel.x + 30f, panel.y + 40f, panel.width - 60f, panel.height - 150f), showcase, false, showcasePaint);
+                // O carro em si está estacionado no posto, na vaga da frente: aqui fica só a ficha dele.
+                float cardWidth = Mathf.Min(showWidth, 460f);
+                var panel = new Rect(showX + showWidth - cardWidth, noteY - (large ? 104f : 112f), cardWidth, 96f);
+                UiSkin.Glass(panel, UiSkin.Radius, 0.86f);
                 Ui.Label(new Rect(panel.x + 20f, panel.yMax - 90f, panel.width - 40f, 34f), showcase.NameWithYear, 24, UiTheme.Text);
                 Ui.Label(new Rect(panel.x + 20f, panel.yMax - 56f, panel.width - 40f, 22f), UiWidgets.FactoryLine(showcase), 14,
                     UiTheme.TextDim, TextAnchor.MiddleLeft, false);
@@ -117,7 +137,7 @@ namespace RachaBrasil.Game
 
                 if (Profile != null)
                 {
-                    Ui.Label(new Rect(panel.x, large ? noteY : panel.yMax + 12f, panel.width, 22f),
+                    Ui.Label(new Rect(panel.x, noteY, panel.width, 22f),
                         Profile.playerName + " · " + Profile.stats.wins + " vitórias em " + Profile.stats.races + " corridas", 14,
                         UiTheme.TextDim, TextAnchor.MiddleRight, false);
                 }
@@ -128,7 +148,8 @@ namespace RachaBrasil.Game
                 Ui.Label(new Rect(left, noteY - 26f, safe.width - 56f, 22f), "Aviso: " + App.LoadWarnings[0], 13, UiTheme.Orange,
                     TextAnchor.MiddleLeft, false);
 
-            Ui.Label(new Rect(left, noteY, 600f, 22f), (large ? "Protótipo · " : "Etapa 3 · protótipo com arte provisória · ") + BuildLabel(), 12, UiTheme.TextFaint,
+            hoverShot = hoverSeen;
+            Ui.Label(new Rect(left, noteY, 600f, 22f), (large ? "Protótipo · " : "Etapa 3 · protótipo com arte provisória · ") + BuildLabel(), 12, UiTheme.TextDim,
                 TextAnchor.MiddleLeft, false);
 
             if (!Application.isMobilePlatform && Application.platform != RuntimePlatform.WebGLPlayer)
@@ -165,8 +186,9 @@ namespace RachaBrasil.Game
             Application.Quit();
         }
 
-        private bool MenuButton(Rect rect, string title, string subtitle, ButtonKind kind, UiIcon icon)
+        private bool MenuButton(Rect rect, string title, string subtitle, ButtonKind kind, UiIcon icon, string shot)
         {
+            if (Ui.Hover(rect)) hoverSeen = shot;
             bool clicked = Ui.Button(rect, "", kind);
             bool primary = kind == ButtonKind.Primary;
             bool large = UiScale.Large;
@@ -188,6 +210,11 @@ namespace RachaBrasil.Game
         public override string MusicId
         {
             get { return RachaBrasil.Audio.MusicCatalog.Career; }
+        }
+
+        public override string BackdropShot
+        {
+            get { return "carreira"; }
         }
 
         private static readonly string[] Nicknames =
@@ -212,13 +239,14 @@ namespace RachaBrasil.Game
                 "primeiras inscrições — e mais nada.", 17, UiTheme.Text);
             y += 6f;
             Ui.Paragraph(inner.x, ref y, inner.width,
-                "Ganhe corridas para juntar dinheiro, prepare o carro na oficina e suba de degrau: de Rua até Lendas. " +
-                "Cada degrau libera pistas, adversários e carros melhores.", 16, UiTheme.TextDim);
+                "São 6 níveis, de Estreante a Lenda, com 8 etapas cada: 4 rachas de rua e 4 provas em pista tratada. " +
+                "O adversário anda parelho com o seu carro; o que sobe a cada etapa é a experiência do piloto. " +
+                "Vencer a final do nível libera o próximo e carros melhores.", 16, UiTheme.TextDim);
             y += 6f;
             Ui.Paragraph(inner.x, ref y, inner.width,
                 "Aqui tudo gasta: cada puxada desgasta as peças, e peça errada quebra. Motor quebrado só volta a correr " +
-                "depois do conserto. Nas pistas oficiais vale a categoria (DA, TA, DTR, TTR, DTS, TTS); na No Prep é livre " +
-                "e ainda dá para apostar.", 16, UiTheme.TextDim);
+                "depois do conserto. Nas pistas oficiais vale a categoria (DA, TA, DTR, TTR, DTS, TTS); na rua é livre.", 16,
+                UiTheme.TextDim);
 
             y += 18f;
             Ui.Label(new Rect(inner.x, y, 200f, 44f), "Apelido do piloto", 16, UiTheme.Text);
@@ -251,6 +279,11 @@ namespace RachaBrasil.Game
             get { return RachaBrasil.Audio.MusicCatalog.Settings; }
         }
 
+        public override string BackdropShot
+        {
+            get { return "opcoes"; }
+        }
+
         private float scroll;
 
         public override void OnHide()
@@ -278,6 +311,12 @@ namespace RachaBrasil.Game
             Note(ref y, w, "Mostra no painel o giro em que o seu carro sai melhor com o pneu daquela puxada.");
             settings.proTree = Ui.Toggle(new Rect(0f, y, w, 50f), "Pinheirinho Pro (os três amarelos juntos)", settings.proTree);
             Note(ref y, w, "Vale nas pistas oficiais. Na No Prep a largada é sempre na lanterna.");
+
+            Ui.Box(new Rect(0f, y, w, 60f), UiTheme.Panel);
+            Ui.Label(new Rect(14f, y, w - 260f, 60f), "Tutorial: uma corrida guiada, do burnout à chegada", 16, UiTheme.Text);
+            if (Ui.Button(new Rect(w - 230f, y + 8f, 220f, 44f), "VER O TUTORIAL", ButtonKind.Normal, true, 15, UiIcon.Flag))
+                App.Push(RaceScreen.ForTutorial(null, "VOLTAR ÀS OPÇÕES"));
+            y += 68f;
 
             Section(ref y, w, "SOM");
             Volume(y, w, "Volume dos efeitos", ref settings.sfxVolume);

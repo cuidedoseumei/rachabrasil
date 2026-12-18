@@ -22,6 +22,11 @@ namespace RachaBrasil.Game
             get { return RachaBrasil.Audio.MusicCatalog.QuickRace; }
         }
 
+        public override string BackdropShot
+        {
+            get { return "corrida"; }
+        }
+
         private static readonly CarPrep[] Preps =
         {
             CarPrep.Original, CarPrep.Mexido, CarPrep.AspiradoForte, CarPrep.TurboDeRua, CarPrep.TurboForte, CarPrep.Bolido
@@ -415,7 +420,8 @@ namespace RachaBrasil.Game
             Quick,
             Career,
             Challenge,
-            Tournament
+            Tournament,
+            Tutorial
         }
 
         private Kind kind;
@@ -423,6 +429,13 @@ namespace RachaBrasil.Game
         private CareerRace careerRace;
         private GhostChallenge challenge;
         private Action<RaceResult> onResult;
+
+        // Tutorial da primeira corrida: quem desenha e o que fazer ao terminar (ou pular).
+        private RaceTutorialCoach coach;
+        private Action onTutorialDone;
+        private string tutorialDoneLabel;
+        /// <summary>A corrida continua parada até este quadro (o Enter que fechou o cartão não vira "alinhar").</summary>
+        private int tutorialHoldUntilFrame;
 
         private RaceOutcome outcome;
         private bool resultHandled;
@@ -471,6 +484,22 @@ namespace RachaBrasil.Game
             return new RaceScreen { kind = Kind.Tournament, setupFactory = () => setup, onResult = onResult };
         }
 
+        /// <summary>
+        /// O tutorial de uma corrida só, antes da primeira carreira (ou pelas Opções). Ao terminar ou
+        /// pular, marca o tutorial como visto e chama <paramref name="onDone"/>.
+        /// </summary>
+        public static RaceScreen ForTutorial(Action onDone, string doneLabel)
+        {
+            var screen = new RaceScreen { kind = Kind.Tutorial, onTutorialDone = onDone, tutorialDoneLabel = doneLabel };
+            screen.setupFactory = () => RaceTutorial.CreateSetup(screen.App.Database, screen.App.NextSeed());
+            return screen;
+        }
+
+        private bool IsTutorial
+        {
+            get { return kind == Kind.Tutorial; }
+        }
+
         /// <summary>Corrida que vale: não dá para repetir, e largar no meio é perder.</summary>
         private bool OneShot
         {
@@ -512,6 +541,7 @@ namespace RachaBrasil.Game
         {
             if (!viewingLog) App.Race.StopRace();
             App.SetRaceComponentsActive(false);
+            App.Hud.hideInstruction = false;
         }
 
         private void StartRace()
@@ -525,6 +555,15 @@ namespace RachaBrasil.Game
             startError = null;
 
             RaceSetup setup = kind == Kind.Career ? careerRace.setup : setupFactory();
+            if (IsTutorial)
+            {
+                // Na primeira vez o tutorial começa pela apresentação; "de novo" vai direto ao burnout.
+                if (coach == null) coach = new RaceTutorialCoach();
+                else coach.Tutorial.Restart();
+                App.Hud.hideInstruction = true;
+                tutorialHoldUntilFrame = 0;
+            }
+
             if (!App.Race.StartRace(setup)) startError = App.Race.LastError ?? "Não foi possível começar a corrida.";
         }
 
@@ -535,7 +574,18 @@ namespace RachaBrasil.Game
             bool finished = Finished;
             App.RaceInput.drivingButtonsActive = !finished && !paused;
             App.RaceInput.resultButtonsActive = false;
-            App.Race.Paused = paused && !finished;
+            bool tutorialHold = false;
+            if (IsTutorial && !paused)
+            {
+                RaceTutorial tutorial = coach.Tutorial;
+                // Na dica da troca, apertar a troca (E ou o botão TROCA) já é continuar: a marcha entra
+                // neste mesmo quadro.
+                if (tutorial.Step == TutorialStep.ShiftTips && App.RaceInput.Frame.shiftUp) tutorial.Continue();
+                tutorial.Observe(Session);
+                tutorialHold = tutorial.WantsPause || Time.frameCount <= tutorialHoldUntilFrame;
+            }
+
+            App.Race.Paused = (paused || tutorialHold) && !finished;
 
             if (finished && !resultHandled) HandleResult();
             if (!OneShot && !paused && App.RaceInput.Frame.restart) StartRace();
@@ -561,6 +611,9 @@ namespace RachaBrasil.Game
 
                 case Kind.Tournament:
                     if (onResult != null) onResult(result);
+                    break;
+
+                case Kind.Tutorial:
                     break;
 
                 case Kind.Challenge:
@@ -620,21 +673,49 @@ namespace RachaBrasil.Game
         {
             if (startError != null) App.Back();
             else if (Finished && resultHandled) PrimaryAction();
+            else if (IsTutorial && !paused && coach.Tutorial.WantsPause) AnswerCard(RaceTutorialCoach.CardAnswer.Continue);
         }
 
         private void PrimaryAction()
         {
-            if (OneShot) Leave();
+            if (OneShot || IsTutorial) Leave();
             else StartRace();
         }
 
         private void Leave()
         {
             if (kind == Kind.Career && outcome != null) App.Replace(new PostRaceScreen(careerRace, outcome));
+            else if (IsTutorial) FinishTutorial();
             else App.Back();
         }
 
-        /// <summary>Largar a corrida no meio. Na carreira ela termina sem o jogador e conta como derrota (perde a aposta).</summary>
+        /// <summary>Fim do tutorial (terminado ou pulado): não aparece mais sozinho.</summary>
+        private void FinishTutorial()
+        {
+            App.Data.settings.tutorialDone = true;
+            App.MarkDirty();
+            if (onTutorialDone != null) onTutorialDone();
+            else App.Back();
+        }
+
+        /// <summary>Resposta a um cartão do tutorial (botão ou Enter).</summary>
+        private void AnswerCard(RaceTutorialCoach.CardAnswer answer)
+        {
+            if (answer == RaceTutorialCoach.CardAnswer.Skip)
+            {
+                FinishTutorial();
+                return;
+            }
+
+            if (answer != RaceTutorialCoach.CardAnswer.Continue) return;
+            RaceTutorial tutorial = coach.Tutorial;
+            if (tutorial.Step == TutorialStep.ShiftTips) App.Race.RequestShift();
+            tutorial.Continue();
+            // A corrida volta no quadro seguinte: o Enter (ou o toque) que fechou o cartão não vale na pista.
+            tutorialHoldUntilFrame = Time.frameCount + 1;
+        }
+
+        /// <summary>Largar a corrida no meio. Na carreira ela termina sem o jogador e conta como derrota.</summary>
         private void GiveUp()
         {
             paused = false;
@@ -675,6 +756,8 @@ namespace RachaBrasil.Game
                 return;
             }
 
+            if (IsTutorial) DrawTutorial(session);
+
             // Botão de pausa: abaixo das barras da esquerda, fora do caminho dos pedais.
             var pause = new Rect(Ui.Safe.x + 12f, 146f, UiScale.Pick(96f, 108f), UiScale.Pick(34f, 40f));
             Ui.Box(pause, new Color(0f, 0f, 0f, 0.5f));
@@ -682,6 +765,22 @@ namespace RachaBrasil.Game
             Ui.Icon(new Rect(pause.x + 10f, pause.y + (pause.height - 18f) * 0.5f, 18f, 18f), UiIcon.Pause, pauseColor);
             Ui.Shadowed(new Rect(pause.x + 34f, pause.y, pause.width - 38f, pause.height), "PAUSA", UiScale.Large ? 14 : 13, pauseColor);
             if (Ui.Clicked(pause)) paused = true;
+        }
+
+        private void DrawTutorial(DragRaceSession session)
+        {
+            RaceTutorialCoach.CardAnswer answer = coach.Draw(Ui, App.Hud, session, App.RaceInput.TouchUiVisible);
+            if (answer != RaceTutorialCoach.CardAnswer.None)
+            {
+                AnswerCard(answer);
+                return;
+            }
+
+            // Fora dos cartões, o pular fica no canto de cima à direita, longe dos pedais e do pinheirinho.
+            if (coach.Tutorial.WantsPause) return;
+            Rect safe = Ui.Safe;
+            var skip = new Rect(safe.xMax - 12f - 200f, Mathf.Max(safe.y, 0f) + 8f, 200f, UiScale.Pick(34f, 40f));
+            if (Ui.Button(skip, "PULAR TUTORIAL", ButtonKind.Quiet, true, 14, UiIcon.Exit)) FinishTutorial();
         }
 
         private void DrawStartError()
@@ -723,9 +822,15 @@ namespace RachaBrasil.Game
             }
 
             y += 54f;
-            if (Ui.Button(new Rect(inner.x, y, inner.width, 48f), career ? "DESISTIR DA CORRIDA" : "SAIR DA CORRIDA", ButtonKind.Danger, icon: UiIcon.Exit))
+            string exitLabel = IsTutorial ? "PULAR TUTORIAL" : (career ? "DESISTIR DA CORRIDA" : "SAIR DA CORRIDA");
+            if (Ui.Button(new Rect(inner.x, y, inner.width, 48f), exitLabel, IsTutorial ? ButtonKind.Normal : ButtonKind.Danger, icon: UiIcon.Exit))
             {
-                if (kind == Kind.Tournament)
+                if (IsTutorial)
+                {
+                    paused = false;
+                    FinishTutorial();
+                }
+                else if (kind == Kind.Tournament)
                 {
                     App.Confirm("Desistir?", "No evento a puxada vale uma vez só: desistir agora é ficar sem marca ou perder a bateria.",
                         "DESISTIR", GiveUp, ButtonKind.Danger);
@@ -734,7 +839,7 @@ namespace RachaBrasil.Game
                 {
                     App.Confirm("Desistir?",
                         "A inscrição e o combustível já foram pagos e não voltam. O carro fica sem piloto e a corrida termina como " +
-                        "estiver: se o adversário chegar, é derrota" + (careerRace.bet.amount > 0 ? " e a aposta vai junto." : "."),
+                        "estiver: se o adversário chegar, é derrota.",
                         "DESISTIR", GiveUp, ButtonKind.Danger);
                 }
                 else
@@ -746,6 +851,12 @@ namespace RachaBrasil.Game
 
         private void DrawResultButtons()
         {
+            if (IsTutorial)
+            {
+                DrawTutorialResultButtons();
+                return;
+            }
+
             if (UiScale.Large)
             {
                 DrawResultButtonsBeside();
@@ -836,6 +947,59 @@ namespace RachaBrasil.Game
                 Ui.Box(new Rect(x, y, w, height), new Color(0f, 0f, 0f, 0.78f));
                 Ui.Label(new Rect(x + 10f, y + 8f, w - 20f, height - 16f), resultNote, 14, resultNoteColor, TextAnchor.UpperLeft);
             }
+        }
+
+        /// <summary>
+        /// Fim do tutorial: começar a carreira (aceso), correr de novo e a papeleta, com o fecho do
+        /// tutorial numa caixa acesa. Na interface ampliada fica na coluna à direita do resultado.
+        /// </summary>
+        private void DrawTutorialResultButtons()
+        {
+            string summary = RaceTutorialCoach.Summary(Session);
+            string doneLabel = tutorialDoneLabel ?? "CONTINUAR";
+
+            if (UiScale.Large)
+            {
+                Rect safe = Ui.Safe;
+                Rect panel = ResultLayout.Panel(Ui.Width, Ui.Height, Mathf.Max(0f, safe.x), Mathf.Max(0f, Ui.Width - safe.xMax));
+                float x = panel.xMax + 12f;
+                float w = ResultLayout.SideButtonsWidth;
+                float y = panel.yMax - 72f;
+                var done = new Rect(x, y, w, 72f);
+                RaceTutorialCoach.Highlight(done);
+                if (Ui.Button(done, doneLabel, ButtonKind.Primary, true, 18, UiIcon.Play)) FinishTutorial();
+                y -= 66f;
+                if (Ui.Button(new Rect(x, y, w, 58f), "CORRER DE NOVO", ButtonKind.Normal, true, 17, UiIcon.Repeat)) StartRace();
+                y -= 66f;
+                if (Ui.Button(new Rect(x, y, w, 58f), "PAPELETA", ButtonKind.Normal, slip != null, 17, UiIcon.Flag)) OpenTimeSlip();
+
+                float height = Ui.RichTextHeight(summary.Replace("{", "").Replace("}", ""), 14, w - 24f, false) + 18f;
+                float top = Mathf.Max(panel.y, y - height - 8f);
+                coach.DrawSummary(Ui, new Rect(x, top, w, Mathf.Min(height, y - 8f - top)), summary);
+                return;
+            }
+
+            float cx = ResultLayout.PanelCenterX(Ui.Width);
+            const float rowY = 582f;
+            const float gap = 12f;
+            const float doneWidth = 300f;
+            const float againWidth = 220f;
+            const float slipWidth = 160f;
+            float total = doneWidth + againWidth + slipWidth + gap * 2f;
+            float bx = Mathf.Clamp(cx - total * 0.5f, 16f, Mathf.Max(16f, Ui.Width - 16f - total));
+
+            var doneRect = new Rect(bx, rowY, doneWidth, 56f);
+            RaceTutorialCoach.Highlight(doneRect);
+            if (Ui.Button(doneRect, doneLabel, ButtonKind.Primary, true, 19, UiIcon.Play)) FinishTutorial();
+            bx += doneWidth + gap;
+            if (Ui.Button(new Rect(bx, rowY, againWidth, 56f), "CORRER DE NOVO", ButtonKind.Normal, true, 16, UiIcon.Repeat)) StartRace();
+            bx += againWidth + gap;
+            if (Ui.Button(new Rect(bx, rowY, slipWidth, 56f), "PAPELETA", ButtonKind.Normal, slip != null, 16, UiIcon.Flag)) OpenTimeSlip();
+
+            const float noteWidth = 800f;
+            float noteHeight = Ui.RichTextHeight(summary.Replace("{", "").Replace("}", ""), 14, noteWidth - 24f, false) + 16f;
+            float noteY = rowY + 64f;
+            coach.DrawSummary(Ui, new Rect(cx - noteWidth * 0.5f, noteY, noteWidth, Mathf.Min(noteHeight, Ui.Height - 6f - noteY)), summary);
         }
 
         /// <summary>O datalogger é da injeção programável: com a original não há o que ler.</summary>
