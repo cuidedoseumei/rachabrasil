@@ -59,6 +59,12 @@ namespace RachaBrasil.Tests
                     Assert.LessOrEqual(listing.riskPerRun, UsedCarLot.MaxRiskPerRun + 1e-4f, label);
                     Assert.Greater(listing.repairCost, 0, label);
 
+                    // Aspirado não tem turbo para gastar: o grupo do turbo vem inteiro e não entra na revisão.
+                    if (!listing.build.HasTurbo)
+                        for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
+                            if (((PartSlot)i).Group() == PartGroup.Turbo)
+                                Assert.AreEqual(1f, listing.build.GetCondition((PartSlot)i), label + " " + (PartSlot)i);
+
                     CarBuild repaired = listing.build.Clone();
                     repaired.RepairAll();
                     Assert.AreEqual(listing.repairedTime, UsedCarLot.PredictTime(repaired, lot.track, lot.distance), 0.02f, label);
