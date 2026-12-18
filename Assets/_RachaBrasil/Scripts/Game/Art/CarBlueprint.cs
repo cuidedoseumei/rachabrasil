@@ -246,6 +246,9 @@ namespace RachaBrasil.Game
                 Register(UninhoBotaArt.Create());
                 Register(CiviczaoVtiArt.Create());
                 Register(LanceraoEvoArt.Create());
+                Register(ChevettinhoSrArt.Create());
+                Register(BrasilinhaArt.Create());
+                Register(CentoQuarentinhaArt.Create());
                 return byId;
             }
         }
