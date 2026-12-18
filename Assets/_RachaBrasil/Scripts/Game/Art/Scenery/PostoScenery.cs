@@ -290,6 +290,7 @@ namespace RachaBrasil.Game
                     SceneryArt.Px(length * 1.04f), SceneryArt.Px(0.34f), new Color32(0, 0, 0, 255), 0.55f), slot.x, slot.y + 0.02f,
                     SceneryOrder.RoadPaint + 2, new Vector2(0.5f, 0.5f));
                 shadow.glow = true;
+                Leaners(plan, k, i, slot, length, light);
                 // Fora da cobertura, alguns ficam de farol aceso.
                 if (lit && !Covered(slot.x, slot.y) && i % 2 == 1)
                 {
@@ -342,6 +343,81 @@ namespace RachaBrasil.Game
             new[] { NearPose.Idle, NearPose.Idle, NearPose.Film }
         };
 
+        private static readonly SidePose[][] SideTalk =
+        {
+            new[] { SidePose.Stand, SidePose.Gesture, SidePose.Stand },
+            new[] { SidePose.Crossed, SidePose.Gesture },
+            new[] { SidePose.Stand, SidePose.Point, SidePose.Gesture },
+            new[] { SidePose.Stand, SidePose.Phone, SidePose.Phone }
+        };
+
+        private static readonly SidePose[][] LeanTalk =
+        {
+            new[] { SidePose.Crossed, SidePose.Crossed, SidePose.Gesture },
+            new[] { SidePose.Crossed, SidePose.Phone },
+            new[] { SidePose.Stand, SidePose.Gesture, SidePose.Crossed }
+        };
+
+        /// <summary>Quem encosta em cada vaga: na frente do carro, na traseira e de costas na porta (deslocamento em m; NaN = ninguém).</summary>
+        private struct Lean
+        {
+            public bool nose;
+            public bool tail;
+            public float door;
+
+            public Lean(bool nose, bool tail, float door = float.NaN)
+            {
+                this.nose = nose;
+                this.tail = tail;
+                this.door = door;
+            }
+        }
+
+        // Na mesma ordem das vagas. O carro de destaque fica com a lateral livre.
+        private static readonly Lean[] Leans =
+        {
+            new Lean(true, false),
+            new Lean(true, false, -0.55f),
+            new Lean(false, true),
+            new Lean(true, false, 0.5f),
+            new Lean(false, true, -0.4f),
+            new Lean(true, false),
+            new Lean(false, true, 0.35f),
+            new Lean(false, true),
+            new Lean(true, false, 0.2f),
+            new Lean(false, false, -0.3f)
+        };
+
+        /// <summary>Gente encostada no carro: de lado no capô ou na traseira, de frente para a câmera com as costas na porta.</summary>
+        private static void Leaners(SceneryPlan plan, string k, int index, Slot slot, float length, Color32 light)
+        {
+            if (index >= Leans.Length) return;
+            Lean lean = Leans[index];
+            var dice = new SceneryArt.Dice(4100 + index * 17);
+            Color32 screen = plan.screenLight;
+            float y = slot.y - 0.06f;
+            for (int end = 0; end < 2; end++)
+            {
+                bool atNose = end == 0;
+                if (atNose ? !lean.nose : !lean.tail) continue;
+                // A ponta do carro onde a pessoa encosta; ela olha para fora.
+                bool right = atNose != slot.faceLeft;
+                float x = slot.x + (right ? 1f : -1f) * (length * 0.5f + 0.02f);
+                PersonLook look = PersonLook.Random(dice.Range(0, 100000)).Lit(light);
+                SidePose[] poses = look.prop == PersonProp.Phone ? LeanTalk[1] : LeanTalk[dice.Range(0, LeanTalk.Length)];
+                if (look.prop != PersonProp.Phone && poses == LeanTalk[1]) poses = LeanTalk[0];
+                look.prop = PersonProp.None;
+                SidePerson(plan, k + "encostado" + index + (atNose ? "f" : "t"), look, poses, screen, !right, true, x, y,
+                    dice.Range(0f, 40f));
+            }
+
+            if (float.IsNaN(lean.door)) return;
+            PersonLook doorLook = PersonLook.Random(dice.Range(0, 100000)).Lit(light);
+            doorLook.prop = PersonProp.None;
+            Person(plan, k + "porta" + index, doorLook, new[] { NearPose.Crossed, NearPose.Crossed, NearPose.HandsOnHips }, screen, true,
+                slot.x + lean.door, slot.y - 0.1f, dice.Range(0f, 40f));
+        }
+
         private static void People(SceneryPlan plan, string k, Color32 ambient, Color32 covered, bool night)
         {
             var dice = new SceneryArt.Dice(1989);
@@ -359,6 +435,18 @@ namespace RachaBrasil.Game
                     float y = circle.y + (front ? 0.24f : -0.3f) + dice.Range(-0.05f, 0.05f);
                     PersonLook look = PersonLook.Random(dice.Range(0, 100000)).Lit(light);
                     if (look.prop == PersonProp.Flag) look.prop = PersonProp.None;
+                    // Quem fecha a roda nas pontas aparece de lado, virado para o meio.
+                    bool rightEnd = circle.people >= 4 && i == circle.people - 1;
+                    bool leftEnd = circle.people >= 5 && i == circle.people - 2;
+                    if (rightEnd || leftEnd)
+                    {
+                        float reach = (circle.people - 1) / 4f * 0.7f + 0.62f;
+                        SidePose[] side = look.prop == PersonProp.Phone ? SideTalk[SideTalk.Length - 1] : SideTalk[dice.Range(0, SideTalk.Length - 1)];
+                        SidePerson(plan, k + "p" + (id++), look, side, screen, rightEnd, false, circle.x + (rightEnd ? reach : -reach),
+                            circle.y - 0.04f + dice.Range(-0.05f, 0.05f), dice.Range(0f, 40f));
+                        continue;
+                    }
+
                     NearPose[] poses = Talk[dice.Range(0, Talk.Length)];
                     if (look.prop != PersonProp.Phone) poses = Talk[dice.Range(0, Talk.Length - 1)];
                     Person(plan, k + "p" + (id++), look, poses, screen, front, x, y, dice.Range(0f, 40f));
@@ -401,6 +489,25 @@ namespace RachaBrasil.Game
                 frames[i] = () => PersonArt.DrawNear(look, pose, screen, front);
             }
 
+            AddPerson(plan, key, frames, x, y, phase);
+        }
+
+        /// <summary>Pessoa de perfil; com <paramref name="lean"/>, encostada no que está atrás dela.</summary>
+        private static void SidePerson(SceneryPlan plan, string key, PersonLook look, SidePose[] poses, Color32 screen, bool faceLeft,
+            bool lean, float x, float y, float phase)
+        {
+            var frames = new System.Func<PixelCanvas>[poses.Length];
+            for (int i = 0; i < poses.Length; i++)
+            {
+                SidePose pose = poses[i];
+                frames[i] = () => PersonArt.DrawSide(look, pose, screen, faceLeft, lean);
+            }
+
+            AddPerson(plan, key, frames, x, y, phase);
+        }
+
+        private static void AddPerson(SceneryPlan plan, string key, System.Func<PixelCanvas>[] frames, float x, float y, float phase)
+        {
             plan.props.Add(new SceneryProp
             {
                 key = key,
