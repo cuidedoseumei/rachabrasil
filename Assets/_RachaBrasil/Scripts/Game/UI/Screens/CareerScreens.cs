@@ -15,6 +15,11 @@ namespace RachaBrasil.Game
     /// </summary>
     public sealed class CareerHubScreen : GameScreen
     {
+        public override string MusicId
+        {
+            get { return RachaBrasil.Audio.MusicCatalog.Career; }
+        }
+
         private PerformanceSummary summary;
         private TrackData referenceTrack;
 

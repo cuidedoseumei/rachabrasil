@@ -47,6 +47,21 @@ namespace RachaBrasil.Game
             get { return false; }
         }
 
+        /// <summary>
+        /// A música desta tela (ver <see cref="RachaBrasil.Audio.MusicCatalog"/>). Null = a mesma da tela
+        /// de baixo: as telas de dentro de um menu (oficina, concessionária...) seguem a música dele.
+        /// </summary>
+        public virtual string MusicId
+        {
+            get { return null; }
+        }
+
+        /// <summary>Altura da música nesta tela, 0..1 (1 = normal). Só vale para a tela do topo.</summary>
+        public virtual float MusicLevel
+        {
+            get { return 1f; }
+        }
+
         /// <summary>A tela virou a do topo (entrou, ou a de cima foi fechada).</summary>
         public virtual void OnShow()
         {

@@ -15,6 +15,17 @@ namespace RachaBrasil.Game
     /// </summary>
     public sealed class DynoScreen : GameScreen
     {
+        public override string MusicId
+        {
+            get { return RachaBrasil.Audio.MusicCatalog.Dyno; }
+        }
+
+        /// <summary>Na puxada no rolo a música baixa, para o motor aparecer.</summary>
+        public override float MusicLevel
+        {
+            get { return App.Sound.DynoPulling ? 0.3f : 1f; }
+        }
+
         private const float SweepSeconds = 2.4f;
 
         private static readonly Color32 PlotBack = new Color32(14, 16, 22, 255);
