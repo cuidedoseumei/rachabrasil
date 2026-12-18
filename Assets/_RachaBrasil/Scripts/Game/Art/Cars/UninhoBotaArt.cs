@@ -19,6 +19,7 @@ namespace RachaBrasil.Game
         private static readonly Color32 Black = new Color32(24, 24, 28, 255);
         private static readonly Color32 BlackLight = new Color32(56, 56, 62, 255);
         private static readonly Color32 Band = new Color32(62, 64, 70, 255);
+        private static readonly Color32 BandLight = new Color32(160, 164, 172, 255);
         private static readonly Color32 Letter = new Color32(150, 154, 162, 255);
         private static readonly Color32 LampRed = new Color32(166, 20, 24, 255);
         private static readonly Color32 LampAmber = new Color32(240, 150, 40, 255);
@@ -46,11 +47,11 @@ namespace RachaBrasil.Game
             float length = front + 0.71f;
             float px = p.Pixel;
 
-            // Lataria: traseira quase em pé, teto alto e reto, para-brisa deitado e o capô
+            // Lataria: tampa traseira reta e quase em pé, teto alto e reto, para-brisa deitado e o capô
             // descendo forte até o bico baixo.
             p.Poly(c.Base,
-                0.04f, 0.40f, 0.037f, 0.58f, 0.05f, 0.85f, 0.073f, 1.03f, 0.20f, 1.29f, 0.30f, 1.39f,
-                0.42f, 1.43f, 2.04f, 1.39f, 2.12f, 1.34f, 2.63f, 1.00f, 3.10f, 0.84f, 3.53f, 0.71f,
+                0.04f, 0.40f, 0.037f, 0.58f, 0.06f, 0.90f, 0.10f, 1.25f, 0.12f, 1.36f, 0.16f, 1.41f,
+                0.24f, 1.43f, 0.42f, 1.43f, 2.04f, 1.39f, 2.12f, 1.34f, 2.63f, 1.00f, 3.10f, 0.84f, 3.53f, 0.71f,
                 3.60f, 0.66f, 3.62f, 0.52f, 3.60f, 0.40f, 3.40f, 0.30f, 0.60f, 0.27f, 0.20f, 0.33f);
             p.SealBody();
 
@@ -58,6 +59,10 @@ namespace RachaBrasil.Game
             p.Rect(c.Light, 0f, 0.80f, length, 0.955f);
             p.Rect(PlaceholderArt.Shade(c.Base, 0.90f), 0f, 0f, length, 0.62f);
             p.TopLight(c.Lighter, 0.70f);
+
+            // Vinco do ombro logo abaixo dos vidros.
+            p.Rect(c.Lighter, 0.10f, 0.90f, 3.20f, 0.90f + px);
+            p.Rect(c.Dark, 0.10f, 0.90f - px, 3.20f, 0.90f);
 
             // Vidros: o traseiro lateral grande, coluna do meio preta e o vidro da porta,
             // emoldurados de preto como no Uno.
@@ -80,18 +85,22 @@ namespace RachaBrasil.Game
             p.Rect(Black, 1.34f, 0.765f, 1.44f, 0.80f);
             p.Rect(LampAmber, 2.64f, 0.71f, 2.70f, 0.74f);
 
-            // Faixa cinza do 1.5R entre as rodas, com filete claro em cima e o letreiro.
-            p.Rect(Band, 0.88f, 0.37f, 2.62f, 0.53f);
+            // Faixa do 1.5R entre as rodas, com filete claro em cima e o letreiro: cinza-escura
+            // em carro claro, prata em carro escuro (como no Uno preto).
+            bool darkPaint = c.Base.r + c.Base.g + c.Base.b < 270;
+            Color32 band = darkPaint ? BandLight : Band;
+            Color32 letter = darkPaint ? Band : Letter;
+            p.Rect(band, 0.88f, 0.37f, 2.62f, 0.53f);
             p.Rect(Chrome, 0.88f, 0.53f, 2.62f, 0.53f + px);
-            p.Rect(Letter, 2.02f, 0.43f, 2.40f, 0.47f);
-            p.Rect(Band, 2.17f, 0.43f, 2.19f, 0.47f);
+            p.Rect(letter, 2.02f, 0.43f, 2.40f, 0.47f);
+            p.Rect(band, 2.17f, 0.43f, 2.19f, 0.47f);
 
             // Soleira preta de ponta a ponta.
             p.Rect(Black, 0f, 0f, length, 0.37f);
 
-            // Caixas de roda.
-            p.Ellipse(Well, rear, 0.28f, 0.34f, 0.33f);
-            p.Ellipse(Well, front, 0.28f, 0.34f, 0.30f);
+            // Caixas de roda justas no pneu, como no Uno.
+            p.Ellipse(Well, rear, 0.28f, 0.31f, 0.31f);
+            p.Ellipse(Well, front, 0.28f, 0.31f, 0.29f);
 
             // Lanterna traseira (âmbar em cima, vermelha embaixo) e pisca no canto da frente.
             p.Rect(LampAmber, 0.04f, 0.76f, 0.15f, 0.84f);

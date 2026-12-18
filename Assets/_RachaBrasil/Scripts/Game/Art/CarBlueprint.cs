@@ -52,6 +52,19 @@ namespace RachaBrasil.Game
         /// <summary>Roda de lado: (diâmetro do pneu em metros, slick, pixels por metro).</summary>
         public Func<float, bool, float, PixelCanvas> drawWheel;
 
+        /// <summary>
+        /// Roda que leva a cor do carro (ex.: miolo da calota pintado): (diâmetro, slick, pixels
+        /// por metro, cor da lataria). Quando existe, vale no lugar de <see cref="drawWheel"/>.
+        /// </summary>
+        public Func<float, bool, float, Color32, PixelCanvas> drawPaintedWheel;
+
+        /// <summary>Desenha a roda do carro, com a cor da lataria se a roda usar.</summary>
+        public PixelCanvas DrawWheel(float tireDiameterM, bool slick, float ppu, Color32 paint)
+        {
+            if (drawPaintedWheel != null) return drawPaintedWheel(tireDiameterM, slick, ppu, paint);
+            return drawWheel != null ? drawWheel(tireDiameterM, slick, ppu) : null;
+        }
+
         public float LengthM
         {
             get { return rearOverhangM + wheelbaseM + frontOverhangM; }

@@ -877,6 +877,9 @@ namespace RachaBrasil.Game
             string wheelKey = Mathf.RoundToInt(tireDiameter * 100f) + (slick ? "_slick" : "_rua");
             if (car.wheelSprite != null)
                 art.wheel = car.wheelSprite;
+            else if (blueprint != null && blueprint.drawPaintedWheel != null)
+                art.wheel = Cached("wheel_bp_" + blueprint.carId + "_" + wheelKey + "_" + paint.r + "_" + paint.g + "_" + paint.b,
+                    () => blueprint.DrawWheel(tireDiameter, slick, ppu, paint), ppu, new Vector2(0.5f, 0.5f));
             else if (blueprint != null && blueprint.drawWheel != null)
                 art.wheel = Cached("wheel_bp_" + blueprint.carId + "_" + wheelKey,
                     () => blueprint.drawWheel(tireDiameter, slick, ppu), ppu, new Vector2(0.5f, 0.5f));
