@@ -24,6 +24,11 @@ namespace RachaBrasil.Career
         public int prize;
         /// <summary>Habilidade do piloto adversário (0 = novato, 1 = profissional).</summary>
         public float rivalSkill;
+        /// <summary>
+        /// Folga do jogador: o carro do adversário é montado para um tempo previsto esta fração mais lento
+        /// que o do carro do jogador (grande no Estreante, quase nada na Lenda).
+        /// </summary>
+        public float playerEdge;
         /// <summary>Apelido do piloto adversário; o carro dele entra no nome ("Carol do Opalão").</summary>
         public string rivalNickname;
         /// <summary>Etapa de rua (pista No Prep): sem categoria, entra qualquer carro inteiro.</summary>
@@ -61,6 +66,10 @@ namespace RachaBrasil.Career
         private static readonly float[] LevelMoney = { 1f / 3f, 0.8f, 2f, 16f / 3f, 40f / 3f, 30f };
 
         /// <summary>Faixa de habilidade dos adversários de cada nível: a primeira etapa e a última.</summary>
+        // Folga do jogador (fração do tempo previsto) na primeira e na última etapa de cada nível.
+        private static readonly float[] EdgeFirst = { 0.080f, 0.060f, 0.045f, 0.030f, 0.020f, 0.010f };
+        private static readonly float[] EdgeLast = { 0.060f, 0.045f, 0.030f, 0.020f, 0.010f, 0.000f };
+
         private static readonly float[] SkillFirst = { 0.25f, 0.38f, 0.50f, 0.62f, 0.74f, 0.85f };
         private static readonly float[] SkillLast = { 0.40f, 0.53f, 0.65f, 0.77f, 0.88f, 0.97f };
 
@@ -100,6 +109,14 @@ namespace RachaBrasil.Career
         public static string LevelName(int level)
         {
             return LevelNames[ClampLevel(level) - 1];
+        }
+
+        /// <summary>Quanto o carro do adversário é mais lento que o do jogador, em fração do tempo previsto.</summary>
+        public static float PlayerEdge(int level, int stage)
+        {
+            int i = ClampLevel(level) - 1;
+            float t = (System.Math.Max(1, System.Math.Min(stage, StagesPerLevel)) - 1) / (float)(StagesPerLevel - 1);
+            return EdgeFirst[i] + (EdgeLast[i] - EdgeFirst[i]) * t;
         }
 
         /// <summary>Habilidade do adversário: sobe etapa a etapa dentro do nível e de um nível para o outro.</summary>
@@ -164,6 +181,7 @@ namespace RachaBrasil.Career
                 entryFee = Round(track.entryFeeBRL * money),
                 prize = Round(track.basePrizeBRL * money * StagePrize[stage - 1]),
                 rivalSkill = RivalSkill(level, stage),
+                playerEdge = PlayerEdge(level, stage),
                 rivalNickname = Nicknames[(level * 7 + stage * 11) % Nicknames.Length]
             };
             Describe(careerEvent, track);
