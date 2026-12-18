@@ -351,16 +351,27 @@ namespace RachaBrasil.Game
             if (length < 0.5f) return;
             float degrees = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
             Matrix4x4 saved = GUI.matrix;
-            GUIUtility.RotateAroundPivot(degrees, from);
+            RotateAround(degrees, from);
             UiSkin.Flat(new Rect(from.x, from.y - thickness * 0.5f, length, thickness), color);
             GUI.matrix = saved;
+        }
+
+        /// <summary>
+        /// Gira o que vier depois em volta de um ponto da tela virtual. O GUIUtility.RotateAroundPivot
+        /// erra o ponto quando a tela virtual está em escala (janela com altura diferente de 720).
+        /// </summary>
+        private static void RotateAround(float degrees, Vector2 pivot)
+        {
+            var at = new Vector3(pivot.x, pivot.y, 0f);
+            GUI.matrix = GUI.matrix * Matrix4x4.TRS(at, Quaternion.Euler(0f, 0f, degrees), Vector3.one) *
+                         Matrix4x4.TRS(-at, Quaternion.identity, Vector3.one);
         }
 
         private static void DrawRotated(Sprite sprite, Vector2 center, float width, float height, float radians, Color tint)
         {
             if (sprite == null || sprite.texture == null) return;
             Matrix4x4 saved = GUI.matrix;
-            GUIUtility.RotateAroundPivot(radians * Mathf.Rad2Deg, center);
+            RotateAround(radians * Mathf.Rad2Deg, center);
             DrawSprite(new Rect(center.x - width * 0.5f, center.y - height * 0.5f, width, height), sprite, tint, false);
             GUI.matrix = saved;
         }
@@ -369,7 +380,7 @@ namespace RachaBrasil.Game
         {
             if (texture == null) return;
             Matrix4x4 saved = GUI.matrix;
-            GUIUtility.RotateAroundPivot(radians * Mathf.Rad2Deg, center);
+            RotateAround(radians * Mathf.Rad2Deg, center);
             Color previous = GUI.color;
             GUI.color = tint;
             GUI.DrawTexture(new Rect(center.x - width * 0.5f, center.y - height * 0.5f, width, height), texture);
