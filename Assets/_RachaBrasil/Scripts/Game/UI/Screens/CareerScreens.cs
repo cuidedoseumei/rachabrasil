@@ -426,7 +426,9 @@ namespace RachaBrasil.Game
             Ui.Panel(rect);
             var preview = new Rect(rect.x + 8f, rect.y + 10f, 150f, rect.height - 20f);
             Ui.Box(preview, UiTheme.PanelDark);
-            UiWidgets.DrawCar(Ui, new Rect(preview.x + 6f, preview.y + 10f, preview.width - 12f, preview.height - 20f), listing.build);
+            // O cartão do usado é mais alto que o do novo: o desenho fica com a altura do cartão novo, no meio da caixa.
+            float carHeight = Mathf.Min(preview.height - 20f, 72f);
+            UiWidgets.DrawCar(Ui, new Rect(preview.x + 6f, preview.center.y - carHeight * 0.5f, preview.width - 12f, carHeight), listing.build);
 
             float x = preview.xMax + 12f;
             float width = rect.xMax - x - 166f;

@@ -47,10 +47,10 @@ namespace RachaBrasil.Game
             float length = front + 0.71f;
             float px = p.Pixel;
 
-            // Lataria: traseira quase em pé, teto alto e reto, para-brisa deitado e o capô
+            // Lataria: tampa traseira reta e quase em pé com o aerofólio na ponta do teto, teto alto e reto, para-brisa deitado e o capô
             // descendo forte até o bico baixo.
             p.Poly(c.Base,
-                0.04f, 0.40f, 0.037f, 0.58f, 0.05f, 0.85f, 0.073f, 1.03f, 0.20f, 1.29f, 0.30f, 1.39f,
+                0.04f, 0.40f, 0.037f, 0.58f, 0.06f, 0.90f, 0.10f, 1.25f, 0.115f, 1.40f, 0.13f, 1.425f,
                 0.42f, 1.43f, 2.04f, 1.39f, 2.12f, 1.34f, 2.63f, 1.00f, 3.10f, 0.84f, 3.53f, 0.71f,
                 3.60f, 0.66f, 3.62f, 0.52f, 3.60f, 0.40f, 3.40f, 0.30f, 0.60f, 0.27f, 0.20f, 0.33f);
             p.SealBody();
@@ -102,12 +102,21 @@ namespace RachaBrasil.Game
             p.Ellipse(Well, rear, 0.28f, 0.31f, 0.31f);
             p.Ellipse(Well, front, 0.28f, 0.31f, 0.29f);
 
+            // Tampa traseira cinza-escura do 1.5R, vista de lado como uma faixa ao longo da traseira.
+            p.Poly(Band, 0.037f, 0.60f, 0.06f, 0.90f, 0.10f, 1.25f, 0.115f, 1.40f, 0.17f, 1.40f,
+                0.155f, 1.25f, 0.115f, 0.90f, 0.09f, 0.62f);
+
             // Lanterna traseira (âmbar em cima, vermelha embaixo) e pisca no canto da frente.
             p.Rect(LampAmber, 0.04f, 0.76f, 0.15f, 0.84f);
             p.Rect(LampRed, 0.04f, 0.64f, 0.15f, 0.76f);
             p.Rect(LampAmber, 3.54f, 0.55f, 3.62f, 0.66f);
 
             p.ClipToBody();
+
+            // Aerofólio na ponta do teto, saindo um pouco para trás da tampa: quina viva, sem
+            // arredondado.
+            p.Poly(Band, 0.055f, 1.37f, 0.07f, 1.43f, 0.38f, 1.43f, 0.38f, 1.405f, 0.17f, 1.385f);
+            p.Rect(BlackLight, 0.055f, 1.37f, 0.17f, 1.37f + px);
 
             // Para-choques pretos de plástico.
             p.Poly(Black, 0f, 0.42f, 0f, 0.61f, 0.02f, 0.63f, 0.36f, 0.63f, 0.36f, 0.40f, 0.30f, 0.39f);

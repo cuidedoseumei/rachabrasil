@@ -77,7 +77,7 @@ namespace RachaBrasil.Game
             float gap = large ? 8f : 10f;
 
             string careerLine = Profile == null
-                ? "Compre um nacional velho com " + Money(EconomyRules.StartingMoney) + " e encare 6 níveis de 8 etapas"
+                ? "Compre um nacional velho com " + Money(EconomyRules.StartingMoney) + " e suba de nível"
                 : Money(Profile.money) + " · Nível " + Career.CurrentLevel + " — " + CareerEvents.LevelName(Career.CurrentLevel);
             if (MenuButton(new Rect(left, y, columnWidth, height), Profile == null ? "CARREIRA" : "CONTINUAR CARREIRA", careerLine,
                     ButtonKind.Primary, UiIcon.Trophy, "carreira"))
