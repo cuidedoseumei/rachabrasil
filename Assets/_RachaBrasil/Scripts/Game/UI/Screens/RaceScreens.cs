@@ -17,14 +17,14 @@ namespace RachaBrasil.Game
     /// </summary>
     public sealed class QuickRaceScreen : GameScreen
     {
-        public override string BackdropShot
-        {
-            get { return "corrida"; }
-        }
-
         public override string MusicId
         {
             get { return RachaBrasil.Audio.MusicCatalog.QuickRace; }
+        }
+
+        public override string BackdropShot
+        {
+            get { return "corrida"; }
         }
 
         private static readonly CarPrep[] Preps =

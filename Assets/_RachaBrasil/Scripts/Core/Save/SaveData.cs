@@ -73,6 +73,8 @@ namespace RachaBrasil.Save
     {
         /// <summary>Falso = ainda não começou uma carreira.</summary>
         public bool started;
+        /// <summary>Quando esta carreira foi gravada pela última vez (ISO 8601, UTC); vazio em save antigo.</summary>
+        public string lastPlayedUtc;
         public string playerName = "Piloto";
         public int money;
         public string activeCarInstanceId;
@@ -106,10 +108,10 @@ namespace RachaBrasil.Save
         public float sfxVolume = 0.8f;
         /// <summary>Volume do som ambiente (oficina, pista), 0..1.</summary>
         public float ambienceVolume = 0.6f;
-        /// <summary>O tutorial da primeira corrida já foi feito (ou pulado): não abre mais sozinho na carreira nova.</summary>
-        public bool tutorialDone;
         /// <summary>Volume da música, 0..1.</summary>
         public float musicVolume = 0.7f;
+        /// <summary>O tutorial da primeira corrida já foi feito (ou pulado): não abre mais sozinho na carreira nova.</summary>
+        public bool tutorialDone;
     }
 
     /// <summary>Últimas escolhas da Corrida Rápida, para a tela abrir como o jogador deixou.</summary>
@@ -142,7 +144,13 @@ namespace RachaBrasil.Save
 
         public int version = CurrentVersion;
         public string savedAtUtc;
+        /// <summary>A carreira em uso.</summary>
         public SavedCareer career = new SavedCareer();
+        /// <summary>
+        /// Outras carreiras guardadas (ver <see cref="CareerSlots"/>): quem começa uma carreira nova
+        /// não perde a anterior. Ausente em save antigo = nenhuma.
+        /// </summary>
+        public List<SavedCareer> shelvedCareers = new List<SavedCareer>();
         /// <summary>Carros do modo livre (Corrida Rápida e Dinamômetro): um acerto por modelo.</summary>
         public List<SavedCar> sandboxCars = new List<SavedCar>();
         public GameSettings settings = new GameSettings();

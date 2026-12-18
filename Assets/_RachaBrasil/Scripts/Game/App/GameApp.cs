@@ -323,8 +323,8 @@ namespace RachaBrasil.Game
                 top.Update(deltaTime);
             }
 
-            UpdateBackdrop(Top, deltaTime);
             UpdateMusic();
+            UpdateBackdrop(Top, deltaTime);
 
             StepBusy();
             if (dirty && Time.unscaledTime - dirtySince >= AutosaveDelaySec) SaveNow();
@@ -695,18 +695,66 @@ namespace RachaBrasil.Game
         public void SaveNow()
         {
             dirty = false;
-            Data.career = Profile != null ? SaveMapper.ToSaved(Profile) : new SavedCareer();
+            StoreActiveCareer();
             Data.sandboxCars.Clear();
             foreach (CarBuild build in sandboxCars.Values) Data.sandboxCars.Add(SaveMapper.ToSaved(build));
             if (!Saves.Save(Data)) Debug.LogWarning("[Racha Brasil] Não foi possível gravar o save: " + Saves.LastError);
         }
 
+        /// <summary>Passa a carreira em uso para o save em memória (ainda sem gravar no disco).</summary>
+        private void StoreActiveCareer()
+        {
+            Data.career = Profile != null ? SaveMapper.ToSaved(Profile) : new SavedCareer();
+            if (Profile != null)
+                Data.career.lastPlayedUtc = DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>
+        /// Começa uma carreira do zero. A que estava em uso não se perde: fica guardada com as
+        /// outras (ver <see cref="CareerSlots"/>) e dá para voltar a ela pela tela CARREIRAS.
+        /// </summary>
         public void StartNewCareer(string playerName)
         {
+            StoreActiveCareer();
+            CareerSlots.ShelveActive(Data);
             Profile = CareerManager.CreateNewProfile(playerName);
             Career = new CareerManager(Database, Profile);
             Network.SignIn(Profile.playerName, result => { });
             SaveNow();
+        }
+
+        /// <summary>
+        /// Troca para a carreira guardada na posição <paramref name="index"/>; a atual fica guardada.
+        /// Retorna falso, sem mudar nada, se ela não pôde ser lida.
+        /// </summary>
+        public bool SwitchCareer(int index)
+        {
+            if (index < 0 || index >= Data.shelvedCareers.Count) return false;
+            PlayerProfile loaded = SaveMapper.ToProfile(Data.shelvedCareers[index], Database, LoadWarnings);
+            if (loaded == null) return false;
+
+            StoreActiveCareer();
+            CareerSlots.Activate(Data, index);
+            Profile = loaded;
+            Career = new CareerManager(Database, Profile);
+            Network.SignIn(Profile.playerName, result => { });
+            SaveNow();
+            return true;
+        }
+
+        /// <summary>Apaga só a carreira em uso. As guardadas, o modo livre e as opções ficam.</summary>
+        public void DeleteActiveCareer()
+        {
+            Profile = null;
+            Career = null;
+            CareerSlots.DeleteActive(Data);
+            SaveNow();
+        }
+
+        /// <summary>Apaga só a carreira guardada na posição <paramref name="index"/>.</summary>
+        public void DeleteShelvedCareer(int index)
+        {
+            if (CareerSlots.DeleteShelved(Data, index)) SaveNow();
         }
 
         /// <summary>Apaga o save e volta o jogo ao estado de recém-instalado.</summary>

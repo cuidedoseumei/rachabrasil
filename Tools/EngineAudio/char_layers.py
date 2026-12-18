@@ -338,6 +338,379 @@ CHARS = {
             },
         },
     },
+
+    # ----------------------------------------------------------------- carros novos (2026-12-18)
+    # Brasília 1978: o boxer 1600 do Fusca com dupla carburação de fábrica (Solex 32 PDSIT, um de
+    # cada lado). Mesma ventoinha e capa de chapa (na Brasília, de perfil baixo, deitada atrás do
+    # motor: um pouco mais abafada), tuchos mecânicos e balancins.
+    "brasilinha_1600": {
+        "firing": {1: 0.0, 4: 0.25, 3: 0.5, 2: 0.75},
+        "fan": {"ratio": 1.66, "blades": 28, "db": (-25, -22, -20),
+                "shroud": [(340, 6.0), (680, 5.0), (1180, 4.0), (2000, 3.5)]},
+        "variants": {
+            "original": {
+                "valves": {"db": (-26, -29, -32), "tone": (3000, 5200)},
+                # dois Solex de corpo simples com filtro: sopro de admissão de cada lado, contido
+                "carbs": {"pairs": [(1, 2), (3, 4)], "runner_m": 0.36, "honk": 1.2, "hiss": 0.40,
+                          "hiss_lp": 3000, "db_load": (-26, -22, -21), "db_coast": (-42, -40, -38)},
+                "whistle": {"hz": (2300, 2550, 2850), "q": 14,
+                            "db_load": (-33, -27, -25), "db_coast": (-40, -36, -34)},
+            },
+            "esportivo": {
+                "valves": {"db": (-23, -26, -29), "tone": (3400, 6000)},
+                # dois Weber 40 de corpo duplo com cornetas, como no Fusca preparado
+                "carbs": {"pairs": [(1, 2), (3, 4)], "runner_m": 0.55, "honk": 3.5, "hiss": 0.18,
+                          "hiss_lp": 2500, "db_load": (-17, -13, -12), "db_coast": (-40, -38, -36)},
+                "lope": {"depth_load": 0.18, "depth_coast": 0.40, "miss": 0.55, "timing": 0.07},
+            },
+        },
+    },
+    # Fiasa 1.3 do 147 Rallye: comando no cabeçote por correia dentada, tuchos mecânicos de copo,
+    # Weber de corpo duplo de fábrica e ventoinha do radiador elétrica (fica de fora).
+    "cento_quarentinha_rallye": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        "belt": {"teeth": 20, "db": (-28, -26, -25), "noise": 0.5},
+        "variants": {
+            "original": {
+                "valves": {"db": (-31, -33, -35), "tone": (3200, 5600)},
+                # Weber de corpo duplo com filtro: mais ronco de admissão que o Uno de corpo simples
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.22, "honk": 1.0, "hiss": 0.50,
+                          "hiss_lp": 4000, "db_load": (-27, -24, -23), "db_coast": (-44, -42, -40)},
+            },
+            "esportivo": {
+                "valves": {"db": (-28, -30, -32), "tone": (3600, 6200)},
+                "carbs": {"pairs": [(1, 2), (3, 4)], "runner_m": 0.32, "honk": 2.8, "hiss": 0.30,
+                          "hiss_lp": 3800, "db_load": (-17, -12, -10), "db_coast": (-40, -38, -36)},
+                "lope": {"depth_load": 0.14, "depth_coast": 0.30, "miss": 0.45, "timing": 0.05},
+            },
+        },
+    },
+    # Chevette S/R 1.6: como o 1.4 do Tubarão (correia dentada, balancins, ventoinha mecânica na
+    # bomba d'água), com carburador de corpo duplo de fábrica.
+    "chevettinho_sr": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "fan": {"ratio": 1.1, "blades": 4, "db": (-30, -28, -27), "hp": 150.0, "lp": 1800.0,
+                "whine": 0.25, "shroud": [(600, 2.0)]},
+        "belt": {"teeth": 19, "db": (-31, -29, -28), "noise": 0.5},
+        "variants": {
+            "original": {
+                "valves": {"db": (-35, -37, -39), "tone": (2600, 4200)},
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.30, "honk": 1.0, "hiss": 0.45,
+                          "hiss_lp": 3500, "db_load": (-27, -24, -23), "db_coast": (-44, -42, -40)},
+            },
+            "esportivo": {
+                "valves": {"db": (-31, -33, -35), "tone": (3000, 5000)},
+                "carbs": {"pairs": [(1, 2), (3, 4)], "runner_m": 0.45, "honk": 3.0, "hiss": 0.22,
+                          "hiss_lp": 3000, "db_load": (-18, -14, -13), "db_coast": (-40, -38, -36)},
+                "lope": {"depth_load": 0.14, "depth_coast": 0.32, "miss": 0.45, "timing": 0.05},
+            },
+        },
+    },
+    # RS2: cinco cilindros 20V, comandos por correia dentada, tuchos hidráulicos, injeção com o ar
+    # vindo do intercooler, ventoinha elétrica. A turbina e a válvula de alívio o jogo toca à parte.
+    "audizao_rs_dois": {
+        "firing": {1: 0.0, 2: 0.2, 4: 0.4, 5: 0.6, 3: 0.8},
+        "soft_peak": True,
+        "belt": {"teeth": 22, "db": (-31, -29, -28), "noise": 0.5},
+        "variants": {
+            "original": {
+                "valves": {"db": (-37, -39, -41), "tone": (2400, 4400)},
+                "carbs": {"pairs": [(1, 2, 3, 4, 5)], "runner_m": 0.30, "honk": 0.3, "hiss": 0.55,
+                          "hiss_lp": 4500, "db_load": (-36, -32, -28), "db_coast": (-48, -46, -44)},
+            },
+            "esportivo": {
+                "valves": {"db": (-33, -35, -37), "tone": (2800, 5000)},
+                "carbs": {"pairs": [(1, 2, 3, 4, 5)], "runner_m": 0.30, "honk": 0.5, "hiss": 0.75,
+                          "hiss_lp": 5500, "db_load": (-27, -22, -17), "db_coast": (-44, -42, -40)},
+                "lope": {"depth_load": 0.08, "depth_coast": 0.18, "miss": 0.25, "timing": 0.025},
+            },
+        },
+    },
+    # Tempra Turbo: Fiasa 2.0 8V com correia dentada, tuchos mecânicos de copo, injeção Motronic com
+    # o ar vindo da turbina, ventoinha elétrica.
+    "temprao_turbo": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        "belt": {"teeth": 20, "db": (-30, -28, -27), "noise": 0.5},
+        "variants": {
+            "original": {
+                "valves": {"db": (-33, -35, -37), "tone": (2800, 4800)},
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.30, "honk": 0.3, "hiss": 0.55,
+                          "hiss_lp": 4200, "db_load": (-35, -31, -28), "db_coast": (-48, -46, -44)},
+            },
+            "esportivo": {
+                "valves": {"db": (-30, -32, -34), "tone": (3000, 5200)},
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.30, "honk": 0.5, "hiss": 0.75,
+                          "hiss_lp": 5200, "db_load": (-27, -22, -18), "db_coast": (-44, -42, -40)},
+                "lope": {"depth_load": 0.10, "depth_coast": 0.22, "miss": 0.30, "timing": 0.03},
+            },
+        },
+    },
+    # C20XE (Calibra e Astra GSi): DOHC 16V, correia dentada, tuchos hidráulicos, injeção multiponto
+    # com dutos longos, ventoinha elétrica.
+    "calibrao_16v": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        "belt": {"teeth": 20, "db": (-32, -30, -29), "noise": 0.5},
+        "variants": {
+            "original": {
+                "valves": {"db": (-37, -39, -41), "tone": (2400, 4400)},
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.36, "honk": 0.4, "hiss": 0.45,
+                          "hiss_lp": 3600, "db_load": (-33, -30, -28), "db_coast": (-46, -44, -42)},
+            },
+            "esportivo": {
+                "valves": {"db": (-32, -34, -36), "tone": (2800, 4800)},
+                "carbs": {"pairs": [(1,), (2,), (3,), (4,)], "runner_m": 0.34, "honk": 2.6,
+                          "hiss": 0.28, "hiss_lp": 3800, "db_load": (-18, -13, -11),
+                          "db_coast": (-40, -38, -36)},
+                "lope": {"depth_load": 0.12, "depth_coast": 0.28, "miss": 0.35, "timing": 0.04},
+            },
+        },
+    },
+    "astrao_gsi": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        "belt": {"teeth": 20, "db": (-32, -30, -29), "noise": 0.5},
+        "variants": {
+            "original": {
+                "valves": {"db": (-37, -39, -41), "tone": (2400, 4400)},
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.36, "honk": 0.5, "hiss": 0.45,
+                          "hiss_lp": 3600, "db_load": (-32, -29, -27), "db_coast": (-46, -44, -42)},
+            },
+            "esportivo": {
+                "valves": {"db": (-32, -34, -36), "tone": (2800, 4800)},
+                "carbs": {"pairs": [(1,), (2,), (3,), (4,)], "runner_m": 0.34, "honk": 2.6,
+                          "hiss": 0.28, "hiss_lp": 3800, "db_load": (-18, -13, -11),
+                          "db_coast": (-40, -38, -36)},
+                "lope": {"depth_load": 0.12, "depth_coast": 0.28, "miss": 0.35, "timing": 0.04},
+            },
+        },
+    },
+    # Corsa GSi: GM Família I 1.6 16V, correia dentada, tuchos hidráulicos, injeção multiponto.
+    "corsinha_gsi": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        "belt": {"teeth": 20, "db": (-31, -29, -28), "noise": 0.5},
+        "variants": {
+            "original": {
+                "valves": {"db": (-36, -38, -40), "tone": (2600, 4600)},
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.32, "honk": 0.4, "hiss": 0.50,
+                          "hiss_lp": 3800, "db_load": (-32, -29, -27), "db_coast": (-46, -44, -42)},
+            },
+            "esportivo": {
+                "valves": {"db": (-31, -33, -35), "tone": (3000, 5200)},
+                "carbs": {"pairs": [(1,), (2,), (3,), (4,)], "runner_m": 0.30, "honk": 2.6,
+                          "hiss": 0.30, "hiss_lp": 4200, "db_load": (-18, -13, -11),
+                          "db_coast": (-40, -38, -36)},
+                "lope": {"depth_load": 0.12, "depth_coast": 0.26, "miss": 0.35, "timing": 0.04},
+            },
+        },
+    },
+    # Omega 4.1: o 6 em linha do Opala com engrenagens de distribuição, tuchos hidráulicos e injeção
+    # multiponto (sem carburador), ventoinha viscosa grande na bomba d'água.
+    "omegao_cd": {
+        "firing": {1: 0.0, 5: 1 / 6, 3: 2 / 6, 6: 3 / 6, 2: 4 / 6, 4: 5 / 6},
+        "soft_peak": True,
+        "fan": {"ratio": 1.0, "blades": 7, "db": (-31, -29, -28), "hp": 120.0, "lp": 1600.0,
+                "whine": 0.25, "shroud": [(450, 2.0)]},
+        "gears": {"teeth": 20, "db": (-38, -36, -35), "noise": 0.9},
+        "variants": {
+            "original": {
+                "valves": {"db": (-40, -42, -44), "tone": (2200, 3800)},
+                "carbs": {"pairs": [(1, 2, 3, 4, 5, 6)], "runner_m": 0.42, "honk": 0.4, "hiss": 0.45,
+                          "hiss_lp": 3000, "db_load": (-33, -30, -29), "db_coast": (-46, -44, -42)},
+            },
+            "esportivo": {
+                "valves": {"db": (-30, -32, -34), "tone": (3000, 5200)},
+                "gears": {"db": (-31, -29, -28), "noise": 0.4},
+                # seis borboletas individuais com cornetas (injeção): ronco grave e limpo
+                "carbs": {"pairs": [(1,), (2,), (3,), (4,), (5,), (6,)], "runner_m": 0.44, "honk": 3.0,
+                          "hiss": 0.22, "hiss_lp": 3000, "db_load": (-18, -14, -13),
+                          "db_coast": (-40, -38, -36)},
+                "lope": {"depth_load": 0.12, "depth_coast": 0.28, "miss": 0.40, "timing": 0.04},
+            },
+        },
+    },
+    # Gol GTI 16V: VW 2.0 16V (ABF), correia dentada, tuchos hidráulicos, injeção multiponto.
+    "golzera_bola_gti": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        "belt": {"teeth": 20, "db": (-31, -29, -28), "noise": 0.5},
+        "variants": {
+            "original": {
+                "valves": {"db": (-36, -38, -40), "tone": (2500, 4500)},
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.40, "honk": 0.5, "hiss": 0.45,
+                          "hiss_lp": 3400, "db_load": (-32, -29, -27), "db_coast": (-46, -44, -42)},
+            },
+            "esportivo": {
+                "valves": {"db": (-31, -33, -35), "tone": (2900, 5000)},
+                "carbs": {"pairs": [(1,), (2,), (3,), (4,)], "runner_m": 0.36, "honk": 2.6,
+                          "hiss": 0.28, "hiss_lp": 3600, "db_load": (-18, -13, -11),
+                          "db_coast": (-40, -38, -36)},
+                "lope": {"depth_load": 0.12, "depth_coast": 0.28, "miss": 0.35, "timing": 0.04},
+            },
+        },
+    },
+    # Golf GTI 1.8T: 20V (5 válvulas por cilindro), correia dentada, tuchos hidráulicos, injeção com
+    # o ar vindo da turbina e do intercooler, ventoinha elétrica.
+    "golfao_gti": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        "belt": {"teeth": 20, "db": (-32, -30, -29), "noise": 0.5},
+        "variants": {
+            "original": {
+                "valves": {"db": (-37, -39, -41), "tone": (2600, 4600)},
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.30, "honk": 0.3, "hiss": 0.55,
+                          "hiss_lp": 4500, "db_load": (-36, -32, -28), "db_coast": (-48, -46, -44)},
+            },
+            "esportivo": {
+                "valves": {"db": (-33, -35, -37), "tone": (3000, 5200)},
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.30, "honk": 0.5, "hiss": 0.75,
+                          "hiss_lp": 5500, "db_load": (-27, -22, -17), "db_coast": (-44, -42, -40)},
+                "lope": {"depth_load": 0.08, "depth_coast": 0.18, "miss": 0.25, "timing": 0.025},
+            },
+        },
+    },
+    # Marea Turbo: cinco cilindros 20V, correia dentada, tuchos hidráulicos, injeção com o ar da
+    # turbina, ventoinha elétrica.
+    "mareao_turbo": {
+        "firing": {1: 0.0, 2: 0.2, 4: 0.4, 5: 0.6, 3: 0.8},
+        "soft_peak": True,
+        "belt": {"teeth": 22, "db": (-31, -29, -28), "noise": 0.5},
+        "variants": {
+            "original": {
+                "valves": {"db": (-37, -39, -41), "tone": (2400, 4400)},
+                "carbs": {"pairs": [(1, 2, 3, 4, 5)], "runner_m": 0.30, "honk": 0.3, "hiss": 0.55,
+                          "hiss_lp": 4300, "db_load": (-36, -32, -28), "db_coast": (-48, -46, -44)},
+            },
+            "esportivo": {
+                "valves": {"db": (-33, -35, -37), "tone": (2800, 5000)},
+                "carbs": {"pairs": [(1, 2, 3, 4, 5)], "runner_m": 0.30, "honk": 0.5, "hiss": 0.75,
+                          "hiss_lp": 5400, "db_load": (-27, -22, -17), "db_coast": (-44, -42, -40)},
+                "lope": {"depth_load": 0.10, "depth_coast": 0.22, "miss": 0.30, "timing": 0.03},
+            },
+        },
+    },
+    # Civic Si (K20Z3): comandos por corrente (mais chiado que zumbido), balancins com regulagem,
+    # injeção multiponto que "abre" no i-VTEC (faixa de 7000 rpm), ventoinha elétrica.
+    "civiczao_si": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        "chain": {"teeth": 18, "db": (-33, -31, -29), "noise": 0.8},
+        "variants": {
+            "original": {
+                "valves": {"db": (-35, -37, -37), "tone": (3000, 5400)},
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.38, "honk": 0.8, "hiss": 0.40,
+                          "hiss_lp": 4200, "db_load": (-34, -31, -21), "db_coast": (-46, -44, -40)},
+            },
+            "esportivo": {
+                "valves": {"db": (-31, -33, -33), "tone": (3400, 6000)},
+                "carbs": {"pairs": [(1,), (2,), (3,), (4,)], "runner_m": 0.32, "honk": 2.6,
+                          "hiss": 0.30, "hiss_lp": 4500, "db_load": (-20, -16, -9),
+                          "db_coast": (-40, -38, -34)},
+                "lope": {"depth_load": 0.10, "depth_coast": 0.22, "miss": 0.30, "timing": 0.03},
+            },
+        },
+    },
+    # Corolla 1ZZ-FE: corrente de comando, tuchos de copo sem regulagem (quieto), injeção.
+    "corollao_xei": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        "chain": {"teeth": 18, "db": (-36, -34, -32), "noise": 0.8},
+        "variants": {
+            "original": {
+                "valves": {"db": (-39, -41, -43), "tone": (2400, 4200)},
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.40, "honk": 0.3, "hiss": 0.45,
+                          "hiss_lp": 3400, "db_load": (-35, -32, -30), "db_coast": (-48, -46, -44)},
+            },
+            "esportivo": {
+                "valves": {"db": (-33, -35, -37), "tone": (2800, 4800)},
+                "carbs": {"pairs": [(1,), (2,), (3,), (4,)], "runner_m": 0.36, "honk": 2.4,
+                          "hiss": 0.28, "hiss_lp": 3600, "db_load": (-19, -14, -12),
+                          "db_coast": (-40, -38, -36)},
+                "lope": {"depth_load": 0.10, "depth_coast": 0.22, "miss": 0.30, "timing": 0.03},
+            },
+        },
+    },
+    # Duster F4R: correia dentada, tuchos hidráulicos, injeção, ventoinha elétrica.
+    "dusterzao_4x4": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        "belt": {"teeth": 20, "db": (-31, -29, -28), "noise": 0.5},
+        "variants": {
+            "original": {
+                "valves": {"db": (-37, -39, -41), "tone": (2400, 4200)},
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.42, "honk": 0.4, "hiss": 0.45,
+                          "hiss_lp": 3200, "db_load": (-33, -30, -29), "db_coast": (-46, -44, -42)},
+            },
+            "esportivo": {
+                "valves": {"db": (-32, -34, -36), "tone": (2800, 4800)},
+                "carbs": {"pairs": [(1,), (2,), (3,), (4,)], "runner_m": 0.38, "honk": 2.6,
+                          "hiss": 0.28, "hiss_lp": 3400, "db_load": (-18, -13, -12),
+                          "db_coast": (-40, -38, -36)},
+                "lope": {"depth_load": 0.12, "depth_coast": 0.26, "miss": 0.35, "timing": 0.04},
+            },
+        },
+    },
+    # Etios NR 1.5: corrente de comando, tuchos de copo, injeção, ventoinha elétrica.
+    "etiozinho": {
+        "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+        "soft_peak": True,
+        "chain": {"teeth": 18, "db": (-35, -33, -31), "noise": 0.8},
+        "variants": {
+            "original": {
+                "valves": {"db": (-38, -40, -42), "tone": (2600, 4600)},
+                "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.34, "honk": 0.3, "hiss": 0.50,
+                          "hiss_lp": 3800, "db_load": (-34, -31, -29), "db_coast": (-48, -46, -44)},
+            },
+            "esportivo": {
+                "valves": {"db": (-33, -35, -37), "tone": (3000, 5200)},
+                "carbs": {"pairs": [(1,), (2,), (3,), (4,)], "runner_m": 0.32, "honk": 2.4,
+                          "hiss": 0.30, "hiss_lp": 4000, "db_load": (-19, -14, -12),
+                          "db_coast": (-40, -38, -36)},
+                "lope": {"depth_load": 0.10, "depth_coast": 0.22, "miss": 0.30, "timing": 0.03},
+            },
+        },
+    },
+    # 1.0 TSI (up! e Virtus): três cilindros com correia dentada, tuchos hidráulicos, injeção direta
+    # (o tique metálico dos bicos de alta pressão, mais agudo que válvula) e o ar vindo da turbina.
+    "upzinho_tsi": {
+        "firing": {1: 0.0, 2: 1 / 3, 3: 2 / 3},
+        "soft_peak": True,
+        "belt": {"teeth": 20, "db": (-31, -29, -28), "noise": 0.5},
+        "variants": {
+            "original": {
+                "valves": {"db": (-31, -34, -37), "tone": (3800, 6400)},
+                "carbs": {"pairs": [(1, 2, 3)], "runner_m": 0.26, "honk": 0.3, "hiss": 0.55,
+                          "hiss_lp": 4500, "db_load": (-35, -31, -28), "db_coast": (-48, -46, -44)},
+            },
+            "esportivo": {
+                "valves": {"db": (-29, -32, -35), "tone": (4000, 6600)},
+                "carbs": {"pairs": [(1, 2, 3)], "runner_m": 0.26, "honk": 0.5, "hiss": 0.75,
+                          "hiss_lp": 5500, "db_load": (-27, -22, -18), "db_coast": (-44, -42, -40)},
+                "lope": {"depth_load": 0.06, "depth_coast": 0.14, "miss": 0.20, "timing": 0.02},
+            },
+        },
+    },
+    "virtusao_tsi": {
+        "firing": {1: 0.0, 2: 1 / 3, 3: 2 / 3},
+        "soft_peak": True,
+        "belt": {"teeth": 20, "db": (-32, -30, -29), "noise": 0.5},
+        "variants": {
+            "original": {
+                "valves": {"db": (-32, -35, -38), "tone": (3800, 6400)},
+                "carbs": {"pairs": [(1, 2, 3)], "runner_m": 0.26, "honk": 0.3, "hiss": 0.55,
+                          "hiss_lp": 4500, "db_load": (-36, -32, -29), "db_coast": (-48, -46, -44)},
+            },
+            "esportivo": {
+                "valves": {"db": (-30, -33, -36), "tone": (4000, 6600)},
+                "carbs": {"pairs": [(1, 2, 3)], "runner_m": 0.26, "honk": 0.5, "hiss": 0.75,
+                          "hiss_lp": 5500, "db_load": (-27, -22, -18), "db_coast": (-44, -42, -40)},
+                "lope": {"depth_load": 0.06, "depth_coast": 0.14, "miss": 0.20, "timing": 0.02},
+            },
+        },
+    },
 }
 
 

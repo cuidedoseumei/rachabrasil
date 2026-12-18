@@ -77,6 +77,8 @@ namespace RachaBrasil.Save
             // if (data.version == 1) { ...converter...; data.version = 2; }
 
             if (data.career == null) data.career = new SavedCareer();
+            if (data.shelvedCareers == null) data.shelvedCareers = new System.Collections.Generic.List<SavedCareer>();
+            data.shelvedCareers.RemoveAll(c => c == null || !c.started);
             if (data.sandboxCars == null) data.sandboxCars = new System.Collections.Generic.List<SavedCar>();
             if (data.settings == null) data.settings = new GameSettings();
             if (data.quickRace == null) data.quickRace = new SavedQuickRace();

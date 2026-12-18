@@ -208,6 +208,289 @@ CARS = {
                           "extractor": {1: 0.12, 2: 0.12, 3: 0.12, 4: 0.12}},
         },
     },
+
+    # ----------------------------------------------------------------- carros novos (2026-12-18)
+    # VW 1600 a ar da Brasília 1978: o mesmo boxer do Fusca (1-4-3-2), mas com dupla carburação de
+    # fábrica (um Solex 32 de cada lado, coletores curtos) e o silencioso transversal atrás do motor.
+    # Escape de fábrica igual ao do Fusca; admissão mais curta e mais presente. No esportivo, o
+    # mesmo "cachimbo" direto do Fusca preparado.
+    "brasilinha_1600": {
+        "firing": [(1, 0.0), (4, 0.25), (3, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.34, 2: 0.36, 3: 0.62, 4: 0.60},
+        "extractor": {1: 0.30, 2: 0.32, 3: 0.48, 4: 0.46},
+        "intake": {1: 0.30, 2: 0.30, 3: 0.30, 4: 0.30},
+        "vibration": (0.10, 0.12),
+        "variants": {
+            "original": {"straight": 1.30, "muffler": (0.05, 0.065, 0.08, 0.095), "muffler_beta": -0.27},
+            "esportivo": {"straight": 0.55, "muffler": (0.04, 0.05), "muffler_beta": -0.06},
+        },
+    },
+    # Fiasa 1.3 do 147 Rallye 1980: 4 em linha transversal (1-3-4-2), coletor de ferro 4 em 1 curto,
+    # carro curtíssimo (cano curto até o silencioso) e Weber de corpo duplo. Mais seco e "zumbidor"
+    # que o Sevel do Uno. No esportivo, coletor 4-2-1 e abafador direto.
+    "cento_quarentinha_rallye": {
+        "firing": [(1, 0.0), (3, 0.25), (4, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.26, 2: 0.20, 3: 0.20, 4: 0.26},
+        "extractor": {1: 0.08, 2: 0.05, 3: 0.05, 4: 0.08},
+        "intake": {1: 0.18, 2: 0.15, 3: 0.15, 4: 0.18},
+        "vibration": (0.07, 0.09),
+        "variants": {
+            "original": {"straight": 1.8, "muffler": (0.045, 0.06, 0.075, 0.095), "muffler_beta": -0.27},
+            "esportivo": {"straight": 1.5, "muffler": (0.04, 0.05), "muffler_beta": -0.05,
+                          "exhaust": {1: 0.52, 2: 0.50, 3: 0.50, 4: 0.52},
+                          "extractor": {1: 0.34, 2: 0.34, 3: 0.34, 4: 0.34}},
+        },
+    },
+    # GM 1.6 do Chevette S/R 1981: o mesmo motor do Chevette 1.4, maior (1-3-4-2), com carburador
+    # de corpo duplo e escape de saída esportiva (menos abafado que o do Tubarão). No esportivo,
+    # coletor 4-2-1 dimensionado e abafador direto.
+    "chevettinho_sr": {
+        "firing": [(1, 0.0), (3, 0.25), (4, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.34, 2: 0.26, 3: 0.26, 4: 0.34},
+        "extractor": {1: 0.12, 2: 0.07, 3: 0.07, 4: 0.12},
+        "intake": {1: 0.28, 2: 0.24, 3: 0.24, 4: 0.28},
+        "vibration": (0.05, 0.06),
+        "variants": {
+            "original": {"straight": 2.7, "muffler": (0.06, 0.08, 0.10), "muffler_beta": -0.24},
+            "esportivo": {"straight": 2.4, "muffler": (0.05, 0.07), "muffler_beta": -0.07,
+                          "exhaust": {1: 0.72, 2: 0.70, 3: 0.70, 4: 0.72},
+                          "extractor": {1: 0.40, 2: 0.40, 3: 0.40, 4: 0.40}},
+        },
+    },
+    # Audi/Porsche 2.2 20V turbo de cinco cilindros (RS2 1994): ordem 1-2-4-5-3, explode a cada 144°.
+    # O intervalo ímpar é o "warble" do cinco cilindros. Coletor de ferro 5 em 1 curto direto na
+    # turbina KKK (abafa os pulsos), escape longo de perua até o silencioso traseiro grande. No
+    # esportivo, coletor tubular de tubos iguais e escape de 3" direto.
+    "audizao_rs_dois": {
+        "firing": [(1, 0.0), (2, 0.2), (4, 0.4), (5, 0.6), (3, 0.8)],
+        "exhaust": {1: 0.30, 2: 0.24, 3: 0.20, 4: 0.24, 5: 0.30},
+        "extractor": {1: 0.08, 2: 0.08, 3: 0.08, 4: 0.08, 5: 0.08},
+        "intake": {1: 0.32, 2: 0.30, 3: 0.28, 4: 0.30, 5: 0.32},
+        "vibration": (0.05, 0.06),
+        "variants": {
+            "original": {"straight": 3.4, "muffler": (0.06, 0.08, 0.10, 0.12, 0.14), "muffler_beta": -0.31},
+            "esportivo": {"straight": 3.0, "muffler": (0.05, 0.07), "muffler_beta": -0.07,
+                          "exhaust": {1: 0.60, 2: 0.58, 3: 0.58, 4: 0.58, 5: 0.60},
+                          "extractor": {1: 0.12, 2: 0.12, 3: 0.12, 4: 0.12, 5: 0.12}},
+        },
+    },
+    # Fiasa 2.0 8V turbo do Tempra Turbo 1994: 4 em linha transversal (1-3-4-2), coletor de ferro
+    # curto direto na Garrett T3, que abafa o escape. Admissão vinda do intercooler. No esportivo,
+    # coletor tubular, turbina maior e escape de 2,5" direto.
+    "temprao_turbo": {
+        "firing": [(1, 0.0), (3, 0.25), (4, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.28, 2: 0.22, 3: 0.22, 4: 0.28},
+        "extractor": {1: 0.08, 2: 0.08, 3: 0.08, 4: 0.08},
+        "intake": {1: 0.32, 2: 0.30, 3: 0.30, 4: 0.32},
+        "vibration": (0.06, 0.07),
+        "variants": {
+            "original": {"straight": 3.0, "muffler": (0.06, 0.08, 0.10, 0.12, 0.14), "muffler_beta": -0.32},
+            "esportivo": {"straight": 2.7, "muffler": (0.05, 0.07), "muffler_beta": -0.07,
+                          "exhaust": {1: 0.54, 2: 0.52, 3: 0.52, 4: 0.54},
+                          "extractor": {1: 0.12, 2: 0.12, 3: 0.12, 4: 0.12}},
+        },
+    },
+    # Opel C20XE 2.0 16V do Calibra 1994: 4 em linha transversal (1-3-4-2), coletor de escape de aço
+    # 4-2-1 de fábrica, admissão de dutos longos e iguais (injeção). Cupê com escape longo e silencioso
+    # grande. No esportivo, coletor 4-2-1 longo e abafador direto (o "Red Top" preparado).
+    "calibrao_16v": {
+        "firing": [(1, 0.0), (3, 0.25), (4, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.44, 2: 0.42, 3: 0.42, 4: 0.44},
+        "extractor": {1: 0.30, 2: 0.30, 3: 0.30, 4: 0.30},
+        "intake": {1: 0.36, 2: 0.36, 3: 0.36, 4: 0.36},
+        "vibration": (0.05, 0.06),
+        "variants": {
+            "original": {"straight": 3.1, "muffler": (0.06, 0.08, 0.10, 0.12), "muffler_beta": -0.29},
+            "esportivo": {"straight": 2.5, "muffler": (0.05, 0.065), "muffler_beta": -0.05,
+                          "exhaust": {1: 0.68, 2: 0.66, 3: 0.66, 4: 0.68},
+                          "extractor": {1: 0.46, 2: 0.46, 3: 0.46, 4: 0.46}},
+        },
+    },
+    # O mesmo C20XE no Astra GSi 1995: hatch mais curto (cano um pouco mais curto até o silencioso),
+    # e o escape de fábrica do GSi é menos abafado que o do Calibra.
+    "astrao_gsi": {
+        "firing": [(1, 0.0), (3, 0.25), (4, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.44, 2: 0.42, 3: 0.42, 4: 0.44},
+        "extractor": {1: 0.30, 2: 0.30, 3: 0.30, 4: 0.30},
+        "intake": {1: 0.36, 2: 0.36, 3: 0.36, 4: 0.36},
+        "vibration": (0.05, 0.06),
+        "variants": {
+            "original": {"straight": 2.8, "muffler": (0.06, 0.08, 0.10), "muffler_beta": -0.26},
+            "esportivo": {"straight": 2.3, "muffler": (0.05, 0.065), "muffler_beta": -0.05,
+                          "exhaust": {1: 0.68, 2: 0.66, 3: 0.66, 4: 0.68},
+                          "extractor": {1: 0.46, 2: 0.46, 3: 0.46, 4: 0.46}},
+        },
+    },
+    # GM Família I 1.6 16V do Corsa GSi 1995: pequeno e de giro alto (1-3-4-2), coletor 4-2-1 curto
+    # de fábrica, injeção multiponto, carro pequeno. No esportivo, 4-2-1 longo e abafador direto.
+    "corsinha_gsi": {
+        "firing": [(1, 0.0), (3, 0.25), (4, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.38, 2: 0.36, 3: 0.36, 4: 0.38},
+        "extractor": {1: 0.24, 2: 0.24, 3: 0.24, 4: 0.24},
+        "intake": {1: 0.32, 2: 0.32, 3: 0.32, 4: 0.32},
+        "vibration": (0.05, 0.06),
+        "variants": {
+            "original": {"straight": 2.4, "muffler": (0.05, 0.07, 0.09), "muffler_beta": -0.26},
+            "esportivo": {"straight": 2.0, "muffler": (0.045, 0.06), "muffler_beta": -0.05,
+                          "exhaust": {1: 0.60, 2: 0.58, 3: 0.58, 4: 0.60},
+                          "extractor": {1: 0.42, 2: 0.42, 3: 0.42, 4: 0.42}},
+        },
+    },
+    # GM 4.1 seis em linha do Omega CD 1995: o bloco do Opala (1-5-3-6-2-4), com injeção multiponto
+    # (dutos longos e iguais, sem carburador no meio), coletor de escape em tronco e escape de sedã de
+    # luxo, longo e bem abafado. No esportivo, coletor 6 em 1 de primários longos e abafador direto.
+    "omegao_cd": {
+        "firing": [(1, 0.0), (5, 1 / 6), (3, 2 / 6), (6, 3 / 6), (2, 4 / 6), (4, 5 / 6)],
+        "exhaust": {1: 0.46, 2: 0.30, 3: 0.14, 4: 0.14, 5: 0.30, 6: 0.46},
+        "extractor": {1: 0.12, 2: 0.08, 3: 0.04, 4: 0.04, 5: 0.08, 6: 0.12},
+        "intake": {1: 0.42, 2: 0.42, 3: 0.42, 4: 0.42, 5: 0.42, 6: 0.42},
+        "vibration": (0.04, 0.05),
+        "variants": {
+            "original": {"straight": 3.5, "muffler": (0.07, 0.09, 0.11, 0.13, 0.15), "muffler_beta": -0.32},
+            "esportivo": {"straight": 2.8, "muffler": (0.06, 0.08), "muffler_beta": -0.08,
+                          "exhaust": {1: 0.82, 2: 0.80, 3: 0.80, 4: 0.80, 5: 0.80, 6: 0.82},
+                          "extractor": {1: 0.30, 2: 0.30, 3: 0.30, 4: 0.30, 5: 0.30, 6: 0.30}},
+        },
+    },
+    # VW 2.0 16V (ABF) do Gol GTI 16V 1996: 4 em linha transversal (1-3-4-2), coletor de aço 4-2-1
+    # de fábrica, admissão de dutos longos e variáveis, carro pequeno com escape de saída cromada. No
+    # esportivo, 4-2-1 longo e abafador direto.
+    "golzera_bola_gti": {
+        "firing": [(1, 0.0), (3, 0.25), (4, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.42, 2: 0.40, 3: 0.40, 4: 0.42},
+        "extractor": {1: 0.28, 2: 0.28, 3: 0.28, 4: 0.28},
+        "intake": {1: 0.40, 2: 0.40, 3: 0.40, 4: 0.40},
+        "vibration": (0.05, 0.06),
+        "variants": {
+            "original": {"straight": 2.6, "muffler": (0.055, 0.075, 0.095), "muffler_beta": -0.26},
+            "esportivo": {"straight": 2.2, "muffler": (0.05, 0.065), "muffler_beta": -0.05,
+                          "exhaust": {1: 0.66, 2: 0.64, 3: 0.64, 4: 0.66},
+                          "extractor": {1: 0.46, 2: 0.46, 3: 0.46, 4: 0.46}},
+        },
+    },
+    # VW 1.8 20V turbo (Golf GTI 2003): 4 em linha transversal (1-3-4-2), coletor de ferro curto na
+    # turbina K03 (abafa), downpipe, catalisador e escape longo. No esportivo, turbina maior,
+    # downpipe de 3" e abafador direto.
+    "golfao_gti": {
+        "firing": [(1, 0.0), (3, 0.25), (4, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.26, 2: 0.22, 3: 0.22, 4: 0.26},
+        "extractor": {1: 0.08, 2: 0.08, 3: 0.08, 4: 0.08},
+        "intake": {1: 0.30, 2: 0.30, 3: 0.30, 4: 0.30},
+        "vibration": (0.05, 0.06),
+        "variants": {
+            "original": {"straight": 3.2, "muffler": (0.06, 0.08, 0.10, 0.12, 0.14), "muffler_beta": -0.32},
+            "esportivo": {"straight": 2.8, "muffler": (0.05, 0.07), "muffler_beta": -0.07,
+                          "exhaust": {1: 0.52, 2: 0.50, 3: 0.50, 4: 0.52},
+                          "extractor": {1: 0.12, 2: 0.12, 3: 0.12, 4: 0.12}},
+        },
+    },
+    # Fiat 2.0 20V turbo de cinco cilindros (Marea Turbo 2005): ordem 1-2-4-5-3 a cada 144°, coletor
+    # de ferro 5 em 1 na Garrett TB28, sedã de escape longo. Mesmo "warble" do RS2, mais abafado. No
+    # esportivo, coletor tubular e escape de 3" direto (o Marea preparado é famoso pelo ronco).
+    "mareao_turbo": {
+        "firing": [(1, 0.0), (2, 0.2), (4, 0.4), (5, 0.6), (3, 0.8)],
+        "exhaust": {1: 0.28, 2: 0.22, 3: 0.18, 4: 0.22, 5: 0.28},
+        "extractor": {1: 0.08, 2: 0.08, 3: 0.08, 4: 0.08, 5: 0.08},
+        "intake": {1: 0.30, 2: 0.28, 3: 0.26, 4: 0.28, 5: 0.30},
+        "vibration": (0.05, 0.06),
+        "variants": {
+            "original": {"straight": 3.3, "muffler": (0.06, 0.08, 0.10, 0.12, 0.14), "muffler_beta": -0.32},
+            "esportivo": {"straight": 2.9, "muffler": (0.05, 0.07), "muffler_beta": -0.07,
+                          "exhaust": {1: 0.58, 2: 0.56, 3: 0.56, 4: 0.56, 5: 0.58},
+                          "extractor": {1: 0.12, 2: 0.12, 3: 0.12, 4: 0.12, 5: 0.12}},
+        },
+    },
+    # Honda K20Z3 2.0 i-VTEC (Civic Si 2007): 4 em linha transversal (1-3-4-2), corte 8000, coletor
+    # de escape integrado ao cabeçote (curto) e cano longo até o silencioso, admissão de dutos longos.
+    # O i-VTEC entra por volta de 5800 rpm: comando de alta na faixa de 7000 rpm, como no Civic VTi.
+    "civiczao_si": {
+        "firing": [(1, 0.0), (3, 0.25), (4, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.30, 2: 0.28, 3: 0.28, 4: 0.30},
+        "extractor": {1: 0.26, 2: 0.26, 3: 0.26, 4: 0.26},
+        "intake": {1: 0.38, 2: 0.38, 3: 0.38, 4: 0.38},
+        "vibration": (0.04, 0.05),
+        "high_cam": {"from_band": 2, "intake_volume": 0.48, "intake_noise_factor": 0.38,
+                     "intake_valve_shift": -0.07, "exhaust_valve_shift": -0.012, "ignition_factor": 5.6},
+        "variants": {
+            "original": {"straight": 3.2, "muffler": (0.06, 0.08, 0.10, 0.12), "muffler_beta": -0.29},
+            "esportivo": {"straight": 2.6, "muffler": (0.05, 0.065), "muffler_beta": -0.05,
+                          "exhaust": {1: 0.66, 2: 0.64, 3: 0.64, 4: 0.66},
+                          "extractor": {1: 0.46, 2: 0.46, 3: 0.46, 4: 0.46}},
+        },
+    },
+    # Toyota 1ZZ-FE 1.8 VVT-i (Corolla 2008): 4 em linha transversal (1-3-4-2), coletor de aço com
+    # catalisador colado, escape longo e muito abafado: o sedã silencioso. No esportivo, coletor
+    # 4-2-1 e abafador direto.
+    "corollao_xei": {
+        "firing": [(1, 0.0), (3, 0.25), (4, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.36, 2: 0.34, 3: 0.34, 4: 0.36},
+        "extractor": {1: 0.18, 2: 0.18, 3: 0.18, 4: 0.18},
+        "intake": {1: 0.40, 2: 0.40, 3: 0.40, 4: 0.40},
+        "vibration": (0.04, 0.05),
+        "variants": {
+            "original": {"straight": 3.3, "muffler": (0.06, 0.08, 0.10, 0.12, 0.14), "muffler_beta": -0.33},
+            "esportivo": {"straight": 2.7, "muffler": (0.05, 0.065), "muffler_beta": -0.06,
+                          "exhaust": {1: 0.64, 2: 0.62, 3: 0.62, 4: 0.64},
+                          "extractor": {1: 0.44, 2: 0.44, 3: 0.44, 4: 0.44}},
+        },
+    },
+    # Renault F4R 2.0 16V (Duster 4x4 2015): 4 em linha transversal (1-3-4-2), motor de curso longo e
+    # torque baixo, coletor de ferro curto, escape longo de utilitário. No esportivo, 4-2-1 e abafador
+    # direto.
+    "dusterzao_4x4": {
+        "firing": [(1, 0.0), (3, 0.25), (4, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.32, 2: 0.26, 3: 0.26, 4: 0.32},
+        "extractor": {1: 0.10, 2: 0.10, 3: 0.10, 4: 0.10},
+        "intake": {1: 0.42, 2: 0.42, 3: 0.42, 4: 0.42},
+        "vibration": (0.06, 0.07),
+        "variants": {
+            "original": {"straight": 3.4, "muffler": (0.06, 0.08, 0.10, 0.12), "muffler_beta": -0.30},
+            "esportivo": {"straight": 2.8, "muffler": (0.055, 0.07), "muffler_beta": -0.06,
+                          "exhaust": {1: 0.66, 2: 0.64, 3: 0.64, 4: 0.66},
+                          "extractor": {1: 0.44, 2: 0.44, 3: 0.44, 4: 0.44}},
+        },
+    },
+    # Toyota NR 1.5 (Etios 2016): 4 em linha transversal (1-3-4-2), pequeno e liso, coletor de aço
+    # curto com catalisador, hatch pequeno. No esportivo, 4-2-1 e abafador direto.
+    "etiozinho": {
+        "firing": [(1, 0.0), (3, 0.25), (4, 0.5), (2, 0.75)],
+        "exhaust": {1: 0.32, 2: 0.30, 3: 0.30, 4: 0.32},
+        "extractor": {1: 0.14, 2: 0.14, 3: 0.14, 4: 0.14},
+        "intake": {1: 0.34, 2: 0.34, 3: 0.34, 4: 0.34},
+        "vibration": (0.05, 0.06),
+        "variants": {
+            "original": {"straight": 2.5, "muffler": (0.05, 0.07, 0.09, 0.11), "muffler_beta": -0.30},
+            "esportivo": {"straight": 2.1, "muffler": (0.045, 0.06), "muffler_beta": -0.05,
+                          "exhaust": {1: 0.58, 2: 0.56, 3: 0.56, 4: 0.58},
+                          "extractor": {1: 0.40, 2: 0.40, 3: 0.40, 4: 0.40}},
+        },
+    },
+    # VW EA211 1.0 TSI de três cilindros (up! TSI 2017): ordem 1-2-3, explode a cada 240°. É isso que
+    # dá o ronco "rouco" de três cilindros (meio de um seis). Coletor integrado ao cabeçote e turbina
+    # colada nele (abafa), carro pequeno. No esportivo, downpipe direto e abafador reto.
+    "upzinho_tsi": {
+        "firing": [(1, 0.0), (2, 1 / 3), (3, 2 / 3)],
+        "exhaust": {1: 0.16, 2: 0.14, 3: 0.16},
+        "extractor": {1: 0.06, 2: 0.06, 3: 0.06},
+        "intake": {1: 0.26, 2: 0.26, 3: 0.26},
+        "vibration": (0.08, 0.09),
+        "variants": {
+            "original": {"straight": 2.6, "muffler": (0.05, 0.07, 0.09, 0.11), "muffler_beta": -0.31},
+            "esportivo": {"straight": 2.2, "muffler": (0.045, 0.06), "muffler_beta": -0.06},
+        },
+    },
+    # O mesmo 1.0 TSI no Virtus (2023): sedã com escape mais longo e um silencioso a mais.
+    "virtusao_tsi": {
+        "firing": [(1, 0.0), (2, 1 / 3), (3, 2 / 3)],
+        "exhaust": {1: 0.16, 2: 0.14, 3: 0.16},
+        "extractor": {1: 0.06, 2: 0.06, 3: 0.06},
+        "intake": {1: 0.26, 2: 0.26, 3: 0.26},
+        "vibration": (0.07, 0.08),
+        "variants": {
+            "original": {"straight": 3.2, "muffler": (0.05, 0.07, 0.09, 0.11, 0.13), "muffler_beta": -0.32},
+            "esportivo": {"straight": 2.7, "muffler": (0.045, 0.06), "muffler_beta": -0.06},
+        },
+    },
 }
 
 

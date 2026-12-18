@@ -15,11 +15,6 @@ namespace RachaBrasil.Game
     /// </summary>
     public sealed class DynoScreen : GameScreen
     {
-        public override string BackdropShot
-        {
-            get { return "dinamometro"; }
-        }
-
         public override string MusicId
         {
             get { return RachaBrasil.Audio.MusicCatalog.Dyno; }
@@ -29,6 +24,11 @@ namespace RachaBrasil.Game
         public override float MusicLevel
         {
             get { return App.Sound.DynoPulling ? 0.3f : 1f; }
+        }
+
+        public override string BackdropShot
+        {
+            get { return "dinamometro"; }
         }
 
         private const float SweepSeconds = 2.4f;

@@ -154,6 +154,13 @@ def render_song(spec, stats=None):
                         song.bass_midi((song.key + prog[(b + 1) % nbars][0][0]) % 12)
                     tones = [r, r + ivs[1], fifth, nroot + (1 if nroot < r + 6 else -1)]
                     pat = [(s, 4, tones[(s // 4) % 4], 0.8) for s in range(0, span, 4)]
+                elif style == "bossa":
+                    pat = [p for p in [(0, 6, r, 0.9), (6, 2, fifth - 12, 0.7), (8, 6, fifth - 12, 0.85), (14, 2, r, 0.7)]
+                           if p[0] < span]
+                elif style == "milonga":
+                    pat = []
+                    for h in range(0, span, 8):
+                        pat += [(h, 3, r, 1.0), (h + 3, 3, fifth - 12, 0.8), (h + 6, 2, r + 12, 0.7)]
                 elif style == "sustain":
                     pat = [(0, span, r, 0.9)]
                 else:
