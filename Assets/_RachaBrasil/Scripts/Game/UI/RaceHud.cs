@@ -916,11 +916,39 @@ namespace RachaBrasil.Game
             UiSkin.Glass(panel, 16f, 0.90f);
             UiSkin.Stroke(panel, new Color(mood.r, mood.g, mood.b, 0.55f), 1.5f, 16f);
 
-            Color headlineColor = result.playerWon ? new Color(0.4f, 1f, 0.5f) : (session.Setup.IsSolo ? Color.white : new Color(1f, 0.45f, 0.4f));
+            // Faixa de resultado atravessando o topo do painel: VITÓRIA / DERROTA em letra grande e
+            // escura sobre a cor do resultado, com o resto da manchete ("por 0,931 s") ao lado.
+            const float bannerHeight = 64f;
+            var banner = new Rect(panel.x, panel.y, panel.width, bannerHeight);
+            Color bannerTop = result.playerWon ? new Color(0.42f, 0.96f, 0.56f)
+                : (session.Setup.IsSolo ? new Color(0.45f, 0.80f, 1f) : new Color(1f, 0.48f, 0.42f));
+            Color bannerBottom = result.playerWon ? new Color(0.13f, 0.66f, 0.32f)
+                : (session.Setup.IsSolo ? new Color(0.16f, 0.50f, 0.86f) : new Color(0.80f, 0.20f, 0.18f));
+            UiSkin.Fill(banner, bannerBottom, new Vector4(16f, 16f, 0f, 0f));
+            UiSkin.Fill(new Rect(banner.x, banner.y, banner.width, bannerHeight * 0.55f), bannerTop, new Vector4(16f, 16f, 0f, 0f));
+            UiSkin.Flat(new Rect(banner.x, banner.yMax - 2f, banner.width, 2f), new Color(0f, 0f, 0f, 0.35f));
+
+            string big, rest;
+            SplitHeadline(result.headline, out big, out rest);
             // A manchete entra crescendo e os números principais contam de zero até o valor.
-            int headlineSize = Mathf.RoundToInt(30f * (feel != null ? feel.BannerScale : 1f));
-            if (headlineSize >= 1)
-                Title(new Rect(panel.x, panel.y + 4f, panel.width, 70f), result.headline, headlineSize, headlineColor, TextAnchor.MiddleCenter);
+            float grow = feel != null ? feel.BannerScale : 1f;
+            float bigSize = 46f * grow, restSize = 24f * grow;
+            if (bigSize >= 1f)
+            {
+                const float gap = 14f;
+                float total = DisplayWidth(big, Mathf.RoundToInt(bigSize)) + (rest.Length > 0 ? gap + DisplayWidth(rest, Mathf.RoundToInt(restSize)) : 0f);
+                float fit = Mathf.Min(1f, (panel.width - 48f) / Mathf.Max(1f, total));
+                int bigPx = Mathf.Max(1, Mathf.RoundToInt(bigSize * fit));
+                int restPx = Mathf.Max(1, Mathf.RoundToInt(restSize * fit));
+                float bigWidth = DisplayWidth(big, bigPx);
+                float restWidth = rest.Length > 0 ? DisplayWidth(rest, restPx) : 0f;
+                float x = panel.x + (panel.width - bigWidth - (rest.Length > 0 ? gap + restWidth : 0f)) * 0.5f;
+                Color ink = new Color(0.03f, 0.10f, 0.06f);
+                PlainTitle(new Rect(x, banner.y, bigWidth + 8f, bannerHeight), big, bigPx, ink, TextAnchor.MiddleLeft);
+                if (rest.Length > 0)
+                    PlainTitle(new Rect(x + bigWidth + gap, banner.y + 8f, restWidth + 8f, bannerHeight - 8f), rest, restPx, ink, TextAnchor.MiddleLeft);
+            }
+
             float count = feel != null ? feel.Count01 : 1f;
 
             LaneResult mine = result.Player;
@@ -944,7 +972,7 @@ namespace RachaBrasil.Game
                 Row("Parcial 201 m", LapTime(mine.time201), theirs != null ? LapTime(theirs.time201) : null, labelX, mineX, theirsX, ref y);
             if (session.Setup.distance == RaceDistance.M804)
                 Row("Parcial 402 m", LapTime(mine.time402), theirs != null ? LapTime(theirs.time402) : null, labelX, mineX, theirsX, ref y);
-            Row("Tempo de pista (" + session.Setup.distance.ToLabel() + ")", LapTime(mine.elapsedTime, count),
+            KeyRow("Tempo de pista (" + session.Setup.distance.ToLabel() + ")", LapTime(mine.elapsedTime, count),
                 theirs != null ? LapTime(theirs.elapsedTime, count) : null, labelX, mineX, theirsX, ref y);
             Row("Velocidade final", Speed(mine, count), theirs != null ? Speed(theirs, count) : null, labelX, mineX, theirsX, ref y);
             Row("Do verde à chegada", LapTime(mine.totalTime), theirs != null ? LapTime(theirs.totalTime) : null, labelX, mineX, theirsX, ref y);
@@ -964,6 +992,42 @@ namespace RachaBrasil.Game
                 TouchButton(RaceTouchLayout.NextCar, "TROCAR\nCARRO", false);
                 TouchButton(RaceTouchLayout.NextTrack, "TROCAR\nPISTA", false);
             }
+        }
+
+        /// <summary>"Vitória por 0,931 s" vira "VITÓRIA" + "por 0,931 s"; "Puxada válida: ..." vira o título + o resto.</summary>
+        private static void SplitHeadline(string headline, out string big, out string rest)
+        {
+            headline = headline ?? "";
+            big = headline;
+            rest = "";
+            if (headline.StartsWith("Vitória") || headline.StartsWith("Derrota"))
+            {
+                big = headline.Substring(0, 7);
+                rest = headline.Substring(7).Trim(' ', '—');
+            }
+            else
+            {
+                int colon = headline.IndexOf(": ");
+                if (colon > 0)
+                {
+                    big = headline.Substring(0, colon);
+                    rest = headline.Substring(colon + 2);
+                }
+            }
+
+            big = big.ToUpperInvariant();
+        }
+
+        /// <summary>A linha do tempo de pista: mais alta, com fundo, o seu tempo grande e em amarelo.</summary>
+        private void KeyRow(string label, string mine, string theirs, float labelX, float mineX, float theirsX, ref float y)
+        {
+            bool large = UiScale.Large;
+            float height = large ? 46f : 40f;
+            UiSkin.Flat(new Rect(labelX - 12f, y - 2f, theirsX + 232f - labelX, height), new Color(1f, 0.77f, 0.20f, 0.09f));
+            Text(new Rect(labelX, y, mineX - labelX - 8f, height - 4f), label, large ? 16 : 15, UiTheme.TextDim, TextAnchor.MiddleLeft);
+            Title(new Rect(mineX, y, theirsX - mineX - 8f, height - 4f), mine, large ? 36 : 32, UiTheme.Yellow, TextAnchor.MiddleLeft);
+            if (theirs != null) Title(new Rect(theirsX, y, 220f, height - 4f), theirs, large ? 27 : 24, new Color(1f, 1f, 1f, 0.82f), TextAnchor.MiddleLeft);
+            y += height + 2f;
         }
 
         private void Row(string label, string mine, string theirs, float labelX, float mineX, float theirsX, ref float y)
