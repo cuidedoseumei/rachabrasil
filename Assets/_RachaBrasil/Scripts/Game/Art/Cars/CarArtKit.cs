@@ -98,6 +98,35 @@ namespace RachaBrasil.Game
             p.Rect(PlaceholderArt.Shade(color, 1.35f), startX, y1 - p.Pixel, length - 0.03f, y1);
         }
 
+        /// <summary>
+        /// Lanterna com contorno escuro: o polígono (pontos em metros) por fora e a lente um pixel do
+        /// desenho para dentro.
+        /// </summary>
+        public static void Lamp(BlueprintPainter p, params float[] pts)
+        {
+            p.Poly(new Color32(40, 10, 12, 255), pts);
+            float cx = 0f, cy = 0f;
+            int n = pts.Length / 2;
+            for (int i = 0; i < n; i++) { cx += pts[2 * i]; cy += pts[2 * i + 1]; }
+            cx /= n;
+            cy /= n;
+            var inner = new float[pts.Length];
+            for (int i = 0; i < n; i++)
+            {
+                inner[2 * i] = pts[2 * i] + System.Math.Sign(cx - pts[2 * i]) * p.Pixel;
+                inner[2 * i + 1] = pts[2 * i + 1] + System.Math.Sign(cy - pts[2 * i + 1]) * p.Pixel;
+            }
+            p.Poly(LampRed, inner);
+        }
+
+        /// <summary>Ponteira redonda cromada saindo por baixo do para-choque.</summary>
+        public static void ExhaustTip(BlueprintPainter p, float x, float y)
+        {
+            p.Ellipse(ChromeDark, x, y, 0.045f, 0.032f);
+            p.Ellipse(Chrome, x + 0.005f, y + 0.005f, 0.032f, 0.022f);
+            p.Ellipse(Black, x + 0.008f, y, 0.02f, 0.014f);
+        }
+
         /// <summary>Ponteira do escapamento saindo por baixo da traseira.</summary>
         public static void Exhaust(BlueprintPainter p, float x0, float x1, float y0, float y1)
         {

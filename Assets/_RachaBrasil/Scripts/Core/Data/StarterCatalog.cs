@@ -287,7 +287,7 @@ namespace RachaBrasil.Data
             Look(cars, "astrao_gsi", CarBodyStyle.Hatch, 0.75f, 0.08f, 0.10f);
             Look(cars, "corsinha_gsi", CarBodyStyle.Hatch, 0.12f, 0.22f, 0.55f);
             Look(cars, "omegao_cd", CarBodyStyle.Seda, 0.10f, 0.14f, 0.28f);
-            Look(cars, "golzera_bola_gti", CarBodyStyle.Hatch, 0.65f, 0.05f, 0.08f);
+            Look(cars, "golzera_bola_gti", CarBodyStyle.Hatch, 0.68f, 0.14f, 0.08f);
             Look(cars, "golfao_gti", CarBodyStyle.Hatch, 0.68f, 0.70f, 0.72f);
             Look(cars, "mareao_turbo", CarBodyStyle.Seda, 0.45f, 0.05f, 0.08f);
             Look(cars, "civiczao_si", CarBodyStyle.Seda, 0.78f, 0.06f, 0.08f);
