@@ -5,7 +5,8 @@ namespace RachaBrasil.Game
 {
     /// <summary>
     /// Mareão Turbo: o Fiat Marea sedã de 2005, com a linha de cintura subindo para trás, o porta-malas
-    /// alto e curto, o friso escuro de proteção correndo de ponta a ponta e os faróis ovais caídos.
+    /// alto e curto, o friso escuro de proteção correndo de ponta a ponta, os faróis ovais caídos e a
+    /// lanterna em gota da reestilização brasileira.
     /// Medido de uma foto de lado e ajustado à ficha de fábrica: 4,39 m de comprimento, 2,54 m de
     /// entre-eixos, 1,43 m de altura.
     /// </summary>
@@ -74,9 +75,14 @@ namespace RachaBrasil.Game
 
             K.Wells(p, 0.36f, 0.37f, 0.37f, 0.31f);
 
-            // Lanterna alta na quina e o farol oval caído.
-            p.Poly(K.LampRed, 0.075f, 0.72f, 0.10f, 0.93f, 0.22f, 0.94f, 0.22f, 0.74f);
-            p.Rect(K.LampAmber, 0.08f, 0.76f, 0.14f, 0.82f);
+            // Lanterna em gota da reestilização brasileira, dobrando a quina, e a ponta do friso
+            // cromado da tampa do porta-malas.
+            p.Poly(K.LampRed, 0.075f, 0.79f, 0.085f, 0.91f, 0.13f, 0.955f, 0.24f, 0.955f, 0.32f, 0.91f,
+                0.30f, 0.84f, 0.22f, 0.78f, 0.12f, 0.76f);
+            p.Poly(new Color32(255, 110, 110, 255), 0.12f, 0.93f, 0.23f, 0.935f, 0.27f, 0.91f, 0.14f, 0.905f);
+            p.Rect(K.Chrome, 0.065f, 0.98f, 0.10f, 0.995f);
+
+            // Farol oval caído e a seta no para-choque.
             p.Poly(K.LampClear, 4.12f, 0.72f, 4.22f, 0.70f, 4.35f, 0.62f, 4.30f, 0.60f, 4.16f, 0.64f);
             p.Poly(K.GlassMid, 4.12f, 0.72f, 4.16f, 0.71f, 4.17f, 0.645f, 4.16f, 0.64f);
             p.Rect(K.LampAmber, 4.28f, 0.44f, 4.37f, 0.47f);

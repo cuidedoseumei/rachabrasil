@@ -5,9 +5,9 @@ namespace RachaBrasil.Game
 {
     /// <summary>
     /// Virtusão TSI: o Volkswagen Virtus sedã de 2023, com o teto descendo comprido até o porta-malas
-    /// curto, a vigia pequena na coluna traseira, o vinco marcado correndo de ponta a ponta na altura
-    /// das maçanetas e as lanternas compridas enrolando na lateral. Medidas da ficha de fábrica:
-    /// 4,48 m de comprimento, 2,65 m de entre-eixos, 1,47 m de altura.
+    /// curto, a vigia pequena na coluna traseira, o friso cromado na base dos vidros, o vinco marcado
+    /// correndo de ponta a ponta na altura das maçanetas e as lanternas compridas enrolando na
+    /// lateral. Medidas da ficha de fábrica: 4,48 m de comprimento, 2,65 m de entre-eixos, 1,47 m de altura.
     /// </summary>
     internal static class VirtusaoTsiArt
     {
@@ -57,6 +57,11 @@ namespace RachaBrasil.Game
             K.Pane(p, 2.17f, 3.22f, 0.99f, 1.42f, 0.07f, 0.66f);
             p.Poly(K.GlassMid, 3.45f, 0.98f, 2.72f, 1.37f, 2.67f, 1.37f, 3.38f, 0.98f); // para-brisa
 
+            // Friso cromado na base dos vidros.
+            p.Rect(K.Chrome, 0.95f, 1.02f, 1.25f, 1.035f);
+            p.Line(K.Chrome, 1.25f, 1.025f, 3.33f, 0.975f);
+            p.Line(K.ChromeDark, 1.25f, 1.025f - px, 3.33f, 0.975f - px);
+
             // Portas, maçanetas e retrovisor.
             K.Door(p, c, 1.34f, 2.12f, 0.27f, 1.02f);
             K.Door(p, c, 2.12f, 3.40f, 0.27f, 0.99f);
@@ -66,7 +71,9 @@ namespace RachaBrasil.Game
 
             // Vinco marcado de ponta a ponta (claro em cima, sombra embaixo) e o vinco baixo.
             p.Line(c.Lighter, 0.06f, 0.885f, 4.30f, 0.845f);
+            p.Line(c.Lighter, 0.06f, 0.885f + px, 4.30f, 0.845f + px);
             p.Line(c.Darker, 0.06f, 0.875f - px, 4.30f, 0.835f - px);
+            p.Line(c.Dark, 0.06f, 0.875f - 2 * px, 4.30f, 0.835f - 2 * px);
             p.Line(c.Darker, 1.30f, 0.43f, 3.25f, 0.42f);
             p.Rect(c.Dark, 0.45f, 0.23f, 4.10f, 0.27f);
             p.Line(c.Darker, 0.03f, 0.62f, 0.46f, 0.63f);
