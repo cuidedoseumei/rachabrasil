@@ -569,12 +569,8 @@ namespace RachaBrasil.Game
             plan.Prop("torre_" + plan.themeId, () => PropArt.DrawTimingTower(towerBody, trim, towerLabel), -30f, behind - 0.1f,
                 SceneryOrder.BehindWall, new Vector2(0.5f, 0f));
 
-            // Placar depois da chegada.
-            plan.hasScoreboard = true;
-            plan.scoreboardAlong = ctx.raceDistanceM + 34f;
-            plan.scoreboardY = behind;
-            plan.Prop("placar_" + plan.themeId, () => PropArt.DrawScoreboard(trim, "SEG", "KM/H"), plan.scoreboardAlong,
-                plan.scoreboardY, SceneryOrder.BehindWall, new Vector2(0.5f, 0f));
+            // Sem placar eletrônico na pista: o tempo e a velocidade ficam só no painel de resultado,
+            // que abre no meio da tela (plan.hasScoreboard continua falso).
 
             // Bandeiras na largada e na chegada.
             Flag(plan, -8f, behind, new Color32(28, 140, 70, 255), new Color32(250, 214, 40, 255), false, 0f);
