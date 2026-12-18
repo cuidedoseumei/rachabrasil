@@ -10,6 +10,11 @@ namespace RachaBrasil.Game
     /// <summary>Menu principal: Carreira, Corrida Rápida, Dinamômetro, Multiplayer e Opções.</summary>
     public sealed class MainMenuScreen : GameScreen
     {
+        public override string MusicId
+        {
+            get { return RachaBrasil.Audio.MusicCatalog.MainMenu; }
+        }
+
         private CarData showcase;
         private Color showcasePaint;
         /// <summary>Modo sob o ponteiro: a câmera do posto vai até o canto dele.</summary>
@@ -207,6 +212,11 @@ namespace RachaBrasil.Game
             get { return "carreira"; }
         }
 
+        public override string MusicId
+        {
+            get { return RachaBrasil.Audio.MusicCatalog.Career; }
+        }
+
         private static readonly string[] Nicknames =
         {
             "Piloto", "Zé da Turbina", "Tonho do AP", "Mari Pé de Chumbo", "Bia do Burnout",
@@ -269,6 +279,11 @@ namespace RachaBrasil.Game
             get { return "opcoes"; }
         }
 
+        public override string MusicId
+        {
+            get { return RachaBrasil.Audio.MusicCatalog.Settings; }
+        }
+
         private float scroll;
 
         public override void OnHide()
@@ -308,6 +323,8 @@ namespace RachaBrasil.Game
             Note(ref y, w, "Motor, pneus, pinheirinho e os cliques dos menus.");
             Volume(y, w, "Volume do som ambiente", ref settings.ambienceVolume);
             Note(ref y, w, "O fundo da oficina nos menus e o da pista durante a corrida.");
+            Volume(y, w, "Volume da música", ref settings.musicVolume);
+            Note(ref y, w, "Uma música em cada menu e em cada pista. Na pista ela só sobe antes do burnout e antes do alinhamento.");
 
             Section(ref y, w, "TELA E CONTROLES");
             if (!Application.isMobilePlatform)

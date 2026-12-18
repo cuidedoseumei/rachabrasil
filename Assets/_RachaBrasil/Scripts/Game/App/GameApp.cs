@@ -97,6 +97,7 @@ namespace RachaBrasil.Game
         public RaceHud Hud { get; private set; }
         /// <summary>Todo o som do jogo (sintetizado por código).</summary>
         public GameAudio Sound { get; private set; }
+        public GameMusic Music { get; private set; }
         /// <summary>Animações de resposta: pulo da marcha, clarões, números contando.</summary>
         public GameFeel Feel { get; private set; }
 
@@ -153,6 +154,7 @@ namespace RachaBrasil.Game
             Sound = gameObject.AddComponent<GameAudio>();
             Sound.Bind(Race);
             Ui.Sound = Sound.Play;
+            Music = gameObject.AddComponent<GameMusic>();
 
             LoadGame();
             SetRaceComponentsActive(false);
@@ -216,6 +218,7 @@ namespace RachaBrasil.Game
             Hud.showLaunchHint = settings.launchHint;
             GameAudio.SfxGain = Mathf.Clamp01(settings.sfxVolume);
             GameAudio.AmbienceGain = Mathf.Clamp01(settings.ambienceVolume);
+            GameMusic.MusicGain = Mathf.Clamp01(settings.musicVolume);
         }
 
         /// <summary>Liga os controles e o painel da corrida (ficam desligados nos menus).</summary>
@@ -321,9 +324,21 @@ namespace RachaBrasil.Game
             }
 
             UpdateBackdrop(Top, deltaTime);
+            UpdateMusic();
 
             StepBusy();
             if (dirty && Time.unscaledTime - dirtySince >= AutosaveDelaySec) SaveNow();
+        }
+
+        /// <summary>A música é a da tela mais alta da pilha que tem uma; a altura é a da tela do topo.</summary>
+        private void UpdateMusic()
+        {
+            if (Music == null) return;
+            string song = null;
+            for (int i = stack.Count - 1; i >= 0 && song == null; i--)
+                song = stack[i].MusicId;
+            GameScreen top = Top;
+            Music.Request(song, top != null ? top.MusicLevel : 1f);
         }
 
         private void OnGUI()

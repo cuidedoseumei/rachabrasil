@@ -807,6 +807,12 @@ namespace RachaBrasil.Game
             SetDyno(spec.idleRpm, 0f, 0f, false);
         }
 
+        /// <summary>O motor do dinamômetro está acelerando (puxada no rolo), não só em marcha lenta.</summary>
+        public bool DynoPulling
+        {
+            get { return dynoActive && dynoThrottle > 0.05f; }
+        }
+
         /// <summary>O estado do motor no rolo neste quadro.</summary>
         public void SetDyno(float rpm, float throttle, float boostBar, bool onLimiter)
         {
