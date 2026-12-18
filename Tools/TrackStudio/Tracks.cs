@@ -24,6 +24,7 @@ namespace RachaBrasil.TrackStudio
             public float y;
             public int order;
             public int seq;
+            public string key;
         }
 
         private static readonly Dictionary<string, PixelCanvas> Cache = new Dictionary<string, PixelCanvas>();
@@ -80,7 +81,7 @@ namespace RachaBrasil.TrackStudio
         }
 
         private static PixelCanvas Frame(SceneryPlan plan, CarData playerCar, CarData rivalCar, float playerFront, float rivalFront,
-            float playerSpeed, float rivalSpeed, float cheer, float smoke, float lead, float ortho = Ortho)
+            float playerSpeed, float rivalSpeed, float cheer, float smoke, float lead, float ortho = Ortho, Color32? night = null)
         {
             CarSideArt playerArt = PlaceholderArt.CreateCarSide(playerCar, false);
             CarSideArt rivalArt = PlaceholderArt.CreateCarSide(rivalCar, true);
@@ -101,6 +102,7 @@ namespace RachaBrasil.TrackStudio
             for (int y = 0; y < height; y++)
             {
                 Color32 color = sky.Pixels[Mathf.Clamp(y * sky.Height / height, 0, sky.Height - 1)];
+                if (night.HasValue) color = SceneryArt.Multiply(color, night.Value);
                 for (int x = 0; x < width; x++) frame.Pixels[y * width + x] = color;
             }
 
@@ -146,7 +148,8 @@ namespace RachaBrasil.TrackStudio
                     x = x - prop.pivot.x * canvas.Width / SceneryArt.Ppu,
                     y = prop.y - prop.pivot.y * canvas.Height / SceneryArt.Ppu,
                     order = prop.order,
-                    seq = seq++
+                    seq = seq++,
+                    key = prop.key
                 });
             }
 
@@ -196,7 +199,16 @@ namespace RachaBrasil.TrackStudio
                 int px = Mathf.RoundToInt((d.x - left) * SceneryArt.Ppu);
                 int py = Mathf.RoundToInt((d.y - bottom) * SceneryArt.Ppu);
                 if (px > width || py > height || px + d.canvas.Width < 0 || py + d.canvas.Height < 0) continue;
-                SceneryArt.Blit(frame, d.canvas, px, py);
+                PixelCanvas canvas = d.canvas;
+                // Prévia noturna: tudo escurece, menos as placas (que já vêm desenhadas acesas).
+                if (night.HasValue && (d.key == null || !d.key.StartsWith("board_")))
+                {
+                    canvas = new PixelCanvas(d.canvas.Width, d.canvas.Height);
+                    Array.Copy(d.canvas.Pixels, canvas.Pixels, canvas.Pixels.Length);
+                    SceneryArt.Tint(canvas, night.Value);
+                }
+
+                SceneryArt.Blit(frame, canvas, px, py);
             }
 
             return frame;
