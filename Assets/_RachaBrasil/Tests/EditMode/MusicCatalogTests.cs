@@ -20,11 +20,31 @@ namespace RachaBrasil.Tests
         [Test]
         public void EverySongFileIsInResources()
         {
+            string resources = ResourcesDir();
             foreach (string song in MusicCatalog.All)
             {
-                string path = Path.Combine("Assets", "_RachaBrasil", "Resources", MusicCatalog.ResourcePath(song) + ".ogg");
+                string path = Path.Combine(resources, MusicCatalog.ResourcePath(song) + ".ogg");
                 Assert.IsTrue(File.Exists(path), path);
             }
+        }
+
+        /// <summary>
+        /// A pasta Resources do jogo, subindo a partir da pasta atual (no Unity é a raiz do projeto; no
+        /// <c>dotnet test</c> de Tools/CoreTests é a pasta do binário).
+        /// </summary>
+        private static string ResourcesDir()
+        {
+            foreach (string start in new[] { Directory.GetCurrentDirectory(), TestContext.CurrentContext.TestDirectory })
+            {
+                for (string dir = start; dir != null; dir = Path.GetDirectoryName(dir))
+                {
+                    string candidate = Path.Combine(dir, "Assets", "_RachaBrasil", "Resources");
+                    if (Directory.Exists(candidate)) return candidate;
+                }
+            }
+
+            Assert.Fail("Pasta Resources do jogo não encontrada.");
+            return null;
         }
 
         [Test]

@@ -80,6 +80,8 @@ namespace RachaBrasil.Game
         public float phase;
         /// <summary>Escala (1 = tamanho do desenho).</summary>
         public float scale = 1f;
+        /// <summary>Grupo de peças que a cena liga e desliga junto (no posto, "encostado"); nulo = sempre à vista.</summary>
+        public string group;
     }
 
     /// <summary>Lugar de uma pessoa da plateia.</summary>

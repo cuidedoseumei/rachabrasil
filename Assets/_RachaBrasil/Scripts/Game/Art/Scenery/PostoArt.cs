@@ -488,6 +488,22 @@ namespace RachaBrasil.Game
             return m;
         }
 
+        /// <summary>Banco de praça visto de frente (ripas de madeira, pés de ferro). Pivô embaixo no meio.</summary>
+        public static PixelCanvas DrawBench(Color32 light, float widthM)
+        {
+            var c = new PixelCanvas(P(widthM), P(0.86f));
+            var wood = new Color32(150, 104, 62, 255);
+            int seat = PersonArt.SeatPx;
+            c.FillRect(6, 0, 6, c.Height - 4, Steel);
+            c.FillRect(c.Width - 12, 0, 6, c.Height - 4, Steel);
+            for (int i = 0; i < 3; i++) c.FillRect(0, seat + 16 + i * 10, c.Width, 7, i == 1 ? PlaceholderArt.Shade(wood, 0.9f) : wood);
+            c.FillRect(0, seat - 6, c.Width, 8, PlaceholderArt.Shade(wood, 1.1f));
+            c.FillRect(0, seat - 9, c.Width, 3, PlaceholderArt.Shade(wood, 0.7f));
+            Tint(c, light);
+            SceneryArt.OutlineAll(c, 2, SceneryArt.Outline);
+            return c;
+        }
+
         // ================================================================ chão
 
         /// <summary>Altura (m de tela) de cada faixa do chão, de trás para a frente.</summary>
