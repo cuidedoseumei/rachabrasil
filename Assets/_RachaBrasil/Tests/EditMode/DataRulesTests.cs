@@ -40,7 +40,7 @@ namespace RachaBrasil.Tests
             }
 
             Assert.AreEqual("kadettao_gsi", db.GetStandInCar("golzera_g4").id);
-            Assert.AreEqual("lancerao_evo", db.GetStandInCar("godzilla_gt_erre").id);
+            Assert.AreEqual("audizao_rs_dois", db.GetStandInCar("godzilla_gt_erre").id);
         }
 
         [Test]

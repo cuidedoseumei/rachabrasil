@@ -320,7 +320,25 @@ namespace RachaBrasil.Data
             "uninho_bota",
             "kadettao_gsi",
             "civiczao_vti",
-            "lancerao_evo"
+            "lancerao_evo",
+            "chevettinho_sr",
+            "brasilinha_1600",
+            "cento_quarentinha_rallye",
+            "audizao_rs_dois",
+            "temprao_turbo",
+            "calibrao_16v",
+            "astrao_gsi",
+            "corsinha_gsi",
+            "omegao_cd",
+            "golzera_bola_gti",
+            "golfao_gti",
+            "mareao_turbo",
+            "civiczao_si",
+            "corollao_xei",
+            "dusterzao_4x4",
+            "etiozinho",
+            "upzinho_tsi",
+            "virtusao_tsi"
         };
 
         private static void Look(List<CarData> cars, string id, CarBodyStyle style, float r, float g, float b)

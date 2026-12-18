@@ -53,7 +53,16 @@ namespace RachaBrasil.Audio
         /// <summary>Caminho em Resources (sem extensão) de um laço.</summary>
         public static string ResourcePath(string carId, EngineSoundVariant variant, int band, bool load)
         {
-            return ResourcesRoot + "/" + carId + "/" + VariantFolder(variant) + "/b" + band + (load ? "_carga" : "_solto");
+            return ResourcesRoot + "/" + LoopCarId(carId) + "/" + VariantFolder(variant) + "/b" + band + (load ? "_carga" : "_solto");
+        }
+
+        /// <summary>
+        /// De que carro saem os laços: carro com o mesmo motor de outro usa os laços dele, sem
+        /// repetir os arquivos. O Virtusão TSI tem o mesmo 1.0 TSI do Upzinho.
+        /// </summary>
+        public static string LoopCarId(string carId)
+        {
+            return carId == "virtusao_tsi" ? "upzinho_tsi" : carId;
         }
 
         /// <summary>

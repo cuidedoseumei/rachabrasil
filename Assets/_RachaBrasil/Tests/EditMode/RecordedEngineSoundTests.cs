@@ -13,7 +13,17 @@ namespace RachaBrasil.Tests
     /// </summary>
     public class RecordedEngineSoundTests
     {
-        private static readonly string[] CarsWithLoops = { "fusqueta_1600", "chevettao_tubarao", "opalao_4100", "mavericao_v8", "dodjao_charger", "golzera_quadrado_ap", "uninho_bota", "kadettao_gsi", "civiczao_vti", "lancerao_evo" };
+        // Todo carro liberado tem os laços dele (ou os do carro de mesmo motor, ver LoopCarId).
+        private static readonly string[] CarsWithLoops = StarterCatalog.CarsWithEngineSound;
+
+        [Test]
+        public void VirtusUsesTheLoopsOfTheUpWithTheSameEngine()
+        {
+            Assert.AreEqual("upzinho_tsi", RecordedEngineSound.LoopCarId("virtusao_tsi"));
+            Assert.AreEqual("civiczao_si", RecordedEngineSound.LoopCarId("civiczao_si"));
+            Assert.AreEqual(RecordedEngineSound.ResourcePath("upzinho_tsi", EngineSoundVariant.Original, 1, true),
+                RecordedEngineSound.ResourcePath("virtusao_tsi", EngineSoundVariant.Original, 1, true));
+        }
 
         // ------------------------------------------------------------------ variante
 

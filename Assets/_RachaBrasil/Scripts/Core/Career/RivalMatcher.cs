@@ -150,7 +150,7 @@ namespace RachaBrasil.Career
         }
 
         /// <summary>Quantas montagens, das mais promissoras pela conta rápida, recebem o acerto completo de pista.</summary>
-        public const int TunedPerMatch = 4;
+        public const int TunedPerMatch = 6;
 
         private static void CollectCandidates(GameDatabase database, CarBuild player, TrackData track, RaceDistance distance,
             RaceCategory category, EventClass eventClass, bool otherModel, float playerTime, List<Candidate> options)
