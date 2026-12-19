@@ -277,6 +277,34 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Etiozinho 1.5 2016: roda de liga prateada de aro 15 com doze raios finos e iguais, as janelas
+        /// estreitas abrindo para o aro, quatro porcas e o emblema da Toyota na tampa.
+        /// </summary>
+        public static PixelCanvas EtiosTwelve(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.74f);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.94f : 1f, FaceSilver);
+            int spokes = f.fine ? 12 : 6;
+            float step = 2f * Mathf.PI / spokes;
+            float inGap = f.fine ? 0.16f : 0.26f, outGap = f.fine ? 0.10f : 0.20f;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Tapered(f, 0.36f, 0.89f, a + inGap, a + step - inGap, a + outGap, a + step - outGap, Hole);
+            }
+            Disc(f, 0.32f, new Color32(206, 210, 216, 255));
+            if (f.fine)
+            {
+                Ring(f, 0.32f, LipGrey);
+                Dots(f, 4, f.rim * 0.20f, f.rim * 0.045f, Mathf.PI * 0.25f, NutGrey);
+                Disc(f, 0.10f, new Color32(170, 174, 182, 255));
+                Ring(f, 0.07f, new Color32(220, 224, 230, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
