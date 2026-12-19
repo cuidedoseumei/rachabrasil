@@ -86,147 +86,238 @@ namespace RachaBrasil.Game
         public override void Draw()
         {
             Refresh();
-            App.Header("TREINO LIVRE", "Sozinho na pista, sem inscrição, sem combustível e sem desgaste", true);
+            App.Header("TREINO LIVRE", "Escolha a pista e a distância: sem adversário, sem custo e sem desgaste", true);
             Rect area = ContentArea;
-            float rightWidth = Mathf.Min(440f, area.width * 0.42f);
-            var left = new Rect(area.x, area.y, area.width - rightWidth - 16f, area.height);
-            var right = new Rect(left.xMax + 16f, area.y, rightWidth, area.height);
-            DrawCar(left);
-            DrawPractice(right);
+            float bottomHeight = Mathf.Clamp(area.height * 0.48f, 200f, 284f);
+            var tracks = new Rect(area.x, area.y, area.width, area.height - bottomHeight - 12f);
+            DrawTracks(tracks);
+            DrawBottom(new Rect(area.x, tracks.yMax + 12f, area.width, bottomHeight));
+        }
+
+        // =====================================================================
+        //  CARTÕES DAS PISTAS
+        // =====================================================================
+
+        private void DrawTracks(Rect rect)
+        {
+            Ui.Label(new Rect(rect.x, rect.y, rect.width, 18f), "PISTA", 12, UiTheme.Yellow);
+            const int columns = 4;
+            const float gap = 12f;
+            float top = rect.y + 22f;
+            int rows = Mathf.CeilToInt((Database.tracks.Count + 1) / (float)columns);
+            float cardWidth = (rect.width - gap * (columns - 1)) / columns;
+            float cardHeight = Mathf.Min(116f, (rect.yMax - top - gap * (rows - 1)) / rows);
+            TrackData current = Track;
+
+            for (int i = 0; i < Database.tracks.Count; i++)
+            {
+                TrackData track = Database.tracks[i];
+                var card = new Rect(rect.x + (i % columns) * (cardWidth + gap), top + (i / columns) * (cardHeight + gap), cardWidth, cardHeight);
+                if (TrackCard(card, track, track == current) && track != current)
+                {
+                    Profile.practiceTrackId = track.id;
+                    // A distância escolhida fica, se a pista nova tiver; senão vai para a que ela tem.
+                    Profile.practiceDistance = (int)CareerPractice.FitDistance(track, Distance);
+                    Changed();
+                }
+            }
+
+            // A casa que sobra na grade explica as siglas do preparo.
+            int last = Database.tracks.Count;
+            if (last % columns != 0)
+            {
+                var info = new Rect(rect.x + (last % columns) * (cardWidth + gap), top + (last / columns) * (cardHeight + gap), cardWidth, cardHeight);
+                UiSkin.Stroke(info, UiTheme.Line, 1f, 8f);
+                Ui.Label(new Rect(info.x + 12f, info.y + 6f, info.width - 24f, info.height - 12f),
+                    "VHT, Alto e Médio: pista tratada, largada no pinheirinho. No Prep: asfalto cru, largada na lanterna.", 13,
+                    UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+            }
+        }
+
+        private bool TrackCard(Rect rect, TrackData track, bool selected)
+        {
+            bool clicked = Ui.Button(rect, "", ButtonKind.Normal);
+            if (selected)
+            {
+                UiSkin.Glow(rect, UiTheme.WithAlpha(UiTheme.Yellow, 0.35f), 12f);
+                UiSkin.Stroke(rect, UiTheme.Yellow, 2f, 8f);
+            }
+
+            float x = rect.x + 12f;
+            float w = rect.width - 24f;
+            bool roomy = rect.height >= 96f;
+            int nameSize = roomy ? 21 : 18;
+            Ui.Label(new Rect(x, rect.y + 6f, w, 28f), track.displayName, nameSize, UiTheme.Text, TextAnchor.MiddleLeft, true, true);
+            if (roomy) Ui.Label(new Rect(x, rect.y + 32f, w, 20f), track.location, 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+
+            // Selo do preparo e as distâncias da pista, no pé do cartão.
+            string prep = PrepLabel(track.prepLevel);
+            float chipWidth = Ui.TextWidth(prep, 11) + 14f;
+            float chipY = rect.yMax - (roomy ? 30f : 26f);
+            UiSkin.Fill(new Rect(x, chipY, chipWidth, 19f), PrepColor(track.prepLevel), 4f);
+            Ui.Label(new Rect(x, chipY, chipWidth, 19f), prep, 11, UiTheme.BackgroundDeep, TextAnchor.MiddleCenter);
+            Ui.Label(new Rect(x + chipWidth + 8f, chipY - 1f, w - chipWidth - 8f, 21f), DistanceList(track), 13, UiTheme.TextDim,
+                TextAnchor.MiddleLeft, false);
+            return clicked;
+        }
+
+        private static string PrepLabel(TrackPrepLevel level)
+        {
+            switch (level)
+            {
+                case TrackPrepLevel.VHT: return "VHT";
+                case TrackPrepLevel.Alto: return "ALTO";
+                case TrackPrepLevel.Medio: return "MÉDIO";
+                default: return "NO PREP";
+            }
+        }
+
+        private static Color PrepColor(TrackPrepLevel level)
+        {
+            switch (level)
+            {
+                case TrackPrepLevel.VHT: return UiTheme.Green;
+                case TrackPrepLevel.Alto: return UiTheme.Blue;
+                case TrackPrepLevel.Medio: return UiTheme.Yellow;
+                default: return UiTheme.Orange;
+            }
+        }
+
+        private static string DistanceList(TrackData track)
+        {
+            string text = "";
+            for (int i = 0; i < Distances.Length; i++)
+            {
+                if (!track.Supports(Distances[i])) continue;
+                string number = Distances[i].ToLabel().Replace(" m", "");
+                text += text.Length == 0 ? number : " · " + number;
+            }
+
+            return text + " m";
+        }
+
+        // =====================================================================
+        //  FAIXA DE BAIXO: CARRO, DISTÂNCIA, PREVISÃO E LARGADA
+        // =====================================================================
+
+        private void DrawBottom(Rect rect)
+        {
+            Ui.Panel(rect);
+            var inner = new Rect(rect.x + 20f, rect.y + 14f, rect.width - 40f, rect.height - 28f);
+            float carWidth = Mathf.Min(360f, inner.width * 0.31f);
+            float distanceWidth = Mathf.Min(330f, inner.width * 0.27f);
+            const float gap = 24f;
+            DrawCar(new Rect(inner.x, inner.y, carWidth, inner.height));
+            DrawDistance(new Rect(inner.x + carWidth + gap, inner.y, distanceWidth, inner.height));
+            float forecastX = inner.x + carWidth + distanceWidth + gap * 2f;
+            DrawForecast(new Rect(forecastX, inner.y, inner.xMax - forecastX, inner.height));
         }
 
         private void DrawCar(Rect rect)
         {
             CarBuild build = Profile.ActiveCar;
-            Rect inner = Ui.Panel(rect, "SEU CARRO");
+            Ui.Label(new Rect(rect.x, rect.y, rect.width, 18f), "SEU CARRO", 12, UiTheme.Yellow);
             if (build == null || summary == null)
             {
-                Ui.Label(new Rect(inner.x, inner.y + 40f, inner.width, 60f), "Sua garagem está vazia.", 20, UiTheme.TextDim,
-                    TextAnchor.MiddleCenter);
+                Ui.Label(new Rect(rect.x, rect.y + 24f, rect.width, 40f), "Sua garagem está vazia.", 16, UiTheme.TextDim);
                 return;
             }
 
-            float x = inner.x;
-            float w = inner.width;
-            float y = inner.y - 4f;
-            float bottom = rect.yMax - 66f;
+            float y = rect.y + 22f;
+            const float buttons = 42f;
+            float previewHeight = Mathf.Clamp(rect.height - 22f - 4f - 26f - 20f - 8f - buttons - 4f, 44f, 96f);
+            Ui.Box(new Rect(rect.x, y, rect.width, previewHeight), UiTheme.PanelDark);
+            UiWidgets.DrawCar(Ui, new Rect(rect.x + 24f, y + 6f, rect.width - 48f, previewHeight - 12f), build);
+            y += previewHeight + 4f;
+            Ui.Label(new Rect(rect.x, y, rect.width, 26f), build.car.NameWithYear, 20, UiTheme.Text, TextAnchor.MiddleLeft, true, true);
+            y += 26f;
+            string category = CategoryRules.HasOfficialCategory(build) ? ShortCategory(CategoryRules.Classify(build).ToLabel()) : "regra livre";
+            Ui.Label(new Rect(rect.x, y, rect.width, 20f), UiWidgets.SpecLine(build, summary) + " · " + category, 13, UiTheme.TextDim,
+                TextAnchor.MiddleLeft, false);
 
-            float previewHeight = Mathf.Clamp((bottom - y) * 0.34f, 70f, 170f);
-            Ui.Box(new Rect(x, y, w, previewHeight), UiTheme.PanelDark);
-            UiWidgets.DrawCar(Ui, new Rect(x + 30f, y + 12f, w - 60f, previewHeight - 24f), build);
-            y += previewHeight + 8f;
-
-            Ui.Label(new Rect(x, y, w, 28f), build.car.NameWithYear, 20, UiTheme.Text);
-            y += 28f;
-            Ui.Label(new Rect(x, y, w, 20f), UiWidgets.SpecLine(build, summary), 14, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
-            y += 22f;
-            string category = CategoryRules.HasOfficialCategory(build)
-                ? "Categoria: " + CategoryRules.Classify(build).ToLabel()
-                : "Sem categoria oficial: nas pistas tratadas corre na regra livre";
-            Ui.Label(new Rect(x, y, w, 20f), category, 13, UiTheme.Blue, TextAnchor.MiddleLeft, false);
-            y += 30f;
-
-            // ---- previsão na pista e distância escolhidas
-            TrackData track = Track;
-            RaceDistance distance = Distance;
-            Ui.Label(new Rect(x, y, w, 18f), "PREVISÃO · " + track.displayName + " " + distance.ToLabel(), 12, UiTheme.Yellow);
-            y += 22f;
-            RunResult run = summary.predictedRun;
-            float row = bottom - y >= 150f ? 26f : 22f;
-            UiWidgets.Stat(Ui, new Rect(x, y, w, row), "Tempo de pista", run.finished ? Num(run.elapsedTime, 3) + " s" : "não completa",
-                run.finished ? UiTheme.Text : UiTheme.Red);
-            y += row;
-            UiWidgets.Stat(Ui, new Rect(x, y, w, row), "60 pés", run.time60ft >= 0f ? Num(run.time60ft, 3) + " s" : "—", UiTheme.Text);
-            y += row;
-            UiWidgets.Stat(Ui, new Rect(x, y, w, row), "Velocidade final", run.finished ? Num(run.trapSpeedKmh, 1) + " km/h" : "—", UiTheme.Text);
-            y += row;
-            UiWidgets.Stat(Ui, new Rect(x, y, w, row), "Risco por puxada",
-                UiWidgets.Percent(summary.breakdown.totalRisk), UiWidgets.RiskColor(summary.breakdown.totalRisk));
-            y += row;
-            if (y + row <= bottom)
-            {
-                BestTime best = Profile.GetBestTime(track.id, distance);
-                UiWidgets.Stat(Ui, new Rect(x, y, w, row), "Seu melhor na carreira aqui",
-                    best != null ? Num(best.elapsedTime, 3) + " s" : "—", UiTheme.TextDim);
-            }
-
-            // ---- oficina e dinamômetro, para mexer e voltar a treinar
-            float by = rect.yMax - 62f;
-            float half = (w - 10f) * 0.5f;
-            if (Ui.Button(new Rect(x, by, half, 50f), "OFICINA", ButtonKind.Normal, true, 17, UiIcon.Wrench))
+            float by = rect.yMax - buttons;
+            float half = (rect.width - 8f) * 0.5f;
+            if (Ui.Button(new Rect(rect.x, by, half, buttons), "OFICINA", ButtonKind.Normal, true, 16))
                 App.Push(new WorkshopScreen(build, Profile, "OFICINA"));
-            if (Ui.Button(new Rect(x + half + 10f, by, half, 50f), "DINAMÔMETRO", ButtonKind.Normal, true, 17, UiIcon.Gauge))
-                App.Push(new DynoScreen(build, track, "Carreira"));
+            if (Ui.Button(new Rect(rect.x + half + 8f, by, half, buttons), "DINAMÔMETRO", ButtonKind.Normal, true, 16))
+                App.Push(new DynoScreen(build, Track, "Carreira"));
         }
 
-        private void DrawPractice(Rect rect)
+        private void DrawDistance(Rect rect)
         {
             TrackData track = Track;
             RaceDistance distance = Distance;
-            Rect inner = Ui.Panel(rect, "A PISTA");
-            float x = inner.x;
-            float w = inner.width;
-            float y = inner.y - 4f;
-
-            Ui.Label(new Rect(x, y, w, 18f), "PISTA", 11, UiTheme.Yellow);
-            y += 20f;
-            int step = Ui.Stepper(new Rect(x, y, w, 44f), track.displayName, true, 16);
-            if (step != 0)
-            {
-                int index = Database.tracks.IndexOf(track);
-                TrackData next = Database.tracks[(index + step + Database.tracks.Count) % Database.tracks.Count];
-                Profile.practiceTrackId = next.id;
-                // A distância escolhida fica, se a pista nova tiver; senão vai para a que ela tem.
-                Profile.practiceDistance = (int)CareerPractice.FitDistance(next, distance);
-                Changed();
-                return;
-            }
-
-            y += 50f;
-            Ui.Label(new Rect(x, y, w, 36f), UiWidgets.TrackLine(track), 12, UiTheme.TextDim, TextAnchor.UpperLeft, false);
-            y += Ui.TextHeight(UiWidgets.TrackLine(track), 12, w, false) + 4f;
-            string rule = track.enforcesCategories ? "Pista tratada · largada no pinheirinho" : "No Prep · largada na lanterna";
-            Ui.Label(new Rect(x, y, w, 18f), rule, 12, UiTheme.Blue, TextAnchor.MiddleLeft, false);
-            y += 30f;
-
-            Ui.Label(new Rect(x, y, w, 18f), "DISTÂNCIA", 11, UiTheme.Yellow);
-            y += 22f;
+            Ui.Label(new Rect(rect.x, rect.y, rect.width, 18f), "DISTÂNCIA", 12, UiTheme.Yellow);
             const float gap = 8f;
-            float buttonWidth = (w - gap * (Distances.Length - 1)) / Distances.Length;
+            float top = rect.y + 24f;
+            float buttonHeight = Mathf.Clamp((rect.yMax - top - gap * 2f) / 3f, 36f, 52f);
             for (int i = 0; i < Distances.Length; i++)
             {
                 RaceDistance option = Distances[i];
                 bool has = track.Supports(option);
-                var button = new Rect(x + i * (buttonWidth + gap), y, buttonWidth, 46f);
-                if (Ui.Button(button, option.ToLabel(), option == distance ? ButtonKind.Selected : ButtonKind.Normal, has, 17) &&
+                string label = has ? option.ToLabel() : option.ToLabel() + " · só no " + AirportShortName();
+                var button = new Rect(rect.x, top + i * (buttonHeight + gap), rect.width, buttonHeight);
+                if (Ui.Button(button, label, option == distance ? ButtonKind.Selected : ButtonKind.Normal, has, has ? 22 : 17) &&
                     option != distance)
                 {
                     Profile.practiceDistance = (int)option;
                     Changed();
                 }
             }
+        }
 
-            y += 52f;
-            if (track.DistanceCount < Distances.Length)
+        private void DrawForecast(Rect rect)
+        {
+            TrackData track = Track;
+            RaceDistance distance = Distance;
+            Ui.Label(new Rect(rect.x, rect.y, rect.width, 18f), "PREVISÃO · " + track.displayName.ToUpper() + " " + distance.ToLabel().ToUpper(),
+                12, UiTheme.Yellow);
+            bool compact = rect.height < 220f;
+            float goHeight = compact ? 52f : 60f;
+            var go = new Rect(rect.x, rect.yMax - goHeight, rect.width, goHeight);
+            float y = rect.y + 22f;
+
+            if (summary != null)
             {
-                Ui.Label(new Rect(x, y, w, 18f), "804 m só no " + AirportName() + ".", 12, UiTheme.TextFaint, TextAnchor.MiddleLeft, false);
-                y += 24f;
+                RunResult run = summary.predictedRun;
+                float bigHeight = compact ? 44f : 58f;
+                Ui.Label(new Rect(rect.x, y, rect.width, bigHeight), run.finished ? Num(run.elapsedTime, 3) + " s" : "não completa",
+                    compact ? 42 : 56, run.finished ? UiTheme.Text : UiTheme.Red, TextAnchor.MiddleLeft, true, true);
+                y += bigHeight + 2f;
+                Ui.Label(new Rect(rect.x, y, rect.width, 20f),
+                    "60 pés " + (run.time60ft >= 0f ? Num(run.time60ft, 3) + " s" : "—") + "   ·   Final " +
+                    (run.finished ? Num(run.trapSpeedKmh, 1) + " km/h" : "—"), 15, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                y += 22f;
+
+                BestTime best = Profile.GetBestTime(track.id, distance);
+                string extra = "Risco por puxada " + UiWidgets.Percent(summary.breakdown.totalRisk) + " · melhor na carreira: " +
+                               (best != null ? Num(best.elapsedTime, 3) + " s" : "—");
+                if (blockedReason == null && y + 20f <= go.y - 6f)
+                    Ui.Label(new Rect(rect.x, y, rect.width, 20f), extra, 14, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
             }
 
-            y += 6f;
-            const string note = "Sem adversário, só você e o relógio. Não cobra inscrição nem combustível, não gasta peça e não " +
-                                "conta etapa nem estatística da carreira. O resultado mostra o desgaste que a puxada teria.";
-            float noteHeight = Ui.TextHeight(note, 13, w, false);
-            var go = new Rect(x, rect.yMax - 72f, w, 60f);
-            float reasonHeight = blockedReason != null ? Ui.TextHeight(blockedReason, 13, w, false) + 8f : 0f;
-            if (y + noteHeight <= go.y - reasonHeight - 6f)
-                Ui.Label(new Rect(x, y, w, noteHeight), note, 13, UiTheme.TextDim, TextAnchor.UpperLeft, false);
-
             if (blockedReason != null)
-                Ui.Label(new Rect(x, go.y - reasonHeight, w, reasonHeight - 8f), blockedReason, 13, UiTheme.Orange, TextAnchor.UpperLeft, false);
+            {
+                float height = Ui.TextHeight(blockedReason, 13, rect.width, false);
+                Ui.Label(new Rect(rect.x, go.y - height - 6f, rect.width, height), blockedReason, 13, UiTheme.Orange, TextAnchor.UpperLeft, false);
+            }
 
             bool canGo = blockedReason == null;
-            if (Ui.Button(go, canGo ? "TREINAR" : "NÃO PODE", ButtonKind.Primary, canGo, 22, canGo ? UiIcon.Flag : UiIcon.None)) Go();
+            if (Ui.Button(go, canGo ? "TREINAR" : "NÃO PODE", ButtonKind.Primary, canGo, compact ? 24 : 28, canGo ? UiIcon.Flag : UiIcon.None)) Go();
+        }
+
+        /// <summary>"Traseira Aspirada (TA)" vira "TA"; sem sigla, fica o nome inteiro.</summary>
+        private static string ShortCategory(string label)
+        {
+            int open = label.LastIndexOf('(');
+            int close = label.LastIndexOf(')');
+            return open >= 0 && close > open + 1 ? label.Substring(open + 1, close - open - 1) : label;
+        }
+
+        private string AirportShortName()
+        {
+            string name = AirportName();
+            return name.StartsWith("Aeroporto") ? "Aeroporto" : name;
         }
 
         private string AirportName()

@@ -163,20 +163,20 @@ namespace RachaBrasil.Game
                 App.Push(new EventsScreen());
             y += height + 8f + gap;
 
-            // Treino livre ao lado dos eventos especiais: puxada solo, de graça, na pista e distância que quiser.
-            float halfWidth = (rect.width - gap) * 0.5f;
-            if (Ui.Button(new Rect(rect.x, y, halfWidth, height - 8f), "EVENTOS ESPECIAIS", ButtonKind.Normal, hasCar, 14, icon: UiIcon.Trophy))
-                App.Push(new SpecialEventsScreen());
-            if (Ui.Button(new Rect(rect.x + halfWidth + gap, y, halfWidth, height - 8f), "TREINO LIVRE", ButtonKind.Normal, hasCar, 15,
-                    icon: UiIcon.Repeat))
+            // Treino livre logo abaixo de CORRER: puxada solo, de graça, na pista e distância que quiser.
+            if (WideButton(new Rect(rect.x, y, rect.width, height + 8f), "TREINO LIVRE", "Sozinho, de graça, na pista que quiser",
+                    UiIcon.Stopwatch, hasCar))
                 App.Push(new PracticeScreen());
+            y += height + 8f + gap;
+
+            if (Ui.Button(new Rect(rect.x, y, rect.width, height - 8f), "EVENTOS ESPECIAIS", ButtonKind.Normal, hasCar, 16, icon: UiIcon.Trophy))
+                App.Push(new SpecialEventsScreen());
             y += height - 8f + gap;
 
-            if (Ui.Button(new Rect(rect.x, y, rect.width, height), "OFICINA", ButtonKind.Normal, hasCar, icon: UiIcon.Wrench))
+            float halfWidth = (rect.width - gap) * 0.5f;
+            if (Ui.Button(new Rect(rect.x, y, halfWidth, height), "OFICINA", ButtonKind.Normal, hasCar, 16, icon: UiIcon.Wrench))
                 App.Push(new WorkshopScreen(build, Profile, "OFICINA"));
-            y += height + gap;
-
-            if (Ui.Button(new Rect(rect.x, y, rect.width, height), "DINAMÔMETRO", ButtonKind.Normal, hasCar, icon: UiIcon.Gauge))
+            if (Ui.Button(new Rect(rect.x + halfWidth + gap, y, halfWidth, height), "DINAMÔMETRO", ButtonKind.Normal, hasCar, 16, icon: UiIcon.Gauge))
                 App.Push(new DynoScreen(build, referenceTrack, "Carreira"));
             y += height + gap;
 
@@ -251,6 +251,21 @@ namespace RachaBrasil.Game
                 stats.bestReaction >= 0f ? Num(stats.bestReaction, 3) + " s" : "—", UiTheme.Text, 14);
             py += 22f;
             UiWidgets.Stat(Ui, new Rect(px, py, pw, 22f), "Quebras", stats.breakdowns.ToString(), UiTheme.Text, 14);
+        }
+
+        /// <summary>Botão largo com ícone, título e uma linha de explicação (como os do menu principal).</summary>
+        private bool WideButton(Rect rect, string title, string subtitle, UiIcon icon, bool enabled)
+        {
+            bool clicked = Ui.Button(rect, "", ButtonKind.Normal, enabled);
+            float iconSize = Mathf.Min(34f, rect.height - 22f);
+            float mid = rect.y + (rect.height - 3f) * 0.5f;
+            float textX = rect.x + 16f + iconSize + 14f;
+            float textWidth = rect.xMax - textX - 10f;
+            Ui.Icon(new Rect(rect.x + 16f, mid - iconSize * 0.5f, iconSize, iconSize), icon, enabled ? UiTheme.Yellow : UiTheme.TextFaint);
+            Ui.Label(new Rect(textX, mid - 26f, textWidth, 28f), title, 22, enabled ? UiTheme.Text : UiTheme.TextFaint);
+            Ui.Label(new Rect(textX, mid + 2f, textWidth, 20f), subtitle, 13, enabled ? UiTheme.TextDim : UiTheme.TextFaint,
+                TextAnchor.MiddleLeft, false);
+            return clicked;
         }
 
         private void AcceptHelp()
