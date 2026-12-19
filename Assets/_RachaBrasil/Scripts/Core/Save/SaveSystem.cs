@@ -84,6 +84,8 @@ namespace RachaBrasil.Save
             if (data.quickRace == null) data.quickRace = new SavedQuickRace();
             if (data.ghosts == null) data.ghosts = new System.Collections.Generic.List<Network.GhostRun>();
             if (data.online == null) data.online = new SavedOnline();
+            if (data.purchases == null) data.purchases = new System.Collections.Generic.List<Career.SavedPurchase>();
+            data.purchases.RemoveAll(p => p == null || string.IsNullOrEmpty(p.transactionId));
             data.version = SaveData.CurrentVersion;
             return data;
         }

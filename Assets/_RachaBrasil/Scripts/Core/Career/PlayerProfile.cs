@@ -16,6 +16,9 @@ namespace RachaBrasil.Career
         public int breakdowns;
         public int moneyEarned;
         public int moneySpent;
+
+        /// <summary>Dinheiro do jogo comprado na loja (não conta como ganho de corrida).</summary>
+        public int moneyBought;
         /// <summary>Melhor reação válida (s). Negativo = ainda não tem.</summary>
         public float bestReaction = -1f;
     }

@@ -281,11 +281,14 @@ namespace RachaBrasil.Game
 
     /// <summary>
     /// Concessionária: os carros novos do catálogo, liberados conforme o nível da carreira, e a loja de
-    /// usados, com carros de até um nível acima, gastos, que andam como os novos do nível.
+    /// usados, com carros de até um nível acima, gastos, que andam como os novos do nível. A aba
+    /// DINHEIRO vende dinheiro do jogo por dinheiro de verdade (<see cref="MoneyStore"/>).
     /// </summary>
     public sealed class DealershipScreen : GameScreen
     {
-        private static readonly string[] TabNames = { "NOVOS", "USADOS" };
+        private static readonly string[] TabNames = { "NOVOS", "USADOS", "DINHEIRO" };
+        private static readonly UiIcon[] TabIcons = { UiIcon.Car, UiIcon.Wrench, UiIcon.Cash };
+        private const int MoneyTab = 2;
 
         private readonly List<CarData> cars = new List<CarData>();
         private UsedCarLotStock usedLot;
@@ -310,10 +313,12 @@ namespace RachaBrasil.Game
             if (tab == 1 && usedLot == null) usedLot = Career.GetUsedLot();
             App.Header("CONCESSIONÁRIA", tab == 0
                 ? "Os carros saem originais de fábrica — a preparação é com você"
-                : "Usados de até um nível acima: gastos, andam como os novos do nível — o conserto é com você", true);
+                : tab == 1
+                    ? "Usados de até um nível acima: gastos, andam como os novos do nível — o conserto é com você"
+                    : "O jogo é de graça: quem quiser adiantar a carreira compra dinheiro do jogo aqui", true);
             Rect area = ContentArea;
 
-            int chosen = Ui.Tabs(new Rect(area.x, area.y, Mathf.Min(area.width, 420f), 40f), TabNames, tab);
+            int chosen = Ui.Tabs(new Rect(area.x, area.y, Mathf.Min(area.width, 640f), 40f), TabNames, tab, 6f, TabIcons);
             if (chosen != tab)
             {
                 tab = chosen;
@@ -322,7 +327,86 @@ namespace RachaBrasil.Game
 
             var list = new Rect(area.x, area.y + 50f, area.width, area.height - 50f);
             if (tab == 0) DrawNewCars(list);
-            else DrawUsedCars(list);
+            else if (tab == 1) DrawUsedCars(list);
+            else DrawMoneyPacks(list);
+        }
+
+        // ---------------------------------------------------------------- dinheiro
+
+        private void DrawMoneyPacks(Rect area)
+        {
+            IPaymentProvider payments = App.Payments;
+            IReadOnlyList<MoneyPack> packs = MoneyStore.Packs;
+
+            Ui.Label(new Rect(area.x, area.y, area.width, 22f),
+                "O dinheiro entra na hora na carreira de " + Profile.playerName + " e serve para carro, peça, conserto e inscrição.",
+                13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+
+            string note = payments.IsTest
+                ? "BUILD DE TESTE: a compra é de mentira, nada é cobrado."
+                : payments.Available
+                    ? "Pagamento em reais, cobrado pela loja do aparelho."
+                    : "A loja de dinheiro abre no lançamento do jogo.";
+            Ui.Label(new Rect(area.x, area.yMax - 24f, area.width, 22f), note, 13,
+                payments.IsTest ? UiTheme.Orange : UiTheme.TextDim, TextAnchor.MiddleCenter, false);
+
+            const float gap = 10f;
+            var grid = new Rect(area.x, area.y + 30f, area.width, area.height - 30f - 30f);
+            int columns = grid.width >= 860f ? packs.Count : 2;
+            int rows = Mathf.CeilToInt(packs.Count / (float)columns);
+            float cardWidth = Mathf.Min((grid.width - (columns - 1) * gap) / columns, 330f);
+            float cardHeight = Mathf.Min((grid.height - (rows - 1) * gap) / rows, 300f);
+            float left = grid.x + (grid.width - (columns * cardWidth + (columns - 1) * gap)) * 0.5f;
+            for (int i = 0; i < packs.Count; i++)
+            {
+                int column = i % columns;
+                int row = i / columns;
+                DrawMoneyPack(new Rect(left + column * (cardWidth + gap), grid.y + row * (cardHeight + gap), cardWidth, cardHeight),
+                    packs[i], payments);
+            }
+        }
+
+        private void DrawMoneyPack(Rect rect, MoneyPack pack, IPaymentProvider payments)
+        {
+            Ui.Panel(rect);
+            bool tall = rect.height >= 200f;
+            float buttonHeight = tall ? 52f : 42f;
+            var button = new Rect(rect.x + 12f, rect.yMax - buttonHeight - 12f, rect.width - 24f, buttonHeight);
+            float bodyHeight = button.y - rect.y;
+
+            Ui.Label(new Rect(rect.x, rect.y + 10f, rect.width, 20f), pack.name.ToUpperInvariant(), 12, UiTheme.Yellow,
+                TextAnchor.MiddleCenter);
+            float mid = rect.y + 30f + (bodyHeight - 30f) * 0.5f;
+            if (tall)
+            {
+                const float iconSize = 44f;
+                Ui.Icon(new Rect(rect.center.x - iconSize * 0.5f, mid - 62f, iconSize, iconSize), UiIcon.Cash, UiTheme.Green);
+                mid += 22f;
+            }
+
+            Ui.Label(new Rect(rect.x, mid - 24f, rect.width, 36f), Money(pack.money), tall ? 30 : 24, UiTheme.Green,
+                TextAnchor.MiddleCenter);
+            Ui.Label(new Rect(rect.x, mid + 12f, rect.width, 18f), "de dinheiro do jogo", 12, UiTheme.TextDim,
+                TextAnchor.MiddleCenter, false);
+
+            if (Ui.Button(button, MoneyStore.PriceLabel(pack.priceCents), ButtonKind.Primary, payments.Available, tall ? 20 : 17))
+            {
+                MoneyPack chosen = pack;
+                App.Confirm("Comprar " + Money(pack.money) + " do jogo?",
+                    "Custa " + MoneyStore.PriceLabel(pack.priceCents) + " em dinheiro de verdade. O dinheiro do jogo entra na carreira de " +
+                    Profile.playerName + " e não volta a ser real." +
+                    (payments.IsTest ? " Neste build de teste nada é cobrado." : ""),
+                    "COMPRAR", () => BuyMoney(chosen));
+            }
+        }
+
+        private void BuyMoney(MoneyPack pack)
+        {
+            App.BuyMoneyPack(pack, (ok, error) =>
+            {
+                if (ok) App.Toast(Money(pack.money) + " na conta!", UiTheme.Green, 3f);
+                else App.Toast(error, UiTheme.Red, 3.5f);
+            });
         }
 
         // ------------------------------------------------------------------ novos

@@ -87,6 +87,9 @@ namespace RachaBrasil.Game
         /// <summary>O multiplayer. Hoje é o serviço local; um backend de verdade entra aqui.</summary>
         public INetworkRaceService Network { get; private set; }
 
+        /// <summary>Quem cobra as compras da loja de dinheiro (ver <see cref="CreatePayments"/>).</summary>
+        public IPaymentProvider Payments { get; private set; }
+
         public Ui Ui { get; private set; }
         public UiPointer Pointer { get; private set; }
         public RaceInput RaceInput { get; private set; }
@@ -188,6 +191,8 @@ namespace RachaBrasil.Game
 
             Profile = SaveMapper.ToProfile(Data.career, Database, LoadWarnings);
             Career = Profile != null ? new CareerManager(Database, Profile) : null;
+            Payments = CreatePayments();
+            bool pendingMoney = MoneyStore.GrantPending(Data.purchases, Profile) > 0;
 
             sandboxCars.Clear();
             pinnedDynos.Clear();
@@ -203,6 +208,7 @@ namespace RachaBrasil.Game
             Network = new OfflineRaceService(Database, Data.ghosts, Data.online);
             Network.SignIn(Profile != null ? Profile.playerName : "Você", result => { });
             ApplySettings();
+            if (pendingMoney) SaveNow();
         }
 
         /// <summary>"-rbInterfaceGrande" na linha de comando abre o jogo com a interface de celular (para conferir no computador).</summary>
@@ -725,6 +731,47 @@ namespace RachaBrasil.Game
                 Data.career.lastPlayedUtc = DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture);
         }
 
+        // =====================================================================
+        //  LOJA DE DINHEIRO
+        // =====================================================================
+
+        /// <summary>
+        /// Build de teste (versão "teste-...", ver TestBuildSupport) e o editor compram de mentira, sem
+        /// cobrar. Qualquer outro build fica sem vender até ganhar um meio de pagamento de verdade.
+        /// </summary>
+        private static IPaymentProvider CreatePayments()
+        {
+            bool testBuild = Application.isEditor || (Application.version ?? "").StartsWith("teste-", StringComparison.Ordinal);
+            return testBuild ? (IPaymentProvider)new TestPaymentProvider() : new UnavailablePaymentProvider();
+        }
+
+        /// <summary>
+        /// Compra um pacote de dinheiro. O dinheiro só entra depois que o pagamento é confirmado, e
+        /// o save é gravado na hora. <paramref name="done"/> recebe se deu certo e a mensagem de erro.
+        /// </summary>
+        public void BuyMoneyPack(MoneyPack pack, Action<bool, string> done)
+        {
+            if (pack == null || !Payments.Available)
+            {
+                done(false, "A loja ainda não está aberta nesta versão.");
+                return;
+            }
+
+            bool test = Payments.IsTest;
+            Payments.Purchase(pack, result =>
+            {
+                if (result == null || !result.success)
+                {
+                    done(false, result != null && !string.IsNullOrEmpty(result.error) ? result.error : "A compra não foi concluída.");
+                    return;
+                }
+
+                string now = DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture);
+                if (MoneyStore.Record(Data.purchases, Profile, pack, result.transactionId, test, now)) SaveNow();
+                done(true, null);
+            });
+        }
+
         /// <summary>
         /// Começa uma carreira do zero. A que estava em uso não se perde: fica guardada com as
         /// outras (ver <see cref="CareerSlots"/>) e dá para voltar a ela pela tela CARREIRAS.
@@ -734,6 +781,7 @@ namespace RachaBrasil.Game
             StoreActiveCareer();
             CareerSlots.ShelveActive(Data);
             Profile = CareerManager.CreateNewProfile(playerName);
+            MoneyStore.GrantPending(Data.purchases, Profile);
             Career = new CareerManager(Database, Profile);
             Network.SignIn(Profile.playerName, result => { });
             SaveNow();
@@ -752,6 +800,7 @@ namespace RachaBrasil.Game
             StoreActiveCareer();
             CareerSlots.Activate(Data, index);
             Profile = loaded;
+            MoneyStore.GrantPending(Data.purchases, Profile);
             Career = new CareerManager(Database, Profile);
             Network.SignIn(Profile.playerName, result => { });
             SaveNow();

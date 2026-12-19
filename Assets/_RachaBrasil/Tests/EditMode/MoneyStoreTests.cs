@@ -1,0 +1,99 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using RachaBrasil.Career;
+using RachaBrasil.Save;
+
+namespace RachaBrasil.Tests
+{
+    /// <summary>Loja de dinheiro: pacotes pela mesma taxa e cada pagamento rendendo uma vez só.</summary>
+    [TestFixture]
+    public class MoneyStoreTests
+    {
+        [Test]
+        public void PacksGoFromTenToAHundredReaisAtTheSameRate()
+        {
+            IReadOnlyList<MoneyPack> packs = MoneyStore.Packs;
+            Assert.AreEqual(1000, packs[0].priceCents);
+            Assert.AreEqual(100000, packs[0].money);
+            Assert.AreEqual(10000, packs[packs.Count - 1].priceCents);
+            Assert.AreEqual(1000000, packs[packs.Count - 1].money);
+            for (int i = 0; i < packs.Count; i++)
+            {
+                Assert.AreEqual(packs[i].priceCents / 100 * MoneyStore.MoneyPerReal, packs[i].money);
+                Assert.AreSame(packs[i], MoneyStore.Find(packs[i].id));
+                if (i > 0) Assert.Greater(packs[i].priceCents, packs[i - 1].priceCents);
+            }
+        }
+
+        [Test]
+        public void PriceLabelShowsReaisAndCents()
+        {
+            Assert.AreEqual("R$ 10,00", MoneyStore.PriceLabel(1000));
+            Assert.AreEqual("R$ 100,00", MoneyStore.PriceLabel(10000));
+            Assert.AreEqual("R$ 1.249,90", MoneyStore.PriceLabel(124990));
+        }
+
+        [Test]
+        public void PaymentAddsMoneyOnceAndStaysOutOfRaceEarnings()
+        {
+            PlayerProfile profile = CareerManager.CreateNewProfile("Teste");
+            var purchases = new List<SavedPurchase>();
+            MoneyPack pack = MoneyStore.Packs[0];
+            int before = profile.money;
+
+            Assert.IsTrue(MoneyStore.Record(purchases, profile, pack, "t1", false, "2026-12-19T00:00:00Z"));
+            Assert.IsFalse(MoneyStore.Record(purchases, profile, pack, "t1", false, "2026-12-19T00:00:01Z"));
+            Assert.IsFalse(MoneyStore.Record(purchases, profile, pack, "", false, null));
+
+            Assert.AreEqual(before + pack.money, profile.money);
+            Assert.AreEqual(pack.money, profile.stats.moneyBought);
+            Assert.AreEqual(0, profile.stats.moneyEarned);
+            Assert.AreEqual(1, purchases.Count);
+            Assert.IsTrue(purchases[0].granted);
+            Assert.AreEqual("Teste", purchases[0].playerName);
+        }
+
+        [Test]
+        public void PaymentWithoutCareerWaitsForTheNextOne()
+        {
+            var purchases = new List<SavedPurchase>();
+            MoneyPack pack = MoneyStore.Packs[1];
+            Assert.IsTrue(MoneyStore.Record(purchases, null, pack, "t2", false, null));
+            Assert.IsFalse(purchases[0].granted);
+
+            PlayerProfile profile = CareerManager.CreateNewProfile("Teste");
+            int before = profile.money;
+            Assert.AreEqual(pack.money, MoneyStore.GrantPending(purchases, profile));
+            Assert.AreEqual(0, MoneyStore.GrantPending(purchases, profile));
+            Assert.AreEqual(before + pack.money, profile.money);
+        }
+
+        [Test]
+        public void PurchasesSurviveTheSave()
+        {
+            var data = new SaveData();
+            PlayerProfile profile = CareerManager.CreateNewProfile("Teste");
+            MoneyStore.Record(data.purchases, profile, MoneyStore.Packs[3], "t3", true, "2026-12-19T00:00:00Z");
+            data.career = SaveMapper.ToSaved(profile);
+
+            SaveData loaded = SaveSystem.FromJson(SaveSystem.ToJson(data));
+            Assert.AreEqual(1, loaded.purchases.Count);
+            Assert.IsTrue(MoneyStore.WasRecorded(loaded.purchases, "t3"));
+            Assert.IsTrue(loaded.purchases[0].test);
+            Assert.AreEqual(profile.money, loaded.career.money);
+            Assert.AreEqual(1000000, loaded.career.stats.moneyBought);
+        }
+
+        [Test]
+        public void TestProviderNeverRepeatsATransaction()
+        {
+            var provider = new TestPaymentProvider();
+            string first = null, second = null;
+            provider.Purchase(MoneyStore.Packs[0], r => first = r.transactionId);
+            provider.Purchase(MoneyStore.Packs[0], r => second = r.transactionId);
+            Assert.IsNotNull(first);
+            Assert.AreNotEqual(first, second);
+            Assert.IsFalse(new UnavailablePaymentProvider().Available);
+        }
+    }
+}

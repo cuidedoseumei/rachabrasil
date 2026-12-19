@@ -161,5 +161,8 @@ namespace RachaBrasil.Save
         /// <summary>Fantasmas do próprio jogador: o melhor tempo de cada pista e distância.</summary>
         public List<GhostRun> ghosts = new List<GhostRun>();
         public SavedOnline online = new SavedOnline();
+
+        /// <summary>Compras da loja de dinheiro: valem para o save todo, não para uma carreira só.</summary>
+        public List<SavedPurchase> purchases = new List<SavedPurchase>();
     }
 }

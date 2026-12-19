@@ -89,6 +89,7 @@ O que conferir no editor:
   (às vezes parado, com uma peça quebrada). A primeira vaga é sempre um carro de cima que cabe no
   dinheiro inicial. Na oficina, o conserto devolve o tempo "consertado" do anúncio; depois, a preparação
   é a mesma de qualquer carro. A loja troca os carros a cada 3 corridas (`Core/Career/UsedCarLot.cs`).
+- Concessionária › DINHEIRO: loja de dinheiro do jogo por dinheiro de verdade (R$ 10,00 = R$ 100.000 do jogo, até R$ 100,00 = R$ 1.000.000; `MoneyStore`). Quem cobra entra por `IPaymentProvider`: nos builds de teste a compra é de mentira e não cobra; fora deles a aba mostra os pacotes sem vender até um meio de pagamento ser ligado. Cada compra fica gravada no save (`SaveData.purchases`) e o mesmo pagamento nunca rende duas vezes.
 - Oficina: cada peça mostra a diferença de cv, kgfm, tempo e risco **antes** da compra; montar turbina
   grande em motor 1.0 ou subir a pressão com miolo original faz aparecerem os avisos e o risco.
 - Dinamômetro: "Fixar como referência", trocar uma peça e ver as duas curvas.
