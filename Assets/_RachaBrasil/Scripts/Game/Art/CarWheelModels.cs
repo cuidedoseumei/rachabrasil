@@ -367,6 +367,41 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Golzera G4 2006: calota de plástico prateada de aro 13 com dez raios vincados no meio e as
+        /// fendas escuras entre eles, o miolo liso com as quatro porcas à mostra e o emblema da VW.
+        /// </summary>
+        public static PixelCanvas GolG4Hubcap(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.70f);
+            var face = new Color32(194, 198, 204, 255);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.95f : 1f, face);
+            int spokes = f.fine ? 10 : 5;
+            float step = 2f * Mathf.PI / spokes;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                if (f.fine)
+                {
+                    Tapered(f, 0.48f, 0.88f, a + step * 0.5f - 0.06f, a + step * 0.5f + 0.06f,
+                        a + step * 0.5f - 0.11f, a + step * 0.5f + 0.11f, Hole);
+                    Tapered(f, 0.46f, 0.92f, a - 0.02f, a + 0.02f, a - 0.04f, a + 0.04f, LipGrey);
+                }
+                else Dots(f, 1, f.rim * 0.68f, 0.5f, a + step * 0.5f, Hole);
+            }
+            Disc(f, 0.42f, CapFace);
+            if (f.fine)
+            {
+                Ring(f, 0.42f, LipGrey);
+                Dots(f, 4, f.rim * 0.24f, f.rim * 0.045f, -Mathf.PI * 0.5f, NutGrey);
+                Disc(f, 0.13f, new Color32(214, 218, 224, 255));
+                Ring(f, 0.13f, NutGrey);
+                Dots(f, 1, 0f, f.rim * 0.05f, 0f, NutGrey);
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
