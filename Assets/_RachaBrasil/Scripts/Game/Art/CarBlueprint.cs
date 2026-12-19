@@ -267,6 +267,7 @@ namespace RachaBrasil.Game
                 Register(VoyageiraGlArt.Create());
                 Register(GolzeraG4Art.Create());
                 Register(BeemeMTresArt.Create());
+                Register(AudizaoRsTresArt.Create());
                 return byId;
             }
         }

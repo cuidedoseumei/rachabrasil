@@ -441,6 +441,58 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Audizão RS-Três 2022: roda grafite fosca de cinco pares de raios finos em V, abertos para fora
+        /// e juntos no miolo, com o disco de freio cinza aparecendo atrás e a calota preta com as argolas.
+        /// </summary>
+        public static PixelCanvas Rs3FiveV(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.80f);
+            var gunmetal = new Color32(64, 66, 72, 255);
+            var edge = new Color32(104, 106, 112, 255);
+            Disc(f, 1f, gunmetal);
+            Disc(f, f.fine ? 0.95f : 1f, new Color32(30, 31, 36, 255));
+            if (f.fine)
+            {
+                Disc(f, 0.70f, new Color32(126, 128, 134, 255));
+                Ring(f, 0.62f, new Color32(100, 102, 108, 255));
+                Disc(f, 0.36f, new Color32(66, 68, 74, 255));
+            }
+            int pairs = 5;
+            float step = 2f * Mathf.PI / pairs;
+            for (int i = 0; i < pairs; i++)
+            {
+                float a = i * step + Mathf.PI * 0.5f;
+                if (f.fine)
+                {
+                    Tapered(f, 0.22f, 0.44f, a - 0.24f, a + 0.24f, a - 0.13f, a + 0.13f, gunmetal);
+                    Tapered(f, 0.42f, 0.97f, a - 0.13f, a + 0.01f, a - 0.36f, a - 0.25f, gunmetal);
+                    Tapered(f, 0.42f, 0.97f, a - 0.01f, a + 0.13f, a + 0.25f, a + 0.36f, gunmetal);
+                    Curve(f, a - 0.35f, 0.22f, 0.42f, 0.95f, edge);
+                    Curve(f, a + 0.35f, -0.22f, 0.42f, 0.95f, edge);
+                }
+                else Tapered(f, 0.20f, 0.97f, a - 0.16f, a + 0.16f, a - 0.18f, a + 0.18f, gunmetal);
+            }
+            Disc(f, 0.26f, gunmetal);
+            if (f.fine)
+            {
+                Dots(f, 5, f.rim * 0.19f, 0.7f, Mathf.PI * 0.5f + step * 0.5f, new Color32(30, 31, 36, 255));
+                Disc(f, 0.13f, new Color32(24, 24, 28, 255));
+                var ring = new Color32(214, 218, 224, 255);
+                float r = f.rim * 0.035f;
+                for (int j = 0; j < 4; j++)
+                {
+                    float cx = f.center + (j - 1.5f) * r * 1.4f;
+                    for (int s = 0; s < 12; s++)
+                    {
+                        float t = s * 2f * Mathf.PI / 12;
+                        f.canvas.SetPixel(Mathf.FloorToInt(cx + Mathf.Cos(t) * r), Mathf.FloorToInt(f.center + Mathf.Sin(t) * r), ring);
+                    }
+                }
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
