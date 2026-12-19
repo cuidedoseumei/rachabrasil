@@ -138,6 +138,36 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Lancer Evolution IX 2006: roda Enkei de aro 17, prateada, com cinco pares de raios finos em V
+        /// que saem juntos do miolo e se abrem até o aro, as janelas grandes entre os pares, a fresta em
+        /// cunha dentro de cada par, cinco porcas e a tampinha central.
+        /// </summary>
+        public static PixelCanvas EvoTwinV(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.80f);
+            Disc(f, 1f, new Color32(136, 140, 148, 255));
+            Disc(f, f.fine ? 0.94f : 1f, new Color32(200, 204, 210, 255));
+            int pairs = f.fine ? 5 : 3;
+            float step = 2f * Mathf.PI / pairs;
+            for (int i = 0; i < pairs; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                // Janela entre dois pares: larga junto do aro, onde os raios de cada par se abriram.
+                Tapered(f, 0.34f, 0.90f, a + 0.22f, a + step - 0.22f, a + 0.31f, a + step - 0.31f, Hole);
+                // Fresta em cunha dentro do par: fechada no miolo e aberta no aro.
+                if (f.fine) Tapered(f, 0.46f, 0.90f, a - 0.01f, a + 0.01f, a - 0.12f, a + 0.12f, Hole);
+            }
+            Disc(f, 0.30f, new Color32(186, 190, 198, 255));
+            if (f.fine)
+            {
+                Ring(f, 0.30f, new Color32(140, 144, 152, 255));
+                Dots(f, 5, f.rim * 0.20f, f.rim * 0.045f, -Mathf.PI * 0.5f + Mathf.PI / 5f, new Color32(80, 84, 92, 255));
+                Disc(f, 0.10f, new Color32(120, 124, 132, 255));
+            }
+            return Finish(f, slick);
+        }
+
         /// <summary>Janela com ângulos diferentes no miolo e no aro (raios que alargam ou afinam).</summary>
         private static void Tapered(WheelFrame f, float inner, float outer, float in0, float in1, float out0, float out1, Color32 color)
         {

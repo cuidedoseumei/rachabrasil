@@ -1,0 +1,416 @@
+using UnityEngine;
+
+namespace RachaBrasil.Game
+{
+    /// <summary>
+    /// Rodas próprias de cada modelo revisado pela vista de lado: o desenho de cada uma segue a roda da
+    /// vista gerada para o carro (número e forma dos raios, cor da face, tamanho do aro), no lugar das
+    /// rodas genéricas que esses carros usavam.
+    /// </summary>
+    public static partial class CarWheelArt
+    {
+        private static readonly Color32 FaceSilver = new Color32(200, 204, 210, 255);
+        private static readonly Color32 LipGrey = new Color32(140, 144, 152, 255);
+        private static readonly Color32 NutGrey = new Color32(80, 84, 92, 255);
+
+        /// <summary>
+        /// Omegão CD 4.1 1995: roda de liga prateada de quinze raios finos e retos saindo do miolo largo,
+        /// com a gravata da Chevrolet na tampa.
+        /// </summary>
+        public static PixelCanvas OmegaFifteen(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.74f);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.94f : 1f, FaceSilver);
+            int spokes = f.fine ? 15 : 5;
+            float step = 2f * Mathf.PI / spokes;
+            float gap = f.fine ? 0.065f : 0.30f;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Window(f, 0.38f, 0.88f, a + gap, a + step - gap, 0f, Hole);
+            }
+            Disc(f, 0.36f, new Color32(214, 218, 224, 255));
+            if (f.fine)
+            {
+                Ring(f, 0.36f, new Color32(150, 154, 162, 255));
+                Disc(f, 0.20f, new Color32(190, 194, 200, 255));
+                f.canvas.FillRect(Mathf.FloorToInt(f.center - f.rim * 0.12f), Mathf.FloorToInt(f.center), Mathf.Max(2, Mathf.RoundToInt(f.rim * 0.24f)),
+                    Mathf.Max(1, Mathf.RoundToInt(f.k)), new Color32(120, 110, 70, 255));
+            }
+            return Finish(f, slick);
+        }
+
+        /// <summary>
+        /// Mareão Turbo 2005: liga prateada de cinco raios largos, cada um com o vinco no meio, as
+        /// janelas em triângulo junto do aro, quatro porcas e a tampinha azul da Fiat.
+        /// </summary>
+        public static PixelCanvas MareaFiveSplit(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.74f);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.93f : 1f, FaceSilver);
+            int spokes = f.fine ? 5 : 3;
+            float step = 2f * Mathf.PI / spokes;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Tapered(f, 0.36f, 0.88f, a + 0.52f, a + step - 0.52f, a + 0.30f, a + step - 0.30f, Hole);
+                if (f.fine) Spine(f, a, 0.40f, 0.86f);
+            }
+            Disc(f, 0.32f, new Color32(206, 210, 216, 255));
+            if (f.fine)
+            {
+                Dots(f, 4, f.rim * 0.20f, f.rim * 0.045f, Mathf.PI * 0.25f, NutGrey);
+                Disc(f, 0.10f, new Color32(40, 64, 130, 255));
+            }
+            return Finish(f, slick);
+        }
+
+        /// <summary>
+        /// Temprão Turbo 1994: liga prateada de cinco raios curvos, que saem do miolo e entortam até o
+        /// aro, as janelas grandes entre eles, quatro porcas e a tampinha azul da Fiat.
+        /// </summary>
+        public static PixelCanvas TempraFiveCurve(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.72f);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.93f : 1f, FaceSilver);
+            int spokes = f.fine ? 5 : 3;
+            float step = 2f * Mathf.PI / spokes;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Window(f, 0.36f, 0.88f, a + 0.36f, a + step - 0.30f, 0.38f, Hole);
+            }
+            Disc(f, 0.32f, new Color32(206, 210, 216, 255));
+            if (f.fine)
+            {
+                Dots(f, 4, f.rim * 0.20f, f.rim * 0.045f, Mathf.PI * 0.25f, NutGrey);
+                Disc(f, 0.10f, new Color32(40, 64, 130, 255));
+            }
+            return Finish(f, slick);
+        }
+
+        /// <summary>
+        /// Audizão RS-Dois 1994: roda "Cup" de aro 17, prateada, de cinco raios finos e um pouco curvos,
+        /// as janelas grandes entre eles, cinco porcas e a tampa com as argolas da Audi.
+        /// </summary>
+        public static PixelCanvas Rs2Cup(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.78f);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.94f : 1f, FaceSilver);
+            int spokes = f.fine ? 5 : 3;
+            float step = 2f * Mathf.PI / spokes;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Tapered(f, 0.34f, 0.89f, a + 0.40f, a + step - 0.32f, a + 0.34f, a + step - 0.20f, Hole);
+            }
+            Disc(f, 0.32f, new Color32(206, 210, 216, 255));
+            if (f.fine)
+            {
+                Dots(f, 5, f.rim * 0.21f, f.rim * 0.045f, -Mathf.PI * 0.5f + Mathf.PI / 5f, NutGrey);
+                Disc(f, 0.10f, new Color32(150, 154, 162, 255));
+            }
+            return Finish(f, slick);
+        }
+
+        /// <summary>
+        /// Cento e Quarentinha Rallye 1980: roda de aço prateada com a fileira de furos redondos perto do
+        /// aro e o miolo escuro com as quatro porcas.
+        /// </summary>
+        public static PixelCanvas SteelRoundHoles(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.70f);
+            Disc(f, 1f, new Color32(150, 154, 160, 255));
+            Disc(f, f.fine ? 0.92f : 1f, new Color32(190, 194, 200, 255));
+            Dots(f, f.fine ? 10 : 5, f.rim * 0.68f, f.rim * 0.075f, 0.2f, Hole);
+            if (f.fine) Ring(f, 0.52f, new Color32(150, 154, 160, 255));
+            Disc(f, 0.36f, new Color32(44, 46, 52, 255));
+            if (f.fine)
+            {
+                Dots(f, 4, f.rim * 0.22f, f.rim * 0.05f, Mathf.PI * 0.25f, new Color32(170, 174, 180, 255));
+                Disc(f, 0.10f, new Color32(26, 26, 30, 255));
+            }
+            return Finish(f, slick);
+        }
+
+        /// <summary>
+        /// Chevettinho S/R 1981: roda esportiva de cinco raios finos prateados sobre o fundo escuro, com o
+        /// aro polido e o miolo prateado com a tampinha escura.
+        /// </summary>
+        public static PixelCanvas SrFiveSpoke(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.70f);
+            Disc(f, 1f, new Color32(206, 210, 216, 255));
+            Disc(f, f.fine ? 0.92f : 1f, new Color32(176, 180, 188, 255));
+            var dark = new Color32(36, 38, 44, 255);
+            int spokes = f.fine ? 5 : 3;
+            float step = 2f * Mathf.PI / spokes;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Tapered(f, 0.30f, 0.86f, a + 0.20f, a + step - 0.20f, a + 0.11f, a + step - 0.11f, dark);
+            }
+            Disc(f, 0.30f, new Color32(190, 194, 200, 255));
+            if (f.fine) Disc(f, 0.14f, dark);
+            return Finish(f, slick);
+        }
+
+        /// <summary>
+        /// Dodjão Charger 1975: roda de aço prateada com a fileira de furos ovais, o miolo saltado com as
+        /// cinco porcas e a calotinha cromada no centro.
+        /// </summary>
+        public static PixelCanvas ChargerSteel(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.66f);
+            Disc(f, 1f, new Color32(150, 154, 160, 255));
+            Disc(f, f.fine ? 0.92f : 1f, new Color32(184, 188, 194, 255));
+            int slots = f.fine ? 10 : 5;
+            float step = 2f * Mathf.PI / slots;
+            for (int i = 0; i < slots; i++)
+            {
+                float a = i * step;
+                if (f.fine) Window(f, 0.56f, 0.74f, a - 0.10f, a + 0.10f, 0f, Hole);
+                else Dots(f, 1, f.rim * 0.64f, 0.5f, a, Hole);
+            }
+            Disc(f, 0.44f, new Color32(204, 208, 214, 255));
+            if (f.fine)
+            {
+                Ring(f, 0.44f, new Color32(140, 144, 150, 255));
+                Dots(f, 5, f.rim * 0.30f, f.rim * 0.045f, -Mathf.PI * 0.5f, NutGrey);
+                Disc(f, 0.17f, new Color32(236, 240, 244, 255));
+            }
+            return Finish(f, slick);
+        }
+
+        private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
+        private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
+        private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
+        private static readonly Color32 CapShine = new Color32(232, 236, 240, 255);
+
+        /// <summary>Roda de aço com a calota lisa no meio: aro prateado e a borda da calota.</summary>
+        private static WheelFrame SteelWithCap(float tireDiameterM, bool slick, float ppu, float rimFraction)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, rimFraction);
+            Disc(f, 1f, new Color32(212, 216, 222, 255));
+            Disc(f, f.fine ? 0.92f : 1f, SteelRing);
+            return f;
+        }
+
+        /// <summary>Calota lisa polida com o brilho de cima e a borda escura.</summary>
+        private static void PlainCap(WheelFrame f, float fraction)
+        {
+            Disc(f, fraction, CapShine);
+            Disc(f, fraction - (f.fine ? 0.05f : 0f), CapFace);
+            if (f.fine) Window(f, fraction * 0.60f, fraction - 0.10f, Mathf.PI * 0.55f, Mathf.PI * 0.80f, 0f, CapShine);
+        }
+
+        /// <summary>
+        /// Raio reto de largura <paramref name="halfWidthPx"/> (em cada lado) entre um ponto perto do miolo e
+        /// outro perto do aro: as rodas de raios cruzados se montam com eles sobre o fundo escuro.
+        /// </summary>
+        private static void Bar(WheelFrame f, float r0, float a0, float r1, float a1, float halfWidthPx, Color32 color)
+        {
+            float x0 = f.center + Mathf.Cos(a0) * f.rim * r0, y0 = f.center + Mathf.Sin(a0) * f.rim * r0;
+            float x1 = f.center + Mathf.Cos(a1) * f.rim * r1, y1 = f.center + Mathf.Sin(a1) * f.rim * r1;
+            float dx = x1 - x0, dy = y1 - y0, len = Mathf.Max(0.001f, Mathf.Sqrt(dx * dx + dy * dy));
+            float nx = -dy / len * halfWidthPx, ny = dx / len * halfWidthPx;
+            f.canvas.FillPolygon(color, new[] { x0 + nx, y0 + ny, x1 + nx, y1 + ny, x1 - nx, y1 - ny, x0 - nx, y0 - ny });
+        }
+
+        /// <summary>
+        /// Opalão 4100 1975: roda de aço prateada com oito furos compridos perto do aro e a calota lisa
+        /// polida cobrindo o miolo, com a gravata da Chevrolet no centro.
+        /// </summary>
+        public static PixelCanvas OpalaSteelCap(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = SteelWithCap(tireDiameterM, slick, ppu, 0.72f);
+            int slots = f.fine ? 8 : 4;
+            float step = 2f * Mathf.PI / slots;
+            for (int i = 0; i < slots; i++)
+            {
+                float a = i * step + step * 0.5f;
+                if (f.fine) Window(f, 0.72f, 0.84f, a - 0.17f, a + 0.17f, 0f, Hole);
+                else Dots(f, 1, f.rim * 0.80f, 0.5f, a, Hole);
+            }
+            PlainCap(f, 0.64f);
+            if (f.fine)
+            {
+                Disc(f, 0.20f, CapEdge);
+                f.canvas.FillRect(Mathf.FloorToInt(f.center - f.rim * 0.12f), Mathf.FloorToInt(f.center), Mathf.Max(2, Mathf.RoundToInt(f.rim * 0.24f)),
+                    Mathf.Max(1, Mathf.RoundToInt(f.k)), new Color32(40, 44, 52, 255));
+            }
+            return Finish(f, slick);
+        }
+
+        /// <summary>
+        /// Mavericão V8 1974: roda de aço prateada com seis fendas estreitas junto do aro e a calota lisa
+        /// grande, com o círculo de dentinhos no centro.
+        /// </summary>
+        public static PixelCanvas MaverickSteelCap(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = SteelWithCap(tireDiameterM, slick, ppu, 0.74f);
+            int slots = f.fine ? 6 : 3;
+            float step = 2f * Mathf.PI / slots;
+            for (int i = 0; i < slots; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                if (f.fine) Window(f, 0.75f, 0.86f, a - 0.12f, a + 0.12f, 0f, Hole);
+                else Dots(f, 1, f.rim * 0.82f, 0.5f, a, Hole);
+            }
+            PlainCap(f, 0.68f);
+            if (f.fine)
+            {
+                Ring(f, 0.24f, CapEdge);
+                Dots(f, 10, f.rim * 0.24f, f.rim * 0.03f, 0f, CapEdge);
+            }
+            return Finish(f, slick);
+        }
+
+        /// <summary>
+        /// Chevettão Tubarão 1974: roda de aço prateada com a fileira de furos redondos em volta e a calota
+        /// lisa no meio, com a cúpula pequena no centro; pneu preto, como na vista do carro.
+        /// </summary>
+        public static PixelCanvas ChevetteSteelCap(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = SteelWithCap(tireDiameterM, slick, ppu, 0.74f);
+            Dots(f, f.fine ? 16 : 6, f.rim * 0.76f, f.rim * 0.055f, 0.1f, Hole);
+            PlainCap(f, 0.62f);
+            if (f.fine)
+            {
+                Ring(f, 0.20f, CapEdge);
+                Disc(f, 0.16f, CapShine);
+            }
+            return Finish(f, slick);
+        }
+
+        /// <summary>
+        /// Golzera Quadrado AP (Gol GTS 1989): roda de liga prateada de raios cruzados, dez raios retos que
+        /// se cruzam em pares formando a trama de janelas, o miolo com quatro porcas e a tampa escura da VW.
+        /// </summary>
+        public static PixelCanvas GtsCrossSpoke(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.76f);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.93f : 1f, FaceSilver);
+            if (f.fine)
+            {
+                Disc(f, 0.88f, Hole);
+                int groups = 5;
+                float step = 2f * Mathf.PI / groups;
+                float w = Mathf.Max(0.8f, f.rim * 0.055f);
+                for (int i = 0; i < groups; i++)
+                {
+                    float a = i * step - Mathf.PI * 0.5f;
+                    Bar(f, 0.30f, a, 0.90f, a - 0.36f, w, FaceSilver);
+                    Bar(f, 0.30f, a, 0.90f, a + 0.36f, w, FaceSilver);
+                    Bar(f, 0.50f, a + step * 0.5f, 0.90f, a + step * 0.5f, w, FaceSilver);
+                }
+            }
+            else
+            {
+                for (int i = 0; i < 5; i++) Window(f, 0.36f, 0.88f, i * 1.2566f + 0.25f, i * 1.2566f + 0.95f, 0f, Hole);
+            }
+            Disc(f, 0.32f, new Color32(206, 210, 216, 255));
+            if (f.fine)
+            {
+                Dots(f, 4, f.rim * 0.21f, f.rim * 0.045f, Mathf.PI * 0.25f, NutGrey);
+                Disc(f, 0.12f, new Color32(60, 64, 74, 255));
+            }
+            return Finish(f, slick);
+        }
+
+        /// <summary>
+        /// Civiczão VTi 1994: roda de liga prateada de muitos raios finos cruzados em X, formando a trama
+        /// fina até o aro, quatro porcas e o "H" da Honda na tampa.
+        /// </summary>
+        public static PixelCanvas CivicLattice(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.80f);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.94f : 1f, FaceSilver);
+            if (f.fine)
+            {
+                Disc(f, 0.89f, Hole);
+                int pairs = 8;
+                float step = 2f * Mathf.PI / pairs;
+                float w = Mathf.Max(0.6f, f.rim * 0.035f);
+                for (int i = 0; i < pairs; i++)
+                {
+                    float a = i * step - Mathf.PI * 0.5f;
+                    Bar(f, 0.30f, a, 0.91f, a - 0.42f, w, FaceSilver);
+                    Bar(f, 0.30f, a, 0.91f, a + 0.42f, w, FaceSilver);
+                }
+            }
+            else
+            {
+                for (int i = 0; i < 6; i++) Window(f, 0.36f, 0.88f, i * 1.0472f + 0.2f, i * 1.0472f + 0.85f, 0f, Hole);
+            }
+            Disc(f, 0.32f, new Color32(206, 210, 216, 255));
+            if (f.fine)
+            {
+                Dots(f, 4, f.rim * 0.21f, f.rim * 0.04f, Mathf.PI * 0.25f, NutGrey);
+                Disc(f, 0.11f, new Color32(220, 224, 230, 255));
+                int c = Mathf.FloorToInt(f.center), h = Mathf.Max(2, Mathf.RoundToInt(f.rim * 0.08f));
+                var ink = new Color32(40, 44, 52, 255);
+                f.canvas.FillRect(c - h, c - h, Mathf.Max(1, Mathf.RoundToInt(f.k)), 2 * h, ink);
+                f.canvas.FillRect(c + h - Mathf.Max(1, Mathf.RoundToInt(f.k)) + 1, c - h, Mathf.Max(1, Mathf.RoundToInt(f.k)), 2 * h, ink);
+                f.canvas.FillRect(c - h, c, 2 * h, Mathf.Max(1, Mathf.RoundToInt(f.k)), ink);
+            }
+            return Finish(f, slick);
+        }
+
+        /// <summary>
+        /// Kadettão GSi 1992: roda de liga prateada de cinco raios largos e retos, as janelas em
+        /// triângulo de borda curva, quatro porcas e a tampinha com a gravata da Chevrolet.
+        /// </summary>
+        public static PixelCanvas KadettFiveSpoke(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.78f);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.94f : 1f, FaceSilver);
+            int spokes = f.fine ? 5 : 3;
+            float step = 2f * Mathf.PI / spokes;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Tapered(f, 0.40f, 0.90f, a + 0.70f, a + step - 0.55f, a + 0.22f, a + step - 0.14f, Hole);
+            }
+            Disc(f, 0.34f, new Color32(206, 210, 216, 255));
+            if (f.fine)
+            {
+                Dots(f, 4, f.rim * 0.22f, f.rim * 0.045f, Mathf.PI * 0.25f, NutGrey);
+                Disc(f, 0.11f, new Color32(176, 180, 188, 255));
+            }
+            return Finish(f, slick);
+        }
+
+        /// <summary>
+        /// Calibrão 16V 1994: roda de liga prateada de cinco raios que entortam do miolo ao aro, as janelas
+        /// em gota entre eles, cinco porcas e a tampinha com a gravata da Chevrolet.
+        /// </summary>
+        public static PixelCanvas CalibraFiveCurve(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.76f);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.94f : 1f, FaceSilver);
+            int spokes = f.fine ? 5 : 3;
+            float step = 2f * Mathf.PI / spokes;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Window(f, 0.38f, 0.89f, a + 0.30f, a + step - 0.22f, 0.36f, Hole);
+            }
+            Disc(f, 0.36f, new Color32(206, 210, 216, 255));
+            if (f.fine)
+            {
+                Dots(f, 5, f.rim * 0.23f, f.rim * 0.045f, -Mathf.PI * 0.5f, NutGrey);
+                Disc(f, 0.12f, new Color32(176, 180, 188, 255));
+            }
+            return Finish(f, slick);
+        }
+    }
+}

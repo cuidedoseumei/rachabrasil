@@ -7,7 +7,7 @@ namespace RachaBrasil.Game
     /// vista de lado sem perspectiva: curto e alto, traseira reta embaixo e tampa bem inclinada até o
     /// teto, saída de ar na coluna, vidro lateral traseiro, porta comprida com quebra-vento e o capô
     /// curto. Da versão Rallye ficam os para-choques pretos, o spoiler embaixo da frente, o farol
-    /// auxiliar e a faixa preta lateral com o letreiro; as rodas esportivas continuam as de antes.
+    /// auxiliar e a faixa preta lateral com o letreiro; rodas de aço com a fileira de furos redondos.
     /// Medidas da ficha: 2,225 m de entre-eixos e 1,35 m de altura; o comprimento ficou o do traçado,
     /// 3,58 m.
     /// </summary>
@@ -37,7 +37,7 @@ namespace RachaBrasil.Game
                 rearOverhangM = 0.705f,
                 frontOverhangM = 0.653f,
                 drawSide = DrawSide,
-                drawWheel = CarWheelArt.Alloy5
+                drawWheel = CarWheelArt.SteelRoundHoles
             };
         }
 

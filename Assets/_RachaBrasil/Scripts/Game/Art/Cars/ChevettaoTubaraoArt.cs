@@ -6,7 +6,7 @@ namespace RachaBrasil.Game
     /// Chevettão Tubarão: sedã compacto de duas portas de 1974, o da frente inclinada ("tubarão").
     /// A forma foi traçada numa vista de lado sem perspectiva: traseira curta e reta, porta-malas
     /// subindo de leve, vidro traseiro deitado, teto comprido, vidro lateral traseiro grande, porta
-    /// comprida e o capô caindo até o bico. Frisos, vincos, para-choques com garras, rodas e lanternas
+    /// comprida e o capô caindo até o bico, e as rodas de aço com calota. Frisos, vincos, garras e lanternas
     /// seguem as fotos de um Chevette 1974 nacional (a imagem trazia uma grade de ventilação na coluna
     /// e um pisca redondo no para-lama que as fotos não mostram).
     /// Medidas da ficha: 2,39 m de entre-eixos e 1,32 m de altura; o comprimento ficou o do traçado,
@@ -37,7 +37,7 @@ namespace RachaBrasil.Game
                 rearOverhangM = 0.985f,
                 frontOverhangM = 0.646f,
                 drawSide = DrawSide,
-                drawWheel = CarWheelArt.Whitewall
+                drawWheel = CarWheelArt.ChevetteSteelCap
             };
         }
 
