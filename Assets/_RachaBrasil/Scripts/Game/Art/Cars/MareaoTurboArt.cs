@@ -9,7 +9,7 @@ namespace RachaBrasil.Game
     /// preta e a coluna do meio preta. Como nas fotos: lanterna em gota da reestilização brasileira
     /// dobrando a quina, para-choques da cor do carro com o friso preto na ponta, friso de proteção nas
     /// portas, saia lateral, retrovisor e maçanetas da cor do carro, tampa do tanque redonda, farol de
-    /// neblina redondo e as rodas de 5 raios. Medidas: 2,54 m de entre-eixos e 1,43 m de altura da
+    /// neblina redondo e as rodas de 5 raios com vinco. Medidas: 2,54 m de entre-eixos e 1,43 m de altura da
     /// ficha; o comprimento ficou o do traçado, 4,20 m.
     /// </summary>
     internal static class MareaoTurboArt
@@ -39,7 +39,7 @@ namespace RachaBrasil.Game
                 rearOverhangM = 0.88f,
                 frontOverhangM = 0.779f,
                 drawSide = DrawSide,
-                drawWheel = CarWheelArt.Alloy5
+                drawWheel = CarWheelArt.MareaFiveSplit
             };
         }
 

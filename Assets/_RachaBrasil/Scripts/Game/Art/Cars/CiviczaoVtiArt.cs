@@ -7,8 +7,8 @@ namespace RachaBrasil.Game
     /// perspectiva: para-choque traseiro saltado, tampa deitada com o vidro traseiro até o aerofólio
     /// na ponta do teto, teto comprido e baixo, para-brisa deitado e o capô longo caindo até os faróis
     /// estreitos. Para-choques e retrovisor da cor do carro, friso escuro na lateral, letreiro "VTEC"
-    /// atrás da porta e rodas de liga de cinco raios, como nas fotos. Medidas da ficha: 2,57 m de
-    /// entre-eixos e 1,35 m de altura; o comprimento ficou o do traçado, 4,00 m.
+    /// atrás da porta, como nas fotos, e rodas de raios cruzados da vista de lado. Medidas: 2,57 m de
+    /// entre-eixos e 1,35 m de altura da ficha; o comprimento ficou o do traçado, 4,00 m.
     /// </summary>
     internal static class CiviczaoVtiArt
     {
@@ -37,7 +37,7 @@ namespace RachaBrasil.Game
                 rearOverhangM = 0.684f,
                 frontOverhangM = 0.741f,
                 drawSide = DrawSide,
-                drawWheel = CarWheelArt.Alloy5
+                drawWheel = CarWheelArt.CivicLattice
             };
         }
 

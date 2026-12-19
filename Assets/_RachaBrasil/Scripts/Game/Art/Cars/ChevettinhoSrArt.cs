@@ -8,7 +8,7 @@ namespace RachaBrasil.Game
     /// vidro lateral traseiro comprido, porta com quebra-vento, molduras pretas nos vidros, a tampa do
     /// tanque redonda atrás e o capô longo até o bico. Da versão S/R ficam o aerofólio discreto na
     /// tampa, os para-choques pretos, o spoiler dianteiro com os faróis de neblina, as faixas laterais
-    /// em degradê preto e cinza e as rodas de alumínio.
+    /// em degradê preto e cinza e as rodas esportivas de cinco raios sobre o fundo escuro.
     /// Medidas: 2,395 m de entre-eixos e 1,30 m de altura; o comprimento ficou o do traçado, 3,97 m.
     /// </summary>
     internal static class ChevettinhoSrArt
@@ -38,7 +38,7 @@ namespace RachaBrasil.Game
                 rearOverhangM = 0.875f,
                 frontOverhangM = 0.704f,
                 drawSide = DrawSide,
-                drawWheel = CarWheelArt.Rally
+                drawWheel = CarWheelArt.SrFiveSpoke
             };
         }
 

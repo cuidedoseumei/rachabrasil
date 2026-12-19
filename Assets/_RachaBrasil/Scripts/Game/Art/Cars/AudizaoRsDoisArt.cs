@@ -7,7 +7,7 @@ namespace RachaBrasil.Game
     /// perspectiva: para-choque traseiro saltado, tampa deitada com a coluna larga, teto comprido com
     /// o rack preto, para-brisa deitado e o capô longo do cinco cilindros caindo até os faróis. Como
     /// nas fotos: para-choques e retrovisor arredondado da cor do carro, para-lamas com a borda
-    /// saltada, faróis auxiliares no para-choque e as rodas de cinco raios. Medidas: 2,597 m de
+    /// saltada, faróis auxiliares no para-choque e as rodas "Cup" de cinco raios finos. Medidas: 2,597 m de
     /// entre-eixos da ficha e 1,42 m de altura com o rack; o comprimento ficou o do traçado, 4,31 m.
     /// </summary>
     internal static class AudizaoRsDoisArt
@@ -35,7 +35,7 @@ namespace RachaBrasil.Game
                 rearOverhangM = 0.861f,
                 frontOverhangM = 0.85f,
                 drawSide = DrawSide,
-                drawWheel = CarWheelArt.Alloy5
+                drawWheel = CarWheelArt.Rs2Cup
             };
         }
 

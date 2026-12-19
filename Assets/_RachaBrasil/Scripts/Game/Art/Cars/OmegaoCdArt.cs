@@ -9,7 +9,7 @@ namespace RachaBrasil.Game
     /// o quebra-vento fixo da porta traseira com a barrinha preta e a coluna do meio preta. Como nas
     /// fotos: o friso cinza-escuro com o filete cromado correndo dos para-choques pela lateral, a parte
     /// de baixo dos para-choques na cor do carro com o lábio escuro, a soleira escura, o retrovisor da
-    /// cor do carro, a tampa do tanque redonda e as rodas de raios finos da CD. Medidas: 2,73 m de
+    /// cor do carro, a tampa do tanque redonda e as rodas de quinze raios finos da CD. Medidas: 2,73 m de
     /// entre-eixos e 1,45 m de altura da ficha; o comprimento ficou o do traçado, 4,54 m.
     /// </summary>
     internal static class OmegaoCdArt
@@ -39,7 +39,7 @@ namespace RachaBrasil.Game
                 rearOverhangM = 1.021f,
                 frontOverhangM = 0.792f,
                 drawSide = DrawSide,
-                drawWheel = CarWheelArt.MultiSpoke
+                drawWheel = CarWheelArt.OmegaFifteen
             };
         }
 
