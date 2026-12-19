@@ -901,6 +901,41 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Passatão GTS Pointer 1984: roda de liga prateada de dez raios em cinco pares, com a borda polida,
+        /// o anel prateado do miolo, o fundo escuro com as quatro porcas e a tampinha escura no meio.
+        /// </summary>
+        public static PixelCanvas PointerTenSpoke(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.69f);
+            var silver = new Color32(176, 180, 186, 255);
+            var silverDark = new Color32(122, 126, 134, 255);
+            var black = new Color32(24, 24, 28, 255);
+            Disc(f, 1f, silverDark);
+            Disc(f, f.fine ? 0.95f : 1f, new Color32(204, 208, 214, 255));
+            Disc(f, 0.90f, black);
+            int pairs = 5;
+            for (int i = 0; i < pairs; i++)
+            {
+                float a = -Mathf.PI * 0.5f + i * 2f * Mathf.PI / pairs;
+                if (f.fine)
+                {
+                    Window(f, 0.44f, 0.92f, a - 0.27f, a - 0.11f, 0f, silver);
+                    Window(f, 0.44f, 0.92f, a + 0.11f, a + 0.27f, 0f, silver);
+                }
+                else Window(f, 0.40f, 0.92f, a - 0.20f, a + 0.20f, 0f, silver);
+            }
+            Disc(f, 0.49f, silver);
+            if (f.fine)
+            {
+                Ring(f, 0.49f, silverDark);
+                Disc(f, 0.36f, new Color32(62, 64, 70, 255));
+                Dots(f, 4, f.rim * 0.26f, f.rim * 0.055f, -Mathf.PI * 0.5f, black);
+                Disc(f, 0.14f, new Color32(36, 36, 40, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
