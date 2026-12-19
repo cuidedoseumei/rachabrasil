@@ -676,6 +676,37 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Passatão TS 1976: roda de aço pintada de prata com a fileira de doze furos retangulares, o
+        /// miolo saltado à mostra com as quatro porcas e a tampinha escura do cubo no centro.
+        /// </summary>
+        public static PixelCanvas PassatSteelHub(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.70f);
+            Disc(f, 1f, new Color32(146, 150, 158, 255));
+            Disc(f, f.fine ? 0.92f : 1f, new Color32(192, 196, 202, 255));
+            int slots = f.fine ? 12 : 6;
+            float step = 2f * Mathf.PI / slots;
+            for (int i = 0; i < slots; i++)
+            {
+                float a = i * step + Mathf.PI * 0.5f;
+                if (f.fine) Window(f, 0.66f, 0.82f, a - 0.11f, a + 0.11f, 0f, Hole);
+                else Dots(f, 1, f.rim * 0.74f, 0.5f, a, Hole);
+            }
+            if (f.fine)
+            {
+                Disc(f, 0.48f, new Color32(150, 154, 162, 255));
+                Disc(f, 0.44f, new Color32(204, 208, 214, 255));
+                Dots(f, 4, f.rim * 0.30f, f.rim * 0.06f, Mathf.PI * 0.25f, new Color32(120, 124, 132, 255));
+                Disc(f, 0.16f, new Color32(40, 42, 48, 255));
+            }
+            else
+            {
+                Disc(f, 0.30f, new Color32(150, 154, 162, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
