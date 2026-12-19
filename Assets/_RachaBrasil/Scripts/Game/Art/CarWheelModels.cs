@@ -582,6 +582,100 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Karmanguinha TC 1972: roda de aço pintada de prata com a borda mais escura, a fileira de dez
+        /// furos compridos deitados perto do aro e a calota cromada em cúpula com o emblema da VW no meio.
+        /// </summary>
+        public static PixelCanvas KarmannSteelDome(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.69f);
+            Disc(f, 1f, new Color32(146, 150, 158, 255));
+            Disc(f, f.fine ? 0.93f : 1f, new Color32(198, 202, 208, 255));
+            int slots = f.fine ? 10 : 5;
+            float step = 2f * Mathf.PI / slots;
+            for (int i = 0; i < slots; i++)
+            {
+                float a = i * step + Mathf.PI * 0.5f;
+                if (f.fine) Window(f, 0.765f, 0.835f, a - 0.10f, a + 0.10f, 0f, Hole);
+                else Dots(f, 1, f.rim * 0.80f, 0.5f, a, Hole);
+            }
+            Disc(f, 0.63f, ChromeDark);
+            Disc(f, 0.59f, Chrome);
+            if (f.fine)
+            {
+                Window(f, 0.26f, 0.50f, Mathf.PI * 0.55f, Mathf.PI * 0.85f, 0f, ChromeLight);
+                Disc(f, 0.21f, ChromeDark);
+                Disc(f, 0.16f, Chrome);
+            }
+            return Finish(f, slick);
+        }
+
+        /// <summary>
+        /// Espezão Dois (SP2 1973): roda de aço pintada de prata, a fileira de dez furos compridos perto do
+        /// aro e o miolo estampado à mostra, sem calota: oito nervuras em volta das quatro porcas e a
+        /// tampinha do cubo no centro.
+        /// </summary>
+        public static PixelCanvas Sp2SteelHub(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.67f);
+            Disc(f, 1f, new Color32(146, 150, 158, 255));
+            Disc(f, f.fine ? 0.93f : 1f, new Color32(190, 194, 200, 255));
+            int slots = f.fine ? 10 : 5;
+            float step = 2f * Mathf.PI / slots;
+            for (int i = 0; i < slots; i++)
+            {
+                float a = i * step + Mathf.PI * 0.5f;
+                if (f.fine) Window(f, 0.745f, 0.855f, a - 0.11f, a + 0.11f, 0f, Hole);
+                else Dots(f, 1, f.rim * 0.80f, 0.5f, a, Hole);
+            }
+            if (f.fine)
+            {
+                Disc(f, 0.60f, new Color32(150, 154, 162, 255));
+                Disc(f, 0.56f, new Color32(132, 136, 144, 255));
+                for (int i = 0; i < 8; i++)
+                {
+                    float a = i * Mathf.PI / 4f + Mathf.PI / 8f;
+                    Window(f, 0.26f, 0.53f, a - 0.12f, a + 0.12f, 0f, new Color32(214, 218, 224, 255));
+                }
+                Disc(f, 0.25f, new Color32(132, 136, 144, 255));
+                Dots(f, 4, f.rim * 0.33f, f.rim * 0.06f, Mathf.PI * 0.25f, new Color32(70, 72, 80, 255));
+                Disc(f, 0.15f, Chrome);
+                Disc(f, 0.07f, ChromeDark);
+            }
+            else
+            {
+                Disc(f, 0.30f, new Color32(150, 154, 162, 255));
+            }
+            return Finish(f, slick);
+        }
+
+        /// <summary>
+        /// Corcelão GT 1973: roda esportiva de quatro raios largos em X, aro prateado, as janelas escuras
+        /// entre os raios com as porcas aparecendo e o miolo com a tampinha escura.
+        /// </summary>
+        public static PixelCanvas CorcelGtFourSpoke(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.66f);
+            var silver = new Color32(188, 192, 198, 255);
+            Disc(f, 1f, new Color32(150, 154, 162, 255));
+            Disc(f, f.fine ? 0.92f : 1f, silver);
+            Disc(f, f.fine ? 0.84f : 0.80f, new Color32(30, 32, 38, 255));
+            for (int i = 0; i < 4; i++)
+            {
+                float a = Mathf.PI * 0.25f + i * Mathf.PI * 0.5f;
+                Window(f, 0.18f, f.fine ? 0.86f : 0.82f, a - 0.22f, a + 0.22f, 0f, silver);
+                if (f.fine) Window(f, 0.30f, 0.84f, a - 0.22f, a - 0.14f, 0f, new Color32(150, 154, 162, 255));
+            }
+            if (f.fine)
+            {
+                Dots(f, 4, f.rim * 0.46f, f.rim * 0.06f, 0f, new Color32(150, 154, 162, 255));
+                Disc(f, 0.30f, silver);
+                Disc(f, 0.20f, ChromeDark);
+                Disc(f, 0.13f, new Color32(50, 52, 58, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
