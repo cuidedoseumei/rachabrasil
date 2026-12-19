@@ -334,6 +334,32 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void Flashlight_TheRivalNeverReactsUnderTwoTenths_EvenTheBest()
+        {
+            // Sem contagem a luz acende de surpresa: gente de verdade não reage abaixo de 0,20 s.
+            float fastestFlashlight = float.MaxValue;
+            float fastestTree = float.MaxValue;
+            for (int seed = 1; seed <= 25; seed++)
+            {
+                var street = new DragRaceSession(Setup("reta_011", RaceDistance.M201,
+                    TestGarage.Build("corsinha_wind"), TestGarage.Build("kadettao_gsi"), 1f, seed));
+                RaceResult result = Drive(street, new TestDriver());
+                fastestFlashlight = System.Math.Min(fastestFlashlight, result.Opponent.reactionTime);
+
+                var official = new DragRaceSession(Setup("velopark", RaceDistance.M201,
+                    TestGarage.Build("corsinha_wind"), TestGarage.Build("kadettao_gsi"), 1f, seed));
+                RaceResult treeResult = Drive(official, new TestDriver());
+                if (!treeResult.Opponent.redLight)
+                    fastestTree = System.Math.Min(fastestTree, treeResult.Opponent.reactionTime);
+            }
+
+            Assert.GreaterOrEqual(fastestFlashlight, RaceConstants.FlashlightAiMinReactionSec - 1e-4f, "lanterna");
+            Assert.Less(fastestFlashlight, RaceConstants.FlashlightAiMinReactionSec + RaceConstants.AiReactionJitterSec + 0.01f,
+                "o melhor piloto fica perto do piso");
+            Assert.Less(fastestTree, RaceConstants.FlashlightAiMinReactionSec, "no pinheirinho o profissional segue mais rápido");
+        }
+
+        [Test]
         public void AiDriver_SometimesRedLights_OnOfficialTracks()
         {
             int aiRedLights = 0;

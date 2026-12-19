@@ -429,7 +429,8 @@ namespace RachaBrasil.Race
         private float Reaction(int index, out bool redLight)
         {
             DriverProfile driver = entries[index].driver ?? DriverProfile.Ideal();
-            float reaction = Math.Max(0.01f, driver.reactionTimeSec + RaceConstants.AiReactionJitterSec * Signed());
+            float reaction = RaceConstants.AiReaction(driver.reactionTimeSec + RaceConstants.AiReactionJitterSec * Signed(),
+                track != null && track.isNoPrep, random.NextDouble());
             redLight = track != null && track.redLightDisqualifies && !track.isNoPrep &&
                        random.NextDouble() < RaceConstants.AiRedLightChance;
             if (redLight) reaction = -(0.01f + 0.08f * (float)random.NextDouble());

@@ -432,8 +432,8 @@ namespace RachaBrasil.Race
                 RaceLane lane = Lanes[i];
                 if (lane.isPlayer) continue;
 
-                float reaction = lane.driver.reactionTimeSec + RaceConstants.AiReactionJitterSec * Signed();
-                reaction = Mathf.Max(0.01f, reaction);
+                float reaction = RaceConstants.AiReaction(lane.driver.reactionTimeSec + RaceConstants.AiReactionJitterSec * Signed(),
+                    flashlight, random.NextDouble());
                 // De vez em quando a IA também queima (só onde existe luz vermelha).
                 if (RedLightDisqualifies && random.NextDouble() < RaceConstants.AiRedLightChance)
                     reaction = -(0.01f + 0.08f * (float)random.NextDouble());
