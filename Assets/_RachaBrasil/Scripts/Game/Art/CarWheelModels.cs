@@ -186,6 +186,41 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Civiczão Si 2007: roda de liga de aro 17, prata-escuro, de cinco pares de raios largos, cada par
+        /// separado por um rasgo estreito que vai quase até o miolo, as janelas em gota entre os pares,
+        /// cinco porcas e o "H" da Honda na tampa.
+        /// </summary>
+        public static PixelCanvas CivicSiTwin(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.80f);
+            var face = new Color32(178, 182, 190, 255);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.94f : 1f, face);
+            int pairs = f.fine ? 5 : 3;
+            float step = 2f * Mathf.PI / pairs;
+            for (int i = 0; i < pairs; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Tapered(f, 0.40f, 0.89f, a + 0.46f, a + step - 0.46f, a + 0.37f, a + step - 0.37f, Hole);
+                if (f.fine) Tapered(f, 0.42f, 0.87f, a - 0.025f, a + 0.025f, a - 0.075f, a + 0.075f, Hole);
+            }
+            Disc(f, 0.30f, new Color32(196, 200, 208, 255));
+            if (f.fine)
+            {
+                Ring(f, 0.30f, LipGrey);
+                Dots(f, 5, f.rim * 0.20f, f.rim * 0.04f, -Mathf.PI * 0.5f + Mathf.PI / 5f, NutGrey);
+                Disc(f, 0.10f, new Color32(214, 218, 224, 255));
+                int c = Mathf.FloorToInt(f.center), h = Mathf.Max(2, Mathf.RoundToInt(f.rim * 0.07f));
+                int t = Mathf.Max(1, Mathf.RoundToInt(f.k));
+                var ink = new Color32(40, 44, 52, 255);
+                f.canvas.FillRect(c - h, c - h, t, 2 * h, ink);
+                f.canvas.FillRect(c + h - t + 1, c - h, t, 2 * h, ink);
+                f.canvas.FillRect(c - h, c, 2 * h, t, ink);
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
