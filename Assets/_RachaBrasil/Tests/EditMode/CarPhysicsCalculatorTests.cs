@@ -1203,6 +1203,41 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void SlipperTune_KeepsItsTime_WhenAPartChangesTheWeightByAFewKilos()
+        {
+            // Perto do melhor tempo a deslizante tem um degrau: com o peso certo o slick solta na saída e
+            // ela casa logo; uns quilos a mais e o pneu agarra, ela patina a 1ª inteira, esquenta e não
+            // casa mais até a chegada (antes do acerto com folga: 8,20 s com +2 kg viravam 9,66 s). O acerto
+            // tem de ficar longe do degrau: ±10 kg de peça sem acertar de novo mexem pouco no tempo.
+            // O Bólido do DragRaceSessionTests com peso extra no lugar do paraquedas (cópia da peça, para
+            // não mexer no catálogo), em vários pesos de partida.
+            foreach (float extraKg in new[] { 0f, 30f, 45f, 60f, 100f })
+            {
+                CarBuild build = TestGarage.Build("opalao_4100", "miolo_forjado_pro", "cabecote_competicao",
+                    "injecao_programavel_pro", "turbina_grande_roletada", "cambio_engate_rapido", "suspensao_drag", "pneu_slick",
+                    "embreagem_multidisco", "ignicao_capacitiva", "carter_seco", "bomba_oleo_externa_3", "gaiola_completa_cromo");
+                build.fuel = FuelType.Metanol;
+                build.tune.boostBar = 2.5f;
+                build.tune.revLimitRpm = 7500f;
+                build.tune.twoStepRpm = 4500f;
+                TuningRules.ClampTune(build);
+                PartData weight = TestGarage.Database.GetPart("paraquedas_arrancada").CreateCopy();
+                weight.weightDeltaKg = extraKg;
+                Assert.IsTrue(build.Install(weight));
+                Assert.IsTrue(BuildPresets.TuneClutch(build, TestGarage.Velopark, RaceDistance.M402));
+
+                float tuned = CarPhysicsCalculator.Evaluate(build, TestGarage.Velopark, RaceDistance.M402).predictedRun.elapsedTime;
+                for (float delta = -10f; delta <= 10f; delta += 1f)
+                {
+                    weight.weightDeltaKg = extraKg + delta;
+                    float time = CarPhysicsCalculator.Evaluate(build, TestGarage.Velopark, RaceDistance.M402).predictedRun.elapsedTime;
+                    Assert.AreEqual(tuned, time, 0.1f, "Acertada com +" + extraKg + " kg (" + build.tune.clutchBasePct + "% de base, " +
+                                                       build.tune.clutchCounterweightG + " g), " + delta.ToString("+0;-0") + " kg");
+                }
+            }
+        }
+
+        [Test]
         public void Presets_PickTheClutchForTheTraction()
         {
             GameDatabase db = TestGarage.Database;

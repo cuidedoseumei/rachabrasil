@@ -139,7 +139,23 @@ namespace RachaBrasil.Physics
         /// Pressão segura mínima (bar) de um motor com as quatro peças do topo (junta com o-ring, pistões
         /// Pro, bloco e cabeçote billet), seja qual for o motor original.
         /// </summary>
-        public const float TopEngineBoostFloorBar = 5.5f;
+        public const float TopEngineBoostFloorBar = 4.0f;
+
+        /// <summary>
+        /// Torque das peças do topo pela cilindrada: atOneLiter × litros^isto. Abaixo de 1, motor pequeno aguenta
+        /// mais por litro, como nos recordes.
+        /// </summary>
+        public const float TopEngineTorqueSizeExponent = 0.6f;
+
+        /// <summary>
+        /// Miolo de um motor típico, em kgfm por litro^0,6 (a mediana dos aspirados nacionais: AP, Kadett,
+        /// Opala, Civic ficam entre 21 e 26). Peça de reposição que não carrega a força de fábrica vale sobre
+        /// este motor: forjado num Evo não vira 4× um miolo que já era forte.
+        /// </summary>
+        public const float TypicalInternalsKgfmPerSizedLiter = 22f;
+
+        /// <summary>Pressão segura de um motor típico (bar), base das peças que não carregam a de fábrica.</summary>
+        public const float TypicalSafeBoostBar = 0.8f;
 
         // -------------------------------------------------------------------- tração
         public const float ReferenceTireWidthMm = 205f;

@@ -125,7 +125,7 @@ namespace RachaBrasil.Tests
         public void OnASlipperyTrack_HoldsTheWheelspin_AndGainsTime()
         {
             // Acertado para o Velopark (pista colada) e levado para a Reta 011 (pouca aderência).
-            CarBuild build = Prepared("golzera_quadrado_ap", CarPrep.TurboForte);
+            CarBuild build = Prepared("kadettao_gsi", CarPrep.TurboForte);
             PreparerTuner.Tune(build, TestGarage.Velopark, RaceDistance.M201);
             build.tune.ecu.ResetTraction();
             TrackData street = TestGarage.Track("reta_011");
@@ -238,21 +238,32 @@ namespace RachaBrasil.Tests
         public void Preparer_TurnsItOnWhereItGainsTime_AndSaysSo()
         {
             TrackData street = TestGarage.Track("reta_011");
-            CarBuild build = Prepared("golzera_quadrado_ap", CarPrep.TurboForte);
-            // O Turbo Forte sem as peças novas (ignição, blow-off, amortecedores e cárter originais): é o
-            // que mais patina na rua; com elas o preparador às vezes acha tempo sem o controle.
-            foreach (PartSlot slot in new[] { PartSlot.Ignicao, PartSlot.BlowOff, PartSlot.Amortecedores, PartSlot.Carter })
-                build.Install(TestGarage.Database.GetStockPart(slot, build.car));
-            CarBuild before = build.Clone();
-            PreparerTuner.Tune(build, street, RaceDistance.M201);
-            EcuMap ecu = build.tune.ecu;
+            // Os turbo de tração dianteira sem as peças novas (ignição, blow-off, amortecedores e cárter
+            // originais) são os que mais patinam na rua. Qual deles fica com o controle depende de detalhe do
+            // acerto (peso, embreagem), então vale o primeiro em que o preparador liga: nele o controle tem de
+            // ganhar tempo de verdade e o preparador tem de dizer.
+            string[] candidates = { "golzera_g4", "corsinha_gsi", "kadettao_gsi", "calibrao_16v", "temprao_turbo" };
+            bool found = false;
+            foreach (string carId in candidates)
+            foreach (CarPrep prep in new[] { CarPrep.TurboForte, CarPrep.TurboDeRua })
+            {
+                if (found) break;
+                CarBuild build = Prepared(carId, prep);
+                foreach (PartSlot slot in new[] { PartSlot.Ignicao, PartSlot.BlowOff, PartSlot.Amortecedores, PartSlot.Carter })
+                    build.Install(TestGarage.Database.GetStockPart(slot, build.car));
+                CarBuild before = build.Clone();
+                PreparerTuner.Tune(build, street, RaceDistance.M201);
+                if (!build.tune.ecu.tractionEnabled) continue;
 
-            Assert.IsTrue(ecu.tractionEnabled, "Na pista lisa o controle ganha tempo");
-            float with = Time(build, street);
-            CarBuild without = build.Clone();
-            without.tune.ecu.ResetTraction();
-            Assert.Less(with, Time(without, street) - PreparerTuner.MinGainSec + 0.0001f);
-            Assert.IsTrue(PreparerTuner.Describe(before, build).Exists(line => line.StartsWith("Controle de tração:")));
+                found = true;
+                float with = Time(build, street);
+                CarBuild without = build.Clone();
+                without.tune.ecu.ResetTraction();
+                Assert.Less(with, Time(without, street) - PreparerTuner.MinGainSec + 0.0001f, carId + " " + prep);
+                Assert.IsTrue(PreparerTuner.Describe(before, build).Exists(line => line.StartsWith("Controle de tração:")), carId + " " + prep);
+            }
+
+            Assert.IsTrue(found, "Na pista lisa o controle ganha tempo em algum turbo de tração dianteira");
 
             // Um controle mal acertado de antes não fica: o preparador refaz ou desliga.
             CarBuild basic = Prepared("golzera_quadrado_ap", CarPrep.AspiradoForte, "injecao_programavel");

@@ -27,6 +27,7 @@ namespace RachaBrasil.BalanceSim
             if (args.Length > 0 && args[0] == "scen") { Scenarios(); return 0; }
             if (args.Length > 0 && args[0] == "catalog") { Catalog(); return 0; }
             if (args.Length > 0 && args[0] == "career") { Career(); return 0; }
+            if (args.Length > 0 && args[0] == "limites") { Limites(); return 0; }
             if (args.Length > 0 && args[0] == "teto") { Teto.Run(db, args); return 0; }
             if (args.Length > 0 && args[0] == "pecas") { Pecas.Run(db, args); return 0; }
             if (args.Length > 0 && args[0] == "pecas-auto") { Pecas.Auto(db, args); return 0; }
@@ -37,52 +38,31 @@ namespace RachaBrasil.BalanceSim
             return 0;
         }
 
+        /// <summary>Limite do miolo original de cada motor, por litro^0,6, e o que cada nível forjado aguenta.</summary>
+        private static void Limites()
+        {
+            foreach (CarData car in db.cars)
+            {
+                CarBuild b = CarBuild.CreateStock(car, db);
+                float l = EngineAssembly.Of(b).displacementCc / 1000f;
+                float lim = car.engine.stockInternalsTorqueLimitKgfm;
+                VehicleSpec spec = CarPhysicsCalculator.BuildSpec(b, db.GetTrack("velopark"));
+                Console.WriteLine(car.id.PadRight(26) + " L " + l.ToString("F2") + " turbo " + (car.engine.factoryBoostBar > 0f ? "S" : "-")
+                    + " lim " + lim.ToString("F0") + " porL06 " + (lim / (float)Math.Pow(l, 0.6)).ToString("F1")
+                    + " stockTq " + spec.dynoPeakTorqueKgfm.ToString("F0") + " safeBar " + car.engine.stockSafeBoostBar.ToString("F2") + " fab " + car.engine.factoryBoostBar.ToString("F2"));
+            }
+            foreach (PartSlot slot in new[] { PartSlot.Pistoes, PartSlot.Bielas, PartSlot.Virabrequim, PartSlot.Bloco, PartSlot.Junta, PartSlot.Cabecote })
+                foreach (PartData p in db.GetParts(slot))
+                    Console.WriteLine("  " + slot + " " + p.id.PadRight(30) + " t" + p.tier + " tq " + p.torqueCapacityMult + " boost " + p.boostToleranceMult + " floor1L " + p.torqueFloorKgfmAtOneLiter + " R$" + p.basePriceBRL);
+        }
+
         /// <summary>
-        /// Carreira: para cada prova, o tempo do adversário (reação + pista, com a habilidade dele) e o
-        /// tempo de um jogador razoável (habilidade 0,8) com os carros e preparos esperados no degrau.
+        /// O modo antigo da carreira (níveis com chefe, aposta e rivais fixos) saiu com a carreira de 6
+        /// níveis × 8 etapas, em que o rival é montado para o tempo do jogador (RivalMatcher).
         /// </summary>
         private static void Career()
         {
-            var events = RachaBrasil.Career.CareerEvents.Create(db);
-            foreach (var e in events)
-            {
-                TrackData track = db.GetTrack(e.trackId);
-                Console.WriteLine();
-                Console.WriteLine("[" + e.tier + (e.isBoss ? "*" : " ") + "] " + e.name + " — " + track.displayName + " " + e.distance.ToLabel() +
-                                  " — " + RachaBrasil.Career.BuildPresets.ToLabel(e.eventClass) + " — inscrição " + e.entryFee + " prêmio " + e.prize +
-                                  (e.maxBet > 0 ? " aposta até " + e.maxBet : ""));
-                foreach (var r in e.rivals)
-                {
-                    CarData car = db.GetCar(r.carId);
-                    CarBuild build = RachaBrasil.Career.BuildPresets.Create(db, car, r.prep, e.eventClass, track);
-                    Console.WriteLine("    rival  " + CareerLine(build, track, e.distance, r.skill) + "  " + r.name + " (" +
-                                      RachaBrasil.Career.BuildPresets.ToLabel(r.prep) + ", " + car.Drivetrain.ToLabel() + ")");
-                }
-
-                var preps = new List<RachaBrasil.Career.CarPrep>();
-                switch (e.tier)
-                {
-                    case 1: preps.Add(RachaBrasil.Career.CarPrep.Original); preps.Add(RachaBrasil.Career.CarPrep.Mexido); break;
-                    case 2: preps.Add(RachaBrasil.Career.CarPrep.Mexido); preps.Add(RachaBrasil.Career.CarPrep.AspiradoForte); break;
-                    case 3: preps.Add(RachaBrasil.Career.CarPrep.TurboDeRua); break;
-                    case 4: preps.Add(RachaBrasil.Career.CarPrep.TurboDeRua); preps.Add(RachaBrasil.Career.CarPrep.TurboForte); break;
-                    default: preps.Add(RachaBrasil.Career.CarPrep.TurboForte); preps.Add(RachaBrasil.Career.CarPrep.Bolido); break;
-                }
-
-                foreach (CarData car in db.cars)
-                {
-                    if (car.careerTier > e.tier) continue;
-                    if (track.enforcesCategories && car.Drivetrain == DrivetrainType.AWD) continue;
-                    string line = "    voce   ";
-                    foreach (var prep in preps)
-                    {
-                        CarBuild build = RachaBrasil.Career.BuildPresets.Create(db, car, prep, e.eventClass, track);
-                        line += CareerLine(build, track, e.distance, 0.8f) + " " + RachaBrasil.Career.BuildPresets.ToLabel(prep) + "   ";
-                    }
-
-                    Console.WriteLine(line + car.displayName + " (" + car.Drivetrain.ToLabel() + ")");
-                }
-            }
+            Console.WriteLine("A carreira agora monta o rival para o tempo do jogador (CareerEvents/RivalMatcher): este modo saiu.");
         }
 
         private static string CareerLine(CarBuild build, TrackData track, RaceDistance distance, float skill)

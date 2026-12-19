@@ -324,8 +324,7 @@ namespace RachaBrasil.Physics
             PartSlot weakestTorque;
             PartSlot weakestBoost;
             PartSlot weakestGearbox;
-            s.engineTorqueCapacityKgfm = engine.stockInternalsTorqueLimitKgfm *
-                                         EngineTorqueCapacityMult(build, out weakestTorque);
+            s.engineTorqueCapacityKgfm = EngineTorqueCapacityKgfm(build, out weakestTorque);
             s.safeBoostBar = SafeBoostBar(build, out weakestBoost);
             s.gearboxTorqueCapacityKgfm = car.gearbox.torqueCapacityKgfm * GearboxCapacityMult(build, out weakestGearbox);
             s.torqueFailure = weakestTorque.TorqueFailure();
@@ -422,8 +421,81 @@ namespace RachaBrasil.Physics
         }
 
         /// <summary>
+        /// Torque que o motor aguenta (kgfm): o da peça mais fraca do miolo (<see cref="PartTorqueCapacityKgfm"/>). Com as
+        /// quatro peças do topo (pistões Pro e bielas, virabrequim e bloco billet) vale pelo menos o torque delas
+        /// pela cilindrada, seja qual for o motor de fábrica: o billet aguenta pelo tamanho do motor (um Fusca
+        /// 2.3 aguenta mais que um 1.6), não pelo que o motor original rendia. Cresce com a cilindrada elevada a
+        /// <see cref="PhysicsConstants.TopEngineTorqueSizeExponent"/>: nos recordes, motor pequeno tira mais
+        /// torque por litro (2.0 de 2000 cv, ~68 kgfm/L; VW a ar 3.0, ~47; V8 Pro Mod, ~38).
+        /// </summary>
+        public static float EngineTorqueCapacityKgfm(CarBuild build, out PartSlot weakest)
+        {
+            float liters = EngineAssembly.Of(build).displacementCc / 1000f;
+            weakest = BottomEndSlots[0];
+            float fromStock = float.MaxValue;
+            for (int i = 0; i < BottomEndSlots.Length; i++)
+            {
+                PartSlot slot = BottomEndSlots[i];
+                float value = PartTorqueCapacityKgfm(build.car, build.GetPart(slot), liters) * WornCapacity(build.GetCondition(slot));
+                if (value < fromStock)
+                {
+                    fromStock = value;
+                    weakest = slot;
+                }
+            }
+
+            float atOneLiter = float.MaxValue;
+            for (int i = 0; i < BottomEndSlots.Length; i++)
+            {
+                PartData part = build.GetPart(BottomEndSlots[i]);
+                float value = part != null ? part.torqueFloorKgfmAtOneLiter : 0f;
+                atOneLiter = Mathf.Min(atOneLiter, value * WornCapacity(build.GetCondition(BottomEndSlots[i])));
+            }
+
+            if (atOneLiter <= 0f) return fromStock;
+            return Mathf.Max(fromStock, TopEngineTorqueKgfm(atOneLiter, liters));
+        }
+
+        /// <summary>
+        /// Torque (kgfm) que uma peça do miolo aguenta neste motor: o múltiplo dela sobre a base. A base é o
+        /// motor de fábrica para peça original, um motor típico do mesmo tamanho para peça de topo, e a média
+        /// geométrica dos dois no meio (<see cref="PartData.factoryStrengthShare"/>).
+        /// </summary>
+        public static float PartTorqueCapacityKgfm(CarData car, PartData part, float liters)
+        {
+            float typical = PhysicsConstants.TypicalInternalsKgfmPerSizedLiter *
+                            Mathf.Pow(Mathf.Max(0.1f, liters), PhysicsConstants.TopEngineTorqueSizeExponent);
+            float share = part != null ? part.factoryStrengthShare : 1f;
+            return (part != null ? part.torqueCapacityMult : 1f) * Blend(car.engine.stockInternalsTorqueLimitKgfm, typical, share);
+        }
+
+        /// <summary>Pressão segura (bar) que uma peça aguenta neste motor, com a mesma base da de torque.</summary>
+        public static float PartSafeBoostBar(CarData car, PartData part)
+        {
+            float share = part != null ? part.factoryStrengthShare : 1f;
+            return (part != null ? part.boostToleranceMult : 1f) *
+                   Blend(car.engine.stockSafeBoostBar, PhysicsConstants.TypicalSafeBoostBar, share);
+        }
+
+        /// <summary>Média geométrica com peso: <paramref name="share"/> de fábrica, o resto do típico.</summary>
+        private static float Blend(float factory, float typical, float share)
+        {
+            share = Mathf.Clamp01(share);
+            if (share >= 1f || factory <= 0f) return factory;
+            if (share <= 0f) return typical;
+            return Mathf.Pow(factory, share) * Mathf.Pow(typical, 1f - share);
+        }
+
+        /// <summary>Torque que as peças do topo aguentam num motor desta cilindrada (kgfm).</summary>
+        public static float TopEngineTorqueKgfm(float atOneLiter, float liters)
+        {
+            return atOneLiter * Mathf.Pow(Mathf.Max(0.1f, liters), PhysicsConstants.TopEngineTorqueSizeExponent);
+        }
+
+        /// <summary>
         /// Múltiplo do torque que o miolo original aguenta: o MENOR entre bielas, pistões, virabrequim e
-        /// bloco, cada um já com o seu desgaste. <paramref name="weakest"/> é o que cede primeiro.
+        /// bloco, cada um já com o seu desgaste. É só o múltiplo das peças; o torque de verdade, que pesa a força
+        /// de fábrica de cada peça, é <see cref="EngineTorqueCapacityKgfm"/>.
         /// </summary>
         public static float EngineTorqueCapacityMult(CarBuild build, out PartSlot weakest)
         {
@@ -445,14 +517,25 @@ namespace RachaBrasil.Physics
         }
 
         /// <summary>
-        /// Pressão segura do motor (bar): a do motor original vezes o múltiplo da peça mais fraca. Com as quatro
+        /// Pressão segura do motor (bar): a da peça mais fraca (<see cref="PartSafeBoostBar"/>). Com as quatro
         /// peças do topo (junta com o-ring, pistões Pro, bloco e cabeçote billet) o motor já não é o original,
         /// e aguenta pelo menos o piso delas, seja qual for o motor de fábrica: motor pequeno de pressão
         /// original baixa (Fusca, Chevette) não fica preso abaixo dos outros.
         /// </summary>
         public static float SafeBoostBar(CarBuild build, out PartSlot weakest)
         {
-            float fromStock = build.car.engine.stockSafeBoostBar * BoostToleranceMult(build, out weakest);
+            weakest = BoostSlots[0];
+            float fromStock = float.MaxValue;
+            for (int i = 0; i < BoostSlots.Length; i++)
+            {
+                float value = PartSafeBoostBar(build.car, build.GetPart(BoostSlots[i]));
+                if (value < fromStock)
+                {
+                    fromStock = value;
+                    weakest = BoostSlots[i];
+                }
+            }
+
             float floor = float.MaxValue;
             for (int i = 0; i < BoostSlots.Length; i++)
             {

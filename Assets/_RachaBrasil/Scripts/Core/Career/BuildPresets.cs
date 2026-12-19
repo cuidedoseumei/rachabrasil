@@ -126,6 +126,9 @@ namespace RachaBrasil.Career
                 TuneTiming(build, track, distance);
                 LimitBoost(build, track, distance);
                 TuneLaunch(build, track, distance);
+                // A largada nova pode levar o risco de volta para cima da margem: confere de novo.
+                for (int pass = 0; pass < 3 && LimitBoost(build, track, distance); pass++)
+                    TuneLaunch(build, track, distance);
             }
 
             PerformanceSummary summary = CarPhysicsCalculator.Evaluate(build, track, distance);
@@ -639,8 +642,19 @@ namespace RachaBrasil.Career
         }
 
         /// <summary>
+        /// Folga de peso (kg, para mais e para menos) que a regulagem da deslizante tem de aguentar sem
+        /// perder a largada. Perto do melhor tempo há um degrau: com o peso que o pneu pede ele solta na
+        /// saída e a embreagem casa logo; uns quilos a mais e o pneu agarra, a embreagem patina a saída
+        /// inteira, esquenta, perde força e patina nas outras marchas até a chegada (mais de 1 s). Sem
+        /// folga o acerto pararia em cima do degrau e qualquer peça nova derrubaria o carro.
+        /// </summary>
+        public const float ClutchTuneMassMarginKg = 30f;
+
+        /// <summary>
         /// Regula a embreagem deslizante para a pista com a largada atual: procura a pressão base e o
-        /// contrapeso que dão o menor tempo (grade e depois refino). Devolve false se não houver o que regular.
+        /// contrapeso que dão o menor tempo (grade e depois refino). Cada regulagem vale pelo pior tempo
+        /// entre o carro como está e com <see cref="ClutchTuneMassMarginKg"/> a mais e a menos, para não
+        /// ficar na beira de um degrau. Devolve false se não houver o que regular.
         /// </summary>
         public static bool TuneClutch(CarBuild build, TrackData track, RaceDistance distance = RaceDistance.M201)
         {
@@ -669,7 +683,7 @@ namespace RachaBrasil.Career
                 for (float w = weightFrom; w <= weightTo + 0.01f; w += weightSteps[pass])
                 {
                     if (pass == 1 && Mathf.Abs(b - centerBase) < 0.01f && Mathf.Abs(w - centerWeight) < 0.01f) continue;
-                    float time = ClutchTrial(build, track, distance, driver, launchRpm, b, w);
+                    float time = ClutchTrial(build, track, distance, driver, launchRpm, b, w, bestTime);
                     if (time < bestTime - 0.001f)
                     {
                         bestTime = time;
@@ -771,13 +785,27 @@ namespace RachaBrasil.Career
             return spec.hasTwoStep ? spec.twoStepRpm : CarPhysicsCalculator.FindBestLaunchRpm(spec, driver);
         }
 
+        /// <summary>
+        /// Pior tempo (com a margem de segurança) da regulagem entre o carro como está e com
+        /// <see cref="ClutchTuneMassMarginKg"/> a mais e a menos. Para de contar assim que passa de
+        /// <paramref name="bound"/> (o melhor até aqui): essa regulagem já perdeu.
+        /// </summary>
         private static float ClutchTrial(CarBuild build, TrackData track, RaceDistance distance, DriverProfile driver,
-            float launchRpm, float basePct, float weightG)
+            float launchRpm, float basePct, float weightG, float bound = float.MaxValue)
         {
             build.tune.clutchBasePct = basePct;
             build.tune.clutchCounterweightG = weightG;
             VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
-            return CarPhysicsCalculator.SafeLaunchRunTime(spec, driver, distance, -1f, launchRpm);
+            float worst = CarPhysicsCalculator.SafeLaunchRunTime(spec, driver, distance, -1f, launchRpm);
+            float mass = spec.massKg;
+            for (int side = 0; side < 2 && worst < bound; side++)
+            {
+                spec.massKg = mass + (side == 0 ? ClutchTuneMassMarginKg : -ClutchTuneMassMarginKg);
+                worst = Mathf.Max(worst, CarPhysicsCalculator.SafeLaunchRunTime(spec, driver, distance, -1f, launchRpm));
+            }
+
+            spec.massKg = mass;
+            return worst;
         }
 
         // ---- kits por componente (os mesmos números dos kits de antes da divisão)
