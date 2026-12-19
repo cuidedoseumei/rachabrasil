@@ -88,6 +88,9 @@ namespace RachaBrasil.Save
         /// <summary>Loja de usados: leva atual e as vagas dela já compradas.</summary>
         public int usedLotBatch;
         public List<int> usedLotSold = new List<int>();
+        /// <summary>Treino livre: a última pista e distância escolhidas.</summary>
+        public string practiceTrackId;
+        public int practiceDistance;
     }
 
     /// <summary>Opções do jogador.</summary>

@@ -73,6 +73,9 @@ namespace RachaBrasil.Career
         public int usedLotBatch;
         /// <summary>Vagas da leva atual da loja de usados já vendidas ao jogador.</summary>
         public readonly List<int> usedLotSold = new List<int>();
+        /// <summary>Treino livre: a última pista e distância escolhidas (vazio = a pista da próxima etapa).</summary>
+        public string practiceTrackId;
+        public int practiceDistance;
 
         /// <summary>Carro selecionado para correr (o primeiro da garagem se a seleção se perdeu).</summary>
         public CarBuild ActiveCar

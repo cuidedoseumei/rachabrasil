@@ -163,8 +163,13 @@ namespace RachaBrasil.Game
                 App.Push(new EventsScreen());
             y += height + 8f + gap;
 
-            if (Ui.Button(new Rect(rect.x, y, rect.width, height - 8f), "EVENTOS ESPECIAIS", ButtonKind.Normal, hasCar, 16, icon: UiIcon.Trophy))
+            // Treino livre ao lado dos eventos especiais: puxada solo, de graça, na pista e distância que quiser.
+            float halfWidth = (rect.width - gap) * 0.5f;
+            if (Ui.Button(new Rect(rect.x, y, halfWidth, height - 8f), "EVENTOS ESPECIAIS", ButtonKind.Normal, hasCar, 14, icon: UiIcon.Trophy))
                 App.Push(new SpecialEventsScreen());
+            if (Ui.Button(new Rect(rect.x + halfWidth + gap, y, halfWidth, height - 8f), "TREINO LIVRE", ButtonKind.Normal, hasCar, 15,
+                    icon: UiIcon.Repeat))
+                App.Push(new PracticeScreen());
             y += height - 8f + gap;
 
             if (Ui.Button(new Rect(rect.x, y, rect.width, height), "OFICINA", ButtonKind.Normal, hasCar, icon: UiIcon.Wrench))
@@ -175,7 +180,6 @@ namespace RachaBrasil.Game
                 App.Push(new DynoScreen(build, referenceTrack, "Carreira"));
             y += height + gap;
 
-            float halfWidth = (rect.width - gap) * 0.5f;
             if (Ui.Button(new Rect(rect.x, y, halfWidth, height), "MEUS CARROS (" + Profile.garage.Count + ")", ButtonKind.Normal,
                     Profile.garage.Count > 0, 15, icon: UiIcon.Garage))
                 App.Push(new GarageScreen());
