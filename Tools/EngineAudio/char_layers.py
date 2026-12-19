@@ -714,6 +714,101 @@ CHARS = {
 }
 
 
+# ------------------------------------------------- carros novos da escolha inicial (2026-12-19)
+def like(parent, variants=None, drop=(), **top):
+    """Cópia de um carro de CHARS: troca campos do topo (drop tira campos) e, por variante, as
+    camadas daquela variante (cada camada passada substitui a do carro de origem inteira)."""
+    import copy
+    car = copy.deepcopy(CHARS[parent])
+    for key in drop:
+        car.pop(key, None)
+    car.update(copy.deepcopy(top))
+    for name, changes in (variants or {}).items():
+        car["variants"][name].update(copy.deepcopy(changes))
+    return car
+
+
+_INJ = {"pairs": [(1, 2, 3, 4)], "runner_m": 0.38, "honk": 0.35, "hiss": 0.45,
+        "hiss_lp": 3300, "db_load": (-32, -29, -28), "db_coast": (-46, -44, -42)}
+_HYD = {"db": (-37, -39, -41), "tone": (2400, 4200)}
+
+# Boxer a ar da Variant (Karmann-Ghia TC e SP2): ventoinha presa direto no virabrequim (motor baixo,
+# "pancake"), então gira na rotação do motor, e não 1,66 vez como a do Fusca e da Brasília.
+CHARS["karmanguinha_tc"] = like("brasilinha_1600",
+    fan={**CHARS["brasilinha_1600"]["fan"], "ratio": 1.0})
+# SP2 1.7: os dois Solex 34 PDSIT sopram um pouco mais que os 32 da Brasília.
+CHARS["espezao_dois"] = like("karmanguinha_tc", variants={"original": {
+    "carbs": {"pairs": [(1, 2), (3, 4)], "runner_m": 0.38, "honk": 1.4, "hiss": 0.40,
+              "hiss_lp": 3000, "db_load": (-25, -21, -20), "db_coast": (-42, -40, -38)}}})
+# Puma GTE: o motor de pé do Fusca/Brasília (ventoinha na polia do dínamo), como a Brasília.
+CHARS["puminha_gte"] = like("brasilinha_1600")
+
+# Renault Cléon do Corcel e CHT do Escort: comando no bloco tocado por corrente, varetas e
+# balancins com regulagem (tique presente), carburador de corpo duplo. Ventoinha de fora (não
+# confirmei se a de fábrica é mecânica).
+CHARS["corcelao_gt"] = {
+    "firing": {1: 0.0, 3: 0.25, 4: 0.5, 2: 0.75},
+    "soft_peak": True,
+    "chain": {"teeth": 19, "db": (-35, -33, -32), "noise": 0.9},
+    "variants": {
+        "original": {
+            "valves": {"db": (-32, -34, -36), "tone": (2600, 4400)},
+            "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.28, "honk": 0.8, "hiss": 0.5,
+                      "hiss_lp": 3600, "db_load": (-28, -25, -24), "db_coast": (-44, -42, -40)},
+        },
+        "esportivo": {
+            "valves": {"db": (-28, -30, -32), "tone": (3000, 5000)},
+            "carbs": {"pairs": [(1, 2), (3, 4)], "runner_m": 0.40, "honk": 3.0, "hiss": 0.25,
+                      "hiss_lp": 3400, "db_load": (-18, -13, -12), "db_coast": (-40, -38, -36)},
+            "lope": {"depth_load": 0.14, "depth_coast": 0.32, "miss": 0.45, "timing": 0.05},
+        },
+    },
+}
+CHARS["corcelao_dois_gt"] = like("corcelao_gt")
+# XR3: Weber de corpo duplo mais aberto que o Solex do Corcel.
+CHARS["escortao_xr3"] = like("corcelao_gt", variants={"original": {
+    "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.26, "honk": 1.0, "hiss": 0.5,
+              "hiss_lp": 3800, "db_load": (-27, -24, -22), "db_coast": (-44, -42, -40)}}})
+
+# Família do AP (EA827): correia dentada, tuchos de copo, carburador de corpo duplo; o AP-2000 já
+# saiu com tuchos hidráulicos (tique mais baixo).
+CHARS["passatao_ts"] = like("golzera_quadrado_ap")
+CHARS["passatao_gts"] = like("golzera_quadrado_ap")
+CHARS["miurao_saga"] = like("golzera_quadrado_ap")
+CHARS["paratizona_gls"] = like("golzera_quadrado_ap")
+CHARS["santanao_2000"] = like("golzera_quadrado_ap", variants={"original": {"valves": _HYD}})
+# AP-2000i (Verona e Pointer): injeção multiponto, só o chiado da borboleta.
+CHARS["veronao_glx"] = like("golzera_quadrado_ap", variants={"original": {"valves": _HYD, "carbs": _INJ}})
+CHARS["pointerzao_gti"] = like("veronao_glx")
+# Fiasa 1.4 do Oggi: o mesmo do 147 Rallye.
+CHARS["ogginho_css"] = like("cento_quarentinha_rallye")
+# GM Família II: Monza S/R de carburador de corpo duplo, Monza Classic de injeção.
+CHARS["monzao_sr"] = like("kadettao_gsi", variants={"original": {
+    "carbs": {"pairs": [(1, 2, 3, 4)], "runner_m": 0.28, "honk": 0.8, "hiss": 0.5,
+              "hiss_lp": 3600, "db_load": (-28, -25, -24), "db_coast": (-44, -42, -40)}}})
+CHARS["monzao_classic"] = like("kadettao_gsi")
+CHARS["vectrao_gsi"] = like("calibrao_16v")
+CHARS["astrinha_gsi"] = like("astrao_gsi")
+# Fiat 1.6 16V do Palio: DOHC por correia, tuchos hidráulicos, injeção, ventoinha elétrica.
+CHARS["paliozinho_16v"] = like("corsinha_gsi")
+CHARS["paratizona_gti"] = like("golzera_bola_gti")
+CHARS["uninho_turbo"] = like("temprao_turbo")
+# 302 do Landau: corrente, tuchos hidráulicos, carburador de corpo duplo, ventoinha grande.
+CHARS["landauzao_v8"] = like("mavericao_v8")
+# 250 do Diplomata 1988: o do Opalão, com carburador de corpo duplo (DFV 446).
+CHARS["opalao_diplomata"] = like("opalao_4100", variants={"original": {
+    "carbs": {"pairs": [(1, 2, 3, 4, 5, 6)], "runner_m": 0.40, "honk": 0.8, "hiss": 0.5,
+              "hiss_lp": 3000, "db_load": (-29, -26, -25), "db_coast": (-44, -42, -40)}}})
+# 250-S do Puma GTB e do Santa Matilde: tuchos mecânicos, comando mais bravo de fábrica (lenta um
+# pouco irregular) e DFV 446 de corpo duplo.
+CHARS["pumao_gtb"] = like("opalao_4100", variants={"original": {
+    "valves": {"db": (-32, -34, -36), "tone": (2800, 4800)},
+    "carbs": {"pairs": [(1, 2, 3, 4, 5, 6)], "runner_m": 0.40, "honk": 1.2, "hiss": 0.45,
+              "hiss_lp": 3000, "db_load": (-26, -23, -22), "db_coast": (-44, -42, -40)},
+    "lope": {"depth_load": 0.05, "depth_coast": 0.12, "miss": 0.25, "timing": 0.02}}})
+CHARS["santa_matildona"] = like("pumao_gtb")
+
+
 # ------------------------------------------------------------------------------------- utilidades
 def db(x):
     return 10.0 ** (x / 20.0)

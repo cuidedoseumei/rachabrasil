@@ -494,6 +494,126 @@ CARS = {
 }
 
 
+
+# ------------------------------------------------- carros novos da escolha inicial (2026-12-19)
+# Cada um parte do motor mais parecido que já está acima e troca só o que muda no carro real:
+# comprimento do escape até o silencioso, quantos elementos de silencioso e quanto abafam, dutos de
+# admissão. Os motivos ficam no comentário de cada um.
+def like(parent, variants=None, **top):
+    """Cópia de um carro de CARS com troca dos campos do topo e, por variante, dos da variante."""
+    import copy
+    car = copy.deepcopy(CARS[parent])
+    car.update(copy.deepcopy(top))
+    for name, changes in (variants or {}).items():
+        car["variants"][name].update(changes)
+    return car
+
+
+# Karmann-Ghia TC 1972: o 1600 de dupla carburação da Variant (ventoinha no virabrequim, motor
+# baixo), silencioso de caixa atrás do motor como o da Brasília.
+CARS["karmanguinha_tc"] = like("brasilinha_1600",
+    variants={"original": {"straight": 1.28}})
+# SP2 1973: o 1.7 da Variant/TL com dois Solex 34 PDSIT, cilindro maior; escape de fábrica com
+# silencioso transversal e ponteiras duplas (um pouco menos abafado que o da Brasília).
+CARS["espezao_dois"] = like("brasilinha_1600",
+    intake={1: 0.38, 2: 0.38, 3: 0.38, 4: 0.38},
+    variants={"original": {"straight": 1.35, "muffler": (0.05, 0.065, 0.08), "muffler_beta": -0.24}})
+# Puma GTE 1976: 1600 de dupla carburação do Fusca/Brasília num cupê leve; o escape de fábrica do
+# Puma é o de saída dupla, mais solto que o da Brasília.
+CARS["puminha_gte"] = like("brasilinha_1600",
+    variants={"original": {"straight": 1.10, "muffler": (0.05, 0.065, 0.08), "muffler_beta": -0.22}})
+# Ford Corcel GT 1.4 (Renault Cléon-Fonte): 4 em linha longitudinal, comando no bloco (varetas e
+# balancins), coletor de ferro 4 em 1 curto, um cano só até o silencioso traseiro, Solex de corpo
+# duplo. Mais solto que o Chevette (versão GT).
+CARS["corcelao_gt"] = like("chevettao_tubarao",
+    intake={1: 0.28, 2: 0.24, 3: 0.24, 4: 0.28},
+    variants={"original": {"straight": 2.7, "muffler": (0.06, 0.08, 0.10), "muffler_beta": -0.25}})
+# Corcel II GT 1.6 1980: o mesmo motor, maior (77 × 83,5 mm), num carro um pouco mais comprido.
+CARS["corcelao_dois_gt"] = like("corcelao_gt",
+    variants={"original": {"straight": 2.8}})
+# Passat TS 1.6 1976 (EA827, o pai do AP): 4 em linha longitudinal com comando no cabeçote por
+# correia, coletor de ferro 4 em 1, Solex 32/35 de corpo duplo; carro maior que o Gol, cano mais longo.
+CARS["passatao_ts"] = like("golzera_quadrado_ap",
+    variants={"original": {"straight": 2.7, "muffler": (0.055, 0.075, 0.095), "muffler_beta": -0.25}})
+# Passat GTS Pointer 1.8 1984: o AP 1.8 com escape esportivo de fábrica.
+CARS["passatao_gts"] = like("golzera_quadrado_ap",
+    variants={"original": {"straight": 2.7, "muffler": (0.055, 0.075, 0.095), "muffler_beta": -0.24}})
+# Miura Saga 1986: a mecânica do Santana 1.8 (AP longitudinal) num cupê de fibra.
+CARS["miurao_saga"] = like("golzera_quadrado_ap",
+    variants={"original": {"straight": 2.9, "muffler": (0.055, 0.075, 0.095), "muffler_beta": -0.25}})
+# Parati GLS 1.8 1988: o motor e o escape do Gol, com a traseira de perua (cano um pouco mais longo).
+CARS["paratizona_gls"] = like("golzera_quadrado_ap",
+    variants={"original": {"straight": 2.7}})
+# Santana GLS 2000 1988: AP-2000 de carburador num sedã grande, escape longo e bem abafado.
+CARS["santanao_2000"] = like("golzera_quadrado_ap",
+    exhaust={1: 0.38, 2: 0.30, 3: 0.30, 4: 0.38},
+    variants={"original": {"straight": 3.1, "muffler": (0.06, 0.08, 0.10, 0.12), "muffler_beta": -0.30},
+              "esportivo": {"straight": 2.5}})
+# Verona 2.0i GLX 1993: AP-2000 transversal com injeção multiponto (dutos longos), sedã.
+CARS["veronao_glx"] = like("golzera_quadrado_ap",
+    exhaust={1: 0.38, 2: 0.30, 3: 0.30, 4: 0.38},
+    intake={1: 0.36, 2: 0.36, 3: 0.36, 4: 0.36},
+    variants={"original": {"straight": 2.9, "muffler": (0.06, 0.08, 0.10, 0.12), "muffler_beta": -0.29},
+              "esportivo": {"straight": 2.4}})
+# Pointer GTI 1994: o mesmo AP-2000i num hatch, com escape de saída esportiva.
+CARS["pointerzao_gti"] = like("veronao_glx",
+    variants={"original": {"straight": 2.6, "muffler": (0.055, 0.075, 0.095), "muffler_beta": -0.25},
+              "esportivo": {"straight": 2.2}})
+# Escort XR3 1.6 1984 (CHT): comando no bloco com varetas (família do Corcel), transversal, coletor
+# de ferro curto, Weber de corpo duplo e escape de saída esportiva do XR3.
+CARS["escortao_xr3"] = like("corcelao_gt",
+    exhaust={1: 0.30, 2: 0.24, 3: 0.24, 4: 0.30},
+    extractor={1: 0.08, 2: 0.06, 3: 0.06, 4: 0.08},
+    variants={"original": {"straight": 2.3, "muffler": (0.055, 0.075, 0.095), "muffler_beta": -0.24},
+              "esportivo": {"straight": 2.0}})
+# Oggi CSS 1984: o Fiasa 1.4 do 147 com Weber de corpo duplo, num sedãzinho (cano mais longo).
+CARS["ogginho_css"] = like("cento_quarentinha_rallye",
+    variants={"original": {"straight": 2.1}, "esportivo": {"straight": 1.8}})
+# Monza S/R 2.0 1987: GM Família II com carburador de corpo duplo (coletor de admissão curto) e
+# escape esportivo do S/R.
+CARS["monzao_sr"] = like("kadettao_gsi",
+    intake={1: 0.28, 2: 0.24, 3: 0.24, 4: 0.28},
+    variants={"original": {"straight": 2.8, "muffler": (0.06, 0.08, 0.10), "muffler_beta": -0.25}})
+# Monza Classic SE 2.0 MPFI 1991: o mesmo motor com injeção multiponto, sedã de luxo bem abafado.
+CARS["monzao_classic"] = like("kadettao_gsi",
+    variants={"original": {"straight": 3.1, "muffler": (0.06, 0.08, 0.10, 0.12), "muffler_beta": -0.30}})
+# Vectra GSi 2.0 16V 1994: o C20XE do Calibra num sedã de escape longo.
+CARS["vectrao_gsi"] = like("calibrao_16v",
+    variants={"original": {"straight": 3.1}})
+# Astra GSi 2003: Família II 2.0 16V de segunda geração, mais abafado que o C20XE (catalisador
+# colado ao coletor, escape longo).
+CARS["astrinha_gsi"] = like("astrao_gsi",
+    variants={"original": {"straight": 3.0, "muffler": (0.06, 0.08, 0.10, 0.12), "muffler_beta": -0.29}})
+# Palio 1.6 16V 1997: DOHC 16V transversal com injeção multiponto, hatch pequeno.
+CARS["paliozinho_16v"] = like("corsinha_gsi",
+    intake={1: 0.34, 2: 0.34, 3: 0.34, 4: 0.34},
+    variants={"original": {"straight": 2.3}})
+# Parati GTI 16V 1998: o 2.0 16V do Gol GTI 16V com escape de perua (um pouco mais longo).
+CARS["paratizona_gti"] = like("golzera_bola_gti",
+    variants={"original": {"straight": 2.8}, "esportivo": {"straight": 2.4}})
+# Uno Turbo i.e. 1994: Fiat 1.4 turbo com a Garrett T2 colada no coletor curto (abafa), carro
+# pequeno e cano curto. No esportivo, coletor tubular e escape direto.
+CARS["uninho_turbo"] = like("temprao_turbo",
+    exhaust={1: 0.24, 2: 0.20, 3: 0.20, 4: 0.24},
+    intake={1: 0.28, 2: 0.26, 3: 0.26, 4: 0.28},
+    variants={"original": {"straight": 2.3}, "esportivo": {"straight": 2.0,
+              "exhaust": {1: 0.48, 2: 0.46, 3: 0.46, 4: 0.48}}})
+# Landau 1976: o 302 do Maverick num sedã de 5,4 m, com escape longo e silencioso grande de carro
+# de luxo.
+CARS["landauzao_v8"] = like("mavericao_v8",
+    variants={"original": {"straight": 3.6, "muffler": (0.08, 0.10, 0.12, 0.14, 0.16), "muffler_beta": -0.30},
+              "esportivo": {"straight": 3.0}})
+# Opala Diplomata SE 4.1 1988: o 250 com carburador de corpo duplo, sedã de luxo bem abafado.
+CARS["opalao_diplomata"] = like("opalao_4100",
+    variants={"original": {"straight": 3.4, "muffler": (0.07, 0.09, 0.11, 0.13, 0.15), "muffler_beta": -0.31}})
+# Puma GTB 1978: o 250-S (comando mais bravo, DFV 446 de corpo duplo) num cupê mais curto, com
+# escape esportivo de saída dupla.
+CARS["pumao_gtb"] = like("opalao_4100",
+    variants={"original": {"straight": 2.8, "muffler": (0.07, 0.09, 0.11), "muffler_beta": -0.24}})
+# Santa Matilde SM 4.1 1978: a mesma mecânica do 250-S num cupê de fibra ainda mais curto.
+CARS["santa_matildona"] = like("pumao_gtb",
+    variants={"original": {"straight": 2.7}})
+
 def config(car_id, variant, load, high_cam=False):
     """Config de uma variante. Com high_cam, aplica o "high_cam" do carro (comando de alta, VTEC)."""
     car = CARS[car_id]
