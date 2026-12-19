@@ -582,6 +582,34 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Karmanguinha TC 1972: roda de aço pintada de prata com a borda mais escura, a fileira de dez
+        /// furos compridos deitados perto do aro e a calota cromada em cúpula com o emblema da VW no meio.
+        /// </summary>
+        public static PixelCanvas KarmannSteelDome(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.69f);
+            Disc(f, 1f, new Color32(146, 150, 158, 255));
+            Disc(f, f.fine ? 0.93f : 1f, new Color32(198, 202, 208, 255));
+            int slots = f.fine ? 10 : 5;
+            float step = 2f * Mathf.PI / slots;
+            for (int i = 0; i < slots; i++)
+            {
+                float a = i * step + Mathf.PI * 0.5f;
+                if (f.fine) Window(f, 0.765f, 0.835f, a - 0.10f, a + 0.10f, 0f, Hole);
+                else Dots(f, 1, f.rim * 0.80f, 0.5f, a, Hole);
+            }
+            Disc(f, 0.63f, ChromeDark);
+            Disc(f, 0.59f, Chrome);
+            if (f.fine)
+            {
+                Window(f, 0.26f, 0.50f, Mathf.PI * 0.55f, Mathf.PI * 0.85f, 0f, ChromeLight);
+                Disc(f, 0.21f, ChromeDark);
+                Disc(f, 0.16f, Chrome);
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
