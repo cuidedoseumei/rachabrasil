@@ -707,6 +707,46 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Landauzão V8 1976: pneu de faixa branca e a calota cheia cromada, com a coroa de aletas escuras
+        /// em volta, o meio liso e o emblema oval escuro no centro.
+        /// </summary>
+        public static PixelCanvas LandauFinCap(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.66f);
+            if (!slick)
+            {
+                f.canvas.FillCircle(f.center, f.center, f.radius * 0.79f, new Color32(226, 222, 204, 255));
+                f.canvas.FillCircle(f.center, f.center, f.radius * 0.715f, Rubber);
+            }
+            Disc(f, 1f, ChromeDark);
+            Disc(f, 0.95f, Chrome);
+            if (f.fine)
+            {
+                Disc(f, 0.90f, new Color32(62, 66, 74, 255));
+                int fins = f.k >= 2f ? 36 : 18;
+                float step = 2f * Mathf.PI / fins;
+                for (int i = 0; i < fins; i++)
+                {
+                    float a = i * step;
+                    Window(f, 0.70f, 0.90f, a, a + step * 0.45f, 0f, new Color32(176, 180, 188, 255));
+                }
+                Disc(f, 0.70f, new Color32(164, 168, 176, 255));
+                Disc(f, 0.66f, new Color32(206, 210, 216, 255));
+                Window(f, 0.30f, 0.62f, Mathf.PI * 1.10f, Mathf.PI * 1.45f, 0f, new Color32(232, 236, 240, 255));
+                Disc(f, 0.24f, ChromeDark);
+                Disc(f, 0.18f, new Color32(40, 42, 50, 255));
+                Disc(f, 0.08f, new Color32(150, 154, 162, 255));
+            }
+            else
+            {
+                Disc(f, 0.80f, new Color32(120, 124, 132, 255));
+                Disc(f, 0.62f, new Color32(206, 210, 216, 255));
+                Disc(f, 0.22f, new Color32(40, 42, 50, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
