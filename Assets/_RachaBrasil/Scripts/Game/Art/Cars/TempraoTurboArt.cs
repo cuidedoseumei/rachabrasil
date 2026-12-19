@@ -7,7 +7,7 @@ namespace RachaBrasil.Game
     /// perspectiva: porta-malas alto e curto com o aerofólio da cor do carro, vidro traseiro deitado,
     /// vigia lateral comprida atrás da porta, teto reto, para-brisa deitado e o capô descendo até o bico
     /// baixo. Como na foto do Tempra Turbo nacional: para-choques com a faixa preta em cima e a parte de
-    /// baixo da cor do carro, friso preto na lateral, retrovisor da cor do carro e rodas de raios.
+    /// baixo da cor do carro, friso preto na lateral, retrovisor da cor do carro e rodas de cinco raios curvos.
     /// Medidas da ficha: 2,543 m de entre-eixos e 1,445 m de altura; o comprimento ficou o do traçado,
     /// 4,26 m.
     /// </summary>
@@ -36,7 +36,7 @@ namespace RachaBrasil.Game
                 rearOverhangM = 0.889f,
                 frontOverhangM = 0.827f,
                 drawSide = DrawSide,
-                drawWheel = CarWheelArt.MultiSpoke
+                drawWheel = CarWheelArt.TempraFiveCurve
             };
         }
 
