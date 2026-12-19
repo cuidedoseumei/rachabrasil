@@ -55,3 +55,6 @@ Thumbs.db
 
 # ---- CLI da Unity
 /.utmp/
+
+# cache do Python
+__pycache__/
