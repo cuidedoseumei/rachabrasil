@@ -350,44 +350,32 @@ namespace RachaBrasil.Game
             Ui.Label(new Rect(area.x, area.yMax - 24f, area.width, 22f), note, 13,
                 payments.IsTest ? UiTheme.Orange : UiTheme.TextDim, TextAnchor.MiddleCenter, false);
 
-            const float gap = 10f;
-            var grid = new Rect(area.x, area.y + 30f, area.width, area.height - 30f - 30f);
-            int columns = grid.width >= 860f ? packs.Count : 2;
-            int rows = Mathf.CeilToInt(packs.Count / (float)columns);
-            float cardWidth = Mathf.Min((grid.width - (columns - 1) * gap) / columns, 330f);
-            float cardHeight = Mathf.Min((grid.height - (rows - 1) * gap) / rows, 300f);
-            float left = grid.x + (grid.width - (columns * cardWidth + (columns - 1) * gap)) * 0.5f;
+            // Uma linha por pacote, como as linhas de carro das outras abas: dinheiro à esquerda, preço à direita.
+            const float gap = 8f;
+            var list = new Rect(area.x, area.y + 30f, area.width, area.height - 30f - 30f);
+            float rowHeight = Mathf.Clamp((list.height - (packs.Count - 1) * gap) / packs.Count, 56f, 92f);
+            float rowWidth = Mathf.Min(list.width, 1100f);
             for (int i = 0; i < packs.Count; i++)
-            {
-                int column = i % columns;
-                int row = i / columns;
-                DrawMoneyPack(new Rect(left + column * (cardWidth + gap), grid.y + row * (cardHeight + gap), cardWidth, cardHeight),
-                    packs[i], payments);
-            }
+                DrawMoneyPack(new Rect(list.x, list.y + i * (rowHeight + gap), rowWidth, rowHeight), packs[i], payments);
         }
 
         private void DrawMoneyPack(Rect rect, MoneyPack pack, IPaymentProvider payments)
         {
             Ui.Panel(rect);
-            bool tall = rect.height >= 200f;
-            float buttonHeight = tall ? 52f : 42f;
-            var button = new Rect(rect.x + 12f, rect.yMax - buttonHeight - 12f, rect.width - 24f, buttonHeight);
-            float bodyHeight = button.y - rect.y;
+            bool tall = rect.height >= 76f;
+            float iconSize = tall ? 44f : 34f;
+            Ui.Icon(new Rect(rect.x + 16f, rect.center.y - iconSize * 0.5f, iconSize, iconSize), UiIcon.Cash, UiTheme.Green);
 
-            Ui.Label(new Rect(rect.x, rect.y + 10f, rect.width, 20f), pack.name.ToUpperInvariant(), 12, UiTheme.Yellow,
-                TextAnchor.MiddleCenter);
-            float mid = rect.y + 30f + (bodyHeight - 30f) * 0.5f;
-            if (tall)
-            {
-                const float iconSize = 44f;
-                Ui.Icon(new Rect(rect.center.x - iconSize * 0.5f, mid - 62f, iconSize, iconSize), UiIcon.Cash, UiTheme.Green);
-                mid += 22f;
-            }
+            float buttonWidth = Mathf.Min(170f, rect.width * 0.34f);
+            float buttonHeight = Mathf.Min(rect.height - 16f, 52f);
+            var button = new Rect(rect.xMax - buttonWidth - 14f, rect.center.y - buttonHeight * 0.5f, buttonWidth, buttonHeight);
 
-            Ui.Label(new Rect(rect.x, mid - 24f, rect.width, 36f), Money(pack.money), tall ? 30 : 24, UiTheme.Green,
-                TextAnchor.MiddleCenter);
-            Ui.Label(new Rect(rect.x, mid + 12f, rect.width, 18f), "de dinheiro do jogo", 12, UiTheme.TextDim,
-                TextAnchor.MiddleCenter, false);
+            float x = rect.x + 16f + iconSize + 16f;
+            float width = button.x - x - 10f;
+            float textTop = rect.center.y - (tall ? 28f : 23f);
+            Ui.Label(new Rect(x, textTop, width, tall ? 34f : 28f), Money(pack.money), tall ? 28 : 22, UiTheme.Green);
+            Ui.Label(new Rect(x, textTop + (tall ? 34f : 28f), width, 18f), pack.name.ToUpperInvariant() + " · dinheiro do jogo", 12,
+                UiTheme.TextDim, TextAnchor.MiddleLeft, false);
 
             if (Ui.Button(button, MoneyStore.PriceLabel(pack.priceCents), ButtonKind.Primary, payments.Available, tall ? 20 : 17))
             {
