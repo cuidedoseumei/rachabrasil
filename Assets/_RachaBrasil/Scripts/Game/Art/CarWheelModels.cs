@@ -836,6 +836,38 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Corcelão II GT 1980: roda preta com o aro cromado por fora, o anel cromado no meio, seis raios
+        /// prateados saindo da tampa central com o oval da Ford e os parafusos entre os raios.
+        /// </summary>
+        public static PixelCanvas CorcelIiGtSixSpoke(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.66f);
+            var black = new Color32(26, 26, 30, 255);
+            var silver = new Color32(184, 186, 192, 255);
+            Disc(f, 1f, ChromeDark);
+            Disc(f, f.fine ? 0.96f : 1f, Chrome);
+            Disc(f, 0.87f, black);
+            if (f.fine)
+            {
+                Disc(f, 0.68f, Chrome);
+                Disc(f, 0.63f, black);
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                float a = -Mathf.PI * 0.5f + i * Mathf.PI / 3f;
+                Window(f, 0.22f, f.fine ? 0.65f : 0.80f, a - 0.13f, a + 0.13f, 0f, silver);
+            }
+            Disc(f, 0.27f, Chrome);
+            if (f.fine)
+            {
+                Dots(f, 6, f.rim * 0.47f, f.rim * 0.045f, -Mathf.PI * 0.5f + Mathf.PI / 6f, silver);
+                Disc(f, 0.17f, new Color32(40, 56, 104, 255));
+                Disc(f, 0.08f, new Color32(150, 160, 190, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
