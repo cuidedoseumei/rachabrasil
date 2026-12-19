@@ -269,6 +269,7 @@ namespace RachaBrasil.Game
                 Register(BeemeMTresArt.Create());
                 Register(AudizaoRsTresArt.Create());
                 Register(PorschaoNoveOnzeTurboArt.Create());
+                Register(GodzillaGtErreArt.Create());
                 return byId;
             }
         }

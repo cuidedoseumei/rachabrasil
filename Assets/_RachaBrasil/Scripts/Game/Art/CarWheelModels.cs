@@ -535,6 +535,53 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Godzilla GT-Erre 2020: roda grafite de cinco raios grossos que saem do miolo e se abrem em
+        /// quinze pontas no aro (cada raio em V, mais um braço fino que encontra o do vizinho), com o
+        /// disco de freio escuro atrás e a calota com o emblema da Nissan.
+        /// </summary>
+        public static PixelCanvas GtrFifteen(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.80f);
+            var gunmetal = new Color32(66, 68, 74, 255);
+            var edge = new Color32(108, 110, 116, 255);
+            Disc(f, 1f, gunmetal);
+            Disc(f, f.fine ? 0.95f : 1f, new Color32(28, 29, 34, 255));
+            if (f.fine)
+            {
+                Disc(f, 0.72f, new Color32(86, 88, 94, 255));
+                Ring(f, 0.64f, new Color32(64, 66, 72, 255));
+                Disc(f, 0.36f, new Color32(48, 50, 56, 255));
+            }
+            int stems = 5;
+            float step = 2f * Mathf.PI / stems;
+            for (int i = 0; i < stems; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                if (f.fine)
+                {
+                    Tapered(f, 0.20f, 0.46f, a - 0.30f, a + 0.30f, a - 0.15f, a + 0.15f, gunmetal);
+                    Tapered(f, 0.42f, 0.97f, a - 0.12f, a + 0.01f, a - 0.37f, a - 0.26f, gunmetal);
+                    Tapered(f, 0.42f, 0.97f, a - 0.01f, a + 0.12f, a + 0.26f, a + 0.37f, gunmetal);
+                    Tapered(f, 0.42f, 0.97f, a - 0.16f, a - 0.09f, a - 0.66f, a - 0.60f, gunmetal);
+                    Tapered(f, 0.42f, 0.97f, a + 0.09f, a + 0.16f, a + 0.60f, a + 0.66f, gunmetal);
+                    Curve(f, a - 0.31f, 0.25f, 0.46f, 0.95f, edge);
+                    Curve(f, a + 0.31f, -0.25f, 0.46f, 0.95f, edge);
+                }
+                else Tapered(f, 0.20f, 0.97f, a - 0.18f, a + 0.18f, a - 0.20f, a + 0.20f, gunmetal);
+            }
+            Disc(f, 0.22f, gunmetal);
+            if (f.fine)
+            {
+                Dots(f, 5, f.rim * 0.17f, 0.7f, Mathf.PI * 0.5f, new Color32(28, 29, 34, 255));
+                Disc(f, 0.12f, new Color32(30, 30, 34, 255));
+                Ring(f, 0.10f, Chrome);
+                Tapered(f, 0f, 0.10f, -0.25f, 0.25f, -0.25f, 0.25f, Chrome);
+                Tapered(f, 0f, 0.10f, Mathf.PI - 0.25f, Mathf.PI + 0.25f, Mathf.PI - 0.25f, Mathf.PI + 0.25f, Chrome);
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
