@@ -4,8 +4,14 @@ namespace RachaBrasil.Game
 {
     /// <summary>
     /// Dodjão Charger: o cupê R/T de 1975 sobre a carroceria do Dart, com teto de vinil preto,
-    /// colunas traseiras compridas e a faixa preta correndo a lateral. Medidas tiradas da foto de
-    /// perfil e da ficha de fábrica: 4,96 m de comprimento, 1,30 m de altura, 2,82 m de entre-eixos.
+    /// colunas traseiras compridas e a faixa preta correndo a lateral. A lataria foi traçada numa
+    /// vista de lado sem perspectiva (traseira reta, porta-malas comprido, capô enorme com as tomadas
+    /// de ar, para-choques que dobram os cantos, caixas de roda com friso); a imagem trouxe a coluna
+    /// traseira curta do Dart, então o teto de vinil, a coluna comprida até o porta-malas, o vidro
+    /// lateral traseiro pequeno, a faixa, a tampa do tanque e o letreiro seguem a foto de um Charger
+    /// R/T nacional.
+    /// Medidas da ficha de fábrica: 2,82 m de entre-eixos e 1,31 m de altura; o comprimento ficou o
+    /// do traçado, 4,91 m.
     /// </summary>
     internal static class DodjaoChargerArt
     {
@@ -31,8 +37,8 @@ namespace RachaBrasil.Game
                 widthM = 1.86f,
                 heightM = 1.31f,
                 wheelbaseM = 2.82f,
-                rearOverhangM = 1.29f,
-                frontOverhangM = 0.85f,
+                rearOverhangM = 1.238f,
+                frontOverhangM = 0.849f,
                 drawSide = DrawSide,
                 drawWheel = CarWheelArt.Rally
             };
@@ -40,91 +46,112 @@ namespace RachaBrasil.Game
 
         private static void DrawSide(BlueprintPainter p, CarPaint c)
         {
-            float rear = p.RearAxleX;   // 1,29
-            float front = p.FrontAxleX; // 4,11
-            float length = front + 0.85f;
+            float rear = p.RearAxleX;   // 1,238
+            float front = p.FrontAxleX; // 4,058
+            float length = front + 0.849f;
             float px = p.Pixel;
 
-            // Lataria: traseira reta, coluna traseira comprida caindo até o porta-malas, teto baixo,
+            // Lataria: traseira reta, porta-malas comprido, coluna traseira caindo até ele, teto baixo,
             // para-brisa deitado e o capô enorme e reto até a frente.
             p.Poly(c.Base,
-                0.066f, 0.40f, 0.062f, 0.70f, 0.066f, 0.86f, 0.094f, 0.90f, 0.14f, 0.92f, 0.58f, 0.92f,
-                1.05f, 1.04f, 1.52f, 1.175f, 1.99f, 1.27f, 2.30f, 1.30f, 2.84f, 1.30f, 2.93f, 1.28f,
-                3.40f, 0.92f, 3.87f, 0.91f, 4.62f, 0.90f, 4.80f, 0.89f, 4.87f, 0.865f, 4.94f, 0.80f,
-                4.96f, 0.70f, 4.955f, 0.55f, 4.91f, 0.45f, 4.76f, 0.385f, 4.53f, 0.375f, 4.40f, 0.31f,
-                3.70f, 0.29f, 1.70f, 0.29f, 0.95f, 0.34f, 0.58f, 0.36f, 0.25f, 0.38f);
+                0.02f, 0.548f, 0.018f, 0.73f, 0.025f, 0.785f, 0.045f, 0.811f, 0.108f, 0.84f, 0.163f, 0.855f,
+                0.217f, 0.867f, 0.272f, 0.882f, 0.326f, 0.89f, 0.38f, 0.897f, 0.435f, 0.901f, 0.489f, 0.906f,
+                0.543f, 0.909f, 0.606f, 0.913f,
+                0.8f, 0.962f, 0.995f, 1.019f, 1.19f, 1.079f, 1.384f, 1.144f, 1.578f, 1.211f, 1.773f, 1.261f,
+                1.9f, 1.294f, 2.094f, 1.308f, 2.4f, 1.31f, 2.61f, 1.307f, 2.774f, 1.303f, 2.828f, 1.299f,
+                2.882f, 1.291f, 2.937f, 1.284f, 2.991f, 1.261f, 3.045f, 1.211f, 3.1f, 1.169f, 3.154f, 1.127f,
+                3.209f, 1.081f, 3.263f, 1.039f, 3.317f, 0.993f, 3.35f, 0.95f, 3.4f, 0.931f, 3.481f, 0.929f,
+                3.644f, 0.925f, 3.7f, 0.932f, 3.807f, 0.929f, 3.916f, 0.925f, 4.025f, 0.92f, 4.133f, 0.913f,
+                4.242f, 0.906f, 4.296f, 0.89f, 4.405f, 0.878f, 4.514f, 0.855f, 4.623f, 0.84f, 4.677f, 0.822f,
+                4.732f, 0.806f, 4.786f, 0.783f, 4.84f, 0.756f, 4.88f, 0.721f, 4.895f, 0.639f, 4.895f, 0.53f,
+                4.88f, 0.457f, 4.83f, 0.393f, 4.75f, 0.338f, 4.6f, 0.31f, 4.436f, 0.299f,
+                3.6f, 0.265f, 1.6f, 0.265f, 0.76f, 0.326f, 0.45f, 0.338f, 0.2f, 0.374f, 0.12f, 0.402f,
+                0.05f, 0.457f);
             p.SealBody();
 
             // Luz: o ombro reto pega o céu, a lateral escurece para baixo.
-            p.Rect(c.Light, 0f, 0.80f, length, 0.92f);
-            p.Rect(PlaceholderArt.Shade(c.Base, 0.90f), 0f, 0f, length, 0.50f);
-            p.Rect(c.Dark, 0f, 0f, length, 0.36f);
-            p.TopLight(c.Lighter, 0.70f);
-            p.Rect(c.Lighter, 0.10f, 0.875f - px, 4.85f, 0.875f); // vinco do ombro
+            p.Rect(c.Light, 0f, 0.785f, length, 0.913f);
+            p.Rect(PlaceholderArt.Shade(c.Base, 0.90f), 0f, 0f, length, 0.475f);
+            p.Rect(c.Dark, 0f, 0f, length, 0.347f);
+            p.TopLight(c.Lighter, 0.694f);
+            p.Line(c.Lighter, 0.05f, 0.872f, 4.86f, 0.872f); // vinco do ombro
 
             // Faixa preta lateral, caindo de leve da traseira para a frente.
-            p.Poly(Black, 0.07f, 0.735f, 0.07f, 0.765f, 4.95f, 0.675f, 4.95f, 0.645f);
+            p.Poly(Black, 0.02f, 0.689f, 0.02f, 0.721f, 4.89f, 0.656f, 4.89f, 0.624f);
 
             // Teto de vinil preto: cobre o teto e a coluna traseira inteira até o porta-malas.
-            p.Poly(Vinyl, 0.58f, 0.92f, 1.05f, 1.04f, 1.52f, 1.175f, 1.99f, 1.27f, 2.30f, 1.30f,
-                2.84f, 1.30f, 2.93f, 1.28f, 2.90f, 1.25f, 2.30f, 1.25f, 1.57f, 0.92f);
-            p.Line(VinylLight, 0.70f, 0.94f, 1.95f, 1.255f);
-            p.Rect(Chrome, 0.58f, 0.92f, 1.60f, 0.92f + px); // friso na borda do vinil
+            p.Poly(Vinyl, 0.606f, 0.913f, 0.8f, 0.962f, 0.995f, 1.019f, 1.19f, 1.079f, 1.384f, 1.144f,
+                1.578f, 1.211f, 1.773f, 1.261f, 1.9f, 1.294f, 2.094f, 1.308f, 2.4f, 1.31f, 2.61f, 1.307f,
+                2.774f, 1.303f, 2.828f, 1.299f, 2.882f, 1.291f, 2.937f, 1.284f, 2.96f, 1.269f, 2.92f, 1.255f,
+                2.21f, 1.255f, 2.1f, 1.242f, 1.93f, 1.15f, 1.77f, 1.041f, 1.578f, 0.913f);
+            p.Line(VinylLight, 0.75f, 0.94f, 1.85f, 1.242f);
+            p.Line(VinylLight, 2.0f, 1.301f, 2.85f, 1.296f);
+            p.Rect(Chrome, 0.606f, 0.913f, 1.578f, 0.913f + px); // friso na borda do vinil
 
-            // Vidros laterais sem coluna do meio: o traseiro com a quina curva e o da porta.
-            p.Poly(Chrome, 1.53f, 0.91f, 1.78f, 1.12f, 2.08f, 1.245f, 2.30f, 1.265f, 2.92f, 1.265f, 3.36f, 0.91f);
-            p.Poly(Glass, 1.58f, 0.925f, 1.81f, 1.11f, 2.10f, 1.23f, 2.30f, 1.25f, 2.89f, 1.25f, 3.32f, 0.925f);
-            p.Poly(GlassMid, 1.95f, 1.18f, 2.10f, 1.23f, 2.30f, 1.25f, 2.89f, 1.25f, 2.97f, 1.18f);
-            p.Poly(GlassLight, 2.55f, 0.925f, 2.68f, 1.25f, 2.74f, 1.25f, 2.61f, 0.925f);
-            p.Poly(GlassLight, 1.84f, 0.925f, 1.93f, 1.15f, 1.97f, 1.15f, 1.89f, 0.925f);
-            p.Rect(Chrome, 2.20f, 0.925f, 2.20f + px, 1.25f); // encontro dos dois vidros
-            p.Poly(GlassMid, 3.38f, 0.93f, 2.95f, 1.265f, 2.91f, 1.265f, 3.33f, 0.93f); // para-brisa
-
-            // Retrovisor cromado na porta.
-            p.Rect(Chrome, 2.97f, 0.92f, 3.07f, 0.985f);
-            p.Rect(ChromeLight, 2.97f, 0.985f - px, 3.07f, 0.985f);
+            // Vidros laterais sem coluna do meio: o traseiro pequeno junto à coluna e o da porta, com
+            // quebra-vento.
+            p.Poly(Chrome, 1.578f, 0.913f, 1.77f, 1.041f, 1.93f, 1.15f, 2.1f, 1.242f, 2.21f, 1.255f,
+                2.92f, 1.255f, 3.3f, 0.913f);
+            p.Poly(Glass, 1.625f, 0.927f, 1.79f, 1.036f, 1.945f, 1.139f, 2.105f, 1.226f, 2.21f, 1.239f,
+                2.905f, 1.239f, 3.26f, 0.927f);
+            p.Poly(GlassMid, 1.92f, 1.123f, 1.945f, 1.139f, 2.105f, 1.226f, 2.21f, 1.239f, 2.905f, 1.239f,
+                3.03f, 1.123f);
+            p.Poly(GlassLight, 2.5f, 0.927f, 2.62f, 1.239f, 2.68f, 1.239f, 2.56f, 0.927f);
+            p.Poly(GlassLight, 1.86f, 0.94f, 1.93f, 1.096f, 1.97f, 1.105f, 1.9f, 0.94f);
+            p.Rect(Chrome, 2.16f, 0.913f, 2.20f, 1.255f);  // encontro dos dois vidros
+            p.Rect(Chrome, 2.88f, 0.913f, 2.88f + px, 1.242f); // quebra-vento
+            p.Poly(GlassMid, 3.33f, 0.94f, 2.975f, 1.269f, 2.935f, 1.269f, 3.28f, 0.94f); // para-brisa
+            p.Rect(Chrome, 1.578f, 0.913f, 3.30f, 0.913f + px); // friso da cintura
 
             // Recortes da porta e maçaneta.
-            p.Rect(c.Darker, 2.16f, 0.30f, 2.16f + px, 0.92f);
-            p.Rect(c.Darker, 3.44f, 0.30f, 3.44f + px, 0.92f);
-            p.Rect(Chrome, 2.21f, 0.82f, 2.37f, 0.845f);
-            p.Rect(c.Dark, 2.21f, 0.82f - px, 2.37f, 0.82f);
+            p.Rect(c.Darker, 2.123f, 0.329f, 2.123f + px, 0.913f);
+            p.Line(c.Darker, 3.40f, 0.908f, 3.426f, 0.73f);
+            p.Line(c.Darker, 3.426f, 0.73f, 3.418f, 0.408f);
+            p.Line(c.Darker, 3.418f, 0.408f, 3.356f, 0.274f);
+            p.Rect(Chrome, 2.158f, 0.792f, 2.342f, 0.813f);
+            p.Rect(c.Dark, 2.158f, 0.792f - px, 2.342f, 0.792f);
 
             // Tampa do tanque redonda na coluna e letreiro "Charger R/T" sobre a faixa.
-            p.Ellipse(ChromeDark, 0.89f, 0.81f, 0.045f, 0.045f);
-            p.Ellipse(Chrome, 0.89f, 0.81f, 0.032f, 0.032f);
-            p.Rect(Chrome, 1.55f, 0.77f, 1.85f, 0.785f);
+            p.Ellipse(ChromeDark, 0.83f, 0.794f, 0.045f, 0.045f);
+            p.Ellipse(Chrome, 0.83f, 0.794f, 0.032f, 0.032f);
+            p.Rect(Chrome, 1.55f, 0.73f, 1.85f, 0.744f);
+
+            // Tomadas de ar do capô.
+            p.Line(ChromeDark, 3.82f, 0.904f, 4.42f, 0.867f);
+            p.Line(Black, 3.84f, 0.89f, 4.40f, 0.855f);
 
             // Friso cromado da soleira entre as rodas.
-            p.Rect(Chrome, 1.75f, 0.32f, 3.70f, 0.34f);
+            p.Rect(Chrome, 1.65f, 0.274f, 3.62f, 0.297f);
 
             // Caixas de roda com friso cromado na borda.
             float trim = Mathf.Max(0.022f, px);
-            p.Ellipse(Chrome, rear, 0.31f, 0.39f + trim, 0.33f + trim);
-            p.Ellipse(Chrome, front, 0.31f, 0.40f + trim, 0.34f + trim);
-            p.Ellipse(Well, rear, 0.31f, 0.39f, 0.33f);
-            p.Ellipse(Well, front, 0.31f, 0.40f, 0.34f);
+            p.Ellipse(Chrome, rear, 0.31f, 0.40f + trim, 0.345f + trim);
+            p.Ellipse(Chrome, front, 0.31f, 0.38f + trim, 0.345f + trim);
+            p.Ellipse(Well, rear, 0.31f, 0.40f, 0.345f);
+            p.Ellipse(Well, front, 0.31f, 0.38f, 0.345f);
 
-            // Lanternas laterais: vermelha atrás, âmbar na frente; grade vista de canto.
-            p.Rect(LampRed, 0.36f, 0.48f, 0.43f, 0.52f);
-            p.Rect(LampAmber, 4.53f, 0.45f, 4.62f, 0.49f);
-            p.Rect(Black, 4.93f, 0.57f, 4.96f, 0.80f);
-            p.Rect(LampRed, 0.062f, 0.62f, 0.09f, 0.78f);
+            // Lanternas laterais: vermelha atrás, âmbar na frente; a grade vista de canto.
+            p.Rect(LampRed, 0.29f, 0.466f, 0.39f, 0.493f);
+            p.Rect(LampAmber, 4.535f, 0.43f, 4.64f, 0.457f);
+            p.Rect(Chrome, 4.88f, 0.548f, 4.895f, 0.73f);
 
             p.ClipToBody();
 
-            // Para-choques cromados que dobram os cantos.
-            p.Rect(Chrome, 0f, 0.45f, 0.28f, 0.60f);
-            p.Rect(ChromeLight, 0f, 0.60f - px, 0.28f, 0.60f);
-            p.Rect(ChromeDark, 0f, 0.45f, 0.28f, 0.45f + px);
+            // Retrovisor cromado na porta.
+            p.Rect(Chrome, 2.87f, 0.876f, 2.90f, 0.913f);
+            p.Rect(Chrome, 2.82f, 0.913f, 2.94f, 0.986f);
+            p.Rect(ChromeLight, 2.83f, 0.968f, 2.93f, 0.981f);
 
-            p.Rect(Chrome, 4.72f, 0.45f, length, 0.56f);
-            p.Rect(ChromeLight, 4.72f, 0.56f - px, length, 0.56f);
-            p.Rect(ChromeDark, 4.72f, 0.45f, length, 0.45f + px);
+            // Para-choques cromados que dobram os cantos.
+            p.Poly(Chrome, 0f, 0.561f, 0.07f, 0.548f, 0.2f, 0.393f, 0.18f, 0.374f, 0.02f, 0.383f, 0f, 0.42f);
+            p.Line(ChromeLight, 0.0f, 0.557f, 0.07f, 0.543f);
+            p.Poly(Chrome, 4.83f, 0.52f, 4.906f, 0.493f, 4.906f, 0.438f, 4.75f, 0.32f, 4.7f, 0.329f,
+                4.72f, 0.411f);
+            p.Line(ChromeLight, 4.83f, 0.516f, 4.90f, 0.49f);
 
             // Ponteira do escapamento saindo por baixo da traseira.
-            p.Rect(ChromeDark, 0.10f, 0.28f, 0.34f, 0.325f);
-            p.Rect(Black, 0.10f, 0.28f, 0.10f + px, 0.325f);
+            p.Rect(ChromeDark, 0.18f, 0.329f, 0.485f, 0.361f);
+            p.Rect(Black, 0.18f, 0.329f, 0.18f + px, 0.361f);
         }
     }
 }
