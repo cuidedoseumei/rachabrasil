@@ -8,8 +8,8 @@ namespace RachaBrasil.Game
     /// da cor do carro, vidro traseiro deitado, cabine alta, para-brisa deitado e o capô comprido
     /// baixando até o bico. Detalhes: quebra-vento fixo na porta traseira, vinco baixo nas portas,
     /// saia lateral, pisca âmbar no para-lama, farol comprido com a parte âmbar embaixo, entrada de ar
-    /// com tela e o lábio dianteiro, difusor e a ponteira grossa atrás, antena no teto e as rodas de
-    /// raios duplos. Medidas: 2,625 m de entre-eixos e 1,45 m de altura da ficha; o comprimento ficou
+    /// com tela e o lábio dianteiro, difusor e a ponteira grossa atrás, antena no teto e as rodas Enkei de
+    /// cinco pares de raios em V. Medidas: 2,625 m de entre-eixos e 1,45 m de altura da ficha; o comprimento ficou
     /// o do traçado, 4,32 m.
     /// </summary>
     internal static class LanceraoEvoArt
@@ -39,7 +39,7 @@ namespace RachaBrasil.Game
                 rearOverhangM = 0.877f,
                 frontOverhangM = 0.821f,
                 drawSide = DrawSide,
-                drawWheel = CarWheelArt.MultiSpoke
+                drawWheel = CarWheelArt.EvoTwinV
             };
         }
 
