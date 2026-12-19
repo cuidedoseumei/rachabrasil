@@ -510,7 +510,32 @@ namespace RachaBrasil.Data
             "dusterzao_4x4",
             "etiozinho",
             "upzinho_tsi",
-            "virtusao_tsi"
+            "virtusao_tsi",
+            "karmanguinha_tc",
+            "espezao_dois",
+            "corcelao_gt",
+            "passatao_ts",
+            "landauzao_v8",
+            "puminha_gte",
+            "pumao_gtb",
+            "santa_matildona",
+            "corcelao_dois_gt",
+            "ogginho_css",
+            "passatao_gts",
+            "escortao_xr3",
+            "miurao_saga",
+            "monzao_sr",
+            "santanao_2000",
+            "opalao_diplomata",
+            "paratizona_gls",
+            "monzao_classic",
+            "veronao_glx",
+            "uninho_turbo",
+            "vectrao_gsi",
+            "pointerzao_gti",
+            "paliozinho_16v",
+            "paratizona_gti",
+            "astrinha_gsi"
         };
 
         private static void Look(List<CarData> cars, string id, CarBodyStyle style, float r, float g, float b)
