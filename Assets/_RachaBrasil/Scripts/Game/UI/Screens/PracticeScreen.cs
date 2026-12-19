@@ -255,7 +255,7 @@ namespace RachaBrasil.Game
             {
                 RaceDistance option = Distances[i];
                 bool has = track.Supports(option);
-                string label = has ? option.ToLabel() : option.ToLabel() + " · só no " + AirportShortName();
+                string label = has ? option.ToLabel() : option.ToLabel() + " · " + MissingDistanceNote(option);
                 var button = new Rect(rect.x, top + i * (buttonHeight + gap), rect.width, buttonHeight);
                 if (Ui.Button(button, label, option == distance ? ButtonKind.Selected : ButtonKind.Normal, has, has ? 22 : 17) &&
                     option != distance)
@@ -314,16 +314,20 @@ namespace RachaBrasil.Game
             return open >= 0 && close > open + 1 ? label.Substring(open + 1, close - open - 1) : label;
         }
 
-        private string AirportShortName()
+        private string MissingDistanceNote(RaceDistance option)
         {
-            string name = AirportName();
-            return name.StartsWith("Aeroporto") ? "Aeroporto" : name;
-        }
+            TrackData only = null;
+            int count = 0;
+            for (int i = 0; i < Database.tracks.Count; i++)
+            {
+                if (!Database.tracks[i].Supports(option)) continue;
+                only = Database.tracks[i];
+                count++;
+            }
 
-        private string AirportName()
-        {
-            TrackData airport = Database.GetTrack(SpecialEvents.HalfMileTrackId);
-            return airport != null ? airport.displayName : "Aeroporto Abandonado";
+            if (count != 1) return "não nesta pista";
+            string name = only.displayName;
+            return "só no " + (name.StartsWith("Aeroporto") ? "Aeroporto" : name);
         }
 
         public override void OnConfirm()
