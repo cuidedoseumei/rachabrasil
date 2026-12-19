@@ -781,6 +781,33 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Pumão GTB 1978: roda de liga com a borda prateada, cinco raios finos um pouco torcidos, o fundo
+        /// escuro e o miolo prateado com as cinco porcas do Opala e o emblema no centro.
+        /// </summary>
+        public static PixelCanvas PumaGtbFiveSpoke(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.67f);
+            var silver = new Color32(178, 180, 186, 255);
+            Disc(f, 1f, new Color32(136, 138, 146, 255));
+            Disc(f, f.fine ? 0.95f : 1f, silver);
+            Disc(f, 0.88f, new Color32(30, 30, 34, 255));
+            for (int i = 0; i < 5; i++)
+            {
+                float a = -Mathf.PI * 0.5f + i * 2f * Mathf.PI / 5f;
+                Window(f, 0.36f, 0.90f, a - 0.11f, a + 0.11f, 0.14f, silver);
+            }
+            Disc(f, 0.40f, silver);
+            if (f.fine)
+            {
+                Disc(f, 0.36f, new Color32(150, 152, 158, 255));
+                Dots(f, 5, f.rim * 0.25f, f.rim * 0.05f, -Mathf.PI * 0.5f, new Color32(96, 98, 106, 255));
+                Disc(f, 0.13f, silver);
+                Disc(f, 0.09f, new Color32(40, 40, 46, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
