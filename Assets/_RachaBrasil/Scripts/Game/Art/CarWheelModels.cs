@@ -747,6 +747,40 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Puminha GTE 1976: roda de liga com a borda prateada larga, seis raios pretos de bordas prateadas,
+        /// o freio aparecendo nas janelas e o miolo prateado com as quatro porcas e o emblema escuro.
+        /// </summary>
+        public static PixelCanvas PumaSixSpoke(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.66f);
+            var silver = new Color32(176, 178, 184, 255);
+            var dark = new Color32(30, 30, 34, 255);
+            Disc(f, 1f, new Color32(136, 138, 146, 255));
+            Disc(f, f.fine ? 0.95f : 1f, silver);
+            Disc(f, 0.86f, dark);
+            if (f.fine)
+            {
+                Disc(f, 0.72f, new Color32(72, 72, 78, 255));
+                Disc(f, 0.56f, dark);
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                float a = i * Mathf.PI / 3f;
+                Window(f, 0.36f, 0.88f, a - 0.27f, a + 0.27f, 0f, silver);
+                if (f.fine) Window(f, 0.42f, 0.84f, a - 0.21f, a + 0.21f, 0f, new Color32(26, 26, 30, 255));
+            }
+            Disc(f, 0.40f, silver);
+            if (f.fine)
+            {
+                Disc(f, 0.36f, new Color32(150, 152, 158, 255));
+                Dots(f, 4, f.rim * 0.26f, f.rim * 0.05f, Mathf.PI * 0.25f, new Color32(96, 98, 106, 255));
+                Disc(f, 0.15f, silver);
+                Disc(f, 0.11f, new Color32(40, 40, 46, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
