@@ -402,6 +402,45 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Bêeme M-Três 2022: roda de liga diamantada de aro 19 com cinco raios em Y (cada um abrindo
+        /// em dois braços até o aro), a face polida com o fundo grafite, o disco de freio atrás e o
+        /// emblema azul e branco da BMW no centro.
+        /// </summary>
+        public static PixelCanvas M3YSpoke(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.78f);
+            var graphite = new Color32(52, 54, 60, 255);
+            Disc(f, 1f, FaceSilver);
+            Disc(f, f.fine ? 0.95f : 1f, new Color32(60, 62, 68, 255));
+            if (f.fine) Ring(f, 0.70f, new Color32(84, 86, 92, 255));
+            int spokes = 5;
+            float step = 2f * Mathf.PI / spokes;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Tapered(f, 0.20f, 0.60f, a - 0.60f, a + 0.60f, a - 0.30f, a + 0.30f, graphite);
+                Tapered(f, 0.20f, 0.60f, a - 0.48f, a + 0.48f, a - 0.21f, a + 0.21f, FaceSilver);
+                if (f.fine)
+                {
+                    Tapered(f, 0.54f, 0.96f, a - 0.20f, a - 0.01f, a - 0.42f, a - 0.14f, graphite);
+                    Tapered(f, 0.54f, 0.96f, a + 0.01f, a + 0.20f, a + 0.14f, a + 0.42f, graphite);
+                    Tapered(f, 0.54f, 0.96f, a - 0.15f, a - 0.03f, a - 0.36f, a - 0.20f, FaceSilver);
+                    Tapered(f, 0.54f, 0.96f, a + 0.03f, a + 0.15f, a + 0.20f, a + 0.36f, FaceSilver);
+                }
+                else Tapered(f, 0.52f, 0.96f, a - 0.10f, a + 0.10f, a - 0.12f, a + 0.12f, FaceSilver);
+            }
+            Disc(f, 0.22f, graphite);
+            if (f.fine)
+            {
+                Disc(f, 0.13f, new Color32(30, 30, 34, 255));
+                Disc(f, 0.09f, new Color32(232, 236, 240, 255));
+                Tapered(f, 0f, 0.09f, 0f, Mathf.PI * 0.5f, 0f, Mathf.PI * 0.5f, new Color32(60, 120, 210, 255));
+                Tapered(f, 0f, 0.09f, Mathf.PI, Mathf.PI * 1.5f, Mathf.PI, Mathf.PI * 1.5f, new Color32(60, 120, 210, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
