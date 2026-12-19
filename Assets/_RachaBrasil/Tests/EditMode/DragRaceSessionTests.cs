@@ -297,7 +297,7 @@ namespace RachaBrasil.Tests
         {
             // Jogador com carro muito mais forte, mas sai 0,15 s antes do verde.
             var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
-                TestGarage.GolzeraTurbo(1.4f, true), TestGarage.Build("corsinha_wind")));
+                TestGarage.GolzeraTurbo(1.4f, true), TestGarage.Build("voyageira_gl")));
             RaceResult result = Drive(session, new TestDriver { reaction = -0.15f });
 
             Assert.IsTrue(result.Player.redLight);
@@ -316,7 +316,7 @@ namespace RachaBrasil.Tests
         public void NoPrep_JumpingTheLight_DoesNotDisqualify_AndTheRivalLeavesToo()
         {
             var session = new DragRaceSession(Setup("reta_011", RaceDistance.M201,
-                TestGarage.GolzeraTurbo(1.4f, true), TestGarage.Build("corsinha_wind"), 0.5f));
+                TestGarage.GolzeraTurbo(1.4f, true), TestGarage.Build("voyageira_gl"), 0.5f));
             Assert.AreEqual(TreeMode.Lanterna, session.Tree.Mode);
             Assert.IsFalse(session.RedLightDisqualifies);
 
@@ -342,12 +342,12 @@ namespace RachaBrasil.Tests
             for (int seed = 1; seed <= 25; seed++)
             {
                 var street = new DragRaceSession(Setup("reta_011", RaceDistance.M201,
-                    TestGarage.Build("corsinha_wind"), TestGarage.Build("kadettao_gsi"), 1f, seed));
+                    TestGarage.Build("voyageira_gl"), TestGarage.Build("kadettao_gsi"), 1f, seed));
                 RaceResult result = Drive(street, new TestDriver());
                 fastestFlashlight = System.Math.Min(fastestFlashlight, result.Opponent.reactionTime);
 
                 var official = new DragRaceSession(Setup("velopark", RaceDistance.M201,
-                    TestGarage.Build("corsinha_wind"), TestGarage.Build("kadettao_gsi"), 1f, seed));
+                    TestGarage.Build("voyageira_gl"), TestGarage.Build("kadettao_gsi"), 1f, seed));
                 RaceResult treeResult = Drive(official, new TestDriver());
                 if (!treeResult.Opponent.redLight)
                     fastestTree = System.Math.Min(fastestTree, treeResult.Opponent.reactionTime);
@@ -366,7 +366,7 @@ namespace RachaBrasil.Tests
             for (int seed = 1; seed <= 150; seed++)
             {
                 var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
-                    TestGarage.Build("corsinha_wind"), TestGarage.Build("kadettao_gsi"), 0.8f, seed));
+                    TestGarage.Build("voyageira_gl"), TestGarage.Build("kadettao_gsi"), 0.8f, seed));
                 RaceResult result = Drive(session, new TestDriver());
                 if (!result.Opponent.redLight) continue;
 
@@ -407,7 +407,7 @@ namespace RachaBrasil.Tests
             for (int seed = 1; seed <= 12 && !sawBreak; seed++)
             {
                 var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
-                    risky.Clone(), TestGarage.Build("corsinha_wind"), 0.5f, seed));
+                    risky.Clone(), TestGarage.Build("voyageira_gl"), 0.5f, seed));
                 var events = new List<RaceEvent>();
                 session.EventRaised += events.Add;
                 RaceResult result = Drive(session, new TestDriver());
@@ -440,11 +440,11 @@ namespace RachaBrasil.Tests
             for (int seed = 1; seed <= 30; seed++)
             {
                 var ignoring = new DragRaceSession(Setup("velopark", RaceDistance.M201,
-                    risky.Clone(), TestGarage.Build("corsinha_wind"), 0.5f, seed));
+                    risky.Clone(), TestGarage.Build("voyageira_gl"), 0.5f, seed));
                 if (Drive(ignoring, new TestDriver()).Player.foul == LaneFoul.Quebrou) brokeIgnoring++;
 
                 var lifting = new DragRaceSession(Setup("velopark", RaceDistance.M201,
-                    risky.Clone(), TestGarage.Build("corsinha_wind"), 0.5f, seed));
+                    risky.Clone(), TestGarage.Build("voyageira_gl"), 0.5f, seed));
                 RaceResult result = Drive(lifting, new TestDriver { liftOnSymptom = true });
                 if (result.Player.foul == LaneFoul.Quebrou) brokeLifting++;
                 if (lifting.Player.state.symptomLevel >= 1) warned++;
@@ -467,7 +467,7 @@ namespace RachaBrasil.Tests
         {
             // Miolo original aguenta 1,2 bar; o two-step enche a turbina acima disso parado na linha.
             var risky = new DragRaceSession(Setup("velopark", RaceDistance.M201,
-                TestGarage.GolzeraTurbo(1.8f, false), TestGarage.Build("corsinha_wind")));
+                TestGarage.GolzeraTurbo(1.8f, false), TestGarage.Build("voyageira_gl")));
             var events = new List<RaceEvent>();
             risky.EventRaised += events.Add;
             float boostAtWarning = -1f;
@@ -487,7 +487,7 @@ namespace RachaBrasil.Tests
 
             // Forjado aguenta a mesma pressão: nada de aviso.
             var safe = new DragRaceSession(Setup("velopark", RaceDistance.M201,
-                TestGarage.GolzeraTurbo(1.8f, true), TestGarage.Build("corsinha_wind")));
+                TestGarage.GolzeraTurbo(1.8f, true), TestGarage.Build("voyageira_gl")));
             var safeEvents = new List<RaceEvent>();
             safe.EventRaised += safeEvents.Add;
             Drive(safe, new TestDriver());
@@ -498,7 +498,7 @@ namespace RachaBrasil.Tests
         public void NeverLaunching_ForfeitsTheRace()
         {
             var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
-                TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind")));
+                TestGarage.Build("kadettao_gsi"), TestGarage.Build("voyageira_gl")));
             RaceResult result = Drive(session, new TestDriver { launch = false });
 
             Assert.AreEqual(LaneFoul.NaoLargou, result.Player.foul);
@@ -669,7 +669,7 @@ namespace RachaBrasil.Tests
         public void RunToEnd_SkipsTheWait_WhenThePlayerAlreadyStopped()
         {
             var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
-                TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind")));
+                TestGarage.Build("kadettao_gsi"), TestGarage.Build("voyageira_gl")));
             var driver = new TestDriver();
             for (int i = 0; i < 120 * 120 && session.Player.stage != LaneStage.Done; i++)
                 session.Tick(driver.Command(session));
@@ -686,7 +686,7 @@ namespace RachaBrasil.Tests
         public void GiveUp_AfterTheLaunch_LiftsOff_AndLoses()
         {
             var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
-                TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind")));
+                TestGarage.Build("kadettao_gsi"), TestGarage.Build("voyageira_gl")));
             var driver = new TestDriver();
             for (int i = 0; i < 120 * 60 && session.Phase != RacePhase.Running; i++)
                 session.Tick(driver.Command(session));
@@ -727,7 +727,7 @@ namespace RachaBrasil.Tests
         public void GiveUp_InTheBurnout_FinishesTheRace()
         {
             var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
-                TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind")));
+                TestGarage.Build("kadettao_gsi"), TestGarage.Build("voyageira_gl")));
             var driver = new TestDriver { burnoutTemp = 0.99f };
             for (int i = 0; i < 120; i++)
                 session.Tick(driver.Command(session));
@@ -742,7 +742,7 @@ namespace RachaBrasil.Tests
         public void GiveUp_AtThePreStage_FinishesTheRace()
         {
             var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
-                TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind")));
+                TestGarage.Build("kadettao_gsi"), TestGarage.Build("voyageira_gl")));
             var driver = new TestDriver { stage = false };
             // Espera o adversário alinhar: é o caso em que só falta o jogador.
             for (int i = 0; i < 120 * 60 && session.Opponent.stage != LaneStage.Staged; i++)
@@ -759,7 +759,7 @@ namespace RachaBrasil.Tests
         public void GiveUp_OnTheTree_FinishesTheRace_WithoutLaunching()
         {
             var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
-                TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind")));
+                TestGarage.Build("kadettao_gsi"), TestGarage.Build("voyageira_gl")));
             var driver = new TestDriver { launch = false };
             for (int i = 0; i < 120 * 60 && session.Phase != RacePhase.Tree; i++)
                 session.Tick(driver.Command(session));
@@ -777,7 +777,7 @@ namespace RachaBrasil.Tests
             for (int seed = 1; seed <= 150; seed++)
             {
                 var session = new DragRaceSession(Setup("velopark", RaceDistance.M201,
-                    TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind"), 0.8f, seed));
+                    TestGarage.Build("kadettao_gsi"), TestGarage.Build("voyageira_gl"), 0.8f, seed));
                 session.GiveUp();
                 RaceResult result = session.Result;
 
@@ -802,7 +802,7 @@ namespace RachaBrasil.Tests
         public void NobodyLaunching_HasNoWinner()
         {
             RaceSetup setup = Setup("velopark", RaceDistance.M201,
-                TestGarage.Build("kadettao_gsi"), TestGarage.Build("corsinha_wind"));
+                TestGarage.Build("kadettao_gsi"), TestGarage.Build("voyageira_gl"));
             // O adversário "dorme" na linha: reação maior que o prazo para largar.
             setup.opponentDriver.reactionTimeSec = RaceConstants.NoLaunchTimeoutSec + 5f;
             var session = new DragRaceSession(setup);

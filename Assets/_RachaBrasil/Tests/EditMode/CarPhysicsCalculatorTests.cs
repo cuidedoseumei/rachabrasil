@@ -61,9 +61,9 @@ namespace RachaBrasil.Tests
 
         // ------------------------------------------------- peças erradas: turbina
 
-        private static CarBuild CorsinhaTurbo(string turboId)
+        private static CarBuild SmallEngineTurbo(string turboId)
         {
-            CarBuild build = TestGarage.Build("corsinha_wind", "miolo_forjado", "injecao_programavel",
+            CarBuild build = TestGarage.Build("chevettao_tubarao", "miolo_forjado", "injecao_programavel",
                 "cambio_forjado", "pneu_radial", turboId);
             build.fuel = FuelType.Etanol;
             build.tune.boostBar = 1.2f;
@@ -74,13 +74,13 @@ namespace RachaBrasil.Tests
         [Test]
         public void BigTurbo_OnSmallEngine_HasSevereLag_AndIsSlowerIn201()
         {
-            PerformanceSummary small = CarPhysicsCalculator.Evaluate(CorsinhaTurbo("turbina_pequena"), TestGarage.Velopark, RaceDistance.M201);
-            PerformanceSummary big = CarPhysicsCalculator.Evaluate(CorsinhaTurbo("turbina_grande_roletada"), TestGarage.Velopark, RaceDistance.M201);
+            PerformanceSummary small = CarPhysicsCalculator.Evaluate(SmallEngineTurbo("turbina_pequena"), TestGarage.Velopark, RaceDistance.M201);
+            PerformanceSummary big = CarPhysicsCalculator.Evaluate(SmallEngineTurbo("turbina_grande_roletada"), TestGarage.Velopark, RaceDistance.M201);
 
-            Assert.Greater(small.dyno.fullBoostRpm, 0f, "A turbina pequena enche no motor 1.0");
-            Assert.Less(big.dyno.fullBoostRpm, 0f, "A turbina grande nunca enche no motor 1.0");
-            Assert.Greater(big.predictedRun.elapsedTime, small.predictedRun.elapsedTime + 1.0f,
-                "Turbina grande em motor pequeno tem que ser muito mais lenta nos 201 m");
+            Assert.Greater(small.dyno.fullBoostRpm, 0f, "A turbina pequena enche no motor 1.4");
+            Assert.Less(big.dyno.fullBoostRpm, 0f, "A turbina grande nunca enche no motor 1.4");
+            Assert.Greater(big.predictedRun.elapsedTime, small.predictedRun.elapsedTime + 0.3f,
+                "Turbina grande em motor pequeno tem que ser bem mais lenta nos 201 m (no 1.4 do Chevette, uns 0,4 s)");
             Assert.Greater(big.predictedRun.time60ft, small.predictedRun.time60ft);
             Assert.IsTrue(TestGarage.HasWarning(big, BuildWarningType.TurboGrandeDemais));
             Assert.IsFalse(TestGarage.HasWarning(small, BuildWarningType.TurboGrandeDemais));

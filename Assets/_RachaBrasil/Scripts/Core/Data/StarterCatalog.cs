@@ -102,12 +102,6 @@ namespace RachaBrasil.Data
                 Gearbox(4.11f, 0.45f, 22f, 3.45f, 1.94f, 1.29f, 0.97f, 0.80f),
                 Chassis(DrivetrainType.FWD, 950f, 0.61f, 2.47f, 0.50f, 0.34f, 1.93f, 0.578f, 185f, 225f, 1.00f)));
 
-            cars.Add(Car("corsinha_wind", "Corsinha Wind", 1996, CarEra.Anos2000Atuais, 9000, 1, 1.0f,
-                "Popular 1.0 de 60 cv. Motor pequeno: turbina grande aqui só faz barulho.",
-                Engine("Milzinho 1.0", 999, 4, 60f, 6000f, 8.3f, 3000f, 6500f, 14f, 0.7f, 0f),
-                Gearbox(4.87f, 0.45f, 14f, 3.73f, 2.14f, 1.41f, 1.12f, 0.89f),
-                Chassis(DrivetrainType.FWD, 865f, 0.62f, 2.44f, 0.51f, 0.35f, 1.88f, 0.561f, 165f, 205f, 0.97f)));
-
             cars.Add(Car("lancerao_evo", "Lancerão Evo", 2006, CarEra.Anos2000Atuais, 260000, 4, 2.2f,
                 "Sedã de rali com tração integral e 2 litros turbo. Larga como um foguete em qualquer piso.",
                 FactoryTurboEngine("Quatro-G 2.0 Turbo", 1997, 4, 286f, 6500f, 40f, 3500f, 7200f,
@@ -272,7 +266,6 @@ namespace RachaBrasil.Data
             Look(cars, "kadettao_gsi", CarBodyStyle.Hatch, 0.15f, 0.20f, 0.60f);
             Look(cars, "civiczao_vti", CarBodyStyle.Hatch, 0.12f, 0.30f, 0.72f);
             Look(cars, "golzera_g4", CarBodyStyle.Hatch, 0.70f, 0.72f, 0.75f);
-            Look(cars, "corsinha_wind", CarBodyStyle.Hatch, 0.20f, 0.55f, 0.80f);
             Look(cars, "lancerao_evo", CarBodyStyle.Seda, 0.92f, 0.92f, 0.95f);
             Look(cars, "beeme_m_tres", CarBodyStyle.Seda, 0.15f, 0.55f, 0.35f);
             Look(cars, "audizao_rs_tres", CarBodyStyle.Hatch, 0.45f, 0.47f, 0.50f);
@@ -415,7 +408,6 @@ namespace RachaBrasil.Data
             { "Família Dois 2.0",           new[] { 86.0f,  86.0f, 143.0f,  9.2f } },
             { "Vetequi 1.6 16V",            new[] { 81.0f,  77.4f, 134.0f, 10.4f } },
             { "APzão 1.8 Flex",             new[] { 81.0f,  86.4f, 144.0f, 10.5f } },
-            { "Milzinho 1.0",               new[] { 71.1f,  62.9f,   0f,    9.4f } },
             { "Quatro-G 2.0 Turbo",         new[] { 85.0f,  88.0f, 150.0f,  8.8f } },
             { "Seis-em-linha 3.0 Biturbo",  new[] { 84.0f,  90.0f, 144.35f, 9.3f } },
             { "Cinco-em-linha 2.5 Turbo",   new[] { 82.5f,  92.8f, 144.0f, 10.0f } },

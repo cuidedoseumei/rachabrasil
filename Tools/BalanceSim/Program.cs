@@ -178,7 +178,7 @@ namespace RachaBrasil.BalanceSim
             var cars = new List<KeyValuePair<string, Func<string, CarBuild>>>
             {
                 new KeyValuePair<string, Func<string, CarBuild>>("Fusqueta original", t => B("fusqueta_1600", t)),
-                new KeyValuePair<string, Func<string, CarBuild>>("Corsinha original", t => B("corsinha_wind", t)),
+                new KeyValuePair<string, Func<string, CarBuild>>("Voyageira original", t => B("voyageira_gl", t)),
                 new KeyValuePair<string, Func<string, CarBuild>>("Kadettão original", t => B("kadettao_gsi", t)),
                 new KeyValuePair<string, Func<string, CarBuild>>("Golzera turbo 1,0", t => Golzera(1.0f, t)),
                 new KeyValuePair<string, Func<string, CarBuild>>("Golzera turbo 1,8", t => Golzera(1.8f, t)),
@@ -340,10 +340,10 @@ namespace RachaBrasil.BalanceSim
             TrackData reta = db.GetTrack("reta_011");
             TrackData lon = db.GetTrack("londrina");
 
-            Console.WriteLine("\n--- A. Turbina x motor pequeno (Corsinha 1.0, etanol, 1.2 bar, 201 m Velopark)");
+            Console.WriteLine("\n--- A. Turbina x motor pequeno (Chevettão 1.4, etanol, 1.2 bar, 201 m Velopark)");
             foreach (string t in new[] { "turbina_pequena", "turbina_media", "turbina_grande_roletada" })
             {
-                CarBuild b = B("corsinha_wind", "miolo_forjado", "injecao_programavel", t, "pneu_radial");
+                CarBuild b = B("chevettao_tubarao", "miolo_forjado", "injecao_programavel", t, "pneu_radial");
                 b.fuel = FuelType.Etanol; b.tune.boostBar = 1.2f; b.tune.twoStepRpm = 4500;
                 Report(t, b, velo, RaceDistance.M201);
             }

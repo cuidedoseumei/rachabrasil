@@ -251,7 +251,6 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | Kadettão GSi | 1992 | dianteira | Família Dois 2.0 | 121 | 17,6 | 1040 | 24.000 | 2 |
 | Civiczão VTi | 1994 | dianteira | Vetequi 1.6 16V | 160 | 15,3 | 1070 | 55.000 | 3 |
 | Golzera G4 | 2006 | dianteira | APzão 1.8 Flex | 103 | 15,5 | 950 | 22.000 | 2 |
-| Corsinha Wind | 1996 | dianteira | Milzinho 1.0 | 60 | 8,3 | 865 | 9.000 | 1 |
 | Lancerão Evo | 2006 | integral | Quatro-G 2.0 Turbo (turbo) | 286 | 40,0 | 1400 | 260.000 | 4 |
 | Bêeme M-Três | 2022 | traseira | Seis-em-linha 3.0 Biturbo (turbo) | 510 | 66,3 | 1730 | 620.000 | 5 |
 | Audizão RS-Três | 2022 | integral | Cinco-em-linha 2.5 Turbo (turbo) | 400 | 51,0 | 1570 | 480.000 | 5 |
@@ -561,7 +560,7 @@ reforçada (ou a cerâmica, se a reforçada não segurar 1,4× o torque); o orig
 Os adversários da carreira ficaram em média 0,05 a 0,32 s mais rápidos por categoria do que antes das
 embreagens. Saves antigos voltam com a embreagem original nova e a deslizante no ajuste de fábrica.
 
-Resultado medido (Corsinha 1.0, etanol, 1,2 bar, 201 m): turbina pequena enche a 4500 rpm, 129 cv,
+Resultado medido quando o teste usava o Corsinha Wind 1.0, que saiu do jogo (etanol, 1,2 bar, 201 m): turbina pequena enche a 4500 rpm, 129 cv,
 10,39 s; média não enche, 108 cv, 11,91 s; grande roletada 68 cv, 12,68 s. As mesmas três turbinas no
 Opalão 4.1 enchem a 1250 / 1750 / 2750 rpm e dão praticamente o mesmo tempo.
 
@@ -1220,7 +1219,6 @@ depois da largada. Os originais de mais potência patinam no pneu de rua.
 | Kadettão GSi | 2,98 | 17,46 | 136 |
 | Civiczão VTi | 2,70 | 16,18 | 144 |
 | Golzera G4 | 2,96 | 17,76 | 130 |
-| Corsinha Wind | 2,87 | 20,05 | 111 |
 | Lancerão Evo | 1,88 | 13,30 | 168 |
 | Bêeme M-Três | 2,39 | 12,90 | 194 |
 | Audizão RS-Três | 1,80 | 12,16 | 184 |
