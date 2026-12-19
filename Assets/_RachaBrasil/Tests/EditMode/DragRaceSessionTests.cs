@@ -532,6 +532,8 @@ namespace RachaBrasil.Tests
         {
             CarBuild withChuteBuild = Bolido();
             Assert.IsTrue(TestGarage.InstallAll(withChuteBuild, "paraquedas_arrancada"));
+            // O paraquedas pesa: a embreagem deslizante é acertada de novo para o peso novo.
+            BuildPresets.TuneClutch(withChuteBuild, TestGarage.Velopark, RaceDistance.M402);
             var withChute = new DragRaceSession(Setup("velopark", RaceDistance.M402, withChuteBuild, TestGarage.Build("kadettao_gsi")));
             var events = new List<RaceEvent>();
             withChute.EventRaised += events.Add;

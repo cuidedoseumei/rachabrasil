@@ -139,7 +139,13 @@ namespace RachaBrasil.Physics
         /// Pressão segura mínima (bar) de um motor com as quatro peças do topo (junta com o-ring, pistões
         /// Pro, bloco e cabeçote billet), seja qual for o motor original.
         /// </summary>
-        public const float TopEngineBoostFloorBar = 5.5f;
+        public const float TopEngineBoostFloorBar = 4.0f;
+
+        /// <summary>
+        /// Torque das peças do topo pela cilindrada: atOneLiter × litros^isto. Abaixo de 1, motor pequeno aguenta
+        /// mais por litro, como nos recordes.
+        /// </summary>
+        public const float TopEngineTorqueSizeExponent = 0.6f;
 
         // -------------------------------------------------------------------- tração
         public const float ReferenceTireWidthMm = 205f;

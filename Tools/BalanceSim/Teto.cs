@@ -37,6 +37,14 @@ namespace RachaBrasil.BalanceSim
                 }
                 CarBuild best = Max(db, car, track, distance);
                 Console.WriteLine("".PadRight(22) + " máximo " + Line(db, best, track, distance));
+                if (Environment.GetEnvironmentVariable("TETO_FINAL") != null)
+                {
+                    // A última etapa da Lenda: o adversário anda pelo menos no ritmo da etapa (bólido típico da tração).
+                    float pace = CareerEvents.Pace(CareerEvents.MaxLevel, CareerEvents.StagesPerLevel);
+                    float target = RivalMatcher.StageTime(db, car.Drivetrain, track, distance, pace);
+                    Console.WriteLine("".PadRight(30) + "final: ritmo " + pace.ToString("F2") + " alvo " + target.ToString("F2") +
+                                      "s; folga do máximo " + (target - Time(best, track, distance)).ToString("F2") + "s");
+                }
                 Console.WriteLine("".PadRight(30) + Parts(best));
                 if (Environment.GetEnvironmentVariable("TETO_WHATIF") != null) WhatIf(best, track, distance);
                 if (Environment.GetEnvironmentVariable("TETO_TRACE") != null) TraceRun(best, track, distance);
@@ -68,6 +76,19 @@ namespace RachaBrasil.BalanceSim
                         turbos.Add(db.GetSpecialOrder(PartSlot.Turbina, false, SpecialOrders.Values(PartSlot.Turbina, "count", count,
                             "wheel", wheel, "car", cold, "ar", 0.82f, "shaft", 2f)));
 
+            // Cilindrada: a original e a maior que o bloco billet deixa (pistões na sobremedida máxima e
+            // virabrequim billet de curso longo, pino do pistão compensando metade do curso a mais).
+            // Se a biela fica curta para o curso, biela billet mais longa com o bloco billet mais alto.
+            var engines = new List<float[]> { new[] { 0f, 0f } };
+            if (Environment.GetEnvironmentVariable("TETO_NOSTROKER") == null)
+            {
+                float max = Math.Min(16f, (float)Math.Floor(car.engine.strokeMm * 0.28f));
+                foreach (float st in new[] { max, (float)Math.Floor(max * 0.66f) })
+                    foreach (float rod in new[] { 0f, 8f, 15f })
+                        engines.Add(new[] { st, rod });
+            }
+
+            foreach (float[] engine in engines)
             foreach (FuelType fuel in new[] { FuelType.Metanol, FuelType.Nitrometano })
                 foreach (PartData turbo in turbos)
                 {
@@ -86,6 +107,39 @@ namespace RachaBrasil.BalanceSim
                     }
 
                     b.Install(turbo);
+                    float stroke = engine[0], rod = engine[1];
+                    if (stroke > 0f)
+                    {
+                        if (rod > 0f)
+                        {
+                            PartData rods = db.GetSpecialOrder(PartSlot.Bielas, true, SpecialOrders.Values(PartSlot.Bielas, "len", rod));
+                            PartData block = db.GetSpecialOrder(PartSlot.Bloco, true, SpecialOrders.Values(PartSlot.Bloco, "deck", rod));
+                            if (rods == null || block == null || !b.Install(rods) || !b.Install(block)) continue;
+                        }
+
+                        PartData crank = db.GetSpecialOrder(PartSlot.Virabrequim, true, SpecialOrders.Values(PartSlot.Virabrequim, "stroke", stroke));
+                        PartData pistons = db.GetSpecialOrder(PartSlot.Pistoes, false,
+                            SpecialOrders.Values(PartSlot.Pistoes, "cr", -1f, "bore", 5f, "pin", -stroke * 0.5f));
+                        if (crank == null || pistons == null || !b.Install(crank) || !b.Install(pistons))
+                        {
+                            if (Environment.GetEnvironmentVariable("TETO_ASM") != null)
+                            {
+                                string why;
+                                Console.WriteLine("    não monta: crank " + (crank != null) + " pistões " + (pistons != null) + " " +
+                                                  (crank != null && !b.CanInstall(crank, out why) ? why : "") +
+                                                  (pistons != null && !b.CanInstall(pistons, out why) ? why : ""));
+                            }
+                            continue;
+                        }
+                        EngineAssembly asm = EngineAssembly.Of(b);
+                        if (!asm.Feasible)
+                        {
+                            if (Environment.GetEnvironmentVariable("TETO_ASM") != null)
+                                foreach (AssemblyIssue issue in asm.problems) Console.WriteLine("    montagem: " + issue.text);
+                            continue;
+                        }
+                    }
+
                     b.fuel = fuel;
                     b.tune.revLimitRpm = TuningRules.GetSafeRpm(b);
                     b.tune.boostBar = 9f;
@@ -172,7 +226,7 @@ namespace RachaBrasil.BalanceSim
                    " rpm " + run.state.hazardRpm.ToString("F4") + " knock " + run.state.hazardKnock.ToString("F4") + " boost " +
                    run.state.hazardBoost.ToString("F4") + " turbo " + run.state.hazardTurbo.ToString("F4") + " fuel " + run.state.hazardFuel.ToString("F4") +
                    " | safeBoost " + spec.safeBoostBar.ToString("F2") + " cap " + spec.engineTorqueCapacityKgfm.ToString("F0") + "kgfm peak " +
-                   spec.dynoPeakTorqueKgfm.ToString("F0") + "kgfm safeRpm " + spec.safeRpm.ToString("F0") + " L " + build.car.engine.DisplacementLiters.ToString("F2");
+                   spec.dynoPeakTorqueKgfm.ToString("F0") + "kgfm safeRpm " + spec.safeRpm.ToString("F0") + " L " + (EngineAssembly.Of(build).displacementCc / 1000f).ToString("F2");
         }
 
         private static string Parts(CarBuild build)

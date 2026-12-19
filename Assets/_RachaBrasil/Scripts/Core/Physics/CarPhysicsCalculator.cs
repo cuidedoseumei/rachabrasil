@@ -324,8 +324,7 @@ namespace RachaBrasil.Physics
             PartSlot weakestTorque;
             PartSlot weakestBoost;
             PartSlot weakestGearbox;
-            s.engineTorqueCapacityKgfm = engine.stockInternalsTorqueLimitKgfm *
-                                         EngineTorqueCapacityMult(build, out weakestTorque);
+            s.engineTorqueCapacityKgfm = EngineTorqueCapacityKgfm(build, out weakestTorque);
             s.safeBoostBar = SafeBoostBar(build, out weakestBoost);
             s.gearboxTorqueCapacityKgfm = car.gearbox.torqueCapacityKgfm * GearboxCapacityMult(build, out weakestGearbox);
             s.torqueFailure = weakestTorque.TorqueFailure();
@@ -425,6 +424,36 @@ namespace RachaBrasil.Physics
         /// Múltiplo do torque que o miolo original aguenta: o MENOR entre bielas, pistões, virabrequim e
         /// bloco, cada um já com o seu desgaste. <paramref name="weakest"/> é o que cede primeiro.
         /// </summary>
+        /// <summary>
+        /// Torque que o motor aguenta (kgfm): o do miolo original vezes o múltiplo da peça mais fraca. Com as
+        /// quatro peças do topo (pistões Pro e bielas, virabrequim e bloco billet) vale pelo menos o torque delas
+        /// pela cilindrada, seja qual for o motor de fábrica: o billet aguenta pelo tamanho do motor (um Fusca
+        /// 2.3 aguenta mais que um 1.6), não pelo que o motor original rendia. Cresce com a cilindrada elevada a
+        /// <see cref="PhysicsConstants.TopEngineTorqueSizeExponent"/>: nos recordes, motor pequeno tira mais
+        /// torque por litro (2.0 de 2000 cv, ~68 kgfm/L; VW a ar 3.0, ~47; V8 Pro Mod, ~38).
+        /// </summary>
+        public static float EngineTorqueCapacityKgfm(CarBuild build, out PartSlot weakest)
+        {
+            float fromStock = build.car.engine.stockInternalsTorqueLimitKgfm * EngineTorqueCapacityMult(build, out weakest);
+            float atOneLiter = float.MaxValue;
+            for (int i = 0; i < BottomEndSlots.Length; i++)
+            {
+                PartData part = build.GetPart(BottomEndSlots[i]);
+                float value = part != null ? part.torqueFloorKgfmAtOneLiter : 0f;
+                atOneLiter = Mathf.Min(atOneLiter, value * WornCapacity(build.GetCondition(BottomEndSlots[i])));
+            }
+
+            if (atOneLiter <= 0f) return fromStock;
+            float liters = EngineAssembly.Of(build).displacementCc / 1000f;
+            return Mathf.Max(fromStock, TopEngineTorqueKgfm(atOneLiter, liters));
+        }
+
+        /// <summary>Torque que as peças do topo aguentam num motor desta cilindrada (kgfm).</summary>
+        public static float TopEngineTorqueKgfm(float atOneLiter, float liters)
+        {
+            return atOneLiter * Mathf.Pow(Mathf.Max(0.1f, liters), PhysicsConstants.TopEngineTorqueSizeExponent);
+        }
+
         public static float EngineTorqueCapacityMult(CarBuild build, out PartSlot weakest)
         {
             weakest = BottomEndSlots[0];

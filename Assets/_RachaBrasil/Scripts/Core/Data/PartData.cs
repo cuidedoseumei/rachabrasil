@@ -54,6 +54,12 @@ namespace RachaBrasil.Data
                  "seja qual for o motor original. Só vale quando as quatro têm; vale a MENOR. 0 = não tem.")]
         public float boostFloorBar;
 
+        [Tooltip("Peças do topo (pistões Pro e bielas, virabrequim e bloco billet): torque que o motor aguenta (kgfm) " +
+                 "num motor de 1,0 L, seja qual for o original. Cresce com a cilindrada elevada a 0,6 (motor pequeno " +
+                 "aguenta mais por litro). Só vale quando as quatro têm; vale a MENOR. O motor aguenta o maior entre " +
+                 "isto e o múltiplo do original. 0 = não tem.")]
+        public float torqueFloorKgfmAtOneLiter;
+
         [Tooltip("Giro extra seguro (rpm) sobre o corte de fábrica. Pistões, bielas e virabrequim: vale o menor " +
                  "dos três (parte de baixo). Molas e válvulas: soma (parte de cima).")]
         public float revLimitBonusRpm;
@@ -322,6 +328,10 @@ namespace RachaBrasil.Data
 
         [Tooltip("O peso a mais vai sobre o eixo de tração (lastro), seja ele qual for.")]
         public bool weightOverDriveAxle;
+
+        [Tooltip("O peso a mais fica no cofre do motor (turbina, intercooler, câmbio...): na frente ou atrás, " +
+                 "conforme o carro tem o motor na frente ou atrás (Fusca, Brasília).")]
+        public bool weightAtEngine;
 
         [Tooltip("Peso que muda de lugar (kg) do eixo dianteiro para o de tração, sem mudar o total (bateria na traseira).")]
         public float weightMovedToDriveAxleKg;

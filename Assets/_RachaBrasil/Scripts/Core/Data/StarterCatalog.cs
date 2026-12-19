@@ -527,6 +527,7 @@ namespace RachaBrasil.Data
                 "Forjados de arrancada com pino grosso, saia e cabeça reforçadas: acompanham bielas billet e junta com o-ring.");
             Strength(p, 7.0f, 8.0f, 2000f);
             p.boostFloorBar = PhysicsConstants.TopEngineBoostFloorBar;
+            p.torqueFloorKgfmAtOneLiter = 97.0f;
             parts.Add(p);
 
             // ---- bielas
@@ -545,8 +546,9 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("bielas_billet", "Bielas Billet", PartSlot.Bielas, 3, 16000, 0.004f,
-                "Usinadas de um bloco maciço de aço: o que existe de mais forte. Billet: só nas categorias Slick e no No Prep.");
-            Strength(p, 7.0f, 1f, 2000f);
+                "Usinadas de um bloco maciço de aço: com pistões Pro, virabrequim e bloco billet, o motor aguenta ~95 kgfm num 1.0, ~145 num 2.0 e ~255 num V8 5.0, seja qual for o original. Billet: só nas categorias Slick e no No Prep.");
+            Strength(p, 4.0f, 1f, 2000f);
+            p.torqueFloorKgfmAtOneLiter = 97.0f;
             p.isBillet = true;
             parts.Add(p);
 
@@ -562,8 +564,9 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("virabrequim_billet", "Virabrequim Billet", PartSlot.Virabrequim, 2, 19000, 0.002f,
-                "Usinado de uma barra maciça de aço: 8× o torque original. Billet: só nas categorias Slick e no No Prep.");
-            Strength(p, 8.0f, 1f, 2500f);
+                "Usinado de uma barra maciça de aço: com pistões Pro, bielas e bloco billet, o motor aguenta ~95 kgfm num 1.0, ~145 num 2.0 e ~255 num V8 5.0. Billet: só nas categorias Slick e no No Prep.");
+            Strength(p, 4.0f, 1f, 2500f);
+            p.torqueFloorKgfmAtOneLiter = 97.0f;
             p.isBillet = true;
             parts.Add(p);
 
@@ -590,8 +593,9 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("bloco_billet", "Bloco Billet", PartSlot.Bloco, 3, 45000, 0.001f,
-                "Usinado de um bloco maciço de alumínio: 10× o original. Billet: só nas categorias Slick e no No Prep.");
-            Strength(p, 10.0f, 10.0f, 0f);
+                "Usinado de um bloco maciço de alumínio: com pistões Pro, bielas e virabrequim billet, ~95 kgfm num 1.0, ~145 num 2.0 e ~255 num V8 5.0, e 5× a pressão do original. Billet: só nas categorias Slick e no No Prep.");
+            Strength(p, 6.0f, 5.0f, 0f);
+            p.torqueFloorKgfmAtOneLiter = 97.0f;
             p.boostFloorBar = PhysicsConstants.TopEngineBoostFloorBar;
             p.isBillet = true;
             p.maxBoreOversizeMm = 5f;
@@ -629,7 +633,7 @@ namespace RachaBrasil.Data
             p = Part("cabecote_billet", "Cabeçote Billet", PartSlot.Cabecote, 4, 30000, 0.005f,
                 "Usinado de um bloco maciço: +22% de fluxo e vedação para pressão absurda. Billet: só nas categorias Slick e no No Prep.");
             Flow(p, 1.22f, 0f, 0f);
-            p.boostToleranceMult = 8.0f;
+            p.boostToleranceMult = 5.0f;
             p.boostFloorBar = PhysicsConstants.TopEngineBoostFloorBar;
             p.isBillet = true;
             p.valveSizeMm = 2f;
@@ -715,7 +719,7 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("junta_oring", "O-ring no Bloco + Prisioneiros", PartSlot.Junta, 3, 6500, 0.002f,
-                "Anel de aço cravado no bloco em volta de cada cilindro: 8× a pressão do original. Com pistões Pro, bloco e cabeçote billet, qualquer motor aguenta 5,5 bar.");
+                "Anel de aço cravado no bloco em volta de cada cilindro: 8× a pressão do original. Com pistões Pro, bloco e cabeçote billet, qualquer motor aguenta 4 bar.");
             p.boostToleranceMult = 8.0f;
             p.boostFloorBar = PhysicsConstants.TopEngineBoostFloorBar;
             parts.Add(p);
@@ -1040,7 +1044,78 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             AddLaterParts(parts);
+            AddInstalledWeights(parts);
             return parts;
+        }
+
+        /// <summary>
+        /// Peso que cada peça acrescenta ao carro em relação à original (kg). Kit turbo (turbina, coletor, downpipe
+        /// e tubos) pesa de 12 a 28 kg e cresce com a turbina; um kit completo de rua pesa ~28-37 kg. O intercooler
+        /// com caixa de gelo leva a água e o gelo; câmbio e diferencial Pro Mod são carcaças grandes de competição;
+        /// slick e drag radial são mais pesados que o pneu de rua. A gaiola e o alívio ficam onde já estavam.
+        /// Peças do cofre do motor (<see cref="PartData.weightAtEngine"/>) pesam na frente ou atrás, conforme o motor.
+        /// </summary>
+        private static void AddInstalledWeights(List<PartData> parts)
+        {
+            // id -> kg, onde: "motor", "tracao" (sobre o eixo de tração) ou a fração na frente.
+            var weights = new Dictionary<string, KeyValuePair<float, object>>
+            {
+                { "wastegate_38", W(2f, "motor") }, { "wastegate_44", W(2.5f, "motor") }, { "wastegate_60", W(3.5f, "motor") },
+                { "intercooler_ar_ar", W(10f, "motor") }, { "intercooler_ar_agua", W(14f, "motor") },
+                { "intercooler_gelo", W(30f, 0.4f) },
+                { "blowoff_simples", W(0.5f, "motor") }, { "blowoff_dupla", W(1f, "motor") }, { "blowoff_eletronica", W(1.5f, "motor") },
+                { "bomba_alta", W(1.5f, 0.35f) }, { "bomba_dupla", W(4f, 0.35f) }, { "bomba_mecanica", W(6f, 0.35f) },
+                { "bomba_mecanica_nitro", W(8f, 0.35f) },
+                { "bicos_duplos_200", W(1f, "motor") }, { "bicos_duplos_350", W(1.5f, "motor") }, { "bicos_nitro", W(3f, "motor") },
+                { "escape_2_5", W(-2f, "motor") }, { "escape_dimensionado_3", W(-3f, "motor") }, { "escape_aberto", W(-6f, "motor") },
+                { "admissao_coletor_alta", W(1f, "motor") }, { "admissao_itb", W(2f, "motor") },
+                { "ignicao_capacitiva", W(1.5f, 0.5f) },
+                { "cambio_dentes_retos", W(2f, "motor") }, { "cambio_powershift", W(3f, "motor") },
+                { "cambio_sequencial", W(6f, "motor") }, { "cambio_pro_mod", W(15f, "motor") },
+                { "cambio_pauerglaide", W(10f, "motor") }, { "cambio_turbo_hidra", W(25f, "motor") },
+                { "cambio_pauerglaide_pro", W(12f, "motor") },
+                { "embreagem_multidisco", W(3f, "motor") }, { "embreagem_multidisco_pro", W(5f, "motor") },
+                { "diferencial_reforcado", W(1f, "tracao") }, { "diferencial_blocado", W(4f, "tracao") },
+                { "diferencial_pro_mod", W(15f, "tracao") },
+                { "suspensao_rosca_arrancada", W(2f, 0.5f) }, { "suspensao_drag", W(10f, 0.2f) },
+                { "pneu_radial", W(1f, "tracao") }, { "pneu_radial_largo", W(4f, "tracao") }, { "pneu_drag_radial", W(6f, "tracao") },
+                { "pneu_slick_estreito", W(6f, "tracao") }, { "pneu_slick", W(12f, "tracao") },
+                { "paraquedas_arrancada", W(7f, 0f) },
+                { "bloco_encamisado", W(2f, "motor") }, { "bloco_competicao", W(8f, "motor") },
+                { "cabecote_billet", W(2f, "motor") },
+            };
+
+            foreach (PartData p in parts)
+            {
+                if (p.slot == PartSlot.Turbina && !p.isFactoryMatchedTurbo)
+                {
+                    // A biturbo pesa o mesmo que a sob medida de 2 × 78 mm (as medidas padrão da encomenda).
+                    p.weightDeltaKg = p.turboCount > 1 ? 48f : TurboKitKg(p.turboFlowCapacityCv);
+                    p.weightAtEngine = true;
+                    continue;
+                }
+
+                KeyValuePair<float, object> w;
+                if (!weights.TryGetValue(p.id, out w)) continue;
+                p.weightDeltaKg = w.Key;
+                if (w.Value is string where)
+                {
+                    p.weightAtEngine = where == "motor";
+                    p.weightOverDriveAxle = where == "tracao";
+                }
+                else p.weightFrontShare = (float)w.Value;
+            }
+        }
+
+        private static KeyValuePair<float, object> W(float kg, object where)
+        {
+            return new KeyValuePair<float, object>(kg, where);
+        }
+
+        /// <summary>Peso do kit de uma turbina (turbina, coletor, downpipe, tubos) pela vazão: ~13 kg a 28 kg.</summary>
+        public static float TurboKitKg(float flowCv)
+        {
+            return Mathf.Round(10f + 0.009f * flowCv);
         }
 
         /// <summary>
@@ -1287,9 +1362,9 @@ namespace RachaBrasil.Data
                 "Arco atrás dos bancos: vale até 10,0 s nos 402 m (6,4 s nos 201 m) e endurece um pouco o monobloco.");
             Cage(parts, "gaiola_6_pontos", "Gaiola de 6 Pontos", 2, 4200, 2, 0.7f, 28f, 10f,
                 "Arco principal, arco do para-brisa e barras de porta: vale até 8,5 s nos 402 m (5,5 s nos 201 m).");
-            Cage(parts, "gaiola_completa_aco", "Gaiola Completa de Aço Carbono", 3, 6800, 3, 0.95f, 52f, 14f,
+            Cage(parts, "gaiola_completa_aco", "Gaiola Completa de Aço Carbono", 3, 6800, 3, 0.95f, 62f, 14f,
                 "Gaiola soldada em todo o carro: vale para qualquer tempo e deixa o monobloco rígido. Pesada.");
-            Cage(parts, "gaiola_completa_cromo", "Gaiola Completa em Cromo-Molibdênio (Homologada)", 4, 9800, 3, 1f, 38f, 12f,
+            Cage(parts, "gaiola_completa_cromo", "Gaiola Completa em Cromo-Molibdênio (Homologada)", 4, 9800, 3, 1f, 46f, 12f,
                 "A mesma gaiola completa em tubo de cromo-molibdênio: mais rígida e bem mais leve.");
 
             // ======================================================== ALÍVIO DE PESO

@@ -20,11 +20,15 @@ namespace RachaBrasil.Tests
             FuelType.GasolinaPremium, FuelType.Etanol, FuelType.Metanol, FuelType.Nitrometano
         };
 
-        /// <summary>Os avisos que dizem "esta peça não dá conta".</summary>
+        /// <summary>
+        /// Os avisos que dizem "esta peça não dá conta". O miolo e a pressão ficam de fora de propósito
+        /// (pedido de 19/12/2026): o billet foi reduzido para valores reais e passa a ser o teto do motor,
+        /// então com a maior turbina no talo é o motor que limita, como na vida real. Bicos, bomba,
+        /// embreagem, câmbio e turbina continuam não podendo segurar o carro.
+        /// </summary>
         private static readonly BuildWarningType[] Bottlenecks =
         {
-            BuildWarningType.BicosInsuficientes, BuildWarningType.MioloSobrecarregado,
-            BuildWarningType.PressaoAcimaDoMotor, BuildWarningType.CambioSobrecarregado,
+            BuildWarningType.BicosInsuficientes, BuildWarningType.CambioSobrecarregado,
             BuildWarningType.EmbreagemPatinando, BuildWarningType.TurbinaAfogada
         };
 

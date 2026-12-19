@@ -31,7 +31,9 @@ namespace RachaBrasil.Physics
                 PartData part = build.GetPart((PartSlot)i);
                 if (part == null) continue;
                 float kg = part.weightDeltaKg + part.curbWeightDeltaFraction * curb;
-                float share = part.weightOverDriveAxle ? driveShare : Mathf.Clamp01(part.weightFrontShare);
+                float share = part.weightOverDriveAxle ? driveShare
+                    : part.weightAtEngine ? EngineFrontShare(chassis)
+                    : Mathf.Clamp01(part.weightFrontShare);
                 mass += kg;
                 front += kg * share;
                 if (part.weightMovedToDriveAxleKg > 0f && chassis.drivetrain != DrivetrainType.FWD)
@@ -43,6 +45,15 @@ namespace RachaBrasil.Physics
             s.frontWeightFraction = Mathf.Clamp(front / s.massKg, 0.25f, 0.80f);
             s.cgHeightM = Mathf.Max(0.25f, cg);
             s.cageLevel = build.CageLevel;
+        }
+
+        /// <summary>
+        /// Que parte do peso do cofre do motor fica no eixo dianteiro. Carro de motor traseiro (Fusca, Brasília)
+        /// tem a frente leve (menos de 45% do peso): o motor está atrás do eixo traseiro.
+        /// </summary>
+        public static float EngineFrontShare(ChassisSpec chassis)
+        {
+            return chassis.frontWeightFraction < 0.45f ? 0.1f : 0.85f;
         }
 
         /// <summary>Quanto do peso posto "sobre o eixo de tração" fica na frente.</summary>

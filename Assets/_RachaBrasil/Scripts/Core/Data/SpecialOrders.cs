@@ -566,6 +566,9 @@ namespace RachaBrasil.Data
             part.turboMaxBoostBar = Mathf.Clamp(1.2f + 0.036f * wheel + ShaftBoostBar[shaft], 2f, TurboMaxBoostCapBar);
             part.turboSpoolTimeSec = (0.25f + 0.0029f * (wheel + turbine / TurboMatchedTurbineOfCompressor)) * ShaftSpoolMult[shaft];
             part.baseWearPerRun = basePart.baseWearPerRun * ShaftWearMult[shaft];
+            // Kit de cada turbina (turbina, coletor, downpipe, tubos): cresce com o rotor, ~22 kg num 70 mm.
+            part.weightDeltaKg = Mathf.Round(count * (6f + 0.23f * wheel));
+            part.weightAtEngine = true;
         }
 
         /// <summary>Vazão de um lado só da turbina sob medida (cv, todas as turbinas): o compressor ou a turbina.</summary>

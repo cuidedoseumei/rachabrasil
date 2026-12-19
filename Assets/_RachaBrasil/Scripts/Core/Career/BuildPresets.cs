@@ -126,6 +126,9 @@ namespace RachaBrasil.Career
                 TuneTiming(build, track, distance);
                 LimitBoost(build, track, distance);
                 TuneLaunch(build, track, distance);
+                // A largada nova pode levar o risco de volta para cima da margem: confere de novo.
+                for (int pass = 0; pass < 3 && LimitBoost(build, track, distance); pass++)
+                    TuneLaunch(build, track, distance);
             }
 
             PerformanceSummary summary = CarPhysicsCalculator.Evaluate(build, track, distance);

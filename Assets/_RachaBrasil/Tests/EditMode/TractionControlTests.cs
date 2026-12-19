@@ -125,7 +125,7 @@ namespace RachaBrasil.Tests
         public void OnASlipperyTrack_HoldsTheWheelspin_AndGainsTime()
         {
             // Acertado para o Velopark (pista colada) e levado para a Reta 011 (pouca aderência).
-            CarBuild build = Prepared("golzera_quadrado_ap", CarPrep.TurboForte);
+            CarBuild build = Prepared("kadettao_gsi", CarPrep.TurboForte);
             PreparerTuner.Tune(build, TestGarage.Velopark, RaceDistance.M201);
             build.tune.ecu.ResetTraction();
             TrackData street = TestGarage.Track("reta_011");
@@ -238,7 +238,7 @@ namespace RachaBrasil.Tests
         public void Preparer_TurnsItOnWhereItGainsTime_AndSaysSo()
         {
             TrackData street = TestGarage.Track("reta_011");
-            CarBuild build = Prepared("golzera_quadrado_ap", CarPrep.TurboForte);
+            CarBuild build = Prepared("golzera_g4", CarPrep.TurboForte);
             // O Turbo Forte sem as peças novas (ignição, blow-off, amortecedores e cárter originais): é o
             // que mais patina na rua; com elas o preparador às vezes acha tempo sem o controle.
             foreach (PartSlot slot in new[] { PartSlot.Ignicao, PartSlot.BlowOff, PartSlot.Amortecedores, PartSlot.Carter })
