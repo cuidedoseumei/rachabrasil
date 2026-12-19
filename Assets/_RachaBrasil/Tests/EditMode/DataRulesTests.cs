@@ -21,16 +21,30 @@ namespace RachaBrasil.Tests
             foreach (CarData car in db.cars)
                 Assert.AreEqual(!expected.Contains(car.id), car.locked, car.id);
 
-            // O catálogo inteiro continua lá, para o save achar um carro bloqueado que já era do jogador.
-            Assert.IsNotNull(db.GetCar("voyageira_gl"));
-            Assert.AreEqual("fusqueta_1600", db.GetAvailableCar("voyageira_gl").id);
-            Assert.AreEqual("opalao_4100", db.GetAvailableCar("opalao_4100").id);
+            // Desde 2026-12-19 todos os carros do catálogo têm som próprio.
+            Assert.AreEqual(db.cars.Count, available.Count, "Todos os carros têm som próprio");
+
+            // Carro sem som continua no catálogo, para o save achar um carro bloqueado que já era do
+            // jogador, e é trocado pelo primeiro liberado.
+            GameDatabase locked = DatabaseWithLocked("voyageira_gl");
+            Assert.IsNotNull(locked.GetCar("voyageira_gl"));
+            Assert.AreEqual("fusqueta_1600", locked.GetAvailableCar("voyageira_gl").id);
+            Assert.AreEqual("opalao_4100", locked.GetAvailableCar("opalao_4100").id);
+        }
+
+        /// <summary>Catálogo novo com alguns carros bloqueados, como se ainda não tivessem som.</summary>
+        internal static GameDatabase DatabaseWithLocked(params string[] ids)
+        {
+            GameDatabase db = StarterCatalog.CreateDatabase();
+            foreach (string id in ids) db.GetCar(id).locked = true;
+            db.RebuildIndex();
+            return db;
         }
 
         [Test]
         public void LockedRivalCar_IsReplacedByAnAvailableOne_WithTheSameDrivetrain()
         {
-            GameDatabase db = TestGarage.Database;
+            GameDatabase db = DatabaseWithLocked("golzera_g4", "godzilla_gt_erre", "voyageira_gl");
             foreach (CarData car in db.cars)
             {
                 CarData standIn = db.GetStandInCar(car.id);
@@ -40,7 +54,7 @@ namespace RachaBrasil.Tests
             }
 
             Assert.AreEqual("kadettao_gsi", db.GetStandInCar("golzera_g4").id);
-            Assert.AreEqual("audizao_rs_dois", db.GetStandInCar("godzilla_gt_erre").id);
+            Assert.AreEqual("porschao_nove_onze_turbo", db.GetStandInCar("godzilla_gt_erre").id);
         }
 
         [Test]

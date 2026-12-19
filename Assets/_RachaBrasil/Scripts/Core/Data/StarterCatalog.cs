@@ -535,7 +535,13 @@ namespace RachaBrasil.Data
             "pointerzao_gti",
             "paliozinho_16v",
             "paratizona_gti",
-            "astrinha_gsi"
+            "astrinha_gsi",
+            "voyageira_gl",
+            "golzera_g4",
+            "beeme_m_tres",
+            "audizao_rs_tres",
+            "porschao_nove_onze_turbo",
+            "godzilla_gt_erre"
         };
 
         private static void Look(List<CarData> cars, string id, CarBodyStyle style, float r, float g, float b)

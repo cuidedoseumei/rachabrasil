@@ -230,7 +230,9 @@ namespace RachaBrasil.Tests
             Assert.IsFalse(career.CanBuyCar(Db.GetCar("opalao_4100"), out reason), "Opala é do nível 3");
             Assert.IsFalse(career.CanBuyCar(Db.GetCar("golzera_quadrado_ap"), out reason), "Gol é do nível 2");
 
-            Assert.IsFalse(career.CanBuyCar(Db.GetCar("voyageira_gl"), out reason), "Voyageira está bloqueada (sem som próprio)");
+            GameDatabase locked = DataRulesTests.DatabaseWithLocked("voyageira_gl");
+            var lockedCareer = new CareerManager(locked, CareerManager.CreateNewProfile("Teste"));
+            Assert.IsFalse(lockedCareer.CanBuyCar(locked.GetCar("voyageira_gl"), out reason), "Carro bloqueado (sem som próprio)");
 
             CarBuild car = career.BuyCar(Db.GetCar("chevettao_tubarao"), out reason);
             Assert.IsNotNull(car, reason);
