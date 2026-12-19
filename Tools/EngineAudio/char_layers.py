@@ -809,6 +809,35 @@ CHARS["pumao_gtb"] = like("opalao_4100", variants={"original": {
 CHARS["santa_matildona"] = like("pumao_gtb")
 
 
+# ------------------------------------------------- os 6 carros que ainda não tinham som (2026-12-19)
+CHARS["voyageira_gl"] = like("golzera_quadrado_ap")
+CHARS["golzera_g4"] = like("golzera_quadrado_ap", variants={"original": {"valves": _HYD, "carbs": _INJ}})
+# Turbo de seis cilindros (M3, 911 Turbo e GT-R): comandos por corrente, tuchos hidráulicos e
+# injeção direta com o ar vindo do intercooler (só o chiado da admissão, sem ronco de corneta).
+# A turbina e a válvula de alívio o jogo toca à parte.
+_TURBO6 = {
+    "soft_peak": True,
+    "chain": {"teeth": 20, "db": (-38, -36, -35), "noise": 0.8},
+    "variants": {
+        "original": {
+            "valves": {"db": (-40, -42, -44), "tone": (2400, 4400)},
+            "carbs": {"pairs": [(1, 2, 3, 4, 5, 6)], "runner_m": 0.30, "honk": 0.3, "hiss": 0.55,
+                      "hiss_lp": 4200, "db_load": (-35, -31, -28), "db_coast": (-48, -46, -44)},
+        },
+        "esportivo": {
+            "valves": {"db": (-36, -38, -40), "tone": (2800, 4800)},
+            "carbs": {"pairs": [(1, 2, 3, 4, 5, 6)], "runner_m": 0.30, "honk": 0.5, "hiss": 0.75,
+                      "hiss_lp": 5200, "db_load": (-27, -22, -18), "db_coast": (-44, -42, -40)},
+            "lope": {"depth_load": 0.06, "depth_coast": 0.14, "miss": 0.25, "timing": 0.02},
+        },
+    },
+}
+CHARS["beeme_m_tres"] = {"firing": {1: 0.0, 5: 1 / 6, 3: 2 / 6, 6: 3 / 6, 2: 4 / 6, 4: 5 / 6}, **_TURBO6}
+CHARS["porschao_nove_onze_turbo"] = {"firing": {1: 0.0, 6: 1 / 6, 2: 2 / 6, 4: 3 / 6, 3: 4 / 6, 5: 5 / 6}, **_TURBO6}
+CHARS["godzilla_gt_erre"] = {"firing": {1: 0.0, 2: 1 / 6, 3: 2 / 6, 4: 3 / 6, 5: 4 / 6, 6: 5 / 6}, **_TURBO6}
+CHARS["audizao_rs_tres"] = like("audizao_rs_dois")
+
+
 # ------------------------------------------------------------------------------------- utilidades
 def db(x):
     return 10.0 ** (x / 20.0)

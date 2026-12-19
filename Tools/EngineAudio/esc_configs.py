@@ -614,6 +614,65 @@ CARS["pumao_gtb"] = like("opalao_4100",
 CARS["santa_matildona"] = like("pumao_gtb",
     variants={"original": {"straight": 2.7}})
 
+# ------------------------------------------------- os 6 carros que ainda não tinham som (2026-12-19)
+# Voyage GL 1987: AP 1.6 de carburador num sedã 2 portas (cano um pouco mais longo que o do Gol).
+CARS["voyageira_gl"] = like("golzera_quadrado_ap",
+    variants={"original": {"straight": 2.7}})
+# Gol G4 2006: AP 1.8 flex com injeção multiponto (dutos longos) e catalisador, escape de fábrica
+# mais abafado que o do GTS.
+CARS["golzera_g4"] = like("golzera_quadrado_ap",
+    intake={1: 0.36, 2: 0.36, 3: 0.36, 4: 0.36},
+    variants={"original": {"straight": 2.6, "muffler": (0.055, 0.075, 0.095, 0.115), "muffler_beta": -0.30}})
+# BMW S58 3.0 biturbo (M3 G80): seis em linha, ordem 1-5-3-6-2-4 a cada 120°. Coletor curto de
+# aço com duas turbinas (cilindros 1-3 numa, 4-6 na outra), que abafam os pulsos; escape de válvula
+# esportivo de fábrica com quatro ponteiras. No esportivo, downpipes diretos e abafador reto.
+CARS["beeme_m_tres"] = {
+    "firing": [(1, 0.0), (5, 1 / 6), (3, 2 / 6), (6, 3 / 6), (2, 4 / 6), (4, 5 / 6)],
+    "exhaust": {1: 0.26, 2: 0.22, 3: 0.20, 4: 0.26, 5: 0.22, 6: 0.20},
+    "extractor": {1: 0.08, 2: 0.08, 3: 0.08, 4: 0.08, 5: 0.08, 6: 0.08},
+    "intake": {1: 0.28, 2: 0.26, 3: 0.24, 4: 0.24, 5: 0.26, 6: 0.28},
+    "vibration": (0.04, 0.05),
+    "variants": {
+        "original": {"straight": 3.4, "muffler": (0.06, 0.08, 0.10, 0.12), "muffler_beta": -0.27},
+        "esportivo": {"straight": 3.0, "muffler": (0.05, 0.07), "muffler_beta": -0.06,
+                      "exhaust": {n: 0.50 for n in range(1, 7)}},
+    },
+}
+# Audi 2.5 TFSI de cinco cilindros (RS3 8Y): o mesmo "warble" 1-2-4-5-3 do RS2, coletor curto na
+# turbina, hatch de escape mais curto e de válvula esportiva (o RS3 é famoso pelo ronco).
+CARS["audizao_rs_tres"] = like("audizao_rs_dois",
+    variants={"original": {"straight": 3.0, "muffler": (0.06, 0.08, 0.10, 0.12), "muffler_beta": -0.27},
+              "esportivo": {"straight": 2.7}})
+# Porsche 3.7 boxer biturbo (911 Turbo 992): seis opostos, ordem 1-6-2-4-3-5 a cada 120°, bancada
+# 1-2-3 numa turbina e 4-5-6 na outra, motor atrás com escape curtíssimo até o silencioso traseiro.
+CARS["porschao_nove_onze_turbo"] = {
+    "firing": [(1, 0.0), (6, 1 / 6), (2, 2 / 6), (4, 3 / 6), (3, 4 / 6), (5, 5 / 6)],
+    "exhaust": {1: 0.30, 2: 0.24, 3: 0.18, 4: 0.30, 5: 0.24, 6: 0.18},
+    "extractor": {1: 0.08, 2: 0.08, 3: 0.08, 4: 0.08, 5: 0.08, 6: 0.08},
+    "intake": {1: 0.30, 2: 0.30, 3: 0.30, 4: 0.30, 5: 0.30, 6: 0.30},
+    "vibration": (0.05, 0.06),
+    "variants": {
+        "original": {"straight": 1.4, "muffler": (0.05, 0.07, 0.09, 0.11), "muffler_beta": -0.28},
+        "esportivo": {"straight": 1.2, "muffler": (0.05, 0.065), "muffler_beta": -0.06,
+                      "exhaust": {n: 0.46 for n in range(1, 7)}},
+    },
+}
+# Nissan VR38DETT 3.8 V6 biturbo (GT-R R35): V a 60°, ordem 1-2-3-4-5-6 a cada 120°, ímpares numa
+# bancada e pares na outra, uma turbina por bancada colada no coletor; escape de titânio longo até
+# o silencioso traseiro.
+CARS["godzilla_gt_erre"] = {
+    "firing": [(1, 0.0), (2, 1 / 6), (3, 2 / 6), (4, 3 / 6), (5, 4 / 6), (6, 5 / 6)],
+    "exhaust": {1: 0.26, 3: 0.22, 5: 0.18, 2: 0.26, 4: 0.22, 6: 0.18},
+    "extractor": {1: 0.10, 3: 0.10, 5: 0.10, 2: 0.14, 4: 0.14, 6: 0.14},
+    "intake": {1: 0.30, 2: 0.30, 3: 0.28, 4: 0.28, 5: 0.30, 6: 0.30},
+    "vibration": (0.05, 0.06),
+    "variants": {
+        "original": {"straight": 3.4, "muffler": (0.06, 0.08, 0.10, 0.12), "muffler_beta": -0.28},
+        "esportivo": {"straight": 3.0, "muffler": (0.05, 0.07), "muffler_beta": -0.06,
+                      "exhaust": {n: 0.50 for n in range(1, 7)}},
+    },
+}
+
 def config(car_id, variant, load, high_cam=False):
     """Config de uma variante. Com high_cam, aplica o "high_cam" do carro (comando de alta, VTEC)."""
     car = CARS[car_id]
