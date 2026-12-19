@@ -271,6 +271,7 @@ namespace RachaBrasil.Game
                 Register(PorschaoNoveOnzeTurboArt.Create());
                 Register(GodzillaGtErreArt.Create());
                 Register(KarmanguinhaTcArt.Create());
+                Register(EspezaoDoisArt.Create());
                 return byId;
             }
         }
