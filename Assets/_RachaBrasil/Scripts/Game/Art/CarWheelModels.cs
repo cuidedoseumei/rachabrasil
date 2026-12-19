@@ -808,6 +808,34 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Santa Matildona 4.1 1978: roda de liga prateada de quinze raios finos e retos, a borda prateada,
+        /// o miolo largo com as cinco porcas do Opala e a tampinha escura no centro.
+        /// </summary>
+        public static PixelCanvas SantaMatildeFifteen(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.67f);
+            var silver = new Color32(184, 186, 192, 255);
+            Disc(f, 1f, new Color32(138, 140, 148, 255));
+            Disc(f, f.fine ? 0.94f : 1f, silver);
+            int spokes = f.fine ? 15 : 5;
+            float step = 2f * Mathf.PI / spokes;
+            float gap = f.fine ? 0.07f : 0.30f;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Window(f, 0.42f, 0.88f, a + gap, a + step - gap, 0f, new Color32(30, 30, 34, 255));
+            }
+            Disc(f, 0.42f, silver);
+            if (f.fine)
+            {
+                Disc(f, 0.37f, new Color32(160, 162, 168, 255));
+                Dots(f, 5, f.rim * 0.25f, f.rim * 0.05f, -Mathf.PI * 0.5f, new Color32(96, 98, 106, 255));
+                Disc(f, 0.12f, new Color32(70, 72, 80, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
