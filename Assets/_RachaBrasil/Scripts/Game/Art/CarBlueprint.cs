@@ -264,6 +264,7 @@ namespace RachaBrasil.Game
                 Register(EtiozinhoArt.Create());
                 Register(UpzinhoTsiArt.Create());
                 Register(VirtusaoTsiArt.Create());
+                Register(VoyageiraGlArt.Create());
                 return byId;
             }
         }

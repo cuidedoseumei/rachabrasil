@@ -372,6 +372,35 @@ namespace RachaBrasil.Game
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
         private static readonly Color32 CapShine = new Color32(232, 236, 240, 255);
 
+        /// <summary>
+        /// Voyageira GL 1987: roda de aço prateada de aro 13 com oito furos compridos deitados no meio da
+        /// roda e a calotinha lisa no miolo com o emblema da VW.
+        /// </summary>
+        public static PixelCanvas VoyageSteelCap(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = SteelWithCap(tireDiameterM, slick, ppu, 0.70f);
+            if (f.fine)
+            {
+                Disc(f, 0.86f, new Color32(176, 180, 188, 255));
+                Ring(f, 0.86f, new Color32(124, 128, 136, 255));
+            }
+            int slots = f.fine ? 8 : 4;
+            float step = 2f * Mathf.PI / slots;
+            for (int i = 0; i < slots; i++)
+            {
+                float a = i * step + Mathf.PI * 0.5f;
+                if (f.fine) Window(f, 0.58f, 0.76f, a - 0.20f, a + 0.20f, 0f, Hole);
+                else Dots(f, 1, f.rim * 0.70f, 0.5f, a, Hole);
+            }
+            PlainCap(f, 0.48f);
+            if (f.fine)
+            {
+                Ring(f, 0.22f, CapEdge);
+                Dots(f, 1, 0f, f.rim * 0.06f, 0f, CapEdge);
+            }
+            return Finish(f, slick);
+        }
+
         /// <summary>Roda de aço com a calota lisa no meio: aro prateado e a borda da calota.</summary>
         private static WheelFrame SteelWithCap(float tireDiameterM, bool slick, float ppu, float rimFraction)
         {
