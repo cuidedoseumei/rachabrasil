@@ -305,6 +305,34 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Upzinho TSI 2017: roda de liga prateada de aro 15 com seis pares de raios abrindo em V até o
+        /// aro, as janelas entre os pares e a tampa grande escura com o emblema da VW cobrindo as porcas.
+        /// </summary>
+        public static PixelCanvas UpSixTwin(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.74f);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.94f : 1f, FaceSilver);
+            int pairs = f.fine ? 6 : 3;
+            float step = 2f * Mathf.PI / pairs;
+            for (int i = 0; i < pairs; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Tapered(f, 0.42f, 0.89f, a + 0.29f, a + step - 0.29f, a + 0.23f, a + step - 0.23f, Hole);
+                if (f.fine) Tapered(f, 0.52f, 0.86f, a - 0.012f, a + 0.012f, a - 0.05f, a + 0.05f, Hole);
+            }
+            Disc(f, 0.44f, new Color32(206, 210, 216, 255));
+            if (f.fine)
+            {
+                Disc(f, 0.36f, new Color32(44, 46, 54, 255));
+                Disc(f, 0.28f, new Color32(214, 218, 224, 255));
+                Disc(f, 0.22f, new Color32(60, 64, 74, 255));
+                Disc(f, 0.10f, new Color32(214, 218, 224, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
