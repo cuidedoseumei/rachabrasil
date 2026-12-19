@@ -868,6 +868,39 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Ogginho CSS 1984: roda de aço prateada com a borda polida, o anel de dezesseis furos ovais, o
+        /// miolo com as nervuras, as quatro porcas e a tampinha preta no meio.
+        /// </summary>
+        public static PixelCanvas OggiSteelHoles(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.68f);
+            var steel = new Color32(178, 182, 188, 255);
+            var steelDark = new Color32(128, 132, 140, 255);
+            var steelLight = new Color32(206, 210, 216, 255);
+            Disc(f, 1f, steelDark);
+            Disc(f, f.fine ? 0.95f : 1f, steelLight);
+            Disc(f, 0.86f, steel);
+            if (f.fine)
+            {
+                for (int i = 0; i < 16; i++)
+                {
+                    float a = -Mathf.PI * 0.5f + i * Mathf.PI / 8f;
+                    Window(f, 0.56f, 0.80f, a - 0.11f, a + 0.11f, 0f, Hole);
+                }
+                Ring(f, 0.47f, steelDark);
+                Disc(f, 0.45f, steelLight);
+                Dots(f, 4, f.rim * 0.30f, f.rim * 0.065f, -Mathf.PI * 0.25f, steelDark);
+                Disc(f, 0.15f, new Color32(26, 26, 30, 255));
+            }
+            else
+            {
+                Dots(f, 8, f.rim * 0.68f, f.rim * 0.08f, -Mathf.PI * 0.5f, Hole);
+                Disc(f, 0.18f, new Color32(26, 26, 30, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
