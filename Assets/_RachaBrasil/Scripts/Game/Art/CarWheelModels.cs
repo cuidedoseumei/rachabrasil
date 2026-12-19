@@ -936,6 +936,36 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Escortão XR3 1984: roda de liga prateada de quatro furos redondos grandes com a borda saltada,
+        /// a borda polida, as quatro porcas para dentro dos furos e a tampa central com o oval da Ford.
+        /// </summary>
+        public static PixelCanvas Xr3FourHole(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.70f);
+            var silver = new Color32(178, 182, 188, 255);
+            var silverDark = new Color32(122, 126, 134, 255);
+            var silverLight = new Color32(212, 216, 222, 255);
+            Disc(f, 1f, silverDark);
+            Disc(f, f.fine ? 0.95f : 1f, silverLight);
+            Disc(f, 0.90f, silver);
+            if (f.fine)
+            {
+                Ring(f, 0.90f, silverDark);
+                Dots(f, 4, f.rim * 0.56f, f.rim * 0.29f, Mathf.PI * 0.25f, silverLight);
+                Dots(f, 4, f.rim * 0.57f, f.rim * 0.21f, Mathf.PI * 0.25f, Hole);
+                Dots(f, 4, f.rim * 0.29f, f.rim * 0.065f, Mathf.PI * 0.25f, silverDark);
+                Disc(f, 0.19f, silverDark);
+                Disc(f, 0.16f, silverLight);
+                Disc(f, 0.07f, new Color32(40, 56, 104, 255));
+            }
+            else
+            {
+                Dots(f, 4, f.rim * 0.56f, f.rim * 0.20f, Mathf.PI * 0.25f, Hole);
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
