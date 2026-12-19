@@ -276,6 +276,9 @@ namespace RachaBrasil.Game
                 Register(PassataoTsArt.Create());
                 Register(LandauzaoV8Art.Create());
                 Register(PuminhaGteArt.Create());
+                Register(PumaoGtbArt.Create());
+                Register(SantaMatildonaArt.Create());
+                Register(CorcelaoDoisGtArt.Create());
                 return byId;
             }
         }

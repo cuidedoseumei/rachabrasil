@@ -781,6 +781,93 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Pumão GTB 1978: roda de liga com a borda prateada, cinco raios finos um pouco torcidos, o fundo
+        /// escuro e o miolo prateado com as cinco porcas do Opala e o emblema no centro.
+        /// </summary>
+        public static PixelCanvas PumaGtbFiveSpoke(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.67f);
+            var silver = new Color32(178, 180, 186, 255);
+            Disc(f, 1f, new Color32(136, 138, 146, 255));
+            Disc(f, f.fine ? 0.95f : 1f, silver);
+            Disc(f, 0.88f, new Color32(30, 30, 34, 255));
+            for (int i = 0; i < 5; i++)
+            {
+                float a = -Mathf.PI * 0.5f + i * 2f * Mathf.PI / 5f;
+                Window(f, 0.36f, 0.90f, a - 0.11f, a + 0.11f, 0.14f, silver);
+            }
+            Disc(f, 0.40f, silver);
+            if (f.fine)
+            {
+                Disc(f, 0.36f, new Color32(150, 152, 158, 255));
+                Dots(f, 5, f.rim * 0.25f, f.rim * 0.05f, -Mathf.PI * 0.5f, new Color32(96, 98, 106, 255));
+                Disc(f, 0.13f, silver);
+                Disc(f, 0.09f, new Color32(40, 40, 46, 255));
+            }
+            return Finish(f, slick);
+        }
+
+        /// <summary>
+        /// Santa Matildona 4.1 1978: roda de liga prateada de quinze raios finos e retos, a borda prateada,
+        /// o miolo largo com as cinco porcas do Opala e a tampinha escura no centro.
+        /// </summary>
+        public static PixelCanvas SantaMatildeFifteen(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.67f);
+            var silver = new Color32(184, 186, 192, 255);
+            Disc(f, 1f, new Color32(138, 140, 148, 255));
+            Disc(f, f.fine ? 0.94f : 1f, silver);
+            int spokes = f.fine ? 15 : 5;
+            float step = 2f * Mathf.PI / spokes;
+            float gap = f.fine ? 0.07f : 0.30f;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Window(f, 0.42f, 0.88f, a + gap, a + step - gap, 0f, new Color32(30, 30, 34, 255));
+            }
+            Disc(f, 0.42f, silver);
+            if (f.fine)
+            {
+                Disc(f, 0.37f, new Color32(160, 162, 168, 255));
+                Dots(f, 5, f.rim * 0.25f, f.rim * 0.05f, -Mathf.PI * 0.5f, new Color32(96, 98, 106, 255));
+                Disc(f, 0.12f, new Color32(70, 72, 80, 255));
+            }
+            return Finish(f, slick);
+        }
+
+        /// <summary>
+        /// Corcelão II GT 1980: roda preta com o aro cromado por fora, o anel cromado no meio, seis raios
+        /// prateados saindo da tampa central com o oval da Ford e os parafusos entre os raios.
+        /// </summary>
+        public static PixelCanvas CorcelIiGtSixSpoke(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.66f);
+            var black = new Color32(26, 26, 30, 255);
+            var silver = new Color32(184, 186, 192, 255);
+            Disc(f, 1f, ChromeDark);
+            Disc(f, f.fine ? 0.96f : 1f, Chrome);
+            Disc(f, 0.87f, black);
+            if (f.fine)
+            {
+                Disc(f, 0.68f, Chrome);
+                Disc(f, 0.63f, black);
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                float a = -Mathf.PI * 0.5f + i * Mathf.PI / 3f;
+                Window(f, 0.22f, f.fine ? 0.65f : 0.80f, a - 0.13f, a + 0.13f, 0f, silver);
+            }
+            Disc(f, 0.27f, Chrome);
+            if (f.fine)
+            {
+                Dots(f, 6, f.rim * 0.47f, f.rim * 0.045f, -Mathf.PI * 0.5f + Mathf.PI / 6f, silver);
+                Disc(f, 0.17f, new Color32(40, 56, 104, 255));
+                Disc(f, 0.08f, new Color32(150, 160, 190, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
