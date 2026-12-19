@@ -68,9 +68,10 @@ namespace RachaBrasil.Career
 
         /// <summary>
         /// Multiplicador de prêmio e inscrição de cada nível sobre os valores base da pista. Um terço do
-        /// que era nos degraus antigos (pedido do usuário: menos dinheiro em jogo).
+        /// que era nos degraus antigos (pedido do usuário: menos dinheiro em jogo); Nacional, Elite e Lenda
+        /// cortados de novo (2026-12-19): o que a etapa paga cobre a peça seguinte, não o carro inteiro.
         /// </summary>
-        private static readonly float[] LevelMoney = { 1f / 3f, 0.8f, 2f, 16f / 3f, 40f / 3f, 30f };
+        private static readonly float[] LevelMoney = { 1f / 3f, 0.8f, 2f, 3.5f, 6f, 10f };
 
         /// <summary>Faixa de habilidade dos adversários de cada nível: a primeira etapa e a última.</summary>
         // Folga do jogador (fração do tempo previsto) na primeira e na última etapa de cada nível.
@@ -78,13 +79,14 @@ namespace RachaBrasil.Career
         private static readonly float[] EdgeLast = { 0.060f, 0.045f, 0.030f, 0.020f, 0.010f, 0.000f };
 
         // Ritmo (0 = original típico da tração, 1 = bólido típico; escala de tempo logarítmica) na primeira
-        // e na última etapa de cada nível. Os degraus seguem o que o dinheiro da carreira compra para um
-        // carro barato: o Chevettão acertado fica em uns -0,14 original, 0,04 mexido (R$ 11 mil em peças),
-        // 0,17 aspirado forte (R$ 42 mil), 0,52 turbo forte (R$ 80 mil) e 0,9 bólido (R$ 160 mil).
-        // Original ganha o começo do Estreante; o mexido leva até o fim do Amador; o aspirado forte, até o
-        // meio do Nacional; o turbo forte, até o fim da Elite; a Lenda pede bólido.
-        private static readonly float[] PaceFirst = { -0.30f, -0.10f, 0.02f, 0.12f, 0.24f, 0.56f };
-        private static readonly float[] PaceLast = { -0.10f, 0.02f, 0.12f, 0.24f, 0.56f, 0.90f };
+        // e na última etapa de cada nível. Os degraus seguem as preparações de um carro barato acertado
+        // (Chevettão, média das pistas: Tools/BalanceSim "etapas"): original -0,23, mexido -0,07 (R$ 11 mil
+        // em peças), aspirado forte 0,34 (R$ 42 mil), turbo forte 0,58 (R$ 80 mil), bólido 1,08 (R$ 163 mil).
+        // Cada nível pede um degrau a mais: o original ganha o começo do Estreante; o mexido, o começo do
+        // Amador; o aspirado forte fecha o Regional; o turbo forte fecha o Nacional; a Elite pede mais que o
+        // turbo forte e a Lenda, bólido.
+        private static readonly float[] PaceFirst = { -0.30f, -0.06f, 0.16f, 0.36f, 0.58f, 0.84f };
+        private static readonly float[] PaceLast = { -0.10f, 0.14f, 0.34f, 0.56f, 0.82f, 1.00f };
 
         private static readonly float[] SkillFirst = { 0.25f, 0.38f, 0.50f, 0.62f, 0.74f, 0.85f };
         private static readonly float[] SkillLast = { 0.40f, 0.53f, 0.65f, 0.77f, 0.88f, 0.97f };

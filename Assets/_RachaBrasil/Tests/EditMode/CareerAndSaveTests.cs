@@ -310,12 +310,25 @@ namespace RachaBrasil.Tests
         [Test]
         public void PrizesAreAThirdOfTheOldTiers()
         {
-            // Velopark (prêmio base 2000) no nível 4 pagava 2000 × 16; agora paga um terço.
-            Assert.AreEqual(16f / 3f, CareerEvents.MoneyFactor(4), 1e-4f);
+            // Velopark (prêmio base 2000) no nível 4 pagava 2000 × 16; caiu para um terço e, depois, para
+            // 3,5× (Nacional, Elite e Lenda pagam menos desde 2026-12-19).
+            Assert.AreEqual(3.5f, CareerEvents.MoneyFactor(4), 1e-4f);
             var career = new CareerManager(Db, CareerManager.CreateNewProfile("Teste"));
             CareerEvent velopark = career.GetStage(4, 7);
             Assert.AreEqual("velopark", velopark.trackId);
-            Assert.AreEqual(10650, velopark.prize, 50);
+            Assert.AreEqual(7000, velopark.prize, 50);
+        }
+
+        [Test]
+        public void UpperLevelsPayLessThanBefore()
+        {
+            // O corte de 2026-12-19: Nacional, Elite e Lenda pagam menos que os 16/3, 40/3 e 30 de antes,
+            // e o dinheiro continua crescendo de um nível para o outro.
+            Assert.Less(CareerEvents.MoneyFactor(4), 16f / 3f * 0.7f);
+            Assert.Less(CareerEvents.MoneyFactor(5), 40f / 3f * 0.5f);
+            Assert.Less(CareerEvents.MoneyFactor(6), 30f * 0.4f);
+            for (int level = 2; level <= CareerEvents.MaxLevel; level++)
+                Assert.Greater(CareerEvents.MoneyFactor(level), CareerEvents.MoneyFactor(level - 1), "nível " + level);
         }
 
         [Test]
@@ -458,6 +471,13 @@ namespace RachaBrasil.Tests
 
             Assert.Less(CareerEvents.Pace(1, 1), -0.2f, "o começo do Estreante fica abaixo do carro original");
             Assert.GreaterOrEqual(CareerEvents.Pace(6, 8), 0.85f, "a última etapa pede quase um bólido");
+            // Cada nível pede um degrau de preparação a mais (pedido de 2026-12-19): o ritmo sobe pelo menos
+            // 0,15 dentro de cada nível a partir do Amador, o Regional fecha no aspirado forte e o Nacional,
+            // no turbo forte.
+            for (int level = 2; level <= CareerEvents.MaxLevel; level++)
+                Assert.GreaterOrEqual(CareerEvents.Pace(level, 8) - CareerEvents.Pace(level, 1), 0.15f, "nível " + level);
+            Assert.GreaterOrEqual(CareerEvents.Pace(3, 8), 0.30f, "o Regional fecha no aspirado forte");
+            Assert.GreaterOrEqual(CareerEvents.Pace(4, 8), 0.50f, "o Nacional fecha no turbo forte");
         }
 
         [Test]
