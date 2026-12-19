@@ -59,11 +59,12 @@ namespace RachaBrasil.Tests
         [Test]
         public void QuickRacePrep_LowersTheBoostUntilTheEngineHasMargin()
         {
-            // O Fusqueta no Turbo Forte do pacote (1,7 bar) passava de 10% de quebra por puxada.
+            // O Fusqueta no Turbo Forte do pacote (1,7 bar) passava de 10% de quebra por puxada; com as forjadas
+            // valendo meio a meio sobre um motor típico (o miolo do Fusca é fraco), fica perto de 5%.
             CarBuild build = CarBuild.CreateStock(Db.GetCar("fusqueta_1600"), Db);
             BuildPresets.Apply(Db, build, CarPrep.TurboForte);
             float packageBoost = build.tune.boostBar;
-            Assert.Greater(TuneSafety.EngineRisk(Predict(build)), 0.05f, "Sem o acerto com margem o pacote quebra");
+            Assert.Greater(TuneSafety.EngineRisk(Predict(build)), 0.03f, "Sem o acerto com margem o pacote quebra");
 
             List<BuildWarning> issues = BuildPresets.TuneForTrack(build, TestGarage.Velopark);
             Assert.IsEmpty(issues, string.Join("\n", issues.Select(i => i.message)));

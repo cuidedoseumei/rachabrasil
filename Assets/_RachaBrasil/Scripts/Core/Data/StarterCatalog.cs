@@ -508,16 +508,19 @@ namespace RachaBrasil.Data
 
             p = Part("pistoes_hipereuteticos", "Pistões Hipereutéticos", PartSlot.Pistoes, 1, 1600, 0.009f,
                 "Liga com mais silício: um degrau acima do fundido, barato. Bom para aspirado e turbo fraquinho.");
+            p.factoryStrengthShare = 0.75f;
             Strength(p, 1.3f, 1.5f, 200f);
             parts.Add(p);
 
             p = Part("pistoes_forjados", "Pistões Forjados", PartSlot.Pistoes, 2, 4200, 0.007f,
                 "Pistões forjados: aguentam 1,8× o torque e bem mais pressão. Sem bielas e junta à altura, não adiantam.");
+            p.factoryStrengthShare = 0.5f;
             Strength(p, 1.8f, 2.4f, 600f);
             parts.Add(p);
 
             p = Part("pistoes_forjados_competicao", "Pistões Forjados de Competição", PartSlot.Pistoes, 3, 11000, 0.006f,
                 "Liga 2618, anéis de aço e saia curta. Para metanol, nitro e pressão absurda.");
+            p.factoryStrengthShare = 0.25f;
             Strength(p, 4.0f, 4.0f, 1200f);
             parts.Add(p);
 
@@ -525,6 +528,7 @@ namespace RachaBrasil.Data
             // de um motor todo preparado.
             p = Part("pistoes_forjados_pro", "Pistões Forjados Pro (Saia Reforçada)", PartSlot.Pistoes, 4, 19000, 0.006f,
                 "Forjados de arrancada com pino grosso, saia e cabeça reforçadas: acompanham bielas billet e junta com o-ring.");
+            p.factoryStrengthShare = 0f;
             Strength(p, 7.0f, 8.0f, 2000f);
             p.boostFloorBar = PhysicsConstants.TopEngineBoostFloorBar;
             p.torqueFloorKgfmAtOneLiter = 97.0f;
@@ -537,16 +541,19 @@ namespace RachaBrasil.Data
 
             p = Part("bielas_forjadas_i", "Bielas Forjadas em I", PartSlot.Bielas, 1, 3400, 0.006f,
                 "Forjadas com parafusos de cromo-molibdênio: 1,8× o torque e 600 rpm a mais.");
+            p.factoryStrengthShare = 0.5f;
             Strength(p, 1.8f, 1f, 600f);
             parts.Add(p);
 
             p = Part("bielas_forjadas_h", "Bielas Forjadas em H", PartSlot.Bielas, 2, 7000, 0.005f,
                 "Perfil em H de competição: 4× o torque original e 1200 rpm a mais.");
+            p.factoryStrengthShare = 0.25f;
             Strength(p, 4.0f, 1f, 1200f);
             parts.Add(p);
 
             p = Part("bielas_billet", "Bielas Billet", PartSlot.Bielas, 3, 16000, 0.004f,
                 "Usinadas de um bloco maciço de aço: com pistões Pro, virabrequim e bloco billet, o motor aguenta ~95 kgfm num 1.0, ~145 num 2.0 e ~255 num V8 5.0, seja qual for o original. Billet: só nas categorias Slick e no No Prep.");
+            p.factoryStrengthShare = 0f;
             Strength(p, 4.0f, 1f, 2000f);
             p.torqueFloorKgfmAtOneLiter = 97.0f;
             p.isBillet = true;
@@ -560,11 +567,13 @@ namespace RachaBrasil.Data
 
             p = Part("virabrequim_forjado", "Virabrequim Forjado", PartSlot.Virabrequim, 1, 6500, 0.003f,
                 "Aço forjado e balanceado: 4× o torque original e giro de sobra.");
+            p.factoryStrengthShare = 0.25f;
             Strength(p, 4.0f, 1f, 1500f);
             parts.Add(p);
 
             p = Part("virabrequim_billet", "Virabrequim Billet", PartSlot.Virabrequim, 2, 19000, 0.002f,
                 "Usinado de uma barra maciça de aço: com pistões Pro, bielas e bloco billet, o motor aguenta ~95 kgfm num 1.0, ~145 num 2.0 e ~255 num V8 5.0. Billet: só nas categorias Slick e no No Prep.");
+            p.factoryStrengthShare = 0f;
             Strength(p, 4.0f, 1f, 2500f);
             p.torqueFloorKgfmAtOneLiter = 97.0f;
             p.isBillet = true;
@@ -580,6 +589,7 @@ namespace RachaBrasil.Data
 
             p = Part("bloco_encamisado", "Bloco Encamisado e Cintado", PartSlot.Bloco, 1, 8000, 0.002f,
                 "Camisas de aço e cinta nos mancais: 4× o torque e a pressão do original.");
+            p.factoryStrengthShare = 0.75f;
             Strength(p, 4.0f, 4.0f, 0f);
             p.maxBoreOversizeMm = 2f;
             p.maxStrokeGain = 0.15f;
@@ -587,6 +597,7 @@ namespace RachaBrasil.Data
 
             p = Part("bloco_competicao", "Bloco de Competição", PartSlot.Bloco, 2, 18000, 0.002f,
                 "Bloco fundido em liga reforçada, paredes grossas e mancais de aço: 6× o original.");
+            p.factoryStrengthShare = 0.25f;
             Strength(p, 6.0f, 6.0f, 0f);
             p.maxBoreOversizeMm = 3f;
             p.maxStrokeGain = 0.20f;
@@ -594,6 +605,7 @@ namespace RachaBrasil.Data
 
             p = Part("bloco_billet", "Bloco Billet", PartSlot.Bloco, 3, 45000, 0.001f,
                 "Usinado de um bloco maciço de alumínio: com pistões Pro, bielas e virabrequim billet, ~95 kgfm num 1.0, ~145 num 2.0 e ~255 num V8 5.0, e 5× a pressão do original. Billet: só nas categorias Slick e no No Prep.");
+            p.factoryStrengthShare = 0f;
             Strength(p, 6.0f, 5.0f, 0f);
             p.torqueFloorKgfmAtOneLiter = 97.0f;
             p.boostFloorBar = PhysicsConstants.TopEngineBoostFloorBar;
@@ -632,6 +644,7 @@ namespace RachaBrasil.Data
 
             p = Part("cabecote_billet", "Cabeçote Billet", PartSlot.Cabecote, 4, 30000, 0.005f,
                 "Usinado de um bloco maciço: +22% de fluxo e vedação para pressão absurda. Billet: só nas categorias Slick e no No Prep.");
+            p.factoryStrengthShare = 0f;
             Flow(p, 1.22f, 0f, 0f);
             p.boostToleranceMult = 5.0f;
             p.boostFloorBar = PhysicsConstants.TopEngineBoostFloorBar;
@@ -710,16 +723,19 @@ namespace RachaBrasil.Data
 
             p = Part("junta_mls", "Junta de Aço Multicamadas (MLS)", PartSlot.Junta, 1, 1400, 0.002f,
                 "Junta de aço em camadas: 2,4× a pressão segura do original.");
+            p.factoryStrengthShare = 0.75f;
             p.boostToleranceMult = 2.4f;
             parts.Add(p);
 
             p = Part("junta_mls_prisioneiros", "Junta MLS + Prisioneiros", PartSlot.Junta, 2, 3000, 0.002f,
                 "Prisioneiros de cromo-molibdênio no lugar dos parafusos: 4× a pressão do original.");
+            p.factoryStrengthShare = 0.5f;
             p.boostToleranceMult = 4.0f;
             parts.Add(p);
 
             p = Part("junta_oring", "O-ring no Bloco + Prisioneiros", PartSlot.Junta, 3, 6500, 0.002f,
                 "Anel de aço cravado no bloco em volta de cada cilindro: 8× a pressão do original. Com pistões Pro, bloco e cabeçote billet, qualquer motor aguenta 4 bar.");
+            p.factoryStrengthShare = 0.25f;
             p.boostToleranceMult = 8.0f;
             p.boostFloorBar = PhysicsConstants.TopEngineBoostFloorBar;
             parts.Add(p);

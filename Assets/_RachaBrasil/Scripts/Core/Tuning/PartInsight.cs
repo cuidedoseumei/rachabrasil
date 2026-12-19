@@ -76,7 +76,7 @@ namespace RachaBrasil.Tuning
                     Fact(panel, "Diâmetro", Mm(a.boreMm, 1) + (a.boreOversizeMm > 0f ? " (+" + F(a.boreOversizeMm, 2) + ")" : ""));
                     Fact(panel, "Taxa de compressão", F(a.compressionRatio, 1) + ":1");
                     Fact(panel, "Pino ao topo", Mm(a.compressionHeightMm, 1));
-                    Fact(panel, "Aguenta", Times(part != null ? part.torqueCapacityMult : 1f) + " o torque original");
+                    Fact(panel, "Aguenta", TorqueHeld(build, part, a));
                     Fact(panel, "Giro extra", Rpm(part != null ? part.revLimitBonusRpm : 0f));
                     EngineLoad(panel, s, summary);
                     BoostLoad(panel, s);
@@ -85,7 +85,7 @@ namespace RachaBrasil.Tuning
                 case PartSlot.Bielas:
                     Fact(panel, "Comprimento", Mm(a.rodMm, 1));
                     Fact(panel, "Relação biela/curso", F(a.rodRatio, 2));
-                    Fact(panel, "Aguenta", Times(part != null ? part.torqueCapacityMult : 1f) + " o torque original");
+                    Fact(panel, "Aguenta", TorqueHeld(build, part, a));
                     Fact(panel, "Giro extra", Rpm(part != null ? part.revLimitBonusRpm : 0f));
                     EngineLoad(panel, s, summary);
                     AssemblyNotes(panel, a);
@@ -94,7 +94,7 @@ namespace RachaBrasil.Tuning
                     Fact(panel, "Curso", Mm(a.strokeMm, 1));
                     Fact(panel, "Cilindrada", F(a.displacementCc / 1000f, 2) + " L");
                     Fact(panel, "Giro seguro", Rpm(s.safeRpm));
-                    Fact(panel, "Aguenta", Times(part != null ? part.torqueCapacityMult : 1f) + " o torque original");
+                    Fact(panel, "Aguenta", TorqueHeld(build, part, a));
                     EngineLoad(panel, s, summary);
                     AssemblyNotes(panel, a);
                     break;
@@ -103,8 +103,7 @@ namespace RachaBrasil.Tuning
                     Fact(panel, "Deck", part != null && part.deckHeightDeltaMm > 0f ? "+" + Mm(part.deckHeightDeltaMm, 0) : "Original");
                     Fact(panel, "Sobremedida máxima", "+" + Mm(a.maxBoreOversizeMm, 1));
                     Fact(panel, "Curso máximo", "+" + F(a.maxStrokeGain * 100f, 0) + "%");
-                    Fact(panel, "Aguenta", Times(part != null ? part.torqueCapacityMult : 1f) + " torque · " +
-                                           Times(part != null ? part.boostToleranceMult : 1f) + " pressão");
+                    Fact(panel, "Aguenta", TorqueHeld(build, part, a) + " · " + BoostHeld(build, part));
                     EngineLoad(panel, s, summary);
                     BoostLoad(panel, s);
                     AssemblyNotes(panel, a);
@@ -113,7 +112,7 @@ namespace RachaBrasil.Tuning
                     Fact(panel, "Válvula de admissão", Mm(a.intakeValveMm, 1) + " (máx. " + Mm(a.maxIntakeValveMm, 1) + ")");
                     Fact(panel, "Fluxo", Percent(part != null ? part.airflowMult : 1f));
                     Fact(panel, "Faixa de potência", SignedRpm(part != null ? part.powerbandShiftRpm : 0f));
-                    Fact(panel, "Aguenta", Times(part != null ? part.boostToleranceMult : 1f) + " a pressão original");
+                    Fact(panel, "Aguenta", BoostHeld(build, part));
                     BoostLoad(panel, s);
                     AssemblyNotes(panel, a);
                     break;
@@ -136,7 +135,7 @@ namespace RachaBrasil.Tuning
                     AssemblyNotes(panel, a);
                     break;
                 case PartSlot.Junta:
-                    Fact(panel, "Aguenta", Times(part != null ? part.boostToleranceMult : 1f) + " a pressão original");
+                    Fact(panel, "Aguenta", BoostHeld(build, part));
                     Fact(panel, "Pressão segura do motor", Bar(s.safeBoostBar));
                     BoostLoad(panel, s);
                     break;
@@ -521,6 +520,18 @@ namespace RachaBrasil.Tuning
         private static string Times(float value)
         {
             return F(value, value < 10f ? 1 : 0) + "×";
+        }
+
+        /// <summary>Torque que esta peça aguenta neste motor, sem o desgaste.</summary>
+        private static string TorqueHeld(CarBuild build, PartData part, EngineAssembly a)
+        {
+            return F(CarPhysicsCalculator.PartTorqueCapacityKgfm(build.car, part, a.displacementCc / 1000f), 0) + " kgfm";
+        }
+
+        /// <summary>Pressão que esta peça aguenta neste motor.</summary>
+        private static string BoostHeld(CarBuild build, PartData part)
+        {
+            return Bar(CarPhysicsCalculator.PartSafeBoostBar(build.car, part));
         }
 
         private static string Percent(float mult)

@@ -66,8 +66,8 @@ namespace RachaBrasil.Physics
             FuelProperties fuel = FuelDatabase.Get(build.fuel);
             PartData injection = build.GetPart(PartSlot.Modulo);
             PartSlot weakestTorque, weakestBoost, weakestGearbox;
-            EngineTorqueCapacityMult(build, out weakestTorque);
-            BoostToleranceMult(build, out weakestBoost);
+            EngineTorqueCapacityKgfm(build, out weakestTorque);
+            SafeBoostBar(build, out weakestBoost);
             GearboxCapacityMult(build, out weakestGearbox);
             PartData turbo = build.GetPart(PartSlot.Turbina);
             PartData suspension = build.GetPart(PartSlot.Suspensao);

@@ -27,6 +27,7 @@ namespace RachaBrasil.BalanceSim
             if (args.Length > 0 && args[0] == "scen") { Scenarios(); return 0; }
             if (args.Length > 0 && args[0] == "catalog") { Catalog(); return 0; }
             if (args.Length > 0 && args[0] == "career") { Career(); return 0; }
+            if (args.Length > 0 && args[0] == "limites") { Limites(); return 0; }
             if (args.Length > 0 && args[0] == "teto") { Teto.Run(db, args); return 0; }
             if (args.Length > 0 && args[0] == "pecas") { Pecas.Run(db, args); return 0; }
             if (args.Length > 0 && args[0] == "pecas-auto") { Pecas.Auto(db, args); return 0; }
@@ -35,6 +36,24 @@ namespace RachaBrasil.BalanceSim
             if (args.Length > 0 && args[0] == "launch") { Launch(); return 0; }
             StockTable();
             return 0;
+        }
+
+        /// <summary>Limite do miolo original de cada motor, por litro^0,6, e o que cada nível forjado aguenta.</summary>
+        private static void Limites()
+        {
+            foreach (CarData car in db.cars)
+            {
+                CarBuild b = CarBuild.CreateStock(car, db);
+                float l = EngineAssembly.Of(b).displacementCc / 1000f;
+                float lim = car.engine.stockInternalsTorqueLimitKgfm;
+                VehicleSpec spec = CarPhysicsCalculator.BuildSpec(b, db.GetTrack("velopark"));
+                Console.WriteLine(car.id.PadRight(26) + " L " + l.ToString("F2") + " turbo " + (car.engine.factoryBoostBar > 0f ? "S" : "-")
+                    + " lim " + lim.ToString("F0") + " porL06 " + (lim / (float)Math.Pow(l, 0.6)).ToString("F1")
+                    + " stockTq " + spec.dynoPeakTorqueKgfm.ToString("F0") + " safeBar " + car.engine.stockSafeBoostBar.ToString("F2") + " fab " + car.engine.factoryBoostBar.ToString("F2"));
+            }
+            foreach (PartSlot slot in new[] { PartSlot.Pistoes, PartSlot.Bielas, PartSlot.Virabrequim, PartSlot.Bloco, PartSlot.Junta, PartSlot.Cabecote })
+                foreach (PartData p in db.GetParts(slot))
+                    Console.WriteLine("  " + slot + " " + p.id.PadRight(30) + " t" + p.tier + " tq " + p.torqueCapacityMult + " boost " + p.boostToleranceMult + " floor1L " + p.torqueFloorKgfmAtOneLiter + " R$" + p.basePriceBRL);
         }
 
         /// <summary>

@@ -147,6 +147,16 @@ namespace RachaBrasil.Physics
         /// </summary>
         public const float TopEngineTorqueSizeExponent = 0.6f;
 
+        /// <summary>
+        /// Miolo de um motor típico, em kgfm por litro^0,6 (a mediana dos aspirados nacionais: AP, Kadett,
+        /// Opala, Civic ficam entre 21 e 26). Peça de reposição que não carrega a força de fábrica vale sobre
+        /// este motor: forjado num Evo não vira 4× um miolo que já era forte.
+        /// </summary>
+        public const float TypicalInternalsKgfmPerSizedLiter = 22f;
+
+        /// <summary>Pressão segura de um motor típico (bar), base das peças que não carregam a de fábrica.</summary>
+        public const float TypicalSafeBoostBar = 0.8f;
+
         // -------------------------------------------------------------------- tração
         public const float ReferenceTireWidthMm = 205f;
         public const float TireWidthExponent = 0.30f;

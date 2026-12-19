@@ -50,6 +50,11 @@ namespace RachaBrasil.Data
                  "Vale o MENOR entre os quatro.")]
         public float boostToleranceMult = 1f;
 
+        [Tooltip("Quanto da força do motor de fábrica a peça ainda carrega (0 a 1). 1 = peça original ou retrabalhada: " +
+                 "os múltiplos valem sobre o motor original. 0 = peça de topo feita do zero: vale sobre um motor típico " +
+                 "do mesmo tamanho, seja qual for o de fábrica. No meio, meio a meio (média geométrica).")]
+        [Range(0f, 1f)] public float factoryStrengthShare = 1f;
+
         [Tooltip("Peças do topo (junta com o-ring, pistões Pro, bloco e cabeçote billet): pressão segura mínima (bar), " +
                  "seja qual for o motor original. Só vale quando as quatro têm; vale a MENOR. 0 = não tem.")]
         public float boostFloorBar;

@@ -21,6 +21,23 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void ForgedParts_ShrinkTheFactoryAdvantage_AndTopPartsDependOnlyOnTheSize()
+        {
+            CarData evo = Db.GetCar("lancerao_evo"), kadett = Db.GetCar("kadettao_gsi");
+            float Held(CarData car, string partId) =>
+                CarPhysicsCalculator.PartTorqueCapacityKgfm(car, Db.GetPart(partId), 2.0f);
+
+            float stockRatio = Held(evo, "bielas_originais") / Held(kadett, "bielas_originais");
+            float forgedRatio = Held(evo, "bielas_forjadas_h") / Held(kadett, "bielas_forjadas_h");
+            Assert.Greater(stockRatio, 1.5f, "O miolo de fábrica do Evo é bem mais forte");
+            Assert.Greater(forgedRatio, 1f, "Com forjada, o Evo ainda leva um pouco de vantagem");
+            Assert.Less(forgedRatio, stockRatio - 0.3f, "...mas bem menos que a de fábrica");
+            Assert.AreEqual(Held(kadett, "bielas_billet"), Held(evo, "bielas_billet"), 1e-3f, "Billet só depende do tamanho");
+            Assert.AreEqual(CarPhysicsCalculator.PartSafeBoostBar(kadett, Db.GetPart("bloco_billet")),
+                CarPhysicsCalculator.PartSafeBoostBar(evo, Db.GetPart("bloco_billet")), 1e-3f);
+        }
+
+        [Test]
         public void EveryComponent_HasAtLeastThreeOptions_AndTheMainOnesMore()
         {
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
