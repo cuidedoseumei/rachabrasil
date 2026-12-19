@@ -249,6 +249,34 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Dusterzão 4x4 2015: roda de liga cinza-escuro de aro 16 com cinco raios largos e retos, as
+        /// janelas em trapézio de borda reta junto do aro, cinco porcas e o losango da Renault na tampa.
+        /// </summary>
+        public static PixelCanvas DusterFiveGrey(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.70f);
+            var face = new Color32(104, 106, 112, 255);
+            Disc(f, 1f, new Color32(128, 130, 136, 255));
+            Disc(f, f.fine ? 0.93f : 1f, face);
+            int spokes = f.fine ? 5 : 3;
+            float step = 2f * Mathf.PI / spokes;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Tapered(f, 0.38f, 0.85f, a + 0.40f, a + step - 0.40f, a + 0.26f, a + step - 0.26f, Hole);
+                if (f.fine) Spine(f, a, 0.36f, 0.86f);
+            }
+            Disc(f, 0.34f, new Color32(116, 118, 124, 255));
+            if (f.fine)
+            {
+                Dots(f, 5, f.rim * 0.22f, f.rim * 0.05f, -Mathf.PI * 0.5f + Mathf.PI / 5f, new Color32(40, 42, 48, 255));
+                Disc(f, 0.11f, new Color32(150, 152, 158, 255));
+                Dots(f, 1, 0f, f.rim * 0.04f, 0f, new Color32(220, 222, 226, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
