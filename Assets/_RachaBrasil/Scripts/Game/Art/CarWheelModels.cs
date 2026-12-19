@@ -493,6 +493,48 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Porschão Nove-Onze Turbo 2023: roda de cinco pares de raios abertos em V, com a face prateada
+        /// e os lados grafite, o disco de freio escuro furado atrás e a calota preta com o brasão dourado.
+        /// </summary>
+        public static PixelCanvas Turbo992Split(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.78f);
+            var graphite = new Color32(70, 72, 78, 255);
+            Disc(f, 1f, FaceSilver);
+            Disc(f, f.fine ? 0.95f : 1f, new Color32(30, 31, 36, 255));
+            if (f.fine)
+            {
+                Disc(f, 0.72f, new Color32(96, 98, 104, 255));
+                Ring(f, 0.64f, new Color32(72, 74, 80, 255));
+                Disc(f, 0.36f, new Color32(52, 54, 60, 255));
+            }
+            int pairs = 5;
+            float step = 2f * Mathf.PI / pairs;
+            for (int i = 0; i < pairs; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                if (f.fine)
+                {
+                    Tapered(f, 0.22f, 0.42f, a - 0.24f, a + 0.24f, a - 0.13f, a + 0.13f, graphite);
+                    Tapered(f, 0.40f, 0.97f, a - 0.13f, a + 0.01f, a - 0.32f, a - 0.20f, graphite);
+                    Tapered(f, 0.40f, 0.97f, a - 0.01f, a + 0.13f, a + 0.20f, a + 0.32f, graphite);
+                    Tapered(f, 0.24f, 0.42f, a - 0.16f, a + 0.16f, a - 0.09f, a + 0.09f, FaceSilver);
+                    Tapered(f, 0.40f, 0.95f, a - 0.10f, a - 0.02f, a - 0.29f, a - 0.23f, FaceSilver);
+                    Tapered(f, 0.40f, 0.95f, a + 0.02f, a + 0.10f, a + 0.23f, a + 0.29f, FaceSilver);
+                }
+                else Tapered(f, 0.20f, 0.97f, a - 0.16f, a + 0.16f, a - 0.18f, a + 0.18f, FaceSilver);
+            }
+            Disc(f, 0.24f, graphite);
+            if (f.fine)
+            {
+                Disc(f, 0.16f, new Color32(24, 24, 28, 255));
+                Disc(f, 0.09f, new Color32(200, 164, 64, 255));
+                Disc(f, 0.04f, new Color32(150, 44, 34, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
