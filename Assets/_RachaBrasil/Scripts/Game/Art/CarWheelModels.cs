@@ -649,6 +649,33 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Corcelão GT 1973: roda esportiva de quatro raios largos em X, aro prateado, as janelas escuras
+        /// entre os raios com as porcas aparecendo e o miolo com a tampinha escura.
+        /// </summary>
+        public static PixelCanvas CorcelGtFourSpoke(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.66f);
+            var silver = new Color32(188, 192, 198, 255);
+            Disc(f, 1f, new Color32(150, 154, 162, 255));
+            Disc(f, f.fine ? 0.92f : 1f, silver);
+            Disc(f, f.fine ? 0.84f : 0.80f, new Color32(30, 32, 38, 255));
+            for (int i = 0; i < 4; i++)
+            {
+                float a = Mathf.PI * 0.25f + i * Mathf.PI * 0.5f;
+                Window(f, 0.18f, f.fine ? 0.86f : 0.82f, a - 0.22f, a + 0.22f, 0f, silver);
+                if (f.fine) Window(f, 0.30f, 0.84f, a - 0.22f, a - 0.14f, 0f, new Color32(150, 154, 162, 255));
+            }
+            if (f.fine)
+            {
+                Dots(f, 4, f.rim * 0.46f, f.rim * 0.06f, 0f, new Color32(150, 154, 162, 255));
+                Disc(f, 0.30f, silver);
+                Disc(f, 0.20f, ChromeDark);
+                Disc(f, 0.13f, new Color32(50, 52, 58, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
