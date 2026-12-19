@@ -145,6 +145,8 @@ namespace RachaBrasil.Save
             saved.helpCount = profile.helpCount;
             saved.oddJobs = profile.oddJobs;
             saved.usedLotBatch = profile.usedLotBatch;
+            saved.practiceTrackId = profile.practiceTrackId;
+            saved.practiceDistance = profile.practiceDistance;
             saved.usedLotSold.AddRange(profile.usedLotSold);
             saved.events.AddRange(profile.events);
             saved.bestTimes.AddRange(profile.bestTimes);
@@ -177,7 +179,9 @@ namespace RachaBrasil.Save
                 stats = saved.stats ?? new CareerStats(),
                 helpCount = saved.helpCount,
                 oddJobs = saved.oddJobs,
-                usedLotBatch = saved.usedLotBatch
+                usedLotBatch = saved.usedLotBatch,
+                practiceTrackId = saved.practiceTrackId,
+                practiceDistance = saved.practiceDistance
             };
             if (saved.usedLotSold != null) profile.usedLotSold.AddRange(saved.usedLotSold);
 

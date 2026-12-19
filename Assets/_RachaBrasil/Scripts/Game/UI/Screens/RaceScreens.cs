@@ -421,7 +421,8 @@ namespace RachaBrasil.Game
             Career,
             Challenge,
             Tournament,
-            Tutorial
+            Tutorial,
+            Practice
         }
 
         private Kind kind;
@@ -461,6 +462,12 @@ namespace RachaBrasil.Game
         public static RaceScreen ForQuickRace(Func<RaceSetup> setupFactory)
         {
             return new RaceScreen { kind = Kind.Quick, setupFactory = setupFactory };
+        }
+
+        /// <summary>Treino livre da carreira: puxada solo com o carro da garagem, sem custo nem desgaste.</summary>
+        public static RaceScreen ForPractice(Func<RaceSetup> setupFactory)
+        {
+            return new RaceScreen { kind = Kind.Practice, setupFactory = setupFactory };
         }
 
         /// <summary>Corrida da carreira já inscrita (inscrição e combustível pagos).</summary>
@@ -614,6 +621,7 @@ namespace RachaBrasil.Game
                     break;
 
                 case Kind.Tutorial:
+                case Kind.Practice:
                     break;
 
                 case Kind.Challenge:
@@ -894,7 +902,7 @@ namespace RachaBrasil.Game
             {
                 if (Ui.Button(new Rect(x, y, primaryWidth, 56f), "DE NOVO", ButtonKind.Primary, true, 20, UiIcon.Repeat)) StartRace();
                 x += primaryWidth + gap;
-                if (Ui.Button(new Rect(x, y, secondWidth, 56f), kind == Kind.Challenge ? "VOLTAR AOS DESAFIOS" : "TROCAR CARRO OU PISTA",
+                if (Ui.Button(new Rect(x, y, secondWidth, 56f), kind == Kind.Challenge ? "VOLTAR AOS DESAFIOS" : (kind == Kind.Practice ? "TROCAR PISTA" : "TROCAR CARRO OU PISTA"),
                         ButtonKind.Normal, true, 15))
                     Leave();
                 x += secondWidth + gap;
@@ -926,7 +934,7 @@ namespace RachaBrasil.Game
                 y -= 72f;
                 if (Ui.Button(new Rect(x, y, w, 72f), "DE NOVO", ButtonKind.Primary, true, 22, UiIcon.Repeat)) StartRace();
                 y -= 66f;
-                if (Ui.Button(new Rect(x, y, w, 58f), kind == Kind.Challenge ? "DESAFIOS" : "CARRO OU PISTA", ButtonKind.Normal, true, 17,
+                if (Ui.Button(new Rect(x, y, w, 58f), kind == Kind.Challenge ? "DESAFIOS" : (kind == Kind.Practice ? "TROCAR PISTA" : "CARRO OU PISTA"), ButtonKind.Normal, true, 17,
                         kind == Kind.Challenge ? UiIcon.People : UiIcon.Swap))
                     Leave();
             }
