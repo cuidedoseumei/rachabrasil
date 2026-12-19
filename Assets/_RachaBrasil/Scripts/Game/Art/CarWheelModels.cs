@@ -221,6 +221,34 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Corollão XEi 2008: roda de liga prateada de aro 16 com dez raios finos e iguais, as janelas
+        /// em triângulo abrindo para o aro, cinco porcas e o emblema da Toyota na tampa.
+        /// </summary>
+        public static PixelCanvas CorollaTenSpoke(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.76f);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.94f : 1f, FaceSilver);
+            int spokes = f.fine ? 10 : 5;
+            float step = 2f * Mathf.PI / spokes;
+            float inGap = f.fine ? 0.21f : 0.30f, outGap = f.fine ? 0.15f : 0.24f;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Tapered(f, 0.36f, 0.89f, a + inGap, a + step - inGap, a + outGap, a + step - outGap, Hole);
+            }
+            Disc(f, 0.32f, new Color32(206, 210, 216, 255));
+            if (f.fine)
+            {
+                Ring(f, 0.32f, LipGrey);
+                Dots(f, 5, f.rim * 0.20f, f.rim * 0.04f, -Mathf.PI * 0.5f, NutGrey);
+                Disc(f, 0.10f, new Color32(150, 154, 162, 255));
+                Ring(f, 0.07f, new Color32(220, 224, 230, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
