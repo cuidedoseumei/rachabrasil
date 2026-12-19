@@ -7,7 +7,7 @@ namespace RachaBrasil.Game
     /// traseira curta, tampa inclinada subindo até o teto reto, vidro lateral traseiro com a coluna do
     /// meio preta, porta com quebra-vento, para-brisa deitado e o capô reto até o bico quadrado. Do GTS
     /// ficam o aerofólio preto na tampa, as caixas de roda alargadas, a saia escura com o filete
-    /// vermelho ligando os para-choques, a tampa do tanque redonda e as rodas orbitais das fotos.
+    /// vermelho ligando os para-choques, a tampa do tanque redonda e as rodas de raios cruzados.
     /// Medidas da ficha: 2,36 m de entre-eixos e 1,36 m de altura; o comprimento ficou o do traçado,
     /// 3,78 m.
     /// </summary>
@@ -37,7 +37,7 @@ namespace RachaBrasil.Game
                 rearOverhangM = 0.656f,
                 frontOverhangM = 0.763f,
                 drawSide = DrawSide,
-                drawWheel = CarWheelArt.Orbital
+                drawWheel = CarWheelArt.GtsCrossSpoke
             };
         }
 

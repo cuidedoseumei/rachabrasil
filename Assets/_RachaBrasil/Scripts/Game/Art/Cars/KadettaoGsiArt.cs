@@ -7,8 +7,8 @@ namespace RachaBrasil.Game
     /// perspectiva: traseira reta com o aerofólio da cor do carro no alto da tampa, vidro traseiro
     /// deitado subindo até o teto comprido, o triângulo preto com aletas na coluna, para-brisa deitado
     /// e o capô longo caindo até os faróis. Do GSi ficam os para-choques da cor do carro com a faixa
-    /// preta, o friso lateral com o letreiro, a saia escura, a tampa do tanque redonda e as rodas
-    /// turbina das fotos. Medidas da ficha: 2,52 m de entre-eixos e 1,39 m de altura; o comprimento
+    /// preta, o friso lateral com o letreiro, a saia escura, a tampa do tanque redonda e as rodas de
+    /// cinco raios da vista de lado. Medidas da ficha: 2,52 m de entre-eixos e 1,39 m de altura; o comprimento
     /// ficou o do traçado, 3,94 m.
     /// </summary>
     internal static class KadettaoGsiArt
@@ -37,7 +37,7 @@ namespace RachaBrasil.Game
                 rearOverhangM = 0.714f,
                 frontOverhangM = 0.71f,
                 drawSide = DrawSide,
-                drawWheel = CarWheelArt.Turbine
+                drawWheel = CarWheelArt.KadettFiveSpoke
             };
         }
 
