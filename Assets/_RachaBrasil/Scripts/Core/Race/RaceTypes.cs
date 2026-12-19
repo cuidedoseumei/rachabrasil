@@ -347,6 +347,23 @@ namespace RachaBrasil.Race
         public const float ProTreeDelaySec = 0.4f;
 
         public const float AiReactionJitterSec = 0.05f;
+        /// <summary>
+        /// Na lanterna não há contagem nem amarelas para pegar o ritmo: a luz acende de surpresa e
+        /// gente de verdade não reage abaixo disso. Vale para o adversário (o jogador já é gente).
+        /// </summary>
+        public const float FlashlightAiMinReactionSec = 0.20f;
+
+        /// <summary>
+        /// Reação sorteada da IA, com o piso da lanterna: os pilotos rápidos caem entre o piso e o piso
+        /// mais a variação; os lentos não mudam. <paramref name="random01"/> é um sorteio entre 0 e 1.
+        /// </summary>
+        public static float AiReaction(float rolled, bool flashlight, double random01)
+        {
+            float reaction = rolled < 0.01f ? 0.01f : rolled;
+            if (!flashlight) return reaction;
+            float floor = FlashlightAiMinReactionSec + AiReactionJitterSec * (float)random01;
+            return reaction < floor ? floor : reaction;
+        }
         /// <summary>Chance de a IA queimar a largada em pista oficial.</summary>
         public const float AiRedLightChance = 0.04f;
         /// <summary>O paraquedas abre sozinho este tempo depois de cruzar a linha (ou de quebrar).</summary>
