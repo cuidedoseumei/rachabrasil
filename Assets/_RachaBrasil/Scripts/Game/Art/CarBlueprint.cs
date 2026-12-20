@@ -284,6 +284,7 @@ namespace RachaBrasil.Game
                 Register(EscortaoXr3Art.Create());
                 Register(MiuraoSagaArt.Create());
                 Register(MonzaoSrArt.Create());
+                Register(SantanaoGlsArt.Create());
                 return byId;
             }
         }

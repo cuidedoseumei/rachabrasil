@@ -1030,6 +1030,47 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Santanão GLS 2000 1988: roda de liga prateada de malha cruzada, dezesseis raios que se abrem em V
+        /// e se cruzam até o aro, o miolo liso com as quatro porcas e a tampa escura com o logo da VW.
+        /// </summary>
+        public static PixelCanvas SantanaCrossLace(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.69f);
+            var silver = new Color32(190, 194, 200, 255);
+            Disc(f, 1f, new Color32(126, 130, 138, 255));
+            Disc(f, f.fine ? 0.95f : 1f, new Color32(212, 216, 222, 255));
+            Disc(f, 0.89f, new Color32(34, 34, 40, 255));
+            if (f.fine)
+            {
+                for (int i = 0; i < 16; i++)
+                {
+                    float a = i * Mathf.PI / 8f;
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        float b = a + side * 0.30f;
+                        f.canvas.Line(Mathf.RoundToInt(f.center + Mathf.Cos(a) * f.rim * 0.34f),
+                            Mathf.RoundToInt(f.center + Mathf.Sin(a) * f.rim * 0.34f),
+                            Mathf.RoundToInt(f.center + Mathf.Cos(b) * f.rim * 0.89f),
+                            Mathf.RoundToInt(f.center + Mathf.Sin(b) * f.rim * 0.89f), silver);
+                    }
+                }
+            }
+            else
+            {
+                for (int i = 0; i < 6; i++) Window(f, 0.36f, 0.88f, i * 1.0472f + 0.15f, i * 1.0472f + 0.90f, 0f, silver);
+            }
+            Disc(f, 0.36f, silver);
+            if (f.fine)
+            {
+                Dots(f, 4, f.rim * 0.25f, f.rim * 0.05f, -Mathf.PI * 0.5f, new Color32(60, 62, 70, 255));
+                Disc(f, 0.15f, new Color32(40, 42, 50, 255));
+                Disc(f, 0.10f, new Color32(150, 154, 162, 255));
+                Disc(f, 0.06f, new Color32(40, 42, 50, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
