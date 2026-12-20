@@ -85,10 +85,17 @@ namespace RachaBrasil.Garage
 
         /// <summary>
         /// Quanto o mapa do preparador rende, no mínimo, do que o motor entrega com o mapa acertado, em
-        /// cada giro do eixo. O 1% que fica é a folga dele: mistura um pouco mais rica e ponto um pouco
-        /// mais atrasado que o limite.
+        /// cada giro do eixo: 96% com o preparador novato, 98% com o experiente. O que fica é a folga
+        /// dele: mistura um pouco mais rica e ponto um pouco mais atrasado que o limite.
         /// </summary>
-        public const float PreparerMapPerformance = 0.99f;
+        public const float PreparerNovatoPerformance = 0.96f;
+        public const float PreparerExperientePerformance = 0.98f;
+
+        /// <summary>Quanto rende o mapa do preparador (novato ou experiente) sobre o mapa acertado.</summary>
+        public static float PreparerPerformance(bool experienced)
+        {
+            return experienced ? PreparerExperientePerformance : PreparerNovatoPerformance;
+        }
 
         /// <summary>Lambda em carga total do mapa padrão gerado: bem rico, para não arriscar o motor.</summary>
         public const float DefaultMapLambda = 0.70f;
@@ -108,8 +115,8 @@ namespace RachaBrasil.Garage
         [Tooltip("Peças, combustível, pressão e corte para os quais o preparador fez o mapa (vazio = mapa não é do preparador).")]
         public string preparerSignature = "";
 
-        [Tooltip("O mapa do preparador é o sem garantia (até 5% de quebra por puxada); falso = com garantia (até 1%).")]
-        public bool preparerNoWarranty;
+        [Tooltip("O mapa do preparador é o do experiente (98% do acertado); falso = do novato (96%).")]
+        public bool preparerExperienced;
 
         [Tooltip("Mapa principal de injeção por rotação: compensação sobre o mapa padrão (%). + = mais rico.")]
         public float[] fuelByRpmPct;
@@ -189,7 +196,7 @@ namespace RachaBrasil.Garage
         {
             generated = true;
             preparerSignature = "";
-            preparerNoWarranty = false;
+            preparerExperienced = false;
             fuelByRpmPct = new float[RpmPoints];
             fuelByBoostPct = new float[BoostPoints];
             ignitionByRpmDeg = new float[RpmPoints];
