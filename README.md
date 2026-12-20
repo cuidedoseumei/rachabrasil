@@ -89,7 +89,7 @@ O que conferir no editor:
   (às vezes parado, com uma peça quebrada). A primeira vaga é sempre um carro de cima que cabe no
   dinheiro inicial. Na oficina, o conserto devolve o tempo "consertado" do anúncio; depois, a preparação
   é a mesma de qualquer carro. A loja troca os carros a cada 3 corridas (`Core/Career/UsedCarLot.cs`).
-- Concessionária › DINHEIRO: loja de dinheiro do jogo por dinheiro de verdade (R$ 10,00 = R$ 100.000 do jogo, até R$ 100,00 = R$ 1.000.000; `MoneyStore`). Quem cobra entra por `IPaymentProvider`: nos builds de teste a compra é de mentira e não cobra; fora deles a aba mostra os pacotes sem vender até um meio de pagamento ser ligado. Cada compra fica gravada no save (`SaveData.purchases`) e o mesmo pagamento nunca rende duas vezes.
+- Concessionária › DINHEIRO: loja de dinheiro do jogo por dinheiro de verdade (R$ 10,00 = R$ 100.000 do jogo, até R$ 100,00 = R$ 1.000.000; `MoneyStore`). Quem cobra entra por `IPaymentProvider`: nos builds de teste a compra é de mentira e não cobra; no Android de loja cobra o Google Play (`GooglePlayPaymentProvider`, Unity IAP 5: só compila com o pacote `com.unity.purchasing` instalado, que ainda não está no `manifest.json`; os produtos consumíveis `dinheiro_100k`, `dinheiro_250k`, `dinheiro_500k` e `dinheiro_1m` precisam existir no Play Console); no computador cobra o Steam (`SteamPaymentProvider`, Steam Inventory Service: só compila com o Steamworks.NET instalado, também fora do `manifest.json`; os itens consumíveis 1001 a 1004 precisam existir no Steamworks com preço); nos outros builds a aba mostra os pacotes sem vender. Cada compra fica gravada no save (`SaveData.purchases`) e o mesmo pagamento nunca rende duas vezes.
 - Oficina: cada peça mostra a diferença de cv, kgfm, tempo e risco **antes** da compra; montar turbina
   grande em motor 1.0 ou subir a pressão com miolo original faz aparecerem os avisos e o risco.
 - Dinamômetro: "Fixar como referência", trocar uma peça e ver as duas curvas.
@@ -207,6 +207,24 @@ Regras para as versões não se misturarem:
   scripts de build. Mac entra do mesmo jeito: mais um script de build, sem mexer no jogo.
 - Gere os builds de todas as plataformas do mesmo commit, e confira o carimbo no menu.
 - O save é de cada aparelho (pasta de dados do jogo); PC e celular não compartilham progresso.
+
+### Builds de loja (Steam e Google Play)
+
+`Assets/_RachaBrasil/Scripts/Editor/StoreBuild.cs`, menus **Racha Brasil › Build de Loja Windows (Steam)** e
+**Build de Loja Android (Google Play)**. Só estes vão para as lojas; build de teste nunca.
+
+- Não levam o símbolo `RB_TEST_BUILD` (que os scripts de build de teste põem): sem ele a compra de mentira
+  não existe no jogo e o save é lacrado com a chave de loja (save de build de teste não abre no jogo de loja).
+- IL2CPP também no Windows (módulo "Windows Build Support (IL2CPP)", gerado num Windows): o código fica
+  bem mais difícil de ler e alterar do que no Mono.
+- A versão é a de Player › Version; o script recusa versão vazia ou começando com "teste".
+- Android sai em `.aab`. Antes: preencher `StoreBuild.AndroidPackageName`, colar a chave de licenciamento do
+  Play Console em `GooglePlayPaymentProvider.LicenseKey` (sem ela a loja de dinheiro não abre) e pôr a chave de
+  lançamento nas variáveis de ambiente `RB_KEYSTORE`, `RB_KEYSTORE_PASS`, `RB_KEY_ALIAS` e `RB_KEY_PASS`
+  (a chave e as senhas ficam fora do Git).
+- Segurança do dinheiro (save lacrado em `SaveSeal`, recibo do Google em `GooglePlayReceipt`, saldo embaralhado
+  na memória em `PlayerProfile.money`): barra edição de arquivo, apps de fraude e editor de memória comuns.
+  Sem servidor não barra quem desmonta o jogo nem quem restaura uma cópia antiga do próprio save.
 
 ### Android
 

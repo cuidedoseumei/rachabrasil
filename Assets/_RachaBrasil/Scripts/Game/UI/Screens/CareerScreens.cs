@@ -342,11 +342,7 @@ namespace RachaBrasil.Game
                 "O dinheiro entra na hora na carreira de " + Profile.playerName + " e serve para carro, peça, conserto e inscrição.",
                 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
 
-            string note = payments.IsTest
-                ? "BUILD DE TESTE: a compra é de mentira, nada é cobrado."
-                : payments.Available
-                    ? "Pagamento em reais, cobrado pela loja do aparelho."
-                    : "A loja de dinheiro abre no lançamento do jogo.";
+            string note = payments.Notice ?? "Pagamento cobrado pela loja do aparelho.";
             Ui.Label(new Rect(area.x, area.yMax - 24f, area.width, 22f), note, 13,
                 payments.IsTest ? UiTheme.Orange : UiTheme.TextDim, TextAnchor.MiddleCenter, false);
 
@@ -377,11 +373,12 @@ namespace RachaBrasil.Game
             Ui.Label(new Rect(x, textTop + (tall ? 34f : 28f), width, 18f), pack.name.ToUpperInvariant() + " · dinheiro do jogo", 12,
                 UiTheme.TextDim, TextAnchor.MiddleLeft, false);
 
-            if (Ui.Button(button, MoneyStore.PriceLabel(pack.priceCents), ButtonKind.Primary, payments.Available, tall ? 20 : 17))
+            string price = payments.PriceLabel(pack);
+            if (Ui.Button(button, price, ButtonKind.Primary, payments.Available, tall ? 20 : 17))
             {
                 MoneyPack chosen = pack;
                 App.Confirm("Comprar " + Money(pack.money) + " do jogo?",
-                    "Custa " + MoneyStore.PriceLabel(pack.priceCents) + " em dinheiro de verdade. O dinheiro do jogo entra na carreira de " +
+                    "Custa " + price + " em dinheiro de verdade. O dinheiro do jogo entra na carreira de " +
                     Profile.playerName + " e não volta a ser real." +
                     (payments.IsTest ? " Neste build de teste nada é cobrado." : ""),
                     "COMPRAR", () => BuyMoney(chosen));
@@ -392,8 +389,7 @@ namespace RachaBrasil.Game
         {
             App.BuyMoneyPack(pack, (ok, error) =>
             {
-                if (ok) App.Toast(Money(pack.money) + " na conta!", UiTheme.Green, 3f);
-                else App.Toast(error, UiTheme.Red, 3.5f);
+                App.Toast(error, ok ? UiTheme.Text : UiTheme.Red, 4f);
             });
         }
 

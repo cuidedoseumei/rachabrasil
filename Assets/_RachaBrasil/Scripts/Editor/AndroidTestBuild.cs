@@ -95,7 +95,8 @@ namespace RachaBrasil.EditorTools
                     locationPathName = Path.Combine(output, ApkName),
                     target = BuildTarget.Android,
                     targetGroup = BuildTargetGroup.Android,
-                    options = BuildOptions.None
+                    options = BuildOptions.None,
+                    extraScriptingDefines = TestBuildSupport.TestDefines
                 };
 
                 BuildSummary summary = BuildPipeline.BuildPlayer(options).summary;

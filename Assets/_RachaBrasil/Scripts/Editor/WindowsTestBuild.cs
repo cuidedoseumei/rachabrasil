@@ -51,7 +51,8 @@ namespace RachaBrasil.EditorTools
                     locationPathName = System.IO.Path.Combine(output, ProductName + ".exe"),
                     target = BuildTarget.StandaloneWindows64,
                     targetGroup = BuildTargetGroup.Standalone,
-                    options = BuildOptions.None
+                    options = BuildOptions.None,
+                    extraScriptingDefines = TestBuildSupport.TestDefines
                 };
 
                 BuildSummary summary = BuildPipeline.BuildPlayer(options).summary;
