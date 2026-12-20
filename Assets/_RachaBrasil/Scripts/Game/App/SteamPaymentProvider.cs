@@ -30,22 +30,13 @@ namespace RachaBrasil.Game
 
         public SteamPaymentProvider()
         {
-            try
-            {
-                started = SteamAPI.Init();
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning("[Racha Brasil] Steam não iniciou: " + e.Message);
-            }
-
+            started = SteamBoot.Start();
             if (!started)
             {
                 notice = "Abra o jogo pelo Steam para usar a loja de dinheiro.";
                 return;
             }
 
-            Application.quitting += SteamAPI.Shutdown;
             resultReady = Callback<SteamInventoryResultReady_t>.Create(OnInventoryResult);
             pricesResult = CallResult<SteamInventoryRequestPricesResult_t>.Create(OnPrices);
             purchaseResult = CallResult<SteamInventoryStartPurchaseResult_t>.Create(OnPurchaseStarted);

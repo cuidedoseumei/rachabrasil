@@ -826,6 +826,96 @@ namespace RachaBrasil.Tests
             }
         }
 
+        private static string TempSaveDirectory()
+        {
+            return Path.Combine(Path.GetTempPath(), "racha_brasil_teste_" + System.Guid.NewGuid().ToString("N"));
+        }
+
+        [Test]
+        public void SaveFile_IsSealed_AndAnEditedFileIsRefused()
+        {
+            string directory = TempSaveDirectory();
+            try
+            {
+                var system = new SaveSystem(directory);
+                var data = new SaveData { career = SaveMapper.ToSaved(BusyProfile()) };
+                data.career.money = 4321;
+                Assert.IsTrue(system.Save(data), system.LastError);
+
+                string text = File.ReadAllText(system.FilePath);
+                Assert.IsTrue(SaveSeal.IsSealed(text));
+                StringAssert.DoesNotContain("money", text, "o arquivo não pode mostrar o dinheiro");
+                StringAssert.DoesNotContain("4321", text);
+                Assert.AreEqual(4321, system.Load().career.money);
+
+                // Um caractere trocado no meio: a assinatura não confere mais.
+                int middle = SaveSeal.Header.Length + (text.Length - SaveSeal.Header.Length) / 2;
+                char swapped = text[middle] == 'A' ? 'B' : 'A';
+                File.WriteAllText(system.FilePath, text.Substring(0, middle) + swapped + text.Substring(middle + 1));
+                File.Delete(system.BackupPath);
+                Assert.IsNull(system.Load());
+
+                // Save em texto aberto escrito à mão: o jogo de loja não lê.
+                File.WriteAllText(system.FilePath, "{\"version\":1,\"career\":{\"started\":true,\"money\":99999999}}");
+                Assert.IsNull(system.Load());
+            }
+            finally
+            {
+                if (Directory.Exists(directory)) Directory.Delete(directory, true);
+            }
+        }
+
+        [Test]
+        public void SaveFile_OfAnotherAccount_IsRefused_AndKeepsItsOwnerWithoutTheStore()
+        {
+            string directory = TempSaveDirectory();
+            try
+            {
+                var mine = new SaveSystem(directory) { Owner = "steam:111" };
+                var data = new SaveData { career = SaveMapper.ToSaved(BusyProfile()) };
+                Assert.IsTrue(mine.Save(data), mine.LastError);
+                Assert.IsNotNull(mine.Load());
+
+                var other = new SaveSystem(directory) { Owner = "steam:222" };
+                Assert.IsNull(other.Load());
+                Assert.IsTrue(other.RefusedForeignSave);
+
+                // Jogo aberto fora do Steam: o save abre, mas continua sendo da conta 111 ao regravar.
+                var offline = new SaveSystem(directory);
+                SaveData loaded = offline.Load();
+                Assert.IsNotNull(loaded);
+                Assert.IsTrue(offline.Save(loaded), offline.LastError);
+                Assert.IsNull(new SaveSystem(directory) { Owner = "steam:222" }.Load());
+                Assert.IsNotNull(new SaveSystem(directory) { Owner = "steam:111" }.Load());
+            }
+            finally
+            {
+                if (Directory.Exists(directory)) Directory.Delete(directory, true);
+            }
+        }
+
+        [Test]
+        public void TestBuildSave_DoesNotOpenInTheStoreGame_AndOnlyTestBuildsReadPlainSaves()
+        {
+            string directory = TempSaveDirectory();
+            try
+            {
+                var test = new SaveSystem(directory) { TestBuild = true };
+                Assert.IsTrue(test.Save(new SaveData { career = SaveMapper.ToSaved(BusyProfile()) }), test.LastError);
+                Assert.IsNotNull(test.Load());
+                Assert.IsNull(new SaveSystem(directory).Load(), "save de build de teste não vale no jogo de loja");
+
+                // Save antigo, de antes do lacre: o build de teste ainda lê.
+                File.Delete(test.BackupPath);
+                File.WriteAllText(test.FilePath, "{\"version\":1,\"career\":{\"started\":true,\"money\":50}}");
+                Assert.AreEqual(50, test.Load().career.money);
+            }
+            finally
+            {
+                if (Directory.Exists(directory)) Directory.Delete(directory, true);
+            }
+        }
+
         [Test]
         public void Save_FromANewerGame_IsRefused()
         {

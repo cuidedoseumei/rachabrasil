@@ -88,6 +88,23 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void PendingPurchasePaysThePackValueNotTheNumberInTheSave()
+        {
+            // Compra "pendente" escrita à mão no save, com valor inventado e com pacote que não existe.
+            var purchases = new List<SavedPurchase>
+            {
+                new SavedPurchase { transactionId = "x1", packId = MoneyStore.Packs[0].id, money = 999999999 },
+                new SavedPurchase { transactionId = "x2", packId = "pacote_inventado", money = 5000000 }
+            };
+            PlayerProfile profile = CareerManager.CreateNewProfile("Teste");
+            int before = profile.money;
+
+            Assert.AreEqual(MoneyStore.Packs[0].money, MoneyStore.GrantPending(purchases, profile));
+            Assert.AreEqual(before + MoneyStore.Packs[0].money, profile.money);
+            Assert.IsFalse(purchases[1].granted);
+        }
+
+        [Test]
         public void TestProviderNeverRepeatsATransaction()
         {
             var provider = new TestPaymentProvider();

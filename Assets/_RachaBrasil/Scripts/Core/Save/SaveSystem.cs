@@ -8,6 +8,9 @@ namespace RachaBrasil.Save
     /// Grava e lê o save em JSON na pasta de dados do aplicativo
     /// (<c>Application.persistentDataPath</c>, informada por quem cria o sistema).
     ///
+    /// O arquivo vai lacrado (<see cref="SaveSeal"/>): cifrado, assinado e com o dono do save
+    /// dentro. Arquivo alterado à mão não abre; save de outra conta é recusado.
+    ///
     /// Gravação segura: escreve em um arquivo temporário, guarda o save anterior como cópia
     /// (<c>.bak</c>) e só então troca. Se o arquivo principal estiver ilegível (o aparelho
     /// desligou no meio da gravação), a leitura usa a cópia.
@@ -22,6 +25,24 @@ namespace RachaBrasil.Save
         public string LastError { get; private set; }
         /// <summary>A última leitura veio da cópia de segurança.</summary>
         public bool LoadedFromBackup { get; private set; }
+        /// <summary>A última leitura achou um save lacrado para outra conta (e não o usou).</summary>
+        public bool RefusedForeignSave { get; private set; }
+
+        /// <summary>
+        /// Dono do save: a conta da loja em que o jogo está aberto ("steam:7656..."), ou vazio quando
+        /// não há conta (Android, jogo aberto fora do Steam). Save de um dono não abre para outro.
+        /// </summary>
+        public string Owner { get; set; }
+
+        /// <summary>
+        /// Build de teste ou editor. Lacra com outra chave (save de teste não abre no jogo de loja,
+        /// nem o contrário) e ainda lê save antigo em texto aberto, de antes do lacre. Num jogo de
+        /// loja, texto aberto seria a porta para editar o dinheiro.
+        /// </summary>
+        public bool TestBuild { get; set; }
+
+        /// <summary>O dono gravado no save que está em uso: fica nele mesmo se a conta não estiver à mão agora.</summary>
+        private string boundOwner;
 
         public SaveSystem(string directory)
         {
@@ -97,7 +118,8 @@ namespace RachaBrasil.Save
             {
                 data.version = SaveData.CurrentVersion;
                 data.savedAtUtc = DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture);
-                string json = ToJson(data);
+                if (!string.IsNullOrEmpty(Owner)) boundOwner = Owner;
+                string json = SaveSeal.Seal(ToJson(data), boundOwner, TestBuild);
 
                 Directory.CreateDirectory(directory);
                 string temp = FilePath + ".tmp";
@@ -119,6 +141,8 @@ namespace RachaBrasil.Save
         {
             LastError = null;
             LoadedFromBackup = false;
+            RefusedForeignSave = false;
+            boundOwner = null;
 
             SaveData data = TryRead(FilePath);
             if (data != null) return data;
@@ -138,8 +162,36 @@ namespace RachaBrasil.Save
             try
             {
                 if (!File.Exists(path)) return null;
-                SaveData data = FromJson(File.ReadAllText(path));
+                string text = File.ReadAllText(path);
+                string json, owner = null;
+                if (SaveSeal.IsSealed(text))
+                {
+                    if (!SaveSeal.TryOpen(text, out json, out owner, TestBuild))
+                    {
+                        LastError = "Save danificado ou alterado.";
+                        return null;
+                    }
+
+                    if (!string.IsNullOrEmpty(owner) && !string.IsNullOrEmpty(Owner) && owner != Owner)
+                    {
+                        RefusedForeignSave = true;
+                        LastError = "Este save pertence a outra conta.";
+                        return null;
+                    }
+                }
+                else if (TestBuild)
+                {
+                    json = text;
+                }
+                else
+                {
+                    LastError = "Save danificado ou alterado.";
+                    return null;
+                }
+
+                SaveData data = FromJson(json);
                 if (data == null) LastError = "Save ilegível ou de uma versão mais nova do jogo.";
+                else boundOwner = owner;
                 return data;
             }
             catch (Exception exception)
@@ -156,6 +208,7 @@ namespace RachaBrasil.Save
             {
                 if (File.Exists(FilePath)) File.Delete(FilePath);
                 if (File.Exists(BackupPath)) File.Delete(BackupPath);
+                boundOwner = null;
             }
             catch (Exception exception)
             {

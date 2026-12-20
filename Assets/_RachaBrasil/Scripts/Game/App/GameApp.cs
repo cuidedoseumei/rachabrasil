@@ -127,7 +127,7 @@ namespace RachaBrasil.Game
             // No celular a tela não apaga no meio da corrida (o jogador fica segundos sem tocar nela).
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Database = GameDatabase.LoadOrCreateDefault();
-            Saves = new SaveSystem(Application.persistentDataPath);
+            Saves = new SaveSystem(Application.persistentDataPath) { TestBuild = IsTestBuild, Owner = SaveOwner.Current() };
             LoadWarnings = new List<string>();
 
             Ui = new Ui();
@@ -738,20 +738,27 @@ namespace RachaBrasil.Game
                 Data.career.lastPlayedUtc = DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture);
         }
 
+        /// <summary>Editor ou build de teste: compra de mentira e save lacrado com a chave de teste.</summary>
+#if UNITY_EDITOR || RB_TEST_BUILD
+        public const bool IsTestBuild = true;
+#else
+        public const bool IsTestBuild = false;
+#endif
+
         // =====================================================================
         //  LOJA DE DINHEIRO
         // =====================================================================
 
         /// <summary>
-        /// Build de teste (versão "teste-...", ver TestBuildSupport) e o editor compram de mentira, sem
-        /// cobrar. No Android de loja quem cobra é o Google Play (com o pacote com.unity.purchasing
+        /// Build de teste (símbolo RB_TEST_BUILD, ver TestBuildSupport) e o editor compram de mentira, sem
+        /// cobrar; a escolha é feita na compilação, e o jogo de loja não leva o código da compra de mentira. No Android de loja quem cobra é o Google Play (com o pacote com.unity.purchasing
         /// instalado); no computador, o Steam (com o Steamworks.NET instalado). Qualquer outro build fica sem vender até ganhar um meio de pagamento de verdade.
         /// </summary>
         private static IPaymentProvider CreatePayments()
         {
-            bool testBuild = Application.isEditor || (Application.version ?? "").StartsWith("teste-", StringComparison.Ordinal);
-            if (testBuild) return new TestPaymentProvider();
-#if RB_UNITY_IAP && UNITY_ANDROID
+#if UNITY_EDITOR || RB_TEST_BUILD
+            return new TestPaymentProvider();
+#elif RB_UNITY_IAP && UNITY_ANDROID
             return new GooglePlayPaymentProvider();
 #elif RB_STEAMWORKS && UNITY_STANDALONE
             return new SteamPaymentProvider();

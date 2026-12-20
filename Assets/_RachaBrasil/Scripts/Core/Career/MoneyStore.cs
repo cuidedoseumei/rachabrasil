@@ -153,7 +153,11 @@ namespace RachaBrasil.Career
             for (int i = 0; i < purchases.Count; i++)
             {
                 SavedPurchase purchase = purchases[i];
-                if (purchase == null || purchase.granted || purchase.money <= 0) continue;
+                if (purchase == null || purchase.granted) continue;
+                // O valor vem do pacote, nunca do número gravado: compra de pacote que não existe não rende.
+                MoneyPack pack = Find(purchase.packId);
+                if (pack == null) continue;
+                purchase.money = pack.money;
                 Grant(purchase, profile);
                 total += purchase.money;
             }
@@ -223,7 +227,12 @@ namespace RachaBrasil.Career
         void Tick();
     }
 
-    /// <summary>Build de teste: a compra dá certo na hora e não cobra nada.</summary>
+#if UNITY_EDITOR || RB_TEST_BUILD
+    /// <summary>
+    /// Build de teste: a compra dá certo na hora e não cobra nada. Só é compilado no editor e nos
+    /// builds de teste (símbolo RB_TEST_BUILD, posto pelos scripts de build de teste): no jogo de
+    /// loja este código nem existe, então não há como ligá-lo mexendo nos arquivos do jogo.
+    /// </summary>
     public sealed class TestPaymentProvider : IPaymentProvider
     {
         public bool Available
@@ -260,6 +269,8 @@ namespace RachaBrasil.Career
             });
         }
     }
+
+#endif
 
     /// <summary>Build sem meio de pagamento ligado: não vende.</summary>
     public sealed class UnavailablePaymentProvider : IPaymentProvider
