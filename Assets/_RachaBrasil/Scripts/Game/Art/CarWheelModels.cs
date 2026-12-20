@@ -1458,6 +1458,42 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Focão II 2009: roda de liga prateada de aro 16 com sete pares de raios retos, as janelas escuras
+        /// entre os pares, o miolo com as cinco porcas e a calota azul com a oval da Ford.
+        /// </summary>
+        public static PixelCanvas FocusSevenTwin(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.70f);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.94f : 1f, Hole);
+            int pairs = 7;
+            float step = 2f * Mathf.PI / pairs;
+            for (int i = 0; i < pairs; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                if (f.fine)
+                {
+                    Tapered(f, 0.28f, 0.95f, a - 0.17f, a - 0.015f, a - 0.23f, a - 0.025f, FaceSilver);
+                    Tapered(f, 0.28f, 0.95f, a + 0.015f, a + 0.17f, a + 0.025f, a + 0.23f, FaceSilver);
+                }
+                else
+                {
+                    Tapered(f, 0.28f, 0.95f, a - 0.17f, a + 0.17f, a - 0.23f, a + 0.23f, FaceSilver);
+                }
+            }
+            Disc(f, 0.32f, FaceSilver);
+            if (f.fine)
+            {
+                Dots(f, 5, f.rim * 0.21f, f.rim * 0.04f, -Mathf.PI * 0.5f, NutGrey);
+                Disc(f, 0.12f, new Color32(32, 62, 140, 255));
+                f.canvas.FillRect(Mathf.FloorToInt(f.center - f.rim * 0.07f), Mathf.FloorToInt(f.center),
+                    Mathf.Max(2, Mathf.RoundToInt(f.rim * 0.14f)), Mathf.Max(1, Mathf.RoundToInt(f.k)),
+                    new Color32(190, 200, 220, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
