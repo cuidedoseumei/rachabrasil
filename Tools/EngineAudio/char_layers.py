@@ -789,6 +789,10 @@ CHARS["monzao_sr"] = like("kadettao_gsi", variants={"original": {
 CHARS["monzao_classic"] = like("kadettao_gsi")
 CHARS["vectrao_gsi"] = like("calibrao_16v")
 CHARS["astrinha_gsi"] = like("astrao_gsi")
+# Duratec 2.0 do Focus: corrente no comando, tuchos mecânicos de pastilha (tique um pouco mais
+# presente que o do Corolla), injeção multiponto, ventoinha elétrica.
+CHARS["focao_glx"] = like("corollao_xei", variants={"original": {
+    "valves": {"db": (-37, -39, -41), "tone": (2400, 4400)}}})
 # Fiat 1.6 16V do Palio: DOHC por correia, tuchos hidráulicos, injeção, ventoinha elétrica.
 CHARS["paliozinho_16v"] = like("corsinha_gsi")
 CHARS["paratizona_gti"] = like("golzera_bola_gti")

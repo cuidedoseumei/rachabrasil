@@ -20,6 +20,7 @@ namespace RachaBrasil.Tests
         public void VirtusUsesTheLoopsOfTheUpWithTheSameEngine()
         {
             Assert.AreEqual("upzinho_tsi", RecordedEngineSound.LoopCarId("virtusao_tsi"));
+            Assert.AreEqual("focao_glx", RecordedEngineSound.LoopCarId("focao_dois"));
             Assert.AreEqual("civiczao_si", RecordedEngineSound.LoopCarId("civiczao_si"));
             Assert.AreEqual(RecordedEngineSound.ResourcePath("upzinho_tsi", EngineSoundVariant.Original, 1, true),
                 RecordedEngineSound.ResourcePath("virtusao_tsi", EngineSoundVariant.Original, 1, true));

@@ -58,11 +58,14 @@ namespace RachaBrasil.Audio
 
         /// <summary>
         /// De que carro saem os laços: carro com o mesmo motor de outro usa os laços dele, sem
-        /// repetir os arquivos. O Virtusão TSI tem o mesmo 1.0 TSI do Upzinho.
+        /// repetir os arquivos. O Virtusão TSI tem o mesmo 1.0 TSI do Upzinho, e o Focão II o mesmo
+        /// Duratec 2.0 do Focão.
         /// </summary>
         public static string LoopCarId(string carId)
         {
-            return carId == "virtusao_tsi" ? "upzinho_tsi" : carId;
+            if (carId == "virtusao_tsi") return "upzinho_tsi";
+            if (carId == "focao_dois") return "focao_glx";
+            return carId;
         }
 
         /// <summary>
