@@ -1071,6 +1071,36 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Opalão Diplomata SE 1988: roda de liga prateada de vinte raios largos com as frestas escuras,
+        /// a borda polida, o miolo liso com as cinco porcas e a gravata da Chevrolet no meio.
+        /// </summary>
+        public static PixelCanvas DiplomataTwenty(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.695f);
+            var silver = new Color32(186, 190, 196, 255);
+            Disc(f, 1f, new Color32(124, 128, 136, 255));
+            Disc(f, f.fine ? 0.95f : 1f, new Color32(212, 216, 222, 255));
+            Disc(f, 0.90f, silver);
+            int spokes = f.fine ? 20 : 8;
+            float step = 2f * Mathf.PI / spokes;
+            float half = f.fine ? 0.045f : 0.16f;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = -Mathf.PI * 0.5f + (i + 0.5f) * step;
+                Window(f, 0.42f, 0.88f, a - half, a + half, 0f, Hole);
+            }
+            Disc(f, 0.42f, silver);
+            if (f.fine)
+            {
+                Ring(f, 0.42f, new Color32(140, 144, 152, 255));
+                Dots(f, 5, f.rim * 0.28f, f.rim * 0.055f, -Mathf.PI * 0.5f, new Color32(50, 52, 58, 255));
+                f.canvas.FillRect(Mathf.FloorToInt(f.center - f.rim * 0.11f), Mathf.FloorToInt(f.center), Mathf.Max(2, Mathf.RoundToInt(f.rim * 0.22f)),
+                    Mathf.Max(1, Mathf.RoundToInt(f.k)), new Color32(110, 114, 122, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
