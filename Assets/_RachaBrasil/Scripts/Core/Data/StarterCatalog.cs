@@ -548,7 +548,8 @@ namespace RachaBrasil.Data
             "beeme_m_tres",
             "audizao_rs_tres",
             "porschao_nove_onze_turbo",
-            "godzilla_gt_erre"
+            "godzilla_gt_erre",
+            "focao_glx"
         };
 
         private static void Look(List<CarData> cars, string id, CarBodyStyle style, float r, float g, float b)
