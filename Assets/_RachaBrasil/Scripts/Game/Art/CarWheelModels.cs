@@ -1340,6 +1340,44 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Golfão GTI 2003: roda de liga prateada de raios cruzados, dez raios que se abrem em Y no meio e
+        /// encontram os vizinhos perto do aro formando a trama fina de janelas, o miolo com cinco porcas e a
+        /// tampa da VW.
+        /// </summary>
+        public static PixelCanvas GolfGtiCross(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.70f);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.93f : 1f, FaceSilver);
+            if (f.fine)
+            {
+                Disc(f, 0.88f, Hole);
+                int groups = 10;
+                float step = 2f * Mathf.PI / groups;
+                float w = Mathf.Max(0.8f, f.rim * 0.042f);
+                for (int i = 0; i < groups; i++)
+                {
+                    float a = i * step - Mathf.PI * 0.5f;
+                    Bar(f, 0.33f, a, 0.58f, a, w * 1.2f, FaceSilver);
+                    Bar(f, 0.58f, a, 0.90f, a - 0.22f, w, FaceSilver);
+                    Bar(f, 0.58f, a, 0.90f, a + 0.22f, w, FaceSilver);
+                }
+            }
+            else
+            {
+                for (int i = 0; i < 6; i++) Window(f, 0.36f, 0.88f, i * 1.0472f + 0.25f, i * 1.0472f + 0.80f, 0f, Hole);
+            }
+            Disc(f, 0.35f, new Color32(206, 210, 216, 255));
+            if (f.fine)
+            {
+                Dots(f, 5, f.rim * 0.23f, f.rim * 0.04f, -Mathf.PI * 0.5f, NutGrey);
+                Disc(f, 0.12f, new Color32(150, 154, 162, 255));
+                Disc(f, 0.08f, new Color32(60, 64, 74, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
