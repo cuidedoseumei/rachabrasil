@@ -16,17 +16,36 @@ namespace RachaBrasil.Game
     /// O dinheiro só é entregue quando a loja apresenta o pedido pago; o pedido só é fechado
     /// (consumido) depois que o jogo gravou a compra. Se o jogo fechar no meio, a loja reapresenta o
     /// pedido na abertura seguinte e a entrega acontece aí, sem cobrar de novo.
+    ///
+    /// Antes de entregar, o recibo é conferido com a chave pública do aplicativo
+    /// (<see cref="LicenseKey"/>, ver <see cref="GooglePlayReceipt"/>): compra respondida por
+    /// aplicativo de fraude não tem a assinatura do Google e é recusada. Sem a chave preenchida a
+    /// loja não abre.
     /// </summary>
     public sealed class GooglePlayPaymentProvider : IPaymentProvider
     {
+        /// <summary>
+        /// Chave pública de licenciamento do aplicativo: Play Console → Monetização → Configuração de
+        /// monetização → Licenciamento (o texto longo em base64). Não é segredo; colar aqui antes do
+        /// primeiro build de loja.
+        /// </summary>
+        public static readonly string LicenseKey = "";
+
+
         private StoreController store;
         private bool ready;
         private string notice = "Conectando à loja...";
-        private MoneyPack waitingPack;
         private Action<PaymentResult> waiting;
 
         public GooglePlayPaymentProvider()
         {
+            if (string.IsNullOrEmpty(LicenseKey))
+            {
+                notice = "A loja de dinheiro ainda não foi configurada nesta versão.";
+                Debug.LogWarning("[Racha Brasil] Loja de dinheiro fechada: falta a chave de licenciamento do Google Play.");
+                return;
+            }
+
             Connect();
         }
 
@@ -118,38 +137,37 @@ namespace RachaBrasil.Game
                 return;
             }
 
-            waitingPack = pack;
             waiting = done;
             store.PurchaseProduct(pack.productId);
         }
 
         private void OnPurchasePending(PendingOrder order)
         {
-            string transactionId = order.Info != null ? order.Info.TransactionID : null;
-            IReadOnlyList<CartItem> items = order.CartOrdered.Items();
-            bool delivered = !string.IsNullOrEmpty(transactionId) && items.Count > 0;
-            bool hasWaitingPack = false;
-            int unit = 0;
-            for (int i = 0; delivered && i < items.Count; i++)
+            // Tudo o que vale vem dos dados assinados pelo Google (produto, quantidade, identificação),
+            // não do que o pedido diz por fora.
+            string error;
+            GooglePlayPurchase purchase = GooglePlayReceipt.Validate(order.Info != null ? order.Info.Receipt : null,
+                LicenseKey, Application.identifier, out error);
+            MoneyPack pack = purchase != null ? MoneyStore.FindByProduct(purchase.productId) : null;
+            if (pack == null)
             {
-                MoneyPack pack = MoneyStore.FindByProduct(items[i].Product.definition.id);
-                if (pack == null) continue;
-                if (pack == waitingPack) hasWaitingPack = true;
-                for (int q = 0; q < Mathf.Max(1, items[i].Quantity); q++)
-                {
-                    string id = unit == 0 ? transactionId : transactionId + "#" + unit;
-                    unit++;
-                    if (Deliver == null || !Deliver(pack, id)) delivered = false;
-                }
+                // Não fecha o pedido: se era um pagamento de verdade, o Google devolve o dinheiro sozinho.
+                Debug.LogWarning("[Racha Brasil] Compra recusada: " + (error ?? "produto desconhecido"));
+                Finish(new PaymentResult { success = false, error = "A loja não confirmou o pagamento. Nada foi entregue." });
+                return;
             }
+
+            bool delivered = true;
+            for (int unit = 0; unit < purchase.Units; unit++)
+                if (Deliver == null || !Deliver(pack, GooglePlayReceipt.TransactionId(purchase, unit))) delivered = false;
 
             // Só fecha o pedido na loja com o dinheiro gravado: sem isso ele volta na próxima abertura.
             if (delivered) store.ConfirmPurchase(order);
-            if (hasWaitingPack)
+            if (waiting != null)
                 Finish(new PaymentResult
                 {
                     success = delivered,
-                    transactionId = transactionId,
+                    transactionId = GooglePlayReceipt.TransactionId(purchase, 0),
                     error = delivered ? null : "O pagamento foi feito, mas a entrega falhou. O dinheiro entra na próxima vez que abrir o jogo."
                 });
         }
@@ -170,7 +188,6 @@ namespace RachaBrasil.Game
         {
             Action<PaymentResult> done = waiting;
             waiting = null;
-            waitingPack = null;
             if (done != null) done(result);
         }
     }

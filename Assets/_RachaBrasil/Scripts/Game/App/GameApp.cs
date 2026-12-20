@@ -721,13 +721,16 @@ namespace RachaBrasil.Game
             dirtySince = Time.unscaledTime;
         }
 
-        public void SaveNow()
+        /// <summary>Grava o save agora. Falso se o disco não aceitou (cheio, sem permissão).</summary>
+        public bool SaveNow()
         {
             dirty = false;
             StoreActiveCareer();
             Data.sandboxCars.Clear();
             foreach (CarBuild build in sandboxCars.Values) Data.sandboxCars.Add(SaveMapper.ToSaved(build));
-            if (!Saves.Save(Data)) Debug.LogWarning("[Racha Brasil] Não foi possível gravar o save: " + Saves.LastError);
+            if (Saves.Save(Data)) return true;
+            Debug.LogWarning("[Racha Brasil] Não foi possível gravar o save: " + Saves.LastError);
+            return false;
         }
 
         /// <summary>Passa a carreira em uso para o save em memória (ainda sem gravar no disco).</summary>
@@ -767,14 +770,26 @@ namespace RachaBrasil.Game
 #endif
         }
 
-        /// <summary>Põe no save um pagamento confirmado. Verdadeiro também quando ele já estava registrado.</summary>
+        /// <summary>
+        /// Põe no save um pagamento confirmado. Verdadeiro também quando ele já estava registrado.
+        /// Só é verdadeiro com o save gravado no disco: é com essa resposta que a loja fecha o pedido,
+        /// e pedido fechado sem gravar seria dinheiro pago e perdido. Se a gravação falha, a entrega é
+        /// desfeita e a loja reapresenta o pagamento na próxima abertura.
+        /// </summary>
         private bool DeliverMoneyPack(MoneyPack pack, string transactionId)
         {
             if (pack == null || string.IsNullOrEmpty(transactionId)) return false;
             if (MoneyStore.WasRecorded(Data.purchases, transactionId)) return true;
             string now = DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture);
             if (!MoneyStore.Record(Data.purchases, Profile, pack, transactionId, Payments.IsTest, now)) return false;
-            SaveNow();
+            if (!SaveNow())
+            {
+                MoneyStore.Undo(Data.purchases, Profile, transactionId);
+                Toast("Não deu para gravar a compra (confira o espaço do aparelho). O dinheiro entra na próxima vez que abrir o jogo.",
+                    UiTheme.Red, 6f);
+                return false;
+            }
+
             Toast(Profile != null
                 ? EconomyRules.Money(pack.money) + " na conta!"
                 : "Compra recebida: o dinheiro entra na próxima carreira que você abrir.", UiTheme.Green, 4f);
@@ -854,12 +869,37 @@ namespace RachaBrasil.Game
             if (CareerSlots.DeleteShelved(Data, index)) SaveNow();
         }
 
-        /// <summary>Apaga o save e volta o jogo ao estado de recém-instalado.</summary>
+        /// <summary>
+        /// Apaga o save e volta o jogo ao estado de recém-instalado. Só a lista de compras fica: a
+        /// compra paga que ainda não entrou em nenhuma carreira continua valendo para a próxima, e
+        /// pagamento já entregue não é entregue de novo.
+        /// </summary>
         public void DeleteAllData()
         {
+            List<SavedPurchase> purchases = Data != null ? Data.purchases : null;
             Saves.Delete();
             dirty = false;
             LoadGame();
+            if (purchases == null || purchases.Count == 0) return;
+            Data.purchases = purchases;
+            SaveNow();
+        }
+
+        /// <summary>Dinheiro comprado com dinheiro de verdade que entrou na carreira (-1 = a em uso; senão, a guardada nessa posição).</summary>
+        public int BoughtMoneyIn(int shelvedIndex)
+        {
+            if (shelvedIndex < 0) return Profile != null ? Profile.stats.moneyBought : 0;
+            if (shelvedIndex >= Data.shelvedCareers.Count) return 0;
+            SavedCareer career = Data.shelvedCareers[shelvedIndex];
+            return career != null && career.stats != null ? career.stats.moneyBought : 0;
+        }
+
+        /// <summary>Dinheiro comprado que já entrou em alguma carreira do save (é o que se perde ao apagar tudo).</summary>
+        public int BoughtMoneyInAllCareers()
+        {
+            int total = BoughtMoneyIn(-1);
+            for (int i = 0; i < Data.shelvedCareers.Count; i++) total += BoughtMoneyIn(i);
+            return total;
         }
 
         private void OnApplicationPause(bool paused)

@@ -459,8 +459,16 @@ namespace RachaBrasil.Game
         {
             App.Confirm("Apagar a carreira de " + row.name + "?",
                 "Dinheiro, garagem e progresso dessa carreira serão apagados. As outras carreiras, o modo livre e as opções ficam. " +
-                "Não dá para desfazer.",
+                BoughtMoneyWarning(App.BoughtMoneyIn(row.index)) + "Não dá para desfazer.",
                 "APAGAR CARREIRA", () => Delete(row), ButtonKind.Danger);
+        }
+
+        /// <summary>Aviso para a confirmação de apagar: o dinheiro comprado com dinheiro de verdade vai junto.</summary>
+        public static string BoughtMoneyWarning(int boughtMoney)
+        {
+            return boughtMoney > 0
+                ? "ATENÇÃO: " + RachaBrasil.Career.EconomyRules.Money(boughtMoney) + " do jogo foram comprados com dinheiro de verdade e vão junto, sem reembolso. "
+                : "";
         }
 
         private void Delete(Row row)
@@ -561,7 +569,8 @@ namespace RachaBrasil.Game
             if (Ui.Button(new Rect(w - 220f, y + 13f, 210f, 44f), "APAGAR SAVE", ButtonKind.Danger, icon: UiIcon.Trash))
             {
                 App.Confirm("Apagar o save?",
-                    "Todas as carreiras, garagens, carros do modo livre, fantasmas e opções serão apagados. Não dá para desfazer.",
+                    "Todas as carreiras, garagens, carros do modo livre, fantasmas e opções serão apagados. " +
+                    CareersScreen.BoughtMoneyWarning(App.BoughtMoneyInAllCareers()) + "Não dá para desfazer.",
                     "APAGAR TUDO", Wipe, ButtonKind.Danger);
             }
 

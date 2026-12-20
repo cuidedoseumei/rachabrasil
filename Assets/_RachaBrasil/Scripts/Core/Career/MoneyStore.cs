@@ -145,6 +145,20 @@ namespace RachaBrasil.Career
             return true;
         }
 
+        /// <summary>
+        /// Desfaz um <see cref="Record"/> que não chegou a ser gravado no disco: tira a compra da
+        /// lista e o dinheiro da carreira que o recebeu. A loja reapresenta o pagamento depois.
+        /// </summary>
+        public static void Undo(List<SavedPurchase> purchases, PlayerProfile profile, string transactionId)
+        {
+            SavedPurchase purchase = Find(purchases, transactionId);
+            if (purchase == null) return;
+            purchases.Remove(purchase);
+            if (!purchase.granted || profile == null) return;
+            profile.money = Math.Max(0, profile.money - purchase.money);
+            profile.stats.moneyBought = Math.Max(0, profile.stats.moneyBought - purchase.money);
+        }
+
         /// <summary>Entrega à carreira as compras pagas que ainda não entraram em nenhuma. Retorna o total entregue.</summary>
         public static int GrantPending(List<SavedPurchase> purchases, PlayerProfile profile)
         {

@@ -105,6 +105,25 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void UndoneDeliveryLeavesNothingBehind_AndCanBeDeliveredAgain()
+        {
+            // A gravação no disco falhou depois da entrega: desfaz, e a loja reapresenta o pagamento.
+            PlayerProfile profile = CareerManager.CreateNewProfile("Teste");
+            var purchases = new List<SavedPurchase>();
+            MoneyPack pack = MoneyStore.Packs[2];
+            int before = profile.money;
+
+            Assert.IsTrue(MoneyStore.Record(purchases, profile, pack, "t9", false, null));
+            MoneyStore.Undo(purchases, profile, "t9");
+            Assert.AreEqual(before, profile.money);
+            Assert.AreEqual(0, profile.stats.moneyBought);
+            Assert.AreEqual(0, purchases.Count);
+
+            Assert.IsTrue(MoneyStore.Record(purchases, profile, pack, "t9", false, null));
+            Assert.AreEqual(before + pack.money, profile.money);
+        }
+
+        [Test]
         public void TestProviderNeverRepeatsATransaction()
         {
             var provider = new TestPaymentProvider();

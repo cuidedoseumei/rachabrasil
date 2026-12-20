@@ -858,6 +858,8 @@ namespace RachaBrasil.Tests
                 // Save em texto aberto escrito à mão: o jogo de loja não lê.
                 File.WriteAllText(system.FilePath, "{\"version\":1,\"career\":{\"started\":true,\"money\":99999999}}");
                 Assert.IsNull(system.Load());
+                // O arquivo que não abriu fica guardado: o jogo vai gravar por cima do principal.
+                StringAssert.Contains("99999999", File.ReadAllText(system.UnreadablePath));
             }
             finally
             {

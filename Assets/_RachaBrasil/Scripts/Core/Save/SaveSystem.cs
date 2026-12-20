@@ -59,6 +59,12 @@ namespace RachaBrasil.Save
             get { return FilePath + ".bak"; }
         }
 
+        /// <summary>Onde fica guardado o último save que o jogo não conseguiu ler (ver <see cref="Load"/>).</summary>
+        public string UnreadablePath
+        {
+            get { return FilePath + ".ilegivel"; }
+        }
+
         public bool Exists
         {
             get { return File.Exists(FilePath) || File.Exists(BackupPath); }
@@ -136,7 +142,11 @@ namespace RachaBrasil.Save
             }
         }
 
-        /// <summary>Lê o save. Retorna null se não existe ou se nem a cópia pôde ser lida.</summary>
+        /// <summary>
+        /// Lê o save. Retorna null se não existe ou se nem a cópia pôde ser lida; nesse caso o
+        /// arquivo que não abriu fica guardado em <see cref="UnreadablePath"/>, porque o jogo vai
+        /// recomeçar do zero e gravar por cima (e ali pode haver dinheiro comprado a recuperar).
+        /// </summary>
         public SaveData Load()
         {
             LastError = null;
@@ -154,6 +164,18 @@ namespace RachaBrasil.Save
                 return data;
             }
 
+            string loadError = LastError;
+            try
+            {
+                if (File.Exists(FilePath)) File.Copy(FilePath, UnreadablePath, true);
+                else if (File.Exists(BackupPath)) File.Copy(BackupPath, UnreadablePath, true);
+            }
+            catch (Exception)
+            {
+                // Sem espaço ou sem permissão: segue sem a cópia.
+            }
+
+            LastError = loadError;
             return null;
         }
 
