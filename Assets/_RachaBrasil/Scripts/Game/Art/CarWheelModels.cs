@@ -1253,6 +1253,32 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Pointerzão GTI 1994: roda de liga prateada de cinco raios largos com as janelas em triângulo de borda
+        /// curva, as quatro porcas e a calota escura com o VW.
+        /// </summary>
+        public static PixelCanvas PointerGtiFive(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.69f);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.94f : 1f, FaceSilver);
+            int spokes = f.fine ? 5 : 3;
+            float step = 2f * Mathf.PI / spokes;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Tapered(f, 0.42f, 0.88f, a + 0.62f, a + step - 0.58f, a + 0.30f, a + step - 0.26f, Hole);
+            }
+            Disc(f, 0.34f, new Color32(206, 210, 216, 255));
+            if (f.fine)
+            {
+                Dots(f, 4, f.rim * 0.23f, f.rim * 0.05f, -Mathf.PI * 0.5f, NutGrey);
+                Disc(f, 0.13f, new Color32(60, 62, 70, 255));
+                Disc(f, 0.08f, new Color32(176, 180, 188, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
