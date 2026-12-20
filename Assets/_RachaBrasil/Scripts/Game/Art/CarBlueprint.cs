@@ -292,6 +292,7 @@ namespace RachaBrasil.Game
                 Register(UninhoTurboArt.Create());
                 Register(VectraoGsiArt.Create());
                 Register(PointerzaoGtiArt.Create());
+                Register(PaliozinhoArt.Create());
                 return byId;
             }
         }

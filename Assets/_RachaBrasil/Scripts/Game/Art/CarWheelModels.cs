@@ -1279,6 +1279,40 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Paliozinho 16V 1997: roda de liga prateada com oito pares de raios finos em V que se abrem para a
+        /// borda, as quatro porcas e a calota azul da Fiat.
+        /// </summary>
+        public static PixelCanvas PalioEightPair(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.678f);
+            var silver = new Color32(196, 200, 206, 255);
+            Disc(f, 1f, new Color32(126, 130, 138, 255));
+            Disc(f, f.fine ? 0.95f : 1f, new Color32(214, 218, 224, 255));
+            Disc(f, 0.90f, new Color32(34, 34, 40, 255));
+            for (int i = 0; i < 8; i++)
+            {
+                float c = -Mathf.PI * 0.5f + i * Mathf.PI * 0.25f;
+                if (f.fine)
+                {
+                    Window(f, 0.36f, 0.91f, c + 0.09f, c + 0.24f, -0.10f, silver);
+                    Window(f, 0.36f, 0.91f, c - 0.24f, c - 0.09f, 0.10f, silver);
+                }
+                else
+                {
+                    Window(f, 0.36f, 0.91f, c - 0.20f, c + 0.20f, 0f, silver);
+                }
+            }
+            Disc(f, 0.38f, silver);
+            if (f.fine)
+            {
+                Ring(f, 0.38f, new Color32(150, 154, 162, 255));
+                Dots(f, 4, f.rim * 0.25f, f.rim * 0.055f, -Mathf.PI * 0.5f, new Color32(56, 58, 66, 255));
+                Disc(f, 0.12f, new Color32(40, 64, 130, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
