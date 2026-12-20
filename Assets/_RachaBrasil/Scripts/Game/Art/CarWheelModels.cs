@@ -1313,6 +1313,33 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Astrinha GSi 2003: roda de liga prateada aro 16 de cinco raios finos, um pouco torcidos, com as
+        /// janelas grandes em triângulo, as quatro porcas e a calota com a gravata da Chevrolet.
+        /// </summary>
+        public static PixelCanvas AstraGsiFive(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.725f);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.94f : 1f, FaceSilver);
+            int spokes = f.fine ? 5 : 3;
+            float step = 2f * Mathf.PI / spokes;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Tapered(f, 0.36f, 0.89f, a + 0.54f, a + step - 0.54f, a + 0.24f, a + step - 0.16f, Hole);
+            }
+            Disc(f, 0.30f, new Color32(206, 210, 216, 255));
+            if (f.fine)
+            {
+                Dots(f, 4, f.rim * 0.20f, f.rim * 0.045f, Mathf.PI * 0.25f, NutGrey);
+                Disc(f, 0.11f, new Color32(176, 180, 188, 255));
+                f.canvas.FillRect(Mathf.FloorToInt(f.center - f.rim * 0.08f), Mathf.FloorToInt(f.center), Mathf.Max(2, Mathf.RoundToInt(f.rim * 0.16f)),
+                    Mathf.Max(1, Mathf.RoundToInt(f.k)), new Color32(140, 144, 152, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);

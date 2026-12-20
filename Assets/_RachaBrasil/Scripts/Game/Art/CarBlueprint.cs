@@ -294,6 +294,7 @@ namespace RachaBrasil.Game
                 Register(PointerzaoGtiArt.Create());
                 Register(PaliozinhoArt.Create());
                 Register(ParatizonaGtiArt.Create());
+                Register(AstrinhaGsiArt.Create());
                 return byId;
             }
         }
