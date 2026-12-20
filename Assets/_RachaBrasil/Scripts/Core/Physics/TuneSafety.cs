@@ -36,7 +36,7 @@ namespace RachaBrasil.Physics
         /// <summary>Segundos de multa por margem estourada inteira (o dobro do limite = 1 margem).</summary>
         public const float PenaltySec = 10f;
 
-        // Limite de risco de quem está acertando agora (o preparador com ou sem garantia); 0 = o padrão.
+        // Limite de risco de quem está acertando agora (o preparador); 0 = o padrão.
         [System.ThreadStatic] private static float riskLimit;
         [System.ThreadStatic] private static bool riskLimitCombined;
 
