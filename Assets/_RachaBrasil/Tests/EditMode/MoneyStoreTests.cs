@@ -22,6 +22,7 @@ namespace RachaBrasil.Tests
                 Assert.AreEqual(packs[i].priceCents / 100 * MoneyStore.MoneyPerReal, packs[i].money);
                 Assert.AreSame(packs[i], MoneyStore.Find(packs[i].id));
                 Assert.AreSame(packs[i], MoneyStore.FindByProduct(packs[i].productId));
+                Assert.AreSame(packs[i], MoneyStore.FindBySteamItem(packs[i].steamItemDef));
                 StringAssert.IsMatch("^[a-z0-9_.]+$", packs[i].productId, "o Play Console só aceita minúsculas, número, _ e .");
                 if (i > 0) Assert.Greater(packs[i].priceCents, packs[i - 1].priceCents);
             }

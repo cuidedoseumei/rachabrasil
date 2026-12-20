@@ -389,8 +389,7 @@ namespace RachaBrasil.Game
         {
             App.BuyMoneyPack(pack, (ok, error) =>
             {
-                if (ok) App.Toast(Money(pack.money) + " na conta!", UiTheme.Green, 3f);
-                else App.Toast(error, UiTheme.Red, 3.5f);
+                App.Toast(error, ok ? UiTheme.Text : UiTheme.Red, 4f);
             });
         }
 

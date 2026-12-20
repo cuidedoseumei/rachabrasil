@@ -20,6 +20,9 @@ namespace RachaBrasil.Career
 
         /// <summary>Preço em centavos de real.</summary>
         public int priceCents;
+
+        /// <summary>Número do item no Steam Inventory (itemdefid), onde o pacote é um item consumível à venda.</summary>
+        public int steamItemDef;
     }
 
     /// <summary>Uma compra de pacote, gravada no save para o mesmo pagamento nunca render duas vezes.</summary>
@@ -52,10 +55,10 @@ namespace RachaBrasil.Career
 
         private static readonly MoneyPack[] packs =
         {
-            Pack("dinheiro_100k", "Troco do racha", 10),
-            Pack("dinheiro_250k", "Caixa da oficina", 25),
-            Pack("dinheiro_500k", "Patrocínio", 50),
-            Pack("dinheiro_1m", "Mala cheia", 100)
+            Pack("dinheiro_100k", "Troco do racha", 10, 1001),
+            Pack("dinheiro_250k", "Caixa da oficina", 25, 1002),
+            Pack("dinheiro_500k", "Patrocínio", 50, 1003),
+            Pack("dinheiro_1m", "Mala cheia", 100, 1004)
         };
 
         public static IReadOnlyList<MoneyPack> Packs
@@ -63,7 +66,7 @@ namespace RachaBrasil.Career
             get { return packs; }
         }
 
-        private static MoneyPack Pack(string id, string name, int priceReais)
+        private static MoneyPack Pack(string id, string name, int priceReais, int steamItemDef)
         {
             return new MoneyPack
             {
@@ -71,7 +74,8 @@ namespace RachaBrasil.Career
                 productId = id,
                 name = name,
                 money = priceReais * MoneyPerReal,
-                priceCents = priceReais * 100
+                priceCents = priceReais * 100,
+                steamItemDef = steamItemDef
             };
         }
 
@@ -79,6 +83,13 @@ namespace RachaBrasil.Career
         {
             for (int i = 0; i < packs.Length; i++)
                 if (packs[i].id == id) return packs[i];
+            return null;
+        }
+
+        public static MoneyPack FindBySteamItem(int steamItemDef)
+        {
+            for (int i = 0; i < packs.Length; i++)
+                if (packs[i].steamItemDef == steamItemDef) return packs[i];
             return null;
         }
 
@@ -163,6 +174,12 @@ namespace RachaBrasil.Career
     {
         public bool success;
 
+        /// <summary>
+        /// A compra foi aberta mas o pagamento se conclui fora do jogo (janela do Steam): não é erro,
+        /// e o dinheiro entra por <see cref="IPaymentProvider.Deliver"/> quando a loja confirmar.
+        /// </summary>
+        public bool pending;
+
         /// <summary>Identificação única do pagamento, dada por quem cobrou.</summary>
         public string transactionId;
 
@@ -198,6 +215,12 @@ namespace RachaBrasil.Career
 
         /// <summary><paramref name="done"/> só avisa a tela; quem põe o dinheiro é <see cref="Deliver"/>.</summary>
         void Purchase(MoneyPack pack, Action<PaymentResult> done);
+    }
+
+    /// <summary>Provedor que precisa rodar a cada quadro (o Steam entrega as respostas assim).</summary>
+    public interface IPaymentTicker
+    {
+        void Tick();
     }
 
     /// <summary>Build de teste: a compra dá certo na hora e não cobra nada.</summary>

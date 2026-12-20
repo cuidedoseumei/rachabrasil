@@ -312,6 +312,8 @@ namespace RachaBrasil.Game
         private void Update()
         {
             FlushNavigation();
+            var paymentTicker = Payments as IPaymentTicker;
+            if (paymentTicker != null) paymentTicker.Tick();
 
             float deltaTime = Time.unscaledDeltaTime;
             if (Network != null) Network.Tick(deltaTime);
@@ -743,7 +745,7 @@ namespace RachaBrasil.Game
         /// <summary>
         /// Build de teste (versão "teste-...", ver TestBuildSupport) e o editor compram de mentira, sem
         /// cobrar. No Android de loja quem cobra é o Google Play (com o pacote com.unity.purchasing
-        /// instalado). Qualquer outro build fica sem vender até ganhar um meio de pagamento de verdade.
+        /// instalado); no computador, o Steam (com o Steamworks.NET instalado). Qualquer outro build fica sem vender até ganhar um meio de pagamento de verdade.
         /// </summary>
         private static IPaymentProvider CreatePayments()
         {
@@ -751,6 +753,8 @@ namespace RachaBrasil.Game
             if (testBuild) return new TestPaymentProvider();
 #if RB_UNITY_IAP && UNITY_ANDROID
             return new GooglePlayPaymentProvider();
+#elif RB_STEAMWORKS && UNITY_STANDALONE
+            return new SteamPaymentProvider();
 #else
             return new UnavailablePaymentProvider();
 #endif
@@ -764,13 +768,16 @@ namespace RachaBrasil.Game
             string now = DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture);
             if (!MoneyStore.Record(Data.purchases, Profile, pack, transactionId, Payments.IsTest, now)) return false;
             SaveNow();
-            if (Profile == null) Toast("Compra recebida: o dinheiro entra na próxima carreira que você abrir.", UiTheme.Green, 4f);
+            Toast(Profile != null
+                ? EconomyRules.Money(pack.money) + " na conta!"
+                : "Compra recebida: o dinheiro entra na próxima carreira que você abrir.", UiTheme.Green, 4f);
             return true;
         }
 
         /// <summary>
         /// Compra um pacote de dinheiro. O dinheiro só entra depois que o pagamento é confirmado, e
-        /// o save é gravado na hora. <paramref name="done"/> recebe se deu certo e a mensagem de erro.
+        /// o save é gravado na hora (com o aviso na tela). <paramref name="done"/> só é chamado com
+        /// uma mensagem quando há algo a dizer: o erro, ou que o pagamento continua na janela da loja.
         /// </summary>
         public void BuyMoneyPack(MoneyPack pack, Action<bool, string> done)
         {
@@ -782,8 +789,11 @@ namespace RachaBrasil.Game
 
             Payments.Purchase(pack, result =>
             {
-                bool ok = result != null && result.success;
-                done(ok, ok ? null : result != null && !string.IsNullOrEmpty(result.error) ? result.error : "A compra não foi concluída.");
+                if (result != null && result.success) return;
+                if (result != null && result.pending)
+                    done(true, "Conclua o pagamento na janela da loja: o dinheiro entra assim que ela confirmar.");
+                else
+                    done(false, result != null && !string.IsNullOrEmpty(result.error) ? result.error : "A compra não foi concluída.");
             });
         }
 

@@ -5,7 +5,8 @@
         "RachaBrasil.Core",
         "Unity.InputSystem",
         "Unity.Purchasing",
-        "Unity.Services.Core"
+        "Unity.Services.Core",
+        "com.rlabrecque.steamworks.net"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -24,6 +25,11 @@
             "name": "com.unity.purchasing",
             "expression": "5.0.0",
             "define": "RB_UNITY_IAP"
+        },
+        {
+            "name": "com.rlabrecque.steamworks.net",
+            "expression": "1.0.0",
+            "define": "RB_STEAMWORKS"
         }
     ],
     "noEngineReferences": false
