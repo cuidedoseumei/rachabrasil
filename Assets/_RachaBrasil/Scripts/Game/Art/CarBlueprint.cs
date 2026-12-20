@@ -279,6 +279,22 @@ namespace RachaBrasil.Game
                 Register(PumaoGtbArt.Create());
                 Register(SantaMatildonaArt.Create());
                 Register(CorcelaoDoisGtArt.Create());
+                Register(OgginhoCssArt.Create());
+                Register(PassataoGtsArt.Create());
+                Register(EscortaoXr3Art.Create());
+                Register(MiuraoSagaArt.Create());
+                Register(MonzaoSrArt.Create());
+                Register(SantanaoGlsArt.Create());
+                Register(OpalaoDiplomataArt.Create());
+                Register(ParatizonaGlsArt.Create());
+                Register(MonzaoClassicArt.Create());
+                Register(VeronaoGlxArt.Create());
+                Register(UninhoTurboArt.Create());
+                Register(VectraoGsiArt.Create());
+                Register(PointerzaoGtiArt.Create());
+                Register(PaliozinhoArt.Create());
+                Register(ParatizonaGtiArt.Create());
+                Register(AstrinhaGsiArt.Create());
                 return byId;
             }
         }

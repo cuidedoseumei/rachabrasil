@@ -63,17 +63,27 @@ namespace RachaBrasil.Game
             UiSkin.Gradient(new Rect(0f, 0f, Ui.Width, bar), new Color(0.07f, 0.105f, 0.19f, 0.85f), new Color(0.03f, 0.05f, 0.10f, 0.92f), 0f);
             Ui.Flat(new Rect(0f, bar, Ui.Width, 2f), UiTheme.WithAlpha(UiTheme.Blue, 0.75f));
             UiSkin.Gradient(new Rect(0f, bar + 2f, Ui.Width, 12f), UiTheme.WithAlpha(UiTheme.Blue, 0.16f), Color.clear, 0f);
+            // Logo do jogo (o mesmo da divulgação). Sem a imagem, o título volta a ser texto.
             if (large)
             {
-                Ui.Label(new Rect(left, 4f, 460f, 58f), "RACHA BRASIL", 44, UiTheme.Yellow);
+                if (BrandLogo.Draw(BrandLogo.Title, left, 6f, 54f) <= 0f)
+                    Ui.Label(new Rect(left, 4f, 460f, 58f), "RACHA BRASIL", 44, UiTheme.Yellow);
                 Ui.Label(new Rect(left + 380f, 20f, safe.xMax - 20f - left - 380f, 30f),
-                    "ARRANCADA · 201 m e 402 m · DO CARRO DE RUA AO BÓLIDO", 15, UiTheme.TextDim, TextAnchor.MiddleRight);
+                    "ARRANCADA · 201 m e 402 m · " + BrandLogo.Slogan, 15, UiTheme.TextDim, TextAnchor.MiddleRight);
             }
             else
             {
-                Ui.Label(new Rect(left + 3f, 26f, 760f, 76f), "RACHA BRASIL", 62, new Color(0f, 0f, 0f, 0.55f));
-                Ui.Label(new Rect(left, 22f, 760f, 76f), "RACHA BRASIL", 62, UiTheme.Yellow);
-                Ui.Label(new Rect(left + 4f, 98f, 760f, 30f), "ARRANCADA · 201 m e 402 m · DO CARRO DE RUA AO BÓLIDO", 16, UiTheme.TextDim);
+                float logoWidth = BrandLogo.Draw(BrandLogo.Full, left, 14f, 122f);
+                if (logoWidth > 0f)
+                {
+                    Ui.Label(new Rect(left + logoWidth + 20f, 99f, 420f, 30f), "ARRANCADA · 201 m e 402 m", 16, UiTheme.TextDim);
+                }
+                else
+                {
+                    Ui.Label(new Rect(left + 3f, 26f, 760f, 76f), "RACHA BRASIL", 62, new Color(0f, 0f, 0f, 0.55f));
+                    Ui.Label(new Rect(left, 22f, 760f, 76f), "RACHA BRASIL", 62, UiTheme.Yellow);
+                    Ui.Label(new Rect(left + 4f, 98f, 760f, 30f), "ARRANCADA · 201 m e 402 m · " + BrandLogo.Slogan, 16, UiTheme.TextDim);
+                }
             }
 
             float top = bar + (large ? 16f : 26f);
