@@ -2,14 +2,15 @@ using NUnit.Framework;
 using RachaBrasil.Career;
 using RachaBrasil.Data;
 using RachaBrasil.Garage;
+using RachaBrasil.Physics;
 using RachaBrasil.Save;
 using UnityEngine;
 
 namespace RachaBrasil.Tests
 {
     /// <summary>
-    /// Loja de usados: carros de até um degrau acima, gastos para andar como os novos do degrau, que o
-    /// conserto devolve ao que rendem de verdade.
+    /// Loja de usados: carros de até um degrau acima, com problema em poucas peças para andar como os novos
+    /// do degrau; o conserto dessas peças cabe no que sobra e devolve o carro ao que ele rende de verdade.
     /// </summary>
     [TestFixture]
     public class UsedCarLotTests
@@ -59,15 +60,33 @@ namespace RachaBrasil.Tests
                     Assert.LessOrEqual(listing.riskPerRun, UsedCarLot.MaxRiskPerRun + 1e-4f, label);
                     Assert.Greater(listing.repairCost, 0, label);
 
+                    // Problema em poucas peças; o resto só com o uso normal.
+                    Assert.That(listing.problemSlots.Count, Is.InRange(1, UsedCarLot.MaxProblemParts), label);
+                    for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
+                        if (!listing.problemSlots.Contains((PartSlot)i))
+                            Assert.GreaterOrEqual(listing.build.GetCondition((PartSlot)i), UsedCarLot.HealthyMinCondition - 1e-4f,
+                                label + " " + (PartSlot)i);
+                    Assert.LessOrEqual(listing.problemRepairCost, listing.price * UsedCarLot.MaxProblemRepairShare + 1f, label);
+
                     // Aspirado não tem turbo para gastar: o grupo do turbo vem inteiro e não entra na revisão.
                     if (!listing.build.HasTurbo)
                         for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
                             if (((PartSlot)i).Group() == PartGroup.Turbo)
                                 Assert.AreEqual(1f, listing.build.GetCondition((PartSlot)i), label + " " + (PartSlot)i);
 
+                    // Consertando só as peças com problema, o carro anda o tempo prometido e fica longe de quebrar.
                     CarBuild repaired = listing.build.Clone();
-                    repaired.RepairAll();
+                    int cost = 0;
+                    foreach (PartSlot slot in listing.problemSlots)
+                    {
+                        cost += repaired.GetRepairCost(slot);
+                        repaired.Repair(slot);
+                    }
+
+                    Assert.AreEqual(listing.problemRepairCost, cost, label);
                     Assert.AreEqual(listing.repairedTime, UsedCarLot.PredictTime(repaired, lot.track, lot.distance), 0.02f, label);
+                    Assert.LessOrEqual(CarPhysicsCalculator.Evaluate(repaired, lot.track, lot.distance).breakdown.totalRisk,
+                        UsedCarLot.MaxRiskPerRun + 1e-4f, label);
                 }
             }
         }
@@ -80,7 +99,8 @@ namespace RachaBrasil.Tests
             UsedCarListing first = lot.listings[0];
             Assert.AreEqual(0, first.index);
             Assert.AreEqual(2, first.Car.careerTier, first.Car.id);
-            Assert.LessOrEqual(first.price, EconomyRules.StartingMoney - UsedCarLot.OpportunityReserve);
+            // Cabe no dinheiro do começo já com o conserto das peças com problema.
+            Assert.LessOrEqual(first.price + first.problemRepairCost, EconomyRules.StartingMoney - UsedCarLot.OpportunityReserve);
 
             string reason;
             Assert.IsFalse(career.CanBuyCar(first.Car, out reason), "a concessionária ainda não vende o carro novo");

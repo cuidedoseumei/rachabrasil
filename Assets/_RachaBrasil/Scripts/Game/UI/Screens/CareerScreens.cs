@@ -492,7 +492,7 @@ namespace RachaBrasil.Game
                 return;
             }
 
-            const float rowHeight = 172f;
+            const float rowHeight = 184f;
             const float gap = 8f;
             int columns = area.width >= 1230f ? 2 : 1;
             float columnWidth = (area.width - 12f - (columns - 1) * gap) / columns;
@@ -531,23 +531,24 @@ namespace RachaBrasil.Game
             Ui.Label(new Rect(x, rect.y + 48f, width, 18f), listing.conditionNote, 12,
                 listing.hasBrokenPart ? UiTheme.Red : UiTheme.Orange, TextAnchor.MiddleLeft, false);
 
+            Ui.Label(new Rect(x, rect.y + 66f, width, 18f), "Problema em: " + UsedCarLot.ProblemList(listing), 12,
+                UiTheme.Orange, TextAnchor.MiddleLeft, false);
+
             // Uma linha por número: em tela larga a coluna do cartão fica estreita para dois lado a lado.
-            float sy = rect.y + 68f;
+            float sy = rect.y + 88f;
             const float line = 19f;
             float statWidth = Mathf.Min(width, 360f);
             UiWidgets.Stat(Ui, new Rect(x, sy, statWidth, line), listing.hasBrokenPart ? "Tempo (sem a quebra)" : "Tempo como está",
                 Num(listing.predictedTime, 2) + " s", UiTheme.Text, 13);
             sy += line;
-            UiWidgets.Stat(Ui, new Rect(x, sy, statWidth, line), "Consertado", Num(listing.repairedTime, 2) + " s", UiTheme.Green, 13);
+            UiWidgets.Stat(Ui, new Rect(x, sy, statWidth, line), "Consertando os problemas", Num(listing.repairedTime, 2) + " s",
+                UiTheme.Green, 13);
             sy += line;
             UiWidgets.Stat(Ui, new Rect(x, sy, statWidth, line), "Risco por puxada", UiWidgets.Percent(listing.riskPerRun),
                 UiWidgets.RiskColor(listing.riskPerRun), 13);
             sy += line;
-            UiWidgets.Stat(Ui, new Rect(x, sy, statWidth, line), "Revisão completa", Money(listing.repairCost), UiTheme.Text, 13);
-            sy += line + 2f;
-            if (listing.hasBrokenPart)
-                Ui.Label(new Rect(x, sy, width, 18f), "Não anda até consertar: " + UsedCarLot.BrokenLabel(listing.brokenSlot) + " sai por " +
-                                                      Money(listing.brokenRepairCost) + ".", 12, UiTheme.Red, TextAnchor.MiddleLeft, false);
+            UiWidgets.Stat(Ui, new Rect(x, sy, statWidth, line), "Conserto dos problemas", Money(listing.problemRepairCost),
+                UiTheme.Text, 13);
 
             var side = new Rect(rect.xMax - 160f, rect.y + 10f, 150f, rect.height - 20f);
             Ui.Label(new Rect(side.x, side.y, side.width, 28f), Money(listing.price), 19, UiTheme.Green, TextAnchor.MiddleRight);
@@ -555,6 +556,9 @@ namespace RachaBrasil.Game
                 TextAnchor.MiddleRight, false);
             Ui.Label(new Rect(side.x, side.y + 44f, side.width, 18f), "Nível " + car.careerTier, 12, UiTheme.TextFaint,
                 TextAnchor.MiddleRight, false);
+            int total = listing.price + listing.problemRepairCost;
+            Ui.Label(new Rect(side.x - 40f, side.y + 66f, side.width + 40f, 18f), "Pronto para correr: " + Money(total), 12,
+                Profile.money >= total ? UiTheme.Green : UiTheme.Orange, TextAnchor.MiddleRight, false);
 
             if (Ui.Button(new Rect(side.x, side.yMax - 42f, side.width, 42f), "COMPRAR", ButtonKind.Primary, canBuy, 15, icon: UiIcon.Cash))
             {
@@ -562,8 +566,11 @@ namespace RachaBrasil.Game
                 App.Confirm("Comprar " + car.displayName + " usado?",
                     "Custa " + Money(listing.price) + " e vem como está" +
                     (listing.hasBrokenPart ? ", parado (" + UsedCarLot.BrokenLabel(listing.brokenSlot) + ")" : "") +
-                    ". A revisão completa na oficina sai por " + Money(listing.repairCost) + ". Vai sobrar " +
-                    Money(Profile.money - listing.price) + ".", "COMPRAR", () => BuyUsed(chosen));
+                    ". Problema em " + UsedCarLot.ProblemList(listing) + ": o conserto sai por " +
+                    Money(listing.problemRepairCost) + " (a revisão completa, por " + Money(listing.repairCost) + "). Vai sobrar " +
+                    Money(Profile.money - listing.price) +
+                    (Profile.money - listing.price >= listing.problemRepairCost ? ", dá para consertar." : ", não dá para o conserto ainda."),
+                    "COMPRAR", () => BuyUsed(chosen));
             }
             else if (!canBuy && reason != null)
             {
