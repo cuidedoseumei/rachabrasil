@@ -293,6 +293,7 @@ namespace RachaBrasil.Game
                 Register(VectraoGsiArt.Create());
                 Register(PointerzaoGtiArt.Create());
                 Register(PaliozinhoArt.Create());
+                Register(ParatizonaGtiArt.Create());
                 return byId;
             }
         }
