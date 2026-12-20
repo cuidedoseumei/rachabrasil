@@ -27,6 +27,20 @@ namespace RachaBrasil.Game
     }
 
     /// <summary>
+    /// Onde ficam os postes à noite, para a lâmpada aparecer na câmera da corrida (que vê só uns
+    /// 2,5 m acima da mureta). Prévias de 2026-12-20.
+    /// </summary>
+    public enum NightPostPlace
+    {
+        /// <summary>Do lado de cá da pista, na frente dos carros, com a altura de verdade.</summary>
+        Perto,
+        /// <summary>Do lado de lá, atrás da mureta, mais baixos para a lâmpada caber no quadro.</summary>
+        Baixo,
+        /// <summary>Dos dois lados, alternando: um do lado de cá, outro do lado de lá.</summary>
+        DoisLados
+    }
+
+    /// <summary>
     /// O cenário de cada pista na câmera lateral: céu, fundo, arquibancada e plateia, chão, mureta,
     /// estrutura e equipe. Cada pista tem o seu; pistas novas sem cenário próprio usam o autódromo
     /// genérico (ou o racha de rua, se forem No Prep).
@@ -60,16 +74,22 @@ namespace RachaBrasil.Game
         /// <summary>Luz de fundo da pista oficial à noite (o resto vem dos refletores).</summary>
         private static readonly Color32 OfficialNightLight = new Color32(112, 116, 150, 255);
 
-        /// <summary>
-        /// Altura dos postes e torres de luz. A câmera da corrida, fechada, vê só uns 3 m acima da
-        /// mureta: ali a luz aparece no brilho, no feixe e no chão; a lâmpada aparece quando a câmera abre.
-        /// </summary>
-        private const float StreetLampM = 4.4f;
-        private const float LightTowerM = 7.4f;
-        private const float FloodPoleM = 6.2f;
 
         /// <summary>Estilo das luzes da noite.</summary>
         public static NightLightStyle NightStyle = NightLightStyle.Feixes;
+
+        /// <summary>Onde ficam os postes à noite.</summary>
+        public static NightPostPlace PostPlace = NightPostPlace.Perto;
+
+        /// <summary>Altura (Y da tela) em que a lâmpada fica na câmera da corrida, que vai até uns 5,6.</summary>
+        private const float LampOnScreenY = 4.6f;
+        private const float LowLampOnScreenY = 5.0f;
+
+        /// <summary>Pé dos postes do lado de cá (na calçada ou na grama da frente).</summary>
+        private static float NearBaseY
+        {
+            get { return -RoadHalfY - 0.9f; }
+        }
 
         private static Color32 StreetLampColor
         {
@@ -327,16 +347,15 @@ namespace RachaBrasil.Game
 
             // Postes de rua com luz de sódio e os fios entre eles.
             const float span = 24f;
-            for (float x = ctx.roadStartM + 6f; x < ctx.roadEndM; x += span)
+            // Dos dois lados, um poste a cada meio vão, alternando o lado (cada lado continua com o vão inteiro).
+            bool both = PostPlace == NightPostPlace.DoisLados;
+            int index = 0;
+            for (float x = ctx.roadStartM + 6f; x < ctx.roadEndM; x += both ? span * 0.5f : span, index++)
             {
-                Color32 lamp = StreetLampColor;
-                plan.Prop("poste_rua_" + NightStyle, () => PropArt.DrawStreetLamp(StreetLampM, Lit(new Color32(160, 158, 150, 255),
-                    plan.light), lamp), x, RoadHalfY + 0.7f, SceneryOrder.BehindWallFront, new Vector2(40f / 200f, 0f));
                 // Um poste de vez em quando com a lâmpada ruim, piscando.
                 PropMotion blink = Mathf.Abs(Mathf.Repeat(x, 160f)) < span ? PropMotion.Blink : PropMotion.None;
-                NightLamp(plan, "poste", x + 1.15f, RoadHalfY + 0.7f + StreetLampM + 0.15f, lamp, 12f, 0.38f, 14, 70, blink, 0.55f, 9f);
-                plan.Prop("fios", () => PropArt.DrawWires(span, new Color32(20, 20, 26, 255), 5), x - 0.2f,
-                    RoadHalfY + 0.7f + StreetLampM - 1f, SceneryOrder.BehindWall - 1, new Vector2(0f, 0f));
+                bool near = PostPlace == NightPostPlace.Perto || (both && index % 2 == 0);
+                StreetPost(plan, x, near, blink, span);
             }
 
             // Carros parados na guia de lá, com o pessoal em volta.
@@ -383,13 +402,13 @@ namespace RachaBrasil.Game
             RoadClutter(plan, ctx, Lit(ground.asphalt, plan.light), false, 4);
 
             // Torres de luz de gerador iluminando a largada e a chegada.
-            foreach (float x in new[] { -14f, ctx.raceDistanceM - 6f })
+            float[] towers = PostPlace == NightPostPlace.DoisLados
+                ? new[] { -14f, 30f, ctx.raceDistanceM * 0.5f, ctx.raceDistanceM - 6f }
+                : new[] { -14f, ctx.raceDistanceM - 6f };
+            for (int i = 0; i < towers.Length; i++)
             {
-                Color32 flood = FloodColor;
-                plan.Prop("torre_luz_" + NightStyle, () => Lit(PropArt.DrawLightTower(new Color32(240, 190, 30, 255), flood,
-                    LightTowerM), plan.light), x, RoadHalfY + 0.55f, SceneryOrder.BehindWallFront, new Vector2(0.5f, 0f));
-                NightLamp(plan, "torre_luz", x, RoadHalfY + 0.55f + LightTowerM - 0.5f, flood, 28f, 0.36f, 150, 110, PropMotion.None,
-                    0.7f, 18f);
+                bool near = PostPlace == NightPostPlace.Perto || (PostPlace == NightPostPlace.DoisLados && i % 2 == 1);
+                LightTower(plan, towers[i], near);
             }
 
             ParkedCars(plan, ctx, new[] { -44f, -30f, 26f, 44f, ctx.raceDistanceM + 18f, ctx.raceDistanceM + 30f },
@@ -849,12 +868,14 @@ namespace RachaBrasil.Game
         /// (<see cref="SceneryPlan.lights"/>).
         /// </summary>
         private static void NightLamp(SceneryPlan plan, string key, float x, float headY, Color32 color, float poolWidthM,
-            float poolStrength, int coneTopPx, int glowRadiusPx, PropMotion motion, float carStrength, float carReachM)
+            float poolStrength, int coneTopPx, int glowRadiusPx, PropMotion motion, float carStrength, float carReachM,
+            bool near = false)
         {
             string style = "_" + NightStyle;
             float pool = NightStyle == NightLightStyle.LedBranco ? poolStrength * 1.1f : poolStrength;
+            // A lâmpada do lado de cá brilha na frente dos carros.
             SceneryProp glow = plan.Prop(key + "_brilho" + style, () => PropArt.DrawGlow(glowRadiusPx, color, 0.9f), x, headY,
-                SceneryOrder.Glow, new Vector2(0.5f, 0.5f));
+                near ? SceneryOrder.ForegroundGlow : SceneryOrder.Glow, new Vector2(0.5f, 0.5f));
             glow.glow = true;
             glow.motion = motion;
             glow.phase = x;
@@ -868,8 +889,9 @@ namespace RachaBrasil.Game
 
             if (NightStyle == NightLightStyle.Feixes)
             {
-                float coneHeight = headY + RoadHalfY * 0.3f;
-                SceneryProp cone = plan.Prop(key + "_feixe" + "_" + poolWidthM, () => PropArt.DrawLightCone(coneTopPx,
+                // O feixe desce até a faixa do lado da lâmpada.
+                float coneHeight = headY + RoadHalfY * (near ? 0.6f : 0.3f);
+                SceneryProp cone = plan.Prop(key + "_feixe" + "_" + poolWidthM + "_" + Mathf.RoundToInt(coneHeight * 10f), () => PropArt.DrawLightCone(coneTopPx,
                     SceneryArt.Px(poolWidthM * 0.75f), SceneryArt.Px(coneHeight), color, 0.2f), x, headY, SceneryOrder.Glow,
                     new Vector2(0.5f, 1f));
                 cone.glow = true;
@@ -915,14 +937,51 @@ namespace RachaBrasil.Game
             Color32 flood = FloodColor;
             var poleLight = new Color32((byte)(light.r + (255 - light.r) * 0.45f), (byte)(light.g + (255 - light.g) * 0.45f),
                 (byte)(light.b + (255 - light.b) * 0.45f), 255);
-            const float height = FloodPoleM;
             float behind = RoadHalfY + 0.5f;
-            for (float x = ctx.roadStartM + 12f; x < ctx.roadEndM; x += 36f)
+            float step = PostPlace == NightPostPlace.DoisLados ? 18f : 36f;
+            int index = 0;
+            for (float x = ctx.roadStartM + 12f; x < ctx.roadEndM; x += step, index++)
             {
-                plan.Prop("refletor_noite_" + NightStyle, () => Lit(PropArt.DrawFloodlightPole(height, true, flood), poleLight), x,
-                    behind, SceneryOrder.BehindWall, new Vector2(0.5f, 0f));
-                NightLamp(plan, "refletor", x, behind + height + 0.2f, flood, 30f, 0.34f, 90, 120, PropMotion.None, 0.6f, 20f);
+                bool near = PostPlace == NightPostPlace.Perto || (PostPlace == NightPostPlace.DoisLados && index % 2 == 0);
+                float baseY = near ? NearBaseY : behind;
+                // A grade de refletores fica uns 0,2 m acima do topo do mastro.
+                float height = (near ? LampOnScreenY : LowLampOnScreenY) - 0.2f - baseY;
+                plan.Prop("refletor_noite_" + NightStyle + (near ? "_perto" : "_baixo"), () => Lit(PropArt.DrawFloodlightPole(height,
+                    true, flood), poleLight), x, baseY, near ? SceneryOrder.ForegroundProps : SceneryOrder.BehindWall,
+                    new Vector2(0.5f, 0f));
+                NightLamp(plan, "refletor", x, baseY + height + 0.2f, flood, 30f, 0.34f, 90, 120, PropMotion.None, 0.6f, 20f, near);
             }
+        }
+
+        /// <summary>Poste de rua com a luminária e os fios até o próximo poste do mesmo lado.</summary>
+        private static void StreetPost(SceneryPlan plan, float x, bool near, PropMotion blink, float wireSpan)
+        {
+            Color32 lamp = StreetLampColor;
+            float baseY = near ? NearBaseY : RoadHalfY + 0.7f;
+            // A luminária fica uns 0,15 m acima do topo do poste.
+            float height = (near ? LampOnScreenY : LowLampOnScreenY) - 0.15f - baseY;
+            Color32 light = plan.light;
+            plan.Prop("poste_rua_" + NightStyle + (near ? "_perto" : "_baixo"), () => PropArt.DrawStreetLamp(height,
+                Lit(new Color32(160, 158, 150, 255), light), lamp), x, baseY,
+                near ? SceneryOrder.ForegroundProps : SceneryOrder.BehindWallFront, new Vector2(40f / 200f, 0f));
+            NightLamp(plan, "poste", x + 1.15f, baseY + height + 0.15f, lamp, 12f, 0.38f, 14, 70, blink, 0.55f, 9f, near);
+            plan.Prop("fios" + (near ? "_perto" : "_baixo") + "_" + wireSpan, () => PropArt.DrawWires(wireSpan,
+                new Color32(20, 20, 26, 255), 5), x - 0.2f, baseY + height - 1f,
+                near ? SceneryOrder.ForegroundProps - 1 : SceneryOrder.BehindWall - 1, new Vector2(0f, 0f));
+        }
+
+        /// <summary>Torre de luz de gerador (de aluguel) no racha do aeroporto.</summary>
+        private static void LightTower(SceneryPlan plan, float x, bool near)
+        {
+            Color32 flood = FloodColor;
+            float baseY = near ? NearBaseY : RoadHalfY + 0.55f;
+            // Os refletores ficam uns 0,45 m abaixo do topo da torre.
+            float height = (near ? LampOnScreenY : LowLampOnScreenY) + 0.45f - baseY;
+            Color32 light = plan.light;
+            plan.Prop("torre_luz_" + NightStyle + (near ? "_perto" : "_baixo"), () => Lit(PropArt.DrawLightTower(
+                new Color32(240, 190, 30, 255), flood, height), light), x, baseY,
+                near ? SceneryOrder.ForegroundProps : SceneryOrder.BehindWallFront, new Vector2(0.5f, 0f));
+            NightLamp(plan, "torre_luz", x, baseY + height - 0.45f, flood, 28f, 0.36f, 150, 110, PropMotion.None, 0.7f, 18f, near);
         }
 
         public static PixelCanvas Lit(PixelCanvas canvas, Color32 light)

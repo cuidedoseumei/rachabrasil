@@ -65,6 +65,8 @@ namespace RachaBrasil.TrackStudio
                 };
                 string style = Environment.GetEnvironmentVariable("RACHA_LUZ");
                 if (!string.IsNullOrEmpty(style)) TrackScenery.NightStyle = (NightLightStyle)Enum.Parse(typeof(NightLightStyle), style);
+                string place = Environment.GetEnvironmentVariable("RACHA_POSTE");
+                if (!string.IsNullOrEmpty(place)) TrackScenery.PostPlace = (NightPostPlace)Enum.Parse(typeof(NightPostPlace), place);
                 SceneryPlan plan = TrackScenery.Build(track, ctx);
 
                 // Três quadros: alinhando na largada, passando pela plateia e chegando.
@@ -73,6 +75,14 @@ namespace RachaBrasil.TrackStudio
                 PixelCanvas finish = Frame(plan, player, rival, distance + 3f, distance - 2f, 50f, 48f, 0.9f, 0f, 2f);
                 PixelCanvas wide = Frame(plan, player, rival, 30f, 31f, 25f, 25f, 0.5f, 0f, 2f, 6.6f);
                 Png.WritePng(Path.Combine(outDir, track.id + "_aberto.png"), wide);
+                // RACHA_POSTE_X: mais um quadro da câmera da corrida centrado nesse ponto da pista.
+                string postX = Environment.GetEnvironmentVariable("RACHA_POSTE_X");
+                if (!string.IsNullOrEmpty(postX))
+                {
+                    float at = float.Parse(postX, System.Globalization.CultureInfo.InvariantCulture);
+                    Png.WritePng(Path.Combine(outDir, track.id + "_poste.png"),
+                        Frame(plan, player, rival, at + 2f, at + 3f, 30f, 31f, 0.5f, 0f, 0f));
+                }
                 Png.WritePng(Path.Combine(outDir, track.id + "_largada.png"), start);
                 Png.WritePng(Path.Combine(outDir, track.id + "_meio.png"), middle);
                 Png.WritePng(Path.Combine(outDir, track.id + "_chegada.png"), finish);
