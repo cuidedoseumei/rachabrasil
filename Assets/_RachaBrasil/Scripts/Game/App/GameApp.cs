@@ -191,7 +191,12 @@ namespace RachaBrasil.Game
 
             Profile = SaveMapper.ToProfile(Data.career, Database, LoadWarnings);
             Career = Profile != null ? new CareerManager(Database, Profile) : null;
-            Payments = CreatePayments();
+            if (Payments == null)
+            {
+                Payments = CreatePayments();
+                Payments.Deliver = DeliverMoneyPack;
+            }
+
             bool pendingMoney = MoneyStore.GrantPending(Data.purchases, Profile) > 0;
 
             sandboxCars.Clear();
@@ -737,12 +742,30 @@ namespace RachaBrasil.Game
 
         /// <summary>
         /// Build de teste (versão "teste-...", ver TestBuildSupport) e o editor compram de mentira, sem
-        /// cobrar. Qualquer outro build fica sem vender até ganhar um meio de pagamento de verdade.
+        /// cobrar. No Android de loja quem cobra é o Google Play (com o pacote com.unity.purchasing
+        /// instalado). Qualquer outro build fica sem vender até ganhar um meio de pagamento de verdade.
         /// </summary>
         private static IPaymentProvider CreatePayments()
         {
             bool testBuild = Application.isEditor || (Application.version ?? "").StartsWith("teste-", StringComparison.Ordinal);
-            return testBuild ? (IPaymentProvider)new TestPaymentProvider() : new UnavailablePaymentProvider();
+            if (testBuild) return new TestPaymentProvider();
+#if RB_UNITY_IAP && UNITY_ANDROID
+            return new GooglePlayPaymentProvider();
+#else
+            return new UnavailablePaymentProvider();
+#endif
+        }
+
+        /// <summary>Põe no save um pagamento confirmado. Verdadeiro também quando ele já estava registrado.</summary>
+        private bool DeliverMoneyPack(MoneyPack pack, string transactionId)
+        {
+            if (pack == null || string.IsNullOrEmpty(transactionId)) return false;
+            if (MoneyStore.WasRecorded(Data.purchases, transactionId)) return true;
+            string now = DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture);
+            if (!MoneyStore.Record(Data.purchases, Profile, pack, transactionId, Payments.IsTest, now)) return false;
+            SaveNow();
+            if (Profile == null) Toast("Compra recebida: o dinheiro entra na próxima carreira que você abrir.", UiTheme.Green, 4f);
+            return true;
         }
 
         /// <summary>
@@ -757,18 +780,10 @@ namespace RachaBrasil.Game
                 return;
             }
 
-            bool test = Payments.IsTest;
             Payments.Purchase(pack, result =>
             {
-                if (result == null || !result.success)
-                {
-                    done(false, result != null && !string.IsNullOrEmpty(result.error) ? result.error : "A compra não foi concluída.");
-                    return;
-                }
-
-                string now = DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture);
-                if (MoneyStore.Record(Data.purchases, Profile, pack, result.transactionId, test, now)) SaveNow();
-                done(true, null);
+                bool ok = result != null && result.success;
+                done(ok, ok ? null : result != null && !string.IsNullOrEmpty(result.error) ? result.error : "A compra não foi concluída.");
             });
         }
 

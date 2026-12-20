@@ -21,6 +21,8 @@ namespace RachaBrasil.Tests
             {
                 Assert.AreEqual(packs[i].priceCents / 100 * MoneyStore.MoneyPerReal, packs[i].money);
                 Assert.AreSame(packs[i], MoneyStore.Find(packs[i].id));
+                Assert.AreSame(packs[i], MoneyStore.FindByProduct(packs[i].productId));
+                StringAssert.IsMatch("^[a-z0-9_.]+$", packs[i].productId, "o Play Console só aceita minúsculas, número, _ e .");
                 if (i > 0) Assert.Greater(packs[i].priceCents, packs[i - 1].priceCents);
             }
         }
@@ -89,8 +91,15 @@ namespace RachaBrasil.Tests
         {
             var provider = new TestPaymentProvider();
             string first = null, second = null;
+            bool paidWithoutDelivery = true;
+            provider.Purchase(MoneyStore.Packs[0], r => paidWithoutDelivery = r.success);
+            Assert.IsFalse(paidWithoutDelivery, "sem entrega ligada a compra não vale");
+
+            int delivered = 0;
+            provider.Deliver = (pack, id) => { delivered += pack.money; return true; };
             provider.Purchase(MoneyStore.Packs[0], r => first = r.transactionId);
             provider.Purchase(MoneyStore.Packs[0], r => second = r.transactionId);
+            Assert.AreEqual(2 * MoneyStore.Packs[0].money, delivered);
             Assert.IsNotNull(first);
             Assert.AreNotEqual(first, second);
             Assert.IsFalse(new UnavailablePaymentProvider().Available);

@@ -68,7 +68,7 @@ namespace RachaBrasil.Career
             return new MoneyPack
             {
                 id = id,
-                productId = "com.rachabrasil." + id,
+                productId = id,
                 name = name,
                 money = priceReais * MoneyPerReal,
                 priceCents = priceReais * 100
@@ -79,6 +79,13 @@ namespace RachaBrasil.Career
         {
             for (int i = 0; i < packs.Length; i++)
                 if (packs[i].id == id) return packs[i];
+            return null;
+        }
+
+        public static MoneyPack FindByProduct(string productId)
+        {
+            for (int i = 0; i < packs.Length; i++)
+                if (packs[i].productId == productId) return packs[i];
             return null;
         }
 
@@ -175,6 +182,21 @@ namespace RachaBrasil.Career
         /// <summary>Verdadeiro quando a compra é de mentira (build de teste): nada é cobrado.</summary>
         bool IsTest { get; }
 
+        /// <summary>Aviso para o pé da aba (conectando, sem loja...); nulo usa o texto padrão.</summary>
+        string Notice { get; }
+
+        /// <summary>
+        /// Entrega de um pagamento confirmado: recebe o pacote e a identificação do pagamento e
+        /// devolve verdadeiro quando o dinheiro está garantido no save (ou já estava). É o jogo que
+        /// preenche. Passa por aqui toda compra paga, inclusive a que ficou pela metade porque o
+        /// jogo fechou antes de entregar e a loja reapresenta na abertura seguinte.
+        /// </summary>
+        Func<MoneyPack, string, bool> Deliver { get; set; }
+
+        /// <summary>Preço a mostrar no botão: a loja da plataforma manda o dela, na moeda do jogador.</summary>
+        string PriceLabel(MoneyPack pack);
+
+        /// <summary><paramref name="done"/> só avisa a tela; quem põe o dinheiro é <see cref="Deliver"/>.</summary>
         void Purchase(MoneyPack pack, Action<PaymentResult> done);
     }
 
@@ -191,9 +213,28 @@ namespace RachaBrasil.Career
             get { return true; }
         }
 
+        public string Notice
+        {
+            get { return "BUILD DE TESTE: a compra é de mentira, nada é cobrado."; }
+        }
+
+        public Func<MoneyPack, string, bool> Deliver { get; set; }
+
+        public string PriceLabel(MoneyPack pack)
+        {
+            return MoneyStore.PriceLabel(pack.priceCents);
+        }
+
         public void Purchase(MoneyPack pack, Action<PaymentResult> done)
         {
-            done(new PaymentResult { success = true, transactionId = "teste-" + Guid.NewGuid().ToString("N") });
+            string transactionId = "teste-" + Guid.NewGuid().ToString("N");
+            bool delivered = Deliver != null && Deliver(pack, transactionId);
+            done(new PaymentResult
+            {
+                success = delivered,
+                transactionId = transactionId,
+                error = delivered ? null : "A compra não foi concluída."
+            });
         }
     }
 
@@ -208,6 +249,18 @@ namespace RachaBrasil.Career
         public bool IsTest
         {
             get { return false; }
+        }
+
+        public string Notice
+        {
+            get { return "A loja de dinheiro abre no lançamento do jogo."; }
+        }
+
+        public Func<MoneyPack, string, bool> Deliver { get; set; }
+
+        public string PriceLabel(MoneyPack pack)
+        {
+            return MoneyStore.PriceLabel(pack.priceCents);
         }
 
         public void Purchase(MoneyPack pack, Action<PaymentResult> done)

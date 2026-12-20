@@ -3,7 +3,9 @@
     "rootNamespace": "RachaBrasil.Game",
     "references": [
         "RachaBrasil.Core",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.Purchasing",
+        "Unity.Services.Core"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -17,6 +19,11 @@
             "name": "com.unity.inputsystem",
             "expression": "1.0.0",
             "define": "RB_INPUT_SYSTEM"
+        },
+        {
+            "name": "com.unity.purchasing",
+            "expression": "5.0.0",
+            "define": "RB_UNITY_IAP"
         }
     ],
     "noEngineReferences": false
