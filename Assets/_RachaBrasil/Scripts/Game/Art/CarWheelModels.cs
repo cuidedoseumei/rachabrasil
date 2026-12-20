@@ -1199,6 +1199,31 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Uninho Turbo 1994: roda de liga prateada de cinco raios largos e curvos com as janelas pequenas, as
+        /// quatro porcas e a calota azul da Fiat.
+        /// </summary>
+        public static PixelCanvas UnoTurboFiveCurve(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.69f);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.93f : 1f, FaceSilver);
+            int spokes = f.fine ? 5 : 3;
+            float step = 2f * Mathf.PI / spokes;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Window(f, 0.42f, 0.86f, a + 0.38f, a + step - 0.34f, 0.32f, Hole);
+            }
+            Disc(f, 0.34f, new Color32(206, 210, 216, 255));
+            if (f.fine)
+            {
+                Dots(f, 4, f.rim * 0.24f, f.rim * 0.05f, Mathf.PI * 0.25f, NutGrey);
+                Disc(f, 0.11f, new Color32(40, 64, 130, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);

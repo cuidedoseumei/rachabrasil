@@ -289,6 +289,7 @@ namespace RachaBrasil.Game
                 Register(ParatizonaGlsArt.Create());
                 Register(MonzaoClassicArt.Create());
                 Register(VeronaoGlxArt.Create());
+                Register(UninhoTurboArt.Create());
                 return byId;
             }
         }
