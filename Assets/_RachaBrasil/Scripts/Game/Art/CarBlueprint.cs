@@ -282,6 +282,7 @@ namespace RachaBrasil.Game
                 Register(OgginhoCssArt.Create());
                 Register(PassataoGtsArt.Create());
                 Register(EscortaoXr3Art.Create());
+                Register(MiuraoSagaArt.Create());
                 return byId;
             }
         }

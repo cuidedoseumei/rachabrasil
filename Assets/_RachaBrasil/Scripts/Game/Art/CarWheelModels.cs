@@ -966,6 +966,38 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Miurão Saga 1986: roda de liga prateada de vinte raios finos sobre o fundo escuro, com a borda
+        /// polida, o miolo liso com as quatro porcas e a tampinha no meio.
+        /// </summary>
+        public static PixelCanvas SagaTwentySpoke(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.675f);
+            var silver = new Color32(176, 180, 186, 255);
+            var silverDark = new Color32(120, 124, 132, 255);
+            var silverLight = new Color32(206, 210, 216, 255);
+            Disc(f, 1f, silverDark);
+            Disc(f, f.fine ? 0.95f : 1f, silverLight);
+            Disc(f, 0.88f, new Color32(30, 30, 34, 255));
+            int spokes = f.fine ? 20 : 10;
+            float step = 2f * Mathf.PI / spokes;
+            float half = f.fine ? 0.05f : 0.10f;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = -Mathf.PI * 0.5f + i * step;
+                Window(f, 0.38f, 0.89f, a - half, a + half, 0f, silver);
+            }
+            Disc(f, 0.42f, silver);
+            if (f.fine)
+            {
+                Ring(f, 0.42f, silverDark);
+                Dots(f, 4, f.rim * 0.28f, f.rim * 0.06f, -Mathf.PI * 0.5f, new Color32(40, 40, 46, 255));
+                Disc(f, 0.13f, silverLight);
+                Disc(f, 0.05f, silverDark);
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
