@@ -1378,6 +1378,32 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Golzera Bola GTI 16V 1996: roda de liga prateada de cinco raios retos com as janelas em triângulo
+        /// de borda curva, o miolo largo com as quatro porcas e a tampa escura da VW.
+        /// </summary>
+        public static PixelCanvas GolBolaFive(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.73f);
+            Disc(f, 1f, LipGrey);
+            Disc(f, f.fine ? 0.94f : 1f, FaceSilver);
+            int spokes = f.fine ? 5 : 3;
+            float step = 2f * Mathf.PI / spokes;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = i * step - Mathf.PI * 0.5f;
+                Tapered(f, 0.37f, 0.90f, a + 0.46f, a + step - 0.46f, a + 0.15f, a + step - 0.15f, Hole);
+            }
+            Disc(f, 0.36f, new Color32(206, 210, 216, 255));
+            if (f.fine)
+            {
+                Dots(f, 4, f.rim * 0.24f, f.rim * 0.05f, Mathf.PI * 0.25f, NutGrey);
+                Disc(f, 0.14f, new Color32(60, 62, 70, 255));
+                Disc(f, 0.08f, new Color32(176, 180, 188, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);

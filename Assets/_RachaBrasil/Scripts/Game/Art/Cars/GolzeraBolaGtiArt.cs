@@ -1,137 +1,148 @@
 using UnityEngine;
-using K = RachaBrasil.Game.CarArtKit;
 
 namespace RachaBrasil.Game
 {
     /// <summary>
-    /// Golzera Bola GTI 16V: o Gol de segunda geração ("bola") de duas portas feito no Brasil em
-    /// 1996. A forma foi traçada numa vista de lado sem perspectiva e conferida na foto do GTI 16V:
-    /// a traseira com a tampa inclinada e o aerofólio no fim do teto, a lanterna em pé na quina, o
-    /// teto reto, o para-brisa deitado, o capô com a bolha do motor de duplo comando caindo até o
-    /// farol, a coluna do meio preta e larga atrás da porta comprida, o vinco que passa pela lateral e
-    /// pelos para-choques, o logotipo GTI 16V atrás da porta, a tampa do tanque do lado direito, a
-    /// parte de baixo em preto fosco e a ponteira cromada. Medidas da ficha de fábrica: 3,84 m de
-    /// comprimento, 2,47 m de entre-eixos, 1,38 m de altura.
+    /// Golzera Bola GTI 16V: o Gol de segunda geração ("bola") de duas portas feito no Brasil em 1996. A forma
+    /// foi traçada numa vista de lado sem perspectiva: a traseira curta com a tampa inclinada e o aerofólio
+    /// no fim do teto, a lanterna em pé na quina, o teto reto, o vidro lateral de trás com a ponta inclinada,
+    /// a porta comprida, o para-brisa deitado e o capô com a bolha caindo até o farol.
+    /// Detalhes: os para-choques e as saias da cor do carro com o vinco baixo que corre pela lateral, o friso
+    /// preto, a coluna do meio preta, as molduras pretas dos vidros, o retrovisor da cor do carro, a maçaneta
+    /// preta, a tampa do tanque, o farol, o farol de neblina e as rodas de cinco raios.
+    /// Medidas: 2,47 m de entre-eixos e 1,38 m de altura; o comprimento ficou o do traçado, 3,86 m.
     /// </summary>
     internal static class GolzeraBolaGtiArt
     {
+        private static readonly Color32 Glass = new Color32(36, 46, 58, 255);
+        private static readonly Color32 GlassLight = new Color32(112, 136, 152, 255);
+        private static readonly Color32 Chrome = new Color32(196, 200, 208, 255);
+        private static readonly Color32 Well = new Color32(12, 12, 16, 255);
+        private static readonly Color32 Frame = new Color32(20, 20, 24, 255);
+        private static readonly Color32 Trim = new Color32(40, 40, 44, 255);
+        private static readonly Color32 TrimLight = new Color32(76, 76, 82, 255);
+        private static readonly Color32 LampLens = new Color32(222, 220, 206, 255);
+        private static readonly Color32 LampRed = new Color32(176, 30, 38, 255);
+        private static readonly Color32 LampRedDark = new Color32(90, 34, 40, 255);
+
         public static CarBlueprint Create()
         {
             return new CarBlueprint
             {
                 carId = "golzera_bola_gti",
-                inspiration = "Volkswagen Gol GTI 2.0 16V 1996 (segunda geração, 2 portas, feito no Brasil)",
+                inspiration = "Volkswagen Gol GTI 16V 1996 (segunda geração, 2 portas, feito no Brasil)",
                 widthM = 1.64f,
-                heightM = 1.38f,
+                heightM = 1.40f,
                 wheelbaseM = 2.47f,
-                rearOverhangM = 0.61f,
-                frontOverhangM = 0.765f,
+                rearOverhangM = 0.613f,
+                frontOverhangM = 0.774f,
                 drawSide = DrawSide,
-                drawWheel = CarWheelArt.GolGtiFive
+                drawWheel = CarWheelArt.GolBolaFive
             };
         }
 
         private static void DrawSide(BlueprintPainter p, CarPaint c)
         {
-            float length = p.FrontAxleX + 0.765f;   // 3,845
-            float px = p.Pixel;
+            float rear = p.RearAxleX;   // 0,613
+            float front = p.FrontAxleX; // 3,083
 
-            // Lataria: para-choque de trás, tampa inclinada até o aerofólio, teto reto, para-brisa
-            // deitado, capô com a bolha e o bico arredondado até o para-choque da frente.
-            p.Poly(c.Base,
-                0.3f, 0.211f, 0.15f, 0.206f, 0.08f, 0.216f, 0.045f, 0.231f, 0.035f, 0.295f,
-                0.02f, 0.373f, 0f, 0.452f, 0f, 0.55f, 0.015f, 0.589f, 0.03f, 0.638f, 0.036f, 0.786f,
-                0.045f, 0.864f, 0.055f, 0.933f, 0.065f, 0.987f, 0.1f, 1.016f, 0.17f, 1.041f,
-                0.233f, 1.094f, 0.304f, 1.147f, 0.382f, 1.2f, 0.44f, 1.239f, 0.43f, 1.306f,
-                0.46f, 1.321f, 0.62f, 1.336f, 0.86f, 1.364f, 1.13f, 1.375f, 1.4f, 1.381f,
-                1.68f, 1.375f, 1.95f, 1.357f, 2.08f, 1.343f, 2.15f, 1.331f, 2.22f, 1.307f,
-                2.29f, 1.267f, 2.42f, 1.183f, 2.56f, 1.094f, 2.7f, 1.004f, 2.83f, 0.954f,
-                2.97f, 0.93f, 3.05f, 0.921f, 3.2f, 0.918f, 3.31f, 0.907f, 3.37f, 0.894f,
-                3.44f, 0.87f, 3.51f, 0.841f, 3.65f, 0.797f, 3.71f, 0.767f, 3.75f, 0.741f,
-                3.79f, 0.692f, 3.805f, 0.638f, 3.81f, 0.589f, 3.825f, 0.56f, 3.84f, 0.53f,
-                3.845f, 0.452f, 3.845f, 0.403f, 3.82f, 0.373f, 3.81f, 0.295f, 3.82f, 0.216f,
-                3.75f, 0.196f, 3.55f, 0.187f, 0.4f, 0.187f);
+            // Lataria: tampa traseira inclinada, teto reto, para-brisa deitado e o capô com a bolha até o farol;
+            // os para-choques entram no contorno.
+            p.Poly(c.Base, 0.054f, 0.915f, 0.054f, 0.865f, 0.037f, 0.814f, 0.037f, 0.763f, 0.044f, 0.712f,
+                0.041f, 0.661f, 0.034f, 0.61f, 0.02f, 0.56f, 0f, 0.509f, 0f, 0.458f, 0.01f, 0.407f, 0.02f, 0.356f, 0.037f, 0.305f, 0.037f, 0.204f,
+                0.1f, 0.173f, 0.26f, 0.168f, 0.3f, 0.153f, 1f, 0.153f, 2.7f, 0.153f, 3.3f, 0.158f, 3.45f, 0.168f, 3.795f, 0.173f, 3.816f, 0.204f,
+                3.812f, 0.254f, 3.823f, 0.305f, 3.857f, 0.356f, 3.857f, 0.407f, 3.853f, 0.458f, 3.846f, 0.509f, 3.812f, 0.56f, 3.809f, 0.61f, 3.795f, 0.661f,
+                3.761f, 0.712f, 3.72f, 0.741f, 3.67f, 0.768f, 3.62f, 0.789f, 3.57f, 0.803f, 3.52f, 0.82f, 3.47f, 0.841f, 3.42f, 0.862f, 3.37f, 0.879f,
+                3.32f, 0.889f, 3.27f, 0.896f, 3.22f, 0.899f, 3.17f, 0.903f, 3.12f, 0.906f, 3.07f, 0.903f, 3.02f, 0.906f, 2.97f, 0.913f, 2.92f, 0.921f,
+                2.87f, 0.924f, 2.82f, 0.941f, 2.77f, 0.965f, 2.72f, 0.975f, 2.67f, 1.01f, 2.62f, 1.045f, 2.57f, 1.079f, 2.52f, 1.114f, 2.47f, 1.148f,
+                2.42f, 1.18f, 2.37f, 1.214f, 2.32f, 1.245f, 2.27f, 1.277f, 2.22f, 1.307f, 2.17f, 1.324f, 2.12f, 1.336f, 2.07f, 1.346f, 2.02f, 1.353f,
+                1.97f, 1.356f, 1.92f, 1.363f, 1.82f, 1.37f, 1.67f, 1.376f, 1.52f, 1.38f, 1.27f, 1.38f, 1.12f, 1.376f, 0.97f, 1.37f, 0.87f, 1.363f,
+                0.72f, 1.349f, 0.62f, 1.336f, 0.52f, 1.324f, 0.47f, 1.314f, 0.44f, 1.302f, 0.42f, 1.221f, 0.37f, 1.186f, 0.32f, 1.148f, 0.27f, 1.111f,
+                0.22f, 1.072f, 0.17f, 1.027f, 0.12f, 0.98f, 0.07f, 0.975f, 0.061f, 0.966f);
             p.SealBody();
 
-            p.Rect(c.Light, 0f, 0.766f, length, 0.874f);
-            p.Rect(PlaceholderArt.Shade(c.Base, 0.88f), 0f, 0f, length, 0.442f);
-            p.TopLight(c.Lighter, 0.727f);
+            // Luz: acima da cintura mais claro e a parte de cima brilhando.
+            p.Poly(c.Light, 0f, 0.895f, 2.7f, 0.885f, 3.6f, 0.783f, 3.9f, 0.783f, 3.9f, 1.454f, 0f, 1.454f);
+            p.TopLight(c.Lighter, 0.966f);
+            p.Line(c.Lighter, 2.8f, 0.895f, 3.6f, 0.804f);
+            p.Line(c.Lighter, 0.02f, 0.376f, 3.82f, 0.376f);
+            p.Line(c.Dark, 0.02f, 0.361f, 3.82f, 0.361f);
 
-            // Vidro de trás deitado, entre a lanterna e o aerofólio.
-            p.Poly(K.GlassMid, 0.065f, 0.987f, 0.1f, 1.016f, 0.17f, 1.041f, 0.233f, 1.094f,
-                0.304f, 1.147f, 0.382f, 1.2f, 0.44f, 1.239f, 0.45f, 1.213f, 0.3f, 1.11f,
-                0.17f, 1.016f, 0.08f, 0.967f);
+            // Vidro de trás estreito ao longo da tampa e o recorte da tampa.
+            p.Poly(Glass, 0.07f, 0.971f, 0.43f, 1.297f, 0.475f, 1.287f, 0.12f, 0.961f);
+            p.Line(GlassLight, 0.1f, 0.974f, 0.45f, 1.287f);
+            p.Line(c.Darker, 0.62f, 1.332f, 0.22f, 0.941f);
+            p.Line(c.Darker, 0.22f, 0.941f, 0.15f, 0.885f);
+            p.Line(Frame, 0.02f, 0.966f, 0.1f, 0.997f);
 
-            // Moldura preta dos vidros: o vidro de trás grande, a coluna do meio larga e preta, o
-            // vidro da porta e o canto preto do retrovisor; a linha de baixo desce para a frente.
-            p.Poly(K.Black, 0.47f, 0.933f, 0.56f, 1.051f, 0.67f, 1.198f, 0.75f, 1.267f, 0.84f, 1.286f,
-                1.95f, 1.291f, 2.1f, 1.277f, 2.22f, 1.218f, 2.36f, 1.08f, 2.51f, 0.96f,
-                2.6f, 0.884f, 2.6f, 0.869f, 1.4f, 0.899f);
-            p.Poly(K.Glass, 0.53f, 0.943f, 0.62f, 1.061f, 0.72f, 1.208f, 0.79f, 1.257f, 0.86f, 1.267f,
-                1.38f, 1.267f, 1.38f, 0.913f);
-            p.Poly(K.GlassMid, 0.75f, 1.228f, 0.79f, 1.257f, 0.86f, 1.267f, 1.38f, 1.267f, 1.38f, 1.228f);
-            p.Poly(K.GlassLight, 1.02f, 0.923f, 1.14f, 1.267f, 1.19f, 1.267f, 1.07f, 0.923f);
-            p.Poly(K.Glass, 1.5f, 0.908f, 1.5f, 1.267f, 2.08f, 1.267f, 2.22f, 1.178f, 2.36f, 1.061f,
-                2.36f, 0.899f);
-            p.Poly(K.GlassMid, 1.5f, 1.228f, 1.5f, 1.267f, 2.08f, 1.267f, 2.14f, 1.228f);
-            p.Poly(K.GlassLight, 1.8f, 0.903f, 1.92f, 1.267f, 1.97f, 1.267f, 1.85f, 0.903f);
+            // Bordas das caixas de roda.
+            p.Ellipse(c.Dark, rear, 0.288f, 0.405f, 0.39f);
+            p.Ellipse(c.Dark, front, 0.288f, 0.405f, 0.39f);
+            p.Ellipse(c.Base, rear, 0.288f, 0.395f, 0.382f);
+            p.Ellipse(c.Base, front, 0.288f, 0.395f, 0.382f);
 
-            // Fatia do para-brisa entre a coluna e o contorno.
-            p.Poly(K.GlassMid, 2.15f, 1.331f, 2.22f, 1.307f, 2.29f, 1.267f, 2.42f, 1.183f,
-                2.56f, 1.094f, 2.7f, 1.004f, 2.83f, 0.954f, 2.8f, 0.938f, 2.4f, 1.169f,
-                2.2f, 1.296f);
+            // Vidro lateral de trás com a ponta inclinada, a coluna do meio preta e o vidro da porta.
+            p.Poly(Frame, 0.45f, 0.956f, 1.43f, 0.9f, 1.43f, 1.343f, 0.79f, 1.312f, 0.72f, 1.282f);
+            p.Poly(Glass, 0.5f, 0.971f, 1.32f, 0.941f, 1.32f, 1.287f, 0.8f, 1.287f, 0.75f, 1.261f);
+            p.Poly(GlassLight, 0.55f, 0.974f, 1.31f, 0.946f, 1.31f, 1.277f, 0.805f, 1.277f, 0.76f, 1.256f);
+            p.Poly(Frame, 1.43f, 0.89f, 2.48f, 0.885f, 2.44f, 0.966f, 2.28f, 1.17f, 2.13f, 1.307f, 1.43f, 1.317f);
+            p.Poly(Glass, 1.46f, 0.91f, 2.42f, 0.905f, 2.39f, 0.966f, 2.24f, 1.16f, 2.1f, 1.277f, 1.46f, 1.282f);
+            p.Poly(GlassLight, 1.47f, 0.918f, 2.4f, 0.912f, 2.375f, 0.966f, 2.23f, 1.152f, 2.095f, 1.268f, 1.47f, 1.271f);
 
-            // Porta comprida, maçaneta preta comprida no fim da porta e retrovisor na cor do carro.
-            K.Door(p, c, 1.41f, 2.66f, 0.373f, 0.894f);
-            p.Rect(K.Black, 1.45f, 0.722f, 1.64f, 0.746f);
-            p.Rect(c.Dark, 1.45f, 0.722f - px, 1.64f, 0.722f);
-            K.Mirror(p, c.Base, 2.42f, 0.889f);
+            // Para-brisa deitado e o limpador.
+            p.Poly(GlassLight, 2.14f, 1.332f, 2.82f, 0.941f, 2.77f, 0.936f, 2.11f, 1.317f);
+            p.Line(Frame, 2.79f, 0.941f, 2.88f, 0.961f);
 
-            // Linha do capô com o para-lama, por cima da bolha.
-            p.Line(c.Dark, 2.87f, 0.884f, 3.63f, 0.761f);
+            // Retrovisor da cor do carro com o pé preto.
+            p.Poly(Frame, 2.36f, 0.844f, 2.64f, 0.844f, 2.56f, 0.926f, 2.4f, 0.936f);
+            p.Ellipse(c.Dark, 2.465f, 0.921f, 0.072f, 0.072f);
+            p.Ellipse(c.Base, 2.465f, 0.921f, 0.062f, 0.062f);
+            p.Line(c.Lighter, 2.43f, 0.966f, 2.49f, 0.971f);
 
-            // Vinco da lateral, que passa pelos para-choques, e a linha de cima da saia.
-            p.Line(c.Darker, 0.01f, 0.574f, 3.83f, 0.574f);
-            p.Line(c.Lighter, 0.01f, 0.574f - px, 3.83f, 0.574f - px);
-            p.Line(c.Dark, 0.92f, 0.373f, 2.75f, 0.373f);
+            // Recortes da porta, a maçaneta preta e a tampa do tanque.
+            p.Line(c.Darker, 1.405f, 0.895f, 1.39f, 0.56f);
+            p.Line(c.Darker, 1.39f, 0.56f, 1.4f, 0.295f);
+            p.Line(c.Darker, 1.4f, 0.295f, 1.43f, 0.265f);
+            p.Line(c.Darker, 1.43f, 0.265f, 2.66f, 0.265f);
+            p.Line(c.Darker, 2.66f, 0.905f, 2.665f, 0.265f);
+            p.Rect(Frame, 1.43f, 0.712f, 1.63f, 0.753f);
+            p.Rect(TrimLight, 1.45f, 0.738f, 1.61f, 0.748f);
+            p.Poly(c.Darker, 0.29f, 0.727f, 0.3f, 0.712f, 0.46f, 0.712f, 0.47f, 0.727f, 0.47f, 0.829f, 0.46f, 0.844f,
+                0.3f, 0.844f, 0.29f, 0.829f);
+            p.Poly(c.Base, 0.3f, 0.732f, 0.31f, 0.722f, 0.45f, 0.722f, 0.46f, 0.732f, 0.46f, 0.824f, 0.45f, 0.834f,
+                0.31f, 0.834f, 0.3f, 0.824f);
 
-            // Tampa do tanque, do lado direito, atrás do vidro de trás.
-            p.Rect(c.Darker, 0.335f, 0.736f, 0.51f, 0.864f);
-            p.Rect(c.Base, 0.335f + px, 0.736f + px, 0.51f - px, 0.864f - px);
+            // Lanterna em pé na quina.
+            p.Poly(Frame, 0.04f, 0.661f, 0.145f, 0.661f, 0.145f, 0.895f, 0.05f, 0.885f, 0.04f, 0.814f);
+            p.Poly(LampRed, 0.05f, 0.72f, 0.135f, 0.72f, 0.135f, 0.885f, 0.055f, 0.877f, 0.05f, 0.824f);
+            p.Poly(LampRedDark, 0.05f, 0.671f, 0.135f, 0.671f, 0.135f, 0.715f, 0.05f, 0.715f);
 
-            // Parte de baixo da saia e dos para-choques em preto fosco.
-            p.Rect(K.BlackLight, 0f, 0f, length, 0.26f);
+            // Farol, as junções dos para-choques e o farol de neblina.
+            p.Poly(c.Darker, 3.635f, 0.666f, 3.665f, 0.697f, 3.785f, 0.697f, 3.795f, 0.621f, 3.65f, 0.605f);
+            p.Poly(LampLens, 3.645f, 0.661f, 3.67f, 0.687f, 3.775f, 0.687f, 3.783f, 0.628f, 3.655f, 0.615f);
+            p.Rect(Frame, 3.765f, 0.621f, 3.79f, 0.687f);
+            p.Line(c.Darker, 3.56f, 0.6f, 3.81f, 0.6f);
+            p.Line(c.Darker, 0.01f, 0.58f, 0.36f, 0.58f);
+            p.Poly(c.Darker, 3.725f, 0.249f, 3.8f, 0.249f, 3.805f, 0.321f, 3.725f, 0.321f);
+            p.Poly(LampLens, 3.735f, 0.26f, 3.795f, 0.26f, 3.795f, 0.31f, 3.735f, 0.31f);
+            p.Line(c.Dark, 3.45f, 0.209f, 3.82f, 0.214f);
+            p.Line(c.Dark, 0.03f, 0.214f, 0.25f, 0.214f);
 
-            K.Wells(p, 0.33f, 0.334f, 0.334f, 0.29f);
+            // Friso preto pela lateral.
+            p.Poly(Trim, 0.84f, 0.493f, 2.78f, 0.493f, 2.8f, 0.511f, 2.78f, 0.529f, 0.84f, 0.529f, 0.825f, 0.511f);
+            p.Line(TrimLight, 0.85f, 0.526f, 2.78f, 0.526f);
+            p.Line(c.Darker, 1.395f, 0.493f, 1.395f, 0.529f);
+            p.Line(c.Darker, 2.663f, 0.493f, 2.663f, 0.529f);
 
-            // Lanterna em pé na quina, vermelho escuro, com contorno e a luz de ré embaixo.
-            K.Lamp(p, 0.07f, 0.687f, 0.072f, 0.903f, 0.09f, 0.928f, 0.19f, 0.928f, 0.2f, 0.908f,
-                0.2f, 0.707f, 0.185f, 0.687f);
-            p.Rect(new Color32(214, 70, 70, 255), 0.09f, 0.884f, 0.185f, 0.903f);
-            p.Rect(K.LampClear, 0.085f, 0.707f, 0.185f, 0.736f);
-
-            // Logotipo GTI 16V escuro no vinco, atrás da porta.
-            p.Rect(new Color32(58, 58, 64, 255), 0.95f, 0.584f, 1.05f, 0.609f);
-            p.Rect(K.Chrome, 0.95f, 0.609f - px, 1.05f, 0.609f);
-
-            // Farol transparente, com o alto seguindo o capô.
-            p.Poly(K.LampClear, 3.6f, 0.589f, 3.595f, 0.687f, 3.62f, 0.704f, 3.77f, 0.699f,
-                3.8f, 0.668f, 3.8f, 0.589f);
-            p.Rect(K.Grey, 3.6f, 0.589f, 3.8f, 0.589f + px);
+            // Caixas de roda.
+            p.Ellipse(Well, rear, 0.288f, 0.385f, 0.373f);
+            p.Ellipse(Well, front, 0.288f, 0.385f, 0.373f);
 
             p.ClipToBody();
 
-            // Sombra embaixo do aerofólio, palheta do vidro de trás e a antena no fim do teto.
-            p.Line(c.Darker, 0.44f, 1.239f, 0.66f, 1.286f);
-            p.Line(K.Black, 0.05f, 0.982f, 0.13f, 1.021f);
-            p.Line(K.Black, 0.85f, 1.365f, 0.74f, 1.493f);
-
-            // Para-choque dianteiro na cor do carro até o vinco, com a parte de baixo preta.
-            K.FrontBumper(p, c.Base, 3.42f, length, 0.26f, 0.574f);
-            p.Line(c.Darker, 3.42f, 0.574f, length - 0.01f, 0.574f);
-            p.Rect(K.BlackLight, 3.42f, 0.196f, 3.82f, 0.26f);
-
-            K.ExhaustTip(p, 0.15f, 0.196f);
+            // Aerofólio no fim do teto.
+            p.Poly(c.Dark, 0.43f, 1.327f, 0.45f, 1.348f, 0.66f, 1.363f, 0.67f, 1.343f, 0.62f, 1.322f, 0.47f, 1.297f);
+            p.Poly(c.Light, 0.445f, 1.329f, 0.46f, 1.341f, 0.65f, 1.355f, 0.655f, 1.345f, 0.62f, 1.329f, 0.47f, 1.307f);
         }
     }
 }
