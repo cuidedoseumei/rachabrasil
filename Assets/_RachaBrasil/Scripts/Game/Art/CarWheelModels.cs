@@ -998,6 +998,38 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Monzão S/R 1987: roda de disco prateado com quatro pares de rasgos pretos em curva que formam
+        /// um X, a borda polida e o miolo liso com a gravata da Chevrolet.
+        /// </summary>
+        public static PixelCanvas MonzaSrX(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.68f);
+            var silver = new Color32(184, 188, 194, 255);
+            var silverDark = new Color32(122, 126, 134, 255);
+            Disc(f, 1f, silverDark);
+            Disc(f, f.fine ? 0.95f : 1f, new Color32(210, 214, 220, 255));
+            Disc(f, 0.90f, silver);
+            for (int i = 0; i < 4; i++)
+            {
+                float c = -Mathf.PI * 0.5f + i * Mathf.PI * 0.5f;
+                if (f.fine)
+                {
+                    Window(f, 0.62f, 0.86f, c - 0.70f, c - 0.40f, 0.18f, Hole);
+                    Window(f, 0.40f, 0.64f, c - 0.56f, c - 0.18f, 0.19f, Hole);
+                    Window(f, 0.62f, 0.86f, c + 0.40f, c + 0.70f, -0.18f, Hole);
+                    Window(f, 0.40f, 0.64f, c + 0.18f, c + 0.56f, -0.19f, Hole);
+                }
+                else Window(f, 0.40f, 0.86f, c + Mathf.PI * 0.25f - 0.15f, c + Mathf.PI * 0.25f + 0.15f, 0f, Hole);
+            }
+            if (f.fine)
+            {
+                f.canvas.FillRect(Mathf.FloorToInt(f.center - f.rim * 0.13f), Mathf.FloorToInt(f.center), Mathf.Max(2, Mathf.RoundToInt(f.rim * 0.26f)),
+                    Mathf.Max(1, Mathf.RoundToInt(f.k)), new Color32(96, 100, 108, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
