@@ -1136,6 +1136,36 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Monzão Classic SE 1991: roda de liga prateada de face lisa com dezesseis janelas perto da borda,
+        /// o miolo com as quatro porcas num rebaixo e a gravata da Chevrolet no meio.
+        /// </summary>
+        public static PixelCanvas MonzaClassicSixteen(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.65f);
+            var silver = new Color32(194, 198, 204, 255);
+            Disc(f, 1f, new Color32(126, 130, 138, 255));
+            Disc(f, f.fine ? 0.95f : 1f, new Color32(214, 218, 224, 255));
+            Disc(f, 0.91f, silver);
+            int windows = f.fine ? 16 : 8;
+            float step = 2f * Mathf.PI / windows;
+            float half = f.fine ? 0.135f : 0.22f;
+            for (int i = 0; i < windows; i++)
+            {
+                float a = -Mathf.PI * 0.5f + i * step;
+                Window(f, 0.50f, 0.875f, a - half, a + half, 0f, new Color32(38, 38, 44, 255));
+                if (f.fine) Window(f, 0.50f, 0.56f, a - half * 0.85f, a + half * 0.85f, 0f, new Color32(96, 98, 106, 255));
+            }
+            if (f.fine)
+            {
+                Ring(f, 0.33f, new Color32(150, 154, 162, 255));
+                Dots(f, 4, f.rim * 0.27f, f.rim * 0.06f, -Mathf.PI * 0.5f, new Color32(50, 52, 58, 255));
+                f.canvas.FillRect(Mathf.FloorToInt(f.center - f.rim * 0.10f), Mathf.FloorToInt(f.center), Mathf.Max(2, Mathf.RoundToInt(f.rim * 0.20f)),
+                    Mathf.Max(1, Mathf.RoundToInt(f.k)), new Color32(120, 124, 132, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
