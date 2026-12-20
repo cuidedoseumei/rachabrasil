@@ -1224,6 +1224,35 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Vectrão GSi 1994: roda de liga prateada em leque com oito janelas em triângulo que giram para o
+        /// mesmo lado, largas junto da borda e finas no miolo, as quatro porcas e a gravata cinza da Chevrolet.
+        /// </summary>
+        public static PixelCanvas VectraGsiEight(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.695f);
+            var silver = new Color32(198, 202, 208, 255);
+            Disc(f, 1f, new Color32(126, 130, 138, 255));
+            Disc(f, f.fine ? 0.94f : 1f, silver);
+            int windows = f.fine ? 8 : 4;
+            float step = 2f * Mathf.PI / windows;
+            for (int i = 0; i < windows; i++)
+            {
+                float a = -Mathf.PI * 0.5f + i * step;
+                if (f.fine) Tapered(f, 0.40f, 0.88f, a - 0.56f, a - 0.40f, a - 0.12f, a + 0.38f, Hole);
+                else Window(f, 0.44f, 0.88f, a, a + 0.6f, -0.4f, Hole);
+            }
+            Disc(f, 0.34f, silver);
+            if (f.fine)
+            {
+                Ring(f, 0.34f, new Color32(160, 164, 172, 255));
+                Dots(f, 4, f.rim * 0.22f, f.rim * 0.055f, Mathf.PI * 0.25f, new Color32(50, 52, 58, 255));
+                f.canvas.FillRect(Mathf.FloorToInt(f.center - f.rim * 0.09f), Mathf.FloorToInt(f.center), Mathf.Max(2, Mathf.RoundToInt(f.rim * 0.18f)),
+                    Mathf.Max(1, Mathf.RoundToInt(f.k)), new Color32(140, 144, 152, 255));
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
