@@ -1166,6 +1166,39 @@ namespace RachaBrasil.Game
             return Finish(f, slick);
         }
 
+        /// <summary>
+        /// Veronão GLX 1993: roda de liga prateada de dezoito raios finos, a calota grande e lisa no meio e o
+        /// oval azul da Ford.
+        /// </summary>
+        public static PixelCanvas VeronaEighteen(float tireDiameterM, bool slick, float ppu)
+        {
+            var f = Tire(tireDiameterM, slick, ppu, 0.675f);
+            var silver = new Color32(194, 198, 204, 255);
+            Disc(f, 1f, new Color32(126, 130, 138, 255));
+            Disc(f, f.fine ? 0.95f : 1f, new Color32(214, 218, 224, 255));
+            Disc(f, 0.89f, new Color32(34, 34, 40, 255));
+            int spokes = f.fine ? 18 : 8;
+            float step = 2f * Mathf.PI / spokes;
+            float half = f.fine ? 0.085f : 0.16f;
+            for (int i = 0; i < spokes; i++)
+            {
+                float a = -Mathf.PI * 0.5f + i * step;
+                Window(f, 0.40f, 0.90f, a - half, a + half, 0f, silver);
+            }
+            Disc(f, 0.42f, silver);
+            if (f.fine)
+            {
+                Ring(f, 0.42f, new Color32(150, 154, 162, 255));
+                var blue = new Color32(36, 58, 120, 255);
+                float h = f.rim * 0.08f;
+                f.canvas.FillRect(Mathf.FloorToInt(f.center - f.rim * 0.10f), Mathf.FloorToInt(f.center - h), Mathf.Max(2, Mathf.RoundToInt(f.rim * 0.20f)),
+                    Mathf.Max(1, Mathf.RoundToInt(h * 2f)), blue);
+                f.canvas.FillCircle(f.center - f.rim * 0.10f, f.center, h, blue);
+                f.canvas.FillCircle(f.center + f.rim * 0.10f, f.center, h, blue);
+            }
+            return Finish(f, slick);
+        }
+
         private static readonly Color32 SteelRing = new Color32(150, 154, 162, 255);
         private static readonly Color32 CapEdge = new Color32(150, 154, 160, 255);
         private static readonly Color32 CapFace = new Color32(206, 210, 216, 255);
