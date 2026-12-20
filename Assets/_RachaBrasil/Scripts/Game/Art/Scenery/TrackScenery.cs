@@ -11,6 +11,19 @@ namespace RachaBrasil.Game
         public float shutdownEndM;
         public float roadStartM;
         public float roadEndM;
+        /// <summary>Pista oficial corrida à noite (pelo relógio de quem joga), com os refletores acesos.</summary>
+        public bool officialNight;
+    }
+
+    /// <summary>Como as luzes da pista aparecem à noite (prévias de 2026-12-20).</summary>
+    public enum NightLightStyle
+    {
+        /// <summary>Sódio laranja na rua e halogênio nos refletores, luz macia no chão.</summary>
+        Sodio,
+        /// <summary>As mesmas cores, com o feixe de cada lâmpada descendo até o chão.</summary>
+        Feixes,
+        /// <summary>LED branco na rua e nos refletores, luz fria.</summary>
+        LedBranco
     }
 
     /// <summary>
@@ -42,6 +55,31 @@ namespace RachaBrasil.Game
         private static readonly Color32 NightLight = new Color32(92, 100, 150, 255);
         private static readonly Color32 Sodium = new Color32(255, 170, 70, 255);
         private static readonly Color32 Halogen = new Color32(255, 246, 214, 255);
+        private static readonly Color32 LedStreet = new Color32(224, 236, 255, 255);
+        private static readonly Color32 LedFlood = new Color32(236, 244, 255, 255);
+        /// <summary>Luz de fundo da pista oficial à noite (o resto vem dos refletores).</summary>
+        private static readonly Color32 OfficialNightLight = new Color32(112, 116, 150, 255);
+
+        /// <summary>
+        /// Altura dos postes e torres de luz. A câmera da corrida, fechada, vê só uns 3 m acima da
+        /// mureta: ali a luz aparece no brilho, no feixe e no chão; a lâmpada aparece quando a câmera abre.
+        /// </summary>
+        private const float StreetLampM = 4.4f;
+        private const float LightTowerM = 7.4f;
+        private const float FloodPoleM = 6.2f;
+
+        /// <summary>Estilo das luzes da noite.</summary>
+        public static NightLightStyle NightStyle = NightLightStyle.Feixes;
+
+        private static Color32 StreetLampColor
+        {
+            get { return NightStyle == NightLightStyle.LedBranco ? LedStreet : Sodium; }
+        }
+
+        private static Color32 FloodColor
+        {
+            get { return NightStyle == NightLightStyle.LedBranco ? LedFlood : Halogen; }
+        }
 
         /// <summary>Estilo das placas da mureta (o usuário escolheu a Nova nas prévias de 2026-12-18).</summary>
         public static SponsorLook BoardLook = SponsorLook.Nova;
@@ -85,7 +123,8 @@ namespace RachaBrasil.Game
         public static SceneryPlan Build(TrackData track, SceneryContext ctx)
         {
             string theme = ThemeOf(track);
-            var plan = new SceneryPlan { themeId = theme, night = IsNight(theme) };
+            bool officialNight = ctx.officialNight && !IsNight(theme);
+            var plan = new SceneryPlan { themeId = theme, night = IsNight(theme) || officialNight };
             switch (theme)
             {
                 case "velopark": Velopark(plan, ctx); break;
@@ -98,6 +137,7 @@ namespace RachaBrasil.Game
                 default: Generic(plan, ctx); break;
             }
 
+            if (officialNight) OfficialAtNight(plan, ctx);
             return plan;
         }
 
@@ -289,22 +329,14 @@ namespace RachaBrasil.Game
             const float span = 24f;
             for (float x = ctx.roadStartM + 6f; x < ctx.roadEndM; x += span)
             {
-                plan.Prop("poste_rua", () => PropArt.DrawStreetLamp(4.4f, Lit(new Color32(160, 158, 150, 255),
-                    plan.light), Sodium), x, RoadHalfY + 0.7f, SceneryOrder.BehindWallFront, new Vector2(40f / 200f, 0f));
+                Color32 lamp = StreetLampColor;
+                plan.Prop("poste_rua_" + NightStyle, () => PropArt.DrawStreetLamp(StreetLampM, Lit(new Color32(160, 158, 150, 255),
+                    plan.light), lamp), x, RoadHalfY + 0.7f, SceneryOrder.BehindWallFront, new Vector2(40f / 200f, 0f));
                 // Um poste de vez em quando com a lâmpada ruim, piscando.
                 PropMotion blink = Mathf.Abs(Mathf.Repeat(x, 160f)) < span ? PropMotion.Blink : PropMotion.None;
-                SceneryProp glow = plan.Prop("poste_luz", () => PropArt.DrawGlow(70, Sodium, 0.9f), x + 1.15f,
-                    RoadHalfY + 0.7f + 4.55f, SceneryOrder.Glow, new Vector2(0.5f, 0.5f));
-                glow.glow = true;
-                glow.motion = blink;
-                glow.phase = x;
-                SceneryProp pool = plan.Prop("poste_chao", () => PropArt.DrawLightPool(SceneryArt.Px(9f), SceneryArt.Px(3.4f),
-                    Sodium, 0.22f), x + 1.2f, 0.6f, SceneryOrder.RoadPaint + 1, new Vector2(0.5f, 0.5f));
-                pool.glow = true;
-                pool.motion = blink;
-                pool.phase = x;
+                NightLamp(plan, "poste", x + 1.15f, RoadHalfY + 0.7f + StreetLampM + 0.15f, lamp, 12f, 0.38f, 14, 70, blink, 0.55f, 9f);
                 plan.Prop("fios", () => PropArt.DrawWires(span, new Color32(20, 20, 26, 255), 5), x - 0.2f,
-                    RoadHalfY + 0.7f + 3.4f, SceneryOrder.BehindWall - 1, new Vector2(0f, 0f));
+                    RoadHalfY + 0.7f + StreetLampM - 1f, SceneryOrder.BehindWall - 1, new Vector2(0f, 0f));
             }
 
             // Carros parados na guia de lá, com o pessoal em volta.
@@ -353,14 +385,11 @@ namespace RachaBrasil.Game
             // Torres de luz de gerador iluminando a largada e a chegada.
             foreach (float x in new[] { -14f, ctx.raceDistanceM - 6f })
             {
-                plan.Prop("torre_luz", () => Lit(PropArt.DrawLightTower(new Color32(240, 190, 30, 255), Halogen), plan.light),
-                    x, RoadHalfY + 0.55f, SceneryOrder.BehindWallFront, new Vector2(0.5f, 0f));
-                SceneryProp glow = plan.Prop("torre_luz_brilho", () => PropArt.DrawGlow(110, Halogen, 0.85f), x,
-                    RoadHalfY + 0.55f + 6.9f, SceneryOrder.Glow, new Vector2(0.5f, 0.5f));
-                glow.glow = true;
-                SceneryProp pool = plan.Prop("torre_luz_chao", () => PropArt.DrawLightPool(SceneryArt.Px(26f), SceneryArt.Px(4.4f),
-                    Halogen, 0.2f), x + 4f, 0f, SceneryOrder.RoadPaint + 1, new Vector2(0.5f, 0.5f));
-                pool.glow = true;
+                Color32 flood = FloodColor;
+                plan.Prop("torre_luz_" + NightStyle, () => Lit(PropArt.DrawLightTower(new Color32(240, 190, 30, 255), flood,
+                    LightTowerM), plan.light), x, RoadHalfY + 0.55f, SceneryOrder.BehindWallFront, new Vector2(0.5f, 0f));
+                NightLamp(plan, "torre_luz", x, RoadHalfY + 0.55f + LightTowerM - 0.5f, flood, 28f, 0.36f, 150, 110, PropMotion.None,
+                    0.7f, 18f);
             }
 
             ParkedCars(plan, ctx, new[] { -44f, -30f, 26f, 44f, ctx.raceDistanceM + 18f, ctx.raceDistanceM + 30f },
@@ -576,7 +605,7 @@ namespace RachaBrasil.Game
             }
 
             // Postes de iluminação.
-            if (floodlights)
+            if (floodlights && !plan.night)
             {
                 for (float x = ctx.roadStartM + 20f; x < ctx.roadEndM; x += 64f)
                     plan.Prop("refletor", () => PropArt.DrawFloodlightPole(6.2f, false, Halogen), x, behind,
@@ -813,6 +842,88 @@ namespace RachaBrasil.Game
         }
 
         // =====================================================================
+
+        /// <summary>
+        /// Uma lâmpada da pista à noite: o brilho dela, a luz no chão da pista embaixo e, no estilo
+        /// <see cref="NightLightStyle.Feixes"/>, o feixe descendo. Também clareia o carro que passa
+        /// (<see cref="SceneryPlan.lights"/>).
+        /// </summary>
+        private static void NightLamp(SceneryPlan plan, string key, float x, float headY, Color32 color, float poolWidthM,
+            float poolStrength, int coneTopPx, int glowRadiusPx, PropMotion motion, float carStrength, float carReachM)
+        {
+            string style = "_" + NightStyle;
+            float pool = NightStyle == NightLightStyle.LedBranco ? poolStrength * 1.1f : poolStrength;
+            SceneryProp glow = plan.Prop(key + "_brilho" + style, () => PropArt.DrawGlow(glowRadiusPx, color, 0.9f), x, headY,
+                SceneryOrder.Glow, new Vector2(0.5f, 0.5f));
+            glow.glow = true;
+            glow.motion = motion;
+            glow.phase = x;
+
+            float poolHeight = RoadHalfY * 2f + 0.8f;
+            SceneryProp ground = plan.Prop(key + "_chao" + style + "_" + poolWidthM, () => PropArt.DrawLightPool(SceneryArt.Px(poolWidthM),
+                SceneryArt.Px(poolHeight), color, pool), x, 0.2f, SceneryOrder.RoadPaint + 1, new Vector2(0.5f, 0.5f));
+            ground.glow = true;
+            ground.motion = motion;
+            ground.phase = x;
+
+            if (NightStyle == NightLightStyle.Feixes)
+            {
+                float coneHeight = headY + RoadHalfY * 0.3f;
+                SceneryProp cone = plan.Prop(key + "_feixe" + "_" + poolWidthM, () => PropArt.DrawLightCone(coneTopPx,
+                    SceneryArt.Px(poolWidthM * 0.75f), SceneryArt.Px(coneHeight), color, 0.2f), x, headY, SceneryOrder.Glow,
+                    new Vector2(0.5f, 1f));
+                cone.glow = true;
+                cone.motion = motion;
+                cone.phase = x;
+            }
+
+            plan.lights.Add(new SceneryLight { along = x, color = color, reachM = carReachM, strength = carStrength });
+        }
+
+        /// <summary>
+        /// Pista oficial à noite: o cenário montado de dia escurece (menos o céu e as placas, que já
+        /// acendem sozinhas), o céu vira noite e os refletores acendem ao longo da pista.
+        /// </summary>
+        private static void OfficialAtNight(SceneryPlan plan, SceneryContext ctx)
+        {
+            Color32 light = OfficialNightLight;
+            plan.skyTop = new Color32(8, 12, 32, 255);
+            plan.skyBottom = new Color32(54, 56, 88, 255);
+            foreach (SceneryStrip strip in plan.strips)
+            {
+                if (strip.key.StartsWith("sky_")) continue;
+                System.Func<PixelCanvas> day = strip.draw;
+                strip.draw = () => Lit(day(), light);
+                strip.key += "_n";
+            }
+
+            foreach (SceneryProp prop in plan.props)
+            {
+                if (prop.glow || prop.key.StartsWith("board_")) continue;
+                for (int i = 0; i < prop.frames.Length; i++)
+                {
+                    System.Func<PixelCanvas> day = prop.frames[i];
+                    prop.frames[i] = () => Lit(day(), light);
+                }
+
+                prop.key += "_n";
+            }
+
+            plan.light = light;
+
+            // Refletores atrás da mureta, de ponta a ponta da pista.
+            Color32 flood = FloodColor;
+            var poleLight = new Color32((byte)(light.r + (255 - light.r) * 0.45f), (byte)(light.g + (255 - light.g) * 0.45f),
+                (byte)(light.b + (255 - light.b) * 0.45f), 255);
+            const float height = FloodPoleM;
+            float behind = RoadHalfY + 0.5f;
+            for (float x = ctx.roadStartM + 12f; x < ctx.roadEndM; x += 36f)
+            {
+                plan.Prop("refletor_noite_" + NightStyle, () => Lit(PropArt.DrawFloodlightPole(height, true, flood), poleLight), x,
+                    behind, SceneryOrder.BehindWall, new Vector2(0.5f, 0f));
+                NightLamp(plan, "refletor", x, behind + height + 0.2f, flood, 30f, 0.34f, 90, 120, PropMotion.None, 0.6f, 20f);
+            }
+        }
 
         public static PixelCanvas Lit(PixelCanvas canvas, Color32 light)
         {

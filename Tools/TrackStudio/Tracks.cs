@@ -59,8 +59,12 @@ namespace RachaBrasil.TrackStudio
                     raceDistanceM = distance,
                     shutdownEndM = distance + shutdown,
                     roadStartM = -60f,
-                    roadEndM = distance + shutdown + 80f
+                    roadEndM = distance + shutdown + 80f,
+                    // RACHA_NOITE=1: pista oficial à noite (refletores).
+                    officialNight = Environment.GetEnvironmentVariable("RACHA_NOITE") == "1"
                 };
+                string style = Environment.GetEnvironmentVariable("RACHA_LUZ");
+                if (!string.IsNullOrEmpty(style)) TrackScenery.NightStyle = (NightLightStyle)Enum.Parse(typeof(NightLightStyle), style);
                 SceneryPlan plan = TrackScenery.Build(track, ctx);
 
                 // Três quadros: alinhando na largada, passando pela plateia e chegando.
@@ -190,8 +194,8 @@ namespace RachaBrasil.TrackStudio
                 list.Add(new Drawable { canvas = flagman, x = TrackLayout.TreeAlongM - flagman.Width * 0.5f / SceneryArt.Ppu, y = -4f / SceneryArt.Ppu, order = 30, seq = seq++ });
             }
 
-            AddCar(list, rivalArt, rivalCenter, TrackLayout.LaneLateralM * TrackScenery.DepthScale, 10, ref seq);
-            AddCar(list, playerArt, playerCenter, -TrackLayout.LaneLateralM * TrackScenery.DepthScale, 50, ref seq);
+            AddCar(list, rivalArt, rivalCenter, TrackLayout.LaneLateralM * TrackScenery.DepthScale, 10, ref seq, plan);
+            AddCar(list, playerArt, playerCenter, -TrackLayout.LaneLateralM * TrackScenery.DepthScale, 50, ref seq, plan);
 
             list.Sort((a, b) => a.order != b.order ? a.order.CompareTo(b.order) : a.seq.CompareTo(b.seq));
             foreach (Drawable d in list)
@@ -248,20 +252,31 @@ namespace RachaBrasil.TrackStudio
             });
         }
 
-        private static void AddCar(List<Drawable> list, CarSideArt art, float center, float laneY, int order, ref int seq)
+        private static void AddCar(List<Drawable> list, CarSideArt art, float center, float laneY, int order, ref int seq,
+            SceneryPlan plan)
         {
+            // À noite o carro pega a luz do lugar e a dos postes perto dele (como no jogo).
+            Color tint = plan.CarLightAt(center);
+            Func<PixelCanvas, PixelCanvas> lit = c =>
+            {
+                if (!plan.night) return c;
+                var copy = new PixelCanvas(c.Width, c.Height);
+                Array.Copy(c.Pixels, copy.Pixels, c.Pixels.Length);
+                SceneryArt.Tint(copy, new Color32((byte)(tint.r * 255f), (byte)(tint.g * 255f), (byte)(tint.b * 255f), 255));
+                return copy;
+            };
             Sprite body = art.body;
             var bodyCanvas = FromTexture(body.texture);
             float ppu = body.pixelsPerUnit;
             list.Add(new Drawable
             {
-                canvas = Rescale(bodyCanvas, ppu),
+                canvas = lit(Rescale(bodyCanvas, ppu)),
                 x = center - body.normalizedPivot.x * body.texture.width / ppu,
                 y = laneY - body.normalizedPivot.y * body.texture.height / ppu,
                 order = order + 2,
                 seq = seq++
             });
-            var wheel = Rescale(FromTexture(art.wheel.texture), art.wheel.pixelsPerUnit);
+            var wheel = lit(Rescale(FromTexture(art.wheel.texture), art.wheel.pixelsPerUnit));
             foreach (Vector2 axle in new[] { art.rearAxle, art.frontAxle })
             {
                 list.Add(new Drawable
