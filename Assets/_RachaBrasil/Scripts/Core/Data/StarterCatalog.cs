@@ -228,6 +228,12 @@ namespace RachaBrasil.Data
                 Gearbox(4.312f, 0.45f, 24f, 3.166f, 1.904f, 1.310f, 1.031f, 0.815f),
                 Chassis(DrivetrainType.FWD, 1110f, 0.61f, 2.60f, 0.52f, 0.30f, 2.10f, 0.632f, 205f, 235f, 1.00f)));
 
+            cars.Add(Car("focao_glx", "Focão 2.0 16V", 2008, CarEra.Anos2000Atuais, 30000, 2, 1.2f,
+                "O hatch médio da Ford, vindo da Argentina, com o Duratec 2.0 flex de 148 cv no álcool.",
+                Engine("Duratequi 2.0 16V Flex", 1999, 4, 148f, 6250f, 19.5f, 4500f, 6750f, 32f, 0.9f, 1f),
+                Gearbox(4.06f, 0.45f, 26f, 3.545f, 2.045f, 1.281f, 0.951f, 0.756f),
+                Chassis(DrivetrainType.FWD, 1231f, 0.61f, 2.615f, 0.52f, 0.32f, 2.08f, 0.615f, 195f, 235f, 1.00f)));
+
             cars.Add(Car("dusterzao_4x4", "Dusterzão 4x4", 2015, CarEra.Anos2000Atuais, 50000, 2, 1.2f,
                 "Utilitário 2.0 com tração nas quatro e primeira curtíssima. Sai do lugar como trator.",
                 Engine("Efe-Quatro-Erre 2.0 Flex", 1998, 4, 142f, 5500f, 20.9f, 3750f, 6200f, 34f, 1.0f, 1f),
@@ -439,6 +445,7 @@ namespace RachaBrasil.Data
             Look(cars, "mareao_turbo", CarBodyStyle.Seda, 0.45f, 0.05f, 0.08f);
             Look(cars, "civiczao_si", CarBodyStyle.Seda, 0.78f, 0.06f, 0.08f);
             Look(cars, "corollao_xei", CarBodyStyle.Seda, 0.70f, 0.72f, 0.74f);
+            Look(cars, "focao_glx", CarBodyStyle.Hatch, 0.12f, 0.24f, 0.48f);
             Look(cars, "dusterzao_4x4", CarBodyStyle.Hatch, 0.80f, 0.40f, 0.10f);
             Look(cars, "etiozinho", CarBodyStyle.Hatch, 0.93f, 0.93f, 0.92f);
             Look(cars, "upzinho_tsi", CarBodyStyle.Hatch, 0.85f, 0.08f, 0.08f);
@@ -637,7 +644,8 @@ namespace RachaBrasil.Data
             { "Família Dois 2.0 MPFI",      new[] { 86.0f,  86.0f, 146.0f,  8.8f } },
             { "APzão 2.0i",                 new[] { 82.5f,  92.8f, 144.0f, 10.5f } },
             { "Fiasa 1.4 Turbo i.e.",       new[] { 80.5f,  67.4f,   0f,    7.8f } },
-            { "Torque 1.6 16V",             new[] { 86.4f,  67.4f,   0f,   10.15f } }
+            { "Torque 1.6 16V",             new[] { 86.4f,  67.4f,   0f,   10.15f } },
+            { "Duratequi 2.0 16V Flex",     new[] { 87.5f,  83.1f,   0f,   10.8f } }
         };
 
         private static void ApplyGeometry(EngineSpec engine)

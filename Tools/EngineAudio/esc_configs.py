@@ -584,6 +584,11 @@ CARS["vectrao_gsi"] = like("calibrao_16v",
 # colado ao coletor, escape longo).
 CARS["astrinha_gsi"] = like("astrao_gsi",
     variants={"original": {"straight": 3.0, "muffler": (0.06, 0.08, 0.10, 0.12), "muffler_beta": -0.29}})
+# Ford Focus 2.0 16V Duratec 2008 (Mazda LF): DOHC com corrente, transversal (1-3-4-2), injeção
+# multiponto, coletor com catalisador colado; escape de hatch médio, menos abafado que o do Corolla.
+CARS["focao_glx"] = like("corollao_xei",
+    intake={1: 0.38, 2: 0.38, 3: 0.38, 4: 0.38},
+    variants={"original": {"straight": 2.9, "muffler": (0.06, 0.08, 0.10, 0.12), "muffler_beta": -0.30}})
 # Palio 1.6 16V 1997: DOHC 16V transversal com injeção multiponto, hatch pequeno.
 CARS["paliozinho_16v"] = like("corsinha_gsi",
     intake={1: 0.34, 2: 0.34, 3: 0.34, 4: 0.34},
