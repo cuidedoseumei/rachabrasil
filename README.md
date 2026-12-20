@@ -208,6 +208,24 @@ Regras para as versões não se misturarem:
 - Gere os builds de todas as plataformas do mesmo commit, e confira o carimbo no menu.
 - O save é de cada aparelho (pasta de dados do jogo); PC e celular não compartilham progresso.
 
+### Builds de loja (Steam e Google Play)
+
+`Assets/_RachaBrasil/Scripts/Editor/StoreBuild.cs`, menus **Racha Brasil › Build de Loja Windows (Steam)** e
+**Build de Loja Android (Google Play)**. Só estes vão para as lojas; build de teste nunca.
+
+- Não levam o símbolo `RB_TEST_BUILD` (que os scripts de build de teste põem): sem ele a compra de mentira
+  não existe no jogo e o save é lacrado com a chave de loja (save de build de teste não abre no jogo de loja).
+- IL2CPP também no Windows (módulo "Windows Build Support (IL2CPP)", gerado num Windows): o código fica
+  bem mais difícil de ler e alterar do que no Mono.
+- A versão é a de Player › Version; o script recusa versão vazia ou começando com "teste".
+- Android sai em `.aab`. Antes: preencher `StoreBuild.AndroidPackageName`, colar a chave de licenciamento do
+  Play Console em `GooglePlayPaymentProvider.LicenseKey` (sem ela a loja de dinheiro não abre) e pôr a chave de
+  lançamento nas variáveis de ambiente `RB_KEYSTORE`, `RB_KEYSTORE_PASS`, `RB_KEY_ALIAS` e `RB_KEY_PASS`
+  (a chave e as senhas ficam fora do Git).
+- Segurança do dinheiro (save lacrado em `SaveSeal`, recibo do Google em `GooglePlayReceipt`, saldo embaralhado
+  na memória em `PlayerProfile.money`): barra edição de arquivo, apps de fraude e editor de memória comuns.
+  Sem servidor não barra quem desmonta o jogo nem quem restaura uma cópia antiga do próprio save.
+
 ### Android
 
 - Instalar: copie o `.apk` para o celular, abra-o e permita "instalar apps desconhecidos". Android 8

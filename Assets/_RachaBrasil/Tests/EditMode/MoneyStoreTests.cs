@@ -124,6 +124,31 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void MoneyIsNotKeptInMemoryAsThePlainNumber()
+        {
+            var profile = new PlayerProfile { money = 123456 };
+            profile.money += 44;
+            Assert.AreEqual(123500, profile.money);
+            profile.money = -7;
+            Assert.AreEqual(-7, profile.money);
+            profile.money = 123500;
+
+            System.Reflection.FieldInfo[] fields = typeof(PlayerProfile).GetFields(
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+            foreach (System.Reflection.FieldInfo field in fields)
+                if (field.FieldType == typeof(int))
+                    Assert.AreNotEqual(123500, (int)field.GetValue(profile), "o saldo aparece puro no campo " + field.Name);
+
+            // Editor de memória mexeu em uma das cópias para cima: vale a que ficou.
+            System.Reflection.FieldInfo copy = typeof(PlayerProfile).GetField("moneyA",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            System.Reflection.FieldInfo key = typeof(PlayerProfile).GetField("keyA",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            copy.SetValue(profile, 99999999 ^ (int)key.GetValue(profile));
+            Assert.AreEqual(123500, profile.money);
+        }
+
+        [Test]
         public void TestProviderNeverRepeatsATransaction()
         {
             var provider = new TestPaymentProvider();
