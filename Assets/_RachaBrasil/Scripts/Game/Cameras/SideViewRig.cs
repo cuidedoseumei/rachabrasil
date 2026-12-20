@@ -108,7 +108,9 @@ namespace RachaBrasil.Game
                 raceDistanceM = distance,
                 shutdownEndM = shutdownEnd,
                 roadStartM = -60f,
-                roadEndM = shutdownEnd + 80f
+                roadEndM = shutdownEnd + 80f,
+                // Pista oficial segue o relógio de quem joga: à noite, com os refletores acesos.
+                officialNight = LocalClock.IsNightNow
             };
 
             // ---- cenário da pista (céu, fundo, arquibancada, chão, placas, gente)
@@ -238,9 +240,14 @@ namespace RachaBrasil.Game
 
         private void ApplyCar(SideCar car, LaneVisual visual)
         {
+            // À noite o carro clareia quando passa embaixo de um poste ou refletor.
+            Color light = scenery.Plan != null ? scenery.Plan.CarLightAt(visual.CenterM) : carTint;
+            car.rearWheel.color = light;
+            car.frontWheel.color = light;
+            car.chute.color = light;
             // Lataria chamuscada pelo fogo.
             float scorch = 1f - 0.5f * visual.char01;
-            car.body.color = new Color(carTint.r * scorch, carTint.g * scorch, carTint.b * scorch, carTint.a);
+            car.body.color = new Color(light.r * scorch, light.g * scorch, light.b * scorch, light.a);
 
             CarSideArt art = visual.sideArt;
             float jitter = visual.shake01 > 0.02f ? Random.Range(-0.012f, 0.012f) * visual.shake01 : 0f;

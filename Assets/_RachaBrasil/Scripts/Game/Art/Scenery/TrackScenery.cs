@@ -15,7 +15,7 @@ namespace RachaBrasil.Game
         public bool officialNight;
     }
 
-    /// <summary>Como as luzes da pista aparecem à noite (prévias de 2026-12-20).</summary>
+    /// <summary>Como as luzes da pista aparecem à noite (prévias de 2026-12-20; no jogo vai Feixes).</summary>
     public enum NightLightStyle
     {
         /// <summary>Sódio laranja na rua e halogênio nos refletores, luz macia no chão.</summary>
@@ -28,7 +28,7 @@ namespace RachaBrasil.Game
 
     /// <summary>
     /// Onde ficam os postes à noite, para a lâmpada aparecer na câmera da corrida (que vê só uns
-    /// 2,5 m acima da mureta). Prévias de 2026-12-20.
+    /// 2,5 m acima da mureta). Prévias de 2026-12-20; o usuário escolheu Perto.
     /// </summary>
     public enum NightPostPlace
     {

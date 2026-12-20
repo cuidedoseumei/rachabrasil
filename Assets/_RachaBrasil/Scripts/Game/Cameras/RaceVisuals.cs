@@ -354,9 +354,10 @@ namespace RachaBrasil.Game
             return renderer;
         }
 
+        /// <summary>Racha de rua é sempre de madrugada; a pista oficial segue o relógio de quem joga.</summary>
         public static bool IsNight(TrackData track)
         {
-            return track != null && track.isNoPrep;
+            return track != null && (track.isNoPrep || LocalClock.IsNightNow);
         }
     }
 }
