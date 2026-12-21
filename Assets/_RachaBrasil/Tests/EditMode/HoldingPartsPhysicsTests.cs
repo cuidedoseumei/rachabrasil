@@ -239,6 +239,33 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void ReadyMadeFactoryTurbos_GetInjectorsAndPumpForTheirPower()
+        {
+            // O turbo de fábrica nunca anda sem a turbina, nem no "aspirado forte": bicos e bomba do tamanho da potência.
+            var cases = new[]
+            {
+                new { car = "lancerao_evo", prep = CarPrep.AspiradoForte },
+                new { car = "godzilla_gt_erre", prep = CarPrep.TurboDeRua },
+                new { car = "porschao_nove_onze_turbo", prep = CarPrep.Bolido }
+            };
+            foreach (var c in cases)
+            {
+                CarBuild build = BuildPresets.Create(Db, Db.GetCar(c.car), c.prep, EventClass.Livre, TestGarage.Velopark,
+                    RaceDistance.M402);
+                Assert.IsTrue(build.HasTurbo, c.car);
+                VehicleSpec s = Spec(build);
+                Assert.LessOrEqual(CarPhysicsCalculator.MaxLeanSeverity(s), 0.01f, c.car + " " + c.prep);
+            }
+
+            // O mexido do turbo de fábrica fica pior que o aspirado forte, que já tem injeção para a potência.
+            float mexido = RivalMatcher.PredictTime(BuildPresets.Create(Db, Db.GetCar("godzilla_gt_erre"), CarPrep.Mexido,
+                EventClass.Livre, TestGarage.Velopark, RaceDistance.M402), TestGarage.Velopark, RaceDistance.M402);
+            float forte = RivalMatcher.PredictTime(BuildPresets.Create(Db, Db.GetCar("godzilla_gt_erre"), CarPrep.AspiradoForte,
+                EventClass.Livre, TestGarage.Velopark, RaceDistance.M402), TestGarage.Velopark, RaceDistance.M402);
+            Assert.Less(forte, mexido);
+        }
+
+        [Test]
         public void BiggerInjectors_MatterOnATurboAlcoholCar()
         {
             // Turbo no etanol consome 1,4 × 1,2 a vazão do aspirado na gasolina: o bico pequeno fica pobre.
