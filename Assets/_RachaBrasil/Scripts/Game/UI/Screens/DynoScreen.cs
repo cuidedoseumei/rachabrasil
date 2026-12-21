@@ -46,6 +46,13 @@ namespace RachaBrasil.Game
         private static readonly Color32 PinnedTorque = new Color32(70, 100, 130, 255);
         private static readonly Color32 NeedleColor = new Color32(255, 255, 255, 110);
         private static readonly Color32 BoostMark = new Color32(120, 220, 255, 90);
+        private static readonly Color32 NitroPowerColor = new Color32(255, 90, 209, 255);
+        private static readonly Color32 NitroWheelColor = new Color32(162, 58, 134, 255);
+        private static readonly Color32 NitroTorqueColor = new Color32(180, 140, 255, 255);
+        private static readonly Color32 NitroGain = new Color32(255, 90, 209, 56);
+        private static readonly Color32 NitroMark = new Color32(255, 90, 209, 140);
+        private static readonly Color NitroPowerUi = new Color(1f, 0.353f, 0.82f, 1f);
+        private static readonly Color NitroTorqueUi = new Color(0.706f, 0.549f, 1f, 1f);
 
         private readonly CarBuild build;
         private readonly TrackData track;
@@ -73,6 +80,10 @@ namespace RachaBrasil.Game
         /// <summary>Marcha da puxada × diferencial: a marcha mais perto de 1:1, como num dinamômetro de verdade.</summary>
         private float pullRatio = 1f;
         private bool pulledOnce;
+        /// <summary>A puxada atual (ou a última) foi com o nitro aberto. Só com kit instalado.</summary>
+        private bool nitroPull;
+        /// <summary>Quanto dura a purga do nitro antes da puxada com nitro (s).</summary>
+        private const float PurgeSeconds = 0.8f;
         private PixelCanvas canvas;
         private Texture2D texture;
         private bool canvasDirty = true;
@@ -110,8 +121,9 @@ namespace RachaBrasil.Game
             pulledOnce = false;
             if (stage != null) stage.Dispose();
             stage = new DynoStage(build, spec.drivetrain);
-            StartSweep();
-            preRoll = IdleBeforePull;
+            // Com kit, a primeira puxada já é com o nitro: mostra as duas curvas.
+            StartSweep(dyno.HasNitro);
+            preRoll += IdleBeforePull;
         }
 
         private static float PullRatio(VehicleSpec spec)
@@ -157,6 +169,24 @@ namespace RachaBrasil.Game
             get { return (sweeping && preRoll <= 0f) || limiterHold > 0f; }
         }
 
+        /// <summary>O nitro está aberto agora: puxada com nitro, pé embaixo e acima do giro mínimo do kit.</summary>
+        private bool NitroLive
+        {
+            get { return nitroPull && Live && dyno.NitroOpenAt(engineRpm); }
+        }
+
+        /// <summary>Purga do kit antes da puxada com nitro (o fim da marcha lenta).</summary>
+        private bool Purging
+        {
+            get { return nitroPull && sweeping && preRoll > 0f && preRoll <= PurgeSeconds; }
+        }
+
+        /// <summary>
+        /// Nitro para o som do motor no rolo: 0 = fechado, 1 = dose cheia (100% de abertura do kit). O som do
+        /// nitro no rolo é o mesmo da pista.
+        /// </summary>
+        public float Nitro01 { get; private set; }
+
         public override void OnHide()
         {
             App.Sound.StopDyno();
@@ -167,11 +197,13 @@ namespace RachaBrasil.Game
             canvas = null;
         }
 
-        private void StartSweep()
+        private void StartSweep(bool withNitro)
         {
             sweep = 0f;
             sweeping = true;
-            preRoll = 0f;
+            nitroPull = withNitro && dyno.HasNitro;
+            // Com nitro o kit faz a purga antes de puxar.
+            preRoll = nitroPull ? PurgeSeconds : 0f;
             limiterHold = 0f;
             canvasDirty = true;
         }
@@ -223,7 +255,8 @@ namespace RachaBrasil.Game
                 float target = Mathf.Lerp(rpmMin, rpmMax, sweep);
                 // Puxar de novo com o giro ainda alto: desce rápido até a agulha em vez de pular.
                 engineRpm = target >= engineRpm ? target : Mathf.MoveTowards(engineRpm, target, 8000f * deltaTime);
-                engineBoostBar = spec.hasTurbo ? Sample(dyno.rpm, dyno.boostBar, engineRpm) : 0f;
+                bool nitroOpen = nitroPull && dyno.NitroOpenAt(engineRpm);
+                engineBoostBar = spec.hasTurbo ? Sample(dyno.rpm, nitroOpen ? dyno.nitroBoostBar : dyno.boostBar, engineRpm) : 0f;
             }
             else if (limiterHold > 0f)
             {
@@ -241,6 +274,9 @@ namespace RachaBrasil.Game
                 engineBoostBar = Mathf.MoveTowards(engineBoostBar, 0f, 3f * deltaTime);
             }
 
+            Nitro01 = NitroLive ? Mathf.Clamp01(build.tune.nitroShotPct / 100f) : 0f;
+            // Junção com a frente do som: o SetDyno ganha o último parâmetro nitro01 — passar Nitro01 aqui
+            // (App.Sound.SetDyno(engineRpm, throttle, engineBoostBar, onLimiter, Nitro01)), com o mesmo som de nitro da pista.
             App.Sound.SetDyno(engineRpm, throttle, engineBoostBar, onLimiter);
         }
 
@@ -251,20 +287,25 @@ namespace RachaBrasil.Game
                 rollerKmh = RollerKmhAt(engineRpm);
             else
                 rollerKmh = Mathf.MoveTowards(rollerKmh, 0f, Mathf.Max(25f, rollerKmh * 1.1f) * deltaTime);
-            if (stage != null) stage.Tick(deltaTime, Phase, rollerKmh);
+            if (stage != null)
+            {
+                stage.Purging = Purging;
+                stage.NitroOpen = NitroLive;
+                stage.Tick(deltaTime, Phase, rollerKmh);
+            }
         }
 
         public override void OnConfirm()
         {
-            StartSweep();
+            StartSweep(dyno.HasNitro);
         }
 
         private void ComputeScales()
         {
             rpmMin = dyno.rpm[0];
             rpmMax = dyno.rpm[dyno.rpm.Length - 1];
-            float power = dyno.peakPowerCv;
-            float torque = dyno.peakTorqueKgfm;
+            float power = dyno.HasNitro ? Mathf.Max(dyno.peakPowerCv, dyno.peakNitroPowerCv) : dyno.peakPowerCv;
+            float torque = dyno.HasNitro ? Mathf.Max(dyno.peakTorqueKgfm, dyno.peakNitroTorqueKgfm) : dyno.peakTorqueKgfm;
             if (pinned != null && pinned.rpm != null && pinned.rpm.Length > 1)
             {
                 rpmMin = Mathf.Min(rpmMin, pinned.rpm[0]);
@@ -329,10 +370,17 @@ namespace RachaBrasil.Game
 
             // Legenda.
             float lx = plot.x;
+            bool nitro = dyno.HasNitro;
             Legend(ref lx, rect.y + 10f, UiTheme.Yellow, "Potência (cv)");
-            Legend(ref lx, rect.y + 10f, new Color(0.59f, 0.47f, 0.16f, 1f), "Potência na roda");
+            Legend(ref lx, rect.y + 10f, new Color(0.59f, 0.47f, 0.16f, 1f), nitro ? "Na roda" : "Potência na roda");
             Legend(ref lx, rect.y + 10f, UiTheme.Blue, "Torque (kgfm)");
-            if (pinned != null) Legend(ref lx, rect.y + 10f, new Color(0.45f, 0.43f, 0.36f, 1f), "Referência fixada");
+            if (nitro)
+            {
+                Legend(ref lx, rect.y + 10f, NitroPowerUi, "cv com nitro");
+                Legend(ref lx, rect.y + 10f, NitroTorqueUi, "kgfm com nitro");
+            }
+
+            if (pinned != null) Legend(ref lx, rect.y + 10f, new Color(0.45f, 0.43f, 0.36f, 1f), nitro ? "Referência" : "Referência fixada");
 
             // Grade e curvas vão numa textura de pixels (metade da resolução: pixel "duro").
             int width = Mathf.Max(32, Mathf.RoundToInt(plot.width * 0.5f));
@@ -383,11 +431,26 @@ namespace RachaBrasil.Game
 
             Ui.Label(new Rect(plot.x, plot.yMax + 22f, plot.width, 18f), "giro (× 1000 rpm)", 11, UiTheme.TextFaint, TextAnchor.MiddleCenter, false);
 
+            // Onde o kit abre.
+            if (nitroPull)
+            {
+                float mx = plot.x + plot.width * Mathf.InverseLerp(rpmMin, rpmMax, dyno.nitroMinRpm);
+                Ui.Label(new Rect(mx + 6f, plot.yMax - 22f, 200f, 18f), "nitro abre a " + Mathf.RoundToInt(dyno.nitroMinRpm) + " rpm", 12,
+                    NitroPowerUi, TextAnchor.MiddleLeft, false);
+            }
+
             // Picos depois da puxada (durante ela, a leitura ao vivo fica no painel do lado).
             if (!sweeping)
             {
-                PeakLabel(plot, dyno.peakPowerRpm, dyno.peakPowerCv / powerScale, Mathf.RoundToInt(dyno.peakPowerCv) + " cv", UiTheme.Yellow);
-                PeakLabel(plot, dyno.peakTorqueRpm, dyno.peakTorqueKgfm / torqueScale, Num(dyno.peakTorqueKgfm, 1) + " kgfm", UiTheme.Blue);
+                PeakLabel(plot, dyno.peakPowerRpm, dyno.peakPowerCv / powerScale, Mathf.RoundToInt(dyno.peakPowerCv) + " cv", UiTheme.Yellow, nitroPull);
+                PeakLabel(plot, dyno.peakTorqueRpm, dyno.peakTorqueKgfm / torqueScale, Num(dyno.peakTorqueKgfm, 1) + " kgfm", UiTheme.Blue, nitroPull);
+                if (nitroPull)
+                {
+                    PeakLabel(plot, dyno.peakNitroPowerRpm, dyno.peakNitroPowerCv / powerScale,
+                        Mathf.RoundToInt(dyno.peakNitroPowerCv) + " cv com nitro", NitroPowerUi, false);
+                    PeakLabel(plot, dyno.peakNitroTorqueRpm, dyno.peakNitroTorqueKgfm / torqueScale,
+                        Num(dyno.peakNitroTorqueKgfm, 1) + " kgfm com nitro", NitroTorqueUi, false);
+                }
             }
         }
 
@@ -399,13 +462,15 @@ namespace RachaBrasil.Game
             x += width + 34f;
         }
 
-        private void PeakLabel(Rect plot, float rpm, float fraction, string text, Color color)
+        private void PeakLabel(Rect plot, float rpm, float fraction, string text, Color color, bool below)
         {
             float x = plot.x + plot.width * Mathf.InverseLerp(rpmMin, rpmMax, rpm);
             float y = plot.yMax - plot.height * Mathf.Clamp01(fraction);
             Ui.Box(new Rect(x - 4f, y - 4f, 8f, 8f), color);
-            float labelX = Mathf.Clamp(x - 60f, plot.x + 4f, plot.xMax - 124f);
-            Ui.Shadowed(new Rect(labelX, Mathf.Max(plot.y + 2f, y - 28f), 120f, 22f), text, 15, color, TextAnchor.MiddleCenter);
+            float width = Mathf.Max(120f, Ui.TextWidth(text, 15) + 12f);
+            float labelX = Mathf.Clamp(x - width * 0.5f, plot.x + 4f, plot.xMax - width - 4f);
+            float labelY = below ? Mathf.Min(plot.yMax - 24f, y + 8f) : Mathf.Max(plot.y + 2f, y - 28f);
+            Ui.Shadowed(new Rect(labelX, labelY, width, 22f), text, 15, color, TextAnchor.MiddleCenter);
         }
 
         // ------------------------------------------------------------- pintura
@@ -443,9 +508,22 @@ namespace RachaBrasil.Game
                 Curve(pinned.rpm, pinned.torqueKgfm, torqueScale, PinnedTorque, 1f, 1);
             }
 
-            Curve(dyno.rpm, dyno.wheelPowerCv, powerScale, WheelColor, sweep, 1);
-            Curve(dyno.rpm, dyno.torqueKgfm, torqueScale, TorqueColor, sweep, 2);
-            Curve(dyno.rpm, dyno.powerCv, powerScale, PowerColor, sweep, 2);
+            // Puxada com nitro: a curva sem nitro fica inteira para comparar, e a com nitro sobe a partir do giro
+            // em que o kit abre, com a área do ganho pintada.
+            float baseProgress = nitroPull ? 1f : sweep;
+            if (nitroPull) PaintNitroGain(w, h);
+
+            Curve(dyno.rpm, dyno.wheelPowerCv, powerScale, WheelColor, baseProgress, 1);
+            Curve(dyno.rpm, dyno.torqueKgfm, torqueScale, TorqueColor, baseProgress, 2);
+            Curve(dyno.rpm, dyno.powerCv, powerScale, PowerColor, baseProgress, 2);
+
+            if (nitroPull)
+            {
+                float from = dyno.nitroMinRpm;
+                Curve(dyno.rpm, dyno.nitroWheelPowerCv, powerScale, NitroWheelColor, sweep, 1, from);
+                Curve(dyno.rpm, dyno.nitroTorqueKgfm, torqueScale, NitroTorqueColor, sweep, 2, from);
+                Curve(dyno.rpm, dyno.nitroPowerCv, powerScale, NitroPowerColor, sweep, 2, from);
+            }
 
             if (sweeping)
             {
@@ -454,13 +532,54 @@ namespace RachaBrasil.Game
             }
         }
 
-        /// <summary>Traça a curva até a fração <paramref name="progress"/> da faixa de giro.</summary>
-        private void Curve(float[] rpm, float[] values, float scale, Color32 color, float progress, int thickness)
+        /// <summary>
+        /// Linha tracejada onde o kit abre, o degrau das curvas nesse giro e a área entre a potência sem e com
+        /// nitro, até a agulha.
+        /// </summary>
+        private void PaintNitroGain(int w, int h)
+        {
+            float from = dyno.nitroMinRpm;
+            int markX = Mathf.RoundToInt((w - 1) * Mathf.InverseLerp(rpmMin, rpmMax, from));
+            for (int y = 0; y < h; y += 4) canvas.BlendRect(markX, y, 1, 2, NitroMark);
+
+            float limitRpm = Mathf.Lerp(rpmMin, rpmMax, sweep);
+            if (limitRpm < from) return;
+            int lastX = Mathf.RoundToInt((w - 1) * Mathf.InverseLerp(rpmMin, rpmMax, limitRpm));
+            for (int x = markX; x <= lastX; x++)
+            {
+                float rpm = Mathf.Lerp(rpmMin, rpmMax, x / (float)Mathf.Max(1, w - 1));
+                if (rpm < from) continue;
+                int low = Mathf.RoundToInt((h - 1) * Mathf.Clamp01(Sample(dyno.rpm, dyno.powerCv, rpm) / powerScale));
+                int high = Mathf.RoundToInt((h - 1) * Mathf.Clamp01(Sample(dyno.rpm, dyno.nitroPowerCv, rpm) / powerScale));
+                if (high > low) canvas.BlendRect(x, low, 1, high - low, NitroGain);
+            }
+
+            // Degrau: o nitro entra de uma vez no giro mínimo.
+            Step(markX, Sample(dyno.rpm, dyno.powerCv, from) / powerScale, Sample(dyno.rpm, dyno.nitroPowerCv, from) / powerScale, h,
+                NitroPowerColor);
+            Step(markX, Sample(dyno.rpm, dyno.torqueKgfm, from) / torqueScale, Sample(dyno.rpm, dyno.nitroTorqueKgfm, from) / torqueScale, h,
+                NitroTorqueColor);
+        }
+
+        private void Step(int x, float fromFraction, float toFraction, int h, Color32 color)
+        {
+            int low = Mathf.RoundToInt((h - 1) * Mathf.Clamp01(Mathf.Min(fromFraction, toFraction)));
+            int high = Mathf.RoundToInt((h - 1) * Mathf.Clamp01(Mathf.Max(fromFraction, toFraction)));
+            canvas.FillRect(x, low, 1, high - low + 1, color);
+        }
+
+        /// <summary>
+        /// Traça a curva até a fração <paramref name="progress"/> da faixa de giro, a partir de
+        /// <paramref name="fromRpm"/> (a curva com nitro começa no giro em que o kit abre).
+        /// </summary>
+        private void Curve(float[] rpm, float[] values, float scale, Color32 color, float progress, int thickness,
+            float fromRpm = float.MinValue)
         {
             if (rpm == null || values == null || rpm.Length < 2 || scale <= 0f) return;
             int w = canvas.Width;
             int h = canvas.Height;
             float limitRpm = Mathf.Lerp(rpmMin, rpmMax, progress);
+            if (limitRpm < fromRpm) return;
 
             int previousX = 0;
             int previousY = 0;
@@ -470,9 +589,10 @@ namespace RachaBrasil.Game
                 float pointRpm = rpm[i];
                 float value = values[i];
                 bool last = false;
+                if (pointRpm < fromRpm) continue;
                 if (pointRpm > limitRpm)
                 {
-                    if (i == 0) break;
+                    if (i == 0 || rpm[i - 1] < fromRpm) break;
                     // Último pedaço: interpola até a agulha.
                     float t = Mathf.InverseLerp(rpm[i - 1], rpm[i], limitRpm);
                     value = Mathf.Lerp(values[i - 1], values[i], t);
@@ -515,18 +635,37 @@ namespace RachaBrasil.Game
         private void DrawReadout(Rect rect)
         {
             bool live = Live;
-            Rect inner = Ui.Panel(rect, live ? "LEITURA AO VIVO" : sweeping ? "MARCHA LENTA" : "RESULTADO");
+            bool nitroLive = NitroLive;
+            Rect inner = Ui.Panel(rect, nitroLive ? "AO VIVO · NITRO ABERTO" : live ? "LEITURA AO VIVO" : Purging ? "PURGA DO NITRO" :
+                sweeping ? "MARCHA LENTA" : "RESULTADO");
             float y = inner.y - 4f;
             float w = inner.width;
 
             if (live || sweeping)
             {
                 // Pé embaixo: giro, potência, torque e velocidade no rolo na hora.
-                float power = live ? Sample(dyno.rpm, dyno.powerCv, engineRpm) : 0f;
-                float torque = live ? Sample(dyno.rpm, dyno.torqueKgfm, engineRpm) : 0f;
+                float basePower = live ? Sample(dyno.rpm, dyno.powerCv, engineRpm) : 0f;
+                float power = nitroLive ? Sample(dyno.rpm, dyno.nitroPowerCv, engineRpm) : basePower;
+                float torque = live ? Sample(dyno.rpm, nitroLive ? dyno.nitroTorqueKgfm : dyno.torqueKgfm, engineRpm) : 0f;
                 Ui.Label(new Rect(inner.x, y, w, 18f), "POTÊNCIA", 11, UiTheme.TextDim);
                 y += 18f;
-                Ui.Label(new Rect(inner.x, y, w, 44f), Mathf.RoundToInt(power) + " cv", 36, UiTheme.Yellow);
+                string powerText = Mathf.RoundToInt(power) + " cv";
+                Ui.Label(new Rect(inner.x, y, w, 44f), powerText, 36, nitroLive ? NitroPowerUi : UiTheme.Yellow);
+                if (nitroLive)
+                {
+                    // Etiqueta do quanto o nitro está somando agora.
+                    string gain = "NITRO +" + Mathf.RoundToInt(power - basePower);
+                    float chipX = inner.x + Ui.TextWidth(powerText, 36) + 12f;
+                    float chipW = Ui.TextWidth(gain, 13) + 18f;
+                    if (chipX + chipW <= inner.xMax)
+                    {
+                        var chip = new Rect(chipX, y + 11f, chipW, 22f);
+                        UiSkin.Fill(chip, new Color(1f, 0.353f, 0.82f, 0.18f), 6f);
+                        UiSkin.Stroke(chip, NitroPowerUi, 1f, 6f);
+                        Ui.Label(chip, gain, 13, NitroPowerUi, TextAnchor.MiddleCenter);
+                    }
+                }
+
                 y += 44f;
                 Ui.Label(new Rect(inner.x, y, w, 20f),
                     "a " + Mathf.RoundToInt(engineRpm / 50f) * 50 + " rpm · " + Mathf.RoundToInt(rollerKmh) + " km/h no rolo", 13,
@@ -535,10 +674,14 @@ namespace RachaBrasil.Game
 
                 Ui.Label(new Rect(inner.x, y, w, 18f), "TORQUE", 11, UiTheme.TextDim);
                 y += 18f;
-                Ui.Label(new Rect(inner.x, y, w, 44f), Num(torque, 1) + " kgfm", 36, UiTheme.Blue);
+                Ui.Label(new Rect(inner.x, y, w, 44f), Num(torque, 1) + " kgfm", 36, nitroLive ? NitroTorqueUi : UiTheme.Blue);
                 y += 44f;
-                Ui.Label(new Rect(inner.x, y, w, 20f), spec.hasTurbo ? "pressão " + Num(engineBoostBar, 2) + " bar" : "aspirado", 13,
-                    UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                float lean = nitroLive ? Sample(dyno.rpm, dyno.nitroLean, engineRpm) : 0f;
+                if (lean > 0.02f)
+                    Ui.Label(new Rect(inner.x, y, w, 20f), "mistura pobre no nitro: bicos no limite", 13, UiTheme.Red, TextAnchor.MiddleLeft, false);
+                else
+                    Ui.Label(new Rect(inner.x, y, w, 20f), spec.hasTurbo ? "pressão " + Num(engineBoostBar, 2) + " bar" : "aspirado", 13,
+                        UiTheme.TextDim, TextAnchor.MiddleLeft, false);
                 y += 28f;
             }
             else
@@ -553,20 +696,36 @@ namespace RachaBrasil.Game
         {
             Ui.Label(new Rect(inner.x, y, w, 18f), "POTÊNCIA MÁXIMA", 11, UiTheme.TextDim);
             y += 18f;
-            Ui.Label(new Rect(inner.x, y, w, 44f), Mathf.RoundToInt(dyno.peakPowerCv) + " cv", 36, UiTheme.Yellow);
+            bool nitro = nitroPull;
+            string powerText = Mathf.RoundToInt(dyno.peakPowerCv) + " cv";
+            Ui.Label(new Rect(inner.x, y, w, 44f), powerText, 36, UiTheme.Yellow);
+            if (nitro) NitroBeside(inner, y, powerText, "· " + Mathf.RoundToInt(dyno.peakNitroPowerCv) + " cv com nitro", NitroPowerUi);
             y += 44f;
             Ui.Label(new Rect(inner.x, y, w, 20f),
-                "a " + Mathf.RoundToInt(dyno.peakPowerRpm / 50f) * 50 + " rpm · " + Mathf.RoundToInt(dyno.peakWheelPowerCv) + " cv na roda", 13,
+                "a " + Mathf.RoundToInt(dyno.peakPowerRpm / 50f) * 50 + " rpm · " + Mathf.RoundToInt(dyno.peakWheelPowerCv) +
+                (nitro ? " / " + Mathf.RoundToInt(dyno.peakNitroWheelPowerCv) : "") + " cv na roda", 13,
                 UiTheme.TextDim, TextAnchor.MiddleLeft, false);
             y += 30f;
 
             Ui.Label(new Rect(inner.x, y, w, 18f), "TORQUE MÁXIMO", 11, UiTheme.TextDim);
             y += 18f;
-            Ui.Label(new Rect(inner.x, y, w, 44f), Num(dyno.peakTorqueKgfm, 1) + " kgfm", 36, UiTheme.Blue);
+            string torqueText = Num(dyno.peakTorqueKgfm, 1) + " kgfm";
+            Ui.Label(new Rect(inner.x, y, w, 44f), torqueText, 36, UiTheme.Blue);
+            if (nitro) NitroBeside(inner, y, torqueText, "· " + Num(dyno.peakNitroTorqueKgfm, 1) + " com nitro", NitroTorqueUi);
             y += 44f;
-            Ui.Label(new Rect(inner.x, y, w, 20f), "a " + Mathf.RoundToInt(dyno.peakTorqueRpm / 50f) * 50 + " rpm", 13, UiTheme.TextDim,
+            Ui.Label(new Rect(inner.x, y, w, 20f), "a " + Mathf.RoundToInt(dyno.peakTorqueRpm / 50f) * 50 + " rpm" +
+                (nitro ? " · com nitro a " + Mathf.RoundToInt(dyno.peakNitroTorqueRpm / 50f) * 50 + " rpm" : ""), 13, UiTheme.TextDim,
                 TextAnchor.MiddleLeft, false);
             y += 28f;
+        }
+
+        /// <summary>O pico com nitro ao lado do número grande; desce para baixo dele se não couber.</summary>
+        private void NitroBeside(Rect inner, float y, string bigText, string text, Color color)
+        {
+            float x = inner.x + Ui.TextWidth(bigText, 36) + 8f;
+            float width = Ui.TextWidth(text, 18) + 4f;
+            if (x + width > inner.xMax) x = inner.xMax - width;
+            Ui.Label(new Rect(x, y + 12f, width, 26f), text, 18, color);
         }
 
         private void DrawDetails(Rect rect, Rect inner, float y, float w)
@@ -581,10 +740,18 @@ namespace RachaBrasil.Game
                 y += 21f;
             }
 
+            if (dyno.HasNitro)
+            {
+                UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Nitro, abre a " + Mathf.RoundToInt(dyno.nitroMinRpm) + " rpm",
+                    (spec.nitroWet ? "molhado " : "seco ") + Mathf.RoundToInt(dyno.nitroShotCv) + " cv", NitroPowerUi, 14);
+                y += 21f;
+            }
+
             UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Corte de giro", Mathf.RoundToInt(spec.revLimitRpm) + " rpm", UiTheme.Text, 14);
             y += 21f;
             UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 21f), "Peso / potência",
-                Num(spec.massKg / Mathf.Max(1f, dyno.peakPowerCv), 2) + " kg/cv", UiTheme.Text, 14);
+                Num(spec.massKg / Mathf.Max(1f, dyno.peakPowerCv), 2) + " kg/cv" +
+                (dyno.HasNitro ? " (" + Num(spec.massKg / Mathf.Max(1f, dyno.peakNitroPowerCv), 2) + " c/ nitro)" : ""), UiTheme.Text, 14);
             y += 29f;
 
             if (pinned != null)
@@ -620,8 +787,20 @@ namespace RachaBrasil.Game
             }
 
             float by = rect.yMax - 112f;
-            if (Ui.Button(new Rect(inner.x, by, w, 46f), sweeping ? "PUXANDO..." : "PUXAR DE NOVO", ButtonKind.Primary, !sweeping, icon: UiIcon.Gauge))
-                StartSweep();
+            if (dyno.HasNitro)
+            {
+                // Com kit: puxar com o nitro aberto (a partir do giro mínimo) ou sem ele.
+                float half = (w - 8f) * 0.5f;
+                if (Ui.Button(new Rect(inner.x, by, half, 46f), sweeping && nitroPull ? "PUXANDO..." : "COM NITRO", ButtonKind.Primary, !sweeping, 15,
+                        UiIcon.Bottle))
+                    StartSweep(true);
+                if (Ui.Button(new Rect(inner.x + half + 8f, by, half, 46f), sweeping && !nitroPull ? "PUXANDO..." : "SEM NITRO", ButtonKind.Normal,
+                        !sweeping, 15, UiIcon.Gauge))
+                    StartSweep(false);
+            }
+            else if (Ui.Button(new Rect(inner.x, by, w, 46f), sweeping ? "PUXANDO..." : "PUXAR DE NOVO", ButtonKind.Primary, !sweeping,
+                         icon: UiIcon.Gauge))
+                StartSweep(false);
 
             if (Ui.Button(new Rect(inner.x, by + 54f, w, 44f), pinned == null ? "FIXAR COMO REFERÊNCIA" : "TROCAR A REFERÊNCIA POR ESTA",
                     ButtonKind.Normal, true, 14))
