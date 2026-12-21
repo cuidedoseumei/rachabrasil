@@ -82,8 +82,10 @@ namespace RachaBrasil.Career
         // carro barato: o Chevettão acertado fica em uns -0,14 original, 0,04 mexido (R$ 11 mil em peças),
         // 0,17 aspirado forte (R$ 42 mil), 0,52 turbo forte (R$ 80 mil) e 0,9 bólido (R$ 160 mil).
         // Original ganha o começo do Estreante; o mexido leva até o fim do Amador; o aspirado forte, até o
-        // meio do Nacional; o turbo forte, até o fim da Elite; a Lenda pede bólido.
-        private static readonly float[] PaceFirst = { -0.30f, -0.10f, 0.02f, 0.12f, 0.24f, 0.56f };
+        // meio do Nacional; o turbo forte, até o fim da Elite; a Lenda pede bólido. Com o pneu que só esquenta
+        // com a força que patina (carro fraco não cozinha o pneu de rua) o original anda um pouco mais e o
+        // bólido de rua patina mais: o Estreante começa em -0,36 e o Amador em -0,05 para manter os degraus.
+        private static readonly float[] PaceFirst = { -0.36f, -0.05f, 0.02f, 0.12f, 0.24f, 0.56f };
         private static readonly float[] PaceLast = { -0.10f, 0.02f, 0.12f, 0.24f, 0.56f, 0.90f };
 
         private static readonly float[] SkillFirst = { 0.25f, 0.38f, 0.50f, 0.62f, 0.74f, 0.85f };

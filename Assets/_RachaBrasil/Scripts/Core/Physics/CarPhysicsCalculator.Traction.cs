@@ -30,13 +30,13 @@ namespace RachaBrasil.Physics
             float optimalPressure = 26f;
 
             s.tireType = TireType.Rua;
-            s.spinLoss = 0.28f;
+            s.spinLoss = 0.30f;
             s.rollingResistance = 0.013f;
             s.brakingMu = 0.9f;
             s.tireOptTempMin = 0.15f;
             s.tireOptTempMax = 0.45f;
             s.tireColdPenalty = 0.06f;
-            s.tireHotPenalty = 0.15f;
+            s.tireHotPenalty = 0.25f;
             s.tireHeatRate = 0.25f;
 
             if (tire != null)
@@ -112,6 +112,9 @@ namespace RachaBrasil.Physics
             float tireCondition = build.GetCondition(PartSlot.Pneus);
             float wearFactor = 0.75f + 0.25f * tireCondition;
 
+            s.tireOptimalSlip = s.tireType == TireType.Slick ? PhysicsConstants.SlickOptimalSlip
+                : s.tireType == TireType.RadialSemiSlick ? PhysicsConstants.RadialOptimalSlip
+                : PhysicsConstants.TireOptimalSlip;
             s.trackGrip = trackGrip;
             s.muPeak = baseMu * Mathf.Pow(trackGrip, prepSensitivity) * widthFactor * pressureFactor * bumpFactor * wearFactor;
             s.brakingMu *= Mathf.Pow(trackGrip, 0.25f);
@@ -232,14 +235,17 @@ namespace RachaBrasil.Physics
         }
 
         /// <summary>
-        /// Temperatura do pneu rodando na corrida: patinar esquenta (mais quanto maior o
-        /// escorregamento), rodar colado esfria devagar. Pneu que passa da zona ideal perde
-        /// aderência e patina mais — o carro forte com pouco pneu fica queimando a puxada inteira.
+        /// Temperatura do pneu rodando na corrida: patinar esquenta com a potência que vira calor no
+        /// contato (<paramref name="slipPowerKw"/> = força × velocidade de escorregamento), menos num pneu
+        /// largo; rodar colado esfria devagar. Pneu que passa da zona ideal perde aderência e patina mais:
+        /// o carro forte com pouco pneu fica queimando a puxada inteira.
         /// </summary>
-        public static float UpdateRunningTireTemp(VehicleSpec s, float temp01, float slip, float dt)
+        public static float UpdateRunningTireTemp(VehicleSpec s, float temp01, float slipPowerKw, float dt)
         {
-            float heating = slip > 0f
-                ? s.tireHeatRate * PhysicsConstants.SpinHeatFactor * Mathf.Clamp01(slip / PhysicsConstants.SlipSaturation)
+            float width = Mathf.Max(0.5f, (s.tireWidthMm > 0f ? s.tireWidthMm : PhysicsConstants.ReferenceTireWidthMm) /
+                                          PhysicsConstants.ReferenceTireWidthMm);
+            float heating = slipPowerKw > 0f
+                ? s.tireHeatRate * PhysicsConstants.SpinHeatPerKw * slipPowerKw / width
                 : 0f;
             float cooling = PhysicsConstants.RunningTireCoolRate * temp01;
             return Mathf.Clamp01(temp01 + (heating - cooling) * dt);

@@ -1021,37 +1021,37 @@ namespace RachaBrasil.Data
                 "O pneu que veio no carro. Dura muito e segura pouco: com potência, só faz fumaça.");
             p.tireType = TireType.Rua;
             p.usesCarStockCompound = true;
-            Tire(p, 0.9f, 0.25f, 0.28f, 0f, 26f, 0.15f, 0.45f, 0.06f, 0.15f, 0.30f, 0.013f, 0.90f);
+            Tire(p, 0.9f, 0.25f, 0.30f, 0f, 26f, 0.15f, 0.45f, 0.06f, 0.25f, 0.30f, 0.013f, 0.90f);
             parts.Add(p);
 
             p = Part("pneu_radial", "Radial Semi-Slick Fino", PartSlot.Pneus, 1, 2800, 0.015f,
                 "Radial de arrancada na medida original. Bem melhor que o de rua, mas estreito para muita potência.");
             p.tireType = TireType.RadialSemiSlick;
-            Tire(p, 1.50f, 0.60f, 0.22f, 0.2f, 16f, 0.35f, 0.65f, 0.15f, 0.12f, 0.25f, 0.016f, 0.85f);
+            Tire(p, 1.50f, 0.60f, 0.32f, 0.2f, 16f, 0.35f, 0.65f, 0.15f, 0.25f, 0.25f, 0.016f, 0.85f);
             parts.Add(p);
 
             p = Part("pneu_radial_largo", "Radial Semi-Slick Largo", PartSlot.Pneus, 2, 4600, 0.015f,
                 "O radial mais largo que cabe na caixa de roda.");
             p.tireType = TireType.RadialSemiSlick;
-            Tire(p, 1.50f, 0.60f, 0.22f, 0.8f, 16f, 0.35f, 0.65f, 0.15f, 0.12f, 0.25f, 0.016f, 0.85f);
+            Tire(p, 1.50f, 0.60f, 0.32f, 0.8f, 16f, 0.35f, 0.65f, 0.15f, 0.25f, 0.25f, 0.016f, 0.85f);
             parts.Add(p);
 
             p = Part("pneu_drag_radial", "Drag Radial", PartSlot.Pneus, 3, 6400, 0.022f,
                 "Radial de competição com composto mole: o melhor permitido nas categorias Radial. Gasta rápido e pede burnout.");
             p.tireType = TireType.RadialSemiSlick;
-            Tire(p, 1.70f, 0.75f, 0.20f, 0.8f, 14f, 0.40f, 0.70f, 0.18f, 0.12f, 0.22f, 0.018f, 0.80f);
+            Tire(p, 1.70f, 0.75f, 0.38f, 0.8f, 14f, 0.40f, 0.70f, 0.18f, 0.28f, 0.22f, 0.018f, 0.80f);
             parts.Add(p);
 
             p = Part("pneu_slick_estreito", "Slick Estreito", PartSlot.Pneus, 4, 6200, 0.035f,
                 "Slick na largura do radial: gruda mais que qualquer radial, mas é proibido nas categorias Radial.");
             p.tireType = TireType.Slick;
-            Tire(p, 2.10f, 1.00f, 0.17f, 0.6f, 10f, 0.52f, 0.80f, 0.28f, 0.10f, 0.21f, 0.020f, 0.62f);
+            Tire(p, 2.10f, 1.00f, 0.42f, 0.6f, 10f, 0.52f, 0.80f, 0.28f, 0.30f, 0.21f, 0.020f, 0.62f);
             parts.Add(p);
 
             p = Part("pneu_slick", "Slick de Arrancada", PartSlot.Pneus, 5, 7800, 0.040f,
                 "Borracha pura: gruda no VHT como chiclete, mas precisa de burnout caprichado e gasta rápido. Em pista sem tratamento perde boa parte da vantagem.");
             p.tireType = TireType.Slick;
-            Tire(p, 2.30f, 1.00f, 0.16f, 1f, 9f, 0.55f, 0.82f, 0.30f, 0.10f, 0.20f, 0.022f, 0.60f);
+            Tire(p, 2.30f, 1.00f, 0.45f, 1f, 9f, 0.55f, 0.82f, 0.30f, 0.32f, 0.20f, 0.022f, 0.60f);
             parts.Add(p);
 
             // Não existe "paraquedas original": o lugar começa vazio.

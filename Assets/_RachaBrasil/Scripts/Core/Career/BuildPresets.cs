@@ -474,6 +474,9 @@ namespace RachaBrasil.Career
 
             DriverProfile driver = DriverProfile.Ideal();
             bool revsToSafe = prep >= CarPrep.AspiradoForte;
+            // A largada acertada antes de medir: com a do pacote a força a mais só patinaria a saída, e a
+            // peça que anda mais ficaria de fora.
+            TuneLaunch(build, track, distance);
             VehicleSpec first = CarPhysicsCalculator.BuildSpec(build, track);
             float launchRpm = first.hasTwoStep ? first.twoStepRpm : CarPhysicsCalculator.FindBestLaunchRpm(first, driver);
             float startRisk;
@@ -543,13 +546,43 @@ namespace RachaBrasil.Career
             return ordered;
         }
 
+        /// <summary>Frações da pressão cheia testadas na largada rápida das encomendas.</summary>
+        private static readonly float[] QuickLaunchBoostFractions = { 0.75f, 0.5f, 0.3f };
+
+        /// <summary>
+        /// Tempo da puxada com a melhor de umas poucas largadas (a atual, menos pressão de largada, giro
+        /// mais baixo): peça que dá mais força só patinaria com a largada da outra, e o preparador acerta a
+        /// saída para ela. Barato: um punhado de puxadas, não o acerto inteiro de <see cref="TuneLaunch"/>.
+        /// </summary>
+        private static float QuickLaunchTime(VehicleSpec spec, DriverProfile driver, RaceDistance distance, float launchRpm)
+        {
+            float best = CarPhysicsCalculator.LaunchRunTime(spec, driver, distance, -1f, launchRpm);
+            float lowRpm = Mathf.Max(spec.idleRpm + 600f, launchRpm - 750f);
+            if (lowRpm < launchRpm - 1f)
+                best = Mathf.Min(best, CarPhysicsCalculator.LaunchRunTime(spec, driver, distance, -1f, lowRpm));
+            if (!spec.hasTurbo || !spec.hasLaunchBoost || !spec.hasTwoStep) return best;
+
+            float keepBoost = spec.launchBoostBar;
+            float keepRamp = spec.launchBoostRampSec;
+            if (spec.launchBoostRampSec <= 0f) spec.launchBoostRampSec = TuningRules.LaunchBoostRampDefaultSec;
+            foreach (float fraction in QuickLaunchBoostFractions)
+            {
+                spec.launchBoostBar = Mathf.Max(TuningRules.LaunchBoostMinBar, spec.targetBoostBar * fraction);
+                best = Mathf.Min(best, CarPhysicsCalculator.LaunchRunTime(spec, driver, distance, -1f, launchRpm));
+            }
+
+            spec.launchBoostBar = keepBoost;
+            spec.launchBoostRampSec = keepRamp;
+            return best;
+        }
+
         /// <summary>Tempo da puxada mais o "custo" do risco de quebra (s). Menor é melhor.</summary>
         private static float OrderScore(CarBuild build, TrackData track, RaceDistance distance, DriverProfile driver,
             float launchRpm, out float risk)
         {
             VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
             risk = 1f;
-            float time = CarPhysicsCalculator.LaunchRunTime(spec, driver, distance, -1f, launchRpm);
+            float time = QuickLaunchTime(spec, driver, distance, launchRpm);
             if (time >= float.MaxValue) return float.MaxValue;
             // Sem o risco próprio do combustível: esse a encomenda não muda.
             RunState st = CarPhysicsCalculator.SimulateRun(spec, distance, driver, RunOptions.Prediction()).state;
