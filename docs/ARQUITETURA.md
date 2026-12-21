@@ -316,12 +316,13 @@ leva os mapas (`EcuMap`, seção 5.8).
 | Combustível | Potência | Margem contra detonação | Volume de combustível | Desgaste | Risco próprio por puxada | Exige |
 |-------------|----------|-------------------------|-----------------------|----------|--------------------------|-------|
 | Gasolina Premium | base | 4° | 1,0× | 1,0× | 0 | — |
-| Etanol | +12% | 9° | 1,45× | 1,25× | 0 | — |
-| Metanol | +25% | 14° | 2,2× | 2,2× | ≈ 0,5% | injeção programável e bicos de alta vazão |
+| Etanol | +5% | 9° | 1,45× | 1,25× | 0 | — |
+| Metanol | +10% | 14° | 2,2× | 2,2× | ≈ 0,5% | injeção programável e bicos de alta vazão |
 | Nitrometano | +45% | 7° | 4,5× | 7,0× | ≈ 7% | injeção programável e bicos de altíssima vazão |
 
-Em motor turbo o álcool ainda rende um pouco mais que o percentual base, porque resfria a carga
-(expoente de pressão maior). Combustível é tabela fixa em código (`FuelDatabase`), não asset: são só 4
+O percentual é o que o combustível rende a mais com o mesmo ar. Em motor turbo o álcool ainda tira parte
+do calor da compressão (gasolina 10%, etanol 30%, nitrometano 40%, metanol 50%), e a margem contra
+detonação é o que deixa usar mais pressão, ponto e taxa. Combustível é tabela fixa em código (`FuelDatabase`), não asset: são só 4
 e as regras de categoria dependem deles.
 
 ### 4.4 Pistas (7)
@@ -432,11 +433,12 @@ Correções multiplicadas sobre a curva:
 
 | Fator | Fórmula |
 |-------|---------|
-| Cabeçote/comando | × fluxo, e a curva inteira desloca para cima em rpm |
+| Cabeçote/comando/admissão/escape | os fluxos das peças se multiplicam, mas o torque só sobe até o teto de enchimento do aspirado: ganho = folga × tanh((fluxo − 1) / folga), folga = teto ÷ PME de fábrica − 1, teto de 14 bar de pressão média efetiva (2 válvulas por cilindro) ou 15 bar (4 válvulas). A curva inteira desloca para cima em rpm; o comando ganha mais pelo giro que pelo enchimento |
+| Atrito pelo giro | levar a potência para giro mais alto (ou aumentar o curso) custa o atrito a mais da velocidade do pistão: 0,09·v + 0,0009·v² bar (Chen-Flynn), só a diferença para o motor de fábrica |
 | Atmosfera | pressão pela altitude (atmosfera padrão) × √(293 K / temperatura) |
-| Combustível | × 1,00 / 1,12 / 1,25 / 1,45 |
-| Turbo | × (pressão absoluta / pressão ambiente)^expoente do combustível × 0,94 (contrapressão) |
-| Ponto | até +10% no MBT (+8° sobre o mapa padrão), numa curva 1 + 0,10·(1 − (1 − avanço/8)²): +1° ≈ +2,3%, +4° ≈ +7,5%; passar do MBT ou atrasar perde 1,2% por grau |
+| Combustível | × 1,00 / 1,05 / 1,10 / 1,45 |
+| Turbo | × razão de pressão ÷ √(aquecimento do ar): o compressor (rendimento 0,72) esquenta o ar, T2/T1 = 1 + (RP^0,2857 − 1)/0,72, e intercooler, água-metanol e combustível tiram cada um a sua parte desse calor; × contrapressão de escape (5% + 1,2% por bar) |
+| Ponto | até +3,5% no MBT (+8° sobre o mapa padrão), numa curva 1 + 0,035·(1 − (1 − avanço/8)²): +1° ≈ +0,8%, +4° ≈ +2,6%; passar do MBT ou atrasar perde 1,2% por grau |
 | Vazão da turbina | se o motor pede mais ar que a turbina entrega, o torque é cortado ("afogou") |
 | Vazão dos bicos | se falta combustível: mistura pobre → perde torque **e** detona |
 | Desgaste | motor gasto rende menos |

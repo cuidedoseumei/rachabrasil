@@ -80,13 +80,14 @@ namespace RachaBrasil.Career
 
         // Ritmo (0 = original típico da tração, 1 = bólido típico; escala de tempo logarítmica) na primeira
         // e na última etapa de cada nível. Os degraus seguem as preparações de um carro barato acertado
-        // (Chevettão, média das pistas: Tools/BalanceSim "etapas"): original -0,23, mexido -0,07 (R$ 11 mil
-        // em peças), aspirado forte 0,34 (R$ 42 mil), turbo forte 0,58 (R$ 80 mil), bólido 1,08 (R$ 163 mil).
+        // (Chevettão, média das pistas: Tools/BalanceSim "etapas"), medidas depois de o ganho das peças cair para
+        // o de motores reais: original -0,23, mexido -0,13 (R$ 11 mil em peças), aspirado forte 0,18 (R$ 41 mil),
+        // turbo de rua 0,27, turbo forte 0,50 (R$ 80 mil), bólido 0,92 (R$ 163 mil).
         // Cada nível pede um degrau a mais: o original ganha o começo do Estreante; o mexido, o começo do
         // Amador; o aspirado forte fecha o Regional; o turbo forte fecha o Nacional; a Elite pede mais que o
         // turbo forte e a Lenda, bólido.
-        private static readonly float[] PaceFirst = { -0.30f, -0.06f, 0.16f, 0.36f, 0.58f, 0.84f };
-        private static readonly float[] PaceLast = { -0.10f, 0.14f, 0.34f, 0.56f, 0.82f, 1.00f };
+        private static readonly float[] PaceFirst = { -0.30f, -0.12f, 0.05f, 0.20f, 0.50f, 0.84f };
+        private static readonly float[] PaceLast = { -0.15f, 0.04f, 0.18f, 0.47f, 0.82f, 1.00f };
 
         private static readonly float[] SkillFirst = { 0.25f, 0.38f, 0.50f, 0.62f, 0.74f, 0.85f };
         private static readonly float[] SkillLast = { 0.40f, 0.53f, 0.65f, 0.77f, 0.88f, 0.97f };

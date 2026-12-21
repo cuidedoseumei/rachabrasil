@@ -279,7 +279,7 @@ namespace RachaBrasil.Career
                     Install(database, build, "ignicao_velas_cabos", "blowoff_simples", "carter_defletor");
                     if (!factoryTurbo) Install(database, build, liters < 1.2f ? "turbina_pequena" : "turbina_media");
                     build.fuel = FuelType.Etanol;
-                    boost = factoryTurbo ? car.engine.factoryBoostBar + 0.3f : 1.0f;
+                    boost = factoryTurbo ? car.engine.factoryBoostBar + 0.4f : 1.2f;
                     break;
 
                 case CarPrep.TurboForte:
@@ -307,7 +307,7 @@ namespace RachaBrasil.Career
                         "amortecedores_arrancada", "barras_tracao");
                     if (car.Drivetrain != DrivetrainType.FWD) Install(database, build, "cardan_aluminio");
                     build.fuel = FuelType.Metanol;
-                    boost = 2.4f;
+                    boost = 4.2f;
                     timing = 2f;
                     break;
             }
@@ -619,6 +619,26 @@ namespace RachaBrasil.Career
             if (slipper) TuneClutch(build, track, distance);
             if (!TuningRules.HasTwoStep(build)) return;
 
+            TuneTwoStep(build, track, distance);
+            if (!slipper) return;
+            TuneClutch(build, track, distance);
+
+            // A embreagem regulada muda onde o pneu solta: a largada achada antes pode ter ficado do
+            // lado ruim do degrau. Procura de novo com a embreagem pronta e só troca se ganhar.
+            float twoStepRpm = build.tune.twoStepRpm;
+            float launchBoost = build.tune.launchBoostBar;
+            float rampSec = build.tune.launchBoostRampSec;
+            float before = TunedLaunchTime(build, track, distance);
+            TuneTwoStep(build, track, distance);
+            if (TunedLaunchTime(build, track, distance) < before - 0.005f) return;
+            build.tune.twoStepRpm = twoStepRpm;
+            build.tune.launchBoostBar = launchBoost;
+            build.tune.launchBoostRampSec = rampSec;
+        }
+
+        /// <summary>Giro do two-step e, se houver, pressão e rampa de largada, com o resto como está.</summary>
+        private static void TuneTwoStep(CarBuild build, TrackData track, RaceDistance distance)
+        {
             VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
             float rpm;
             if (spec.hasLaunchBoost)
@@ -638,7 +658,13 @@ namespace RachaBrasil.Career
 
             build.tune.twoStepRpm = Mathf.Round(rpm / 50f) * 50f;
             TuningRules.ClampTune(build);
-            if (slipper) TuneClutch(build, track, distance);
+        }
+
+        /// <summary>Tempo da puxada (com a multa da margem) com a largada do acerto atual.</summary>
+        private static float TunedLaunchTime(CarBuild build, TrackData track, RaceDistance distance)
+        {
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
+            return CarPhysicsCalculator.SafeLaunchRunTime(spec, DriverProfile.Ideal(), distance, -1f, spec.twoStepRpm);
         }
 
         /// <summary>

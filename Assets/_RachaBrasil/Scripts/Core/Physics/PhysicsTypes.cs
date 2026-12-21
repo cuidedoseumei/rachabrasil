@@ -42,9 +42,20 @@ namespace RachaBrasil.Physics
         public float curveFalloff;
         public float curveExponent;
         public float lowEndDeficit;
+        /// <summary>Enchimento do motor sobre o de fábrica: o fluxo das peças já com o teto do aspirado.</summary>
         public float airflowMult;
+        /// <summary>Fluxo das peças de respiro multiplicado, antes do teto (o que a bancada de fluxo mede).</summary>
+        public float partsAirflowMult;
         public float fuelPowerMult;
-        public float chargeCoolingExponent;
+        /// <summary>
+        /// Fração do calor da compressão do turbo que chega ao cilindro: 1 sem nada; o intercooler, a
+        /// água-metanol e a evaporação do combustível tiram cada um a sua parte.
+        /// </summary>
+        public float chargeHeatKept = 1f;
+        /// <summary>Curso do pistão (m), o de fábrica e o montado, e o quanto a faixa de giro foi esticada.</summary>
+        public float strokeM;
+        public float stockStrokeM;
+        public float bandStretch = 1f;
         public float timingPowerMult;
         public float engineHealthMult;
         public float engineInertia;

@@ -51,8 +51,41 @@ namespace RachaBrasil.Physics
         public const float LimiterTorqueFactor = 0.15f;
         /// <summary>Freio-motor com o pé fora, como fração do torque máximo (no giro de corte).</summary>
         public const float EngineBrakeFraction = 0.10f;
-        /// <summary>Perda por contrapressão de escape em motor com turbina instalada.</summary>
-        public const float TurboBackpressureMult = 0.94f;
+        /// <summary>
+        /// Perda por contrapressão de escape em motor com turbina instalada: a base (a turbina no caminho do
+        /// escape) mais um tanto por bar de pressão, porque a turbina precisa de mais pressão no escape para
+        /// soprar mais (bombeamento e gás queimado que sobra no cilindro). Com 1 bar dá ~6%, com 6 bar ~12%.
+        /// </summary>
+        public const float TurboBackpressureBaseLoss = 0.05f;
+        public const float TurboBackpressureLossPerBar = 0.012f;
+        /// <summary>
+        /// Rendimento do compressor: o ar sai dele mais quente que na compressão ideal,
+        /// T2 = T1 × (1 + (RP^0,2857 − 1) / rendimento). Mapas de turbina ficam entre 0,65 e 0,78.
+        /// </summary>
+        public const float CompressorEfficiency = 0.72f;
+        /// <summary>Expoente da compressão ideal do ar, (γ − 1)/γ com γ = 1,4.</summary>
+        public const float AirCompressionExponent = 0.2857f;
+
+        /// <summary>
+        /// Teto de enchimento do motor aspirado: pressão média efetiva (bar) no torque máximo, na gasolina e
+        /// com o ponto de fábrica, de que um motor de duas e de quatro válvulas por cilindro se aproxima com
+        /// cabeçote, comando, admissão e escape. Carro de rua fica entre 9 e 13 bar; aspirado de corrida, 15 a 16.
+        /// </summary>
+        public const float NaBmepCeilingTwoValveBar = 14f;
+        public const float NaBmepCeilingFourValveBar = 15f;
+        /// <summary>Folga mínima até o teto (motor de fábrica que já nasce perto dele ainda ganha um pouco).</summary>
+        public const float NaMinHeadroom = 0.06f;
+        /// <summary>1 bar de pressão média efetiva = este torque (kgfm) por litro, num quatro tempos.</summary>
+        public const float KgfmPerLiterPerBmepBar = 0.81146f;
+
+        /// <summary>
+        /// Atrito que cresce com a velocidade média do pistão (Chen-Flynn): bar de pressão média de atrito
+        /// = linear × v + quadrático × v², v em m/s. Só o que passa do motor de fábrica no mesmo ponto da
+        /// curva entra na conta (a ficha técnica já traz o atrito original): levar a potência para giro mais
+        /// alto, ou aumentar o curso, custa torque.
+        /// </summary>
+        public const float FrictionBarPerMs = 0.09f;
+        public const float FrictionBarPerMs2 = 0.0009f;
         /// <summary>Velocidade com que o motor sobe de giro sem carga (rpm/s).</summary>
         public const float FreeRevRateRpmPerSec = 7000f;
 
@@ -63,15 +96,15 @@ namespace RachaBrasil.Physics
         /// ganho = TimingMbtGain × (1 − (1 − avanço/MBT)²). Passando do MBT o torque cai.
         /// </summary>
         public const float TimingMbtDeg = 8f;
-        /// <summary>Torque a mais no MBT em relação ao mapa padrão (+1° ≈ +2,3%, +4° ≈ +7,5%).</summary>
-        public const float TimingMbtGain = 0.10f;
+        /// <summary>
+        /// Torque a mais no MBT em relação ao mapa padrão (+1° ≈ +0,8%, +4° ≈ +2,6%): mapa de fábrica já
+        /// trabalha a poucos graus do ponto ideal.
+        /// </summary>
+        public const float TimingMbtGain = 0.035f;
         /// <summary>Perda por grau atrasado (e por grau adiantado além do MBT).</summary>
         public const float TimingLossPerDeg = 0.012f;
         /// <summary>Cada bar de turbo consome estes graus da margem de detonação do combustível.</summary>
         public const float KnockDegPerBar = 4f;
-
-        /// <summary>Intercooler perfeito: quanto da perda por aquecimento do ar comprimido ele recupera (expoente → 1).</summary>
-        public const float IntercoolerDensityShare = 0.5f;
 
         /// <summary>Intercooler perfeito: fração da detonação por bar que ele tira.</summary>
         public const float IntercoolerKnockRelief = 0.35f;
@@ -139,7 +172,7 @@ namespace RachaBrasil.Physics
         /// Pressão segura mínima (bar) de um motor com as quatro peças do topo (junta com o-ring, pistões
         /// Pro, bloco e cabeçote billet), seja qual for o motor original.
         /// </summary>
-        public const float TopEngineBoostFloorBar = 4.0f;
+        public const float TopEngineBoostFloorBar = 5.5f;
 
         /// <summary>
         /// Torque das peças do topo pela cilindrada: atOneLiter × litros^isto. Abaixo de 1, motor pequeno aguenta

@@ -162,8 +162,8 @@ namespace RachaBrasil.Tests
                 Assert.IsTrue(workshop.HirePreparer(job, out reason), reason);
                 Assert.AreEqual(job.Comparison.after.predictedRun.elapsedTime, workshop.Summary.predictedRun.elapsedTime, 0.0001f,
                     "O resultado mostrado é o que o carro fica: " + carId);
-                Assert.LessOrEqual(TuneSafety.EngineRisk(workshop.Summary.predictedRun.state), TuneSafety.MaxRiskPerRun + 0.0001f,
-                    "Dentro da margem de segurança: " + carId);
+                Assert.LessOrEqual(TuneSafety.EngineRisk(workshop.Summary.predictedRun.state), PreparerTuner.MaxRisk + 0.0001f,
+                    "Dentro do limite do preparador (1%): " + carId);
             }
         }
 
@@ -265,7 +265,7 @@ namespace RachaBrasil.Tests
             PerformanceSummary summary = CarPhysicsCalculator.Evaluate(build, TestGarage.Velopark, RaceDistance.M201);
             float runKnock = CarPhysicsCalculator.RunKnockDeg(summary.spec, summary.predictedRun.state);
 
-            Assert.Greater(CarPhysicsCalculator.MaxKnockIndexDeg(summary.spec), PhysicsConstants.KnockLightBandDeg,
+            Assert.Greater(CarPhysicsCalculator.MaxKnockIndexDeg(summary.spec), runKnock,
                 "O pior caso continua pessimista (é o que os acertos automáticos usam)");
             Assert.LessOrEqual(runKnock, PhysicsConstants.KnockLightBandDeg, "A puxada de verdade fica na faixa leve");
             Assert.AreEqual(0f, summary.breakdown.knockRisk, 1e-4f);

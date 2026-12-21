@@ -93,7 +93,7 @@ namespace RachaBrasil.Tests
                 "injecao_programavel_pro", "turbina_grande_roletada", "cambio_engate_rapido", "suspensao_drag", "pneu_slick",
                 "embreagem_multidisco", "ignicao_capacitiva", "carter_seco", "bomba_oleo_externa_3", "gaiola_completa_cromo");
             build.fuel = FuelType.Metanol;
-            build.tune.boostBar = 2.5f;
+            build.tune.boostBar = 3.6f;
             build.tune.revLimitRpm = 7500f;
             build.tune.twoStepRpm = 4500f;
             TuningRules.ClampTune(build);

@@ -472,12 +472,12 @@ namespace RachaBrasil.Tests
             Assert.Less(CareerEvents.Pace(1, 1), -0.2f, "o começo do Estreante fica abaixo do carro original");
             Assert.GreaterOrEqual(CareerEvents.Pace(6, 8), 0.85f, "a última etapa pede quase um bólido");
             // Cada nível pede um degrau de preparação a mais (pedido de 2026-12-19): o ritmo sobe pelo menos
-            // 0,15 dentro de cada nível a partir do Amador, o Regional fecha no aspirado forte e o Nacional,
-            // no turbo forte.
+            // 0,12 dentro de cada nível a partir do Amador, o Regional fecha no aspirado forte e o Nacional,
+            // no turbo forte (ritmos do Chevettão medidos com o ganho realista das peças: 0,18 e 0,50).
             for (int level = 2; level <= CareerEvents.MaxLevel; level++)
-                Assert.GreaterOrEqual(CareerEvents.Pace(level, 8) - CareerEvents.Pace(level, 1), 0.15f, "nível " + level);
-            Assert.GreaterOrEqual(CareerEvents.Pace(3, 8), 0.30f, "o Regional fecha no aspirado forte");
-            Assert.GreaterOrEqual(CareerEvents.Pace(4, 8), 0.50f, "o Nacional fecha no turbo forte");
+                Assert.GreaterOrEqual(CareerEvents.Pace(level, 8) - CareerEvents.Pace(level, 1), 0.12f, "nível " + level);
+            Assert.GreaterOrEqual(CareerEvents.Pace(3, 8), 0.18f, "o Regional fecha no aspirado forte");
+            Assert.GreaterOrEqual(CareerEvents.Pace(4, 8), 0.45f, "o Nacional fecha no turbo forte");
         }
 
         [Test]

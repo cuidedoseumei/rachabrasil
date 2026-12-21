@@ -453,10 +453,7 @@ namespace RachaBrasil.Physics
             for (float rpm = s.peakTorqueRpm; rpm <= s.revLimitRpm; rpm += 250f)
             {
                 float boost = SteadyBoostBar(s, rpm, 1f);
-                float pressureRatio = (s.ambientPressureBar + boost) / PhysicsConstants.SeaLevelPressureBar;
-                float airFactor = pressureRatio <= 1f ? pressureRatio : Mathf.Pow(pressureRatio, s.chargeCoolingExponent);
-                float airPowerCv = PowerCv(NaturalTorqueKgfm(s, rpm) * airFactor * s.intakeTempFactor *
-                                           PhysicsConstants.TurboBackpressureMult, rpm);
+                float airPowerCv = PowerCv(NaturalTorqueKgfm(s, rpm) * BoostAirFactor(s, boost) * s.intakeTempFactor, rpm);
                 if (airPowerCv > s.turboFlowCapCv)
                     worst = Mathf.Max(worst, 1f - s.turboFlowCapCv / airPowerCv);
             }

@@ -610,7 +610,8 @@ namespace RachaBrasil.Data
                 redlineRpm = redlineRpm,
                 stockInternalsTorqueLimitKgfm = internalsTorqueLimit,
                 stockSafeBoostBar = safeBoostBar,
-                knockSensitivityDeg = knockSensitivityDeg
+                knockSensitivityDeg = knockSensitivityDeg,
+                valvesPerCylinder = IsMultiValve(name) ? 4 : 2
             };
             ApplyGeometry(engine);
             return engine;
@@ -688,6 +689,20 @@ namespace RachaBrasil.Data
             engine.factoryFullBoostRpm = fullBoostRpm;
             engine.hasFactoryLaunchControl = launchControl;
             return engine;
+        }
+
+        /// <summary>Motores de quatro (ou cinco) válvulas por cilindro do catálogo, pelo nome.</summary>
+        private static readonly string[] MultiValveNames =
+        {
+            "16V", "20V", "VTEC", "VVT", "Vetequi", "Biturbo", "TSI", "Quatro-G", "Duratequi", "Efe-Quatro-Erre",
+            "Ene-Erre", "Torque 1.6", "Cinco-em-linha"
+        };
+
+        private static bool IsMultiValve(string engineName)
+        {
+            for (int i = 0; i < MultiValveNames.Length; i++)
+                if (engineName.IndexOf(MultiValveNames[i], System.StringComparison.Ordinal) >= 0) return true;
+            return false;
         }
 
         private static GearboxSpec Gearbox(float finalDrive, float shiftTimeSec, float torqueCapacityKgfm,
@@ -858,29 +873,29 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("cabecote_polido", "Cabeçote com Dutos Polidos", PartSlot.Cabecote, 1, 2200, 0.004f,
-                "Dutos lixados e casados com o coletor: +5% de fluxo.");
-            Flow(p, 1.05f, 0f, 0f);
+                "Dutos lixados e casados com o coletor: +4% de fluxo.");
+            Flow(p, 1.04f, 0f, 0f);
             p.boostToleranceMult = 4.0f;
             parts.Add(p);
 
             p = Part("cabecote_valvulas_maiores", "Cabeçote Trabalhado com Válvulas Maiores", PartSlot.Cabecote, 2, 5000, 0.005f,
-                "Dutos trabalhados e válvulas maiores: +8% de fluxo.");
-            Flow(p, 1.08f, 0f, 0f);
+                "Dutos trabalhados e válvulas maiores: +7% de fluxo.");
+            Flow(p, 1.07f, 0f, 0f);
             p.boostToleranceMult = 4.0f;
             p.valveSizeMm = 1f;
             parts.Add(p);
 
             p = Part("cabecote_cnc", "Cabeçote Usinado em CNC", PartSlot.Cabecote, 3, 12000, 0.006f,
-                "Câmaras e dutos usinados em CNC: +15,5% de fluxo.");
-            Flow(p, 1.155f, 0f, 0f);
+                "Câmaras e dutos usinados em CNC: +13% de fluxo.");
+            Flow(p, 1.13f, 0f, 0f);
             p.boostToleranceMult = 4.0f;
             p.valveSizeMm = 1.5f;
             parts.Add(p);
 
             p = Part("cabecote_billet", "Cabeçote Billet", PartSlot.Cabecote, 4, 30000, 0.005f,
-                "Usinado de um bloco maciço: +22% de fluxo e vedação para pressão absurda. Billet: só nas categorias Slick e no No Prep.");
+                "Usinado de um bloco maciço: +19% de fluxo e vedação para pressão absurda. Billet: só nas categorias Slick e no No Prep.");
             p.factoryStrengthShare = 0f;
-            Flow(p, 1.22f, 0f, 0f);
+            Flow(p, 1.19f, 0f, 0f);
             p.boostToleranceMult = 5.0f;
             p.boostFloorBar = PhysicsConstants.TopEngineBoostFloorBar;
             p.isBillet = true;
@@ -893,36 +908,36 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("comando_260", "Comando 260°", PartSlot.Comando, 1, 1200, 0.002f,
-                "Comando leve de rua: +4% de fluxo quase sem perder em baixa.");
-            Flow(p, 1.04f, 250f, 0.02f);
+                "Comando leve de rua: +2% de fluxo e a potência 250 rpm mais alta, quase sem perder em baixa.");
+            Flow(p, 1.02f, 250f, 0.02f);
             p.camDurationDeg = 260f;
             p.camLiftMm = 10f;
             parts.Add(p);
 
             p = Part("comando_272", "Comando 272°", PartSlot.Comando, 2, 1800, 0.003f,
-                "Comando bravo: +10% de fluxo e a potência 500 rpm mais alta. Perde um pouco em baixa.");
-            Flow(p, 1.10f, 500f, 0.05f);
+                "Comando bravo: +4% de fluxo e a potência 500 rpm mais alta. Perde um pouco em baixa.");
+            Flow(p, 1.04f, 500f, 0.05f);
             p.camDurationDeg = 272f;
             p.camLiftMm = 10.5f;
             parts.Add(p);
 
             p = Part("comando_284", "Comando 284°", PartSlot.Comando, 3, 2600, 0.003f,
-                "Comando de pista: +13% de fluxo e potência 1000 rpm mais alta. Lenta galopando.");
-            Flow(p, 1.13f, 1000f, 0.12f);
+                "Comando de pista: +5,5% de fluxo e potência 1000 rpm mais alta. Lenta galopando.");
+            Flow(p, 1.055f, 1000f, 0.12f);
             p.camDurationDeg = 284f;
             p.camLiftMm = 11f;
             parts.Add(p);
 
             p = Part("comando_296", "Comando 296°", PartSlot.Comando, 4, 3800, 0.004f,
-                "Comando de competição: +16% de fluxo, potência 1500 rpm mais alta e quase nada em baixa.");
-            Flow(p, 1.16f, 1500f, 0.20f);
+                "Comando de competição: +7% de fluxo, potência 1500 rpm mais alta e quase nada em baixa.");
+            Flow(p, 1.07f, 1500f, 0.20f);
             p.camDurationDeg = 296f;
             p.camLiftMm = 11.5f;
             parts.Add(p);
 
             p = Part("comando_310_roletado", "Comando 310° Roletado", PartSlot.Comando, 5, 7500, 0.004f,
-                "Tuchos roletados e perfil agressivo: +20% de fluxo, potência 2000 rpm mais alta. Marcha lenta? Que marcha lenta?");
-            Flow(p, 1.20f, 2000f, 0.28f);
+                "Tuchos roletados e perfil agressivo: +8,5% de fluxo, potência 2000 rpm mais alta. Marcha lenta? Que marcha lenta?");
+            Flow(p, 1.085f, 2000f, 0.28f);
             p.camDurationDeg = 310f;
             p.camLiftMm = 12f;
             parts.Add(p);
@@ -969,7 +984,7 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("junta_oring", "O-ring no Bloco + Prisioneiros", PartSlot.Junta, 3, 6500, 0.002f,
-                "Anel de aço cravado no bloco em volta de cada cilindro: 8× a pressão do original. Com pistões Pro, bloco e cabeçote billet, qualquer motor aguenta 4 bar.");
+                "Anel de aço cravado no bloco em volta de cada cilindro: 8× a pressão do original. Com pistões Pro, bloco e cabeçote billet, qualquer motor aguenta 5,5 bar.");
             p.factoryStrengthShare = 0.25f;
             p.boostToleranceMult = 8.0f;
             p.boostFloorBar = PhysicsConstants.TopEngineBoostFloorBar;
@@ -1055,18 +1070,18 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("admissao_borboleta_maior", "Corpo de Borboleta Maior", PartSlot.Admissao, 1, 900, 0.001f,
-                "Borboleta de diâmetro maior: +2% de fluxo.");
-            Flow(p, 1.02f, 0f, 0f);
+                "Borboleta de diâmetro maior: +1% de fluxo.");
+            Flow(p, 1.01f, 0f, 0f);
             parts.Add(p);
 
             p = Part("admissao_coletor_alta", "Coletor de Admissão de Alta", PartSlot.Admissao, 2, 2400, 0.001f,
-                "Dutos curtos e plenum grande: +4% de fluxo e potência mais alta, perde um tico em baixa.");
-            Flow(p, 1.04f, 250f, 0.02f);
+                "Dutos curtos e plenum grande: +2% de fluxo e potência 150 rpm mais alta, perde um tico em baixa.");
+            Flow(p, 1.02f, 150f, 0.02f);
             parts.Add(p);
 
             p = Part("admissao_itb", "Borboletas Individuais com Cornetas", PartSlot.Admissao, 3, 6500, 0.001f,
-                "Uma borboleta por cilindro: +7% de fluxo e resposta instantânea. Ronco de carro de corrida.");
-            Flow(p, 1.07f, 500f, 0.03f);
+                "Uma borboleta por cilindro: +4% de fluxo, potência 300 rpm mais alta e resposta instantânea. Ronco de carro de corrida.");
+            Flow(p, 1.04f, 300f, 0.03f);
             parts.Add(p);
 
             p = Part("escape_original", "Escape Original", PartSlot.Escape, 0, 0, 0.002f,
@@ -1074,20 +1089,20 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("escape_2_5", "Escape Dimensionado 2,5\"", PartSlot.Escape, 1, 1200, 0.002f,
-                "Tubo de 2,5 polegadas sem abafador no caminho: +2% de fluxo e turbo enchendo um pouco antes.");
-            Flow(p, 1.02f, 0f, 0f);
+                "Tubo de 2,5 polegadas sem abafador no caminho: +1,5% de fluxo e turbo enchendo um pouco antes.");
+            Flow(p, 1.015f, 0f, 0f);
             p.spoolFlowMult = 0.97f;
             parts.Add(p);
 
             p = Part("escape_dimensionado_3", "Coletor Dimensionado + Escape 3\"", PartSlot.Escape, 2, 3000, 0.002f,
-                "Coletor de inox com tubos do mesmo comprimento e escape de 3\": +4% de fluxo e turbo 7% mais cedo.");
-            Flow(p, 1.04f, 0f, 0.01f);
+                "Coletor de inox com tubos do mesmo comprimento e escape de 3\": +3% de fluxo e turbo 7% mais cedo.");
+            Flow(p, 1.03f, 0f, 0.01f);
             p.spoolFlowMult = 0.93f;
             parts.Add(p);
 
             p = Part("escape_aberto", "Escape Aberto", PartSlot.Escape, 3, 1800, 0.003f,
-                "Direto do coletor para o mundo: +5% de fluxo e turbo 10% mais cedo. Perde um pouco em baixa e acorda o bairro.");
-            Flow(p, 1.05f, 0f, 0.02f);
+                "Direto do coletor para o mundo: +3,5% de fluxo e turbo 10% mais cedo. Perde um pouco em baixa e acorda o bairro.");
+            Flow(p, 1.035f, 0f, 0.02f);
             p.spoolFlowMult = 0.90f;
             parts.Add(p);
 
@@ -1097,23 +1112,23 @@ namespace RachaBrasil.Data
             p.isFactoryMatchedTurbo = true;
             parts.Add(p);
 
-            Turbo(parts, "turbina_pequena", "Turbina Pequena .42", 1, 3800, 0.008f, 1.6f, 300f, 5000f, 0.25f,
+            Turbo(parts, "turbina_pequena", "Turbina Pequena .42", 1, 3800, 0.008f, 2.0f, 300f, 5000f, 0.25f,
                 "Enche cedo até em motor 1.0, mas falta vazão acima de ~300 cv. Ideal para rua e 201 m.");
-            Turbo(parts, "turbina_048", "Turbina .48", 2, 5600, 0.008f, 2.0f, 430f, 6500f, 0.35f,
+            Turbo(parts, "turbina_048", "Turbina .48", 2, 5600, 0.008f, 2.5f, 430f, 6500f, 0.35f,
                 "Um degrau acima da .42: enche cedo num 1.6 e sopra até ~430 cv.");
-            Turbo(parts, "turbina_media", "Turbina Média .50", 3, 7500, 0.009f, 2.4f, 560f, 8000f, 0.45f,
+            Turbo(parts, "turbina_media", "Turbina Média .50", 3, 7500, 0.009f, 3.0f, 560f, 8000f, 0.45f,
                 "O equilíbrio para motores de 1.6 a 2.0: enche por volta de 4000 rpm e sopra até ~560 cv.");
-            Turbo(parts, "turbina_057", "Turbina .57", 4, 10500, 0.009f, 2.8f, 720f, 9200f, 0.50f,
+            Turbo(parts, "turbina_057", "Turbina .57", 4, 10500, 0.009f, 3.5f, 720f, 9200f, 0.50f,
                 "Para quem já passou dos 500 cv: enche mais tarde e sopra até ~720 cv.");
-            Turbo(parts, "turbina_063_roletada", "Turbina .63 Roletada", 5, 14000, 0.010f, 3.2f, 900f, 10200f, 0.50f,
+            Turbo(parts, "turbina_063_roletada", "Turbina .63 Roletada", 5, 14000, 0.010f, 4.0f, 900f, 10200f, 0.50f,
                 "Eixo roletado e roda grande: ~900 cv. Num 2.0 enche lá pelos 5000 rpm.");
-            Turbo(parts, "turbina_grande_roletada", "Turbina Grande .70 Roletada", 6, 19000, 0.010f, 3.6f, 1150f, 11500f, 0.60f,
+            Turbo(parts, "turbina_grande_roletada", "Turbina Grande .70 Roletada", 6, 19000, 0.010f, 4.5f, 1150f, 11500f, 0.60f,
                 "Vazão para mais de 1100 cv, eixo roletado. Precisa de cilindrada ou muito giro: em motor pequeno não enche nunca.");
-            Turbo(parts, "turbina_082_roletada", "Turbina .82 Roletada", 7, 26000, 0.011f, 4.0f, 1500f, 13500f, 0.70f,
+            Turbo(parts, "turbina_082_roletada", "Turbina .82 Roletada", 7, 26000, 0.011f, 5.2f, 1500f, 13500f, 0.70f,
                 "~1500 cv. Feita para V8 e seis cilindros; em quatro cilindros só com muito giro e two-step.");
-            Turbo(parts, "turbina_096_roletada", "Turbina .96 Roletada", 8, 34000, 0.012f, 4.0f, 1900f, 16000f, 0.80f,
+            Turbo(parts, "turbina_096_roletada", "Turbina .96 Roletada", 8, 34000, 0.012f, 6.0f, 1900f, 16000f, 0.80f,
                 "~1900 cv numa turbina só. Para V8 grande no talo; enche tarde até nele.");
-            Turbo(parts, "biturbo_082_roletado", "Biturbo .82 Roletado", 9, 52000, 0.013f, 4.0f, 3000f, 27000f, 0.70f,
+            Turbo(parts, "biturbo_082_roletado", "Biturbo .82 Roletado", 9, 52000, 0.013f, 5.2f, 3000f, 27000f, 0.70f,
                 "Duas .82 em paralelo: ~3000 cv. Só enche em motor grande de seis cilindros ou V8 com muito giro.");
             parts[parts.Count - 1].turboCount = 2;
 

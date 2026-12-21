@@ -200,7 +200,7 @@ namespace RachaBrasil.Tests
             Assert.IsTrue(limits.canEditTiming);
             Assert.IsTrue(limits.canEditRatios);
             Assert.IsTrue(limits.hasTwoStep);
-            Assert.AreEqual(2.4f, limits.boostMax, 0.001f);
+            Assert.AreEqual(3.0f, limits.boostMax, 0.001f);
             Assert.AreEqual(stock.car.engine.redlineRpm + 1600f, limits.safeRpm, 0.1f);
 
             prepared.tune.boostBar = 9f;
@@ -261,8 +261,8 @@ namespace RachaBrasil.Tests
         public void Fuels_TableFollowsTheDesign()
         {
             Assert.AreEqual(1.00f, FuelDatabase.Get(FuelType.GasolinaPremium).powerMultiplier, 0.0001f);
-            Assert.AreEqual(1.12f, FuelDatabase.Get(FuelType.Etanol).powerMultiplier, 0.0001f);
-            Assert.AreEqual(1.25f, FuelDatabase.Get(FuelType.Metanol).powerMultiplier, 0.0001f);
+            Assert.AreEqual(1.05f, FuelDatabase.Get(FuelType.Etanol).powerMultiplier, 0.0001f);
+            Assert.AreEqual(1.10f, FuelDatabase.Get(FuelType.Metanol).powerMultiplier, 0.0001f);
             Assert.AreEqual(1.45f, FuelDatabase.Get(FuelType.Nitrometano).powerMultiplier, 0.0001f);
 
             float previousWear = 0f;
