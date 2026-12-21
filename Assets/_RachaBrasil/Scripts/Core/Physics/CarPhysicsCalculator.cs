@@ -95,6 +95,20 @@ namespace RachaBrasil.Physics
         }
 
         /// <summary>
+        /// Quanto da faixa do comando (rpm) o motor aproveita: até onde cabeçote, admissão e escape respiram
+        /// (<see cref="PhysicsConstants.CamBandSupportBaseRpm"/> de folga de fábrica mais
+        /// <see cref="PhysicsConstants.CamBandSupportRpmPerFlow"/> por 100% de fluxo a mais), e só uma parte do resto.
+        /// </summary>
+        public static float CamBandShift(float camShiftRpm, float supportFlowMult)
+        {
+            if (camShiftRpm <= 0f) return camShiftRpm;
+            float support = PhysicsConstants.CamBandSupportBaseRpm +
+                            PhysicsConstants.CamBandSupportRpmPerFlow * Mathf.Max(0f, supportFlowMult - 1f);
+            if (camShiftRpm <= support) return camShiftRpm;
+            return support + PhysicsConstants.CamBandUnsupportedShare * (camShiftRpm - support);
+        }
+
+        /// <summary>
         /// Enchimento do aspirado com as peças de respiro: o fluxo das peças (<paramref name="partsAirflow"/>,
         /// multiplicado) rende inteiro no começo e achata conforme o motor chega perto do teto de pressão média
         /// efetiva: ganho = folga × tanh((fluxo − 1) / folga), folga = teto / PME de fábrica − 1. Um motor
@@ -178,14 +192,29 @@ namespace RachaBrasil.Physics
             float airflow = 1f;
             float bandShift = 0f;
             float lowEndLoss = 0f;
+            // O comando só sobe a faixa de potência até onde o resto respira (cabeçote, admissão e escape):
+            // comando bravo em cabeçote original rende como um manso e ainda perde em baixa.
+            float camShift = 0f;
+            float supportFlow = 1f;
             for (int i = 0; i < BreathingSlots.Length; i++)
             {
                 PartData breathing = build.GetPart(BreathingSlots[i]);
                 if (breathing == null) continue;
                 airflow *= breathing.airflowMult;
-                bandShift += breathing.powerbandShiftRpm;
                 lowEndLoss += breathing.lowEndTorqueLoss;
+                if (BreathingSlots[i] == PartSlot.Comando)
+                {
+                    camShift = breathing.powerbandShiftRpm;
+                    continue;
+                }
+
+                bandShift += breathing.powerbandShiftRpm;
+                supportFlow *= breathing.airflowMult;
             }
+
+            s.camBandShiftAskedRpm = camShift;
+            s.camBandShiftRpm = CamBandShift(camShift, supportFlow);
+            bandShift += s.camBandShiftRpm;
             float torqueAtPowerPeak = TorqueKgfm(engine.naPeakPowerCv, engine.naPeakPowerRpm);
             float plateauRatio = Mathf.Clamp(torqueAtPowerPeak / engine.naPeakTorqueKgfm, 0.50f, 0.98f);
 

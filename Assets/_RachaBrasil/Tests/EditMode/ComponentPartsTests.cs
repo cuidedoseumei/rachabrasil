@@ -43,7 +43,7 @@ namespace RachaBrasil.Tests
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
             {
                 var slot = (PartSlot)i;
-                if (slot == PartSlot.Paraquedas) continue;
+                if (slot == PartSlot.Paraquedas || slot == PartSlot.BombaOleo) continue;
                 Assert.GreaterOrEqual(Db.GetParts(slot).Count, 3, slot.ToString());
             }
 
@@ -71,7 +71,7 @@ namespace RachaBrasil.Tests
             Assert.AreEqual("Comando 272°", Db.GetPart("comando_272").DisplayNameFor(golzera));
             Assert.AreEqual("Bicos 60 lb", Db.GetPart("bicos_60").DisplayNameFor(chevette));
             Assert.AreEqual("Comando Original", Db.GetPart("comando_original").DisplayNameFor(golzera));
-            Assert.AreEqual("Turbina .48", Db.GetPart("turbina_048").DisplayNameFor(golzera));
+            Assert.AreEqual("Turbina .48 (41 mm)", Db.GetPart("turbina_048").DisplayNameFor(golzera));
         }
 
         [Test]

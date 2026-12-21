@@ -99,7 +99,8 @@ namespace RachaBrasil.Tests
                 var slot = (PartSlot)i;
                 if (slot == PartSlot.Paraquedas) continue;
                 Assert.IsNotNull(db.GetStockPart(slot, turbo), "Original de " + slot);
-                Assert.GreaterOrEqual(db.GetParts(slot).Count, 3, "Opções de " + slot);
+                // A bomba de óleo passou para a lubrificação: o lugar antigo só tem a original.
+                if (slot != PartSlot.BombaOleo) Assert.GreaterOrEqual(db.GetParts(slot).Count, 3, "Opções de " + slot);
             }
 
             Assert.IsNull(db.GetStockPart(PartSlot.Turbina, aspirated));

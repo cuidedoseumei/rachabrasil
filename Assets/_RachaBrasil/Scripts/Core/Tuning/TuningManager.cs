@@ -193,6 +193,8 @@ namespace RachaBrasil.Tuning
         private readonly GameDatabase database;
         private readonly PlayerProfile profile;
         private PerformanceSummary cached;
+        /// <summary>O carro de agora com a largada acertada para a pista de referência (base das prévias).</summary>
+        private PerformanceSummary launchTunedBefore;
         private bool issuesMerged;
         private List<BuildWarning> autoTuneIssues = new List<BuildWarning>();
         private int changeCount;
@@ -321,6 +323,7 @@ namespace RachaBrasil.Tuning
         private void Invalidate()
         {
             cached = null;
+            launchTunedBefore = null;
             changeCount++;
             Action handler = Changed;
             if (handler != null) handler();
@@ -437,7 +440,27 @@ namespace RachaBrasil.Tuning
             copy.Install(part);
             CarPhysicsCalculator.RefreshDefaultEcuMap(copy, injectionInstalled);
             TuneLaunchIfNew(copy, hadTwoStep, hadLaunchBoost, hadSlipper);
-            return new BuildComparison { before = Summary, after = Evaluate(copy) };
+            return Compare(copy);
+        }
+
+        /// <summary>
+        /// Compara o carro de agora com a cópia modificada. Com pista de referência, os dois lados são medidos
+        /// com a largada acertada para ela (giro, pressão de largada, embreagem, calibragem): com a largada da
+        /// peça antiga, a peça que dá mais força só patinaria e pareceria mais lenta. Ponto, pressão e mapa
+        /// ficam como o jogador deixou.
+        /// </summary>
+        private BuildComparison Compare(CarBuild copy)
+        {
+            if (referenceTrack == null) return new BuildComparison { before = Summary, after = Evaluate(copy) };
+            if (launchTunedBefore == null)
+            {
+                CarBuild now = Build.Clone();
+                BuildPresets.TuneLaunch(now, referenceTrack, referenceDistance);
+                launchTunedBefore = Evaluate(now);
+            }
+
+            BuildPresets.TuneLaunch(copy, referenceTrack, referenceDistance);
+            return new BuildComparison { before = launchTunedBefore, after = Evaluate(copy) };
         }
 
         // ------------------------------------------------------------ montagem
@@ -519,7 +542,7 @@ namespace RachaBrasil.Tuning
             CarBuild copy = Build.Clone();
             copy.RemoveTurbo();
             CarPhysicsCalculator.RefreshDefaultEcuMap(copy, false);
-            return new BuildComparison { before = Summary, after = Evaluate(copy) };
+            return Compare(copy);
         }
 
         /// <summary>"E se eu trocar o combustível?"</summary>
@@ -528,7 +551,7 @@ namespace RachaBrasil.Tuning
             CarBuild copy = Build.Clone();
             copy.fuel = fuel;
             CarPhysicsCalculator.RefreshDefaultEcuMap(copy, false);
-            return new BuildComparison { before = Summary, after = Evaluate(copy) };
+            return Compare(copy);
         }
 
         /// <summary>

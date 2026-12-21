@@ -20,3 +20,6 @@ dotnet run -c Release --no-build -- lista-pecas opalao_4100 lista_opala.tsv
 ```
 
 O `.tsv` é convertido nas tabelas em Markdown por um script fora do repositório; os números são os do `.tsv`.
+
+**Atenção:** as duas tabelas são de antes da revisão da escada de peças (opção C, ver `PLANO_OPCAO_C.md`):
+nomes de turbina, lubrificação, preços e o ganho do comando mudaram. Serão geradas de novo no fim da revisão.

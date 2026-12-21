@@ -305,7 +305,7 @@ namespace RachaBrasil.Career
                         ClutchFor(car, prep));
                     Install(database, build, liters < 1.5f ? "turbina_media" : "turbina_grande_roletada");
                     // Com slick e 2 g de largada o óleo sai do pescador: cárter seco com bomba de 3 estágios.
-                    Install(database, build, "ignicao_capacitiva", "carter_seco", "bomba_oleo_externa_3",
+                    Install(database, build, "ignicao_capacitiva", "carter_seco",
                         "amortecedores_arrancada", "barras_tracao");
                     if (car.Drivetrain != DrivetrainType.FWD) Install(database, build, "cardan_aluminio");
                     build.fuel = FuelType.Metanol;
@@ -322,7 +322,7 @@ namespace RachaBrasil.Career
             build.tune.ignitionTimingDeg = timing;
             // A bomba de óleo original não segura o giro do comando bravo: bomba externa de 1 estágio.
             if (prep >= CarPrep.AspiradoForte && TuningRules.IsRevLimitedByOilPump(build))
-                Install(database, build, "bomba_oleo_externa_1");
+                Install(database, build, "carter_arrancada");
             if (prep >= CarPrep.AspiradoForte) build.tune.revLimitRpm = TuningRules.GetSafeRpm(build);
             TuningRules.ClampTune(build);
             if (prep > CarPrep.Original) StrongEnoughClutch(database, build);

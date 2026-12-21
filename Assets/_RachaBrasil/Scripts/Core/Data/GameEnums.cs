@@ -78,9 +78,9 @@ namespace RachaBrasil.Data
         Volante = 22,
         /// <summary>Polias e acessórios (alternador, bomba d'água, direção hidráulica, ar).</summary>
         Polias = 23,
-        /// <summary>Cárter: segura o óleo no pescador quando o carro acelera forte.</summary>
+        /// <summary>Lubrificação: cárter (segura o óleo no pescador) e bomba de óleo, num componente só.</summary>
         Carter = 24,
-        /// <summary>Bomba de óleo: a interna original ou uma externa de 1 a 5 estágios (cárter seco).</summary>
+        /// <summary>Lugar antigo da bomba de óleo: hoje ela vem na lubrificação. Fica só para os saves antigos; não aparece na oficina.</summary>
         BombaOleo = 25,
         /// <summary>Ignição: bobinas, velas e cabos. Faísca fraca falha com muita pressão no cilindro.</summary>
         Ignicao = 26,
@@ -253,7 +253,7 @@ namespace RachaBrasil.Data
         private static readonly PartSlot[] WorkshopOrder =
         {
             PartSlot.Pistoes, PartSlot.Bielas, PartSlot.Virabrequim, PartSlot.Bloco, PartSlot.Volante, PartSlot.Carter,
-            PartSlot.BombaOleo, PartSlot.Polias,
+            PartSlot.Polias,
             PartSlot.Cabecote, PartSlot.Comando, PartSlot.Molas, PartSlot.Junta,
             PartSlot.Modulo, PartSlot.Bicos, PartSlot.Bomba, PartSlot.Ignicao, PartSlot.Nitro, PartSlot.AguaMetanol,
             PartSlot.Admissao, PartSlot.Escape,
@@ -336,7 +336,7 @@ namespace RachaBrasil.Data
                 case PartSlot.Paraquedas: return "Paraquedas";
                 case PartSlot.Volante: return "Volante do motor";
                 case PartSlot.Polias: return "Polias e acessórios";
-                case PartSlot.Carter: return "Cárter";
+                case PartSlot.Carter: return "Lubrificação";
                 case PartSlot.BombaOleo: return "Bomba de óleo";
                 case PartSlot.Ignicao: return "Ignição";
                 case PartSlot.Nitro: return "Nitro";

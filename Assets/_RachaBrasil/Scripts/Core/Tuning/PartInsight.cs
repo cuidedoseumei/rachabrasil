@@ -281,11 +281,11 @@ namespace RachaBrasil.Tuning
                         Gauge(panel, "Aceleração na largada", F(st.peakAccelG, 1) + " de " + F(s.oilControlG, 1) + " g",
                             Mathf.Max(0.01f, st.peakAccelG / Mathf.Max(0.1f, s.oilControlG)));
                     Fact(panel, "Chance de fundir", F(summary.breakdown.oilRisk * 100f, 1) + "% por puxada");
-                    break;
+                    goto case PartSlot.BombaOleo;
                 case PartSlot.BombaOleo:
                 {
-                    int stages = part != null ? part.oilPumpStages : 0;
-                    Fact(panel, "Bomba", stages > 0 ? "Externa de " + stages + (stages == 1 ? " estágio" : " estágios") : "Original, no motor");
+                    int stages = CarPhysicsCalculator.OilPumpStages(build);
+                    Fact(panel, "Bomba", stages > 1 ? "Externa de " + stages + " estágios" : stages == 1 ? "De alto volume" : "Original, no motor");
                     Fact(panel, "Estágios de retorno", CarPhysicsCalculator.ScavengeStages(build).ToString());
                     Fact(panel, "Segura até", s.oilPumpMaxRpm >= 99999f ? "Qualquer giro" : Rpm(s.oilPumpMaxRpm));
                     PartData sump = build.GetPart(PartSlot.Carter);

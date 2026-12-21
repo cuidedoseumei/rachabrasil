@@ -13,6 +13,14 @@ namespace RachaBrasil.Physics
         /// <summary>CV = torque (kgfm) × rpm / 716,2.</summary>
         public const float CvFactor = 716.2f;
         public const float MsToKmh = 3.6f;
+
+        // ------------------------------------------------ comando e respiração do motor
+        /// <summary>Faixa (rpm) que o comando pode subir com cabeçote, admissão e escape de fábrica.</summary>
+        public const float CamBandSupportBaseRpm = 400f;
+        /// <summary>Faixa a mais (rpm) por 100% de fluxo a mais em cabeçote, admissão e escape (+7% de fluxo = +630 rpm).</summary>
+        public const float CamBandSupportRpmPerFlow = 9000f;
+        /// <summary>Parte da faixa do comando que o motor ainda aproveita além do que o resto respira.</summary>
+        public const float CamBandUnsupportedShare = 0.15f;
         public const float SixtyFeetM = 18.288f;
         /// <summary>Parciais da papeleta entre os 60 pés e a chegada (as pistas daqui marcam em metros).</summary>
         public const float Distance100M = 100f;

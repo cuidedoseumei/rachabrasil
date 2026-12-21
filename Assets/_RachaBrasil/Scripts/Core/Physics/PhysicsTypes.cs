@@ -44,6 +44,9 @@ namespace RachaBrasil.Physics
         public float lowEndDeficit;
         /// <summary>Enchimento do motor sobre o de fábrica: o fluxo das peças já com o teto do aspirado.</summary>
         public float airflowMult;
+        /// <summary>Faixa que o comando pede (rpm) e a que o motor aproveita com o cabeçote, a admissão e o escape montados.</summary>
+        public float camBandShiftAskedRpm;
+        public float camBandShiftRpm;
         /// <summary>Fluxo das peças de respiro multiplicado, antes do teto (o que a bancada de fluxo mede).</summary>
         public float partsAirflowMult;
         public float fuelPowerMult;

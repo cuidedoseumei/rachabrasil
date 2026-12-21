@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using RachaBrasil.Career;
 using RachaBrasil.Data;
 using RachaBrasil.Garage;
+using UnityEngine;
 
 namespace RachaBrasil.Save
 {
@@ -89,6 +90,9 @@ namespace RachaBrasil.Save
                     for (int j = 0; j < found.Count; j++)
                     {
                         PartData part = found[j];
+                        // Cárter e bomba de óleo antigos caem no mesmo componente: fica o melhor dos dois.
+                        PartData current = build.GetPart(part.slot);
+                        if (part.slot == PartSlot.Carter && current != null && current.tier > part.tier) continue;
                         if (part.slot == PartSlot.Turbina) hasTurbo = true;
                         if (part.slot == PartSlot.Paraquedas) hasParachute = true;
                         build.Install(part, savedPart.condition);
@@ -140,6 +144,7 @@ namespace RachaBrasil.Save
             saved.started = true;
             saved.playerName = profile.playerName;
             saved.money = profile.money;
+            saved.catalogVersion = StarterCatalog.CatalogVersion;
             saved.activeCarInstanceId = profile.activeCarInstanceId;
             saved.stats = profile.stats;
             saved.helpCount = profile.helpCount;
@@ -210,6 +215,16 @@ namespace RachaBrasil.Save
                 }
             }
 
+            if (saved.catalogVersion < StarterCatalog.CatalogVersion)
+            {
+                int refund = CatalogRefund(saved, profile, database);
+                if (refund > 0)
+                {
+                    profile.money += refund;
+                    Warn(warnings, "Revisão das peças: algumas saíram ou ficaram mais baratas. Você recebeu R$ " + refund + " de volta.");
+                }
+            }
+
             if (saved.events != null)
             {
                 for (int i = 0; i < saved.events.Count; i++)
@@ -226,6 +241,62 @@ namespace RachaBrasil.Save
 
             if (profile.ActiveCar != null) profile.activeCarInstanceId = profile.ActiveCar.instanceId;
             return profile;
+        }
+
+        /// <summary>
+        /// Reembolso das peças revistas (<see cref="StarterCatalog.RevisedPrices"/>): por componente de cada carro,
+        /// o que as peças montadas valiam na lista antiga menos o que vale hoje a que ficou no lugar; nas
+        /// guardadas, peça a peça. Nunca cobra: onde a peça nova vale mais, fica por isso mesmo.
+        /// </summary>
+        public static int CatalogRefund(SavedCareer saved, PlayerProfile profile, GameDatabase database)
+        {
+            int total = 0;
+            if (saved.cars != null)
+            {
+                for (int i = 0; i < saved.cars.Count; i++)
+                {
+                    SavedCar savedCar = saved.cars[i];
+                    CarBuild build = savedCar != null ? profile.FindCar(savedCar.instanceId) : null;
+                    if (build == null || savedCar.parts == null) continue;
+                    float mult = build.car.partsCostMultiplier;
+                    // Por componente: o que as peças antigas dele valiam contra o que vale a que ficou.
+                    var before = new Dictionary<PartSlot, int>();
+                    for (int k = 0; k < savedCar.parts.Count; k++)
+                    {
+                        int old;
+                        string id = savedCar.parts[k].partId;
+                        if (id == null || !StarterCatalog.RevisedPrices.TryGetValue(id, out old)) continue;
+                        List<PartData> now = database.GetPartOrLegacy(id);
+                        if (now.Count == 0) continue;
+                        int sum;
+                        before.TryGetValue(now[0].slot, out sum);
+                        before[now[0].slot] = sum + Mathf.RoundToInt(old * mult / 10f) * 10;
+                    }
+
+                    foreach (KeyValuePair<PartSlot, int> entry in before)
+                    {
+                        PartData part = build.GetPart(entry.Key);
+                        total += Mathf.Max(0, entry.Value - (part != null ? part.GetPrice(build.car) : 0));
+                    }
+                }
+            }
+
+            if (saved.storedParts != null)
+            {
+                for (int i = 0; i < saved.storedParts.Count; i++)
+                {
+                    int old;
+                    SavedStoredPart stored = saved.storedParts[i];
+                    CarBuild build = stored != null ? profile.FindCar(stored.carInstanceId) : null;
+                    if (build == null || stored.partId == null || !StarterCatalog.RevisedPrices.TryGetValue(stored.partId, out old)) continue;
+                    int after = 0;
+                    List<PartData> now = database.GetPartOrLegacy(stored.partId);
+                    for (int j = 0; j < now.Count; j++) after += now[j].GetPrice(build.car);
+                    total += Mathf.Max(0, Mathf.RoundToInt(old * build.car.partsCostMultiplier / 10f) * 10 - after);
+                }
+            }
+
+            return total;
         }
 
         private static void Warn(List<string> warnings, string message)

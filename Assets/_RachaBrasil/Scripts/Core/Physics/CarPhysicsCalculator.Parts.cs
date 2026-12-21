@@ -99,8 +99,18 @@ namespace RachaBrasil.Physics
         /// <summary>Estágios de retorno da bomba de óleo externa (os estágios menos o de pressão).</summary>
         public static int ScavengeStages(CarBuild build)
         {
+            return Mathf.Max(0, OilPumpStages(build) - 1);
+        }
+
+        /// <summary>
+        /// Estágios da bomba de óleo (0 = a interna original). A bomba vem na peça de lubrificação; o lugar
+        /// antigo da bomba de óleo ainda conta, para carro montado antes de os dois virarem um componente.
+        /// </summary>
+        public static int OilPumpStages(CarBuild build)
+        {
+            PartData sump = build.GetPart(PartSlot.Carter);
             PartData pump = build.GetPart(PartSlot.BombaOleo);
-            return pump != null ? Mathf.Max(0, pump.oilPumpStages - 1) : 0;
+            return Mathf.Max(sump != null ? sump.oilPumpStages : 0, pump != null ? pump.oilPumpStages : 0);
         }
 
         /// <summary>

@@ -1619,6 +1619,8 @@ namespace RachaBrasil.Game
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
             {
                 var partSlot = (PartSlot)i;
+                // O lugar antigo da bomba de óleo não aparece: ela vem na lubrificação.
+                if (partSlot == PartSlot.BombaOleo) continue;
                 PartData part = build.GetPart(partSlot);
                 var row = new Rect(0f, y, width, rowHeight);
                 y += rowHeight + 6f;

@@ -64,7 +64,7 @@ namespace RachaBrasil.BalanceSim
             string[] strong = { "pistoes_forjados_pro", "bielas_billet", "virabrequim_billet", "bloco_billet", "junta_oring",
                 "cabecote_billet", "comando_272", "molas_titanio", "modulo_ft600", "bicos_nitro", "bomba_mecanica_nitro",
                 "intercooler_ar_agua", "wastegate_60", "escape_dimensionado_3", "admissao_coletor_alta", "ignicao_capacitiva",
-                "carter_seco", "bomba_oleo_externa_5", "cambio_forjado", "embreagem_multidisco" };
+                "carter_seco_5", "cambio_forjado", "embreagem_multidisco" };
             foreach (PartData turbine in db.GetParts(PartSlot.Turbina))
             {
                 if (turbine.tier == 0 || turbine.id.Contains("~")) continue;
@@ -92,7 +92,7 @@ namespace RachaBrasil.BalanceSim
         private static readonly PartSlot[] StrengthSlots =
             { PartSlot.Pistoes, PartSlot.Bielas, PartSlot.Virabrequim, PartSlot.Bloco, PartSlot.Junta, PartSlot.Molas, PartSlot.Cabecote };
         private static readonly string[] Strongest =
-            { "pistoes_forjados_pro", "bielas_billet", "virabrequim_billet", "bloco_billet", "junta_oring", "molas_titanio", "cabecote_billet", "bomba_oleo_externa_5", "carter_seco" };
+            { "pistoes_forjados_pro", "bielas_billet", "virabrequim_billet", "bloco_billet", "junta_oring", "molas_titanio", "cabecote_billet", "carter_seco_5" };
 
         /// <summary>Com o resto do motor no topo, o que o motor aguenta com esta peça (ela vira o elo mais fraco).</summary>
         private static string Holds(GameDatabase db, CarData car, PartData part)

@@ -762,13 +762,13 @@ namespace RachaBrasil.Data
             Strength(p, 1.3f, 1.5f, 200f);
             parts.Add(p);
 
-            p = Part("pistoes_forjados", "Pistões Forjados", PartSlot.Pistoes, 2, 4200, 0.007f,
+            p = Part("pistoes_forjados", "Pistões Forjados (Liga 4032)", PartSlot.Pistoes, 2, 4200, 0.007f,
                 "Pistões forjados: aguentam 1,8× o torque e bem mais pressão. Sem bielas e junta à altura, não adiantam.");
             p.factoryStrengthShare = 0.5f;
             Strength(p, 1.8f, 2.4f, 600f);
             parts.Add(p);
 
-            p = Part("pistoes_forjados_competicao", "Pistões Forjados de Competição", PartSlot.Pistoes, 3, 11000, 0.006f,
+            p = Part("pistoes_forjados_competicao", "Pistões Forjados de Competição (Liga 2618)", PartSlot.Pistoes, 3, 11000, 0.006f,
                 "Liga 2618, anéis de aço e saia curta. Para metanol, nitro e pressão absurda.");
             p.factoryStrengthShare = 0.25f;
             Strength(p, 4.0f, 4.0f, 1200f);
@@ -789,14 +789,14 @@ namespace RachaBrasil.Data
                 "Bielas de fábrica: o primeiro lugar onde um motor turbinado demais se abre.");
             parts.Add(p);
 
-            p = Part("bielas_forjadas_i", "Bielas Forjadas em I", PartSlot.Bielas, 1, 3400, 0.006f,
-                "Forjadas com parafusos de cromo-molibdênio: 1,8× o torque e 600 rpm a mais.");
+            p = Part("bielas_forjadas_i", "Bielas Forjadas", PartSlot.Bielas, 1, 3400, 0.006f,
+                "Forjadas em aço, com parafusos de cromo-molibdênio: 1,8× o torque e 600 rpm a mais.");
             p.factoryStrengthShare = 0.5f;
             Strength(p, 1.8f, 1f, 600f);
             parts.Add(p);
 
-            p = Part("bielas_forjadas_h", "Bielas Forjadas em H", PartSlot.Bielas, 2, 7000, 0.005f,
-                "Perfil em H de competição: 4× o torque original e 1200 rpm a mais.");
+            p = Part("bielas_forjadas_h", "Bielas Forjadas Pro (Parafusos Especiais)", PartSlot.Bielas, 2, 7000, 0.005f,
+                "Aço de competição, perfil reforçado e parafusos de liga especial: 4× o torque original e 1200 rpm a mais.");
             p.factoryStrengthShare = 0.25f;
             Strength(p, 4.0f, 1f, 1200f);
             parts.Add(p);
@@ -845,8 +845,8 @@ namespace RachaBrasil.Data
             p.maxStrokeGain = 0.15f;
             parts.Add(p);
 
-            p = Part("bloco_competicao", "Bloco de Competição", PartSlot.Bloco, 2, 18000, 0.002f,
-                "Bloco fundido em liga reforçada, paredes grossas e mancais de aço: 6× o original.");
+            p = Part("bloco_competicao", "Bloco de Competição", PartSlot.Bloco, 2, 13000, 0.002f,
+                "Bloco fundido em liga reforçada, paredes grossas e mancais de aço: 6× o original, e mais folga de diâmetro e de curso para as peças sob medida.");
             p.factoryStrengthShare = 0.25f;
             Strength(p, 6.0f, 6.0f, 0f);
             p.maxBoreOversizeMm = 3f;
@@ -922,21 +922,21 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("comando_284", "Comando 284°", PartSlot.Comando, 3, 2600, 0.003f,
-                "Comando de pista: +5,5% de fluxo e potência 1000 rpm mais alta. Lenta galopando.");
+                "Comando de pista: +5,5% de fluxo e potência 1000 rpm mais alta. Lenta galopando. Precisa de molas para o giro e de cabeçote, admissão e escape à altura: sem eles a faixa não sobe tudo isso.");
             Flow(p, 1.055f, 1000f, 0.12f);
             p.camDurationDeg = 284f;
             p.camLiftMm = 11f;
             parts.Add(p);
 
             p = Part("comando_296", "Comando 296°", PartSlot.Comando, 4, 3800, 0.004f,
-                "Comando de competição: +7% de fluxo, potência 1500 rpm mais alta e quase nada em baixa.");
+                "Comando de competição: +7% de fluxo, potência 1500 rpm mais alta e quase nada em baixa. Precisa de molas para o giro e de cabeçote, admissão e escape à altura: sem eles a faixa não sobe tudo isso.");
             Flow(p, 1.07f, 1500f, 0.20f);
             p.camDurationDeg = 296f;
             p.camLiftMm = 11.5f;
             parts.Add(p);
 
             p = Part("comando_310_roletado", "Comando 310° Roletado", PartSlot.Comando, 5, 7500, 0.004f,
-                "Tuchos roletados e perfil agressivo: +8,5% de fluxo, potência 2000 rpm mais alta. Marcha lenta? Que marcha lenta?");
+                "Tuchos roletados e perfil agressivo: +8,5% de fluxo, potência 2000 rpm mais alta. Marcha lenta? Que marcha lenta? Precisa de molas para o giro e de cabeçote, admissão e escape à altura: sem eles a faixa não sobe tudo isso.");
             Flow(p, 1.085f, 2000f, 0.28f);
             p.camDurationDeg = 310f;
             p.camLiftMm = 12f;
@@ -971,7 +971,7 @@ namespace RachaBrasil.Data
                 "Junta de fibra e parafusos de fábrica: a pressão segura do motor original.");
             parts.Add(p);
 
-            p = Part("junta_mls", "Junta de Aço Multicamadas (MLS)", PartSlot.Junta, 1, 1400, 0.002f,
+            p = Part("junta_mls", "Junta de Aço Multicamadas (MLS)", PartSlot.Junta, 1, 600, 0.002f,
                 "Junta de aço em camadas: 2,4× a pressão segura do original.");
             p.factoryStrengthShare = 0.75f;
             p.boostToleranceMult = 2.4f;
@@ -1017,7 +1017,7 @@ namespace RachaBrasil.Data
             p.hasBoostControl = true;
             parts.Add(p);
 
-            p = Part("modulo_ft600", "FuelTéqui FT-600", PartSlot.Modulo, 4, 7000, 0.001f,
+            p = Part("modulo_ft600", "FuelTéqui FT-600", PartSlot.Modulo, 4, 11000, 0.001f,
                 "Topo de linha: soma compensações por tempo depois da largada e pressão por marcha.");
             p.isProgrammable = true;
             p.ecuTier = 2;
@@ -1037,7 +1037,7 @@ namespace RachaBrasil.Data
             Injectors(parts, "bicos_225", "Bicos 225 lb", 6, 3800, 225f, 1);
             Injectors(parts, "bicos_duplos_200", "Rampa Dupla 2× 200 lb", 7, 5500, 200f, 2);
             Injectors(parts, "bicos_duplos_350", "Rampa Dupla 2× 350 lb", 8, 8500, 350f, 2);
-            Injectors(parts, "bicos_nitro", "Injeção Mecânica de Nitro 4× 400 lb", 9, 14000, 400f, 4);
+            Injectors(parts, "bicos_nitro", "Injeção Mecânica de Nitrometano 4× 400 lb", 9, 14000, 400f, 4);
 
             // ---- bomba
             p = Part("bomba_original", "Bomba Original", PartSlot.Bomba, 0, 0, 0.001f,
@@ -1054,12 +1054,12 @@ namespace RachaBrasil.Data
             p.fuelPumpCapacityCv = 1300f;
             parts.Add(p);
 
-            p = Part("bomba_mecanica", "Bomba Mecânica de Competição", PartSlot.Bomba, 3, 3500, 0.002f,
+            p = Part("bomba_mecanica", "Bomba Mecânica de Competição", PartSlot.Bomba, 3, 5000, 0.002f,
                 "Bomba tocada pelo motor, vazão para metanol: uns 4500 cv na gasolina.");
             p.fuelPumpCapacityCv = 4500f;
             parts.Add(p);
 
-            p = Part("bomba_mecanica_nitro", "Bomba Mecânica de Nitro", PartSlot.Bomba, 4, 9000, 0.002f,
+            p = Part("bomba_mecanica_nitro", "Bomba Mecânica de Nitrometano", PartSlot.Bomba, 4, 9000, 0.002f,
                 "A bomba dos carros de nitrometano, que bebe 4,5× o volume da gasolina: uns 16000 cv na gasolina.");
             p.fuelPumpCapacityCv = 16000f;
             parts.Add(p);
@@ -1094,15 +1094,15 @@ namespace RachaBrasil.Data
             p.spoolFlowMult = 0.97f;
             parts.Add(p);
 
-            p = Part("escape_dimensionado_3", "Coletor Dimensionado + Escape 3\"", PartSlot.Escape, 2, 3000, 0.002f,
-                "Coletor de inox com tubos do mesmo comprimento e escape de 3\": +3% de fluxo e turbo 7% mais cedo.");
-            Flow(p, 1.03f, 0f, 0.01f);
-            p.spoolFlowMult = 0.93f;
+            p = Part("escape_aberto", "Escape Aberto", PartSlot.Escape, 2, 1400, 0.003f,
+                "Direto do coletor original para o mundo: +3% de fluxo e turbo 10% mais cedo. Perde em baixa e acorda o bairro.");
+            Flow(p, 1.03f, 0f, 0.03f);
+            p.spoolFlowMult = 0.90f;
             parts.Add(p);
 
-            p = Part("escape_aberto", "Escape Aberto", PartSlot.Escape, 3, 1800, 0.003f,
-                "Direto do coletor para o mundo: +3,5% de fluxo e turbo 10% mais cedo. Perde um pouco em baixa e acorda o bairro.");
-            Flow(p, 1.035f, 0f, 0.02f);
+            p = Part("escape_dimensionado_3", "Coletor Dimensionado + Escape 3\"", PartSlot.Escape, 3, 3000, 0.002f,
+                "Coletor de inox com tubos do mesmo comprimento e escape de 3\": +4,5% de fluxo e turbo 10% mais cedo, sem perder em baixa.");
+            Flow(p, 1.045f, 0f, 0.01f);
             p.spoolFlowMult = 0.90f;
             parts.Add(p);
 
@@ -1112,24 +1112,36 @@ namespace RachaBrasil.Data
             p.isFactoryMatchedTurbo = true;
             parts.Add(p);
 
-            Turbo(parts, "turbina_pequena", "Turbina Pequena .42", 1, 3800, 0.008f, 2.0f, 300f, 5000f, 0.25f,
-                "Enche cedo até em motor 1.0, mas falta vazão acima de ~300 cv. Ideal para rua e 201 m.");
-            Turbo(parts, "turbina_048", "Turbina .48", 2, 5600, 0.008f, 2.5f, 430f, 6500f, 0.35f,
-                "Um degrau acima da .42: enche cedo num 1.6 e sopra até ~430 cv.");
-            Turbo(parts, "turbina_media", "Turbina Média .50", 3, 7500, 0.009f, 3.0f, 560f, 8000f, 0.45f,
-                "O equilíbrio para motores de 1.6 a 2.0: enche por volta de 4000 rpm e sopra até ~560 cv.");
-            Turbo(parts, "turbina_057", "Turbina .57", 4, 10500, 0.009f, 3.5f, 720f, 9200f, 0.50f,
-                "Para quem já passou dos 500 cv: enche mais tarde e sopra até ~720 cv.");
-            Turbo(parts, "turbina_063_roletada", "Turbina .63 Roletada", 5, 14000, 0.010f, 4.0f, 900f, 10200f, 0.50f,
+            // O nome é o apelido de balcão e o rotor do compressor em mm (0,25 cv por mm², a mesma conta da
+            // turbina sob medida). De bucha: barata, enche mais tarde. Roletada: cara, enche antes.
+            Turbo(parts, "turbina_pequena", "Turbina .42 (35 mm)", 1, 2800, 0.008f, 2.0f, 300f, 5000f, 0.25f, false,
+                "De bucha. Enche cedo até em motor 1.0, mas falta vazão acima de ~300 cv. Ideal para rua e 201 m.");
+            Turbo(parts, "turbina_048", "Turbina .48 (41 mm)", 2, 3400, 0.008f, 2.5f, 430f, 6500f, 0.35f, false,
+                "De bucha. Um degrau acima da .42: enche cedo num 1.6 e sopra até ~430 cv.");
+            Turbo(parts, "turbina_media", "Turbina .50 (47 mm)", 3, 4200, 0.009f, 3.0f, 560f, 8000f, 0.45f, false,
+                "De bucha. O equilíbrio para motores de 1.6 a 2.0: enche por volta de 4000 rpm e sopra até ~560 cv.");
+            Turbo(parts, "turbina_047_roletada", "Turbina .50 (47 mm) Roletada", 4, 9500, 0.009f, 3.0f, 560f, 7200f, 0.32f, true,
+                "A mesma vazão da .50 (~560 cv) com eixo roletado: enche uns 10% mais cedo e bem mais rápido.");
+            Turbo(parts, "turbina_057", "Turbina .57 (54 mm)", 5, 5200, 0.009f, 3.5f, 720f, 9200f, 0.50f, false,
+                "De bucha. Para quem já passou dos 500 cv: enche mais tarde e sopra até ~720 cv.");
+            Turbo(parts, "turbina_054_roletada", "Turbina .57 (54 mm) Roletada", 6, 12000, 0.009f, 3.5f, 720f, 8300f, 0.36f, true,
+                "~720 cv com eixo roletado: enche uns 10% mais cedo e bem mais rápido que a de bucha.");
+            Turbo(parts, "turbina_060_bucha", "Turbina .63 (60 mm)", 7, 4800, 0.010f, 4.0f, 900f, 11400f, 0.70f, false,
+                "De bucha. ~900 cv por pouco dinheiro, mas enche tarde e devagar: num 2.0 só lá pelos 5700 rpm.");
+            Turbo(parts, "turbina_063_roletada", "Turbina .63 (60 mm) Roletada", 8, 14000, 0.010f, 4.0f, 900f, 10200f, 0.50f, true,
                 "Eixo roletado e roda grande: ~900 cv. Num 2.0 enche lá pelos 5000 rpm.");
-            Turbo(parts, "turbina_grande_roletada", "Turbina Grande .70 Roletada", 6, 19000, 0.010f, 4.5f, 1150f, 11500f, 0.60f,
+            Turbo(parts, "turbina_068_bucha", "Turbina .70 (68 mm)", 9, 5600, 0.010f, 4.5f, 1150f, 12900f, 0.85f, false,
+                "De bucha. Vazão para mais de 1100 cv a preço de turbina de rua; precisa de cilindrada ou muito giro e demora a encher.");
+            Turbo(parts, "turbina_grande_roletada", "Turbina .70 (68 mm) Roletada", 10, 19000, 0.010f, 4.5f, 1150f, 11500f, 0.60f, true,
                 "Vazão para mais de 1100 cv, eixo roletado. Precisa de cilindrada ou muito giro: em motor pequeno não enche nunca.");
-            Turbo(parts, "turbina_082_roletada", "Turbina .82 Roletada", 7, 26000, 0.011f, 5.2f, 1500f, 13500f, 0.70f,
+            Turbo(parts, "turbina_078_bucha", "Turbina 78 mm", 11, 7000, 0.011f, 5.2f, 1500f, 15100f, 1.00f, false,
+                "De bucha. ~1500 cv. Só para V8 e seis cilindros grandes: enche muito tarde e devagar.");
+            Turbo(parts, "turbina_082_roletada", "Turbina 78 mm Roletada", 12, 26000, 0.011f, 5.2f, 1500f, 13500f, 0.70f, true,
                 "~1500 cv. Feita para V8 e seis cilindros; em quatro cilindros só com muito giro e two-step.");
-            Turbo(parts, "turbina_096_roletada", "Turbina .96 Roletada", 8, 34000, 0.012f, 6.0f, 1900f, 16000f, 0.80f,
+            Turbo(parts, "turbina_096_roletada", "Turbina 88 mm Roletada", 13, 34000, 0.012f, 6.0f, 1900f, 16000f, 0.80f, true,
                 "~1900 cv numa turbina só. Para V8 grande no talo; enche tarde até nele.");
-            Turbo(parts, "biturbo_082_roletado", "Biturbo .82 Roletado", 9, 52000, 0.013f, 5.2f, 3000f, 27000f, 0.70f,
-                "Duas .82 em paralelo: ~3000 cv. Só enche em motor grande de seis cilindros ou V8 com muito giro.");
+            Turbo(parts, "biturbo_082_roletado", "Biturbo 78 mm Roletado", 14, 52000, 0.013f, 5.2f, 3000f, 27000f, 0.70f, true,
+                "Duas de 78 mm em paralelo: ~3000 cv. Só enche em motor grande de seis cilindros ou V8 com muito giro.");
             parts[parts.Count - 1].turboCount = 2;
 
             // ---- wastegate (só faz efeito com turbina)
@@ -1167,12 +1179,12 @@ namespace RachaBrasil.Data
             Gearbox(p, 2.6f, 0.32f, false);
             parts.Add(p);
 
-            p = Part("cambio_dentes_retos", "Câmbio de Dentes Retos", PartSlot.Cambio, 2, 15000, 0.005f,
+            p = Part("cambio_dentes_retos", "Câmbio de Dentes Retos", PartSlot.Cambio, 2, 10000, 0.005f,
                 "Engrenagens de dentes retos, barulhentas e fortes: 3,5× o torque e troca mais rápida.");
             Gearbox(p, 3.5f, 0.22f, false);
             parts.Add(p);
 
-            p = Part("cambio_powershift", "Câmbio de Engate Rápido", PartSlot.Cambio, 3, 23500, 0.005f,
+            p = Part("cambio_powershift", "Câmbio de Engate Rápido", PartSlot.Cambio, 3, 18000, 0.005f,
                 "Dentes retos e engate rápido: troca em menos de um décimo sem tirar o pé, turbina sempre cheia.");
             Gearbox(p, 4.5f, 0.09f, true);
             parts.Add(p);
@@ -1195,7 +1207,7 @@ namespace RachaBrasil.Data
             p.clutchHeatHalfKj = 200f;
             parts.Add(p);
 
-            p = Part("embreagem_reforcada", "Embreagem Reforçada (Platô de Carga Alta)", PartSlot.Embreagem, 1, 1600, 0.004f,
+            p = Part("embreagem_reforcada", "Embreagem Reforçada (Platô de Carga Alta)", PartSlot.Embreagem, 1, 900, 0.004f,
                 "Disco de kevlar e platô de carga alta: ainda pega macio, mas casa mais rápido e segura um turbo leve " +
                 "sem patinar nas marchas. Esquenta menos que a original.");
             p.clutchGrab = 1.1f;
@@ -1205,7 +1217,7 @@ namespace RachaBrasil.Data
             p.clutchHeatHalfKj = 300f;
             parts.Add(p);
 
-            p = Part("embreagem_ceramica", "Embreagem de Cerâmica + Platô Reforçado", PartSlot.Embreagem, 2, 2800, 0.005f,
+            p = Part("embreagem_ceramica", "Embreagem de Cerâmica + Platô Reforçado", PartSlot.Embreagem, 2, 1400, 0.005f,
                 "Disco de pastilhas de cerâmica: gruda de uma vez e casa rápido. Mais força na saída e mais tranco no câmbio; " +
                 "com pouco pneu faz patinar e, com pouca força, derruba o giro. Segura um turbo de rua; não tem regulagem.");
             p.clutchGrab = 1.25f;
@@ -1292,7 +1304,7 @@ namespace RachaBrasil.Data
             Tire(p, 1.70f, 0.75f, 0.38f, 0.8f, 14f, 0.40f, 0.70f, 0.18f, 0.28f, 0.22f, 0.018f, 0.80f);
             parts.Add(p);
 
-            p = Part("pneu_slick_estreito", "Slick Estreito", PartSlot.Pneus, 4, 6200, 0.035f,
+            p = Part("pneu_slick_estreito", "Slick Estreito", PartSlot.Pneus, 4, 6900, 0.035f,
                 "Slick na largura do radial: gruda mais que qualquer radial, mas é proibido nas categorias Radial.");
             p.tireType = TireType.Slick;
             Tire(p, 2.10f, 1.00f, 0.42f, 0.6f, 10f, 0.52f, 0.80f, 0.28f, 0.30f, 0.21f, 0.020f, 0.62f);
@@ -1437,43 +1449,55 @@ namespace RachaBrasil.Data
             Weight(p, -16f, 0.5f, 0f);
             parts.Add(p);
 
-            // ============================================================ CÁRTER
-            p = Part("carter_original", "Cárter Original", PartSlot.Carter, 0, 0, 0f,
-                "Cárter raso de fábrica: numa largada forte (acima de ~1,1 g) o óleo corre para trás, o pescador " +
-                "puxa ar e a bronzina fica sem óleo.");
+            // ======================================================== LUBRIFICAÇÃO
+            // Cárter e bomba de óleo num componente só (eram dois até a revisão da escada de peças): o cárter
+            // diz quanta aceleração o óleo aguenta no pescador; a bomba libera giro e, com estágios de retorno,
+            // faz vácuo no cárter. O cárter seco já vem com a bomba que ele precisa.
+            p = Part("carter_original", "Cárter e Bomba de Óleo Originais", PartSlot.Carter, 0, 0, 0f,
+                "Cárter raso e bomba interna de fábrica: numa largada forte (acima de ~1,1 g) o óleo corre para trás e o " +
+                "pescador puxa ar; muito acima do giro de fábrica a bomba cavita e a pressão cai.");
             p.oilControlG = 1.1f;
             parts.Add(p);
             p = Part("carter_defletor", "Cárter com Defletores", PartSlot.Carter, 1, 900, 0f,
-                "Chapas internas que seguram o óleo em volta do pescador: aguenta largadas de radial (~1,6 g).");
+                "Chapas internas que seguram o óleo em volta do pescador: aguenta largadas de radial (~1,6 g). " +
+                "A bomba continua a original.");
             p.oilControlG = 1.6f;
             parts.Add(p);
-            p = Part("carter_arrancada", "Cárter de Arrancada com Portinholas", PartSlot.Carter, 2, 2200, 0f,
-                "Mais fundo, com portinholas que só deixam o óleo voltar para o pescador: segura largadas de slick (~2,4 g).");
+            p = Part("carter_arrancada", "Cárter de Arrancada + Bomba de Alto Volume", PartSlot.Carter, 2, 2800, 0f,
+                "Mais fundo, com portinholas que só deixam o óleo voltar para o pescador (~2,4 g), e bomba de alto " +
+                "volume: pressão firme em qualquer giro.");
             p.oilControlG = 2.4f;
-            Weight(p, 2f, 0.5f, 0f);
+            p.oilPumpStages = 1;
+            Weight(p, 3f, 0.5f, 0f);
             parts.Add(p);
-            p = Part("carter_seco", "Cárter Seco com Reservatório Externo", PartSlot.Carter, 3, 5500, 0f,
-                "O óleo fica num tanque fora do motor e a bomba externa o devolve: nunca falta óleo, o motor desce no " +
-                "cofre e o vácuo no cárter rende alguns cavalos. Precisa de bomba externa com estágio de retorno (2 ou mais).");
+            p = Part("lubrificacao_externa", "Cárter de Arrancada + Bomba Externa de 2 Estágios", PartSlot.Carter, 3, 4200, 0f,
+                "Bomba externa tocada por correia, com um estágio de pressão e um de retorno: já faz um pouco de vácuo " +
+                "no cárter, os anéis selam melhor e o motor rende um tico a mais.");
+            p.oilControlG = 2.4f;
+            p.oilPumpStages = 2;
+            Weight(p, 5f, 0.5f, 0f);
+            parts.Add(p);
+            p = Part("carter_seco", "Cárter Seco de 3 Estágios", PartSlot.Carter, 4, 8500, 0f,
+                "O óleo fica num tanque fora do motor e a bomba de 3 estágios o devolve: nunca falta óleo, o motor desce " +
+                "no cofre e o vácuo no cárter rende alguns cavalos.");
             p.oilControlG = 4.5f;
             p.drySump = true;
-            Weight(p, 4f, 0.5f, -10f);
+            p.oilPumpStages = 3;
+            Weight(p, 8f, 0.5f, -10f);
+            parts.Add(p);
+            p = Part("carter_seco_5", "Cárter Seco de 5 Estágios", PartSlot.Carter, 5, 12500, 0f,
+                "Cárter seco com um estágio de pressão e quatro de retorno, um por par de cilindros: o máximo de vácuo " +
+                "e o óleo sempre limpo de ar.");
+            p.oilControlG = 4.5f;
+            p.drySump = true;
+            p.oilPumpStages = 5;
+            Weight(p, 10f, 0.5f, -10f);
             parts.Add(p);
 
-            // ========================================================= BOMBA DE ÓLEO
+            // O lugar da bomba de óleo ficou só para os saves e carros antigos: não aparece mais na oficina.
             p = Part("bomba_oleo_original", "Bomba de Óleo Interna Original", PartSlot.BombaOleo, 0, 0, 0f,
-                "Tocada pelo virabrequim dentro do cárter: muito acima do giro de fábrica ela cavita e a pressão cai.");
+                "Faz parte da lubrificação (veja Lubrificação).");
             parts.Add(p);
-            OilPump(parts, "bomba_oleo_externa_1", "Bomba de Óleo Externa de 1 Estágio", 1, 1800,
-                "Só o estágio de pressão, tocado por correia: pressão firme em qualquer giro. Sem retorno, não serve para cárter seco.");
-            OilPump(parts, "bomba_oleo_externa_2", "Bomba de Óleo Externa de 2 Estágios", 2, 3200,
-                "Pressão e um estágio de retorno: já tira o óleo do cárter seco e faz um pouco de vácuo no motor.");
-            OilPump(parts, "bomba_oleo_externa_3", "Bomba de Óleo Externa de 3 Estágios", 3, 4400,
-                "Pressão e dois de retorno: mais vácuo no cárter, os anéis selam melhor e o motor rende e gasta menos.");
-            OilPump(parts, "bomba_oleo_externa_4", "Bomba de Óleo Externa de 4 Estágios", 4, 5600,
-                "Pressão e três de retorno: o vácuo de motor de competição.");
-            OilPump(parts, "bomba_oleo_externa_5", "Bomba de Óleo Externa de 5 Estágios", 5, 7000,
-                "Pressão e quatro de retorno, um por par de cilindros: o máximo de vácuo e o óleo sempre limpo de ar.");
 
             // ============================================================ IGNIÇÃO
             p = Part("ignicao_original", "Ignição Original", PartSlot.Ignicao, 0, 0, 0f,
@@ -1667,14 +1691,6 @@ namespace RachaBrasil.Data
             p.cgHeightDeltaMm = cgMm;
         }
 
-        private static void OilPump(List<PartData> parts, string id, string name, int stages, int price, string description)
-        {
-            PartData p = Part(id, name, PartSlot.BombaOleo, stages, price, 0f, description);
-            p.oilPumpStages = stages;
-            Weight(p, 1f + stages, 0.5f, 0f);
-            parts.Add(p);
-        }
-
         private static void Ignition(List<PartData> parts, string id, string name, int tier, int price, float maxLoadBar,
             float knockReliefDeg, string description)
         {
@@ -1820,7 +1836,34 @@ namespace RachaBrasil.Data
             { "injecao_original", new[] { "modulo_original", "bicos_originais", "bomba_original" } },
             { "injecao_programavel", new[] { "modulo_ft300", "bicos_80", "bomba_alta" } },
             { "injecao_programavel_pro", new[] { "modulo_ft600", "bicos_duplos_200", "bomba_mecanica" } },
-            { "cambio_engate_rapido", new[] { "cambio_powershift", "diferencial_reforcado" } }
+            { "cambio_engate_rapido", new[] { "cambio_powershift", "diferencial_reforcado" } },
+            // Revisão da escada de peças: a bomba de óleo externa passou a fazer parte da lubrificação.
+            { "bomba_oleo_externa_1", new[] { "carter_arrancada" } },
+            { "bomba_oleo_externa_2", new[] { "lubrificacao_externa" } },
+            { "bomba_oleo_externa_3", new[] { "carter_seco" } },
+            { "bomba_oleo_externa_4", new[] { "carter_seco" } },
+            { "bomba_oleo_externa_5", new[] { "carter_seco_5" } }
+        };
+
+        /// <summary>
+        /// Versão da lista de peças. Sobe quando uma peça sai ou baixa de preço: o save de uma versão mais antiga
+        /// recebe a diferença de volta em dinheiro ao abrir (<see cref="RevisedPrices"/>).
+        /// </summary>
+        public const int CatalogVersion = 2;
+
+        /// <summary>
+        /// Preço base antigo (R$) das peças que saíram ou baixaram de preço na versão 2 da lista, e das que
+        /// passaram a incluir outra (cárter que agora traz a bomba de óleo). Usado só para o reembolso.
+        /// </summary>
+        public static readonly Dictionary<string, int> RevisedPrices = new Dictionary<string, int>
+        {
+            { "bomba_oleo_externa_1", 1800 }, { "bomba_oleo_externa_2", 3200 }, { "bomba_oleo_externa_3", 4400 },
+            { "bomba_oleo_externa_4", 5600 }, { "bomba_oleo_externa_5", 7000 },
+            { "carter_defletor", 900 }, { "carter_arrancada", 2200 }, { "carter_seco", 5500 },
+            { "embreagem_reforcada", 1600 }, { "embreagem_ceramica", 2800 },
+            { "cambio_dentes_retos", 15000 }, { "cambio_powershift", 23500 },
+            { "junta_mls", 1400 }, { "bloco_competicao", 18000 }, { "escape_aberto", 1800 },
+            { "turbina_pequena", 3800 }, { "turbina_048", 5600 }, { "turbina_media", 7500 }, { "turbina_057", 10500 }
         };
 
         private static void Strength(PartData p, float torque, float boost, float revBonus)
@@ -1856,13 +1899,14 @@ namespace RachaBrasil.Data
         }
 
         private static void Turbo(List<PartData> parts, string id, string name, int tier, int price, float wear,
-            float maxBoostBar, float flowCv, float fullSpoolFlow, float spoolTimeSec, string description)
+            float maxBoostBar, float flowCv, float fullSpoolFlow, float spoolTimeSec, bool ballBearing, string description)
         {
             PartData p = Part(id, name, PartSlot.Turbina, tier, price, wear, description);
             p.turboMaxBoostBar = maxBoostBar;
             p.turboFlowCapacityCv = flowCv;
             p.turboFullSpoolFlow = fullSpoolFlow;
             p.turboSpoolTimeSec = spoolTimeSec;
+            p.turboShaft = ballBearing ? 1 : 0;
             parts.Add(p);
         }
 

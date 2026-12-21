@@ -58,7 +58,7 @@ namespace RachaBrasil.BalanceSim
             "cambio_pro_mod", "embreagem_multidisco_pro", "diferencial_pro_mod", "suspensao_drag", "pneu_slick",
             "paraquedas_arrancada", "junta_oring", "molas_titanio", "modulo_ft600", "escape_dimensionado_3", "admissao_coletor_alta",
             // Peças novas: ignição, óleo, volante e polias, água-metanol, cardã, rodas, chassi e carroceria.
-            "ignicao_capacitiva", "carter_seco", "bomba_oleo_externa_5", "volante_aluminio", "polias_bomba_eletrica",
+            "ignicao_capacitiva", "carter_seco_5", "volante_aluminio", "polias_bomba_eletrica",
             "agua_metanol_competicao", "cardan_carbono", "rodas_beadlock", "pneu_dianteiro_competicao", "four_link_competicao",
             "amortecedores_duplo", "gaiola_completa_cromo", "alivio_estagio3"
         };

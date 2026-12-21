@@ -835,7 +835,7 @@ namespace RachaBrasil.Tests
 
                 Assert.IsNotNull(recovered, "Deveria ler a cópia de segurança");
                 Assert.IsTrue(system.LoadedFromBackup);
-                Assert.AreEqual(80000 - 4300 - 7500 - 8000, recovered.career.money, "A cópia é o save anterior");
+                Assert.AreEqual(80000 - 4300 - 4200 - 8000, recovered.career.money, "A cópia é o save anterior");
 
                 system.Delete();
                 Assert.IsFalse(system.Exists);

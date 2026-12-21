@@ -36,7 +36,7 @@ namespace RachaBrasil.BalanceSim
                 string[] race = { "escape_aberto", "admissao_itb", "comando_296", "molas_titanio", "cabecote_cnc", "modulo_ft600", "bicos_120", "bomba_dupla", "polias_sem_acessorios" };
                 Row(car, "CNC + 296 + ITB, etanol", FuelType.Etanol, 0f, stock, race);
                 Row(car, "  mesma, metanol", FuelType.Metanol, 0f, stock, race);
-                string[] top = { "escape_aberto", "admissao_itb", "comando_310_roletado", "molas_titanio", "cabecote_billet", "modulo_ft600", "bicos_160", "bomba_mecanica", "polias_bomba_eletrica", "carter_seco", "bomba_oleo_externa_5" };
+                string[] top = { "escape_aberto", "admissao_itb", "comando_310_roletado", "molas_titanio", "cabecote_billet", "modulo_ft600", "bicos_160", "bomba_mecanica", "polias_bomba_eletrica", "carter_seco_5" };
                 Row(car, "topo aspirado, metanol", FuelType.Metanol, 0f, stock, top);
 
                 Console.WriteLine("  -- turbo");
