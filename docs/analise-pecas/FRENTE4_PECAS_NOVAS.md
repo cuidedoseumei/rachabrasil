@@ -32,6 +32,23 @@ numa largura conta o preço da base.
 Topo aspirado (metanol): Astra 282 → 283 cv, Opala 331 → 336 cv (comparado com o melhor escape de antes, o
 coletor + 3"). Fluxo de peças do topo: +2,0%.
 
+## Carreira (`etapas`, antes e depois da frente 4)
+
+Prêmios e inscrições não mudaram (308.750 no total das 48 etapas). Folga = dinheiro antes da etapa (R$ 14.000
+iniciais + prêmios − inscrições, sem reparo, revenda, aposta nem revanche) − carro − peças da preparação que a
+etapa pede:
+
+| Trecho | Antes | Depois | Por quê |
+|---|---|---|---|
+| Estreante 6 a Nacional 8, carburados (Chevettão, Golzera Quadrado, Opalão) | — | R$ 1.000 a 3.900 menos de folga | Semi-slick de R$ 3.800 (era R$ 2.800 o fino) e Conversão para Injeção (R$ 3.800) do aspirado forte para cima |
+| Mesmo trecho, Astrinha (injeção) | — | igual (±R$ 1.000) | O semi-slick largo ficou R$ 800 mais barato |
+| Elite 4 a 7, Chevettão, Golzera e Astrinha | bólido: −R$ 5 mil a −R$ 42 mil | Turbo de Pista: −R$ 2 mil a +R$ 29 mil | O degrau novo cobre o buraco entre o Turbo Forte e o Bólido |
+| Elite 7 e 8, Golzera e Astrinha | bólido: −R$ 14 mil a −R$ 25 mil | igual | Ali o ritmo já pede bólido |
+| Lenda 1 a 5, Opalão | bólido: −R$ 75 mil a −R$ 8 mil | −R$ 80 mil a −R$ 13 mil | Conversão e preços (×1,3); Lenda 6 e 8 passam a aceitar o Turbo de Pista (+R$ 60 mil e +R$ 88 mil) |
+
+Não mexi em prêmios: a diferença nos carburados é pequena perto dos prêmios, e as frentes 1 a 3 ainda mudam
+categorias e custos. Conferir de novo depois da junção.
+
 ## Para a junção
 
 - Arquivos fora da lista da frente, com mudança de uma ou duas linhas: `CarPhysicsCalculator.cs` (coletor nos
