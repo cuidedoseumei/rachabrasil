@@ -32,6 +32,33 @@ numa largura conta o preço da base.
 Topo aspirado (metanol): Astra 282 → 283 cv, Opala 331 → 336 cv (comparado com o melhor escape de antes, o
 coletor + 3"). Fluxo de peças do topo: +2,0%.
 
+## Carreira (`etapas`, antes e depois da frente 4)
+
+Prêmios e inscrições não mudaram (308.750 no total das 48 etapas). Folga = dinheiro antes da etapa (R$ 14.000
+iniciais + prêmios − inscrições, sem reparo, revenda, aposta nem revanche) − carro − peças da preparação que a
+etapa pede:
+
+| Trecho | Antes | Depois | Por quê |
+|---|---|---|---|
+| Estreante 6 a Nacional 8, carburados (Chevettão, Golzera Quadrado, Opalão) | — | R$ 1.000 a 3.900 menos de folga | Semi-slick de R$ 3.800 (era R$ 2.800 o fino) e Conversão para Injeção (R$ 3.800) do aspirado forte para cima |
+| Mesmo trecho, Astrinha (injeção) | — | igual (±R$ 1.000) | O semi-slick largo ficou R$ 800 mais barato |
+| Elite 4 a 7, Chevettão, Golzera e Astrinha | bólido: −R$ 5 mil a −R$ 42 mil | Turbo de Pista: −R$ 2 mil a +R$ 29 mil | O degrau novo cobre o buraco entre o Turbo Forte e o Bólido |
+| Elite 7 e 8, Golzera e Astrinha | bólido: −R$ 14 mil a −R$ 25 mil | igual | Ali o ritmo já pede bólido |
+| Lenda 1 a 5, Opalão | bólido: −R$ 75 mil a −R$ 8 mil | −R$ 80 mil a −R$ 13 mil | Conversão e preços (×1,3); Lenda 6 e 8 passam a aceitar o Turbo de Pista (+R$ 60 mil e +R$ 88 mil) |
+
+**Ajuste de prêmios** (`CareerEvents.LevelMoney`): Amador 0,8 → 1,0 e Regional 2,0 → 2,2, prêmio e inscrição
+(também escala os eventos especiais desses níveis). Nacional, Elite e Lenda não mudam. A carreira inteira passa
+de R$ 308.750 para R$ 314.150 (+1,7%). Folga dos carburados contra antes da frente 4:
+
+| Trecho | Chevettão | Golzera Quadrado | Opalão | Astrinha |
+|---|---|---|---|---|
+| Amador 1 a 4 | −R$ 2 mil a −R$ 1 mil | −R$ 1 mil a 0 | −R$ 1 mil a 0 | igual a +R$ 1 mil |
+| Amador 5 a Regional 8 | −R$ 2 mil a +R$ 1 mil | −R$ 1 mil a +R$ 2 mil | igual a +R$ 4 mil | +R$ 1 mil a +R$ 6 mil |
+| Nacional | +R$ 2 mil a +R$ 3 mil | +R$ 2 mil a +R$ 3 mil | +R$ 1 mil a +R$ 4 mil | +R$ 5 mil a +R$ 7 mil |
+
+O começo do Amador ainda fica uns R$ 1 mil a 2 mil abaixo no Chevettão (o semi-slick do mexido custa R$ 1.000 a mais).
+O `CareerEvents.cs` é da frente 1: na junção, manter estes dois números. Conferir de novo depois da junção.
+
 ## Para a junção
 
 - Arquivos fora da lista da frente, com mudança de uma ou duas linhas: `CarPhysicsCalculator.cs` (coletor nos

@@ -76,8 +76,11 @@ namespace RachaBrasil.Career
         /// Multiplicador de prêmio e inscrição de cada nível sobre os valores base da pista. Um terço do
         /// que era nos degraus antigos (pedido do usuário: menos dinheiro em jogo); Nacional, Elite e Lenda
         /// cortados de novo (2026-12-19): o que a etapa paga cobre a peça seguinte, não o carro inteiro.
+        /// Amador 0,8 → 1,0 e Regional 2,0 → 2,2 (opção C, frente 4): o carro carburado paga a Conversão para
+        /// Injeção (R$ 3.800) do aspirado forte para cima, e o semi-slick custa R$ 3.800; isso devolve os uns
+        /// R$ 3 mil que ele perdeu no meio da carreira. Elite e Lenda ficam: o Turbo de Pista já barateou ali.
         /// </summary>
-        private static readonly float[] LevelMoney = { 1f / 3f, 0.8f, 2f, 3.5f, 6f, 10f };
+        private static readonly float[] LevelMoney = { 1f / 3f, 1f, 2.2f, 3.5f, 6f, 10f };
 
         /// <summary>Faixa de habilidade dos adversários de cada nível: a primeira etapa e a última.</summary>
         // Folga do jogador (fração do tempo previsto) na primeira e na última etapa de cada nível.
