@@ -18,9 +18,13 @@ carburado, pneus por composto, peças novas no meio das escadas; ver `FRENTE4_PE
 cd Tools/BalanceSim && dotnet build -c Release
 dotnet run -c Release --no-build -- lista-pecas astrinha_gsi lista_astrinha.tsv
 dotnet run -c Release --no-build -- lista-pecas opalao_4100 lista_opala.tsv
+python3 tsv2md.py lista_astrinha.tsv ../../docs/analise-pecas/tabela_astrinha_gsi_2003.md fwd Astrinha 0
+python3 tsv2md.py lista_opala.tsv ../../docs/analise-pecas/tabela_opalao_4100.md rwd Opalão 1
 ```
 
-O `.tsv` é convertido nas tabelas em Markdown por um script fora do repositório; os números são os do `.tsv`.
+O `.tsv` vira a tabela em Markdown com `Tools/BalanceSim/tsv2md.py` (tração, nome curto e se o carro é
+carburado de fábrica entram na linha de comando; os textos de cada componente ficam no script); os números são
+os do `.tsv`.
 
 - O Opalão é carburado de fábrica: na coluna Original, bicos, injeção programável e admissões de injeção
   aparecem como "não monta" (pedem a Conversão para Injeção); no Turbo de Rua, que já vem convertido, são os
