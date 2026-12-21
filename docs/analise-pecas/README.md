@@ -31,6 +31,5 @@ os do `.tsv`.
   carburadores que não montam.
 - Pneus: cada composto aparece na largura padrão dele; na loja a largura se escolhe na compra.
 
-**Atenção:** as frentes 2 (física de diferencial, wastegate, combustível, amortecedores e barras), 1 (categorias
-Turbo C/B/A) e 3 (grupos e estágios da oficina) ainda não entraram. As tabelas serão geradas de novo depois da
-junção.
+As tabelas foram geradas depois da junção das quatro frentes da opção C e do reespaçamento de pistões e
+bielas (commit 369d783 mais os prêmios da carreira).
