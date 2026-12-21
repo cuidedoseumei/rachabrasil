@@ -624,6 +624,44 @@ namespace RachaBrasil.Physics
         public float peakBoostBar;
         /// <summary>Giro em que a turbina atinge 90% da pressão alvo (0 = aspirado, -1 = nunca enche).</summary>
         public float fullBoostRpm;
+
+        // ------------------------------------------------------------- nitro aberto
+        // Segunda passada, com o nitro na dose do acerto e a mesma conta da corrida. Abaixo do giro mínimo
+        // do kit o nitro não abre e os valores são os da curva sem nitro. Nulos sem kit de nitro.
+        // A curva sem nitro continua a principal (picos acima): a potência só muda com o nitro acionado.
+
+        /// <summary>Dose de nitro do acerto (cv); 0 = sem kit.</summary>
+        public float nitroShotCv;
+        /// <summary>Giro a partir do qual o kit abre.</summary>
+        public float nitroMinRpm;
+        /// <summary>Torque no motor com o nitro aberto (kgfm).</summary>
+        public float[] nitroTorqueKgfm;
+        /// <summary>Potência no motor com o nitro aberto (cv).</summary>
+        public float[] nitroPowerCv;
+        /// <summary>Potência na roda com o nitro aberto (cv).</summary>
+        public float[] nitroWheelPowerCv;
+        /// <summary>Pressão da turbina com o nitro aberto (o nitro ajuda a encher).</summary>
+        public float[] nitroBoostBar;
+        /// <summary>Mistura pobre com o nitro aberto (0 = certa; kit seco com bico pequeno empobrece).</summary>
+        public float[] nitroLean;
+
+        public float peakNitroPowerCv;
+        public float peakNitroPowerRpm;
+        public float peakNitroTorqueKgfm;
+        public float peakNitroTorqueRpm;
+        public float peakNitroWheelPowerCv;
+
+        /// <summary>Tem a curva com o nitro aberto.</summary>
+        public bool HasNitro
+        {
+            get { return nitroShotCv > 0f && nitroPowerCv != null; }
+        }
+
+        /// <summary>O nitro está aberto nesse giro.</summary>
+        public bool NitroOpenAt(float rpm)
+        {
+            return HasNitro && rpm >= nitroMinRpm;
+        }
     }
 
     /// <summary>Probabilidades de quebra em uma puxada (0..1).</summary>
