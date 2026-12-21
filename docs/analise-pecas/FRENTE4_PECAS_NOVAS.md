@@ -46,8 +46,18 @@ etapa pede:
 | Elite 7 e 8, Golzera e Astrinha | bólido: −R$ 14 mil a −R$ 25 mil | igual | Ali o ritmo já pede bólido |
 | Lenda 1 a 5, Opalão | bólido: −R$ 75 mil a −R$ 8 mil | −R$ 80 mil a −R$ 13 mil | Conversão e preços (×1,3); Lenda 6 e 8 passam a aceitar o Turbo de Pista (+R$ 60 mil e +R$ 88 mil) |
 
-Não mexi em prêmios: a diferença nos carburados é pequena perto dos prêmios, e as frentes 1 a 3 ainda mudam
-categorias e custos. Conferir de novo depois da junção.
+**Ajuste de prêmios** (`CareerEvents.LevelMoney`): Amador 0,8 → 1,0 e Regional 2,0 → 2,2, prêmio e inscrição
+(também escala os eventos especiais desses níveis). Nacional, Elite e Lenda não mudam. A carreira inteira passa
+de R$ 308.750 para R$ 314.150 (+1,7%). Folga dos carburados contra antes da frente 4:
+
+| Trecho | Chevettão | Golzera Quadrado | Opalão | Astrinha |
+|---|---|---|---|---|
+| Amador 1 a 4 | −R$ 2 mil a −R$ 1 mil | −R$ 1 mil a 0 | −R$ 1 mil a 0 | igual a +R$ 1 mil |
+| Amador 5 a Regional 8 | −R$ 2 mil a +R$ 1 mil | −R$ 1 mil a +R$ 2 mil | igual a +R$ 4 mil | +R$ 1 mil a +R$ 6 mil |
+| Nacional | +R$ 2 mil a +R$ 3 mil | +R$ 2 mil a +R$ 3 mil | +R$ 1 mil a +R$ 4 mil | +R$ 5 mil a +R$ 7 mil |
+
+O começo do Amador ainda fica uns R$ 1 mil a 2 mil abaixo no Chevettão (o semi-slick do mexido custa R$ 1.000 a mais).
+O `CareerEvents.cs` é da frente 1: na junção, manter estes dois números. Conferir de novo depois da junção.
 
 ## Para a junção
 
