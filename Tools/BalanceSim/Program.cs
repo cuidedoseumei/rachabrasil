@@ -29,6 +29,7 @@ namespace RachaBrasil.BalanceSim
             if (args.Length > 0 && args[0] == "career") { Career(); return 0; }
             if (args.Length > 0 && args[0] == "limites") { Limites(); return 0; }
             if (args.Length > 0 && args[0] == "teto") { Teto.Run(db, args); return 0; }
+            if (args.Length > 0 && args[0] == "lista-pecas") { ListaPecas.Run(db, args); return 0; }
             if (args.Length > 0 && args[0] == "ganho") { Ganho.Run(db, args); return 0; }
             if (args.Length > 0 && args[0] == "pecas") { Pecas.Run(db, args); return 0; }
             if (args.Length > 0 && args[0] == "pecas-auto") { Pecas.Auto(db, args); return 0; }
