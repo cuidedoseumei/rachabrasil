@@ -220,19 +220,29 @@ namespace RachaBrasil.Physics
         /// <summary>Inércia da roda × (largura / largura original)^expoente: roda e pneu largos pesam mais.</summary>
         public const float WheelInertiaWidthExponent = 1.0f;
         /// <summary>
-        /// Patinando na corrida o pneu esquenta (taxa do burnout × este fator × escorregamento);
-        /// passando da zona ideal ele perde aderência e patina mais: o carro "fica queimando pneu".
+        /// Patinando na corrida o pneu esquenta com a potência que vira calor no contato: força de tração ×
+        /// velocidade de escorregamento (kW). Sobe por segundo: taxa do burnout × isto × kW ÷ (largura/205), pois
+        /// pneu largo tem mais borracha para esquentar. Patinada leve (~20 kW) mal mexe; pneu fritando a
+        /// 150–250 kW passa da zona ideal em menos de um segundo, perde aderência e patina mais.
         /// </summary>
-        public const float SpinHeatFactor = 0.6f;
+        public const float SpinHeatPerKw = 0.012f;
         /// <summary>Resfriamento do pneu rodando (fração da temperatura por segundo).</summary>
         public const float RunningTireCoolRate = 0.04f;
         /// <summary>
-        /// Escorregamento em que o pneu dá o máximo de atrito: até aqui ele patina um pouco sem perder
-        /// força (a "patinada boa" da largada); passando disso o atrito cai até o cinético.
+        /// Escorregamento em que o pneu de rua dá o máximo de atrito (10%; o radial 12%, o slick 15%, que
+        /// torcem e crescem antes de soltar). Até aqui ele patina um pouco sem perder força (a "patinada boa"
+        /// da largada); passando disso o atrito cai até o cinético.
         /// </summary>
         public const float TireOptimalSlip = 0.10f;
-        /// <summary>Escorregamento em que a perda por patinação satura (atrito cinético pleno).</summary>
-        public const float SlipSaturation = 0.50f;
+        public const float RadialOptimalSlip = 0.12f;
+        public const float SlickOptimalSlip = 0.15f;
+        /// <summary>
+        /// Queda do atrito depois do pico (curva de pneu): perda × (1 − e^(−(s − s_pico)/isto)). Com 0,25, a 50%
+        /// de escorregamento já se perdeu 80% do que se perde, e girando o dobro do chão, 97%.
+        /// </summary>
+        public const float SlipFalloff = 0.25f;
+        /// <summary>Para o contador de patinação e o aviso: escorregamento acima do pico mais isto.</summary>
+        public const float SpinCountMargin = 0.05f;
         /// <summary>Velocidade de referência do escorregamento (evita divisão por zero parado).</summary>
         public const float SlipReferenceSpeedMs = 3f;
         /// <summary>A frente levanta quando a transferência de peso chega nesta fração do peso dianteiro.</summary>

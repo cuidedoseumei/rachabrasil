@@ -241,11 +241,13 @@ namespace RachaBrasil.Physics
 
             float accel;
             float newWheelSpeed;
+            float slipContactForceN = 0f;
             if (spinning)
             {
                 // Patinando: atrito cinético < estático, e piora quanto maior o escorregamento.
                 float slipRatio = (st.wheelSpeedMs - speed) / (speed + PhysicsConstants.SlipReferenceSpeedMs);
                 float tractionForce = tractionLimit * SpinGripFactor(s, slipRatio);
+                slipContactForceN = tractionForce;
                 accel = (tractionForce - resistance) / carMass;
 
                 // O que sobra de força acelera a roda e o motor: o giro dispara rumo ao corte.
@@ -284,8 +286,10 @@ namespace RachaBrasil.Physics
             if (newWheelSpeed < newSpeed) newWheelSpeed = newSpeed; // pneu voltou a tracionar
             st.wheelSpeedMs = newWheelSpeed;
             st.slip = (newWheelSpeed - newSpeed) / (newSpeed + PhysicsConstants.SlipReferenceSpeedMs);
-            st.wheelSpinning = st.slip > 0.10f;
-            st.tireTemp01 = UpdateRunningTireTemp(s, st.tireTemp01, st.wheelSpinning ? st.slip : 0f, dt);
+            st.wheelSpinning = st.slip > OptimalSlip(s) + PhysicsConstants.SpinCountMargin;
+            // O que o pneu esfrega no chão vira calor: força no contato × velocidade de escorregamento.
+            float slipPowerKw = slipContactForceN * Mathf.Max(0f, newWheelSpeed - newSpeed) / 1000f;
+            st.tireTemp01 = UpdateRunningTireTemp(s, st.tireTemp01, slipPowerKw, dt);
 
             float newDistance = st.distanceM + (speed + newSpeed) * 0.5f * dt;
             float newTime = st.time + dt;
@@ -369,15 +373,21 @@ namespace RachaBrasil.Physics
         }
 
         /// <summary>
-        /// Fração do atrito máximo com o pneu escorregando: até <see cref="PhysicsConstants.TireOptimalSlip"/>
-        /// ele dá tudo; daí até <see cref="PhysicsConstants.SlipSaturation"/> cai até o cinético
-        /// (1 − perda por patinação do pneu).
+        /// Fração do atrito máximo com o pneu escorregando (curva de pneu): até o escorregamento do pico
+        /// (<see cref="OptimalSlip"/>) ele dá tudo; passando, cai em exponencial até o cinético, 1 − perda por
+        /// patinação. A queda é rápida: o pneu que solta de vez dá o atrito cinético, não o de pico.
         /// </summary>
         public static float SpinGripFactor(VehicleSpec s, float slipRatio)
         {
-            float over = (slipRatio - PhysicsConstants.TireOptimalSlip) /
-                         (PhysicsConstants.SlipSaturation - PhysicsConstants.TireOptimalSlip);
-            return 1f - s.spinLoss * Mathf.Clamp01(over);
+            float over = slipRatio - OptimalSlip(s);
+            if (over <= 0f) return 1f;
+            return 1f - s.spinLoss * (1f - Mathf.Exp(-over / PhysicsConstants.SlipFalloff));
+        }
+
+        /// <summary>Escorregamento do pico de atrito do pneu do carro.</summary>
+        public static float OptimalSlip(VehicleSpec s)
+        {
+            return s.tireOptimalSlip > 0f ? s.tireOptimalSlip : PhysicsConstants.TireOptimalSlip;
         }
 
         private static void StepStaged(VehicleSpec s, RunState st, DriverInput input, float throttle, float dt)

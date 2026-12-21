@@ -37,7 +37,7 @@ namespace RachaBrasil.Physics
         Shifting = 8,
         /// <summary>Embreagem patinando.</summary>
         ClutchSlip = 16,
-        /// <summary>Pneu patinando (mais de 10%).</summary>
+        /// <summary>Pneu patinando (escorregamento acima do pico do pneu + 5%).</summary>
         WheelSpin = 32,
         /// <summary>Frente levantando.</summary>
         FrontLift = 64,

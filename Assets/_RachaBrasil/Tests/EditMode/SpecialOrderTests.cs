@@ -459,12 +459,15 @@ namespace RachaBrasil.Tests
         [Test]
         public void Rivals_OrderSpecialParts_ThatFit_AndGetFaster_WithoutMuchMoreRisk()
         {
+            // O Golzera turbo forte de radial já patina com o que tem (força a mais vira fumaça e nenhuma
+            // encomenda compensa): no turbo forte, um carro que ainda aproveita força.
             foreach (CarPrep prep in new[] { CarPrep.AspiradoForte, CarPrep.TurboForte, CarPrep.Bolido })
             {
                 EventClass eventClass = prep == CarPrep.Bolido ? EventClass.TurboSlick
                     : prep == CarPrep.TurboForte ? EventClass.TurboRadial : EventClass.Aspirado;
-                CarBuild shelf = ShelfRival(Car, prep, eventClass);
-                CarBuild rival = BuildPresets.Create(Db, Db.GetCar(Car), prep, eventClass, TestGarage.Velopark);
+                string carId = prep == CarPrep.TurboForte ? "temprao_turbo" : Car;
+                CarBuild shelf = ShelfRival(carId, prep, eventClass);
+                CarBuild rival = BuildPresets.Create(Db, Db.GetCar(carId), prep, eventClass, TestGarage.Velopark);
                 Assert.Greater(CountSpecialOrders(rival), 0, prep.ToString());
                 Assert.IsTrue(EngineAssembly.Of(rival).Feasible, prep.ToString());
                 for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)

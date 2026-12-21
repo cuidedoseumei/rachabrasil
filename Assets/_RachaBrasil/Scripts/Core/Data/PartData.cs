@@ -282,7 +282,7 @@ namespace RachaBrasil.Data
 
         [Range(0f, 0.5f)]
         [Tooltip("Fração de tração perdida quando o pneu patina de verdade (atrito cinético < estático).")]
-        public float spinLoss = 0.28f;
+        public float spinLoss = 0.30f;
 
         [Range(0f, 1f)]
         [Tooltip("Largura usada: 0 = largura original do carro, 1 = máxima que cabe na caixa de roda.")]
@@ -308,7 +308,7 @@ namespace RachaBrasil.Data
 
         [Range(0f, 0.6f)]
         [Tooltip("Perda de aderência com o pneu totalmente superaquecido.")]
-        public float hotGripPenalty = 0.15f;
+        public float hotGripPenalty = 0.25f;
 
         [Tooltip("Velocidade com que o burnout aquece o pneu (fração da barra por segundo, pé no fundo).")]
         public float burnoutHeatRate = 0.25f;

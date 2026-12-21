@@ -172,7 +172,10 @@ namespace RachaBrasil.Physics
         public float tireWidthMm;
         /// <summary>Atrito de pico com pneu na temperatura ideal (pista, largura, calibragem e desgaste inclusos).</summary>
         public float muPeak;
+        /// <summary>Perda de atrito com o pneu patinando de vez (cinético = pico × (1 − perda)).</summary>
         public float spinLoss;
+        /// <summary>Escorregamento do pico de atrito: o radial e o slick torcem e crescem mais antes de soltar.</summary>
+        public float tireOptimalSlip;
         /// <summary>
         /// Resistência ao rolamento (fração do peso). Cresce com pneu mais largo que o original e
         /// com calibragem mais baixa: aderência sobrando custa velocidade em carro fraco.
