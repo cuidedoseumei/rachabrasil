@@ -10,6 +10,54 @@ namespace RachaBrasil.Tests
     public class DataRulesTests
     {
         [Test]
+        public void OnlyCarsWithTheirOwnEngineSound_AreAvailable()
+        {
+            GameDatabase db = TestGarage.Database;
+            var expected = new HashSet<string>(StarterCatalog.CarsWithEngineSound);
+            var available = new HashSet<string>();
+            foreach (CarData car in db.AvailableCars) available.Add(car.id);
+            Assert.IsTrue(expected.SetEquals(available), "Liberados: " + string.Join(", ", available));
+
+            foreach (CarData car in db.cars)
+                Assert.AreEqual(!expected.Contains(car.id), car.locked, car.id);
+
+            // Desde 2026-12-19 todos os carros do catálogo têm som próprio.
+            Assert.AreEqual(db.cars.Count, available.Count, "Todos os carros têm som próprio");
+
+            // Carro sem som continua no catálogo, para o save achar um carro bloqueado que já era do
+            // jogador, e é trocado pelo primeiro liberado.
+            GameDatabase locked = DatabaseWithLocked("voyageira_gl");
+            Assert.IsNotNull(locked.GetCar("voyageira_gl"));
+            Assert.AreEqual("fusqueta_1600", locked.GetAvailableCar("voyageira_gl").id);
+            Assert.AreEqual("opalao_4100", locked.GetAvailableCar("opalao_4100").id);
+        }
+
+        /// <summary>Catálogo novo com alguns carros bloqueados, como se ainda não tivessem som.</summary>
+        internal static GameDatabase DatabaseWithLocked(params string[] ids)
+        {
+            GameDatabase db = StarterCatalog.CreateDatabase();
+            foreach (string id in ids) db.GetCar(id).locked = true;
+            db.RebuildIndex();
+            return db;
+        }
+
+        [Test]
+        public void LockedRivalCar_IsReplacedByAnAvailableOne_WithTheSameDrivetrain()
+        {
+            GameDatabase db = DatabaseWithLocked("golzera_g4", "godzilla_gt_erre", "voyageira_gl");
+            foreach (CarData car in db.cars)
+            {
+                CarData standIn = db.GetStandInCar(car.id);
+                Assert.IsFalse(standIn.locked, car.id);
+                if (!car.locked) Assert.AreSame(car, standIn, car.id);
+                else if (car.Drivetrain != DrivetrainType.AWD) Assert.AreEqual(car.Drivetrain, standIn.Drivetrain, car.id);
+            }
+
+            Assert.AreEqual("kadettao_gsi", db.GetStandInCar("golzera_g4").id);
+            Assert.AreEqual("porschao_nove_onze_turbo", db.GetStandInCar("godzilla_gt_erre").id);
+        }
+
+        [Test]
         public void Catalog_HasUniqueIds_AndCompleteStockCars()
         {
             GameDatabase db = TestGarage.Database;
@@ -29,6 +77,8 @@ namespace RachaBrasil.Tests
                     var slot = (PartSlot)i;
                     if (slot == PartSlot.Turbina)
                         Assert.AreEqual(car.engine.factoryTurbo, build.HasTurbo, car.displayName);
+                    else if (slot == PartSlot.Paraquedas)
+                        Assert.IsFalse(build.HasParachute, car.displayName + " não sai de fábrica com paraquedas");
                     else
                         Assert.IsNotNull(build.GetPart(slot), car.displayName + " sem " + slot);
                 }
@@ -47,11 +97,16 @@ namespace RachaBrasil.Tests
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
             {
                 var slot = (PartSlot)i;
+                if (slot == PartSlot.Paraquedas) continue;
                 Assert.IsNotNull(db.GetStockPart(slot, turbo), "Original de " + slot);
-                Assert.GreaterOrEqual(db.GetParts(slot).Count, 3, "Opções de " + slot);
+                // A bomba de óleo passou para a lubrificação: o lugar antigo só tem a original.
+                if (slot != PartSlot.BombaOleo) Assert.GreaterOrEqual(db.GetParts(slot).Count, 3, "Opções de " + slot);
             }
 
             Assert.IsNull(db.GetStockPart(PartSlot.Turbina, aspirated));
+            // Paraquedas é opcional: não há original, só o de arrancada para comprar.
+            Assert.IsNull(db.GetStockPart(PartSlot.Paraquedas, turbo));
+            Assert.GreaterOrEqual(db.GetParts(PartSlot.Paraquedas).Count, 1);
         }
 
         [Test]
@@ -59,10 +114,12 @@ namespace RachaBrasil.Tests
         {
             Assert.AreEqual(RaceCategory.DA, CategoryRules.Classify(TestGarage.Build("golzera_quadrado_ap")));
             Assert.AreEqual(RaceCategory.TA, CategoryRules.Classify(TestGarage.Build("opalao_4100")));
-            Assert.AreEqual(RaceCategory.DTR, CategoryRules.Classify(TestGarage.GolzeraTurbo(1f, true, "pneu_radial_largo")));
-            Assert.AreEqual(RaceCategory.DTS, CategoryRules.Classify(TestGarage.GolzeraTurbo(1f, true, "pneu_slick")));
-            Assert.AreEqual(RaceCategory.TTR, CategoryRules.Classify(TestGarage.Build("beeme_m_tres")));
-            Assert.AreEqual(RaceCategory.TTS, CategoryRules.Classify(TestGarage.Build("beeme_m_tres", "pneu_slick")));
+            Assert.AreEqual(RaceCategory.DTB, CategoryRules.Classify(TestGarage.GolzeraTurbo(1f, true, "pneu_radial_largo")));
+            Assert.AreEqual(RaceCategory.DTA, CategoryRules.Classify(TestGarage.GolzeraTurbo(1f, true, "pneu_slick")));
+            // O pneu original do Bêeme (285 mm) passa do limite da Turbo B (275 mm).
+            Assert.AreEqual(RaceCategory.TTA, CategoryRules.Classify(TestGarage.Build("beeme_m_tres")));
+            Assert.AreEqual(RaceCategory.TTB, CategoryRules.Classify(TestGarage.Build("opalao_4100", "turbina_media", "pneu_drag_radial")));
+            Assert.AreEqual(RaceCategory.TTA, CategoryRules.Classify(TestGarage.Build("beeme_m_tres", "pneu_slick")));
         }
 
         [Test]
@@ -71,16 +128,16 @@ namespace RachaBrasil.Tests
             CarBuild slickCar = TestGarage.GolzeraTurbo(1f, true, "pneu_slick");
             string reason;
 
-            Assert.IsFalse(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTR, out reason));
+            Assert.IsFalse(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTB, out reason));
             Assert.IsNotNull(reason);
-            Assert.IsTrue(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTS, out reason));
-            Assert.IsFalse(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.TTS, out reason));
+            Assert.IsTrue(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTA, out reason));
+            Assert.IsFalse(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.TTA, out reason));
             Assert.IsFalse(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DA, out reason));
             Assert.IsFalse(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.Livre, out reason));
 
             TrackData reta = TestGarage.Track("reta_011");
             Assert.IsTrue(CategoryRules.CanEnter(slickCar, reta, RaceDistance.M201, RaceCategory.Livre, out reason));
-            Assert.IsTrue(CategoryRules.CanEnter(TestGarage.Build("opalao_4100"), reta, RaceDistance.M201, RaceCategory.DTR, out reason));
+            Assert.IsTrue(CategoryRules.CanEnter(TestGarage.Build("opalao_4100"), reta, RaceDistance.M201, RaceCategory.DTB, out reason));
             Assert.IsFalse(CategoryRules.CanEnter(slickCar, reta, RaceDistance.M402, RaceCategory.Livre, out reason),
                 "A Reta 011 só tem 201 m");
             Assert.IsFalse(reta.redLightDisqualifies);
@@ -88,14 +145,14 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void Categories_NitroOnlyInSlickClasses()
+        public void Categories_NitroOnlyInTurboA()
         {
             CarBuild radialCar = TestGarage.GolzeraTurbo(1f, true, "pneu_radial_largo");
             radialCar.fuel = FuelType.Nitrometano;
             string reason;
-            Assert.IsFalse(CategoryRules.IsEligible(radialCar, RaceCategory.DTR, out reason));
-            Assert.IsTrue(CategoryRules.IsEligible(radialCar, RaceCategory.DTS, out reason));
-            Assert.AreEqual(RaceCategory.DTS, CategoryRules.Classify(radialCar));
+            Assert.IsFalse(CategoryRules.IsEligible(radialCar, RaceCategory.DTB, out reason));
+            Assert.IsTrue(CategoryRules.IsEligible(radialCar, RaceCategory.DTA, out reason));
+            Assert.AreEqual(RaceCategory.DTA, CategoryRules.Classify(radialCar));
         }
 
         [Test]
@@ -137,11 +194,16 @@ namespace RachaBrasil.Tests
             CarBuild prepared = TestGarage.Build("golzera_quadrado_ap", "miolo_forjado", "cabecote_trabalhado",
                 "injecao_programavel", "turbina_media", "cambio_forjado");
             TuneLimits limits = TuningRules.GetLimits(prepared);
+            // O comando trabalhado passa do que a bomba de óleo original aguenta: ela limita o giro.
+            Assert.IsTrue(TuningRules.IsRevLimitedByOilPump(prepared));
+            Assert.AreEqual(TuningRules.OilPumpMaxRpm(prepared), limits.safeRpm, 0.1f);
+            TestGarage.InstallAll(prepared, "bomba_oleo_externa_1");
+            limits = TuningRules.GetLimits(prepared);
             Assert.IsTrue(limits.canEditBoost);
             Assert.IsTrue(limits.canEditTiming);
             Assert.IsTrue(limits.canEditRatios);
             Assert.IsTrue(limits.hasTwoStep);
-            Assert.AreEqual(2.4f, limits.boostMax, 0.001f);
+            Assert.AreEqual(3.0f, limits.boostMax, 0.001f);
             Assert.AreEqual(stock.car.engine.redlineRpm + 1600f, limits.safeRpm, 0.1f);
 
             prepared.tune.boostBar = 9f;
@@ -163,7 +225,7 @@ namespace RachaBrasil.Tests
             Assert.IsFalse(build.CanInstall(TestGarage.Database.GetPart("turbina_original"), out reason));
             Assert.IsNotNull(reason);
 
-            Assert.IsTrue(build.Install(TestGarage.Database.GetPart("turbina_pequena")));
+            Assert.IsTrue(TestGarage.InstallAll(build, "turbina_pequena"));
             Assert.IsTrue(build.HasTurbo);
             Assert.Greater(build.tune.boostBar, 0f);
             build.RemoveTurbo();
@@ -178,19 +240,19 @@ namespace RachaBrasil.Tests
             CarBuild copy = original.Clone();
             copy.tune.boostBar = 2f;
             copy.tune.gearRatios[0] = 4.5f;
-            copy.SetCondition(PartSlot.Miolo, 0.2f);
-            copy.Install(TestGarage.Database.GetPart("pneu_slick"));
+            copy.SetCondition(PartSlot.Bielas, 0.2f);
+            TestGarage.InstallAll(copy, "pneu_slick");
 
             Assert.AreEqual(1.2f, original.tune.boostBar, 0.0001f);
             Assert.AreNotEqual(4.5f, original.tune.gearRatios[0]);
-            Assert.AreEqual(1f, original.GetCondition(PartSlot.Miolo), 0f);
+            Assert.AreEqual(1f, original.GetCondition(PartSlot.Bielas), 0f);
             Assert.AreEqual(TireType.RadialSemiSlick, original.TireType);
         }
 
         [Test]
         public void Parts_PriceScalesWithCar_AndRepairWithDamage()
         {
-            PartData forged = TestGarage.Database.GetPart("miolo_forjado");
+            PartData forged = TestGarage.Database.GetPart("pistoes_forjados");
             CarData national = TestGarage.Database.GetCar("golzera_quadrado_ap");
             CarData imported = TestGarage.Database.GetCar("godzilla_gt_erre");
             Assert.Greater(forged.GetPrice(imported), forged.GetPrice(national) * 3);
@@ -202,8 +264,8 @@ namespace RachaBrasil.Tests
         public void Fuels_TableFollowsTheDesign()
         {
             Assert.AreEqual(1.00f, FuelDatabase.Get(FuelType.GasolinaPremium).powerMultiplier, 0.0001f);
-            Assert.AreEqual(1.12f, FuelDatabase.Get(FuelType.Etanol).powerMultiplier, 0.0001f);
-            Assert.AreEqual(1.25f, FuelDatabase.Get(FuelType.Metanol).powerMultiplier, 0.0001f);
+            Assert.AreEqual(1.05f, FuelDatabase.Get(FuelType.Etanol).powerMultiplier, 0.0001f);
+            Assert.AreEqual(1.10f, FuelDatabase.Get(FuelType.Metanol).powerMultiplier, 0.0001f);
             Assert.AreEqual(1.45f, FuelDatabase.Get(FuelType.Nitrometano).powerMultiplier, 0.0001f);
 
             float previousWear = 0f;

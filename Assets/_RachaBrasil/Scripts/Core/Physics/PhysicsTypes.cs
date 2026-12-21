@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using RachaBrasil.Data;
+using RachaBrasil.Garage;
+using UnityEngine;
 
 namespace RachaBrasil.Physics
 {
@@ -35,12 +37,28 @@ namespace RachaBrasil.Physics
         public float peakTorqueKgfmNa;
         public float peakTorqueRpm;
         public float peakPowerRpm;
+        /// <summary>Pico de torque do motor original (só para mostrar o ponto em graus absolutos).</summary>
+        public float stockPeakTorqueRpm;
         public float curveFalloff;
         public float curveExponent;
         public float lowEndDeficit;
+        /// <summary>Enchimento do motor sobre o de fábrica: o fluxo das peças já com o teto do aspirado.</summary>
         public float airflowMult;
+        /// <summary>Faixa que o comando pede (rpm) e a que o motor aproveita com o cabeçote, a admissão e o escape montados.</summary>
+        public float camBandShiftAskedRpm;
+        public float camBandShiftRpm;
+        /// <summary>Fluxo das peças de respiro multiplicado, antes do teto (o que a bancada de fluxo mede).</summary>
+        public float partsAirflowMult;
         public float fuelPowerMult;
-        public float chargeCoolingExponent;
+        /// <summary>
+        /// Fração do calor da compressão do turbo que chega ao cilindro: 1 sem nada; o intercooler, a
+        /// água-metanol e a evaporação do combustível tiram cada um a sua parte.
+        /// </summary>
+        public float chargeHeatKept = 1f;
+        /// <summary>Curso do pistão (m), o de fábrica e o montado, e o quanto a faixa de giro foi esticada.</summary>
+        public float strokeM;
+        public float stockStrokeM;
+        public float bandStretch = 1f;
         public float timingPowerMult;
         public float engineHealthMult;
         public float engineInertia;
@@ -59,13 +77,76 @@ namespace RachaBrasil.Physics
         public float spoolFullFlow;
         public float spoolStartFlow;
         public float spoolTimeSec;
+        /// <summary>
+        /// Pressão (bar) que a turbina faz com a válvula de alívio toda aberta, já cheia: a válvula pequena para a
+        /// turbina não desvia o escape todo e a pressão sobe acima do mapa ("boost creep"). 0 = a válvula segura
+        /// qualquer pressão. A injeção não consegue baixar a pressão abaixo disto, nem na largada.
+        /// </summary>
+        public float wastegateCreepBar;
+        /// <summary>A injeção limita a pressão na largada em <see cref="launchBoostBar"/>: alinhado (two-step) e, na 1ª
+        /// marcha, subindo até a do mapa em <see cref="launchBoostRampSec"/>.</summary>
+        public bool hasLaunchBoost;
+        /// <summary>Pressão de largada (bar). Só vale com <see cref="hasLaunchBoost"/>.</summary>
+        public float launchBoostBar;
+        /// <summary>Rampa da pressão de largada (s), contada de quando solta o two-step.</summary>
+        public float launchBoostRampSec = TuningRules.LaunchBoostRampDefaultSec;
 
         // ---- combustível
         public float fuelFlowCapCv;
         public float fuelFlowFactor;
         public float knockBaseDeg;
+        /// <summary>Ajuste rápido de ignição do acerto (graus sobre o mapa padrão), já dentro da faixa.</summary>
+        public float timingDeg;
         public float fuelBaseHazard;
+        /// <summary>Mistura pobre permanente causada por bicos gastos (0 com injeção nova).</summary>
+        public float injectorWornLean;
         public float fuelWearMult;
+
+        // ---- injeção programável (mapas; ver CarPhysicsCalculator.Ecu.cs)
+        /// <summary>Os mapas de rotação/pressão valem (injeção programável montada).</summary>
+        public bool ecuActive;
+        public float[] ecuRpmAxis;
+        public float[] ecuBoostAxis;
+        public float[] ecuFuelByRpmPct;
+        public float[] ecuFuelByBoostPct;
+        public float[] ecuIgnitionByRpmDeg;
+        public float[] ecuIgnitionByBoostDeg;
+        /// <summary>Mapa base que o módulo gerou (%, sobre <see cref="baseLambda"/>) ou nulo (padrão neutro).</summary>
+        public float[] ecuBaseFuelByRpmPct;
+        /// <summary>Mapa base de ignição que o módulo gerou (graus sobre o ponto de referência) ou nulo.</summary>
+        public float[] ecuBaseIgnitionByRpmDeg;
+        /// <summary>Lambda de referência do motor em carga total (o que anda sem mapa base nem compensação).</summary>
+        public float baseLambda = 0.85f;
+        /// <summary>Ponto por tempo depois da largada (graus) ou nulo se desligado.</summary>
+        public float[] ecuTimingByTimeDeg;
+        /// <summary>Rotação máxima por tempo depois da largada (rpm) ou nulo se desligada.</summary>
+        public float[] ecuRpmByTime;
+        /// <summary>Fluxo extra de escape no two-step (ponto atrasado). 1,35 no mapa padrão.</summary>
+        public float twoStepSpoolBonus = PhysicsConstants.TwoStepSpoolBonus;
+        /// <summary>Calor no escape durante o two-step (1 = mapa padrão). Acima disso gasta a turbina.</summary>
+        public float twoStepHeat = 1f;
+        /// <summary>Atraso de ponto e enriquecimento no 2-step (graus, %). Só para o datalogger mostrar.</summary>
+        public float twoStepRetardDeg;
+        public float twoStepEnrichPct;
+        /// <summary>Teto de pressão de cada marcha (índice 0 = 1ª); <see cref="float.MaxValue"/> = cheia.</summary>
+        public float[] boostCapByGear;
+        /// <summary>
+        /// Controle de tração ativo (injeção completa): alvo de patinação por tempo depois da largada
+        /// (fração, 0,12 = 12%) ou nulo se desligado.
+        /// </summary>
+        public float[] tcSlipTarget;
+        /// <summary>Patinação mínima para o controle atuar (fração).</summary>
+        public float tcMinSlip;
+        /// <summary>Nível de reação (1 a 10).</summary>
+        public float tcReaction;
+        /// <summary>Atraso de ponto máximo (graus), primeiro passo do controle.</summary>
+        public float tcMaxRetardDeg;
+        /// <summary>Corte de ignição máximo (0 a 0,9), segundo passo.</summary>
+        public float tcMaxCut;
+        /// <summary>Pressão tirada do turbo com o controle atuando (bar).</summary>
+        public float tcBoostCutBar;
+        /// <summary>Segundos depois da largada até o controle atuar.</summary>
+        public float tcStartSec;
 
         // ---- transmissão
         public float[] gearRatios;
@@ -73,6 +154,24 @@ namespace RachaBrasil.Physics
         public int gearCount;
         public float shiftTimeSec;
         public bool powerShift;
+
+        // Embreagem (o jeito que ela agarra na largada)
+        /// <summary>Torque que ela passa no giro de largada ÷ torque do motor ali (1 = segura o giro).</summary>
+        public float clutchGrab = 1f;
+        /// <summary>Quanto a capacidade sobe por segundo depois de soltar (platô fechando).</summary>
+        public float clutchClampPerSec = 1f;
+        /// <summary>Multiplica o tranco de largada no câmbio.</summary>
+        public float clutchShockMult = 1f;
+        /// <summary>Torque (kgfm) que a embreagem segura casada; na deslizante, a parte das molas (pressão base).
+        /// O padrão é "sem limite", para specs montados à mão.</summary>
+        public float clutchCapacityKgfm = 1e6f;
+        /// <summary>Calor: capacidade ÷ (1 + (energia patinada / este valor)²). 0 = não esquenta.</summary>
+        public float clutchHeatHalfKj;
+        /// <summary>Deslizante de arrancada: aperta pela pressão base + contrapesos (∝ giro²), sem pedal.</summary>
+        public bool clutchSlipper;
+        /// <summary>Deslizante: capacidade dos contrapesos (kgfm) em <see cref="clutchCounterweightRefRpm"/>.</summary>
+        public float clutchCounterweightKgfm;
+        public float clutchCounterweightRefRpm = 7000f;
         public float drivetrainEfficiency;
         /// <summary>Giro ideal de troca para cada marcha (índice 0 = 1ª). Alimenta a Shift Light.</summary>
         public float[] shiftRpm;
@@ -82,8 +181,17 @@ namespace RachaBrasil.Physics
         public float tireWidthMm;
         /// <summary>Atrito de pico com pneu na temperatura ideal (pista, largura, calibragem e desgaste inclusos).</summary>
         public float muPeak;
+        /// <summary>Perda de atrito com o pneu patinando de vez (cinético = pico × (1 − perda)).</summary>
         public float spinLoss;
+        /// <summary>Escorregamento do pico de atrito: o radial e o slick torcem e crescem mais antes de soltar.</summary>
+        public float tireOptimalSlip;
+        /// <summary>
+        /// Resistência ao rolamento (fração do peso). Cresce com pneu mais largo que o original e
+        /// com calibragem mais baixa: aderência sobrando custa velocidade em carro fraco.
+        /// </summary>
         public float rollingResistance;
+        /// <summary>Inércia de cada roda+pneu de tração (kg·m²). Pneu mais largo pesa mais.</summary>
+        public float driveWheelInertia;
         public float brakingMu;
         public float tireOptTempMin;
         public float tireOptTempMax;
@@ -94,7 +202,29 @@ namespace RachaBrasil.Physics
         public float transferUse;
         public float frontLiftLimit;
         public float awdTractionEfficiency;
+        /// <summary>
+        /// Diferencial: razão de bias (torque da roda que agarra ÷ o da que patina). 1 = aberto; 100 = spool.
+        /// </summary>
+        public float diffBiasRatio = 1f;
+        /// <summary>Diferença de peso entre as rodas de tração (fração do peso de cada roda): pista, piso e acerto.</summary>
+        public float diffImbalance;
+        /// <summary>
+        /// Eixo rígido de tração traseira: o torque do cardã torce o eixo e alivia uma roda. Peso tirado de uma roda por
+        /// newton de força na roda × relação do diferencial (fração já descontada a parte que o chassi absorve).
+        /// </summary>
+        public float diffTorqueReaction;
+        /// <summary>Pulo do eixo na largada (wheel hop) no instante da saída, com pneu que agarra por inteiro: fração do peso de uma roda que alivia.</summary>
+        public float launchHop;
+        /// <summary>O mesmo pulo no carro de rua (sem barras, amortecedor original, suspensão nova): a referência do atrito dos pneus.</summary>
+        public float launchHopReference;
+        /// <summary>
+        /// Tração dianteira: constante de tempo (s) com que a transferência de peso sai do eixo de tração depois da
+        /// largada (o amortecedor de arrancada segura a frente). 0 = na hora, como no carro de rua.
+        /// </summary>
+        public float transferTauSec;
         public bool hasWheelieBar;
+        /// <summary>Paraquedas instalado: abre sozinho depois da chegada.</summary>
+        public bool hasParachute;
         public float trackGrip;
         /// <summary>Calibragem ideal do pneu nesta pista (psi).</summary>
         public float optimalTirePressurePsi;
@@ -113,10 +243,66 @@ namespace RachaBrasil.Physics
         public float gearboxTorqueCapacityKgfm;
         public float engineHazardMult;
         public float gearboxHazardMult;
+        /// <summary>Fadiga das peças gastas (já com o fator de desgaste): λ = k × esforço².</summary>
+        public float engineFatigueK;
+        public float gearboxFatigueK;
+        /// <summary>Quebra por excesso de torque/pressão/tranco: aponta o componente mais fraco.</summary>
+        public FailureType torqueFailure = FailureType.BielaQuebrada;
+        public FailureType boostFailure = FailureType.JuntaQueimada;
+        public FailureType gearboxFailure = FailureType.CambioQuebrado;
+        /// <summary>Giro acima do seguro: a válvula flutua, ou a bronzina funde se é a bomba de óleo que limita.</summary>
+        public FailureType overRevFailure = FailureType.ValvulaFlutuou;
+        /// <summary>Intercooler: multiplica a detonação por bar de pressão (1 = sem intercooler).</summary>
+        public float knockPerBarMult = 1f;
+        /// <summary>Risco da turbina gasta (já com o fator de desgaste): λ = k × (pressão / máxima)².</summary>
+        public float turboWornK;
 
         // ---- pista
         public float trackBumpiness;
         public bool isNoPrep;
+
+        // ---- peças acrescentadas depois (volante, óleo, ignição, nitro, automático, chassi)
+        /// <summary>Potência que chega ao volante (polias e vácuo do cárter seco). 1 = original.</summary>
+        public float engineOutputMult = 1f;
+        /// <summary>Quanto mais rápido o motor sobe de giro solto (volante leve). 1 = original.</summary>
+        public float freeRevRateMult = 1f;
+        /// <summary>Aceleração (g) até onde o óleo fica no pescador.</summary>
+        public float oilControlG = 99f;
+        /// <summary>Giro em que a bomba de óleo interna cavita.</summary>
+        public float oilPumpMaxRpm = 99999f;
+        /// <summary>Cárter seco sem estágio de retorno: o óleo não volta para o tanque.</summary>
+        public bool drySumpNoScavenge;
+        /// <summary>Desgaste do miolo com o vácuo do cárter (bomba externa com retorno). 1 = original.</summary>
+        public float bottomEndWearMult = 1f;
+        /// <summary>Carga no cilindro (bar equivalentes) que a ignição ainda acende.</summary>
+        public float ignitionMaxLoadBar = 99f;
+        /// <summary>Potência do motor aspirado no pico (cv): base para converter nitro em "bar equivalentes".</summary>
+        public float naReferencePowerCv = 100f;
+        /// <summary>Nitro na dose do acerto (cv); 0 = sem nitro.</summary>
+        public float nitroCv;
+        public bool nitroWet;
+        public float nitroMinRpm;
+        public float nitroDelaySec;
+        /// <summary>Graus de detonação por cv de nitro.</summary>
+        public float nitroKnockDegPerCv;
+        /// <summary>Quanto da rotação da turbina sobra na troca com o pé tirado (blow-off).</summary>
+        public float blowOffRetention = 1f;
+        /// <summary>Câmbio automático com conversor de torque (sem embreagem).</summary>
+        public bool isAutomatic;
+        public float converterStallRpm;
+        public float converterStallRatio = 2f;
+        /// <summary>Fator de capacidade do conversor: torque da bomba = (giro / K)² (kgfm).</summary>
+        public float converterK;
+        /// <summary>Inércia de cada roda livre (kg·m²).</summary>
+        public float freeWheelInertia;
+        /// <summary>Inércia do cardã (kg·m², do lado do câmbio).</summary>
+        public float driveshaftInertia;
+        /// <summary>Multiplica o atrito de rolamento do carro todo (pneus finos na frente).</summary>
+        public float rollingAxleFactor = 1f;
+        /// <summary>Perda de aderência pela torção do monobloco (0..1).</summary>
+        public float chassisFlexLoss;
+        /// <summary>Nível da gaiola (regra das pistas oficiais).</summary>
+        public int cageLevel;
     }
 
     /// <summary>Comandos do piloto em um passo da simulação (jogador ou IA).</summary>
@@ -141,7 +327,10 @@ namespace RachaBrasil.Physics
     {
         /// <summary>Tempo de reação no pinheirinho (s). Não entra no ET, só decide a corrida.</summary>
         public float reactionTimeSec = 0.20f;
-        /// <summary>Controle de pé: 0 = pé no fundo sempre; 1 = dosa perfeitamente no limite da tração.</summary>
+        /// <summary>
+        /// Controle de pé no burnout (só a IA usa): 1 = para o burnout no meio da zona ideal; menos que
+        /// isso erra o ponto. Na puxada ninguém dosa: o acelerador vai a 100% sozinho.
+        /// </summary>
         public float throttleControl = 1f;
         /// <summary>Erro na troca (rpm): positivo = troca tarde, negativo = troca cedo.</summary>
         public float shiftErrorRpm;
@@ -224,6 +413,23 @@ namespace RachaBrasil.Physics
         public float tireTemp01;
         public float launchRpm;
         public float parachuteTimer;
+        /// <summary>Graus que a compensação de ponto por tempo está aplicando agora.</summary>
+        public float ecuTimeTimingDeg;
+        /// <summary>A rotação por tempo (controle de tração da injeção) está cortando agora.</summary>
+        public bool ecuTractionCut;
+        /// <summary>
+        /// Nível do controle de tração ativo: 0 = parado; 0 a 1 = atrasando o ponto; 1 a 2 = cortando
+        /// ignição também.
+        /// </summary>
+        public float tcLevel;
+        /// <summary>Graus que o controle de tração está atrasando agora.</summary>
+        public float tcRetardDeg;
+        /// <summary>Fração do torque que o controle de tração está cortando agora (0 a 0,9).</summary>
+        public float tcCut;
+        /// <summary>O controle de tração está atuando agora.</summary>
+        public bool tcActive;
+        /// <summary>Tempo segurando no two-step antes de largar (s): calor no escape.</summary>
+        public float twoStepTime;
 
         // ---- flags (HUD, áudio e câmeras leem daqui)
         public bool launched;
@@ -231,12 +437,40 @@ namespace RachaBrasil.Physics
         public bool broken;
         public bool onLimiter;
         public bool twoStepActive;
+        /// <summary>Largou soltando o two-step: a pressão de largada e a rampa só valem assim.</summary>
+        public bool launchedOnTwoStep;
+        /// <summary>
+        /// Torque (kgfm, lado do motor) que a embreagem passa no giro de largada: o torque do motor
+        /// no giro e na pressão em que o carro largou. Mais pressão no two-step = mais força na saída.
+        /// </summary>
+        public float clutchRefTorqueKgfm;
+        /// <summary>A embreagem da largada já casou (motor e roda no mesmo giro). Só volta na próxima puxada.</summary>
+        public bool clutchLocked;
+        /// <summary>Largada: o pedal ainda está subindo (até a embreagem casar pela primeira vez).</summary>
+        public bool clutchEngaging;
+        /// <summary>Tempo (s) que a embreagem patinou por falta de capacidade, fora da largada.</summary>
+        public float clutchOverloadTime;
+        /// <summary>Energia dissipada patinando a embreagem (kJ): é o que gasta o disco.</summary>
+        public float clutchSlipEnergyKj;
+        /// <summary>Torque (kgfm, lado do motor) passando pelo câmbio neste passo: o da embreagem enquanto ela patina.</summary>
+        public float driveTorqueKgfm;
+        /// <summary>Nitro aberto neste passo (cv); 0 = fechado.</summary>
+        public float nitroCv;
+        /// <summary>Tempo com o nitro aberto (s): vira o custo da recarga.</summary>
+        public float nitroTime;
+        /// <summary>Maior aceleração da puxada (g).</summary>
+        public float peakAccelG;
         public bool wheelSpinning;
-        /// <summary>Frente levantando (empinada) — a câmera traseira usa para o balanço da carroceria.</summary>
+        /// <summary>Frente levantando (empinada) — a câmera usa para empinar a carroceria.</summary>
         public bool frontLifting;
         public bool parachuteDeployed;
         public FailureType failure;
         public float failureDistanceM;
+        /// <summary>Que quebra cada tipo de abuso causa neste carro (componente mais fraco; vem do VehicleSpec).</summary>
+        public FailureType torqueFailure = FailureType.BielaQuebrada;
+        public FailureType boostFailure = FailureType.JuntaQueimada;
+        public FailureType gearboxFailure = FailureType.CambioQuebrado;
+        public FailureType overRevFailure = FailureType.ValvulaFlutuou;
 
         // ---- cronometragem (todos os tempos abaixo já são ET: contados a partir do rollout)
         public float targetDistanceM;
@@ -245,8 +479,10 @@ namespace RachaBrasil.Physics
         /// <summary>Tempo da largada do piloto até a chegada (ET + rollout). Somado à reação, decide quem ganhou.</summary>
         public float finishTimeFromLaunch = -1f;
         public float time60ft = -1f;
+        public float time100 = -1f;
         public float time201 = -1f;
         public float speed201Ms;
+        public float time300 = -1f;
         public float time402 = -1f;
         public float speed402Ms;
         public float finishTime = -1f;
@@ -263,6 +499,31 @@ namespace RachaBrasil.Physics
         public float hazardKnock;
         public float hazardBoost;
         public float hazardFuel;
+        public float hazardTurbo;
+        /// <summary>Falta de óleo: cárter que não segura o óleo na largada ou bomba cavitando.</summary>
+        public float hazardOil;
+
+        // ---- sintomas antes da quebra (0 = nenhum, 1 = aviso, 2 = crítico)
+        public int symptomLevel;
+        public FailureType symptomCause;
+
+        /// <summary>Quanto do limiar sorteado do motor já foi consumido (0..1). Zero em previsões.</summary>
+        public float EngineDistress
+        {
+            get { return engineFailThreshold < float.MaxValue ? Mathf.Clamp01(engineHazard / engineFailThreshold) : 0f; }
+        }
+
+        /// <summary>Quanto do limiar sorteado do câmbio já foi consumido (0..1). Zero em previsões.</summary>
+        public float GearboxDistress
+        {
+            get { return gearboxFailThreshold < float.MaxValue ? Mathf.Clamp01(gearboxHazard / gearboxFailThreshold) : 0f; }
+        }
+
+        /// <summary>O pior dos dois: o que o painel mostra como "saúde" durante a puxada.</summary>
+        public float Distress
+        {
+            get { return Mathf.Max(EngineDistress, GearboxDistress); }
+        }
 
         // ---- telemetria (desgaste e diagnóstico)
         public float maxBoostBar;
@@ -274,6 +535,13 @@ namespace RachaBrasil.Physics
         public float maxSpeedMs;
         public float limiterTime;
         public float knockTime;
+        /// <summary>Detonação acumulada com o pé no fundo: ∫ índice de detonação dt (grau·s).</summary>
+        public float knockDegTime;
+        /// <summary>
+        /// Maior índice de detonação da puxada com o pé no fundo (graus além do limite; negativo = folga).
+        /// <see cref="float.MinValue"/> se o pé não foi ao fundo.
+        /// </summary>
+        public float maxKnockDeg = float.MinValue;
         public float leanTime;
         public float spinTime;
         public float spinTimeLowGears;
@@ -316,8 +584,10 @@ namespace RachaBrasil.Physics
         /// <summary>Velocidade na linha de chegada (km/h).</summary>
         public float trapSpeedKmh;
         public float time60ft = -1f;
+        public float time100 = -1f;
         public float time201 = -1f;
         public float speed201Kmh;
+        public float time300 = -1f;
         public float reactionTimeSec;
         /// <summary>Tempo da largada do piloto até a chegada (ET + rollout). -1 se DNF.</summary>
         public float timeFromLaunch = -1f;
@@ -366,6 +636,9 @@ namespace RachaBrasil.Physics
         public float knockRisk;
         public float overBoostRisk;
         public float fuelRisk;
+        public float turboRisk;
+        /// <summary>Falta de óleo (cárter que não segura o óleo na largada).</summary>
+        public float oilRisk;
         public FailureType mostLikelyFailure;
         public float peakEngineStress;
         public float peakGearboxStress;
@@ -408,7 +681,30 @@ namespace RachaBrasil.Physics
         PecaGasta = 16,
         RiscoCombustivel = 17,
         ParaquedasObrigatorio = 18,
-        CorteBaixo = 19
+        CorteBaixo = 19,
+        MisturaPobreNoMapa = 20,
+        MisturaRicaNoMapa = 21,
+        PontoAtrasadoNoMapa = 22,
+        EmbreagemPatinando = 23,
+        EmbreagemSemAcerto = 24,
+        /// <summary>O acerto automático não achou acerto com margem de segurança: uma peça não deixa.</summary>
+        AcertoSemMargem = 25,
+        /// <summary>Detonação leve (dentro da faixa): não quebra, mas gasta o miolo.</summary>
+        DetonacaoLeve = 26,
+        /// <summary>A ignição não acende a carga (pressão + nitro): o motor falha em cima.</summary>
+        FalhaDeIgnicao = 27,
+        /// <summary>O óleo foge do pescador na largada (cárter) ou o cárter seco está sem bomba de estágios.</summary>
+        FaltaDeOleo = 28,
+        /// <summary>O tempo previsto exige gaiola na pista oficial e o carro não tem.</summary>
+        GaiolaObrigatoria = 29,
+        /// <summary>Abaixo do peso mínimo da categoria.</summary>
+        AbaixoDoPesoMinimo = 30,
+        /// <summary>Muita potência por peso sem gaiola: o monobloco torce e perde tração.</summary>
+        MonoblocoTorcendo = 31,
+        /// <summary>Anti-squat do four-link longe do ideal da pista.</summary>
+        AntiSquatErrado = 32,
+        /// <summary>Wastegate pequena para a turbina (ou turbina grande sem wastegate externa): a pressão sobe acima do pedido.</summary>
+        WastegatePequena = 33
     }
 
     /// <summary>Um aviso do diagnóstico, pronto para a UI da oficina.</summary>

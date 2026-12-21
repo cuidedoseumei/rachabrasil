@@ -27,56 +27,47 @@ namespace RachaBrasil.BalanceSim
             if (args.Length > 0 && args[0] == "scen") { Scenarios(); return 0; }
             if (args.Length > 0 && args[0] == "catalog") { Catalog(); return 0; }
             if (args.Length > 0 && args[0] == "career") { Career(); return 0; }
+            if (args.Length > 0 && args[0] == "limites") { Limites(); return 0; }
+            if (args.Length > 0 && args[0] == "teto") { Teto.Run(db, args); return 0; }
+            if (args.Length > 0 && args[0] == "lista-pecas") { ListaPecas.Run(db, args); return 0; }
+            if (args.Length > 0 && args[0] == "ganho") { Ganho.Run(db, args); return 0; }
+            if (args.Length > 0 && args[0] == "pecas") { Pecas.Run(db, args); return 0; }
+            if (args.Length > 0 && args[0] == "pecas-auto") { Pecas.Auto(db, args); return 0; }
+            if (args.Length > 0 && args[0] == "pecas-extra") { Pecas.Extra(db, args); return 0; }
+            if (args.Length > 0 && args[0] == "etapas") { Etapas.Run(db, args); return 0; }
+            if (args.Length > 0 && args[0] == "preparacoes") { Preparacoes.Run(db, args); return 0; }
+            if (args.Length > 0 && args[0] == "categorias") { Categorias.Run(db, args); return 0; }
+            if (args.Length > 0 && args[0] == "grip") { Grip(); return 0; }
+            if (args.Length > 0 && args[0] == "launch") { Launch(); return 0; }
             StockTable();
             return 0;
         }
 
+        /// <summary>Limite do miolo original de cada motor, por litro^0,6, e o que cada nível forjado aguenta.</summary>
+        private static void Limites()
+        {
+            foreach (CarData car in db.cars)
+            {
+                CarBuild b = CarBuild.CreateStock(car, db);
+                float l = EngineAssembly.Of(b).displacementCc / 1000f;
+                float lim = car.engine.stockInternalsTorqueLimitKgfm;
+                VehicleSpec spec = CarPhysicsCalculator.BuildSpec(b, db.GetTrack("velopark"));
+                Console.WriteLine(car.id.PadRight(26) + " L " + l.ToString("F2") + " turbo " + (car.engine.factoryBoostBar > 0f ? "S" : "-")
+                    + " lim " + lim.ToString("F0") + " porL06 " + (lim / (float)Math.Pow(l, 0.6)).ToString("F1")
+                    + " stockTq " + spec.dynoPeakTorqueKgfm.ToString("F0") + " safeBar " + car.engine.stockSafeBoostBar.ToString("F2") + " fab " + car.engine.factoryBoostBar.ToString("F2"));
+            }
+            foreach (PartSlot slot in new[] { PartSlot.Pistoes, PartSlot.Bielas, PartSlot.Virabrequim, PartSlot.Bloco, PartSlot.Junta, PartSlot.Cabecote })
+                foreach (PartData p in db.GetParts(slot))
+                    Console.WriteLine("  " + slot + " " + p.id.PadRight(30) + " t" + p.tier + " tq " + p.torqueCapacityMult + " boost " + p.boostToleranceMult + " floor1L " + p.torqueFloorKgfmAtOneLiter + " R$" + p.basePriceBRL);
+        }
+
         /// <summary>
-        /// Carreira: para cada prova, o tempo do adversário (reação + pista, com a habilidade dele) e o
-        /// tempo de um jogador razoável (habilidade 0,8) com os carros e preparos esperados no degrau.
+        /// O modo antigo da carreira (níveis com chefe, aposta e rivais fixos) saiu com a carreira de 6
+        /// níveis × 8 etapas, em que o rival é montado para o tempo do jogador (RivalMatcher).
         /// </summary>
         private static void Career()
         {
-            var events = RachaBrasil.Career.CareerEvents.Create(db);
-            foreach (var e in events)
-            {
-                TrackData track = db.GetTrack(e.trackId);
-                Console.WriteLine();
-                Console.WriteLine("[" + e.tier + (e.isBoss ? "*" : " ") + "] " + e.name + " — " + track.displayName + " " + e.distance.ToLabel() +
-                                  " — " + RachaBrasil.Career.BuildPresets.ToLabel(e.eventClass) + " — inscrição " + e.entryFee + " prêmio " + e.prize +
-                                  (e.maxBet > 0 ? " aposta até " + e.maxBet : ""));
-                foreach (var r in e.rivals)
-                {
-                    CarData car = db.GetCar(r.carId);
-                    CarBuild build = RachaBrasil.Career.BuildPresets.Create(db, car, r.prep, e.eventClass, track);
-                    Console.WriteLine("    rival  " + CareerLine(build, track, e.distance, r.skill) + "  " + r.name + " (" +
-                                      RachaBrasil.Career.BuildPresets.ToLabel(r.prep) + ", " + car.Drivetrain.ToLabel() + ")");
-                }
-
-                var preps = new List<RachaBrasil.Career.CarPrep>();
-                switch (e.tier)
-                {
-                    case 1: preps.Add(RachaBrasil.Career.CarPrep.Original); preps.Add(RachaBrasil.Career.CarPrep.Mexido); break;
-                    case 2: preps.Add(RachaBrasil.Career.CarPrep.Mexido); preps.Add(RachaBrasil.Career.CarPrep.AspiradoForte); break;
-                    case 3: preps.Add(RachaBrasil.Career.CarPrep.TurboDeRua); break;
-                    case 4: preps.Add(RachaBrasil.Career.CarPrep.TurboDeRua); preps.Add(RachaBrasil.Career.CarPrep.TurboForte); break;
-                    default: preps.Add(RachaBrasil.Career.CarPrep.TurboForte); preps.Add(RachaBrasil.Career.CarPrep.Bolido); break;
-                }
-
-                foreach (CarData car in db.cars)
-                {
-                    if (car.careerTier > e.tier) continue;
-                    if (track.enforcesCategories && car.Drivetrain == DrivetrainType.AWD) continue;
-                    string line = "    voce   ";
-                    foreach (var prep in preps)
-                    {
-                        CarBuild build = RachaBrasil.Career.BuildPresets.Create(db, car, prep, e.eventClass, track);
-                        line += CareerLine(build, track, e.distance, 0.8f) + " " + RachaBrasil.Career.BuildPresets.ToLabel(prep) + "   ";
-                    }
-
-                    Console.WriteLine(line + car.displayName + " (" + car.Drivetrain.ToLabel() + ")");
-                }
-            }
+            Console.WriteLine("A carreira agora monta o rival para o tempo do jogador (CareerEvents/RivalMatcher): este modo saiu.");
         }
 
         private static string CareerLine(CarBuild build, TrackData track, RaceDistance distance, float skill)
@@ -163,6 +154,125 @@ namespace RachaBrasil.BalanceSim
             }
         }
 
+        /// <summary>
+        /// Pé no fundo (como o jogador agora corre): para carros fracos e fortes, cada pneu com a
+        /// calibragem ideal, 30% abaixo e 30% acima. Mostra 60 pés, ET, final e quanto patinou.
+        /// </summary>
+        private static void Grip()
+        {
+            var cars = new List<KeyValuePair<string, Func<string, CarBuild>>>
+            {
+                new KeyValuePair<string, Func<string, CarBuild>>("Fusqueta original", t => B("fusqueta_1600", t)),
+                new KeyValuePair<string, Func<string, CarBuild>>("Voyageira original", t => B("voyageira_gl", t)),
+                new KeyValuePair<string, Func<string, CarBuild>>("Kadettão original", t => B("kadettao_gsi", t)),
+                new KeyValuePair<string, Func<string, CarBuild>>("Golzera turbo 1,0", t => Golzera(1.0f, t)),
+                new KeyValuePair<string, Func<string, CarBuild>>("Golzera turbo 1,8", t => Golzera(1.8f, t)),
+                new KeyValuePair<string, Func<string, CarBuild>>("Opalão bólido", t => Bolido(t)),
+            };
+            string[] tires = { "pneu_rua", "pneu_radial", "pneu_radial_largo", "pneu_slick" };
+            foreach (string trackId in new[] { "velopark", "reta_011" })
+            {
+                TrackData track = db.GetTrack(trackId);
+                Console.WriteLine();
+                Console.WriteLine("== " + track.displayName + " 201 m, pé no fundo ==");
+                foreach (var entry in cars)
+                {
+                    Console.WriteLine(entry.Key);
+                    foreach (string tire in tires)
+                    {
+                        string line = "   " + tire.PadRight(18);
+                        foreach (float factor in new[] { 0.7f, 1f, 1.3f })
+                        {
+                            CarBuild b = entry.Value(tire);
+                            b.tune.tirePressurePsi *= factor;
+                            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(b, track);
+                            RunResult r = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201,
+                                DriverProfile.Ideal(), RunOptions.Prediction());
+                            RunState st = r.state;
+                            float spin = st.time > 0f ? st.spinTime / Math.Max(0.01f, r.timeFromLaunch) : 0f;
+                            line += string.Format(CultureInfo.InvariantCulture, " | {0,4:F0}psi 60ft {1:F2} ET {2:F2} {3,3:F0}km/h spin {4,3:F0}%",
+                                b.tune.tirePressurePsi, r.time60ft, r.elapsedTime, r.trapSpeedKmh, spin * 100f);
+                        }
+                        Console.WriteLine(line);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Pressão de largada: o mesmo carro com a pressão cheia na largada (só o giro do two-step
+        /// acertado) contra o acerto de largada completo (giro + pressão), em pistas com e sem preparo.
+        /// </summary>
+        private static void Launch()
+        {
+            var cars = new List<KeyValuePair<string, Func<string, CarBuild>>>
+            {
+                new KeyValuePair<string, Func<string, CarBuild>>("Golzera turbo 1,8", t => Golzera(1.8f, t)),
+                new KeyValuePair<string, Func<string, CarBuild>>("Opalão bólido", t => Bolido(t)),
+            };
+            string[] tires = { "pneu_rua", "pneu_radial", "pneu_radial_largo", "pneu_slick" };
+            foreach (string trackId in new[] { "velopark", "reta_011" })
+            {
+                TrackData track = db.GetTrack(trackId);
+                Console.WriteLine();
+                Console.WriteLine("== " + track.displayName + " 201 m ==");
+                foreach (var entry in cars)
+                {
+                    Console.WriteLine(entry.Key);
+                    foreach (string tire in tires)
+                    {
+                        CarBuild full = entry.Value(tire);
+                        VehicleSpec fullSpec = CarPhysicsCalculator.BuildSpec(full, track);
+                        full.tune.twoStepRpm = CarPhysicsCalculator.FindBestLaunchRpm(fullSpec, DriverProfile.Ideal());
+                        RunResult a = Run201(full, track);
+
+                        CarBuild tuned = entry.Value(tire);
+                        var watch = System.Diagnostics.Stopwatch.StartNew();
+                        RachaBrasil.Career.BuildPresets.TuneLaunch(tuned, track);
+                        watch.Stop();
+                        RunResult b = Run201(tuned, track);
+
+                        Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
+                            "   {0,-18} cheia {1:F2} bar @{2,4:F0}: 60ft {3:F2} ET {4:F2} spin {5,3:F0}%  |  largada {6:F2} bar @{7,4:F0}: 60ft {8:F2} ET {9:F2} spin {10,3:F0}%  ({11} ms)",
+                            tire, full.tune.boostBar, full.tune.twoStepRpm, a.time60ft, a.elapsedTime, Spin(a) * 100f,
+                            tuned.tune.EffectiveLaunchBoostBar, tuned.tune.twoStepRpm, b.time60ft, b.elapsedTime, Spin(b) * 100f,
+                            watch.ElapsedMilliseconds));
+                    }
+                }
+            }
+        }
+
+        private static RunResult Run201(CarBuild build, TrackData track)
+        {
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
+            return CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, DriverProfile.Ideal(), RunOptions.Prediction());
+        }
+
+        private static float Spin(RunResult r)
+        {
+            return r.state.spinTime / Math.Max(0.01f, r.timeFromLaunch);
+        }
+
+        private static CarBuild Golzera(float boost, string tire)
+        {
+            CarBuild b = B("golzera_quadrado_ap", "injecao_programavel", "turbina_media", "cambio_forjado", "miolo_forjado", tire);
+            b.fuel = FuelType.Etanol;
+            b.tune.boostBar = boost;
+            b.tune.twoStepRpm = 4500f;
+            return b;
+        }
+
+        private static CarBuild Bolido(string tire)
+        {
+            CarBuild b = B("opalao_4100", "miolo_forjado_pro", "cabecote_competicao", "injecao_programavel_pro",
+                "turbina_grande_roletada", "cambio_engate_rapido", "suspensao_drag", tire);
+            b.fuel = FuelType.Metanol;
+            b.tune.boostBar = 2.5f;
+            b.tune.revLimitRpm = 7500f;
+            b.tune.twoStepRpm = 4500f;
+            return b;
+        }
+
         private static CarBuild B(string carId, params string[] partIds)
         {
             CarBuild b = CarBuild.CreateStock(db.GetCar(carId), db);
@@ -215,10 +325,10 @@ namespace RachaBrasil.BalanceSim
             TrackData reta = db.GetTrack("reta_011");
             TrackData lon = db.GetTrack("londrina");
 
-            Console.WriteLine("\n--- A. Turbina x motor pequeno (Corsinha 1.0, etanol, 1.2 bar, 201 m Velopark)");
+            Console.WriteLine("\n--- A. Turbina x motor pequeno (Chevettão 1.4, etanol, 1.2 bar, 201 m Velopark)");
             foreach (string t in new[] { "turbina_pequena", "turbina_media", "turbina_grande_roletada" })
             {
-                CarBuild b = B("corsinha_wind", "miolo_forjado", "injecao_programavel", t, "pneu_radial");
+                CarBuild b = B("chevettao_tubarao", "miolo_forjado", "injecao_programavel", t, "pneu_radial");
                 b.fuel = FuelType.Etanol; b.tune.boostBar = 1.2f; b.tune.twoStepRpm = 4500;
                 Report(t, b, velo, RaceDistance.M201);
             }
@@ -310,14 +420,14 @@ namespace RachaBrasil.BalanceSim
             {
                 CarBuild b = B("golzera_quadrado_ap", "miolo_forjado_pro", "cabecote_competicao", "injecao_programavel_pro", "turbina_grande_roletada", "cambio_engate_rapido", "suspensao_drag", "pneu_slick");
                 b.fuel = FuelType.Metanol; b.tune.boostBar = 2.8f; b.tune.revLimitRpm = 9000; b.tune.twoStepRpm = 6500;
-                Report("DTS Golzera AP metanol 2.8", b, velo, RaceDistance.M201);
-                Report("DTS Golzera AP metanol 2.8 402", b, velo, RaceDistance.M402, false);
+                Report("DTA Golzera AP metanol 2.8", b, velo, RaceDistance.M201);
+                Report("DTA Golzera AP metanol 2.8 402", b, velo, RaceDistance.M402, false);
             }
             {
                 CarBuild b = B("opalao_4100", "miolo_forjado_pro", "cabecote_competicao", "injecao_programavel_pro", "turbina_grande_roletada", "cambio_engate_rapido", "suspensao_drag", "pneu_slick");
                 b.fuel = FuelType.Metanol; b.tune.boostBar = 2.5f; b.tune.revLimitRpm = 7500; b.tune.twoStepRpm = 4500;
-                Report("TTS Opalao metanol 2.5", b, velo, RaceDistance.M201);
-                Report("TTS Opalao metanol 2.5 402", b, velo, RaceDistance.M402, false);
+                Report("TTA Opalao metanol 2.5", b, velo, RaceDistance.M201);
+                Report("TTA Opalao metanol 2.5 402", b, velo, RaceDistance.M402, false);
             }
             {
                 CarBuild b = B("godzilla_gt_erre", "miolo_forjado", "cabecote_trabalhado", "injecao_programavel_pro", "turbina_grande_roletada", "cambio_forjado", "suspensao_drag", "pneu_slick");

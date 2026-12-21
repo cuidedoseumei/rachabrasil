@@ -13,6 +13,8 @@
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <RootNamespace>RachaBrasil.Tests</RootNamespace>
+    <!-- Os testes exercitam a compra de mentira, que só existe em build de teste. -->
+    <DefineConstants>$(DefineConstants);RB_TEST_BUILD</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Assets/_RachaBrasil/Scripts/Core/**/*.cs" LinkBase="Core" />

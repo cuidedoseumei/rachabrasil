@@ -35,6 +35,22 @@ namespace RachaBrasil.Garage
         public FuelType fuel = FuelType.GasolinaPremium;
         public TuneSetup tune;
 
+        /// <summary>Cor escolhida pelo jogador (id de <see cref="CarPaints"/>); vazio = cor de fábrica.</summary>
+        public string paintId = "";
+
+        /// <summary>Conta-giros de arrancada montado (id de <see cref="CarTachs"/>); vazio = painel de série.</summary>
+        public string tachId = "";
+
+        /// <summary>A cor com que o carro é desenhado: a escolhida ou a de fábrica do modelo.</summary>
+        public Color PaintColor
+        {
+            get
+            {
+                PaintChoice paint = CarPaints.Find(paintId);
+                return paint != null ? paint.color : car.paintColor;
+            }
+        }
+
         private readonly InstalledPart[] parts = new InstalledPart[GameEnumExtensions.PartSlotCount];
 
         public CarBuild(CarData car)
@@ -68,7 +84,7 @@ namespace RachaBrasil.Garage
             return parts[(int)slot];
         }
 
-        /// <summary>Peça do slot, ou null (só a turbina pode estar vazia).</summary>
+        /// <summary>Peça do slot, ou null (só a turbina e o paraquedas podem estar vazios).</summary>
         public PartData GetPart(PartSlot slot)
         {
             InstalledPart installed = parts[(int)slot];
@@ -87,12 +103,105 @@ namespace RachaBrasil.Garage
             get { return GetPart(PartSlot.Turbina) != null; }
         }
 
+        public bool HasParachute
+        {
+            get { return GetPart(PartSlot.Paraquedas) != null; }
+        }
+
         public TireType TireType
         {
             get
             {
                 PartData tire = GetPart(PartSlot.Pneus);
                 return tire != null ? tire.tireType : TireType.Rua;
+            }
+        }
+
+        /// <summary>Câmbio automático montado (conversor de torque no lugar da embreagem)?</summary>
+        public bool IsAutomatic
+        {
+            get
+            {
+                PartData gearbox = GetPart(PartSlot.Cambio);
+                return gearbox != null && gearbox.isAutomatic && gearbox.automaticGearRatios != null &&
+                       gearbox.automaticGearRatios.Length > 0;
+            }
+        }
+
+        /// <summary>Relações de fábrica do câmbio montado: as do carro, ou as do automático.</summary>
+        public float[] StockGearRatios
+        {
+            get { return IsAutomatic ? GetPart(PartSlot.Cambio).automaticGearRatios : car.gearbox.gearRatios; }
+        }
+
+        /// <summary>Número de marchas do câmbio montado.</summary>
+        public int GearCount
+        {
+            get { return StockGearRatios.Length; }
+        }
+
+        /// <summary>
+        /// Diferencial de partida do câmbio montado. No automático, o que deixa a última marcha com a mesma
+        /// relação final da última do câmbio de fábrica (a mesma velocidade máxima).
+        /// </summary>
+        public float StockFinalDrive
+        {
+            get
+            {
+                if (!IsAutomatic) return car.gearbox.finalDrive;
+                float[] stock = car.gearbox.gearRatios;
+                float[] auto = StockGearRatios;
+                float last = stock != null && stock.Length > 0 ? stock[stock.Length - 1] : 1f;
+                float fd = car.gearbox.finalDrive * last / Mathf.Max(0.5f, auto[auto.Length - 1]);
+                return Mathf.Clamp(Mathf.Round(fd * 100f) / 100f, TuningRules.FinalDriveMin, TuningRules.FinalDriveMax);
+            }
+        }
+
+        /// <summary>Peso do carro sem piloto (kg): o de fábrica mais o que as peças põem e tiram.</summary>
+        public float WeightKg
+        {
+            get
+            {
+                float weight = car.chassis.curbWeightKg;
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    PartData part = parts[i] != null ? parts[i].part : null;
+                    if (part == null) continue;
+                    weight += part.weightDeltaKg + part.curbWeightDeltaFraction * car.chassis.curbWeightKg;
+                }
+
+                return weight;
+            }
+        }
+
+        /// <summary>Nível da gaiola (0 = nenhuma, 1 = santo antônio, 2 = 6 pontos, 3 = completa).</summary>
+        public int CageLevel
+        {
+            get
+            {
+                PartData cage = GetPart(PartSlot.Gaiola);
+                return cage != null ? cage.cageLevel : 0;
+            }
+        }
+
+        /// <summary>Kit de nitro montado?</summary>
+        public bool HasNitro
+        {
+            get
+            {
+                PartData nitro = GetPart(PartSlot.Nitro);
+                return nitro != null && nitro.nitroShotCv > 0f;
+            }
+        }
+
+        /// <summary>Tem alguma peça billet montada? (Só vale na Turbo A e no No Prep.)</summary>
+        public bool HasBilletPart
+        {
+            get
+            {
+                for (int i = 0; i < parts.Length; i++)
+                    if (parts[i] != null && parts[i].part != null && parts[i].part.isBillet) return true;
+                return false;
             }
         }
 
@@ -125,6 +234,60 @@ namespace RachaBrasil.Garage
                 return false;
             }
 
+            if (part.slot == PartSlot.Pneus && !TireSizes.Fits(part, car, out reason)) return false;
+
+            // Carburador × injeção (InductionRules).
+            if (!InductionRules.OfferedFor(part, car))
+            {
+                reason = "Este carro saiu de fábrica com injeção: carburador não.";
+                return false;
+            }
+
+            if (car.carbureted && InductionRules.NeedsInjection(part) &&
+                !InductionRules.IsInjected(car, GetPart(PartSlot.Admissao)))
+            {
+                reason = "Carro carburado: monte antes a Conversão para Injeção (em Coletor e borboleta).";
+                return false;
+            }
+
+            if (car.carbureted && part.slot == PartSlot.Admissao && !InductionRules.IsInjectionIntake(part) &&
+                (InductionRules.NeedsInjection(GetPart(PartSlot.Bicos)) || InductionRules.NeedsInjection(GetPart(PartSlot.Modulo))))
+            {
+                reason = "Para voltar ao carburador, tire antes os bicos e a injeção programável.";
+                return false;
+            }
+
+            DrivetrainType drivetrain = car.Drivetrain;
+            if (part.slot == PartSlot.Cambio && part.isAutomatic && drivetrain != DrivetrainType.RWD)
+            {
+                reason = "Os automáticos da loja são de tração traseira (câmbio longitudinal).";
+                return false;
+            }
+
+            if (part.slot == PartSlot.Cardan && part.tier > 0 && drivetrain == DrivetrainType.FWD)
+            {
+                reason = "Carro de tração dianteira não tem cardã.";
+                return false;
+            }
+
+            if (part.slot == PartSlot.PneusDianteiros && part.tier > 0 && drivetrain != DrivetrainType.RWD)
+            {
+                reason = "Só na tração traseira: na dianteira e na integral os pneus da frente também tracionam.";
+                return false;
+            }
+
+            if (part.slot == PartSlot.Alivio && part.IsSpecialOrder && part.curbWeightDeltaFraction >= 0f)
+            {
+                reason = "Escolha pelo menos um painel para aliviar.";
+                return false;
+            }
+
+            if (part.slot == PartSlot.BarrasTracao && part.adjustableAntiSquat && drivetrain == DrivetrainType.FWD)
+            {
+                reason = "O four-link é do eixo traseiro de tração: na dianteira, só as barras de tração.";
+                return false;
+            }
+
             return true;
         }
 
@@ -135,7 +298,16 @@ namespace RachaBrasil.Garage
             if (!CanInstall(part, out reason)) return false;
 
             bool hadTurbo = HasTurbo;
+            bool wasAutomatic = IsAutomatic;
+            int gearsBefore = GearCount;
             parts[(int)part.slot] = new InstalledPart { part = part, condition = Mathf.Clamp01(condition) };
+
+            // Trocou entre manual e automático (ou o número de marchas): as relações e o diferencial voltam aos do câmbio novo.
+            if (part.slot == PartSlot.Cambio && (wasAutomatic != IsAutomatic || gearsBefore != GearCount))
+            {
+                tune.gearRatios = (float[])StockGearRatios.Clone();
+                tune.finalDrive = StockFinalDrive;
+            }
 
             if (part.slot == PartSlot.Turbina && !hadTurbo && tune.boostBar <= 0f)
                 tune.boostBar = part.isFactoryMatchedTurbo ? car.engine.factoryBoostBar : part.wastegateSpringBar;
@@ -146,11 +318,17 @@ namespace RachaBrasil.Garage
             return true;
         }
 
-        /// <summary>Remove a turbina (volta a ser aspirado). Os demais slots não podem ficar vazios.</summary>
+        /// <summary>Remove a turbina (volta a ser aspirado).</summary>
         public void RemoveTurbo()
         {
             parts[(int)PartSlot.Turbina] = null;
             TuningRules.ClampTune(this);
+        }
+
+        /// <summary>Tira o paraquedas. Turbina e paraquedas são os únicos lugares que podem ficar vazios.</summary>
+        public void RemoveParachute()
+        {
+            parts[(int)PartSlot.Paraquedas] = null;
         }
 
         public void SetCondition(PartSlot slot, float condition)
@@ -215,7 +393,9 @@ namespace RachaBrasil.Garage
             {
                 instanceId = instanceId,
                 fuel = fuel,
-                tune = tune.Clone()
+                tune = tune.Clone(),
+                paintId = paintId,
+                tachId = tachId
             };
             for (int i = 0; i < parts.Length; i++)
                 copy.parts[i] = parts[i] != null ? parts[i].Clone() : null;

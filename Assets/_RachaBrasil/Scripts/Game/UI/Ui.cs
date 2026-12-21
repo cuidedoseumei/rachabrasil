@@ -1,25 +1,34 @@
+using System;
 using System.Collections.Generic;
+using RachaBrasil.Audio;
 using UnityEngine;
 
 namespace RachaBrasil.Game
 {
-    /// <summary>Cores dos menus.</summary>
+    /// <summary>
+    /// Cores dos menus, no visual "Noite de racha": azul-noite, vidro escuro, ciano nos destaques
+    /// e dourado na ação principal.
+    /// </summary>
     public static class UiTheme
     {
-        public static readonly Color Background = new Color(0.066f, 0.074f, 0.098f, 1f);
-        public static readonly Color Panel = new Color(0.118f, 0.133f, 0.173f, 1f);
-        public static readonly Color PanelLight = new Color(0.165f, 0.184f, 0.235f, 1f);
-        public static readonly Color PanelDark = new Color(0.086f, 0.098f, 0.129f, 1f);
-        public static readonly Color Line = new Color(1f, 1f, 1f, 0.10f);
-        public static readonly Color Text = new Color(0.95f, 0.96f, 0.98f, 1f);
-        public static readonly Color TextDim = new Color(0.68f, 0.71f, 0.78f, 1f);
-        public static readonly Color TextFaint = new Color(0.46f, 0.49f, 0.56f, 1f);
-        public static readonly Color Yellow = new Color(1f, 0.80f, 0.16f, 1f);
-        public static readonly Color Green = new Color(0.25f, 0.82f, 0.42f, 1f);
-        public static readonly Color Red = new Color(1f, 0.36f, 0.31f, 1f);
-        public static readonly Color Blue = new Color(0.33f, 0.72f, 1f, 1f);
-        public static readonly Color Orange = new Color(1f, 0.58f, 0.18f, 1f);
-        public static readonly Color Dark = new Color(0.07f, 0.07f, 0.09f, 1f);
+        public static readonly Color Background = new Color(0.035f, 0.055f, 0.105f, 1f);
+        public static readonly Color BackgroundDeep = new Color(0.022f, 0.035f, 0.07f, 1f);
+        public static readonly Color Panel = new Color(0.085f, 0.125f, 0.215f, 1f);
+        public static readonly Color PanelLight = new Color(0.145f, 0.215f, 0.355f, 1f);
+        public static readonly Color PanelDark = new Color(0.04f, 0.062f, 0.118f, 1f);
+        /// <summary>Contorno azulado dos vidros e filetes.</summary>
+        public static readonly Color Line = new Color(0.43f, 0.71f, 1f, 0.20f);
+        public static readonly Color Text = new Color(0.93f, 0.96f, 1f, 1f);
+        public static readonly Color TextDim = new Color(0.64f, 0.71f, 0.83f, 1f);
+        public static readonly Color TextFaint = new Color(0.40f, 0.46f, 0.58f, 1f);
+        /// <summary>Dourado da ação principal e dos títulos.</summary>
+        public static readonly Color Yellow = new Color(1f, 0.77f, 0.19f, 1f);
+        public static readonly Color Green = new Color(0.30f, 0.86f, 0.52f, 1f);
+        public static readonly Color Red = new Color(1f, 0.42f, 0.36f, 1f);
+        /// <summary>Ciano dos destaques (seleção, shift light, pressão de turbo).</summary>
+        public static readonly Color Blue = new Color(0.22f, 0.78f, 1f, 1f);
+        public static readonly Color Orange = new Color(1f, 0.55f, 0.22f, 1f);
+        public static readonly Color Dark = new Color(0.10f, 0.07f, 0f, 1f);
 
         /// <summary>Verde, amarelo ou vermelho conforme o valor (1 = bom).</summary>
         public static Color Health(float value01)
@@ -31,6 +40,85 @@ namespace RachaBrasil.Game
         public static Color WithAlpha(Color color, float alpha)
         {
             return new Color(color.r, color.g, color.b, alpha);
+        }
+    }
+
+    /// <summary>
+    /// Fontes dos menus e do HUD, da família Barlow (licença SIL OFL, ver <c>Resources/Fonts/OFL.txt</c>):
+    /// Barlow Semi Condensed nos textos e Barlow Condensed inclinada nos títulos, botões e números
+    /// grandes. A fonte padrão do Unity, no build WebGL, não tem "—", "−" e outros sinais fora do
+    /// Latin-1 e não há fonte do sistema para cair: eles saíam em branco.
+    ///
+    /// A Barlow é mais estreita do que a fonte antiga (medidas de Arial), então o texto é desenhado um
+    /// pouco maior do que o tamanho pedido e continua cabendo nos mesmos retângulos.
+    /// </summary>
+    public static class UiFonts
+    {
+        /// <summary>A partir deste tamanho o texto em negrito usa a fonte de título.</summary>
+        public const int DisplayFromSize = 20;
+        public const float TextScale = 1.08f;
+        public const float DisplayScale = 1.16f;
+
+        private static Font regular;
+        private static Font bold;
+        private static Font display;
+        private static bool loaded;
+
+        public static Font Regular
+        {
+            get { Load(); return regular; }
+        }
+
+        public static Font Bold
+        {
+            get { Load(); return bold; }
+        }
+
+        /// <summary>Condensada e inclinada: títulos, botões, marcha, velocidade, tempos.</summary>
+        public static Font Display
+        {
+            get { Load(); return display; }
+        }
+
+        /// <summary>Põe a fonte no estilo. Com a variante negrito própria, o Unity não precisa engrossar a regular.</summary>
+        public static void Apply(GUIStyle style, bool isBold)
+        {
+            Apply(style, isBold ? Bold : Regular, isBold);
+        }
+
+        public static void ApplyDisplay(GUIStyle style)
+        {
+            Apply(style, Display, true);
+            if (Display == null) style.fontStyle = FontStyle.BoldAndItalic;
+        }
+
+        /// <summary>Tamanho real de desenho para um tamanho pedido.</summary>
+        public static int Scaled(int size, bool isDisplay)
+        {
+            return Mathf.Max(1, Mathf.RoundToInt(size * (isDisplay ? DisplayScale : TextScale)));
+        }
+
+        private static void Apply(GUIStyle style, Font font, bool isBold)
+        {
+            if (font == null)
+            {
+                style.fontStyle = isBold ? FontStyle.Bold : FontStyle.Normal;
+                return;
+            }
+
+            style.font = font;
+            style.fontStyle = FontStyle.Normal;
+        }
+
+        private static void Load()
+        {
+            if (loaded) return;
+            loaded = true;
+            regular = Resources.Load<Font>("Fonts/BarlowSemiCondensed-Medium");
+            bold = Resources.Load<Font>("Fonts/BarlowSemiCondensed-SemiBold");
+            display = Resources.Load<Font>("Fonts/BarlowCondensed-BoldItalic");
+            if (regular == null || bold == null || display == null)
+                Debug.LogWarning("[Ui] Fonte Barlow não encontrada em Resources/Fonts; usando a padrão.");
         }
     }
 
@@ -59,11 +147,17 @@ namespace RachaBrasil.Game
     /// </summary>
     public sealed class Ui
     {
-        public const float VirtualHeight = 720f;
+        /// <summary>Altura da tela virtual: 720 no computador, menos no celular (ver <see cref="UiScale"/>).</summary>
+        public static float VirtualHeight
+        {
+            get { return UiScale.Height; }
+        }
 
         private const float DragThreshold = 10f;
         private const float RepeatDelay = 0.38f;
         private const float RepeatInterval = 0.07f;
+        /// <summary>Arredondamento dos retângulos soltos (<see cref="Box"/>).</summary>
+        private const float BoxRadius = 5f;
 
         private struct Scope
         {
@@ -78,7 +172,7 @@ namespace RachaBrasil.Game
         private readonly GUIContent content = new GUIContent();
         private GUIStyle boldStyle;
         private GUIStyle regularStyle;
-        private Texture2D pixel;
+        private GUIStyle displayStyle;
         private Matrix4x4 savedMatrix;
         private float scale = 1f;
 
@@ -111,6 +205,12 @@ namespace RachaBrasil.Game
 
         /// <summary>Falso = só desenha (tela por baixo de um diálogo).</summary>
         public bool Enabled { get; set; }
+
+        /// <summary>Quem toca os sons dos controles (clique, confirmar, chave...). Pode ficar nulo.</summary>
+        public Action<Sfx> Sound { get; set; }
+
+        /// <summary>Som do próximo botão clicado, no lugar do normal (ex.: o "voltar"). Vale até ser anulado.</summary>
+        public Sfx? ClickSound { get; set; }
 
         public float Now
         {
@@ -202,6 +302,9 @@ namespace RachaBrasil.Game
         //  PONTEIRO
         // =====================================================================
 
+        /// <summary>Canto da área atual (muda dentro de uma rolagem): soma para levar um retângulo local à tela.</summary>
+        public Vector2 Origin { get { return origin; } }
+
         public bool Hover(Rect rect)
         {
             return Enabled && available && clip.Contains(pointerPos) && rect.Contains(pointerPos - origin);
@@ -211,6 +314,16 @@ namespace RachaBrasil.Game
         public bool Pressing(Rect rect)
         {
             return Enabled && held && !dragged && clip.Contains(pressPos) && rect.Contains(pressPos - origin) && Hover(rect);
+        }
+
+        /// <summary>
+        /// O ponteiro está apertado e o aperto começou dentro do retângulo (para arrastar um cursor).
+        /// <paramref name="position"/> é onde o ponteiro está agora, nas coordenadas do retângulo.
+        /// </summary>
+        public bool Holding(Rect rect, out Vector2 position)
+        {
+            position = pointerPos - origin;
+            return Enabled && available && held && clip.Contains(pressPos) && rect.Contains(pressPos - origin);
         }
 
         /// <summary>Clique completo (apertou e soltou dentro, sem arrastar). Gasta o clique.</summary>
@@ -233,51 +346,111 @@ namespace RachaBrasil.Game
         //  DESENHO
         // =====================================================================
 
+        /// <summary>
+        /// Retângulo de cor. Sai com os cantos levemente arredondados; faixas finas (filetes, tarjas)
+        /// e faixas da largura da tela saem retas.
+        /// </summary>
         public void Box(Rect rect, Color color)
         {
             if (rect.width <= 0f || rect.height <= 0f || color.a <= 0f) return;
-            Color previous = GUI.color;
-            GUI.color = color;
-            GUI.DrawTexture(rect, pixel);
-            GUI.color = previous;
+            float small = Mathf.Min(rect.width, rect.height);
+            if (small < 6f || rect.width >= Width - 2f) UiSkin.Flat(rect, color);
+            else UiSkin.Fill(rect, color, Mathf.Min(BoxRadius, small * 0.5f));
+        }
+
+        /// <summary>Retângulo de cantos retos, qualquer que seja o tamanho.</summary>
+        public void Flat(Rect rect, Color color)
+        {
+            UiSkin.Flat(rect, color);
         }
 
         public void Outline(Rect rect, Color color, float thickness = 2f)
         {
-            Box(new Rect(rect.x, rect.y, rect.width, thickness), color);
-            Box(new Rect(rect.x, rect.yMax - thickness, rect.width, thickness), color);
-            Box(new Rect(rect.x, rect.y + thickness, thickness, rect.height - thickness * 2f), color);
-            Box(new Rect(rect.xMax - thickness, rect.y + thickness, thickness, rect.height - thickness * 2f), color);
+            float small = Mathf.Min(rect.width, rect.height);
+            UiSkin.Stroke(rect, color, thickness, small < 12f ? 0f : Mathf.Min(BoxRadius, small * 0.5f));
         }
 
-        /// <summary>Fundo padrão de um bloco da tela.</summary>
+        /// <summary>Fundo padrão de um bloco da tela: vidro escuro com contorno azulado.</summary>
         public void Panel(Rect rect)
         {
-            Box(rect, UiTheme.Panel);
-            Box(new Rect(rect.x, rect.y, rect.width, 2f), UiTheme.Line);
+            UiSkin.Glow(new Rect(rect.x, rect.y + 3f, rect.width, rect.height), new Color(0f, 0f, 0f, 0.35f), 12f);
+            UiSkin.Gradient(rect, new Color(0.105f, 0.155f, 0.265f, 1f), new Color(0.055f, 0.085f, 0.155f, 1f), UiSkin.Radius);
+            UiSkin.Stroke(rect, UiTheme.Line, 1f, UiSkin.Radius);
+            UiSkin.Flat(new Rect(rect.x + UiSkin.Radius, rect.y + 1f, rect.width - UiSkin.Radius * 2f, 1f), new Color(1f, 1f, 1f, 0.08f));
         }
 
         /// <summary>Bloco com faixa de título. Devolve a área de dentro.</summary>
         public Rect Panel(Rect rect, string title)
         {
             Panel(rect);
-            Box(new Rect(rect.x, rect.y, rect.width, 34f), UiTheme.PanelDark);
-            Box(new Rect(rect.x, rect.y, 4f, 34f), UiTheme.Yellow);
-            Label(new Rect(rect.x + 14f, rect.y, rect.width - 20f, 34f), title, 15, UiTheme.Yellow);
+            UiSkin.Fill(new Rect(rect.x + 12f, rect.y + 10f, 4f, 16f), UiTheme.Blue, 2f);
+            Label(new Rect(rect.x + 24f, rect.y + 1f, rect.width - 34f, 34f), title, 16, UiTheme.Yellow, TextAnchor.MiddleLeft, true, true);
+            UiSkin.Flat(new Rect(rect.x + 12f, rect.y + 35f, rect.width - 24f, 1f), UiTheme.Line);
             return new Rect(rect.x + 12f, rect.y + 44f, rect.width - 24f, rect.height - 54f);
         }
 
+        /// <summary>
+        /// Caixa de mensagem (diálogos e avisos por cima da tela): vidro mais claro, canto mais
+        /// redondo, sombra e um halo azulado.
+        /// </summary>
+        public void Window(Rect rect)
+        {
+            const float radius = 16f;
+            UiSkin.Glow(new Rect(rect.x, rect.y + 8f, rect.width, rect.height), new Color(0f, 0f, 0f, 0.7f), 22f);
+            UiSkin.Glow(rect, UiTheme.WithAlpha(UiTheme.Blue, 0.22f), 16f);
+            UiSkin.Gradient(rect, new Color(0.125f, 0.19f, 0.32f, 1f), new Color(0.05f, 0.078f, 0.145f, 1f), radius);
+            UiSkin.Stroke(rect, UiTheme.WithAlpha(UiTheme.Blue, 0.38f), 1f, radius);
+            UiSkin.Flat(new Rect(rect.x + radius, rect.y + 1f, rect.width - radius * 2f, 1f), new Color(1f, 1f, 1f, 0.14f));
+        }
+
+        /// <summary>
+        /// Escreve um texto. Em negrito a partir de <see cref="UiFonts.DisplayFromSize"/> (ou com
+        /// <paramref name="display"/>) usa a fonte de título, condensada e inclinada.
+        /// </summary>
         public void Label(Rect rect, string text, int size, Color color, TextAnchor anchor = TextAnchor.MiddleLeft,
-            bool bold = true)
+            bool bold = true, bool display = false)
         {
             if (string.IsNullOrEmpty(text)) return;
-            GUIStyle style = bold ? boldStyle : regularStyle;
-            style.fontSize = size;
+            GUIStyle style = StyleFor(size, bold, display);
             style.alignment = anchor;
             Color previous = GUI.color;
             GUI.color = color;
             GUI.Label(rect, text, style);
             GUI.color = previous;
+        }
+
+        /// <summary>
+        /// Texto que tem de caber numa linha só (nome de peça, de prova, de piloto): se passar da largura a
+        /// letra diminui até 75% e, se ainda assim não couber, o fim vira reticências. Sem isso o texto
+        /// quebrava em duas linhas e caía por cima da linha de baixo em janela estreita.
+        /// </summary>
+        public void LabelLine(Rect rect, string text, int size, Color color, TextAnchor anchor = TextAnchor.MiddleLeft,
+            bool bold = true, bool display = false)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            int min = Mathf.Max(9, Mathf.CeilToInt(size * 0.75f));
+            while (size > min && TextWidth(text, size, bold, display) > rect.width) size--;
+            if (TextWidth(text, size, bold, display) > rect.width)
+            {
+                int keep = text.Length - 1;
+                while (keep > 1 && TextWidth(text.Substring(0, keep).TrimEnd() + "…", size, bold, display) > rect.width) keep--;
+                text = text.Substring(0, keep).TrimEnd() + "…";
+            }
+
+            GUIStyle style = StyleFor(size, bold, display);
+            bool wrap = style.wordWrap;
+            style.wordWrap = false;
+            Label(rect, text, size, color, anchor, bold, display);
+            style.wordWrap = wrap;
+        }
+
+        private GUIStyle StyleFor(int size, bool bold, bool display)
+        {
+            EnsureStyles();
+            bool isDisplay = display || (bold && size >= UiFonts.DisplayFromSize);
+            GUIStyle style = isDisplay ? displayStyle : (bold ? boldStyle : regularStyle);
+            style.fontSize = UiFonts.Scaled(size, isDisplay);
+            return style;
         }
 
         /// <summary>Texto com sombra, para ficar legível por cima da pista.</summary>
@@ -288,15 +461,56 @@ namespace RachaBrasil.Game
             Label(rect, text, size, color, anchor);
         }
 
+        /// <summary>
+        /// Texto com marcação de cor do IMGUI (&lt;color=#rrggbbaa&gt;...&lt;/color&gt;). As cores vêm das
+        /// marcas; o texto sem marca sai em <paramref name="color"/>.
+        /// </summary>
+        public void RichLabel(Rect rect, string text, int size, Color color, TextAnchor anchor = TextAnchor.UpperLeft, bool bold = true)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            GUIStyle style = StyleFor(size, bold, false);
+            bool rich = style.richText;
+            style.richText = true;
+            style.alignment = anchor;
+            Color previousColor = GUI.color;
+            Color previousText = style.normal.textColor;
+            GUI.color = Color.white;
+            style.normal.textColor = color;
+            GUI.Label(rect, text, style);
+            style.normal.textColor = previousText;
+            GUI.color = previousColor;
+            style.richText = rich;
+        }
+
+        /// <summary>Altura de um texto com marcação de cor (as marcas não contam como letras).</summary>
+        public float RichTextHeight(string text, int size, float width, bool bold = true)
+        {
+            if (string.IsNullOrEmpty(text)) return 0f;
+            GUIStyle style = StyleFor(size, bold, false);
+            bool rich = style.richText;
+            style.richText = true;
+            content.text = text;
+            float height = style.CalcHeight(content, width);
+            style.richText = rich;
+            return height;
+        }
+
         /// <summary>Altura que o texto ocupa quebrando as linhas nessa largura.</summary>
         public float TextHeight(string text, int size, float width, bool bold = true)
         {
             if (string.IsNullOrEmpty(text)) return 0f;
-            EnsureStyles();
-            GUIStyle style = bold ? boldStyle : regularStyle;
-            style.fontSize = size;
+            GUIStyle style = StyleFor(size, bold, false);
             content.text = text;
             return style.CalcHeight(content, width);
+        }
+
+        /// <summary>Largura do texto numa linha só.</summary>
+        public float TextWidth(string text, int size, bool bold = true, bool display = false)
+        {
+            if (string.IsNullOrEmpty(text)) return 0f;
+            GUIStyle style = StyleFor(size, bold, display);
+            content.text = text;
+            return style.CalcSize(content).x;
         }
 
         /// <summary>Escreve um parágrafo a partir de <paramref name="y"/> e avança o <paramref name="y"/>.</summary>
@@ -334,23 +548,36 @@ namespace RachaBrasil.Game
             GUI.DrawTextureWithTexCoords(rect, texture, uv);
         }
 
-        /// <summary>Barra de progresso/condição.</summary>
+        /// <summary>Barra de progresso/condição: trilho escuro arredondado e enchimento em degradê.</summary>
         public void Bar(Rect rect, float value01, Color fill)
         {
-            Box(rect, UiTheme.PanelDark);
-            Box(new Rect(rect.x, rect.y, rect.width * Mathf.Clamp01(value01), rect.height), fill);
+            float radius = rect.height * 0.5f;
+            UiSkin.Fill(rect, new Color(0.02f, 0.035f, 0.07f, 1f), radius);
+            float width = rect.width * Mathf.Clamp01(value01);
+            if (width <= 0.5f) return;
+            width = Mathf.Max(width, Mathf.Min(rect.height, rect.width));
+            UiSkin.Gradient(new Rect(rect.x, rect.y, width, rect.height), fill,
+                new Color(fill.r * 0.68f, fill.g * 0.68f, fill.b * 0.68f, fill.a), radius);
         }
 
         // =====================================================================
         //  CONTROLES
         // =====================================================================
 
-        public bool Button(Rect rect, string text, ButtonKind kind = ButtonKind.Normal, bool enabled = true, int fontSize = 17)
+        public bool Button(Rect rect, string text, ButtonKind kind = ButtonKind.Normal, bool enabled = true, int fontSize = 17,
+            UiIcon icon = UiIcon.None)
         {
             bool hover = enabled && Hover(rect);
             bool down = enabled && Pressing(rect);
-            DrawButton(rect, text, kind, enabled, hover, down, fontSize);
-            return enabled && Clicked(rect);
+            DrawButton(rect, text, kind, enabled, hover, down, fontSize, icon);
+            if (!enabled || !Clicked(rect)) return false;
+            Emit(ClickSound ?? (kind == ButtonKind.Primary || kind == ButtonKind.Success ? Sfx.UiConfirm : Sfx.UiClick));
+            return true;
+        }
+
+        private void Emit(Sfx sound)
+        {
+            if (Sound != null) Sound(sound);
         }
 
         /// <summary>Botão que repete enquanto fica apertado (os − e + dos acertos).</summary>
@@ -360,82 +587,170 @@ namespace RachaBrasil.Game
             bool down = enabled && Pressing(rect);
             DrawButton(rect, text, ButtonKind.Normal, enabled, hover, down, 20);
             if (!enabled || !hover) return false;
-            if (pressed) return true;
-            if (down && Now >= repeatAt)
-            {
-                repeatAt = Now + RepeatInterval;
-                return true;
-            }
-
-            return false;
+            if (!pressed && !(down && Now >= repeatAt)) return false;
+            if (!pressed) repeatAt = Now + RepeatInterval;
+            Emit(Sfx.UiClick);
+            return true;
         }
 
-        private void DrawButton(Rect rect, string text, ButtonKind kind, bool enabled, bool hover, bool down, int fontSize)
+        /// <summary>Desenha um ícone (ver <see cref="UiIcons"/>) pintado com a cor dada.</summary>
+        public void Icon(Rect rect, UiIcon icon, Color color)
         {
-            Color back;
+            Image(rect, UiIcons.Get(icon), color);
+        }
+
+        /// <summary>Cor do texto de um botão desse tipo (para quem desenha o conteúdo por conta própria).</summary>
+        public static Color ButtonTextColor(ButtonKind kind)
+        {
+            return kind == ButtonKind.Primary ? UiTheme.Dark : UiTheme.Text;
+        }
+
+        private void DrawButton(Rect rect, string text, ButtonKind kind, bool enabled, bool hover, bool down, int fontSize,
+            UiIcon icon = UiIcon.None)
+        {
+            Color top;
+            Color bottom;
+            Color edge;
+            Color lip = new Color(0f, 0f, 0f, 0.42f);
             Color fore = UiTheme.Text;
+            Color glow = UiTheme.Blue;
             switch (kind)
             {
                 case ButtonKind.Primary:
-                    back = UiTheme.Yellow;
+                    top = new Color(1f, 0.88f, 0.48f, 1f);
+                    bottom = new Color(0.95f, 0.62f, 0.02f, 1f);
+                    edge = new Color(1f, 0.95f, 0.75f, 0.55f);
+                    lip = new Color(0.50f, 0.30f, 0f, 1f);
                     fore = UiTheme.Dark;
+                    glow = UiTheme.Yellow;
                     break;
                 case ButtonKind.Danger:
-                    back = new Color(0.62f, 0.17f, 0.15f, 1f);
+                    top = new Color(0.98f, 0.40f, 0.34f, 1f);
+                    bottom = new Color(0.72f, 0.14f, 0.11f, 1f);
+                    edge = new Color(1f, 0.75f, 0.70f, 0.35f);
+                    lip = new Color(0.36f, 0.06f, 0.04f, 1f);
+                    glow = UiTheme.Red;
                     break;
                 case ButtonKind.Success:
-                    back = new Color(0.13f, 0.50f, 0.26f, 1f);
+                    top = new Color(0.22f, 0.80f, 0.47f, 1f);
+                    bottom = new Color(0.06f, 0.52f, 0.27f, 1f);
+                    edge = new Color(0.75f, 1f, 0.85f, 0.35f);
+                    lip = new Color(0.03f, 0.28f, 0.14f, 1f);
+                    glow = UiTheme.Green;
                     break;
                 case ButtonKind.Quiet:
-                    back = new Color(1f, 1f, 1f, 0.05f);
+                    top = new Color(1f, 1f, 1f, 0.06f);
+                    bottom = new Color(1f, 1f, 1f, 0.02f);
+                    edge = new Color(0.63f, 0.78f, 1f, 0.36f);
+                    lip = Color.clear;
                     break;
                 case ButtonKind.Selected:
-                    back = new Color(0.20f, 0.36f, 0.56f, 1f);
+                    top = new Color(0.13f, 0.42f, 0.62f, 1f);
+                    bottom = new Color(0.07f, 0.17f, 0.30f, 1f);
+                    edge = UiTheme.WithAlpha(UiTheme.Blue, 0.75f);
                     break;
                 default:
-                    back = UiTheme.PanelLight;
+                    top = new Color(0.175f, 0.265f, 0.44f, 1f);
+                    bottom = new Color(0.09f, 0.135f, 0.24f, 1f);
+                    edge = new Color(0.43f, 0.71f, 1f, 0.28f);
                     break;
             }
 
             if (!enabled)
             {
-                back = new Color(back.r * 0.45f + 0.06f, back.g * 0.45f + 0.06f, back.b * 0.45f + 0.07f, kind == ButtonKind.Quiet ? 0.04f : 1f);
-                fore = kind == ButtonKind.Primary ? new Color(0.25f, 0.22f, 0.12f, 1f) : UiTheme.TextFaint;
+                top = bottom = kind == ButtonKind.Quiet ? new Color(1f, 1f, 1f, 0.02f) : new Color(0.085f, 0.115f, 0.185f, 1f);
+                edge = new Color(1f, 1f, 1f, 0.06f);
+                lip = Color.clear;
+                fore = kind == ButtonKind.Primary ? new Color(0.50f, 0.46f, 0.36f, 1f) : UiTheme.TextFaint;
             }
             else if (down)
             {
-                back = new Color(back.r * 0.75f, back.g * 0.75f, back.b * 0.75f, Mathf.Max(back.a, 0.2f));
+                top = Shade(top, 0.80f);
+                bottom = Shade(bottom, 0.80f);
             }
             else if (hover)
             {
-                back = new Color(Mathf.Min(1f, back.r * 1.18f + 0.03f), Mathf.Min(1f, back.g * 1.18f + 0.03f),
-                    Mathf.Min(1f, back.b * 1.18f + 0.03f), Mathf.Max(back.a, 0.14f));
+                top = Shade(top, 1.14f);
+                bottom = Shade(bottom, 1.14f);
             }
 
-            Box(rect, back);
-            if (kind == ButtonKind.Quiet) Outline(rect, UiTheme.Line, 1f);
-            else if (kind == ButtonKind.Selected) Box(new Rect(rect.x, rect.yMax - 3f, rect.width, 3f), UiTheme.Blue);
-            else Box(new Rect(rect.x, rect.yMax - 3f, rect.width, 3f), new Color(0f, 0f, 0f, 0.22f));
+            // A face fica um pouco acima da "base" escura; apertado, desce e encosta nela.
+            float depth = lip.a <= 0f ? 0f : (rect.height >= 34f ? 3f : 2f);
+            float push = down ? depth - 1f : 0f;
+            float radius = Mathf.Min(UiSkin.Radius, rect.height * 0.5f);
+            var face = new Rect(rect.x, rect.y + push, rect.width, rect.height - depth);
 
-            float push = down ? 1f : 0f;
-            Label(new Rect(rect.x + 4f, rect.y + push, rect.width - 8f, rect.height - 2f), text, fontSize, fore, TextAnchor.MiddleCenter);
+            if (enabled && (hover || kind == ButtonKind.Primary) && !down)
+                UiSkin.Glow(face, UiTheme.WithAlpha(glow, hover ? 0.42f : 0.26f), 12f);
+            if (depth > 0f) UiSkin.Fill(new Rect(rect.x, rect.y + depth, rect.width, rect.height - depth), lip, radius);
+            UiSkin.Gradient(face, top, bottom, radius);
+            UiSkin.Stroke(face, edge, 1f, radius);
+            if (kind == ButtonKind.Selected && enabled)
+                UiSkin.Fill(new Rect(face.x + radius, face.yMax - 3f, face.width - radius * 2f, 3f), UiTheme.Blue, 1.5f);
+            else if (enabled && kind != ButtonKind.Quiet)
+                UiSkin.Flat(new Rect(face.x + radius, face.y + 1f, face.width - radius * 2f, 1f), new Color(1f, 1f, 1f, 0.22f));
+
+            if (icon == UiIcon.None)
+            {
+                Label(new Rect(face.x + 4f, face.y, face.width - 8f, face.height), text, fontSize, fore, TextAnchor.MiddleCenter, true, true);
+                return;
+            }
+
+            // Ícone à esquerda do texto, os dois centrados juntos; sem texto (ou sem espaço), só o ícone.
+            float size = Mathf.Min(face.height - 10f, Mathf.Max(18f, fontSize * 1.45f));
+            float textWidth = string.IsNullOrEmpty(text) ? 0f : TextWidth(text, fontSize, true, true);
+            const float gap = 8f;
+            if (textWidth <= 0f || size + gap + textWidth > face.width - 8f)
+            {
+                if (textWidth > 0f && textWidth <= face.width - 8f)
+                {
+                    Label(new Rect(face.x + 4f, face.y, face.width - 8f, face.height), text, fontSize, fore, TextAnchor.MiddleCenter, true, true);
+                    return;
+                }
+
+                Icon(new Rect(face.x + (face.width - size) * 0.5f, face.y + (face.height - size) * 0.5f, size, size), icon, fore);
+                return;
+            }
+
+            float x = face.x + (face.width - (size + gap + textWidth)) * 0.5f;
+            Icon(new Rect(x, face.y + (face.height - size) * 0.5f, size, size), icon, fore);
+            Label(new Rect(x + size + gap, face.y, textWidth + 4f, face.height), text, fontSize, fore, TextAnchor.MiddleLeft, true, true);
+        }
+
+        private static Color Shade(Color color, float factor)
+        {
+            return new Color(Mathf.Min(1f, color.r * factor), Mathf.Min(1f, color.g * factor), Mathf.Min(1f, color.b * factor),
+                factor > 1f ? Mathf.Min(1f, color.a * 1.6f) : color.a);
         }
 
         /// <summary>Linha com rótulo à esquerda e chave liga/desliga à direita. Devolve o novo valor.</summary>
         public bool Toggle(Rect rect, string label, bool value, bool enabled = true)
         {
             bool hover = enabled && Hover(rect);
-            Box(rect, hover ? UiTheme.PanelLight : UiTheme.Panel);
-            Label(new Rect(rect.x + 14f, rect.y, rect.width - 110f, rect.height), label, 16, enabled ? UiTheme.Text : UiTheme.TextFaint);
+            UiSkin.Fill(rect, hover ? UiTheme.PanelLight : UiTheme.Panel, UiSkin.Radius);
+            Label(new Rect(rect.x + 14f, rect.y, rect.width - 130f, rect.height), label, 16, enabled ? UiTheme.Text : UiTheme.TextFaint);
 
-            var track = new Rect(rect.xMax - 84f, rect.y + rect.height * 0.5f - 13f, 70f, 26f);
-            Box(track, value ? new Color(0.13f, 0.50f, 0.26f, 1f) : UiTheme.PanelDark);
-            Box(new Rect(value ? track.xMax - 30f : track.x + 2f, track.y + 2f, 28f, 22f), enabled ? UiTheme.Text : UiTheme.TextFaint);
-            Label(new Rect(value ? track.x : track.x + 30f, track.y, 40f, 26f), value ? "SIM" : "NÃO", 11,
-                value ? UiTheme.Text : UiTheme.TextDim, TextAnchor.MiddleCenter);
+            var track = new Rect(rect.xMax - 72f, rect.y + rect.height * 0.5f - 14f, 58f, 28f);
+            Label(new Rect(track.x - 50f, track.y, 42f, track.height), value ? "SIM" : "NÃO", 11,
+                value && enabled ? UiTheme.Blue : UiTheme.TextFaint, TextAnchor.MiddleRight);
+            if (value && enabled)
+            {
+                UiSkin.Glow(track, UiTheme.WithAlpha(UiTheme.Blue, 0.35f), 10f);
+                UiSkin.Gradient(track, new Color(0.14f, 0.70f, 0.94f, 1f), new Color(0.05f, 0.42f, 0.70f, 1f), 14f);
+            }
+            else
+            {
+                UiSkin.Fill(track, new Color(0.02f, 0.035f, 0.07f, 1f), 14f);
+                UiSkin.Stroke(track, UiTheme.Line, 1f, 14f);
+            }
 
-            if (enabled && Clicked(rect)) return !value;
-            return value;
+            var knob = new Vector2(value ? track.xMax - 14f : track.x + 14f, track.y + 14f);
+            UiSkin.Disc(new Vector2(knob.x, knob.y + 1.5f), 11f, new Color(0f, 0f, 0f, 0.45f));
+            UiSkin.Disc(knob, 11f, enabled ? (value ? Color.white : new Color(0.70f, 0.76f, 0.86f, 1f)) : UiTheme.TextFaint);
+
+            if (!enabled || !Clicked(rect)) return value;
+            Emit(Sfx.UiToggle);
+            return !value;
         }
 
         /// <summary>
@@ -445,10 +760,12 @@ namespace RachaBrasil.Game
         {
             float arrow = Mathf.Min(44f, rect.height + 6f);
             int step = 0;
-            if (Button(new Rect(rect.x, rect.y, arrow, rect.height), "<", ButtonKind.Normal, enabled, 20)) step = -1;
-            if (Button(new Rect(rect.xMax - arrow, rect.y, arrow, rect.height), ">", ButtonKind.Normal, enabled, 20)) step = 1;
+            // O valor fica num trilho escuro que passa por trás das duas setas.
+            UiSkin.Fill(rect, new Color(0.02f, 0.035f, 0.07f, 1f), UiSkin.Radius);
+            UiSkin.Stroke(rect, UiTheme.Line, 1f, UiSkin.Radius);
+            if (Button(new Rect(rect.x, rect.y, arrow, rect.height), "‹", ButtonKind.Normal, enabled, 22)) step = -1;
+            if (Button(new Rect(rect.xMax - arrow, rect.y, arrow, rect.height), "›", ButtonKind.Normal, enabled, 22)) step = 1;
             var middle = new Rect(rect.x + arrow + 2f, rect.y, rect.width - arrow * 2f - 4f, rect.height);
-            Box(middle, UiTheme.PanelDark);
             Label(middle, valueText, fontSize, enabled ? UiTheme.Text : UiTheme.TextFaint, TextAnchor.MiddleCenter);
             return step;
         }
@@ -473,22 +790,30 @@ namespace RachaBrasil.Game
 
             float position = Mathf.Clamp01((value - min) / range);
             var track = new Rect(rect.x, rect.y + rect.height * 0.5f - 4f, rect.width, 8f);
-            Box(track, UiTheme.PanelDark);
-            Box(new Rect(track.x, track.y, track.width * position, track.height),
-                enabled ? UiTheme.WithAlpha(UiTheme.Yellow, 0.75f) : UiTheme.TextFaint);
-            var knobRect = new Rect(rect.x + (rect.width - knob) * position, rect.y, knob, rect.height);
-            Box(knobRect, enabled ? (grabbing ? UiTheme.Yellow : UiTheme.Text) : UiTheme.TextFaint);
+            UiSkin.Fill(track, new Color(0.02f, 0.035f, 0.07f, 1f), 4f);
+            UiSkin.Stroke(track, UiTheme.Line, 1f, 4f);
+            float filled = Mathf.Max(8f, knob * 0.5f + (track.width - knob) * position);
+            UiSkin.Gradient(new Rect(track.x, track.y, filled, track.height),
+                enabled ? UiTheme.Blue : UiTheme.TextFaint, enabled ? new Color(0.06f, 0.45f, 0.75f, 1f) : UiTheme.TextFaint, 4f);
+            var center = new Vector2(rect.x + knob * 0.5f + (rect.width - knob) * position, rect.y + rect.height * 0.5f);
+            float knobRadius = Mathf.Min(knob, rect.height) * 0.5f;
+            if (grabbing) UiSkin.Halo(new Rect(center.x - knobRadius * 2.4f, center.y - knobRadius * 2.4f, knobRadius * 4.8f, knobRadius * 4.8f),
+                UiTheme.WithAlpha(UiTheme.Blue, 0.7f));
+            UiSkin.Disc(new Vector2(center.x, center.y + 1.5f), knobRadius, new Color(0f, 0f, 0f, 0.45f));
+            UiSkin.Disc(center, knobRadius, enabled ? Color.white : UiTheme.TextFaint);
+            if (enabled) UiSkin.Disc(center, knobRadius * 0.42f, grabbing ? UiTheme.Yellow : UiTheme.Blue);
             return value;
         }
 
         /// <summary>Fileira de abas. Devolve o índice escolhido.</summary>
-        public int Tabs(Rect rect, string[] labels, int selected, float gap = 6f)
+        public int Tabs(Rect rect, string[] labels, int selected, float gap = 6f, UiIcon[] icons = null)
         {
             float width = (rect.width - gap * (labels.Length - 1)) / labels.Length;
             for (int i = 0; i < labels.Length; i++)
             {
                 var tab = new Rect(rect.x + i * (width + gap), rect.y, width, rect.height);
-                if (Button(tab, labels[i], i == selected ? ButtonKind.Selected : ButtonKind.Normal, true, 15)) selected = i;
+                if (Button(tab, labels[i], i == selected ? ButtonKind.Selected : ButtonKind.Normal, true, 15,
+                        icons != null && i < icons.Length ? icons[i] : UiIcon.None)) selected = i;
             }
 
             return selected;
@@ -544,8 +869,8 @@ namespace RachaBrasil.Game
                 float total = view.height + scope.maxScroll;
                 float thumb = Mathf.Max(28f, view.height * view.height / total);
                 float y = view.y + (view.height - thumb) * (scope.scroll / scope.maxScroll);
-                Box(new Rect(view.xMax - 5f, view.y, 5f, view.height), new Color(0f, 0f, 0f, 0.25f));
-                Box(new Rect(view.xMax - 5f, y, 5f, thumb), new Color(1f, 1f, 1f, 0.35f));
+                UiSkin.Fill(new Rect(view.xMax - 5f, view.y, 5f, view.height), new Color(0f, 0f, 0f, 0.30f), 2.5f);
+                UiSkin.Fill(new Rect(view.xMax - 5f, y, 5f, thumb), UiTheme.WithAlpha(UiTheme.Blue, 0.65f), 2.5f);
             }
         }
 
@@ -564,18 +889,9 @@ namespace RachaBrasil.Game
 
         private void EnsureStyles()
         {
-            if (pixel == null)
-            {
-                pixel = new Texture2D(1, 1, TextureFormat.RGBA32, false);
-                pixel.SetPixel(0, 0, Color.white);
-                pixel.Apply();
-                pixel.hideFlags = HideFlags.HideAndDontSave;
-            }
-
             if (boldStyle == null)
             {
                 boldStyle = new GUIStyle(GUI.skin.label);
-                boldStyle.fontStyle = FontStyle.Bold;
                 boldStyle.wordWrap = true;
                 boldStyle.richText = false;
                 boldStyle.clipping = TextClipping.Overflow;
@@ -583,14 +899,15 @@ namespace RachaBrasil.Game
                 boldStyle.margin = new RectOffset(0, 0, 0, 0);
 
                 regularStyle = new GUIStyle(boldStyle);
-                regularStyle.fontStyle = FontStyle.Normal;
+                displayStyle = new GUIStyle(boldStyle);
+                UiFonts.Apply(boldStyle, true);
+                UiFonts.Apply(regularStyle, false);
+                UiFonts.ApplyDisplay(displayStyle);
             }
         }
 
         public void Dispose()
         {
-            if (pixel != null) Object.Destroy(pixel);
-            pixel = null;
         }
     }
 }

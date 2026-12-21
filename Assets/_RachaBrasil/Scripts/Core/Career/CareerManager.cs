@@ -7,31 +7,12 @@ using UnityEngine;
 
 namespace RachaBrasil.Career
 {
-    /// <summary>O "acordo da puxada" nas pistas No Prep: quem dá luz para quem.</summary>
-    public enum PullDeal
-    {
-        /// <summary>Largam juntos.</summary>
-        Igual = 0,
-        /// <summary>Você pede um carro de luz: larga na frente e ganha menos.</summary>
-        PedirLuz = 1,
-        /// <summary>Você dá um carro de luz: o adversário larga na frente e a aposta paga mais.</summary>
-        DarLuz = 2
-    }
-
-    /// <summary>Aposta combinada antes de uma puxada No Prep.</summary>
-    public struct BetTerms
-    {
-        public int amount;
-        public PullDeal deal;
-    }
-
     /// <summary>Uma corrida da carreira já inscrita e paga, pronta para largar.</summary>
     public sealed class CareerRace
     {
         public CareerEvent careerEvent;
-        public RivalSpec rival;
+        public CareerRival rival;
         public RaceSetup setup;
-        public BetTerms bet;
         public int entryFee;
         public int fuelCost;
         public int moneyBefore;
@@ -45,15 +26,15 @@ namespace RachaBrasil.Career
         public int entryFee;
         public int fuelCost;
         public int prize;
-        /// <summary>Resultado da aposta: positivo ganhou, negativo perdeu.</summary>
-        public int betResult;
-        /// <summary>Saldo da corrida: prêmio + aposta − inscrição − combustível.</summary>
+        /// <summary>Saldo da corrida: prêmio − inscrição − combustível.</summary>
         public int net;
         public int moneyAfter;
         public bool firstWin;
         public bool newBestTime;
-        /// <summary>Degrau liberado por esta vitória (0 = nenhum).</summary>
-        public int unlockedTier;
+        /// <summary>Esta vitória passou de etapa (a primeira vitória nela).</summary>
+        public bool stageCleared;
+        /// <summary>Nível liberado por esta vitória (0 = nenhum).</summary>
+        public int unlockedLevel;
         public bool careerCompleted;
 
         public float[] conditionBefore = new float[GameEnumExtensions.PartSlotCount];
@@ -64,8 +45,9 @@ namespace RachaBrasil.Career
     }
 
     /// <summary>
-    /// Regras do modo Carreira: comprar e vender carro, degraus, inscrição, prêmio, aposta,
-    /// desgaste e quebra depois de cada puxada. Não desenha nada e não grava em disco.
+    /// Regras do modo Carreira: comprar e vender carro, níveis e etapas, inscrição, prêmio,
+    /// desgaste e quebra depois de cada puxada. Não desenha nada e não grava em disco. Na carreira
+    /// não tem aposta: ela fica para o multiplayer online.
     /// </summary>
     public sealed class CareerManager
     {
@@ -96,23 +78,30 @@ namespace RachaBrasil.Career
         }
 
         // =====================================================================
-        //  DEGRAUS
+        //  NÍVEIS E ETAPAS
         // =====================================================================
 
-        /// <summary>Maior degrau liberado: 1 + desafios vencidos em sequência.</summary>
-        public int CurrentTier
+        /// <summary>Nível em que o jogador está: 1 + níveis fechados (final vencida) em sequência.</summary>
+        public int CurrentLevel
         {
             get
             {
-                int tier = 1;
-                while (tier < CareerEvents.MaxTier && BossWon(tier)) tier++;
-                return tier;
+                int level = 1;
+                while (level < CareerEvents.MaxLevel && IsLevelComplete(level)) level++;
+                return level;
             }
         }
 
         public bool CareerCompleted
         {
-            get { return BossWon(CareerEvents.MaxTier); }
+            get { return IsLevelComplete(CareerEvents.MaxLevel); }
+        }
+
+        /// <summary>O nível fecha quando a última etapa é vencida (as etapas abrem em ordem).</summary>
+        public bool IsLevelComplete(int level)
+        {
+            CareerEvent final = GetStage(level, CareerEvents.StagesPerLevel);
+            return final != null && Profile.GetWins(final.id) > 0;
         }
 
         public CareerEvent GetEvent(string id)
@@ -122,47 +111,60 @@ namespace RachaBrasil.Career
             return null;
         }
 
-        public List<CareerEvent> GetEvents(int tier)
+        public CareerEvent GetStage(int level, int stage)
+        {
+            return GetEvent(CareerEvents.Id(level, stage));
+        }
+
+        public List<CareerEvent> GetEvents(int level)
         {
             var list = new List<CareerEvent>();
             for (int i = 0; i < events.Count; i++)
-                if (events[i].tier == tier) list.Add(events[i]);
+                if (events[i].level == level) list.Add(events[i]);
             return list;
         }
 
-        private bool BossWon(int tier)
-        {
-            for (int i = 0; i < events.Count; i++)
-                if (events[i].tier == tier && events[i].isBoss) return Profile.GetWins(events[i].id) > 0;
-            return false;
-        }
-
-        /// <summary>Provas diferentes (fora o desafio) já vencidas no degrau.</summary>
-        public int CountEventsWon(int tier)
+        /// <summary>Etapas vencidas no nível.</summary>
+        public int CountStagesWon(int level)
         {
             int count = 0;
             for (int i = 0; i < events.Count; i++)
-                if (events[i].tier == tier && !events[i].isBoss && Profile.GetWins(events[i].id) > 0) count++;
+                if (events[i].level == level && Profile.GetWins(events[i].id) > 0) count++;
             return count;
+        }
+
+        /// <summary>A próxima etapa a correr: a primeira ainda não vencida do nível atual (a final, com a carreira completa).</summary>
+        public CareerEvent NextEvent
+        {
+            get
+            {
+                int level = CurrentLevel;
+                for (int stage = 1; stage <= CareerEvents.StagesPerLevel; stage++)
+                {
+                    CareerEvent careerEvent = GetStage(level, stage);
+                    if (careerEvent != null && Profile.GetWins(careerEvent.id) == 0) return careerEvent;
+                }
+
+                return GetStage(level, CareerEvents.StagesPerLevel);
+            }
         }
 
         public bool IsEventUnlocked(CareerEvent careerEvent, out string reason)
         {
             reason = null;
-            if (careerEvent.tier > CurrentTier)
+            if (careerEvent.level > CurrentLevel)
             {
-                reason = "Vença o desafio do degrau " + (careerEvent.tier - 1) + " (" +
-                         CareerEvents.TierName(careerEvent.tier - 1) + ") para liberar.";
+                reason = "Vença a final do nível " + (careerEvent.level - 1) + " (" +
+                         CareerEvents.LevelName(careerEvent.level - 1) + ") para liberar.";
                 return false;
             }
 
-            if (careerEvent.isBoss)
+            if (careerEvent.stage > 1)
             {
-                int won = CountEventsWon(careerEvent.tier);
-                if (won < CareerEvents.WinsToUnlockBoss)
+                CareerEvent previous = GetStage(careerEvent.level, careerEvent.stage - 1);
+                if (previous != null && Profile.GetWins(previous.id) == 0)
                 {
-                    reason = "Vença " + CareerEvents.WinsToUnlockBoss + " provas deste degrau para o desafio abrir (" +
-                             won + " de " + CareerEvents.WinsToUnlockBoss + ").";
+                    reason = "Vença a etapa " + previous.stage + " (" + previous.name + ") para liberar.";
                     return false;
                 }
             }
@@ -176,7 +178,7 @@ namespace RachaBrasil.Career
 
         public bool IsCarUnlocked(CarData car)
         {
-            return car != null && car.careerTier <= CurrentTier;
+            return car != null && car.careerTier <= CurrentLevel;
         }
 
         public bool CanBuyCar(CarData car, out string reason)
@@ -188,9 +190,15 @@ namespace RachaBrasil.Career
                 return false;
             }
 
+            if (car.locked)
+            {
+                reason = "Carro bloqueado por enquanto.";
+                return false;
+            }
+
             if (!IsCarUnlocked(car))
             {
-                reason = "Liberado no degrau " + car.careerTier + " (" + CareerEvents.TierName(car.careerTier) + ").";
+                reason = "Liberado no nível " + car.careerTier + " (" + CareerEvents.LevelName(car.careerTier) + ").";
                 return false;
             }
 
@@ -263,58 +271,163 @@ namespace RachaBrasil.Career
         }
 
         // =====================================================================
-        //  INSCRIÇÃO
+        //  LOJA DE USADOS
         // =====================================================================
 
-        /// <summary>Categoria em que o carro corre neste evento (a classe do evento + a tração do carro).</summary>
-        public static RaceCategory ResolveCategory(CareerEvent careerEvent, CarBuild build)
+        private UsedCarLotStock usedLot;
+
+        /// <summary>Pista e distância em que a loja de usados mede os carros: a primeira etapa do nível, em 201 m.</summary>
+        public TrackData UsedLotReferenceTrack
         {
-            bool front = build.car.Drivetrain == DrivetrainType.FWD;
-            switch (careerEvent.eventClass)
+            get
             {
-                case EventClass.Aspirado: return front ? RaceCategory.DA : RaceCategory.TA;
-                case EventClass.TurboRadial: return front ? RaceCategory.DTR : RaceCategory.TTR;
-                case EventClass.TurboSlick: return front ? RaceCategory.DTS : RaceCategory.TTS;
-                default: return RaceCategory.Livre;
+                List<CareerEvent> tierEvents = GetEvents(CurrentLevel);
+                TrackData track = tierEvents.Count > 0 ? database.GetTrack(tierEvents[0].trackId) : null;
+                return track ?? database.tracks[0];
             }
         }
 
-        /// <summary>Adversário do evento para o carro do jogador: o de mesma tração, quando houver.</summary>
-        public RivalSpec PickRival(CareerEvent careerEvent, CarBuild build)
+        /// <summary>Corridas até a loja de usados trocar os carros.</summary>
+        public int UsedLotRacesUntilRefresh
         {
-            RivalSpec[] rivals = careerEvent.rivals;
-            if (build != null)
+            get { return UsedCarLot.RacesUntilRefresh(Profile.stats.races); }
+        }
+
+        /// <summary>
+        /// A leva atual da loja de usados (troca a cada <see cref="UsedCarLot.RacesPerRefresh"/> corridas e
+        /// quando o nível sobe), sem os carros que o jogador já comprou dela. Monta na primeira consulta.
+        /// </summary>
+        public UsedCarLotStock GetUsedLot()
+        {
+            int batch = UsedCarLot.BatchFor(Profile.stats.races);
+            int tier = CurrentLevel;
+            if (Profile.usedLotBatch != batch)
             {
-                for (int i = 0; i < rivals.Length; i++)
-                {
-                    CarData car = database.GetCar(rivals[i].carId);
-                    if (car != null && car.Drivetrain == build.car.Drivetrain) return rivals[i];
-                }
+                Profile.usedLotBatch = batch;
+                Profile.usedLotSold.Clear();
             }
 
-            return rivals[0];
+            if (usedLot == null || usedLot.batch != batch || usedLot.tier != tier)
+                usedLot = UsedCarLot.Generate(database, tier, batch, UsedCarLot.StableHash(Profile.playerName),
+                    UsedLotReferenceTrack);
+
+            var available = new UsedCarLotStock
+            {
+                batch = usedLot.batch,
+                tier = usedLot.tier,
+                track = usedLot.track,
+                distance = usedLot.distance,
+                newFastest = usedLot.newFastest,
+                newSlowest = usedLot.newSlowest
+            };
+            for (int i = 0; i < usedLot.listings.Count; i++)
+                if (!Profile.usedLotSold.Contains(usedLot.listings[i].index)) available.listings.Add(usedLot.listings[i]);
+            return available;
+        }
+
+        public bool CanBuyUsed(UsedCarListing listing, out string reason)
+        {
+            reason = null;
+            if (listing == null || listing.build == null)
+            {
+                reason = "Carro inválido.";
+                return false;
+            }
+
+            if (Profile.usedLotSold.Contains(listing.index))
+            {
+                reason = "Este carro já foi vendido.";
+                return false;
+            }
+
+            if (Profile.money < listing.price)
+            {
+                reason = "Faltam " + EconomyRules.Money(listing.price - Profile.money) + ".";
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Compra o usado como está (peças, desgaste e peça quebrada incluídos) e já o seleciona. A trava de
+        /// degrau da concessionária não vale aqui: o carro de cima vem gasto, andando como os novos do degrau.
+        /// </summary>
+        public CarBuild BuyUsed(UsedCarListing listing, out string reason)
+        {
+            if (!CanBuyUsed(listing, out reason)) return null;
+            Spend(listing.price);
+            CarBuild build = listing.build.Clone();
+            build.instanceId = System.Guid.NewGuid().ToString("N");
+            Profile.garage.Add(build);
+            Profile.activeCarInstanceId = build.instanceId;
+            Profile.usedLotSold.Add(listing.index);
+            return build;
+        }
+
+        // =====================================================================
+        //  INSCRIÇÃO
+        // =====================================================================
+
+        /// <summary>
+        /// Categoria em que o carro corre a etapa: na rua não tem categoria (Livre); na pista tratada
+        /// é a categoria oficial do carro do jeito que está montado. Carro sem categoria oficial
+        /// (tração integral, aspirado com nitrometano) corre a pista tratada pela regra livre.
+        /// </summary>
+        public static RaceCategory ResolveCategory(CareerEvent careerEvent, CarBuild build)
+        {
+            if (careerEvent.street || build == null) return RaceCategory.Livre;
+            return CategoryRules.Classify(build);
+        }
+
+        /// <summary>Pista tratada corrida pela regra livre, porque o carro não tem categoria oficial.</summary>
+        public static bool RunsOpenRules(CareerEvent careerEvent, CarBuild build)
+        {
+            return !careerEvent.street && build != null && !CategoryRules.HasOfficialCategory(build);
+        }
+
+        private CareerRival cachedRival;
+        private string cachedRivalKey;
+
+        /// <summary>
+        /// O adversário da etapa para o carro do jogador: outro carro da mesma tração (e categoria), um pouco
+        /// mais lento que o dele mas nunca abaixo do ritmo da etapa. Guardado enquanto o carro e a tentativa
+        /// não mudam; <paramref name="refresh"/> refaz a conta.
+        /// </summary>
+        public CareerRival GetRival(CareerEvent careerEvent, CarBuild build, bool refresh = false)
+        {
+            if (careerEvent == null || build == null) return null;
+            TrackData track = database.GetTrack(careerEvent.trackId);
+            if (track == null) return null;
+
+            // O tempo previsto do carro do jogador entra na chave: mexeu no carro, o adversário é refeito.
+            float playerTime = RivalMatcher.PredictTime(build, track, careerEvent.distance);
+            RaceCategory category = ResolveCategory(careerEvent, build);
+            // Cada tentativa traz outro adversário (outro carro, outra cor) no mesmo ritmo.
+            EventProgress progress = Profile.GetProgress(careerEvent.id, false);
+            int attempt = progress != null ? progress.attempts : 0;
+            string key = careerEvent.id + "|" + build.instanceId + "|" + build.car.id + "|" + (int)category + "|" +
+                         Mathf.RoundToInt(playerTime * 1000f) + "|" + attempt + "|" + build.paintId;
+            if (!refresh && cachedRival != null && cachedRivalKey == key) return cachedRival;
+
+            cachedRival = RivalMatcher.Match(database, careerEvent, build, category, attempt);
+            cachedRivalKey = key;
+            return cachedRival;
         }
 
         public int GetRunCost(CareerEvent careerEvent, CarBuild build)
         {
-            return careerEvent.entryFee + (build != null ? EconomyRules.FuelCost(build.fuel) : 0);
+            return careerEvent.entryFee + EconomyRules.RunConsumablesCost(build);
         }
 
-        /// <summary>Prêmio que o evento paga agora: cheio na primeira vitória, reduzido nas revanches.</summary>
+        /// <summary>Prêmio que a etapa paga agora: cheio na primeira vitória, reduzido quando se corre de novo uma etapa já vencida.</summary>
         public int GetPrize(CareerEvent careerEvent)
         {
             if (Profile.GetWins(careerEvent.id) == 0) return careerEvent.prize;
             return Mathf.RoundToInt(careerEvent.prize * EconomyRules.RematchPrizeFraction / 10f) * 10;
         }
 
-        public int GetMaxBet(CareerEvent careerEvent, CarBuild build)
-        {
-            if (careerEvent.maxBet <= 0) return 0;
-            int available = Profile.money - GetRunCost(careerEvent, build);
-            return Mathf.Clamp(available, 0, careerEvent.maxBet);
-        }
-
-        /// <summary>O carro pode se inscrever? Confere degrau, dinheiro, peças inteiras e categoria.</summary>
+        /// <summary>O carro pode se inscrever? Confere a ordem das etapas, dinheiro, peças inteiras e categoria.</summary>
         public bool CanEnter(CareerEvent careerEvent, CarBuild build, out string reason)
         {
             if (!IsEventUnlocked(careerEvent, out reason)) return false;
@@ -325,14 +438,10 @@ namespace RachaBrasil.Career
             }
 
             TrackData track = database.GetTrack(careerEvent.trackId);
-            RaceCategory category = ResolveCategory(careerEvent, build);
-            if (track.enforcesCategories && build.car.Drivetrain == DrivetrainType.AWD)
-            {
-                reason = "Tração integral não tem categoria nas pistas oficiais: só corre nas pistas No Prep.";
-                return false;
-            }
-
-            if (!CategoryRules.CanEnter(build, track, careerEvent.distance, category, out reason)) return false;
+            bool fits = careerEvent.street || RunsOpenRules(careerEvent, build)
+                ? CategoryRules.CanEnterOpen(build, track, careerEvent.distance, out reason)
+                : CategoryRules.CanEnter(build, track, careerEvent.distance, ResolveCategory(careerEvent, build), out reason);
+            if (!fits) return false;
 
             int cost = GetRunCost(careerEvent, build);
             if (Profile.money < cost)
@@ -346,44 +455,38 @@ namespace RachaBrasil.Career
         }
 
         /// <summary>
-        /// Inscreve o carro selecionado, cobra inscrição e combustível e devolve a corrida pronta.
-        /// Retorna null (com o motivo) se o carro não puder entrar.
+        /// Inscreve o carro selecionado, cobra inscrição e combustível e devolve a corrida pronta, com
+        /// o adversário montado para o carro do jogador. Retorna null (com o motivo) se não puder entrar.
         /// </summary>
-        public CareerRace EnterEvent(CareerEvent careerEvent, BetTerms bet, int seed, bool autoShift, out string reason)
+        public CareerRace EnterEvent(CareerEvent careerEvent, int seed, bool autoShift, out string reason)
         {
             CarBuild build = Profile.ActiveCar;
             if (!CanEnter(careerEvent, build, out reason)) return null;
 
             TrackData track = database.GetTrack(careerEvent.trackId);
-            RivalSpec rival = PickRival(careerEvent, build);
-            CarData rivalCar = database.GetCar(rival.carId);
-            if (rivalCar == null)
+            CareerRival rival = GetRival(careerEvent, build);
+            if (rival == null)
             {
-                reason = "Adversário indisponível.";
+                reason = "Nenhum adversário disponível para este carro.";
                 return null;
             }
 
             int moneyBefore = Profile.money;
-            int fuelCost = EconomyRules.FuelCost(build.fuel);
+            int fuelCost = EconomyRules.RunConsumablesCost(build);
             Spend(careerEvent.entryFee + fuelCost);
 
-            bet.amount = Mathf.Clamp(bet.amount, 0, Mathf.Min(careerEvent.maxBet, Profile.money));
-            // Luz só se combina valendo dinheiro, e só onde não há regra de pista.
-            if (bet.amount <= 0 || !track.isNoPrep) bet.deal = PullDeal.Igual;
-
-            CarBuild rivalBuild = BuildPresets.Create(database, rivalCar, rival.prep, careerEvent.eventClass, track);
-            RaceSetup setup = RaceSetup.Create(track, careerEvent.distance, build, rivalBuild,
+            RaceSetup setup = RaceSetup.Create(track, careerEvent.distance, build, rival.build.Clone(),
                 DriverProfile.FromSkill(rival.skill), seed);
             setup.category = ResolveCategory(careerEvent, build);
+            if (RunsOpenRules(careerEvent, build))
+            {
+                setup.openClass = true;
+                setup.classLabel = "Sem categoria oficial — regra livre";
+            }
             setup.mode = GameMode.Carreira;
             setup.autoShift = autoShift;
             setup.playerName = Profile.playerName;
             setup.opponentName = rival.name;
-            if (track.isNoPrep)
-            {
-                if (bet.deal == PullDeal.PedirLuz) setup.playerHeadStartM = EconomyRules.DealHeadStartM;
-                else if (bet.deal == PullDeal.DarLuz) setup.opponentHeadStartM = EconomyRules.DealHeadStartM;
-            }
 
             Profile.GetProgress(careerEvent.id, true).attempts++;
             return new CareerRace
@@ -391,7 +494,6 @@ namespace RachaBrasil.Career
                 careerEvent = careerEvent,
                 rival = rival,
                 setup = setup,
-                bet = bet,
                 entryFee = careerEvent.entryFee,
                 fuelCost = fuelCost,
                 moneyBefore = moneyBefore
@@ -403,14 +505,14 @@ namespace RachaBrasil.Career
         // =====================================================================
 
         /// <summary>
-        /// Fecha a corrida: paga prêmio e aposta, aplica desgaste e quebra no carro, atualiza
-        /// estatísticas, recordes e degraus.
+        /// Fecha a corrida: paga o prêmio, aplica desgaste e quebra no carro, atualiza
+        /// estatísticas, recordes, etapas e níveis.
         /// </summary>
         public RaceOutcome CompleteRace(CareerRace race, RaceResult result)
         {
             CarBuild build = race.setup.playerBuild;
             LaneResult mine = result.Player;
-            int tierBefore = CurrentTier;
+            int levelBefore = CurrentLevel;
             bool completedBefore = CareerCompleted;
 
             var outcome = new RaceOutcome
@@ -431,21 +533,8 @@ namespace RachaBrasil.Career
                 Profile.GetProgress(race.careerEvent.id, true).wins++;
             }
 
-            if (race.bet.amount > 0)
-            {
-                if (result.playerWon)
-                {
-                    outcome.betResult = Mathf.RoundToInt(race.bet.amount * EconomyRules.DealPayout(race.bet.deal) / 10f) * 10;
-                    Earn(outcome.betResult);
-                }
-                else if (result.winnerLane >= 0)
-                {
-                    outcome.betResult = -Mathf.Min(race.bet.amount, Profile.money);
-                    Spend(-outcome.betResult);
-                }
-            }
-
-            outcome.net = outcome.prize + outcome.betResult - outcome.entryFee - outcome.fuelCost;
+            outcome.stageCleared = outcome.firstWin;
+            outcome.net = outcome.prize - outcome.entryFee - outcome.fuelCost;
 
             // ---- carro
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
@@ -471,11 +560,77 @@ namespace RachaBrasil.Career
                 outcome.newBestTime = Profile.RegisterTime(race.careerEvent.trackId, race.careerEvent.distance,
                     build.car.id, mine.elapsedTime, mine.trapSpeedKmh, mine.reactionTime);
 
-            int tierAfter = CurrentTier;
-            if (tierAfter > tierBefore) outcome.unlockedTier = tierAfter;
+            int levelAfter = CurrentLevel;
+            if (levelAfter > levelBefore) outcome.unlockedLevel = levelAfter;
             outcome.careerCompleted = !completedBefore && CareerCompleted;
             outcome.moneyAfter = Profile.money;
             return outcome;
+        }
+
+        // =====================================================================
+        //  EVENTOS ESPECIAIS (Apocalipse e Meia Milha)
+        // =====================================================================
+
+        /// <summary>O carro selecionado pode se inscrever num evento especial? Confere carro inteiro, pista e dinheiro.</summary>
+        public bool CanEnterSpecial(TrackData track, RaceDistance distance, int entryFee, out string reason)
+        {
+            CarBuild build = Profile.ActiveCar;
+            if (build == null)
+            {
+                reason = "Você ainda não tem carro. Passe na concessionária.";
+                return false;
+            }
+
+            if (!CategoryRules.CanEnterOpen(build, track, distance, out reason)) return false;
+            if (Profile.money < entryFee)
+            {
+                reason = "A inscrição custa " + EconomyRules.Money(entryFee) + ". Faltam " +
+                         EconomyRules.Money(entryFee - Profile.money) + ".";
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>Cobra a inscrição do evento especial e conta a participação.</summary>
+        public void EnterSpecial(string eventId, int entryFee)
+        {
+            Spend(entryFee);
+            Profile.GetProgress(eventId, true).attempts++;
+        }
+
+        /// <summary>
+        /// Fecha uma puxada de evento especial: o desgaste e a quebra ficam no carro, e a puxada entra
+        /// nas estatísticas e nos recordes. O dinheiro só sai no fim do evento.
+        /// </summary>
+        /// <param name="heat">Puxada contra adversário (conta vitória ou derrota); falso para passada solo.</param>
+        public void RecordSpecialRun(CarBuild build, RaceResult result, string trackId, RaceDistance distance, bool heat)
+        {
+            LaneResult mine = result.Player;
+            if (mine.wear != null) build.ApplyWear(mine.wear.wearBySlot, mine.wear.failure);
+
+            CareerStats stats = Profile.stats;
+            stats.races++;
+            if (heat)
+            {
+                if (result.playerWon) stats.wins++;
+                else stats.losses++;
+            }
+
+            if (mine.redLight) stats.redLights++;
+            if (mine.failure != FailureType.None) stats.breakdowns++;
+            if (mine.launched && !mine.redLight && mine.reactionTime >= 0f &&
+                (stats.bestReaction < 0f || mine.reactionTime < stats.bestReaction))
+                stats.bestReaction = mine.reactionTime;
+            if (mine.finished && !mine.redLight)
+                Profile.RegisterTime(trackId, distance, build.car.id, mine.elapsedTime, mine.trapSpeedKmh, mine.reactionTime);
+        }
+
+        /// <summary>Paga o prêmio do evento especial. <paramref name="won"/> = ficou em primeiro (campeão ou 1º geral).</summary>
+        public void PaySpecialPrize(string eventId, int prize, bool won)
+        {
+            Earn(prize);
+            if (won) Profile.GetProgress(eventId, true).wins++;
         }
 
         // =====================================================================

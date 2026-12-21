@@ -57,7 +57,11 @@ namespace RachaBrasil.Race
         /// <summary>O paraquedas era obrigatório e não foi aberto.</summary>
         SemParaquedas = 5,
         /// <summary>Não parou dentro da área de escape.</summary>
-        PassouDaAreaDeEscape = 6
+        PassouDaAreaDeEscape = 6,
+        /// <summary>Desistiu da corrida (perde sempre).</summary>
+        Desistiu = 7,
+        /// <summary>Andou abaixo do tempo que exige gaiola (pista oficial) sem a gaiola do nível pedido.</summary>
+        SemGaiola = 8
     }
 
     public enum RaceEventType
@@ -74,7 +78,16 @@ namespace RachaBrasil.Race
         Broke = 9,
         ParachuteOpened = 10,
         Stopped = 11,
-        Overran = 12
+        Overran = 12,
+        /// <summary>O carro deu sinal de que vai quebrar. Valor: ver <see cref="RaceEvent.SymptomLevel"/>.</summary>
+        Symptom = 13,
+        /// <summary>O piloto tirou o pé para salvar o carro (a puxada vira desistência). Valor: causa do sintoma.</summary>
+        LiftedToSave = 14,
+        /// <summary>
+        /// Ainda no alinhamento, a pressão da turbina passou da segura do miolo: risco de queimar a junta
+        /// logo na largada. Valor: pressão em centésimos de bar.
+        /// </summary>
+        LaunchBoostOverSafe = 15
     }
 
     /// <summary>Acontecimento da corrida, para áudio, câmeras e HUD reagirem.</summary>
@@ -92,18 +105,37 @@ namespace RachaBrasil.Race
             this.lane = lane;
             this.value = value;
         }
+
+        /// <summary>Empacota nível (1 aviso, 2 crítico) e causa do sintoma no <see cref="value"/>.</summary>
+        public static int PackSymptom(int level, FailureType cause)
+        {
+            return level * 16 + (int)cause;
+        }
+
+        /// <summary>Nível do sintoma de um evento <see cref="RaceEventType.Symptom"/>.</summary>
+        public int SymptomLevel
+        {
+            get { return value / 16; }
+        }
+
+        /// <summary>Causa provável do sintoma de um evento <see cref="RaceEventType.Symptom"/>.</summary>
+        public FailureType SymptomCause
+        {
+            get { return (FailureType)(value % 16); }
+        }
     }
 
     /// <summary>
     /// Comandos do jogador em um passo da corrida. Vêm do teclado/toque (<c>RaceInput</c>) e valem
     /// para todas as fases: cada fase lê só o que interessa.
+    ///
+    /// Depois da largada o jogador só troca de marcha: o acelerador vai a 100% sozinho e, na
+    /// chegada, o carro freia e abre o paraquedas (se tiver) sozinho.
     /// </summary>
     public struct PlayerCommand
     {
-        /// <summary>Acelerador, 0..1.</summary>
+        /// <summary>Acelerador, 0..1. Só vale no burnout e alinhado (para escolher o giro de largada).</summary>
         public float throttle;
-        /// <summary>Freio, 0..1 (fase 4).</summary>
-        public float brake;
         /// <summary>
         /// Segurando o freio/embreagem. Alinhado: segura o carro no Stage; SOLTAR é largar.
         /// </summary>
@@ -112,10 +144,13 @@ namespace RachaBrasil.Race
         public bool twoStep;
         /// <summary>Pulso: subir marcha.</summary>
         public bool shiftUp;
-        /// <summary>Pulso: abrir o paraquedas.</summary>
-        public bool parachute;
         /// <summary>Pulso: terminar o burnout e ir alinhar.</summary>
         public bool advance;
+        /// <summary>
+        /// Pulso: tirar o pé para salvar o carro. Só vale na puxada, com o carro dando sintoma de
+        /// quebra; a puxada vira desistência.
+        /// </summary>
+        public bool liftToSave;
     }
 
     /// <summary>Tudo que define uma corrida antes de ela começar.</summary>
@@ -154,10 +189,21 @@ namespace RachaBrasil.Race
         public float playerHeadStartM;
         public float opponentHeadStartM;
 
-        /// <summary>Só a carreira gasta peça. Corrida Rápida e Dinamômetro não mexem no carro.</summary>
+        /// <summary>
+        /// Categoria aberta numa pista tratada (o torneio Apocalipse): entra qualquer carro inteiro, de
+        /// qualquer tração, mesmo sendo pista oficial. As regras da pista (pinheirinho, queimada,
+        /// paraquedas) continuam valendo.
+        /// </summary>
+        public bool openClass;
+        /// <summary>Nome da classe para o painel e a papeleta, no lugar da categoria. Nulo = a categoria.</summary>
+        public string classLabel;
+        /// <summary>O desgaste desta puxada fica no carro mesmo fora da carreira (torneio sem conserto).</summary>
+        public bool wearsCar;
+
+        /// <summary>A carreira gasta peça; Corrida Rápida e Dinamômetro não mexem no carro, salvo em torneio.</summary>
         public bool AppliesWear
         {
-            get { return mode == GameMode.Carreira; }
+            get { return mode == GameMode.Carreira || wearsCar; }
         }
 
         public bool IsSolo
@@ -198,6 +244,7 @@ namespace RachaBrasil.Race
                 return false;
             }
 
+            if (openClass) return CategoryRules.CanEnterOpen(playerBuild, track, distance, out reason);
             RaceCategory entered = CategoryRules.ResolveCategory(track, category);
             return CategoryRules.CanEnter(playerBuild, track, distance, entered, out reason);
         }
@@ -221,7 +268,14 @@ namespace RachaBrasil.Race
         /// <summary>Tempo de pista (ET). -1 se não completou.</summary>
         public float elapsedTime = -1f;
         public float time60ft = -1f;
+        public float time100 = -1f;
         public float time201 = -1f;
+        /// <summary>Velocidade ao passar pelos 201 m (km/h). 0 se não chegou lá.</summary>
+        public float speed201Kmh;
+        public float time300 = -1f;
+        /// <summary>Parcial dos 402 m (só existe na meia milha, onde a chegada é depois).</summary>
+        public float time402 = -1f;
+        public float speed402Kmh;
         public float trapSpeedKmh;
         /// <summary>Reação + tempo da saída até a linha: é o que decide a corrida.</summary>
         public float totalTime = -1f;
@@ -232,6 +286,8 @@ namespace RachaBrasil.Race
         public bool parachuteRequired;
         public bool parachuteDeployed;
         public bool overran;
+        /// <summary>O piloto desistiu da corrida: não vence.</summary>
+        public bool gaveUp;
         public float tireTempAtLaunch;
 
         /// <summary>Desgaste da puxada (já com o dano de sair da pista). A carreira aplica no carro.</summary>
@@ -270,6 +326,10 @@ namespace RachaBrasil.Race
         public const float PreStageM = -0.45f;
         public const float RollSpeedMs = 3.5f;
         public const float StageCreepSpeedMs = 0.9f;
+        /// <summary>Folga acima da pressão segura do miolo antes de avisar (evita aviso por arredondamento).</summary>
+        public const float BoostOverSafeMarginBar = 0.02f;
+        /// <summary>O rival desliga o two-step quando largar sem ele ganha pelo menos isto (s).</summary>
+        public const float AiTwoStepOffMinGainSec = 0.01f;
 
         public const float BurnoutStartTemp = 0.05f;
         /// <summary>O burnout termina sozinho depois deste tempo.</summary>
@@ -287,9 +347,27 @@ namespace RachaBrasil.Race
         public const float ProTreeDelaySec = 0.4f;
 
         public const float AiReactionJitterSec = 0.05f;
+        /// <summary>
+        /// Na lanterna não há contagem nem amarelas para pegar o ritmo: a luz acende de surpresa e
+        /// gente de verdade não reage abaixo disso. Vale para o adversário (o jogador já é gente).
+        /// </summary>
+        public const float FlashlightAiMinReactionSec = 0.20f;
+
+        /// <summary>
+        /// Reação sorteada da IA, com o piso da lanterna: os pilotos rápidos caem entre o piso e o piso
+        /// mais a variação; os lentos não mudam. <paramref name="random01"/> é um sorteio entre 0 e 1.
+        /// </summary>
+        public static float AiReaction(float rolled, bool flashlight, double random01)
+        {
+            float reaction = rolled < 0.01f ? 0.01f : rolled;
+            if (!flashlight) return reaction;
+            float floor = FlashlightAiMinReactionSec + AiReactionJitterSec * (float)random01;
+            return reaction < floor ? floor : reaction;
+        }
         /// <summary>Chance de a IA queimar a largada em pista oficial.</summary>
         public const float AiRedLightChance = 0.04f;
-        public const float AiChuteDelaySec = 0.35f;
+        /// <summary>O paraquedas abre sozinho este tempo depois de cruzar a linha (ou de quebrar).</summary>
+        public const float AutoChuteDelaySec = 0.35f;
 
         /// <summary>Quem não larga neste tempo depois do verde perde a puxada.</summary>
         public const float NoLaunchTimeoutSec = 12f;

@@ -9,7 +9,7 @@ namespace UnityEngine
         public string name;
     }
 
-    public struct Color
+    public partial struct Color
     {
         public float r, g, b, a;
 
@@ -22,7 +22,7 @@ namespace UnityEngine
         }
     }
 
-    public class Sprite : Object
+    public partial class Sprite : Object
     {
     }
 
@@ -71,7 +71,7 @@ namespace UnityEngine
         }
     }
 
-    public static class Mathf
+    public static partial class Mathf
     {
         public const float PI = (float)Math.PI;
 
@@ -85,6 +85,7 @@ namespace UnityEngine
         public static float Sqrt(float a) { return (float)Math.Sqrt(a); }
         public static float Round(float a) { return (float)Math.Round(a, MidpointRounding.ToEven); }
         public static float Ceil(float a) { return (float)Math.Ceiling(a); }
+        public static float Floor(float a) { return (float)Math.Floor(a); }
         public static int RoundToInt(float a) { return (int)Math.Round(a, MidpointRounding.ToEven); }
         public static int FloorToInt(float a) { return (int)Math.Floor(a); }
         public static int CeilToInt(float a) { return (int)Math.Ceiling(a); }
@@ -110,6 +111,7 @@ namespace UnityEngine
             return v;
         }
 
+        public static float LerpUnclamped(float a, float b, float t) { return a + (b - a) * t; }
         public static float Lerp(float a, float b, float t)
         {
             return a + (b - a) * Clamp01(t);

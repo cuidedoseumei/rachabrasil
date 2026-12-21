@@ -19,7 +19,10 @@ namespace RachaBrasil.Data
 
         private Dictionary<string, CarData> carsById;
         private Dictionary<string, PartData> partsById;
+        private Dictionary<string, PartData> specialOrdersById;
+        private Dictionary<string, PartData> tireSizesById;
         private Dictionary<string, TrackData> tracksById;
+        private List<CarData> availableCars;
 
         /// <summary>Carrega o banco salvo em Resources; se não existir, monta o catálogo inicial em memória.</summary>
         public static GameDatabase LoadOrCreateDefault()
@@ -35,11 +38,146 @@ namespace RachaBrasil.Data
             return id != null && carsById.TryGetValue(id, out car) ? car : null;
         }
 
+        /// <summary>
+        /// Carros que aparecem no jogo (concessionária, escolha de carro, adversários): todos menos
+        /// os bloqueados. <see cref="cars"/> continua com o catálogo inteiro, para o save achar um
+        /// carro bloqueado que o jogador já tinha.
+        /// </summary>
+        public List<CarData> AvailableCars
+        {
+            get
+            {
+                EnsureIndex();
+                return availableCars;
+            }
+        }
+
+        public static bool IsAvailable(CarData car)
+        {
+            return car != null && !car.locked;
+        }
+
+        /// <summary>O carro do ID, se liberado; senão (ou se não existir) o primeiro carro liberado.</summary>
+        public CarData GetAvailableCar(string id)
+        {
+            CarData car = GetCar(id);
+            if (IsAvailable(car)) return car;
+            List<CarData> available = AvailableCars;
+            return available.Count > 0 ? available[0] : car;
+        }
+
+        /// <summary>
+        /// Carro que um adversário usa no lugar de um bloqueado: o liberado de mesma tração (para
+        /// a categoria da prova continuar valendo) com o preço mais perto, que é o que mais se
+        /// aproxima do nível do carro original. Carro liberado volta como ele mesmo.
+        /// </summary>
+        public CarData GetStandInCar(string id)
+        {
+            CarData car = GetCar(id);
+            if (car == null || IsAvailable(car)) return car;
+
+            CarData best = null;
+            bool bestSameDrive = false;
+            float bestGap = float.MaxValue;
+            List<CarData> available = AvailableCars;
+            for (int i = 0; i < available.Count; i++)
+            {
+                CarData candidate = available[i];
+                bool sameDrive = candidate.Drivetrain == car.Drivetrain;
+                float gap = (float)System.Math.Abs(System.Math.Log(System.Math.Max(1, candidate.priceBRL)) -
+                                                   System.Math.Log(System.Math.Max(1, car.priceBRL)));
+                if (best == null || (sameDrive && !bestSameDrive) || (sameDrive == bestSameDrive && gap < bestGap))
+                {
+                    best = candidate;
+                    bestSameDrive = sameDrive;
+                    bestGap = gap;
+                }
+            }
+
+            return best ?? car;
+        }
+
+        /// <summary>
+        /// A peça do ID. Peças sob medida ("virabrequim_billet~so:stroke=6") são refeitas a partir da base e das
+        /// medidas do ID, e o mesmo ID devolve sempre a mesma instância.
+        /// </summary>
         public PartData GetPart(string id)
         {
             EnsureIndex();
             PartData part;
-            return id != null && partsById.TryGetValue(id, out part) ? part : null;
+            if (id == null) return null;
+            if (partsById.TryGetValue(id, out part)) return part;
+            return GetSpecialOrderById(id) ?? GetTireSizeById(id);
+        }
+
+        /// <summary>O pneu do catálogo nesta largura (sempre a mesma instância); null se o pneu não tem escolha de largura.</summary>
+        public PartData GetTireSize(PartData basePart, float widthMm)
+        {
+            if (!TireSizes.Allows(basePart)) return null;
+            return GetTireSizeById(TireSizes.MakeId(basePart, widthMm));
+        }
+
+        private PartData GetTireSizeById(string id)
+        {
+            if (tireSizesById == null) tireSizesById = new Dictionary<string, PartData>();
+            PartData part;
+            if (tireSizesById.TryGetValue(id, out part)) return part;
+
+            string baseId;
+            float width;
+            if (!TireSizes.TryParseId(id, out baseId, out width)) return null;
+            PartData basePart;
+            if (!partsById.TryGetValue(baseId, out basePart)) return null;
+            part = TireSizes.Create(basePart, width);
+            if (part == null) return null;
+
+            PartData existing;
+            if (tireSizesById.TryGetValue(part.id, out existing)) part = existing;
+            else tireSizesById[part.id] = part;
+            tireSizesById[id] = part;
+            return part;
+        }
+
+        /// <summary>A peça base da encomenda desta categoria no material (a última do catálogo); null se não tem.</summary>
+        public PartData GetSpecialOrderBase(PartSlot slot, bool billet)
+        {
+            string id = SpecialOrders.BaseId(slot, billet);
+            return id != null ? GetPart(id) : null;
+        }
+
+        /// <summary>A peça sob medida desta categoria, no material e nas medidas pedidas (sempre a mesma instância).</summary>
+        public PartData GetSpecialOrder(PartSlot slot, bool billet, float[] values)
+        {
+            PartData basePart = GetSpecialOrderBase(slot, billet);
+            if (basePart == null) return null;
+            return GetSpecialOrderById(SpecialOrders.MakeId(basePart, values));
+        }
+
+        private PartData GetSpecialOrderById(string id)
+        {
+            EnsureIndex();
+            if (specialOrdersById == null) specialOrdersById = new Dictionary<string, PartData>();
+            PartData part;
+            if (specialOrdersById.TryGetValue(id, out part)) return part;
+
+            string baseId;
+            Dictionary<string, float> values;
+            float a, b;
+            bool legacy;
+            if (!SpecialOrders.TryParseId(id, out baseId, out values, out a, out b, out legacy)) return null;
+            PartData basePart;
+            if (!partsById.TryGetValue(baseId, out basePart)) return null;
+            part = legacy
+                ? SpecialOrders.CreateLegacy(basePart, a, b)
+                : SpecialOrders.Create(basePart, SpecialOrders.ValuesFrom(basePart.slot, values));
+            if (part == null) return null;
+
+            // O ID normalizado (medidas encaixadas no passo) e o pedido apontam para a mesma peça.
+            PartData existing;
+            if (specialOrdersById.TryGetValue(part.id, out existing)) part = existing;
+            else specialOrdersById[part.id] = part;
+            specialOrdersById[id] = part;
+            return part;
         }
 
         public TrackData GetTrack(string id)
@@ -81,15 +219,89 @@ namespace RachaBrasil.Data
             return null;
         }
 
+        /// <summary>
+        /// A peça do ID ou, se for um ID antigo (de antes da divisão por componente), as peças que a
+        /// substituem (<see cref="StarterCatalog.LegacyParts"/>). Lista vazia se não existe.
+        /// </summary>
+        public List<PartData> GetPartOrLegacy(string id)
+        {
+            return GetPartOrLegacy(id, null);
+        }
+
+        /// <summary>
+        /// Como <see cref="GetPartOrLegacy(string)"/>, e o pneu antigo que saiu (<see cref="StarterCatalog.LegacyTires"/>)
+        /// vira o que ficou no lugar na largura equivalente neste carro (<paramref name="car"/> nulo: na medida do ID,
+        /// ou o pneu do catálogo).
+        /// </summary>
+        public List<PartData> GetPartOrLegacy(string id, CarData car)
+        {
+            var result = new List<PartData>();
+            PartData part = GetPart(id);
+            if (part != null)
+            {
+                result.Add(part);
+                return result;
+            }
+
+            PartData tire = GetLegacyTire(id, car);
+            if (tire != null)
+            {
+                result.Add(tire);
+                return result;
+            }
+
+            string[] replacements;
+            if (id != null && StarterCatalog.LegacyParts.TryGetValue(id, out replacements))
+            {
+                for (int i = 0; i < replacements.Length; i++)
+                {
+                    PartData replacement = GetPart(replacements[i]);
+                    if (replacement != null) result.Add(replacement);
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// O pneu que substitui um pneu que saiu da loja ("pneu_radial_largo", "pneu_slick_estreito~w:235"): o
+        /// composto que ficou, na medida do ID ou, sem ela, na largura em que o antigo vinha neste carro. Null se o
+        /// ID não é de um pneu antigo.
+        /// </summary>
+        public PartData GetLegacyTire(string id, CarData car)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            string baseId;
+            float width;
+            if (!TireSizes.TryParseId(id, out baseId, out width))
+            {
+                baseId = id;
+                width = 0f;
+            }
+
+            KeyValuePair<string, float> legacy;
+            if (!StarterCatalog.LegacyTires.TryGetValue(baseId, out legacy)) return null;
+            PartData now = GetPart(legacy.Key);
+            if (now == null) return null;
+            if (width <= 0f) width = TireSizes.WidthAtFraction(car, now, legacy.Value);
+            if (width <= 0f) return now;
+            return GetTireSize(now, width) ?? now;
+        }
+
         /// <summary>Reconstrói os índices por ID (chame após alterar as listas em runtime).</summary>
         public void RebuildIndex()
         {
             carsById = new Dictionary<string, CarData>();
             partsById = new Dictionary<string, PartData>();
             tracksById = new Dictionary<string, TrackData>();
+            availableCars = new List<CarData>();
 
             for (int i = 0; i < cars.Count; i++)
-                if (cars[i] != null) carsById[cars[i].id] = cars[i];
+            {
+                if (cars[i] == null) continue;
+                carsById[cars[i].id] = cars[i];
+                if (IsAvailable(cars[i])) availableCars.Add(cars[i]);
+            }
             for (int i = 0; i < parts.Count; i++)
                 if (parts[i] != null) partsById[parts[i].id] = parts[i];
             for (int i = 0; i < tracks.Count; i++)

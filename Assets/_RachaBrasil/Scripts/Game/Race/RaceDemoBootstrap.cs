@@ -15,7 +15,7 @@ namespace RachaBrasil.Game
         Original = 0,
         /// <summary>Turbina média, injeção programável, câmbio reforçado, radial, etanol.</summary>
         TurboDeRua = 1,
-        /// <summary>Tudo de competição: turbina grande, slick, metanol. Pede paraquedas.</summary>
+        /// <summary>Tudo de competição: turbina grande, slick, metanol e paraquedas.</summary>
         Bolido = 2
     }
 
@@ -29,7 +29,7 @@ namespace RachaBrasil.Game
     /// <see cref="GameApp"/>, que monta o <see cref="RaceSetup"/> pelas telas.
     ///
     ///   R de novo · B carro · G preparação · V adversário · N pista · M 201/402 m
-    ///   K câmbio automático · O puxada solo · C câmera
+    ///   K câmbio automático · O puxada solo
     /// </summary>
     public sealed class RaceDemoBootstrap : MonoBehaviour
     {
@@ -59,8 +59,6 @@ namespace RachaBrasil.Game
         [Tooltip("Semente da corrida. 0 = sorteia uma nova a cada largada.")]
         public int seed;
 
-        public CameraViewMode startCamera = CameraViewMode.Lateral;
-
         private GameDatabase database;
         private RaceInput input;
         private DragRaceManager raceManager;
@@ -69,7 +67,7 @@ namespace RachaBrasil.Game
         private int raceCount;
 
         private const string Hint =
-            "[R] De novo · [B] Carro · [G] Preparação · [V] Adversário · [N] Pista · [M] 201/402 m · [K] Câmbio auto · [O] Solo · [C] Câmera";
+            "[R] De novo · [B] Carro · [G] Preparação · [V] Adversário · [N] Pista · [M] 201/402 m · [K] Câmbio auto · [O] Solo";
 
         private void Awake()
         {
@@ -83,13 +81,20 @@ namespace RachaBrasil.Game
             cameraObject.transform.SetParent(transform, false);
             cameras = cameraObject.AddComponent<CameraManager>();
             cameras.Bind(raceManager, input);
-            cameras.SetMode(startCamera);
             if (!SceneHasAudioListener()) cameraObject.AddComponent<AudioListener>();
 
             hud = gameObject.AddComponent<RaceHud>();
-            hud.Bind(raceManager, input, cameras);
+            hud.Bind(raceManager, input);
             hud.resultHint = Hint;
             hud.footerHint = Hint;
+
+            GameFeel feel = gameObject.AddComponent<GameFeel>();
+            feel.Bind(raceManager);
+            hud.feel = feel;
+
+            GameAudio sound = gameObject.AddComponent<GameAudio>();
+            sound.Bind(raceManager);
+            sound.SetScene(AudioScene.Race);
         }
 
         private void Start()
@@ -169,8 +174,8 @@ namespace RachaBrasil.Game
         public void StartRace()
         {
             TrackData track = database.GetTrack(trackId) ?? database.tracks[0];
-            CarData playerCar = database.GetCar(playerCarId) ?? database.cars[0];
-            CarData opponentCar = database.GetCar(opponentCarId) ?? database.cars[0];
+            CarData playerCar = database.GetAvailableCar(playerCarId);
+            CarData opponentCar = database.GetAvailableCar(opponentCarId);
             trackId = track.id;
             playerCarId = playerCar.id;
             opponentCarId = opponentCar.id;
@@ -227,8 +232,8 @@ namespace RachaBrasil.Game
 
         private string NextCarId(string current)
         {
-            List<CarData> cars = database.cars;
-            int index = cars.FindIndex(c => c != null && c.id == current);
+            List<CarData> cars = database.AvailableCars;
+            int index = cars.FindIndex(c => c.id == current);
             return cars[(index + 1 + cars.Count) % cars.Count].id;
         }
 

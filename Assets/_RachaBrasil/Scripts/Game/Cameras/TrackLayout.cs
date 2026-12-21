@@ -1,8 +1,7 @@
 namespace RachaBrasil.Game
 {
     /// <summary>
-    /// Medidas da pista para desenhar (metros). As duas câmeras usam os mesmos números, então o
-    /// carro que está na pista da esquerda numa vista é o mesmo na outra.
+    /// Medidas da pista para desenhar (metros).
     ///
     /// Eixos da pista: "along" = ao longo da reta (0 na linha de largada), "lateral" = de um lado
     /// ao outro (negativo = pista do jogador), "height" = altura do chão.

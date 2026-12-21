@@ -15,8 +15,8 @@ namespace RachaBrasil.Race
     ///   1. Burnout   — segurar o acelerador até a Zona Ideal de temperatura.
     ///   2. Staging   — o carro rola até o Pre-Stage; segurar o freio/embreagem acende o Stage.
     ///      Tree      — com os dois alinhados o pinheirinho arma; SOLTAR o freio/embreagem larga.
-    ///   3. Running   — acelerador e trocas de marcha.
-    ///   4. Shutdown  — freio e paraquedas depois da linha.
+    ///   3. Running   — o acelerador vai a 100% sozinho; o jogador só troca as marchas.
+    ///   4. Shutdown  — freio e paraquedas (se instalado) automáticos depois da linha.
     ///
     /// Cada carro percorre o ritual no seu ritmo (<see cref="LaneStage"/>); a fase da corrida
     /// acompanha o carro do jogador.
@@ -26,6 +26,7 @@ namespace RachaBrasil.Race
         private readonly System.Random random;
         private readonly GhostRecorder[] recorders = new GhostRecorder[2];
         private readonly GhostTrace[] ghosts = new GhostTrace[2];
+        private RunLogger playerLogger;
         private float greenClock = -1f;
         private bool anyRedLight;
 
@@ -43,6 +44,12 @@ namespace RachaBrasil.Race
         {
             get { return ghosts[0]; }
         }
+
+        /// <summary>
+        /// Datalogger da puxada do jogador: giro, pressão, lambda, ponto, patinação... do alinhamento
+        /// até logo depois da chegada. Nulo se o jogador não chegou a largar.
+        /// </summary>
+        public RunLog PlayerLog { get; private set; }
 
         /// <summary>Gravação da pista pedida (a IA também é gravada: é assim que nascem os fantasmas de exemplo).</summary>
         public GhostTrace GetGhost(int lane)
@@ -140,7 +147,9 @@ namespace RachaBrasil.Race
 
                 // A IA "acerta" o próprio giro de largada.
                 float launchRpm = driver.launchRpm;
-                if (launchRpm <= 0f)
+                if (launchRpm <= 0f && s.hasTwoStep && driver.optimizeLaunch && ghost == null)
+                    launchRpm = ChooseAiLaunch(s, driver, lane.aiBurnoutTarget);
+                else if (launchRpm <= 0f)
                     launchRpm = s.hasTwoStep && !driver.optimizeLaunch
                         ? s.twoStepRpm
                         : CarPhysicsCalculator.FindBestLaunchRpm(s, driver, lane.aiBurnoutTarget);
@@ -149,6 +158,30 @@ namespace RachaBrasil.Race
             }
 
             return lane;
+        }
+
+        /// <summary>
+        /// Rival com two-step: fica com o giro do acerto dele ou o da busca rápida (o que fizer a
+        /// puxada mais rápida com o pneu do burnout) e, se largar sem two-step for melhor, desliga.
+        /// </summary>
+        private float ChooseAiLaunch(VehicleSpec s, DriverProfile driver, float tireTemp01)
+        {
+            float tuned = s.twoStepRpm;
+            float probe = CarPhysicsCalculator.FindBestLaunchRpm(s, driver, tireTemp01);
+            float launchRpm = CarPhysicsCalculator.SafeLaunchRunTime(s, driver, Setup.distance, tireTemp01, probe) <
+                              CarPhysicsCalculator.SafeLaunchRunTime(s, driver, Setup.distance, tireTemp01, tuned)
+                ? probe
+                : tuned;
+
+            float noTwoStepRpm, gain;
+            if (CarPhysicsCalculator.LaunchesBetterWithoutTwoStep(s, driver, Setup.distance, tireTemp01, launchRpm,
+                    RaceConstants.AiTwoStepOffMinGainSec, out noTwoStepRpm, out gain))
+            {
+                s.hasTwoStep = false;
+                return noTwoStepRpm;
+            }
+
+            return launchRpm;
         }
 
         // =====================================================================
@@ -178,14 +211,31 @@ namespace RachaBrasil.Race
         }
 
         /// <summary>
-        /// Roda o resto da corrida de uma vez, com o jogador sem tocar em nada além do freio.
-        /// Serve para pular a espera quando o jogador já parou e o adversário ainda está na pista.
+        /// Roda o resto da corrida de uma vez, com o jogador sem tocar em nada. Serve para pular a
+        /// espera quando o jogador já parou e o adversário ainda está na pista (e é o que
+        /// <see cref="GiveUp"/> usa).
+        ///
+        /// O freio/embreagem fica seguro (<c>clutchHeld</c>): quem ainda não largou alinha, o
+        /// pinheirinho arma, o carro não sai e leva "não largou"
+        /// (<see cref="RaceConstants.NoLaunchTimeoutSec"/> depois do verde). Sem isso o carro nunca
+        /// entraria no Stage e a corrida não acabaria.
         /// </summary>
         public void RunToEnd(int maxSteps = 120 * 180)
         {
-            var idle = new PlayerCommand { brake = 1f, parachute = true };
+            var idle = new PlayerCommand { clutchHeld = true };
             for (int i = 0; i < maxSteps && Phase != RacePhase.Finished; i++)
                 Tick(idle);
+        }
+
+        /// <summary>
+        /// O jogador desiste: o carro dele tira o pé (ou nem larga), a corrida roda até o fim e a
+        /// puxada dele não vale — perde sempre, mesmo que o adversário erre.
+        /// </summary>
+        public void GiveUp()
+        {
+            if (Phase == RacePhase.Finished) return;
+            Player.gaveUp = true;
+            RunToEnd();
         }
 
         private void UpdateLane(RaceLane lane, PlayerCommand command, float dt)
@@ -238,6 +288,9 @@ namespace RachaBrasil.Race
             lane.state = CarPhysicsCalculator.CreateRunState(s, Setup.distance, RunOptions.Race(seed, lane.tireTemp01));
             lane.state.rpm = lane.burnoutRpm;
             lane.state.targetDistanceM = RaceDistanceM - lane.headStartM;
+            if (lane.isPlayer && lane.ghost == null)
+                playerLogger = new RunLogger(s, lane.build != null && lane.build.car != null ? lane.build.car.NameWithYear : lane.driverName,
+                    Setup.track != null ? Setup.track.displayName : "", Setup.distance, false, ModeLabel(Setup.mode));
             lane.stage = LaneStage.RollingToLine;
             Raise(RaceEventType.BurnoutEnded, lane.index);
         }
@@ -277,6 +330,7 @@ namespace RachaBrasil.Race
             }
 
             StepStaged(lane, input, dt);
+            WarnLaunchBoost(lane);
             if (!wantsStage) return;
 
             lane.stagingX = Mathf.MoveTowards(lane.stagingX, 0f, RaceConstants.StageCreepSpeedMs * dt);
@@ -297,7 +351,11 @@ namespace RachaBrasil.Race
             bool launchNow = false;
             if (lane.isPlayer)
             {
-                input = new DriverInput { throttle = command.throttle, twoStep = command.twoStep };
+                // Com two-step (injeção programável) o giro de largada é o da oficina: alinhado, a
+                // injeção segura esse giro sozinha e o jogador só solta o freio no verde. Sem
+                // two-step (ou com ele desligado) o giro é no pé.
+                bool twoStep = command.twoStep && lane.spec.hasTwoStep;
+                input = new DriverInput { throttle = twoStep ? 1f : command.throttle, twoStep = twoStep };
                 armed = command.clutchHeld;
                 // Depois que o pinheirinho armou, soltar o freio/embreagem É largar.
                 if (Tree.IsActive) launchNow = !command.clutchHeld;
@@ -327,12 +385,26 @@ namespace RachaBrasil.Race
             }
 
             StepStaged(lane, input, dt);
+            WarnLaunchBoost(lane);
+        }
+
+        /// <summary>
+        /// Aviso ainda no alinhamento: com o two-step (ou o pé) enchendo a turbina acima da pressão
+        /// segura do miolo, a junta já corre risco parada e logo na largada, onde mal dá tempo de
+        /// tirar o pé. Avisa uma vez por puxada, só para o jogador.
+        /// </summary>
+        private void WarnLaunchBoost(RaceLane lane)
+        {
+            if (!lane.isPlayer || lane.launchBoostWarned || lane.launched || !lane.BoostOverSafe) return;
+            lane.launchBoostWarned = true;
+            Raise(RaceEventType.LaunchBoostOverSafe, lane.index, Mathf.RoundToInt(lane.state.boostBar * 100f));
         }
 
         private void StepStaged(RaceLane lane, DriverInput input, float dt)
         {
             lane.lastInput = input;
             CarPhysicsCalculator.Step(lane.spec, lane.state, input, dt);
+            if (lane.isPlayer && playerLogger != null) playerLogger.Record(lane.state, dt);
         }
 
         private void Cool(RaceLane lane, float dt)
@@ -360,8 +432,8 @@ namespace RachaBrasil.Race
                 RaceLane lane = Lanes[i];
                 if (lane.isPlayer) continue;
 
-                float reaction = lane.driver.reactionTimeSec + RaceConstants.AiReactionJitterSec * Signed();
-                reaction = Mathf.Max(0.01f, reaction);
+                float reaction = RaceConstants.AiReaction(lane.driver.reactionTimeSec + RaceConstants.AiReactionJitterSec * Signed(),
+                    flashlight, random.NextDouble());
                 // De vez em quando a IA também queima (só onde existe luz vermelha).
                 if (RedLightDisqualifies && random.NextDouble() < RaceConstants.AiRedLightChance)
                     reaction = -(0.01f + 0.08f * (float)random.NextDouble());
@@ -418,29 +490,37 @@ namespace RachaBrasil.Race
             bool wasBroken = st.broken;
             bool hadChute = st.parachuteDeployed;
             int gearBefore = st.gear;
+            int symptomBefore = st.symptomLevel;
 
+            // Depois da largada ninguém pilota o pedal: acelerador a 100% até a linha, depois freio
+            // e paraquedas (se instalado). Ao jogador cabem só as trocas de marcha.
             DriverInput input;
+            bool done = crossed || wasBroken;
+            if (lane.isPlayer && command.liftToSave && !done && !lane.gaveUp && st.symptomLevel >= 1)
+            {
+                // Tirou o pé no aviso: o motor se salva, a puxada não vale.
+                lane.gaveUp = true;
+                Raise(RaceEventType.LiftedToSave, lane.index, (int)st.symptomCause);
+            }
+
             if (lane.isPlayer)
             {
+                bool off = done || lane.gaveUp;
                 input = new DriverInput
                 {
-                    throttle = command.throttle,
-                    brake = command.brake,
-                    parachute = command.parachute,
-                    shiftUp = command.shiftUp ||
-                              (Setup.autoShift && CarPhysicsCalculator.ShouldShiftUp(s, st))
+                    throttle = off ? 0f : 1f,
+                    brake = off ? 1f : 0f,
+                    shiftUp = !off && (command.shiftUp ||
+                                       (Setup.autoShift && CarPhysicsCalculator.ShouldShiftUp(s, st)))
                 };
             }
             else
             {
                 input = CarPhysicsCalculator.ComputeAutoInput(s, st, lane.driver, lane.aiLaunchRpm);
-                if (crossed || wasBroken)
-                {
-                    float sinceFinish = lane.finishClock >= 0f ? Clock - lane.finishClock : 1f;
-                    input.parachute = (lane.parachuteRequired || input.parachute) &&
-                                      sinceFinish >= RaceConstants.AiChuteDelaySec;
-                }
             }
+
+            float sinceFinish = lane.finishClock >= 0f ? Clock - lane.finishClock : 1f;
+            input.parachute = done && s.hasParachute && sinceFinish >= RaceConstants.AutoChuteDelaySec;
 
             lane.lastInput = input;
             if (lane.ghost != null)
@@ -448,9 +528,12 @@ namespace RachaBrasil.Race
             else
                 CarPhysicsCalculator.Step(s, st, input, dt);
             if (recorders[lane.index] != null) recorders[lane.index].Record(st);
+            if (lane.isPlayer && playerLogger != null && lane.ghost == null) playerLogger.Record(st, dt);
 
             if (st.gear != gearBefore) Raise(RaceEventType.Shifted, lane.index, st.gear);
             if (st.parachuteDeployed && !hadChute) Raise(RaceEventType.ParachuteOpened, lane.index);
+            if (st.symptomLevel > symptomBefore && !st.broken)
+                Raise(RaceEventType.Symptom, lane.index, RaceEvent.PackSymptom(st.symptomLevel, st.symptomCause));
             if (st.broken && !wasBroken) Raise(RaceEventType.Broke, lane.index, (int)st.failure);
 
             if (st.finished && !crossed)
@@ -479,7 +562,7 @@ namespace RachaBrasil.Race
                 return;
             }
 
-            if ((st.finished || st.broken) && st.speedMs <= RaceConstants.StoppedSpeedMs)
+            if ((st.finished || st.broken || lane.gaveUp) && st.speedMs <= RaceConstants.StoppedSpeedMs)
             {
                 Stop(lane);
                 return;
@@ -500,10 +583,22 @@ namespace RachaBrasil.Race
             }
         }
 
+        private static string ModeLabel(GameMode mode)
+        {
+            switch (mode)
+            {
+                case GameMode.Carreira: return "Carreira";
+                case GameMode.Multiplayer: return "Multiplayer";
+                default: return "Corrida Rápida";
+            }
+        }
+
         private void Stop(RaceLane lane)
         {
             if (recorders[lane.index] != null && lane.launched && ghosts[lane.index] == null)
                 ghosts[lane.index] = recorders[lane.index].Build(lane.state, lane.reactionTime, lane.tireTempAtLaunch);
+            if (lane.isPlayer && playerLogger != null && lane.launched && PlayerLog == null)
+                PlayerLog = playerLogger.Finish(lane.state);
             lane.stopped = true;
             lane.stage = LaneStage.Done;
             Raise(RaceEventType.Stopped, lane.index);
@@ -601,15 +696,24 @@ namespace RachaBrasil.Race
                 redLight = lane.redLight,
                 finished = lane.launched && run.finished,
                 time60ft = st.time60ft,
+                time100 = st.time100,
                 time201 = st.time201,
+                speed201Kmh = st.time201 >= 0f ? st.speed201Ms * PhysicsConstants.MsToKmh : 0f,
+                time300 = st.time300,
+                time402 = st.time402,
+                speed402Kmh = st.time402 >= 0f ? st.speed402Ms * PhysicsConstants.MsToKmh : 0f,
                 failure = st.failure,
                 failureDistanceM = st.failureDistanceM,
                 parachuteRequired = lane.parachuteRequired,
                 parachuteDeployed = st.parachuteDeployed,
                 overran = lane.overran,
+                gaveUp = lane.gaveUp,
                 tireTempAtLaunch = lane.tireTempAtLaunch,
                 run = run
             };
+
+            // Quem desistiu não completou, mesmo que já tivesse cruzado a linha.
+            if (lane.gaveUp) r.finished = false;
 
             if (r.finished)
             {
@@ -618,12 +722,16 @@ namespace RachaBrasil.Race
                 r.totalTime = lane.reactionTime + run.timeFromLaunch;
             }
 
-            if (lane.redLight) r.foul = LaneFoul.Queimou;
+            if (lane.gaveUp) r.foul = LaneFoul.Desistiu;
+            else if (lane.redLight) r.foul = LaneFoul.Queimou;
             else if (st.broken) r.foul = LaneFoul.Quebrou;
             else if (lane.neverLaunched || !lane.launched) r.foul = LaneFoul.NaoLargou;
             else if (lane.timedOut || !st.finished) r.foul = LaneFoul.NaoCompletou;
             else if (lane.overran) r.foul = LaneFoul.PassouDaAreaDeEscape;
             else if (lane.parachuteRequired && !st.parachuteDeployed) r.foul = LaneFoul.SemParaquedas;
+            else if (ShutdownRulesEnforced && r.finished &&
+                     CategoryRules.RequiredCageLevel(r.elapsedTime, Setup.distance) > lane.spec.cageLevel)
+                r.foul = LaneFoul.SemGaiola;
 
             r.wear = CarPhysicsCalculator.ComputeWear(lane.spec, run);
             if (lane.overran)
@@ -644,6 +752,7 @@ namespace RachaBrasil.Race
                     return false;
                 case LaneFoul.SemParaquedas:
                 case LaneFoul.PassouDaAreaDeEscape:
+                case LaneFoul.SemGaiola:
                     return ShutdownRulesEnforced;
                 default:
                     return true;
@@ -652,9 +761,11 @@ namespace RachaBrasil.Race
 
         /// <summary>
         /// Regras de vitória:
+        ///   0. Só ganha quem percorre a pista inteira. Quem não largou, desistiu ou ficou pelo
+        ///      caminho nunca vence, nem quando o outro queima; se ninguém completa, não há vencedor.
         ///   1. Queimou (pista oficial) perde na hora — "o primeiro erro é o pior".
         ///   2. Quem não completa (quebrou, não largou, parou) perde para quem completou.
-        ///   3. Falta depois da chegada (paraquedas, área de escape) desclassifica em pista oficial.
+        ///   3. Falta depois da chegada (paraquedas, área de escape, gaiola) desclassifica em pista oficial.
         ///   4. Entre dois carros válidos, ganha quem cruza a linha primeiro (reação + tempo).
         /// Em No Prep só valem as regras 2 e 4: chegou na frente, levou.
         /// </summary>
@@ -678,8 +789,20 @@ namespace RachaBrasil.Race
 
             if (player.redLight != rival.redLight)
             {
-                winner = player.redLight ? 1 : 0;
-                reason = (player.redLight ? "Você queimou" : rival.driverName + " queimou") + " a largada";
+                LaneResult clean = player.redLight ? rival : player;
+                if (clean.finished)
+                {
+                    winner = clean.lane;
+                    reason = (player.redLight ? "Você queimou" : rival.driverName + " queimou") + " a largada";
+                }
+                else
+                {
+                    // O outro queimou, mas quem ficou limpo não percorreu a pista: ninguém leva.
+                    winner = -1;
+                    reason = "Sem vencedor: " +
+                             (player.redLight ? "você queimou" : rival.driverName + " queimou") + " a largada e " +
+                             (clean.isPlayer ? "você " : clean.driverName + " ") + DescribeFoul(clean.foul);
+                }
             }
             else if (player.finished != rival.finished)
             {
@@ -732,6 +855,8 @@ namespace RachaBrasil.Race
                 case LaneFoul.NaoCompletou: return "não completou a puxada";
                 case LaneFoul.SemParaquedas: return "não abriu o paraquedas obrigatório";
                 case LaneFoul.PassouDaAreaDeEscape: return "não parou na área de escape";
+                case LaneFoul.Desistiu: return "desistiu";
+                case LaneFoul.SemGaiola: return "andou abaixo do tempo que exige gaiola";
                 default: return "sem faltas";
             }
         }

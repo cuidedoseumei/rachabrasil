@@ -25,11 +25,17 @@ namespace RachaBrasil.Data
         public bool supports201 = true;
         public bool supports402 = true;
 
+        [Tooltip("Pista comprida o bastante para a meia milha (804 m), dos eventos especiais.")]
+        public bool supports804;
+
         [Tooltip("Comprimento da área de escape após a chegada dos 201 m (m).")]
         public float shutdownLength201M = 600f;
 
         [Tooltip("Comprimento da área de escape após a chegada dos 402 m (m).")]
         public float shutdownLength402M = 500f;
+
+        [Tooltip("Comprimento da área de escape após a chegada dos 804 m (m).")]
+        public float shutdownLength804M = 800f;
 
         [Header("Aderência")]
         public TrackPrepLevel prepLevel = TrackPrepLevel.Alto;
@@ -53,7 +59,7 @@ namespace RachaBrasil.Data
         [Tooltip("Pista sem tratamento / clandestina.")]
         public bool isNoPrep;
 
-        [Tooltip("Exige que o carro se enquadre em uma categoria oficial (DA, TA, DTR, TTR, DTS, TTS).")]
+        [Tooltip("Exige que o carro se enquadre em uma categoria oficial (DA, TA, DTC, TTC, DTB, TTB, DTA, TTA).")]
         public bool enforcesCategories = true;
 
         [Tooltip("Queimar a largada (luz vermelha) desclassifica. Em No Prep vale o acordo da puxada.")]
@@ -75,12 +81,30 @@ namespace RachaBrasil.Data
 
         public bool Supports(RaceDistance distance)
         {
-            return distance == RaceDistance.M201 ? supports201 : supports402;
+            return distance == RaceDistance.M201 ? supports201 : (distance == RaceDistance.M804 ? supports804 : supports402);
+        }
+
+        /// <summary>Quantas distâncias a pista oferece (201, 402 e 804 m).</summary>
+        public int DistanceCount
+        {
+            get { return (supports201 ? 1 : 0) + (supports402 ? 1 : 0) + (supports804 ? 1 : 0); }
+        }
+
+        /// <summary>A próxima distância que a pista oferece, em roda: 201 → 402 → 804 → 201.</summary>
+        public RaceDistance NextDistance(RaceDistance current)
+        {
+            for (int step = 1; step <= 3; step++)
+            {
+                var next = (RaceDistance)(((int)current + step) % 3);
+                if (Supports(next)) return next;
+            }
+
+            return current;
         }
 
         public float GetShutdownLengthM(RaceDistance distance)
         {
-            return distance == RaceDistance.M201 ? shutdownLength201M : shutdownLength402M;
+            return distance == RaceDistance.M201 ? shutdownLength201M : (distance == RaceDistance.M804 ? shutdownLength804M : shutdownLength402M);
         }
     }
 }

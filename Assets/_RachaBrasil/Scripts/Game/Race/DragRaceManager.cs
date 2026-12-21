@@ -35,11 +35,17 @@ namespace RachaBrasil.Game
 
         private float accumulator;
         private bool pendingShift;
-        private bool pendingParachute;
+        private bool pendingLift;
         private bool pendingAdvance;
 
         public DragRaceSession Session { get; private set; }
         public bool Paused { get; set; }
+
+        /// <summary>
+        /// Verdadeiro enquanto <see cref="SkipToResult"/> roda o resto da corrida de uma vez: os
+        /// acontecimentos chegam todos no mesmo quadro, e som e efeitos não devem reagir a cada um.
+        /// </summary>
+        public bool Skipping { get; private set; }
 
         /// <summary>Posição do acelerador que está indo para o carro, 0..1 (o pedal é progressivo antes da largada).</summary>
         public float Pedal { get; private set; }
@@ -96,7 +102,7 @@ namespace RachaBrasil.Game
             Session.PhaseChanged += OnPhaseChanged;
             Session.EventRaised += OnEventRaised;
             accumulator = 0f;
-            pendingShift = pendingParachute = pendingAdvance = false;
+            pendingShift = pendingAdvance = pendingLift = false;
             Pedal = 0f;
             Paused = false;
 
@@ -116,8 +122,34 @@ namespace RachaBrasil.Game
         public void SkipToResult()
         {
             if (!IsRacing) return;
-            Session.RunToEnd();
+            Skipping = true;
+            try
+            {
+                Session.RunToEnd();
+            }
+            finally
+            {
+                Skipping = false;
+            }
+
             accumulator = 0f;
+        }
+
+        /// <summary>O jogador desistiu: a corrida roda até o fim sem ele e conta como derrota.</summary>
+        public void GiveUp()
+        {
+            if (!IsRacing) return;
+            Session.GiveUp();
+            accumulator = 0f;
+        }
+
+        /// <summary>
+        /// Pede uma troca de marcha como se o jogador tivesse apertado o botão (vale no próximo passo
+        /// da física). O tutorial usa no botão "TROCAR AGORA" do cartão.
+        /// </summary>
+        public void RequestShift()
+        {
+            pendingShift = true;
         }
 
         /// <summary>
@@ -138,7 +170,7 @@ namespace RachaBrasil.Game
 
             RaceInputFrame frame = input != null ? input.Frame : default(RaceInputFrame);
             pendingShift |= frame.shiftUp;
-            pendingParachute |= frame.parachute;
+            pendingLift |= frame.liftToSave;
             pendingAdvance |= frame.advance;
             if (frame.skip && CanSkip)
             {
@@ -172,14 +204,13 @@ namespace RachaBrasil.Game
                 var command = new PlayerCommand
                 {
                     throttle = Pedal,
-                    brake = frame.brake ? 1f : 0f,
                     clutchHeld = frame.brake,
                     twoStep = frame.twoStep,
                     shiftUp = pendingShift,
-                    parachute = pendingParachute,
-                    advance = pendingAdvance
+                    advance = pendingAdvance,
+                    liftToSave = pendingLift
                 };
-                pendingShift = pendingParachute = pendingAdvance = false;
+                pendingShift = pendingAdvance = pendingLift = false;
 
                 Session.Tick(command);
                 accumulator -= dt;

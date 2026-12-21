@@ -22,7 +22,11 @@ namespace RachaBrasil.Data
         public string displayName;
         public string description;
 
-        /// <summary>Multiplicador de potência/torque. Gasolina 1.00, Etanol 1.12, Metanol 1.25, Nitro 1.45.</summary>
+        /// <summary>
+        /// Multiplicador de potência/torque com o mesmo ar. Gasolina 1.00, Etanol 1.05, Metanol 1.10, Nitro 1.45.
+        /// O álcool rende pouco a mais por quilo de ar; o que ele dá de verdade é margem contra detonação
+        /// (mais pressão, ponto e taxa) e ar mais frio.
+        /// </summary>
         public float powerMultiplier;
 
         /// <summary>Multiplicador de desgaste de motor/turbina por puxada.</summary>
@@ -35,10 +39,10 @@ namespace RachaBrasil.Data
         public float knockToleranceDeg;
 
         /// <summary>
-        /// Expoente de ganho com a pressão (resfriamento da carga pelo calor latente).
-        /// Torque ∝ (pressão absoluta)^expoente. Álcoois resfriam mais a admissão → expoente maior.
+        /// Fração do calor da compressão do turbo que a evaporação do combustível tira (calor latente).
+        /// Álcoois esfriam mais a admissão: o ar comprimido chega mais denso.
         /// </summary>
-        public float chargeCoolingExponent;
+        public float chargeCoolingShare;
 
         /// <summary>
         /// Volume de combustível necessário em relação à gasolina, para o mesmo ar admitido
@@ -69,7 +73,7 @@ namespace RachaBrasil.Data
                 powerMultiplier = 1.00f,
                 wearMultiplier = 1.00f,
                 knockToleranceDeg = 4f,
-                chargeCoolingExponent = 0.88f,
+                chargeCoolingShare = 0.10f,
                 flowFactor = 1.00f,
                 baseFailureHazardPerSec = 0f,
                 requiresProgrammableInjection = false,
@@ -79,11 +83,11 @@ namespace RachaBrasil.Data
             {
                 type = FuelType.Etanol,
                 displayName = "Álcool (Etanol)",
-                description = "+12% de potência, resfria mais o motor e aceita mais pressão/ponto. Desgaste leve.",
-                powerMultiplier = 1.12f,
+                description = "+5% de potência, resfria mais o motor e aceita mais pressão/ponto. Desgaste leve.",
+                powerMultiplier = 1.05f,
                 wearMultiplier = 1.25f,
                 knockToleranceDeg = 9f,
-                chargeCoolingExponent = 0.92f,
+                chargeCoolingShare = 0.30f,
                 flowFactor = 1.45f,
                 baseFailureHazardPerSec = 0f,
                 requiresProgrammableInjection = false,
@@ -93,13 +97,13 @@ namespace RachaBrasil.Data
             {
                 type = FuelType.Metanol,
                 displayName = "Metanol",
-                description = "+25% de potência e enorme margem contra detonação. Exige bicos de alta vazão. Desgaste moderado/alto.",
-                powerMultiplier = 1.25f,
+                description = "+10% de potência e enorme margem contra detonação. Exige bicos de alta vazão. Desgaste moderado/alto.",
+                powerMultiplier = 1.10f,
                 wearMultiplier = 2.20f,
                 knockToleranceDeg = 14f,
-                chargeCoolingExponent = 0.96f,
+                chargeCoolingShare = 0.50f,
                 flowFactor = 2.20f,
-                baseFailureHazardPerSec = 0.0008f,
+                baseFailureHazardPerSec = 0.0004f,
                 requiresProgrammableInjection = true,
                 costPerRunBRL = 90
             },
@@ -111,9 +115,9 @@ namespace RachaBrasil.Data
                 powerMultiplier = 1.45f,
                 wearMultiplier = 7.00f,
                 knockToleranceDeg = 7f,
-                chargeCoolingExponent = 0.94f,
+                chargeCoolingShare = 0.40f,
                 flowFactor = 4.50f,
-                baseFailureHazardPerSec = 0.020f,
+                baseFailureHazardPerSec = 0.010f,
                 requiresProgrammableInjection = true,
                 costPerRunBRL = 600
             }

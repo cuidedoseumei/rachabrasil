@@ -21,6 +21,16 @@ namespace RachaBrasil.Game
     /// </summary>
     public sealed class MultiplayerScreen : GameScreen
     {
+        public override string MusicId
+        {
+            get { return RachaBrasil.Audio.MusicCatalog.Multiplayer; }
+        }
+
+        public override string BackdropShot
+        {
+            get { return "multiplayer"; }
+        }
+
         private static readonly string[] TabNames = { "DESAFIOS", "RANKING", "TEMPO REAL" };
 
         private int tab;
@@ -47,7 +57,7 @@ namespace RachaBrasil.Game
         public override void OnShow()
         {
             SavedQuickRace choice = Choice;
-            if (Database.GetCar(choice.carId) == null) choice.carId = Database.cars[0].id;
+            choice.carId = Database.GetAvailableCar(choice.carId).id;
             TrackData track = Database.GetTrack(choice.trackId);
             if (track == null)
             {
@@ -133,15 +143,16 @@ namespace RachaBrasil.Game
 
             float carX = area.x + third + 166f;
             float carWidth = area.xMax - carX - 132f;
-            step = Ui.Stepper(new Rect(carX, area.y, carWidth, 42f), "Seu carro: " + car.car.displayName, true, 14);
+            step = Ui.Stepper(new Rect(carX, area.y, carWidth, 42f), "Seu carro: " + car.car.NameWithYear, true, 14);
             if (step != 0)
             {
-                int index = Database.cars.FindIndex(c => c != null && c.id == choice.carId);
-                choice.carId = Database.cars[(index + step + Database.cars.Count) % Database.cars.Count].id;
+                List<CarData> cars = Database.AvailableCars;
+                int index = cars.FindIndex(c => c.id == choice.carId);
+                choice.carId = cars[(index + step + cars.Count) % cars.Count].id;
                 App.MarkDirty();
             }
 
-            if (Ui.Button(new Rect(area.xMax - 124f, area.y, 124f, 42f), "OFICINA", ButtonKind.Normal, true, 14))
+            if (Ui.Button(new Rect(area.xMax - 124f, area.y, 124f, 42f), "OFICINA", ButtonKind.Normal, true, 14, icon: UiIcon.Wrench))
                 App.Push(new WorkshopScreen(car, null, "OFICINA LIVRE"));
 
             tab = Ui.Tabs(new Rect(area.x, area.y + 52f, Mathf.Min(area.width, 620f), 40f), TabNames, tab);
@@ -202,7 +213,7 @@ namespace RachaBrasil.Game
             float width = rect.xMax - x - 230f;
             Ui.Label(new Rect(x, rect.y + 8f, width, 26f), challenge.title, 19, UiTheme.Text);
             Ui.Label(new Rect(x, rect.y + 36f, width, 20f),
-                (car != null ? car.displayName : ghost.car.carId) + " · " + ((RaceCategory)ghost.category).ToLabel(), 13, UiTheme.TextDim,
+                (car != null ? car.NameWithYear : ghost.car.carId) + " · " + ((RaceCategory)ghost.category).ToLabel(), 13, UiTheme.TextDim,
                 TextAnchor.MiddleLeft, false);
             Ui.Label(new Rect(x, rect.y + 60f, width, 24f),
                 Num(ghost.elapsedTime, 3) + " s · " + Num(ghost.trapSpeedKmh, 0) + " km/h · reação " + Num(ghost.reactionTime, 3) + " s", 15,
@@ -213,7 +224,7 @@ namespace RachaBrasil.Game
                 challenge.isOwnGhost ? UiTheme.Blue : (challenge.alreadyBeaten ? UiTheme.Green : UiTheme.TextDim), TextAnchor.MiddleRight);
 
             if (Ui.Button(new Rect(rect.xMax - 214f, rect.y + 36f, 200f, 48f), challenge.isOwnGhost ? "CORRER CONTRA MIM" : "DESAFIAR",
-                    ButtonKind.Primary, true, 15))
+                    ButtonKind.Primary, true, 15, icon: UiIcon.Flag))
             {
                 GhostChallenge chosen = challenge;
                 App.SaveNow();

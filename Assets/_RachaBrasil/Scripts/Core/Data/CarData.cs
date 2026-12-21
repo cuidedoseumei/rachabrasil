@@ -20,6 +20,22 @@ namespace RachaBrasil.Data
 
         public int cylinders = 4;
 
+        [Tooltip("Válvulas por cilindro (2 ou 4): o cabeçote multiválvulas enche mais no limite.")]
+        public int valvesPerCylinder = 2;
+
+        [Header("Geometria interna (0 = estimada pela cilindrada)")]
+        [Tooltip("Diâmetro do cilindro (mm). 0 = motor 'quadrado' estimado pela cilindrada.")]
+        public float boreMm;
+
+        [Tooltip("Curso do virabrequim (mm). 0 = igual ao diâmetro.")]
+        public float strokeMm;
+
+        [Tooltip("Comprimento da biela, centro a centro (mm). 0 = 1,65 × o curso.")]
+        public float rodLengthMm;
+
+        [Tooltip("Taxa de compressão de fábrica (ex.: 9,0 = 9,0:1). 0 = 9,0.")]
+        public float compressionRatio;
+
         [Header("Curva base (equivalente aspirado, nível do mar, 20 °C)")]
         [Tooltip("Torque máximo sem turbo (kgfm).")]
         public float naPeakTorqueKgfm = 12f;
@@ -143,11 +159,17 @@ namespace RachaBrasil.Data
         [Tooltip("Nome paródia exibido ao jogador.")]
         public string displayName = "Carro Novo";
 
+        [Tooltip("Ano de fabricação. 0 = ainda não definido (o jogo mostra só o nome).")]
         public int year = 1990;
         public CarEra era = CarEra.Anos80e90;
 
         [TextArea(2, 4)]
         public string description = "";
+
+        [Tooltip("Bloqueado: fica fora da concessionária, da escolha de carro e dos adversários " +
+                 "(hoje, os carros que ainda não ganharam som de motor próprio). Quem já tem o carro " +
+                 "na garagem continua com ele.")]
+        public bool locked;
 
         [Header("Economia / Carreira")]
         [Tooltip("Preço na concessionária (R$).")]
@@ -173,10 +195,10 @@ namespace RachaBrasil.Data
         [Tooltip("Sprite final da roda (visão lateral). Vazio = arte provisória.")]
         public Sprite wheelSprite;
 
-        [Tooltip("Sprite final da visão traseira. Vazio = arte provisória.")]
-        public Sprite rearSprite;
-
         [Header("Ficha técnica")]
+        [Tooltip("Saiu de fábrica carburado. A admissão dele é o carburador (corpo duplo, trio de 40, quadrijet); " +
+                 "bicos e injeção programável só depois da Conversão para Injeção (ver InductionRules).")]
+        public bool carbureted;
         public EngineSpec engine = new EngineSpec();
         public GearboxSpec gearbox = new GearboxSpec();
         public ChassisSpec chassis = new ChassisSpec();
@@ -195,6 +217,12 @@ namespace RachaBrasil.Data
         public float StockWeightToPower
         {
             get { return engine.nominalPowerCv > 0f ? chassis.curbWeightKg / engine.nominalPowerCv : 0f; }
+        }
+
+        /// <summary>Nome com o ano de fabricação, como o jogo mostra: "Chevettão Tubarão (1974)".</summary>
+        public string NameWithYear
+        {
+            get { return year > 0 ? displayName + " (" + year + ")" : displayName; }
         }
     }
 }
