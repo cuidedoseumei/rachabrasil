@@ -62,7 +62,7 @@ namespace RachaBrasil.Data
                 "O maior V8 nacional: 5,2 litros de torque bruto em uma carroceria pesada.",
                 Engine("V8 318", 5212, 8, 165f, 4400f, 36f, 2400f, 5000f, 70f, 0.8f, 0f),
                 Gearbox(3.15f, 0.50f, 52f, 2.67f, 1.86f, 1.30f, 1.00f),
-                Chassis(DrivetrainType.RWD, 1560f, 0.56f, 2.82f, 0.53f, 0.46f, 2.05f, 0.643f, 205f, 295f, 0.90f)));
+                Chassis(DrivetrainType.RWD, 1560f, 0.56f, 2.82f, 0.53f, 0.46f, 2.05f, 0.643f, 205f, 285f, 0.90f)));
 
             // ------------------------------------------------- Anos 80-90
             cars.Add(Car("golzera_quadrado_ap", "Golzera Quadrado AP", 1989, CarEra.Anos80e90, 16000, 2, 1.0f,
@@ -297,7 +297,7 @@ namespace RachaBrasil.Data
                 "Quase duas toneladas de sedã de luxo com o V8 302 e câmbio automático de três marchas.",
                 Engine("V8 302", 4942, 8, 154f, 4400f, 35f, 2400f, 5000f, 62f, 0.8f, 0f),
                 Gearbox(3.07f, 0.40f, 50f, 2.46f, 1.46f, 1.00f),
-                Chassis(DrivetrainType.RWD, 1838f, 0.55f, 3.02f, 0.55f, 0.47f, 2.40f, 0.682f, 215f, 295f, 0.90f)));
+                Chassis(DrivetrainType.RWD, 1838f, 0.55f, 3.02f, 0.55f, 0.47f, 2.40f, 0.682f, 215f, 285f, 0.90f)));
 
             cars.Add(Car("puminha_gte", "Puminha GTE", 1976, CarEra.Classicos50a70, 12500, 1, 1.0f,
                 "Cupê de fibra de 770 kg em cima do chassi da Brasilinha. Leve, baixo e bonito.",
