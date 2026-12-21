@@ -380,8 +380,9 @@ namespace RachaBrasil.Career
         ///   Turbo C: pneu de rua ou semi-slick até 215 mm (o semi-slick largo na maior medida que cabe), câmbio
         ///            em H (dentes retos), uma turbina de bucha (a de vazão mais perto da que estava) e nada de
         ///            nitrometano.
-        ///   Turbo B: drag radial no lugar do slick, engate rápido no lugar do sequencial, nada de nitrometano;
-        ///            e, se o carro ainda cabe na Turbo C, o drag radial, que é o que a Turbo B tem a mais.
+        ///   Turbo B: drag radial até 275 mm no lugar do slick ou do pneu mais largo, engate rápido no lugar do
+        ///            sequencial, nada de nitrometano; e, se o carro ainda cabe na Turbo C, o drag radial, que é o
+        ///            que a Turbo B tem a mais. Carro de pneu original mais largo que 275 mm fica como está.
         ///   Turbo A, Aspirado e Livre: nada muda.
         /// </summary>
         public static void FitClass(GameDatabase database, CarBuild build, EventClass eventClass)
@@ -397,7 +398,7 @@ namespace RachaBrasil.Career
                     CategoryRules.TireWidthMm(build) > CategoryRules.TurboCMaxTireWidthMm + 0.5f)
                 {
                     // Carro de pneu original mais largo que 215 mm não cabe na Turbo C: fica como está.
-                    PartData tire = TurboCTire(database, build.car);
+                    PartData tire = TireUpTo(database, build.car, "pneu_radial_largo", CategoryRules.TurboCMaxTireWidthMm);
                     if (tire == null) return;
                     build.Install(tire);
                 }
@@ -411,27 +412,34 @@ namespace RachaBrasil.Career
             }
             else
             {
-                if (build.TireType == TireType.Slick) Install(database, build, "pneu_drag_radial");
-                if (CategoryRules.HasSequentialGearbox(build)) Install(database, build, "cambio_powershift");
+                bool wide = CategoryRules.TireWidthMm(build) > CategoryRules.TurboBMaxTireWidthMm + 0.5f;
                 // Ainda cabe na Turbo C: o drag radial leva o carro para a Turbo B.
-                if (build.HasTurbo && CategoryRules.IsTurboC(CategoryRules.Classify(build)))
-                    Install(database, build, "pneu_drag_radial");
+                bool stillC = build.HasTurbo && CategoryRules.IsTurboC(CategoryRules.Classify(build));
+                if (build.TireType == TireType.Slick || wide || stillC)
+                {
+                    // Carro de pneu original mais largo que 275 mm não cabe na Turbo B: fica como está.
+                    PartData tire = TireUpTo(database, build.car, "pneu_drag_radial", CategoryRules.TurboBMaxTireWidthMm);
+                    if (tire == null) return;
+                    build.Install(tire);
+                }
+
+                if (CategoryRules.HasSequentialGearbox(build)) Install(database, build, "cambio_powershift");
             }
         }
 
         /// <summary>
-        /// O semi-slick largo na maior medida até 215 mm que cabe no carro; null se nem a mais estreita cabe
-        /// (carro com pneu original mais largo que isso não corre a Turbo C).
+        /// O pneu do catálogo na medida padrão dele, ou na maior até <paramref name="maxWidthMm"/> que cabe no carro;
+        /// null se nem a mais estreita cabe (carro com pneu original mais largo que o limite não corre a categoria).
         /// </summary>
-        private static PartData TurboCTire(GameDatabase database, CarData car)
+        private static PartData TireUpTo(GameDatabase database, CarData car, string tireId, float maxWidthMm)
         {
-            PartData basePart = database.GetPart("pneu_radial_largo");
+            PartData basePart = database.GetPart(tireId);
             if (basePart == null) return null;
-            if (TireSizes.WidthMm(basePart, car) <= CategoryRules.TurboCMaxTireWidthMm + 0.5f) return basePart;
+            if (TireSizes.WidthMm(basePart, car) <= maxWidthMm + 0.5f) return basePart;
 
             float best = -1f;
             foreach (float width in TireSizes.WidthsFor(car, basePart))
-                if (width <= CategoryRules.TurboCMaxTireWidthMm + 0.5f && width > best) best = width;
+                if (width <= maxWidthMm + 0.5f && width > best) best = width;
             return best > 0f ? database.GetTireSize(basePart, best) : null;
         }
 

@@ -116,7 +116,9 @@ namespace RachaBrasil.Tests
             Assert.AreEqual(RaceCategory.TA, CategoryRules.Classify(TestGarage.Build("opalao_4100")));
             Assert.AreEqual(RaceCategory.DTB, CategoryRules.Classify(TestGarage.GolzeraTurbo(1f, true, "pneu_radial_largo")));
             Assert.AreEqual(RaceCategory.DTA, CategoryRules.Classify(TestGarage.GolzeraTurbo(1f, true, "pneu_slick")));
-            Assert.AreEqual(RaceCategory.TTB, CategoryRules.Classify(TestGarage.Build("beeme_m_tres")));
+            // O pneu original do Bêeme (285 mm) passa do limite da Turbo B (275 mm).
+            Assert.AreEqual(RaceCategory.TTA, CategoryRules.Classify(TestGarage.Build("beeme_m_tres")));
+            Assert.AreEqual(RaceCategory.TTB, CategoryRules.Classify(TestGarage.Build("opalao_4100", "turbina_media", "pneu_drag_radial")));
             Assert.AreEqual(RaceCategory.TTA, CategoryRules.Classify(TestGarage.Build("beeme_m_tres", "pneu_slick")));
         }
 

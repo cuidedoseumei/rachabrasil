@@ -151,6 +151,36 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void TurboB_Tires_UpTo275mm()
+        {
+            Assert.AreEqual(275f, CategoryRules.MaxTireWidthMm(RaceCategory.TTB), 1e-4f);
+            Assert.AreEqual(0f, CategoryRules.MaxTireWidthMm(RaceCategory.TTA), 1e-4f);
+
+            CarBuild at275 = TestGarage.Build("mavericao_v8", "injecao_programavel", "turbina_media", "pneu_drag_radial~w:275");
+            Assert.AreEqual(275f, CategoryRules.TireWidthMm(at275), 0.5f);
+            Assert.AreEqual(RaceCategory.TTB, CategoryRules.Classify(at275), "275 mm ainda vale");
+
+            CarBuild wide = TestGarage.Build("mavericao_v8", "injecao_programavel", "turbina_media", "pneu_drag_radial~w:285");
+            string reason;
+            Assert.AreEqual(RaceCategory.TTA, CategoryRules.Classify(wide), "Mais largo que 275 mm vai para a Turbo A");
+            Assert.IsFalse(CategoryRules.IsEligible(wide, RaceCategory.TTB, out reason));
+            StringAssert.Contains("275 mm", reason);
+            Assert.IsTrue(CategoryRules.IsEligible(wide, RaceCategory.TTA, out reason), reason);
+
+            // Pneu original de 285 mm: o Bêeme turbo de fábrica não tem Turbo B, nem a preparação da classe.
+            CarBuild bmw = TestGarage.Build("beeme_m_tres");
+            Assert.AreEqual(RaceCategory.TTA, CategoryRules.Classify(bmw));
+            Assert.AreEqual(RaceCategory.TTA,
+                CategoryRules.Classify(BuildPresets.Create(Db, Db.GetCar("beeme_m_tres"), CarPrep.TurboForte, EventClass.TurboB)));
+
+            // A preparação da Turbo B põe o drag radial na maior medida até 275 mm (o Landauzão iria a 279 mm).
+            CarBuild landau = BuildPresets.Create(Db, Db.GetCar("landauzao_v8"), CarPrep.Bolido, EventClass.TurboB);
+            Assert.IsTrue(CategoryRules.HasDragRadial(landau));
+            Assert.LessOrEqual(CategoryRules.TireWidthMm(landau), CategoryRules.TurboBMaxTireWidthMm + 0.5f);
+            Assert.AreEqual(RaceCategory.TTB, CategoryRules.Classify(landau));
+        }
+
+        [Test]
         public void TurboC_OnlyBushingTurbo_TheBallBearingGoesToTurboB()
         {
             CarBuild ball = TurboCGolzera("turbina_047_roletada");

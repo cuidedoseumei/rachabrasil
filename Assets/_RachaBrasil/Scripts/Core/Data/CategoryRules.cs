@@ -11,7 +11,7 @@ namespace RachaBrasil.Data
     ///   DTC / TTC - Turbo C, a de entrada: pneu de rua ou semi-slick (drag radial não) até 215 mm, câmbio em H
     ///               (sem engate rápido, sequencial ou automático) e uma turbina de bucha (a de fábrica vale).
     ///   DTB / TTB - Turbo B, a intermediária (a antiga Turbo Radial): pneu de rua, semi-slick ou drag radial
-    ///               (slick proibido), uma turbina só e sem câmbio sequencial.
+    ///               até 275 mm (slick proibido), uma turbina só e sem câmbio sequencial.
     ///   DTA / TTA - Turbo A, a de ponta (a antiga Turbo Slick): pneu e combustível livres, biturbo liberado.
     ///
     /// Nitrometano, nitro (óxido nitroso) e peças billet só são permitidos na Turbo A e na Livre. Cada
@@ -30,6 +30,9 @@ namespace RachaBrasil.Data
 
         /// <summary>Largura máxima do pneu de tração na Turbo C (mm).</summary>
         public const float TurboCMaxTireWidthMm = 215f;
+
+        /// <summary>Largura máxima do pneu de tração na Turbo B (mm).</summary>
+        public const float TurboBMaxTireWidthMm = 275f;
 
         /// <summary>IDs dos câmbios sequenciais do catálogo (proibidos na Turbo C e na Turbo B).</summary>
         private static readonly string[] SequentialGearboxIds = { "cambio_sequencial", "cambio_pro_mod" };
@@ -102,10 +105,12 @@ namespace RachaBrasil.Data
             return !IsTurboC(category);
         }
 
-        /// <summary>Largura máxima do pneu de tração (mm); 0 = livre. Só a Turbo C limita (215 mm).</summary>
+        /// <summary>Largura máxima do pneu de tração (mm); 0 = livre. Turbo C até 215 mm, Turbo B até 275 mm.</summary>
         public static float MaxTireWidthMm(RaceCategory category)
         {
-            return IsTurboC(category) ? TurboCMaxTireWidthMm : 0f;
+            if (IsTurboC(category)) return TurboCMaxTireWidthMm;
+            if (IsTurboB(category)) return TurboBMaxTireWidthMm;
+            return 0f;
         }
 
         /// <summary>A Turbo C só aceita câmbio em H: sem engate rápido, sequencial ou automático.</summary>
@@ -346,8 +351,9 @@ namespace RachaBrasil.Data
             float width = TireWidthMm(build);
             if (maxWidth > 0f && width > maxWidth + 0.5f)
             {
-                reason = "Pneu de " + Mathf.RoundToInt(width) + " mm é largo demais para a Turbo C: vai até " +
-                         Mathf.RoundToInt(maxWidth) + " mm.";
+                reason = "Pneu de " + Mathf.RoundToInt(width) + " mm é largo demais para a " +
+                         (IsTurboC(category) ? "Turbo C" : "Turbo B") + ": vai até " + Mathf.RoundToInt(maxWidth) + " mm" +
+                         (IsTurboC(category) ? " (o mais largo vai para a Turbo B)." : " (o mais largo vai para a Turbo A).");
                 return false;
             }
 
