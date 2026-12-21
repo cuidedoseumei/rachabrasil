@@ -19,8 +19,8 @@ namespace RachaBrasil.Audio
     /// </summary>
     public static class NitroSoundModel
     {
-        /// <summary>Duração do jato da purga (s): a mesma da nuvem desenhada (CameraManager.NitroPurgeSec).</summary>
-        public const float PurgeSec = 0.7f;
+        /// <summary>Duração do jato da purga (s): a mesma do esguicho desenhado (CameraManager.NitroPurgeSec).</summary>
+        public const float PurgeSec = 0.22f;
 
         /// <summary>Quanto o motor sobe de volume com a dose cheia (1,3 = +2,3 dB).</summary>
         public const float MaxEngineBoost = 1.3f;

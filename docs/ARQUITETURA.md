@@ -1381,7 +1381,7 @@ chiado.
   menus, um por quadro, para a largada não engasgar.
 - **Nitro** (`NitroSoundModel`, sons em `SoundSynth.Nitro.cs`): carro com kit purga uma vez por
   puxada ao chegar ao alinhamento (`Sfx.NitroPurge`, `PurgeDue`: Pre-Stage ou Stage, ainda sem largar;
-  rearma no burnout), com a mesma regra e a mesma duração (0,7 s) da nuvem desenhada. Na puxada,
+  rearma no burnout), com a mesma regra e a mesma duração do esguicho desenhado (jato de 0,22 s, "psst" curto e seco). Na puxada,
   quando `RunState.nitroCv` abre, estalam os solenoides (`Sfx.NitroOn`); enquanto aberto, o motor sobe
   de volume (até +2,3 dB) com timbre de pé embaixo e o sopro do gás (`SoundLoop.NitroFlow`) fica por
   baixo dele; ao fechar (troca sem engate rápido, tirar o pé, chegada) o sopro corta em ~40 ms e estala
