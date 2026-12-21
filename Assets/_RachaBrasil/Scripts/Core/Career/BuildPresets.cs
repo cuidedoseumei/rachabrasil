@@ -53,11 +53,13 @@ namespace RachaBrasil.Career
     {
         private readonly IEnumerator<float> steps;
         private readonly CarBuild build;
+        private readonly bool quick;
 
-        internal PresetJob(CarBuild build, IEnumerator<float> steps)
+        internal PresetJob(CarBuild build, IEnumerator<float> steps, bool quick)
         {
             this.build = build;
             this.steps = steps;
+            this.quick = quick;
         }
 
         /// <summary>O carro, pronto só depois de <see cref="Done"/>.</summary>
@@ -70,7 +72,20 @@ namespace RachaBrasil.Career
         public bool Step()
         {
             if (Done) return false;
-            if (steps.MoveNext())
+            // O acerto grosso só vale enquanto este carro está na conta (outro acerto pode rodar entre dois pedaços).
+            bool more;
+            bool before = BuildPresets.QuickTune;
+            BuildPresets.QuickTune = quick;
+            try
+            {
+                more = steps.MoveNext();
+            }
+            finally
+            {
+                BuildPresets.QuickTune = before;
+            }
+
+            if (more)
             {
                 Progress = steps.Current;
                 return true;
@@ -167,12 +182,21 @@ namespace RachaBrasil.Career
         /// parte da conta (uma encomenda, um acerto de largada), para a tela não travar enquanto o adversário é
         /// montado. A conta e a ordem são as mesmas: o carro sai igual.
         /// </summary>
+        /// <param name="quick">
+        /// Acerto grosso de largada e de embreagem (umas quatro vezes mais barato; o carro pode ficar alguns
+        /// centésimos atrás do acerto completo). Para o adversário da carreira, que é levado ao tempo da etapa
+        /// depois de montado. A margem de segurança e a pressão dentro do risco valem igual.
+        /// </param>
         public static PresetJob StartCreate(GameDatabase database, CarData car, CarPrep prep,
-            EventClass eventClass = EventClass.Livre, TrackData track = null, RaceDistance distance = RaceDistance.M201)
+            EventClass eventClass = EventClass.Livre, TrackData track = null, RaceDistance distance = RaceDistance.M201,
+            bool quick = false)
         {
             CarBuild build = CarBuild.CreateStock(car, database);
-            return new PresetJob(build, CreateSteps(database, build, car, prep, eventClass, track, distance));
+            return new PresetJob(build, CreateSteps(database, build, car, prep, eventClass, track, distance), quick);
         }
+
+        /// <summary>Ligado pelo <see cref="PresetJob"/> só durante a conta de um carro de acerto grosso.</summary>
+        internal static bool QuickTune;
 
         /// <summary>Os pedaços de <see cref="Create"/>; cada valor é o quanto da conta já foi (0 a 1, aproximado).</summary>
         private static IEnumerator<float> CreateSteps(GameDatabase database, CarBuild build, CarData car, CarPrep prep,
@@ -1094,7 +1118,8 @@ namespace RachaBrasil.Career
             if (spec.hasLaunchBoost)
             {
                 float rampSec;
-                float boost = CarPhysicsCalculator.FindBestLaunchBoost(spec, DriverProfile.Ideal(), distance, -1f, out rpm, out rampSec);
+                float boost = CarPhysicsCalculator.FindBestLaunchBoost(spec, DriverProfile.Ideal(), distance, -1f, out rpm, out rampSec,
+                    QuickTune);
                 build.tune.launchBoostBar = boost >= spec.targetBoostBar - 0.001f ? 0f : Mathf.Round(boost / 0.05f) * 0.05f;
                 build.tune.launchBoostRampSec = build.tune.launchBoostBar <= 0f ||
                                                 Mathf.Abs(rampSec - TuningRules.LaunchBoostRampDefaultSec) < 0.001f
@@ -1103,7 +1128,7 @@ namespace RachaBrasil.Career
             }
             else
             {
-                rpm = CarPhysicsCalculator.FindBestLaunchRpm(spec, DriverProfile.Ideal());
+                rpm = CarPhysicsCalculator.FindBestLaunchRpm(spec, DriverProfile.Ideal(), -1f, QuickTune ? 500f : 250f);
             }
 
             build.tune.twoStepRpm = Mathf.Round(rpm / 50f) * 50f;
@@ -1146,8 +1171,9 @@ namespace RachaBrasil.Career
             float bestTime = ClutchTrial(build, track, distance, driver, launchRpm, bestBase, bestWeight);
 
             // Grade grossa (10% de base, 6 g de contrapeso) e depois o refino em volta do melhor.
-            float[] baseSteps = { 10f, 5f };
-            float[] weightSteps = { 6f, 2f };
+            // No acerto grosso (carro do adversário), a grade tem o dobro do passo.
+            float[] baseSteps = QuickTune ? new[] { 20f, 10f } : new[] { 10f, 5f };
+            float[] weightSteps = QuickTune ? new[] { 12f, 6f } : new[] { 6f, 2f };
             for (int pass = 0; pass < 2; pass++)
             {
                 float baseFrom = pass == 0 ? TuningRules.ClutchBaseMinPct : Mathf.Max(TuningRules.ClutchBaseMinPct, bestBase - 10f);

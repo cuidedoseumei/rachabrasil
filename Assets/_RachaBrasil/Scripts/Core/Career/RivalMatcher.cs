@@ -566,12 +566,12 @@ namespace RachaBrasil.Career
 
             Candidate? result = null;
             CarBuild build;
+            PresetJob job;
             if (stepping != null)
             {
                 // Um pedaço da montagem por pedaço da procura; o carro só segue adiante quando fica pronto.
-                PresetJob job;
                 if (!Jobs.TryGetValue(key, out job))
-                    Jobs[key] = job = BuildPresets.StartCreate(database, car, prep, eventClass, track, distance);
+                    Jobs[key] = job = BuildPresets.StartCreate(database, car, prep, eventClass, track, distance, true);
                 bool more = presetStepUsed || job.Step();
                 presetStepUsed = true;
                 if (more)
@@ -589,8 +589,12 @@ namespace RachaBrasil.Career
             }
             else
             {
+                // Acerto grosso: o carro do adversário é levado ao tempo da etapa depois, cansado se preciso.
+                if (!Jobs.TryGetValue(key, out job))
+                    job = BuildPresets.StartCreate(database, car, prep, eventClass, track, distance, true);
                 Jobs.Remove(key);
-                build = BuildPresets.Create(database, car, prep, eventClass, track, distance);
+                job.RunToEnd();
+                build = job.Build;
             }
 
             RaceCategory category = CategoryRules.Classify(build);
