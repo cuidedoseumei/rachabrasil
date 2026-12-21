@@ -133,11 +133,11 @@ namespace RachaBrasil.Tests
         {
             CarBuild build = TestGarage.GolzeraTurbo(1.0f, true, "pneu_slick~w:185");
             string reason;
-            Assert.IsFalse(CategoryRules.IsEligible(build, RaceCategory.DTR, out reason));
-            Assert.IsTrue(CategoryRules.IsEligible(build, RaceCategory.DTS, out reason), reason);
+            Assert.IsFalse(CategoryRules.IsEligible(build, RaceCategory.DTB, out reason));
+            Assert.IsTrue(CategoryRules.IsEligible(build, RaceCategory.DTA, out reason), reason);
 
             build = TestGarage.GolzeraTurbo(1.0f, true, "pneu_drag_radial~w:225");
-            Assert.IsTrue(CategoryRules.IsEligible(build, RaceCategory.DTR, out reason), reason);
+            Assert.IsTrue(CategoryRules.IsEligible(build, RaceCategory.DTB, out reason), reason);
         }
 
         [Test]

@@ -1301,6 +1301,7 @@ namespace RachaBrasil.Data
             p = Part("pneu_drag_radial", "Drag Radial", PartSlot.Pneus, 3, 6400, 0.022f,
                 "Radial de competição com composto mole: o melhor permitido nas categorias Radial. Gasta rápido e pede burnout.");
             p.tireType = TireType.RadialSemiSlick;
+            p.dragRadial = true;
             Tire(p, 1.70f, 0.75f, 0.38f, 0.8f, 14f, 0.40f, 0.70f, 0.18f, 0.28f, 0.22f, 0.018f, 0.80f);
             parts.Add(p);
 

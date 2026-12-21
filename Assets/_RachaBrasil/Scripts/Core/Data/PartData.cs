@@ -271,6 +271,10 @@ namespace RachaBrasil.Data
         [Header("Pneus")]
         public TireType tireType = TireType.Rua;
 
+        [Tooltip("Drag radial: radial de competição (composto mole, carcaça de arrancada). Proibido na Turbo C, " +
+                 "que só aceita pneu de rua e semi-slick.")]
+        public bool dragRadial;
+
         [Tooltip("Usa o atrito do pneu original do carro (CarData.chassis.stockTireMu) em vez de baseMu.")]
         public bool usesCarStockCompound;
 

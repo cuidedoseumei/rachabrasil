@@ -131,17 +131,22 @@ namespace RachaBrasil.Data
     }
 
     /// <summary>
-    /// Categorias oficiais. Obrigatórias nas pistas oficiais; nas pistas No Prep vale <see cref="Livre"/>.
+    /// Categorias oficiais, por nível como na arrancada brasileira: aspirada, Turbo C (entrada), Turbo B
+    /// (intermediária) e Turbo A (ponta). Obrigatórias nas pistas oficiais; nas pistas No Prep vale
+    /// <see cref="Livre"/>. Os números ficam os de antes: a Turbo B é a antiga Turbo Radial (DTR/TTR) e a
+    /// Turbo A, a antiga Turbo Slick (DTS/TTS); o que está gravado (fantasmas, recordes) abre no nível certo.
     /// </summary>
     public enum RaceCategory
     {
         DA = 0,   // Dianteira Aspirada
         TA = 1,   // Traseira Aspirada
-        DTR = 2,  // Dianteira Turbo Radial
-        TTR = 3,  // Traseira Turbo Radial
-        DTS = 4,  // Dianteira Turbo Slick
-        TTS = 5,  // Traseira Turbo Slick
-        Livre = 6 // Sem restrição (No Prep / clandestina)
+        DTB = 2,  // Dianteira Turbo B (era a Dianteira Turbo Radial, DTR)
+        TTB = 3,  // Traseira Turbo B (era a Traseira Turbo Radial, TTR)
+        DTA = 4,  // Dianteira Turbo A (era a Dianteira Turbo Slick, DTS)
+        TTA = 5,  // Traseira Turbo A (era a Traseira Turbo Slick, TTS)
+        Livre = 6, // Sem restrição (No Prep / clandestina)
+        DTC = 7,  // Dianteira Turbo C
+        TTC = 8   // Traseira Turbo C
     }
 
     /// <summary>Distância da puxada.</summary>
@@ -371,10 +376,12 @@ namespace RachaBrasil.Data
             {
                 case RaceCategory.DA: return "Dianteira Aspirada (DA)";
                 case RaceCategory.TA: return "Traseira Aspirada (TA)";
-                case RaceCategory.DTR: return "Dianteira Turbo Radial (DTR)";
-                case RaceCategory.TTR: return "Traseira Turbo Radial (TTR)";
-                case RaceCategory.DTS: return "Dianteira Turbo Slick (DTS)";
-                case RaceCategory.TTS: return "Traseira Turbo Slick (TTS)";
+                case RaceCategory.DTC: return "Dianteira Turbo C (DTC)";
+                case RaceCategory.TTC: return "Traseira Turbo C (TTC)";
+                case RaceCategory.DTB: return "Dianteira Turbo B (DTB)";
+                case RaceCategory.TTB: return "Traseira Turbo B (TTB)";
+                case RaceCategory.DTA: return "Dianteira Turbo A (DTA)";
+                case RaceCategory.TTA: return "Traseira Turbo A (TTA)";
                 default: return "Livre (No Prep)";
             }
         }

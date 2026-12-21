@@ -196,9 +196,9 @@ namespace RachaBrasil.Tests
 
             CarBuild turbo = TestGarage.GolzeraTurbo(1.0f, true, "pneu_slick");
             TestGarage.InstallAll(turbo, "nitro_seco_75");
-            Assert.AreEqual(RaceCategory.DTS, CategoryRules.Classify(turbo));
-            Assert.IsTrue(CategoryRules.IsEligible(turbo, RaceCategory.DTS, out _));
-            Assert.IsFalse(CategoryRules.AllowsNitro(RaceCategory.DTR));
+            Assert.AreEqual(RaceCategory.DTA, CategoryRules.Classify(turbo));
+            Assert.IsTrue(CategoryRules.IsEligible(turbo, RaceCategory.DTA, out _));
+            Assert.IsFalse(CategoryRules.AllowsNitro(RaceCategory.DTB));
         }
 
         [Test]
@@ -368,7 +368,7 @@ namespace RachaBrasil.Tests
             Assert.GreaterOrEqual(build.WeightKg, CategoryRules.MinWeightKg(build, RaceCategory.TA));
             Assert.IsTrue(CategoryRules.IsEligible(build, RaceCategory.TA, out _));
             Assert.AreEqual(0f, CategoryRules.MinWeightKg(build, RaceCategory.Livre));
-            Assert.AreEqual(0.80f, CategoryRules.MinWeightFraction(RaceCategory.TTS), 1e-4f);
+            Assert.AreEqual(0.80f, CategoryRules.MinWeightFraction(RaceCategory.TTA), 1e-4f);
         }
 
         [Test]
