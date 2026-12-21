@@ -41,9 +41,14 @@ sozinha nunca rende (entra sem combustível) e só pode deixar o carro patinar m
    Nenhuma preparação pronta fica pobre. Antes o BMW, o Porschão e o Godzilla andavam mais devagar no Aspirado
    forte que no Mexido (o kit segurava ~475 cv); agora, 402 m: BMW 11,50 → 10,47 s, Audi RS3 11,00 → 10,68,
    Porschão 10,99 → 9,25, Godzilla 11,38 → 10,07, Lancer 11,88 → 11,75 (Turbo de rua 12,12 → 12,12).
-4. **Pendente — encomenda do Temprão Bólido**: a conta rápida da largada em `OrderSpecialParts` passou a recusar
-   o stroker de 6 mm (9,58 contra 9,36 s na base) e o rival fica com as peças de prateleira (9,02 → 9,48 s). Com
-   as mesmas peças sob medida e o acerto completo ele faz 9,009 s, igual à base: é a conta rápida, não a física.
+4. **Encomenda do Temprão Bólido** — feito. A conta rápida da largada em `OrderSpecialParts` só testava a pressão
+   de largada a 75%, 50% e 30% da do mapa; o stroker de 6 mm anda melhor a 60% (9,39 contra 9,58 s), parecia pior
+   que as peças de prateleira e era recusado (Bólido 9,02 → 9,48 s). Agora testa 90, 75, 60, 50, 40 e 30%: o
+   Temprão volta a 8,990 s. Nos 61 carros, mudaram mais de 0,02 s: Temprão Bólido −0,49, Corcel II TdR −0,18,
+   Opala Diplomata Bólido −0,16, BMW TF −0,14, Miura e Golf Bólido −0,07 a −0,09, Audi RS3 AspF −0,07, Porschão
+   Bólido −0,03; pioraram Corollão Bólido +0,22 (fica com o comando de 316° em vez do de 300°, que a conta rápida
+   prefere e o acerto completo não larga bem), Godzilla e Temprão TF +0,07 e +0,08. Usar na conta rápida a mesma
+   margem de segurança do acerto completo foi testado e piorou de 0,3 a 0,6 s vários Bólidos pequenos.
 
 Com as válvulas nas listas (402 m Velopark): Turbo Forte Astra 11,499, Opala 10,993, Golzera 11,833, Chevettão
 13,675, Mavericão 11,031, Kadettão 11,538, Mareão 12,258, Lancerão 11,047; Bólido Astra 8,879, Opala 8,298,

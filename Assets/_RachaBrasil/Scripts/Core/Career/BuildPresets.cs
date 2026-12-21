@@ -767,8 +767,11 @@ namespace RachaBrasil.Career
             }
         }
 
-        /// <summary>Frações da pressão cheia testadas na largada rápida das encomendas.</summary>
-        private static readonly float[] QuickLaunchBoostFractions = { 0.75f, 0.5f, 0.3f };
+        /// <summary>
+        /// Frações da pressão cheia testadas na largada rápida das encomendas. Perto do limite do pneu o tempo muda muito
+        /// de um degrau para o outro (60% pode andar 0,2 s mais que 75% ou 50%): degraus de 10 a 15%.
+        /// </summary>
+        private static readonly float[] QuickLaunchBoostFractions = { 0.9f, 0.75f, 0.6f, 0.5f, 0.4f, 0.3f };
 
         /// <summary>
         /// Tempo da puxada com a melhor de umas poucas largadas (a atual, menos pressão de largada, giro
