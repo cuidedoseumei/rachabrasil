@@ -195,6 +195,8 @@ namespace RachaBrasil.Game
                 visual.flame01 = 1f;
             }
 
+            UpdateNitro(visual, lane, dt);
+
             // ---- fumaça nos pneus de tração
             float intensity = lane.Smoke;
             if (intensity > 0.05f)
@@ -252,6 +254,47 @@ namespace RachaBrasil.Game
             }
 
             if (visual.wrecked) UpdateWreck(visual, dt);
+        }
+
+        /// <summary>Duração da purga da garrafa (s). O som da purga usa o mesmo momento e a mesma duração.</summary>
+        public const float NitroPurgeSec = 0.7f;
+
+        /// <summary>
+        /// Nitro na arte: a purga da garrafa quando o carro com kit chega ao alinhamento (dois jatos
+        /// brancos finos saindo do capô, para cima) e a chama azul no escape enquanto o nitro está aberto.
+        /// </summary>
+        private void UpdateNitro(LaneVisual visual, RaceLane lane, float dt)
+        {
+            visual.nitro01 = Mathf.MoveTowards(visual.nitro01, lane.NitroOpen ? 1f : 0f, dt / 0.10f);
+
+            if (lane.stage == LaneStage.Burnout) visual.purged = false;
+            bool atLine = lane.stage == LaneStage.PreStaged || lane.stage == LaneStage.Staged;
+            if (lane.HasNitro && atLine && !lane.launched && !visual.purged)
+            {
+                visual.purged = true;
+                visual.purgeSec = NitroPurgeSec;
+            }
+
+            if (visual.purgeSec <= 0f)
+            {
+                visual.purgeDebt = 0f;
+                return;
+            }
+
+            visual.purgeSec -= dt;
+            visual.purgeDebt += 70f * dt;
+            float hoodX = visual.CenterM + visual.EngineX;
+            while (visual.purgeDebt >= 1f)
+            {
+                visual.purgeDebt -= 1f;
+                // Dois bicos, um de cada lado do capô.
+                float nozzle = UnityEngine.Random.value < 0.5f ? -0.22f : 0.22f;
+                smoke.Emit(lane.index, hoodX + nozzle + UnityEngine.Random.Range(-0.03f, 0.03f),
+                    visual.lateralM + nozzle, visual.HoodHeightM,
+                    UnityEngine.Random.Range(-0.5f, 0.3f), UnityEngine.Random.Range(4.2f, 6.0f),
+                    UnityEngine.Random.Range(0.45f, 0.75f), UnityEngine.Random.Range(0.14f, 0.22f),
+                    UnityEngine.Random.Range(0.7f, 1.1f), Color.white, 2.4f);
+            }
         }
 
         // =====================================================================

@@ -30,6 +30,10 @@ namespace RachaBrasil.Game
         public float chuteOpen01;
         /// <summary>Fogo no escapamento (two-step e trocas de marcha de carro turbo), 0..1.</summary>
         public float flame01;
+        /// <summary>Nitro aberto agora, 0..1: a chama azul curta no escape.</summary>
+        public float nitro01;
+        /// <summary>Segundos que ainda faltam da purga da garrafa (jatos brancos no capô, no alinhamento).</summary>
+        public float purgeSec;
         /// <summary>Tremedeira do motor acelerando parado, 0..1.</summary>
         public float shake01;
         /// <summary>Motor atrás (Fusca): o fogo e a fumaça saem da tampa traseira.</summary>
@@ -42,6 +46,9 @@ namespace RachaBrasil.Game
         internal float lastPositionM;
         internal float smokeDebt;
         internal float exhaustDebt;
+        internal float purgeDebt;
+        /// <summary>A purga desta puxada já foi feita (é uma só, ao chegar no alinhamento).</summary>
+        internal bool purged;
 
         // ---- quebra (ver CameraManager.UpdateWreck)
         internal bool wrecked;
