@@ -115,6 +115,8 @@ namespace RachaBrasil.Game
             public Color tint;
             /// <summary>Opacidade máxima (fumaça de fogo é mais densa).</summary>
             public float density;
+            /// <summary>Vapor claro (purga do nitro), 0..1: não escurece com a luz da noite nem acinzenta.</summary>
+            public float bright;
         }
 
         public const int Capacity = 240;
@@ -149,7 +151,7 @@ namespace RachaBrasil.Game
 
         /// <summary>Fumaça com cor e com saída escolhida (escapamento, cofre do motor).</summary>
         public void Emit(int lane, float along, float lateral, float height, float velocityAlong, float velocityHeight,
-            float life, float size, float growth, Color tint, float density)
+            float life, float size, float growth, Color tint, float density, float bright = 0f)
         {
             cursor = (cursor + 1) % Capacity;
             particles[cursor] = new Particle
@@ -165,7 +167,8 @@ namespace RachaBrasil.Game
                 size = size,
                 growth = growth,
                 tint = tint,
-                density = density
+                density = density,
+                bright = bright
             };
         }
 

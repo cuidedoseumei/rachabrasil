@@ -257,7 +257,7 @@ namespace RachaBrasil.Game
         }
 
         /// <summary>Duração da purga da garrafa (s). O som da purga usa o mesmo momento e a mesma duração.</summary>
-        public const float NitroPurgeSec = 0.7f;
+        public const float NitroPurgeSec = 1.2f;
 
         /// <summary>
         /// Nitro na arte: a purga da garrafa quando o carro com kit chega ao alinhamento (dois jatos
@@ -282,18 +282,18 @@ namespace RachaBrasil.Game
             }
 
             visual.purgeSec -= dt;
-            visual.purgeDebt += 70f * dt;
+            visual.purgeDebt += 130f * dt;
             float hoodX = visual.CenterM + visual.EngineX;
             while (visual.purgeDebt >= 1f)
             {
                 visual.purgeDebt -= 1f;
                 // Dois bicos, um de cada lado do capô.
-                float nozzle = UnityEngine.Random.value < 0.5f ? -0.22f : 0.22f;
+                float nozzle = UnityEngine.Random.value < 0.5f ? -0.36f : 0.36f;
                 smoke.Emit(lane.index, hoodX + nozzle + UnityEngine.Random.Range(-0.03f, 0.03f),
                     visual.lateralM + nozzle, visual.HoodHeightM,
-                    UnityEngine.Random.Range(-0.5f, 0.3f), UnityEngine.Random.Range(4.2f, 6.0f),
-                    UnityEngine.Random.Range(0.45f, 0.75f), UnityEngine.Random.Range(0.14f, 0.22f),
-                    UnityEngine.Random.Range(0.7f, 1.1f), Color.white, 2.4f);
+                    nozzle * 1.2f + UnityEngine.Random.Range(-0.5f, 0.3f), UnityEngine.Random.Range(5.5f, 8.5f),
+                    UnityEngine.Random.Range(0.55f, 0.95f), UnityEngine.Random.Range(0.16f, 0.24f),
+                    UnityEngine.Random.Range(1.1f, 1.7f), Color.white, 3f, 0.8f);
             }
         }
 

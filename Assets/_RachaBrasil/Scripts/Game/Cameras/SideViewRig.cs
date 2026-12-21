@@ -396,10 +396,11 @@ namespace RachaBrasil.Game
                 renderer.sortingOrder = (particle.lane == 0 ? OrderNearLane : OrderFarLane) + 8;
                 renderer.transform.localPosition = new Vector3(particle.along, LaneY(particle.lateral) + particle.height, 0f);
                 renderer.transform.localScale = new Vector3(particle.size, particle.size, 1f);
-                float shade = 0.92f - 0.25f * (particle.age / particle.life);
-                Color tint = SmokeSystem.Tint(particle);
-                // À noite a fumaça pega a cor da luz do lugar, como o resto.
-                renderer.color = new Color(shade * tint.r * carTint.r, shade * tint.g * carTint.g, shade * tint.b * carTint.b,
+                float shade = Mathf.Lerp(0.92f - 0.25f * (particle.age / particle.life), 1f, particle.bright);
+                Color tint = Color.Lerp(SmokeSystem.Tint(particle), particle.tint, particle.bright);
+                // À noite a fumaça pega a cor da luz do lugar, como o resto (o vapor da purga, bem menos).
+                Color light = Color.Lerp(carTint, Color.white, particle.bright);
+                renderer.color = new Color(shade * tint.r * light.r, shade * tint.g * light.g, shade * tint.b * light.b,
                     SmokeSystem.Alpha(particle));
             }
         }
