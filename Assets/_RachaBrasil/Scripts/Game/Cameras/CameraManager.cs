@@ -257,7 +257,7 @@ namespace RachaBrasil.Game
         }
 
         /// <summary>Duração da purga da garrafa (s). O som da purga usa o mesmo momento e a mesma duração.</summary>
-        public const float NitroPurgeSec = 0.22f;
+        public const float NitroPurgeSec = RachaBrasil.Audio.NitroSoundModel.PurgeSec;
 
         /// <summary>
         /// Nitro na arte: a purga da garrafa quando o carro com kit chega ao alinhamento (um esguicho só,
