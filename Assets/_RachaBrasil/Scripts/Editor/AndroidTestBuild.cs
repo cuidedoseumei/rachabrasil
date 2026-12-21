@@ -69,6 +69,7 @@ namespace RachaBrasil.EditorTools
             try
             {
                 PlayerSettings.productName = TestBuildSupport.ProductName;
+                AppIconSetup.Apply();
                 PlayerSettings.SetApplicationIdentifier(android, PackageName);
                 PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
                 PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
