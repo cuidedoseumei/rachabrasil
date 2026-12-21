@@ -270,7 +270,7 @@ namespace RachaBrasil.Physics
             s.timingPowerMult = TimingMult(timing);
             s.fuelPowerMult = fuel.powerMultiplier;
             s.chargeHeatKept = 1f - Mathf.Clamp01(fuel.chargeCoolingShare);
-            s.fuelFlowFactor = fuel.flowFactor;
+            s.fuelFlowFactor = FuelFlowFactor(build.fuel);
             s.fuelBaseHazard = fuel.baseFailureHazardPerSec;
             s.fuelWearMult = fuel.wearMultiplier;
             // Índice de detonação (graus). > 0 = detonando. Cresce com ponto, taxa do motor e pressão.
@@ -315,9 +315,11 @@ namespace RachaBrasil.Physics
                 PartData manifold = build.GetPart(PartSlot.ColetorEscape);
                 if (InductionRules.IsTurboManifold(manifold) && manifold.spoolFlowMult > 0f) s.spoolFullFlow *= manifold.spoolFlowMult;
 
-                // Wastegate externa: a válvula não abre antes da hora, a turbina enche mais rápido.
+                // Wastegate externa: a válvula não abre antes da hora, a turbina enche mais rápido. Válvula pequena
+                // para a turbina não alivia o escape todo e a pressão sobe acima do mapa.
                 PartData wastegate = build.GetPart(PartSlot.Wastegate);
                 if (wastegate != null && wastegate.spoolTimeMult > 0f) s.spoolTimeSec *= wastegate.spoolTimeMult;
+                s.wastegateCreepBar = WastegateCreepBar(build);
 
                 // Intercooler: ar comprimido mais frio rende mais por bar e detona menos.
                 PartData intercooler = build.GetPart(PartSlot.Intercooler);
@@ -678,14 +680,18 @@ namespace RachaBrasil.Physics
         }
 
         /// <summary>
-        /// Combustível que o sistema entrega, em cv na gasolina (peças novas): o MENOR entre bicos e bomba.
-        /// Peça original = potência nominal × margem de fábrica.
+        /// Combustível que o sistema entrega, em cv na gasolina neste motor (peças novas): o MENOR entre bicos e
+        /// bomba. Peça original = potência nominal × margem de fábrica.
         /// </summary>
         public static float FuelFlowCapacityCv(CarBuild build)
         {
             return Mathf.Min(InjectorFlowCv(build), FuelPumpCapacityCv(build));
         }
 
+        /// <summary>
+        /// Vazão dos bicos em cv na gasolina neste motor. O bico é medido no aspirado (consumo 0,5); com turbo o
+        /// motor gasta 0,6 por cv e o mesmo bico alimenta 1/1,2 disso (manual da FuelTech).
+        /// </summary>
         public static float InjectorFlowCv(CarBuild build)
         {
             // Carro carburado sem conversão: quem dá o combustível é o carburador (o de fábrica = o original).
@@ -693,15 +699,110 @@ namespace RachaBrasil.Physics
             if (carburetor != null && carburetor.fuelPumpCapacityCv > 0f) return carburetor.fuelPumpCapacityCv;
             PartData injectors = carburetor != null ? null : build.GetPart(PartSlot.Bicos);
             float flow = injectors != null ? injectors.InjectorFlowCv(build.car.engine) : 0f;
-            return flow > 0f ? flow : build.car.engine.nominalPowerCv * PhysicsConstants.StockFuelFlowMargin;
+            return flow > 0f ? flow * FuelConsumptionFactor(build) : StockFuelFlowCv(build);
         }
 
+        /// <summary>Potência (cv na gasolina, neste motor) que a bomba alimenta, com o mesmo consumo dos bicos.</summary>
         public static float FuelPumpCapacityCv(CarBuild build)
         {
             PartData pump = build.GetPart(PartSlot.Bomba);
             return pump != null && pump.fuelPumpCapacityCv > 0f
-                ? pump.fuelPumpCapacityCv
-                : build.car.engine.nominalPowerCv * PhysicsConstants.StockFuelFlowMargin;
+                ? pump.fuelPumpCapacityCv * FuelConsumptionFactor(build)
+                : StockFuelFlowCv(build);
+        }
+
+        /// <summary>
+        /// cv que a mesma vazão alimenta neste motor em relação ao aspirado: 1 sem turbo; 0,5 ÷ 0,6 com turbo.
+        /// </summary>
+        public static float FuelConsumptionFactor(CarBuild build)
+        {
+            return build.HasTurbo ? PhysicsConstants.NaBsfc / PhysicsConstants.TurboBsfc : 1f;
+        }
+
+        /// <summary>
+        /// Bico e bomba originais: a potência nominal × a margem de fábrica. Motor aspirado que ganhou turbo gasta mais
+        /// por cv e a mesma vazão rende menos; no turbo de fábrica eles já vêm do tamanho do turbo.
+        /// </summary>
+        private static float StockFuelFlowCv(CarBuild build)
+        {
+            float stock = build.car.engine.nominalPowerCv * PhysicsConstants.StockFuelFlowMargin;
+            return build.car.engine.factoryTurbo ? stock : stock * FuelConsumptionFactor(build);
+        }
+
+        /// <summary>
+        /// Vazão de combustível por cv em relação à gasolina (manual da FuelTech): etanol 1,4×, metanol 2,1×. O
+        /// nitrometano, que queima com pouco ar, ~4,5×.
+        /// </summary>
+        public static float FuelFlowFactor(FuelType fuel)
+        {
+            switch (fuel)
+            {
+                case FuelType.Etanol: return PhysicsConstants.EthanolFlowFactor;
+                case FuelType.Metanol: return PhysicsConstants.MethanolFlowFactor;
+                case FuelType.Nitrometano: return PhysicsConstants.NitromethaneFlowFactor;
+                default: return 1f;
+            }
+        }
+
+        // =====================================================================
+        //  WASTEGATE
+        // =====================================================================
+
+        /// <summary>
+        /// Vazão de turbina (cv, por turbina) que a válvula de alívio desvia por inteiro. A interna existe só em
+        /// turbina abaixo de 60 mm (<see cref="PhysicsConstants.InternalWastegateMaxTurboCv"/>) e alivia
+        /// <see cref="PhysicsConstants.InternalWastegateFlowShare"/> da vazão dela; a turbina de fábrica vem casada com
+        /// a válvula. A externa alivia a vazão da peça. 0 = turbina sem válvula nenhuma.
+        /// </summary>
+        public static float WastegateValveCv(CarBuild build)
+        {
+            PartData turbo = build.GetPart(PartSlot.Turbina);
+            if (turbo == null) return 0f;
+            float perTurbo = TurboFlowPerTurbineCv(turbo);
+            if (turbo.isFactoryMatchedTurbo) return float.MaxValue;
+            PartData wastegate = build.GetPart(PartSlot.Wastegate);
+            if (wastegate != null && wastegate.wastegateValveCv > 0f) return wastegate.wastegateValveCv;
+            return HasInternalWastegate(turbo) ? perTurbo * PhysicsConstants.InternalWastegateFlowShare : 0f;
+        }
+
+        /// <summary>Turbina abaixo de 60 mm (vazão por turbina abaixo de 900 cv): tem a válvula interna na carcaça.</summary>
+        public static bool HasInternalWastegate(PartData turbo)
+        {
+            if (turbo == null) return false;
+            return turbo.isFactoryMatchedTurbo || TurboFlowPerTurbineCv(turbo) < PhysicsConstants.InternalWastegateMaxTurboCv;
+        }
+
+        private static float TurboFlowPerTurbineCv(PartData turbo)
+        {
+            return turbo.turboFlowCapacityCv / Mathf.Max(1, turbo.turboCount);
+        }
+
+        /// <summary>
+        /// Pressão (bar) que a turbina faz com a válvula toda aberta ("boost creep"): a fração da vazão da turbina
+        /// que a válvula não alivia × a pressão máxima da turbina. Turbina grande sem wastegate externa vai sozinha à
+        /// pressão máxima; válvula de 38 mm numa turbina de 1100 cv não segura pressão baixa.
+        /// </summary>
+        public static float WastegateCreepBar(CarBuild build)
+        {
+            PartData turbo = build.GetPart(PartSlot.Turbina);
+            if (turbo == null || turbo.isFactoryMatchedTurbo) return 0f;
+            float perTurbo = TurboFlowPerTurbineCv(turbo);
+            if (perTurbo <= 0f) return 0f;
+            float unrelieved = Mathf.Clamp01(1f - WastegateValveCv(build) / perTurbo);
+            return unrelieved * turbo.turboMaxBoostBar;
+        }
+
+        /// <summary>
+        /// Pressão em regime da turbina com a válvula toda aberta, neste giro (0 se ela segura qualquer pressão). Só
+        /// aparece com a turbina cheia: abaixo disso a válvula fica fechada de qualquer jeito. Sobe com o escape que
+        /// passa da vazão de pressão cheia até <see cref="PhysicsConstants.WastegateCreepFullFlowMult"/> × ela.
+        /// </summary>
+        public static float CreepBoostBar(VehicleSpec s, float rpm, float throttle, float flowBonus = 1f)
+        {
+            if (!s.hasTurbo || s.wastegateCreepBar <= 0f) return 0f;
+            float flow = s.displacementL * rpm * s.airflowMult * flowBonus;
+            float x = Mathf.InverseLerp(s.spoolFullFlow, s.spoolFullFlow * PhysicsConstants.WastegateCreepFullFlowMult, flow);
+            return s.wastegateCreepBar * Smooth01(x) * Mathf.Clamp01(throttle);
         }
 
         // =====================================================================
@@ -764,6 +865,18 @@ namespace RachaBrasil.Physics
                 float delivered = s.fuelFlowCapCv / fuelDemandCv;
                 leanSeverity = 1f - delivered;
                 torque *= delivered;
+            }
+
+            // Pressão acima do mapa (a válvula não segurou): a injeção mede o combustível pela pressão do mapa, o ar a
+            // mais entra sem combustível. Não rende nada e a mistura empobrece (detona).
+            if (s.hasTurbo && boostBar > s.targetBoostBar + 0.01f)
+            {
+                float mapped = BoostAirFactor(s, s.targetBoostBar) / BoostAirFactor(s, boostBar);
+                if (mapped < 1f)
+                {
+                    torque *= mapped;
+                    leanSeverity = Mathf.Max(leanSeverity, 1f - mapped);
+                }
             }
 
             // Bico gasto pulveriza mal e um cilindro sempre trabalha pobre: perde um pouco de torque
@@ -855,7 +968,8 @@ namespace RachaBrasil.Physics
             if (!s.hasTurbo) return 0f;
             float flow = s.displacementL * rpm * s.airflowMult * flowBonus;
             float x = Mathf.InverseLerp(s.spoolStartFlow, s.spoolFullFlow, flow);
-            return s.targetBoostBar * Smooth01(x) * Mathf.Clamp01(throttle);
+            // A válvula pequena não segura o mapa: acima dele vale a pressão que a turbina faz com ela aberta.
+            return Mathf.Max(s.targetBoostBar * Smooth01(x) * Mathf.Clamp01(throttle), CreepBoostBar(s, rpm, throttle, flowBonus));
         }
 
         /// <summary>
@@ -891,7 +1005,9 @@ namespace RachaBrasil.Physics
             float capBar = float.MaxValue)
         {
             if (!s.hasTurbo) return 0f;
-            float target = Mathf.Min(SteadyBoostBar(s, rpm, throttle, flowBonus), capBar);
+            // A injeção só baixa a pressão abrindo a válvula: abaixo do que a turbina faz com ela toda aberta não desce.
+            float target = Mathf.Max(Mathf.Min(SteadyBoostBar(s, rpm, throttle, flowBonus), capBar),
+                CreepBoostBar(s, rpm, throttle, flowBonus));
             float tau;
             if (target > currentBoostBar)
             {

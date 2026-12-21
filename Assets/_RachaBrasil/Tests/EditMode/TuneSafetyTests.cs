@@ -36,7 +36,7 @@ namespace RachaBrasil.Tests
             foreach (string carId in SampleCars)
             foreach (CarPrep prep in new[] { CarPrep.Mexido, CarPrep.AspiradoForte, CarPrep.TurboDeRua, CarPrep.TurboForte, CarPrep.Bolido })
             {
-                CarBuild build = BuildPresets.Create(Db, Db.GetCar(carId), prep, EventClass.Livre, TestGarage.Velopark);
+                CarBuild build = TestGarage.Preset(Db.GetCar(carId), prep, EventClass.Livre, TestGarage.Velopark);
                 PerformanceSummary summary = CarPhysicsCalculator.Evaluate(build, TestGarage.Velopark, RaceDistance.M201);
                 RunState st = summary.predictedRun.state;
                 string name = carId + " " + prep + ": ";

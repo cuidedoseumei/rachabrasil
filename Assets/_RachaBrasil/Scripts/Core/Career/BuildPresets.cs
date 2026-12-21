@@ -341,8 +341,14 @@ namespace RachaBrasil.Career
             if (eventClass == EventClass.TurboRadial && build.TireType == TireType.Slick)
                 Install(database, build, WideRadial(database, car));
 
+            // Do turbo forte para cima a turbina (a do pacote ou a encomendada) passa do que a válvula interna
+            // segura, e as de 60 mm para cima nem têm válvula interna: wastegate externa grande.
+            if (prep >= CarPrep.TurboForte && build.HasTurbo) Install(database, build, "wastegate_60");
+
             if (boost > 0f) build.tune.boostBar = boost;
             build.tune.ignitionTimingDeg = timing;
+            // Motor forte de fábrica (turbo original grande) bebe mais do que o kit de injeção de rua entrega.
+            if (prep == CarPrep.AspiradoForte || prep == CarPrep.TurboDeRua) EnoughFuel(database, build);
             // A bomba de óleo original não segura o giro do comando bravo: bomba externa de 1 estágio.
             if (prep >= CarPrep.AspiradoForte && TuningRules.IsRevLimitedByOilPump(build))
                 Install(database, build, "carter_arrancada");
@@ -653,6 +659,23 @@ namespace RachaBrasil.Career
         /// preparador sobe para a próxima até ela segurar o torque com folga (a cerâmica é a mais forte).
         /// A deslizante fica como está: ela é acertada para a pista.
         /// </summary>
+        /// <summary>
+        /// Se bicos e bomba do kit de rua seguram a potência (o dinamômetro rende mais de 2% com um kit maior),
+        /// troca pelo kit maior: bicos de 120 lb e duas bombas.
+        /// </summary>
+        private static void EnoughFuel(GameDatabase database, CarBuild build)
+        {
+            PartData injectors = build.GetPart(PartSlot.Bicos);
+            PartData pump = build.GetPart(PartSlot.Bomba);
+            TuningRules.ClampTune(build);
+            float before = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(build, null)).peakPowerCv;
+            Install(database, build, "bicos_120", "bomba_dupla");
+            float after = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(build, null)).peakPowerCv;
+            if (after > before * 1.02f) return;
+            if (injectors != null) build.Install(injectors);
+            if (pump != null) build.Install(pump);
+        }
+
         private static void StrongEnoughClutch(GameDatabase database, CarBuild build)
         {
             PartData clutch = build.GetPart(PartSlot.Embreagem);

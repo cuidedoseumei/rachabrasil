@@ -211,11 +211,12 @@ namespace RachaBrasil.Tests
             Assert.AreEqual("turbina_media", build.GetPart(PartSlot.Turbina).id, "O número antigo do slot é ignorado");
             Assert.AreEqual("diferencial_reforcado", build.GetPart(PartSlot.Diferencial).id);
 
-            // Mesmos números de antes: miolo forjado = 1,8× o torque, 2,4× a pressão; injeção = ~520 cv.
+            // Mesmos números de antes: miolo forjado = 1,8× o torque, 2,4× a pressão. A injeção (bicos de 80 lb): 512 cv
+            // na gasolina no aspirado e, com a turbina, 512 × 0,5/0,6 = 427 (manual da FuelTech: turbo consome 0,6).
             PartSlot weakest;
             Assert.AreEqual(1.8f * PhysicsConstantsWorn(0.8f), CarPhysicsCalculator.EngineTorqueCapacityMult(build, out weakest), 1e-4f);
             Assert.AreEqual(2.4f, CarPhysicsCalculator.BoostToleranceMult(build, out weakest), 1e-4f);
-            Assert.AreEqual(520f, CarPhysicsCalculator.FuelFlowCapacityCv(build), 5f);
+            Assert.AreEqual(427f, CarPhysicsCalculator.FuelFlowCapacityCv(build), 5f);
             Assert.AreEqual(4.5f * PhysicsConstantsWorn(1f), CarPhysicsCalculator.GearboxCapacityMult(build, out weakest), 1e-4f);
 
             // E volta do save com os IDs novos.

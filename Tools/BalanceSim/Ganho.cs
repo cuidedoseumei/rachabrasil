@@ -45,7 +45,7 @@ namespace RachaBrasil.BalanceSim
                 string[] t1 = { "turbina_media", "intercooler_ar_ar", "modulo_ft300", "bicos_80", "bomba_alta", "coletor_turbo_tubular", "escape_3" };
                 Row(car, ".50 + inter + FT300 1,0 bar etanol", FuelType.Etanol, 1.0f, stock, t1);
                 Row(car, "  mesma 1,5 bar", FuelType.Etanol, 1.5f, stock, t1);
-                string[] t2 = { "turbina_063_roletada", "intercooler_ar_agua", "modulo_ft600", "bicos_160", "bomba_dupla", "coletor_turbo_tubular", "escape_3", "comando_272", "molas_duplas", "cabecote_valvulas_maiores", "admissao_coletor_alta" };
+                string[] t2 = { "wastegate_60", "turbina_063_roletada", "intercooler_ar_agua", "modulo_ft600", "bicos_160", "bomba_dupla", "coletor_turbo_tubular", "escape_3", "comando_272", "molas_duplas", "cabecote_valvulas_maiores", "admissao_coletor_alta" };
                 Row(car, ".63 + cabeçote + 272 2,0 bar metanol", FuelType.Metanol, 2.0f, stock, t2);
                 Row(car, "  mesma 2,5 bar", FuelType.Metanol, 2.5f, stock, t2);
                 string[] t3 = { "turbina_096_roletada", "intercooler_gelo", "modulo_ft600", "bicos_duplos_350", "bomba_mecanica", "coletor_turbo_tubular", "escape_aberto", "comando_310_roletado", "molas_titanio", "cabecote_billet", "admissao_coletor_alta", "wastegate_60", "polias_bomba_eletrica", "ignicao_capacitiva" };
