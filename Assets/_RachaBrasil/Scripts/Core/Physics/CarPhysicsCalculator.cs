@@ -1078,7 +1078,62 @@ namespace RachaBrasil.Physics
             }
 
             result.peakWheelPowerCv = result.peakPowerCv * s.drivetrainEfficiency;
+            ComputeDynoNitro(s, result);
             return result;
+        }
+
+        /// <summary>
+        /// Segunda passada com o nitro aberto na dose do acerto, com a mesma conta da corrida: a partir do giro
+        /// mínimo do kit, o nitro ajuda a turbina a encher, soma o torque dele (o kit seco limitado pelos bicos)
+        /// e a faísca precisa acender a carga a mais. Abaixo do giro mínimo fica igual à curva sem nitro.
+        /// </summary>
+        private static void ComputeDynoNitro(VehicleSpec s, DynoResult result)
+        {
+            if (s.nitroCv <= 0f) return;
+            int count = result.rpm.Length;
+            result.nitroShotCv = s.nitroCv;
+            result.nitroMinRpm = s.nitroMinRpm;
+            result.nitroTorqueKgfm = new float[count];
+            result.nitroPowerCv = new float[count];
+            result.nitroWheelPowerCv = new float[count];
+            result.nitroBoostBar = new float[count];
+            result.nitroLean = new float[count];
+
+            float flowBonus = 1f + PhysicsConstants.NitroSpoolBonus * s.nitroCv / Mathf.Max(1f, s.naReferencePowerCv);
+            for (int i = 0; i < count; i++)
+            {
+                float rpm = result.rpm[i];
+                float torque = result.torqueKgfm[i];
+                float boost = result.boostBar[i];
+                float lean = 0f;
+                if (rpm >= s.nitroMinRpm)
+                {
+                    boost = SteadyBoostBar(s, rpm, 1f, flowBonus);
+                    torque = EngineTorqueKgfm(s, rpm, boost, 1f, out lean);
+                    torque = ApplyNitro(s, rpm, boost, torque, s.nitroCv, ref lean);
+                }
+
+                float power = PowerCv(torque, rpm);
+                result.nitroTorqueKgfm[i] = torque;
+                result.nitroPowerCv[i] = power;
+                result.nitroWheelPowerCv[i] = power * s.drivetrainEfficiency;
+                result.nitroBoostBar[i] = boost;
+                result.nitroLean[i] = lean;
+
+                if (power > result.peakNitroPowerCv)
+                {
+                    result.peakNitroPowerCv = power;
+                    result.peakNitroPowerRpm = rpm;
+                }
+
+                if (torque > result.peakNitroTorqueKgfm)
+                {
+                    result.peakNitroTorqueKgfm = torque;
+                    result.peakNitroTorqueRpm = rpm;
+                }
+            }
+
+            result.peakNitroWheelPowerCv = result.peakNitroPowerCv * s.drivetrainEfficiency;
         }
 
         /// <summary>Calcula o pico real de potência do conjunto (com turbo em regime) e guarda no spec.</summary>

@@ -213,6 +213,90 @@ namespace RachaBrasil.Tests
             Assert.LessOrEqual(tuned.elapsedTime, TestGarage.Run(early, TestGarage.Velopark, RaceDistance.M402).elapsedTime + 0.001f);
         }
 
+        [Test]
+        public void Dyno_WithoutNitroKit_HasNoNitroCurve()
+        {
+            CarBuild build = TestGarage.Build("opalao_4100");
+            DynoResult dyno = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark), 100f);
+            Assert.IsFalse(dyno.HasNitro);
+            Assert.IsNull(dyno.nitroPowerCv);
+            Assert.AreEqual(0f, dyno.nitroShotCv);
+        }
+
+        [Test]
+        public void Dyno_WithNitro_RisesOnlyFromTheKitMinimumRpm_AndKeepsTheMainCurve()
+        {
+            CarBuild build = TestGarage.Build("opalao_4100", "pneu_slick", "embreagem_ceramica", "cambio_forjado", "ignicao_capacitiva");
+            DynoResult plain = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark), 100f);
+            TestGarage.InstallAll(build, "nitro_molhado_150");
+            build.tune.nitroShotPct = 100f;
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark);
+            DynoResult dyno = CarPhysicsCalculator.ComputeDyno(spec, 100f);
+
+            Assert.IsTrue(dyno.HasNitro);
+            Assert.AreEqual(spec.nitroCv, dyno.nitroShotCv, 0.01f);
+            Assert.AreEqual(spec.nitroMinRpm, dyno.nitroMinRpm, 0.01f);
+            // A curva principal não muda: a potência só muda com o nitro acionado.
+            Assert.AreEqual(plain.peakPowerCv, dyno.peakPowerCv, 0.5f);
+            Assert.AreEqual(dyno.peakPowerCv, spec.dynoPeakPowerCv, 2f);
+
+            for (int i = 0; i < dyno.rpm.Length; i++)
+            {
+                if (dyno.rpm[i] < dyno.nitroMinRpm)
+                {
+                    Assert.AreEqual(dyno.powerCv[i], dyno.nitroPowerCv[i], 0.001f, "abaixo do giro mínimo o nitro não abre");
+                    Assert.IsFalse(dyno.NitroOpenAt(dyno.rpm[i]));
+                }
+                else
+                {
+                    Assert.IsTrue(dyno.NitroOpenAt(dyno.rpm[i]));
+                    // Kit molhado com faísca boa: o nitro soma a dose inteira (o torque dela no giro).
+                    Assert.AreEqual(dyno.powerCv[i] + dyno.nitroShotCv, dyno.nitroPowerCv[i], 3f, "a " + dyno.rpm[i] + " rpm");
+                    Assert.AreEqual(dyno.nitroPowerCv[i] * spec.drivetrainEfficiency, dyno.nitroWheelPowerCv[i], 0.01f);
+                }
+            }
+
+            Assert.Greater(dyno.peakNitroPowerCv, dyno.peakPowerCv + 0.9f * dyno.nitroShotCv);
+            Assert.GreaterOrEqual(dyno.peakNitroPowerRpm, dyno.nitroMinRpm);
+
+            // Metade da abertura, metade do ganho.
+            build.tune.nitroShotPct = 50f;
+            DynoResult half = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark), 100f);
+            Assert.AreEqual(0.5f * dyno.nitroShotCv, half.nitroShotCv, 0.01f);
+            Assert.Less(half.peakNitroPowerCv, dyno.peakNitroPowerCv - 0.4f * dyno.nitroShotCv);
+
+            // Ignição original: a faísca não acende a carga a mais e o nitro rende menos (igual na corrida).
+            CarBuild weakSpark = TestGarage.Build("opalao_4100", "pneu_slick", "embreagem_ceramica", "cambio_forjado");
+            TestGarage.InstallAll(weakSpark, "nitro_molhado_150");
+            weakSpark.tune.nitroShotPct = 100f;
+            DynoResult misfire = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(weakSpark, TestGarage.Velopark), 100f);
+            Assert.Less(misfire.peakNitroPowerCv - misfire.peakPowerCv, dyno.peakNitroPowerCv - dyno.peakPowerCv - 3f);
+        }
+
+        [Test]
+        public void Dyno_DryNitroWithSmallInjectors_GainsLessThanWetAtTheSameDose()
+        {
+            CarBuild wet = TestGarage.Build("golzera_quadrado_ap", "pneu_slick");
+            TestGarage.InstallAll(wet, "nitro_molhado_150");
+            wet.tune.nitroShotPct = 50f;
+            CarBuild dry = TestGarage.Build("golzera_quadrado_ap", "pneu_slick");
+            TestGarage.InstallAll(dry, "nitro_seco_75");
+            dry.tune.nitroShotPct = 100f;
+
+            VehicleSpec wetSpec = CarPhysicsCalculator.BuildSpec(wet, TestGarage.Velopark);
+            VehicleSpec drySpec = CarPhysicsCalculator.BuildSpec(dry, TestGarage.Velopark);
+            Assert.AreEqual(wetSpec.nitroCv, drySpec.nitroCv, 0.01f, "mesma dose nos dois kits");
+            DynoResult wetDyno = CarPhysicsCalculator.ComputeDyno(wetSpec, 100f);
+            DynoResult dryDyno = CarPhysicsCalculator.ComputeDyno(drySpec, 100f);
+
+            float wetGain = wetDyno.peakNitroPowerCv - wetDyno.peakPowerCv;
+            float dryGain = dryDyno.peakNitroPowerCv - dryDyno.peakPowerCv;
+            Assert.Less(dryGain, wetGain - 5f, "os bicos originais não dão o combustível do nitro seco");
+            float maxLean = 0f;
+            foreach (float lean in dryDyno.nitroLean) maxLean = Mathf.Max(maxLean, lean);
+            Assert.Greater(maxLean, 0f, "o kit seco empobrece a mistura");
+        }
+
         // ------------------------------------------------------------ automático
 
         [Test]
