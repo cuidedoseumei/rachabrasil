@@ -11,7 +11,8 @@ diferença de potência e torque no dinamômetro e de tempo nos 402 m do Velopar
   máximo da turbina ou do motor (5,5 bar), no dinamômetro ao nível do mar.
 - O nitro não aparece no dinamômetro: o ganho é o jato do kit enquanto está aberto.
 
-Gerado no commit 64af948 (física do ganho realista + patinação e temperatura do pneu):
+Geradas de novo depois da frente 4 da opção C (coletor de escape separado, admissão em cinco degraus, carro
+carburado, pneus por composto, peças novas no meio das escadas; ver `FRENTE4_PECAS_NOVAS.md`):
 
 ```bash
 cd Tools/BalanceSim && dotnet build -c Release
@@ -21,5 +22,11 @@ dotnet run -c Release --no-build -- lista-pecas opalao_4100 lista_opala.tsv
 
 O `.tsv` é convertido nas tabelas em Markdown por um script fora do repositório; os números são os do `.tsv`.
 
-**Atenção:** as duas tabelas são de antes da revisão da escada de peças (opção C, ver `PLANO_OPCAO_C.md`):
-nomes de turbina, lubrificação, preços e o ganho do comando mudaram. Serão geradas de novo no fim da revisão.
+- O Opalão é carburado de fábrica: na coluna Original, bicos, injeção programável e admissões de injeção
+  aparecem como "não monta" (pedem a Conversão para Injeção); no Turbo de Rua, que já vem convertido, são os
+  carburadores que não montam.
+- Pneus: cada composto aparece na largura padrão dele; na loja a largura se escolhe na compra.
+
+**Atenção:** as frentes 2 (física de diferencial, wastegate, combustível, amortecedores e barras), 1 (categorias
+Turbo C/B/A) e 3 (grupos e estágios da oficina) ainda não entraram. As tabelas serão geradas de novo depois da
+junção.

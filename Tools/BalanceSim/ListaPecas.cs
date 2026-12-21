@@ -69,6 +69,8 @@ namespace RachaBrasil.BalanceSim
             {
                 if (turbine.tier == 0 || turbine.id.Contains("~")) continue;
                 CarBuild b = CarBuild.CreateStock(car, db);
+                // Carro carburado de fábrica: a injeção vem com a conversão.
+                if (car.carbureted) b.Install(db.GetPart(InductionRules.ConversionId));
                 foreach (string id in strong) { PartData p = db.GetPart(id); if (p == null || !b.Install(p)) Console.WriteLine("não montou " + id); }
                 if (!b.Install(turbine)) { sb.AppendLine("Potencial\t" + turbine.displayName + "\tnão monta"); continue; }
                 b.fuel = FuelType.Metanol;

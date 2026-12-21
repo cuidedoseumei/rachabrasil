@@ -9,8 +9,8 @@
 |---|---|---|---|---|
 | Pistões Fundidos Originais | fábrica | na base | 0 cv · risco +25% | 34 kgfm · 1,0 bar · 8000 rpm |
 | Pistões Hipereutéticos | R$ 1.600 | 0 cv | 0 cv | 44 kgfm · 1,4 bar · 8200 rpm |
-| Pistões Forjados | R$ 4.200 | 0 cv | na base | 61 kgfm · 2,1 bar · 8600 rpm |
-| Pistões Forjados de Competição | R$ 11.000 | 0 cv | 0 cv | 133 kgfm · 3,4 bar · 9200 rpm |
+| Pistões Forjados (Liga 4032) | R$ 4.200 | 0 cv | na base | 61 kgfm · 2,1 bar · 8600 rpm |
+| Pistões Forjados de Competição (Liga 2618) | R$ 11.000 | 0 cv | 0 cv | 133 kgfm · 3,4 bar · 9200 rpm |
 | Pistões Forjados Pro (Saia Reforçada) | R$ 19.000 | 0 cv | 0 cv | 147 kgfm · 5,5 bar · 10000 rpm |
 
 **Bielas** — Não dão cv: aumentam o torque e o giro que o motor aguenta.
@@ -18,64 +18,58 @@
 | Peça | Preço | Original | Turbo de Rua | Limite do motor com ela |
 |---|---|---|---|---|
 | Bielas Originais | fábrica | na base | 0 cv · risco +21% | 34 kgfm · 5,5 bar · 8000 rpm |
-| Bielas Forjadas em I | R$ 3.400 | 0 cv | na base | 61 kgfm · 5,5 bar · 8600 rpm |
-| Bielas Forjadas em H | R$ 7.000 | 0 cv | 0 cv | 133 kgfm · 5,5 bar · 9200 rpm |
+| Bielas Forjadas | R$ 3.400 | 0 cv | na base | 61 kgfm · 5,5 bar · 8600 rpm |
+| Bielas Forjadas Pro (Parafusos Especiais) | R$ 7.000 | 0 cv | 0 cv | 133 kgfm · 5,5 bar · 9200 rpm |
 | Bielas Billet (billet) | R$ 16.000 | 0 cv | 0 cv | 147 kgfm · 5,5 bar · 10000 rpm |
 
-**Virabrequim** — Não dá cv: aumenta o torque e o giro que o motor aguenta.
+**Virabrequim** — Não dá cv: aumenta o torque e o giro que o motor aguenta. O nitretado é o degrau barato antes do forjado.
 
 | Peça | Preço | Original | Turbo de Rua | Limite do motor com ela |
 |---|---|---|---|---|
 | Virabrequim Original | fábrica | na base | na base | 68 kgfm · 5,5 bar · 8800 rpm |
+| Virabrequim Original Nitretado e Balanceado | R$ 2.500 | 0 cv | 0 cv | 95 kgfm · 5,5 bar · 9100 rpm |
 | Virabrequim Forjado | R$ 6.500 | 0 cv | 0 cv | 133 kgfm · 5,5 bar · 9500 rpm |
 | Virabrequim Billet (billet) | R$ 19.000 | 0 cv | 0 cv | 147 kgfm · 5,5 bar · 10000 rpm |
 
-**Bloco** — Não dá cv: aumenta o torque e a pressão que o motor aguenta.
+**Bloco** — Não dá cv: aumenta o torque e a pressão que o motor aguenta. O cintado só sobe o torque; a pressão segura é a do original.
 
 | Peça | Preço | Original | Turbo de Rua | Limite do motor com ela |
 |---|---|---|---|---|
 | Bloco Original | fábrica | na base | na base | 68 kgfm · 2,5 bar · 10000 rpm |
+| Bloco com Cinta nos Mancais | R$ 3.500 | 0 cv | 0 cv | 95 kgfm · 2,5 bar · 10000 rpm |
 | Bloco Encamisado e Cintado | R$ 8.000 | 0 cv | 0 cv | 133 kgfm · 3,8 bar · 10000 rpm |
-| Bloco de Competição | R$ 18.000 | 0 cv · +0,01 s | 0 cv · +0,01 s | 133 kgfm · 4,0 bar · 10000 rpm |
+| Bloco de Competição | R$ 13.000 | 0 cv · +0,01 s | 0 cv · +0,01 s | 133 kgfm · 4,0 bar · 10000 rpm |
 | Bloco Billet (billet) | R$ 45.000 | 0 cv | 0 cv | 147 kgfm · 5,5 bar · 10000 rpm |
 
-**Volante do motor** — Não dá cv: motor sobe de giro mais rápido.
+**Volante do motor** — Não dá cv: o motor sobe de giro mais rápido.
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
 | Volante Original | fábrica | na base | na base |
-| Volante Aliviado | R$ 900 | 0 cv · −0,04 s | 0 cv · −0,02 s |
-| Volante de Aço Leve | R$ 1.800 | 0 cv · −0,08 s | 0 cv · −0,04 s |
-| Volante de Alumínio | R$ 3.200 | 0 cv · −0,11 s | 0 cv · −0,05 s |
+| Volante Aliviado | R$ 900 | 0 cv · −0,04 s | 0 cv · −0,03 s |
+| Volante de Aço Leve | R$ 1.800 | 0 cv · −0,08 s | 0 cv · −0,06 s |
+| Volante de Alumínio | R$ 3.200 | 0 cv · −0,11 s | 0 cv · −0,07 s |
 
-**Cárter** — Não dá cv: segura o óleo no pescador na arrancada (menos risco de fundir bronzina). O seco precisa da bomba de óleo externa: sem ela o risco sobe.
+**Lubrificação** — Cárter e bomba de óleo num componente só. Segura o óleo no pescador na largada; as bombas externas com estágios de retorno fazem vácuo no cárter (rendem um pouco) e liberam giro.
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
-| Cárter Original | fábrica | na base | 0 cv |
+| Cárter e Bomba de Óleo Originais | fábrica | na base | 0 cv |
 | Cárter com Defletores | R$ 900 | 0 cv | na base |
-| Cárter de Arrancada com Portinholas | R$ 2.200 | 0 cv · +0,01 s | 0 cv |
-| Cárter Seco com Reservatório Externo | R$ 5.500 | 0 cv · risco +2% | 0 cv · +0,01 s · risco +70% |
-
-**Bomba de óleo** — Libera giro (sem ela o giro seguro fica em 115% do corte de fábrica) e alivia um pouco o motor.
-
-| Peça | Preço | Original | Turbo de Rua |
-|---|---|---|---|
-| Bomba de Óleo Interna Original | fábrica | na base | na base |
-| Bomba de Óleo Externa de 1 Estágio | R$ 1.800 | 0 cv · +0,01 s | 0 cv |
-| Bomba de Óleo Externa de 2 Estágios | R$ 3.200 | 0 cv | **+1 cv** |
-| Bomba de Óleo Externa de 3 Estágios | R$ 4.400 | **+1 cv** · −0,01 s | **+2 cv** · −0,01 s |
-| Bomba de Óleo Externa de 4 Estágios | R$ 5.600 | **+1 cv** · −0,01 s | **+2 cv** · −0,01 s |
-| Bomba de Óleo Externa de 5 Estágios | R$ 7.000 | **+2 cv** · −0,02 s | **+3 cv** · −0,01 s |
+| Cárter de Arrancada + Bomba de Alto Volume | R$ 2.800 | 0 cv · +0,01 s | 0 cv · +0,01 s |
+| Cárter de Arrancada + Bomba Externa de 2 Estágios | R$ 4.200 | 0 cv | **+1 cv** |
+| Cárter Seco de 3 Estágios | R$ 8.500 | **+2 cv** · −0,04 s | **+4 cv** · −0,04 s |
+| Cárter Seco de 5 Estágios | R$ 12.500 | **+4 cv** · −0,08 s | **+8 cv** · −0,09 s |
 
 **Polias e acessórios**
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
 | Polias e Acessórios Originais | fábrica | na base | na base |
-| Polias Aliviadas de Alumínio | R$ 700 | **+2 cv** · −0,05 s | **+4 cv** · −0,04 s |
-| Polias Aliviadas sem Ar e sem Direção Hidráulica | R$ 1.500 | **+4 cv** · −0,12 s | **+8 cv** · −0,06 s |
-| Bomba d'Água Elétrica e Sem Alternador | R$ 2.600 | **+6 cv** · −0,17 s | **+12 cv** · −0,05 s |
+| Polias Aliviadas de Alumínio | R$ 700 | **+2 cv** · −0,05 s | **+4 cv** · −0,06 s |
+| Polias Aliviadas sem Ar e sem Direção Hidráulica | R$ 1.500 | **+4 cv** · −0,12 s | **+8 cv** · −0,14 s |
+| Bomba d'Água Elétrica e Sem Alternador | R$ 2.600 | **+6 cv** · −0,17 s | **+12 cv** · −0,19 s |
+
 
 ### Cabeçote
 
@@ -84,21 +78,21 @@
 | Peça | Preço | Original | Turbo de Rua | Limite do motor com ela |
 |---|---|---|---|---|
 | Cabeçote Original | fábrica | na base | na base | 147 kgfm · 4,0 bar · 10000 rpm |
-| Cabeçote com Dutos Polidos | R$ 2.200 | **+5 cv** · −0,11 s | **+10 cv** · −0,05 s | 147 kgfm · 4,0 bar · 10000 rpm |
-| Cabeçote Trabalhado com Válvulas Maiores | R$ 5.000 | **+9 cv** · −0,19 s | **+18 cv** · −0,06 s | 147 kgfm · 4,0 bar · 10000 rpm |
-| Cabeçote Usinado em CNC | R$ 12.000 | **+16 cv** · −0,32 s | **+32 cv** · −0,15 s | 147 kgfm · 4,0 bar · 10000 rpm |
-| Cabeçote Billet (billet) | R$ 30.000 | **+22 cv** · −0,42 s | **+43 cv** · −0,24 s | 147 kgfm · 5,5 bar · 10000 rpm |
+| Cabeçote com Dutos Polidos | R$ 2.200 | **+5 cv** · −0,11 s | **+10 cv** · −0,14 s | 147 kgfm · 4,0 bar · 10000 rpm |
+| Cabeçote Trabalhado com Válvulas Maiores | R$ 5.000 | **+9 cv** · −0,19 s | **+18 cv** · −0,23 s | 147 kgfm · 4,0 bar · 10000 rpm |
+| Cabeçote Usinado em CNC | R$ 12.000 | **+16 cv** · −0,32 s | **+32 cv** · −0,38 s | 147 kgfm · 4,0 bar · 10000 rpm |
+| Cabeçote Billet (billet) | R$ 30.000 | **+22 cv** · −0,42 s | **+43 cv** · −0,50 s | 147 kgfm · 5,5 bar · 10000 rpm |
 
-**Comando**
+**Comando** — Só sobe a faixa de potência até onde cabeçote, admissão e escape respiram.
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
 | Comando Original | fábrica | na base | na base |
-| Comando 260° | R$ 1.200 | **+8 cv** · −0,07 s | **+17 cv** · −0,20 s |
-| Comando 272° | R$ 1.800 | **+16 cv** · −0,15 s | **+33 cv** · −0,39 s |
-| Comando 284° | R$ 2.600 | **+29 cv** · −0,79 s | **+61 cv** · −0,61 s |
-| Comando 296° | R$ 3.800 | **+39 cv** · −0,77 s | **+88 cv** · −0,70 s |
-| Comando 310° Roletado | R$ 7.500 | **+41 cv** · −0,70 s | **+108 cv** · −0,72 s |
+| Comando 260° | R$ 1.200 | **+8 cv** · −0,07 s | **+17 cv** · −0,22 s |
+| Comando 272° | R$ 1.800 | **+14 cv** · −0,21 s | **+30 cv** · −0,38 s |
+| Comando 284° | R$ 2.600 | **+18 cv** · −0,80 s | **+37 cv** · −0,46 s |
+| Comando 296° | R$ 3.800 | **+22 cv** · −0,79 s | **+45 cv** · −0,55 s |
+| Comando 310° Roletado | R$ 7.500 | **+26 cv** · −0,84 s | **+53 cv** · −0,62 s |
 
 **Molas e válvulas** — Não dão cv: liberam giro para o comando bravo.
 
@@ -114,9 +108,10 @@
 | Peça | Preço | Original | Turbo de Rua | Limite do motor com ela |
 |---|---|---|---|---|
 | Junta e Parafusos Originais | fábrica | na base | 0 cv · risco +5% | 147 kgfm · 1,0 bar · 10000 rpm |
-| Junta de Aço Multicamadas (MLS) | R$ 1.400 | 0 cv | na base | 147 kgfm · 2,3 bar · 10000 rpm |
+| Junta de Aço Multicamadas (MLS) | R$ 600 | 0 cv | na base | 147 kgfm · 2,3 bar · 10000 rpm |
 | Junta MLS + Prisioneiros | R$ 3.000 | 0 cv | 0 cv | 147 kgfm · 3,6 bar · 10000 rpm |
 | O-ring no Bloco + Prisioneiros | R$ 6.500 | 0 cv | 0 cv | 147 kgfm · 5,5 bar · 10000 rpm |
+
 
 ### Alimentação
 
@@ -124,18 +119,18 @@
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
-| Alimentação Original | fábrica | na base | **−75 cv** · +1,65 s |
-| Módulo de Corte (2-Step) | R$ 900 | 0 cv | **−75 cv** · +1,36 s |
+| Alimentação Original | fábrica | na base | **−75 cv** · +1,31 s |
+| Módulo de Corte (2-Step) | R$ 900 | 0 cv | **−75 cv** · +1,23 s |
 | Módulo de Corte + Controlador de Pressão | R$ 1.800 | 0 cv | **−4 cv** · +0,04 s |
 | FuelTéqui FT-300 | R$ 4.300 | **−27 cv** · +0,70 s | na base |
-| FuelTéqui FT-600 | R$ 7.000 | **−27 cv** · +0,70 s | **−52 cv** · +1,17 s |
+| FuelTéqui FT-600 | R$ 11.000 | **−27 cv** · +0,70 s | **−52 cv** · +0,82 s |
 
 **Bicos** — Não dão cv: só tiram quando falta combustível (no Turbo de Rua, os originais tiram 128 cv).
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
-| Bicos Originais | fábrica | na base | **−128 cv** · +2,47 s · risco +66% |
-| Bicos 42 lb | R$ 600 | 0 cv | **−63 cv** · +0,78 s · risco +10% |
+| Bicos Originais | fábrica | na base | **−128 cv** · +2,45 s · risco +65% |
+| Bicos 42 lb | R$ 600 | 0 cv | **−63 cv** · +0,76 s · risco +9% |
 | Bicos 60 lb | R$ 900 | 0 cv | 0 cv |
 | Bicos 80 lb | R$ 1.300 | 0 cv | na base |
 | Bicos 120 lb | R$ 2.000 | 0 cv | 0 cv |
@@ -143,23 +138,24 @@
 | Bicos 225 lb | R$ 3.800 | 0 cv | 0 cv |
 | Rampa Dupla 2× 200 lb | R$ 5.500 | 0 cv | 0 cv |
 | Rampa Dupla 2× 350 lb | R$ 8.500 | 0 cv | 0 cv |
-| Injeção Mecânica de Nitro 4× 400 lb | R$ 14.000 | 0 cv | 0 cv · +0,01 s |
+| Injeção Mecânica de Nitrometano 4× 400 lb | R$ 14.000 | 0 cv | 0 cv · +0,01 s |
 
 **Bomba de combustível** — Não dá cv: só tira quando falta vazão (no Turbo de Rua, a original tira 128 cv).
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
-| Bomba Original | fábrica | na base | **−128 cv** · +2,46 s · risco +66% |
+| Bomba Original | fábrica | na base | **−128 cv** · +2,45 s · risco +65% |
 | Bomba de Alta Vazão | R$ 900 | 0 cv · +0,01 s | na base |
+| Bomba de Alta Vazão 450 L/h | R$ 1.600 | 0 cv · +0,01 s | 0 cv |
 | Duas Bombas em Paralelo | R$ 1.800 | 0 cv · +0,01 s | 0 cv · +0,01 s |
-| Bomba Mecânica de Competição | R$ 3.500 | 0 cv · +0,02 s | 0 cv · +0,01 s |
-| Bomba Mecânica de Nitro | R$ 9.000 | 0 cv · +0,03 s | 0 cv · +0,02 s |
+| Bomba Mecânica de Competição | R$ 5.000 | 0 cv · +0,02 s | 0 cv · +0,01 s |
+| Bomba Mecânica de Nitrometano | R$ 9.000 | 0 cv · +0,03 s | 0 cv · +0,02 s |
 
 **Ignição** — Não dá cv: a original falha acima de 1 bar (no Turbo de Rua, voltar a ela tira 16 cv).
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
-| Ignição Original | fábrica | na base | **−16 cv** · +0,17 s |
+| Ignição Original | fábrica | na base | **−16 cv** · +0,16 s |
 | Velas Frias e Cabos de Silicone | R$ 600 | 0 cv | na base |
 | Bobinas Individuais e Velas Frias | R$ 2.200 | 0 cv | 0 cv |
 | Ignição Capacitiva de Competição | R$ 4.800 | 0 cv | 0 cv |
@@ -169,39 +165,53 @@
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
 | Sem Nitro | fábrica | na base | na base |
-| Kit de Nitro Seco 75 cv | R$ 2.800 | jato de 75 cv · −0,92 s | jato de 75 cv · −0,37 s |
-| Kit de Nitro Molhado 150 cv | R$ 4.800 | jato de 150 cv · −1,62 s · risco +2% | jato de 150 cv · −0,59 s |
-| Nitro de Placa 250 cv | R$ 7.800 | jato de 250 cv · −0,98 s · risco +7% | jato de 250 cv · −0,61 s |
-| Nitro Fogger 400 cv (Bico por Cilindro) | R$ 13.500 | jato de 400 cv · −0,24 s · risco +7% | jato de 400 cv · −0,70 s |
+| Kit de Nitro Seco 75 cv | R$ 2.800 | jato de 75 cv · −1,31 s | jato de 75 cv · −0,46 s |
+| Kit de Nitro Molhado 150 cv | R$ 4.800 | jato de 150 cv · −0,95 s | jato de 150 cv · −0,45 s |
+| Nitro de Placa 250 cv | R$ 7.800 | jato de 250 cv · −1,26 s | jato de 250 cv · −0,62 s |
+| Nitro Fogger 400 cv (Bico por Cilindro) | R$ 13.500 | jato de 400 cv · −0,27 s · risco +1% | jato de 400 cv · −0,43 s |
 
 **Água-metanol** — Só rende com turbo: esfria a mistura e deixa mais ponto sem detonar.
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
 | Sem Água-Metanol | fábrica | na base | na base |
-| Água-Metanol de 1 Bico | R$ 1.600 | 0 cv · +0,02 s | **+3 cv** · −0,02 s |
-| Água-Metanol Progressivo de 2 Estágios | R$ 3.200 | 0 cv · +0,02 s | **+5 cv** · −0,03 s |
-| Água-Metanol de Competição (Bico por Cilindro) | R$ 5.200 | 0 cv · +0,03 s | **+7 cv** · −0,05 s |
+| Água-Metanol de 1 Bico | R$ 1.600 | 0 cv · +0,02 s | **+3 cv** · −0,03 s |
+| Água-Metanol Progressivo de 2 Estágios | R$ 3.200 | 0 cv · +0,02 s | **+5 cv** · −0,04 s |
+| Água-Metanol de Competição (Bico por Cilindro) | R$ 5.200 | 0 cv · +0,03 s | **+7 cv** · −0,07 s |
+
 
 ### Admissão e escape
 
-**Coletor e borboleta**
+**Coletor e borboleta** — Cinco degraus de injeção. Os carburadores e a conversão só aparecem no carro carburado de fábrica.
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
 | Coletor e Borboleta Originais | fábrica | na base | na base |
-| Corpo de Borboleta Maior | R$ 900 | **+1 cv** · −0,03 s | **+3 cv** · −0,02 s |
-| Coletor de Admissão de Alta | R$ 2.400 | **+6 cv** | **+13 cv** · −0,15 s |
-| Borboletas Individuais com Cornetas | R$ 6.500 | **+12 cv** · −0,15 s | **+25 cv** · −0,27 s |
+| Filtro Esportivo e Duto Frio | R$ 400 | **+1 cv** · −0,03 s | **+3 cv** · −0,04 s |
+| Corpo de Borboleta Maior | R$ 900 | **+2 cv** · −0,04 s | **+4 cv** · −0,06 s |
+| Coletor de Admissão de Alta | R$ 2.400 | **+7 cv** · −0,01 s | **+14 cv** · −0,19 s |
+| Coletor de Alta com Borboleta Grande | R$ 3.800 | **+9 cv** · −0,08 s | **+18 cv** · −0,23 s |
+| Borboletas Individuais com Cornetas | R$ 6.500 | **+12 cv** · −0,15 s | **+25 cv** · −0,32 s |
 
-**Escape**
+**Coletor de escape** — O do aspirado (4×2×1, 4×1 de inox) não rende com turbina, que traz o coletor dela; o da turbina (reforçado, tubular) só rende com ela e a faz encher antes.
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
-| Escape Original | fábrica | na base | na base |
-| Escape Dimensionado 2,5" | R$ 1.200 | **+2 cv** · −0,05 s | **+4 cv** · −0,03 s |
-| Coletor Dimensionado + Escape 3" | R$ 3.000 | **+4 cv** · −0,09 s | **+8 cv** · −0,05 s |
-| Escape Aberto | R$ 1.800 | **+5 cv** · −0,10 s | **+9 cv** · −0,04 s |
+| Coletor de Escape Original | fábrica | na base | na base |
+| Coletor 4×2×1 | R$ 1.400 | **+3 cv** · −0,07 s | 0 cv · −0,01 s |
+| Coletor 4×1 de Inox | R$ 2.800 | **+5 cv** · −0,12 s | 0 cv · −0,01 s |
+| Coletor de Turbo Reforçado | R$ 1.200 | 0 cv | **+3 cv** · −0,04 s |
+| Coletor de Turbo Tubular | R$ 3.500 | 0 cv | **+5 cv** · −0,08 s |
+
+**Escapamento** — Com o coletor, o escape completo chega a uns +6,5%. O aberto é barato, mas perde em baixa.
+
+| Peça | Preço | Original | Turbo de Rua |
+|---|---|---|---|
+| Escapamento Original | fábrica | na base | na base |
+| Escapamento 2,5" | R$ 900 | **+1 cv** · −0,03 s | **+3 cv** · −0,05 s |
+| Escapamento 3" | R$ 1.600 | **+3 cv** · −0,06 s | **+5 cv** · −0,09 s |
+| Escape Aberto | R$ 600 | **+3 cv** · −0,08 s | **+7 cv** · −0,11 s |
+
 
 ### Turbo
 
@@ -210,15 +220,20 @@
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
 | Turbina Original de Fábrica | fábrica | não monta | não monta |
-| Turbina Pequena .42 | R$ 3.800 | **+42 cv** · −0,90 s | 0 cv · +0,02 s |
-| Turbina .48 | R$ 5.600 | **+42 cv** · −1,32 s | 0 cv |
-| Turbina Média .50 | R$ 7.500 | **+42 cv** · −1,30 s | na base |
-| Turbina .57 | R$ 10.500 | **+42 cv** · −1,24 s | 0 cv · +0,11 s |
-| Turbina .63 Roletada | R$ 14.000 | **+42 cv** · −1,15 s | 0 cv · +0,40 s |
-| Turbina Grande .70 Roletada | R$ 19.000 | **+41 cv** · −0,96 s | **−2 cv** · +0,88 s |
-| Turbina .82 Roletada | R$ 26.000 | **+30 cv** · −0,60 s | **−29 cv** · +1,61 s |
-| Turbina .96 Roletada | R$ 34.000 | **+13 cv** · −0,24 s | **−70 cv** · +2,46 s |
-| Biturbo .82 Roletado | R$ 52.000 | **−7 cv** · +0,12 s | **−127 cv** · +3,27 s |
+| Turbina .42 (35 mm) | R$ 2.800 | **+42 cv** · −0,90 s | 0 cv · −0,06 s |
+| Turbina .48 (41 mm) | R$ 3.400 | **+42 cv** · −1,32 s | 0 cv · −0,03 s |
+| Turbina .50 (47 mm) | R$ 4.200 | **+42 cv** · −1,30 s | na base |
+| Turbina .50 (47 mm) Roletada | R$ 9.500 | **+42 cv** · −1,32 s | 0 cv · −0,03 s |
+| Turbina .57 (54 mm) | R$ 5.200 | **+42 cv** · −1,24 s | 0 cv · +0,06 s |
+| Turbina .57 (54 mm) Roletada | R$ 12.000 | **+42 cv** · −1,30 s | 0 cv · −0,01 s |
+| Turbina .63 (60 mm) | R$ 4.800 | **+42 cv** · −0,96 s | **−1 cv** · +0,45 s |
+| Turbina .63 (60 mm) Roletada | R$ 14.000 | **+42 cv** · −1,15 s | 0 cv · +0,17 s |
+| Turbina .70 (68 mm) | R$ 5.600 | **+34 cv** · −0,68 s | **−20 cv** · +1,22 s |
+| Turbina .70 (68 mm) Roletada | R$ 19.000 | **+41 cv** · −0,96 s | **−2 cv** · +0,45 s |
+| Turbina 78 mm | R$ 7.000 | **+19 cv** · −0,33 s | **−56 cv** · +2,24 s |
+| Turbina 78 mm Roletada | R$ 26.000 | **+30 cv** · −0,60 s | **−29 cv** · +1,35 s |
+| Turbina 88 mm Roletada | R$ 34.000 | **+13 cv** · −0,24 s | **−70 cv** · +1,89 s |
+| Biturbo 78 mm Roletado | R$ 52.000 | **−7 cv** · +0,12 s | **−127 cv** · +2,98 s |
 
 **Wastegate** — Não dá cv: segura a pressão estável na turbina grande.
 
@@ -226,17 +241,18 @@
 |---|---|---|---|
 | Válvula Interna da Turbina | fábrica | na base | na base |
 | Wastegate Externa 38 mm | R$ 1.500 | 0 cv | 0 cv |
-| Wastegate Externa 44 mm | R$ 2.600 | 0 cv | 0 cv |
-| Wastegate Externa 60 mm | R$ 4.200 | 0 cv | 0 cv |
+| Wastegate Externa 44 mm | R$ 2.600 | 0 cv | 0 cv · −0,01 s |
+| Wastegate Externa 60 mm | R$ 4.200 | 0 cv | 0 cv · −0,01 s |
 
-**Intercooler** — Só rende com turbo: ar mais frio e denso.
+**Intercooler** — Só rende com turbo: ar mais frio e denso (ar-ar 55% e 65%, ar-água 78%, gelo 92%).
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
 | Arrefecimento Original | fábrica | na base | na base |
-| Intercooler Ar-Ar Frontal | R$ 1.800 | 0 cv · +0,01 s | **+10 cv** · −0,08 s |
-| Intercooler Ar-Água | R$ 4.200 | 0 cv · +0,01 s | **+17 cv** · −0,15 s |
-| Intercooler Ar-Água com Gelo | R$ 6.000 | 0 cv · +0,09 s | **+25 cv** · −0,15 s |
+| Intercooler Ar-Ar Frontal | R$ 1.800 | 0 cv · +0,01 s | **+15 cv** · −0,17 s |
+| Intercooler Ar-Ar Grande de Competição | R$ 3.200 | 0 cv · +0,01 s | **+19 cv** · −0,20 s |
+| Intercooler Ar-Água | R$ 4.200 | 0 cv · +0,01 s | **+23 cv** · −0,24 s |
+| Intercooler Ar-Água com Gelo | R$ 6.000 | 0 cv · +0,09 s | **+27 cv** · −0,24 s |
 
 **Blow-off** — Não dá cv: mantém a turbina cheia na troca.
 
@@ -247,23 +263,24 @@
 | Blow-off Dupla de Competição | R$ 1.400 | 0 cv | 0 cv · −0,02 s |
 | Blow-off de Pistão com Controle Eletrônico | R$ 3.200 | 0 cv | 0 cv · −0,04 s |
 
+
 ### Transmissão
 
 **Câmbio** — Não dá cv: troca mais rápida e aguenta mais torque. Automáticos só em tração traseira.
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
-| Câmbio Original | fábrica | na base | 0 cv · +0,14 s · risco +1% |
+| Câmbio Original | fábrica | na base | 0 cv · +0,47 s |
 | Câmbio com Engrenagens Forjadas | R$ 8.000 | 0 cv · −0,10 s | na base |
-| Câmbio de Dentes Retos | R$ 15.000 | 0 cv · −0,21 s | 0 cv · −0,17 s |
+| Câmbio de Dentes Retos | R$ 10.000 | 0 cv · −0,21 s | 0 cv · −0,17 s |
 | Câmbio Automático Turbo-Hidra 400 (3 Marchas) | R$ 8.500 | não monta | não monta |
 | Câmbio Automático Pauerglaide (2 Marchas) | R$ 9.500 | não monta | não monta |
-| Câmbio de Engate Rápido | R$ 23.500 | 0 cv · −0,41 s | 0 cv · −0,48 s |
+| Câmbio de Engate Rápido | R$ 18.000 | 0 cv · −0,41 s | 0 cv · −0,48 s |
 | Câmbio Sequencial de Competição | R$ 38.000 | 0 cv · −0,42 s | 0 cv · −0,50 s |
 | Pauerglaide de Competição (Carcaça e Eixos Especiais) | R$ 26.000 | não monta | não monta |
-| Câmbio Sequencial Pro Mod | R$ 52.000 | 0 cv · −0,42 s | 0 cv · −0,49 s |
+| Câmbio Sequencial Pro Mod | R$ 52.000 | 0 cv · −0,42 s | 0 cv · −0,50 s |
 
-**Conversor de torque** — Só com câmbio automático (não monta no Astrinha, que não aceita automático).
+**Conversor de torque** — Só com câmbio automático (não monta no Astrinha, de tração dianteira).
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
@@ -273,15 +290,16 @@
 | Conversor de Estol 5.500 rpm (Arrancada) | R$ 5.200 | 0 cv | 0 cv |
 | Conversor de Estol 6.500 rpm (Competição) | R$ 7.400 | 0 cv | 0 cv |
 
-**Embreagem** — Não dá cv: segura o torque na largada (no Turbo de Rua, a original patina e perde 1,5 s).
+**Embreagem** — Não dá cv: segura o torque na largada (no Turbo de Rua, a original patina e perde 1,3 s). O bi-disco segura 3,4× sem ser deslizante.
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
-| Embreagem Original | fábrica | na base | 0 cv · +1,71 s |
-| Embreagem Reforçada (Platô de Carga Alta) | R$ 1.600 | 0 cv · +0,15 s | 0 cv · +0,44 s |
-| Embreagem de Cerâmica + Platô Reforçado | R$ 2.800 | 0 cv · +0,15 s | 0 cv · +0,44 s |
+| Embreagem Original | fábrica | na base | 0 cv · +1,29 s |
+| Embreagem Reforçada (Platô de Carga Alta) | R$ 900 | 0 cv · +0,15 s | 0 cv · +0,04 s |
+| Embreagem de Cerâmica + Platô Reforçado | R$ 1.400 | 0 cv · +0,15 s | 0 cv · +0,18 s |
+| Embreagem Bi-disco de Cerâmica | R$ 3.200 | 0 cv · +0,15 s | 0 cv · +0,15 s |
 | Embreagem Multidisco Deslizante de Arrancada | R$ 9.500 | 0 cv · −0,52 s | na base |
-| Embreagem Multidisco Pro (Discos de Metal Sinterizado) | R$ 16.000 | 0 cv · −0,45 s | 0 cv · +0,45 s |
+| Embreagem Multidisco Pro (Discos de Metal Sinterizado) | R$ 16.000 | 0 cv · −0,45 s | 0 cv · +0,05 s |
 
 **Cardã** — Tração dianteira não tem cardã.
 
@@ -299,7 +317,8 @@
 | Diferencial e Semieixos Originais | fábrica | na base | na base |
 | Semieixos Reforçados | R$ 2.500 | 0 cv | 0 cv |
 | Diferencial Blocado + Semieixos de Competição | R$ 7.000 | 0 cv | 0 cv · +0,01 s |
-| Diferencial Pro Mod + Semieixos de 40 Estrias | R$ 14.000 | 0 cv | 0 cv · +0,02 s |
+| Diferencial Pro Mod + Semieixos de 40 Estrias | R$ 14.000 | 0 cv | 0 cv · +0,01 s |
+
 
 ### Chassi
 
@@ -307,49 +326,49 @@
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
-| Suspensão Original | fábrica | na base | 0 cv · +0,73 s |
-| Molas Esportivas Rebaixadas | R$ 1.800 | 0 cv · −0,16 s | 0 cv · +0,60 s |
+| Suspensão Original | fábrica | na base | 0 cv · +0,21 s |
+| Molas Esportivas Rebaixadas | R$ 1.800 | 0 cv · −0,16 s | 0 cv · +0,11 s |
 | Suspensão de Rosca | R$ 4.200 | 0 cv · −0,39 s | na base |
-| Rosca de Arrancada (Molas e Coxins) | R$ 7.800 | 0 cv · −0,43 s | 0 cv · −0,05 s |
-| Suspensão Drag + Wheelie Bar | R$ 12.500 | 0 cv · −0,48 s | 0 cv · −0,04 s |
+| Rosca de Arrancada (Molas e Coxins) | R$ 7.800 | 0 cv · −0,43 s | 0 cv · −0,06 s |
+| Suspensão Drag + Wheelie Bar | R$ 12.500 | 0 cv · −0,48 s | 0 cv · −0,11 s |
 
 **Amortecedores** — Não dão cv: seguram a transferência de peso (reguláveis no Acerto).
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
 | Amortecedores Originais | fábrica | na base | na base |
-| Amortecedores Esportivos Pressurizados | R$ 1.400 | 0 cv · −0,03 s | 0 cv · −0,02 s |
-| Amortecedores de Arrancada Reguláveis | R$ 4.200 | 0 cv · −0,04 s | 0 cv · −0,02 s |
-| Amortecedores Duplo-Reguláveis de Competição | R$ 7.800 | 0 cv · −0,05 s | 0 cv · −0,03 s |
+| Amortecedores Esportivos Pressurizados | R$ 1.400 | 0 cv · −0,03 s | 0 cv · −0,03 s |
+| Amortecedores de Arrancada Reguláveis | R$ 4.200 | 0 cv · −0,07 s | 0 cv · −0,04 s |
+| Amortecedores Duplo-Reguláveis de Competição | R$ 7.800 | 0 cv · −0,10 s | 0 cv · −0,05 s |
 
-**Barras de tração** — Não dão cv: anti-squat (o four-link é só de tração traseira).
+**Barras de tração** — Não dão cv: seguram o motor na largada (o four-link é só de tração traseira e integral).
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
 | Suspensão Traseira Original (Sem Barras) | fábrica | na base | na base |
-| Barras de Tração | R$ 1.200 | 0 cv · −0,04 s | 0 cv · −0,02 s |
+| Barras de Tração | R$ 1.200 | 0 cv · −0,04 s | 0 cv · −0,03 s |
 | Four-Link de Arrancada | R$ 4.800 | não monta | não monta |
 | Four-Link de Competição em Cromo-Molibdênio | R$ 8.600 | não monta | não monta |
 
-**Rodas** — Não dão cv: menos peso girando.
+**Rodas** — Não dão cv: menos peso girando. O beadlock deixa rodar com menos pressão.
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
 | Rodas Originais | fábrica | na base | na base |
-| Rodas de Liga Leve de Arrancada | R$ 2.600 | 0 cv · −0,04 s | 0 cv · −0,03 s |
-| Rodas Forjadas | R$ 5.200 | 0 cv · −0,06 s | 0 cv · −0,05 s |
+| Rodas de Liga Leve de Arrancada | R$ 2.600 | 0 cv · −0,04 s | 0 cv · −0,04 s |
+| Rodas Forjadas | R$ 5.200 | 0 cv · −0,06 s | 0 cv · −0,07 s |
 | Rodas Forjadas com Beadlock | R$ 7.400 | 0 cv · −0,05 s | 0 cv · −0,11 s |
 
-**Pneus** — Não dão cv: tração. Largura escolhida em 10 em 10 mm até a caixa de roda.
+**Pneus** — Não dão cv: tração. Um composto por degrau; a largura se escolhe na compra, de 10 em 10 mm até a caixa de roda (o slick vai até 10 polegadas). Aqui cada um está na largura padrão dele.
 
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
-| Pneu de Rua | fábrica | na base | 0 cv · +1,56 s |
-| Radial Semi-Slick Fino | R$ 2.800 | 0 cv · −0,81 s | 0 cv · +0,06 s |
-| Radial Semi-Slick Largo | R$ 4.600 | 0 cv · −0,78 s | na base |
-| Drag Radial | R$ 6.400 | 0 cv · −0,73 s | 0 cv · −0,04 s |
-| Slick Estreito | R$ 6.200 | 0 cv · −0,70 s | 0 cv · −0,04 s |
-| Slick de Arrancada | R$ 7.800 | 0 cv · −0,59 s | 0 cv · +0,03 s |
+| Pneu de Rua | fábrica | na base | 0 cv · +0,70 s |
+| Esportivo de Rua | R$ 1.800 | 0 cv · −0,45 s | 0 cv · +0,26 s |
+| Semi-Slick | R$ 3.800 | 0 cv · −0,80 s | 0 cv · +0,01 s |
+| Drag Radial | R$ 6.400 | 0 cv · −0,73 s | 0 cv · −0,09 s |
+| Slick de Arrancada | R$ 7.800 | 0 cv · −0,59 s | 0 cv · −0,22 s |
+| Slick Pro de Parede Mole | R$ 10.500 | 0 cv · −0,56 s | 0 cv · −0,22 s |
 
 **Pneus da frente** — Só em tração traseira.
 
@@ -365,6 +384,7 @@
 |---|---|---|---|
 | Paraquedas de Arrancada | R$ 3.500 | 0 cv · +0,03 s | 0 cv · +0,02 s |
 
+
 ### Carroceria
 
 **Alívio de peso** — Não dá cv: tira peso (há também o sob medida por painel). Respeita o peso mínimo da categoria.
@@ -372,9 +392,9 @@
 | Peça | Preço | Original | Turbo de Rua |
 |---|---|---|---|
 | Carroceria Original | fábrica | na base | na base |
-| Alívio Estágio 1 (Interior) | R$ 1.500 | 0 cv · −0,20 s | 0 cv · −0,14 s |
-| Alívio Estágio 2 (Interior, Capô e Vidros) | R$ 5.200 | 0 cv · −0,30 s | 0 cv · +0,14 s |
-| Alívio Estágio 3 (Carroceria em Fibra) | R$ 12.500 | 0 cv · −0,56 s | 0 cv · −0,09 s |
+| Alívio Estágio 1 (Interior) | R$ 1.500 | 0 cv · −0,20 s | 0 cv · −0,17 s |
+| Alívio Estágio 2 (Interior, Capô e Vidros) | R$ 5.200 | 0 cv · −0,30 s | 0 cv · −0,29 s |
+| Alívio Estágio 3 (Carroceria em Fibra) | R$ 12.500 | 0 cv · −0,56 s | 0 cv · −0,50 s |
 
 **Gaiola** — Não dá cv: pesa, mas é obrigatória nas pistas oficiais conforme o tempo do carro.
 
@@ -382,9 +402,9 @@
 |---|---|---|---|
 | Sem Gaiola | fábrica | na base | na base |
 | Santo Antônio de 4 Pontos | R$ 1.800 | 0 cv · +0,05 s | 0 cv · +0,04 s |
-| Gaiola de 6 Pontos | R$ 4.200 | 0 cv · +0,09 s | 0 cv · +0,07 s |
-| Gaiola Completa de Aço Carbono | R$ 6.800 | 0 cv · +0,18 s | 0 cv · +0,16 s |
-| Gaiola Completa em Cromo-Molibdênio (Homologada) | R$ 9.800 | 0 cv · +0,14 s | 0 cv · +0,12 s |
+| Gaiola de 6 Pontos | R$ 4.200 | 0 cv · +0,09 s | 0 cv · +0,06 s |
+| Gaiola Completa de Aço Carbono | R$ 6.800 | 0 cv · +0,18 s | 0 cv · +0,15 s |
+| Gaiola Completa em Cromo-Molibdênio (Homologada) | R$ 9.800 | 0 cv · +0,14 s | 0 cv · +0,11 s |
 
 **Lastro e bateria** — Não dá cv: põe peso no eixo de tração.
 
@@ -394,27 +414,32 @@
 | Bateria Realocada para o Eixo de Tração | R$ 500 | 0 cv | 0 cv |
 | Bateria Realocada e Lastro de 25 kg | R$ 800 | 0 cv | 0 cv · +0,04 s |
 | Bateria Realocada e Lastro de 50 kg | R$ 1.000 | 0 cv · −0,18 s | 0 cv · +0,10 s |
-| Bateria Realocada e Lastro de 100 kg | R$ 1.300 | 0 cv · −0,03 s | 0 cv · +0,24 s |
+| Bateria Realocada e Lastro de 100 kg | R$ 1.300 | 0 cv · −0,03 s | 0 cv · +0,20 s |
 
 ### Combustível
 
 | Combustível | Original | Turbo de Rua |
 |---|---|---|
-| Gasolina premium | na base | **−19 cv** · +0,29 s |
+| Gasolina premium | na base | **−19 cv** · +0,27 s |
 | Etanol | **−1 cv** · −0,08 s | na base |
-| Metanol | **−42 cv** · +0,97 s | 0 cv · −0,02 s |
-| Nitrometano | **−75 cv** · +3,39 s | **−93 cv** · +1,93 s |
+| Metanol | **−42 cv** · +0,97 s | 0 cv · −0,17 s |
+| Nitrometano | **−75 cv** · +3,39 s | **−93 cv** · +1,42 s |
 
 ### Até onde cada turbina leva (motor no topo, metanol, máximo de combustível; o motor segura 5,5 bar)
 
 | Turbina | Pressão | Potência | Torque |
 |---|---|---|---|
-| Turbina Pequena .42 | 2,6 bar | 340 cv @ 3200 | 76,9 kgfm |
-| Turbina .48 | 3,1 bar | 487 cv @ 3900 | 90,6 kgfm |
-| Turbina Média .50 | 3,6 bar | 634 cv @ 4500 | 101,6 kgfm |
-| Turbina .57 | 4,1 bar | 815 cv @ 5300 | 111,4 kgfm |
-| Turbina .63 Roletada | 4,6 bar | 958 cv @ 6000 | 120,9 kgfm |
-| Turbina Grande .70 Roletada | 5,1 bar | 1032 cv @ 6000 | 130,2 kgfm |
-| Turbina .82 Roletada | 5,5 bar | 1090 cv @ 6000 | 137,0 kgfm |
-| Turbina .96 Roletada | 5,5 bar | 1087 cv @ 6100 | 130,5 kgfm |
-| Biturbo .82 Roletado | 5,5 bar | 431 cv @ 6700 | 46,2 kgfm |
+| Turbina .42 (35 mm) | 2,6 bar | 340 cv @ 3100 | 79,4 kgfm |
+| Turbina .48 (41 mm) | 3,1 bar | 487 cv @ 3800 | 93,0 kgfm |
+| Turbina .50 (47 mm) | 3,6 bar | 634 cv @ 4400 | 105,3 kgfm |
+| Turbina .50 (47 mm) Roletada | 3,6 bar | 634 cv @ 4400 | 105,3 kgfm |
+| Turbina .57 (54 mm) | 4,1 bar | 815 cv @ 5100 | 115,7 kgfm |
+| Turbina .57 (54 mm) Roletada | 4,1 bar | 815 cv @ 5100 | 115,7 kgfm |
+| Turbina .63 (60 mm) | 4,6 bar | 997 cv @ 6000 | 125,9 kgfm |
+| Turbina .63 (60 mm) Roletada | 4,6 bar | 997 cv @ 6000 | 125,9 kgfm |
+| Turbina .70 (68 mm) | 5,1 bar | 1076 cv @ 6000 | 135,8 kgfm |
+| Turbina .70 (68 mm) Roletada | 5,1 bar | 1076 cv @ 6000 | 135,8 kgfm |
+| Turbina 78 mm | 5,5 bar | 1138 cv @ 6000 | 142,2 kgfm |
+| Turbina 78 mm Roletada | 5,5 bar | 1138 cv @ 6000 | 143,5 kgfm |
+| Turbina 88 mm Roletada | 5,5 bar | 1138 cv @ 6000 | 140,4 kgfm |
+| Biturbo 78 mm Roletado | 5,5 bar | 542 cv @ 6700 | 58,6 kgfm |
