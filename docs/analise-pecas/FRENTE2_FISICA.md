@@ -46,9 +46,21 @@ sozinha nunca rende (entra sem combustível) e só pode deixar o carro patinar m
    que as peças de prateleira e era recusado (Bólido 9,02 → 9,48 s). Agora testa 90, 75, 60, 50, 40 e 30%: o
    Temprão volta a 8,990 s. Nos 61 carros, mudaram mais de 0,02 s: Temprão Bólido −0,49, Corcel II TdR −0,18,
    Opala Diplomata Bólido −0,16, BMW TF −0,14, Miura e Golf Bólido −0,07 a −0,09, Audi RS3 AspF −0,07, Porschão
-   Bólido −0,03; pioraram Corollão Bólido +0,22 (fica com o comando de 316° em vez do de 300°, que a conta rápida
-   prefere e o acerto completo não larga bem), Godzilla e Temprão TF +0,07 e +0,08. Usar na conta rápida a mesma
-   margem de segurança do acerto completo foi testado e piorou de 0,3 a 0,6 s vários Bólidos pequenos.
+   Bólido −0,03. Usar na conta rápida a mesma margem de segurança do acerto completo foi testado e piorou de 0,3 a
+   0,6 s vários Bólidos pequenos.
+5. **Largada presa depois de baixar a pressão** — feito. O Corollão Bólido piorava 0,22 s com o comando de 316°:
+   o `TuneForTrack` baixava o mapa de 4,2 para 3,6 bar, mas a embreagem deslizante e a largada continuavam
+   acertadas uma para a outra com a pressão antiga, e a largada ficava na pressão cheia (60 pés 1,63 s). Agora,
+   quando baixa a pressão, ele acerta a largada também a partir da embreagem e da largada padrão e fica com a
+   melhor, se o motor continuar dentro da margem (`RetuneLaunchFromScratch`). Corollão Bólido 9,185 → 8,927 s
+   (era 8,962 antes da mudança da encomenda); Monza SR e Classic Bólido −0,03.
+6. **Encomenda conferida com o pacote pronto** — feito. Os componentes da encomenda são escolhidos um depois do
+   outro, cada um com o que os outros tinham naquela hora. No Godzilla e no Temprão Turbo Forte o pistão forjado
+   sob medida de taxa baixa (cr −1) entrava por 0,007 s com a turbina de prateleira e, com a turbina encomendada
+   depois, custava 0,07 s (27 cv). No fim de `OrderSpecialParts`, cada peça sob medida é tirada de novo; se o carro
+   não perde o mínimo sem ela (`SpecialOrderMinGainSec`) e o risco cabe, volta a de prateleira. Godzilla TF
+   9,318 → 9,244 s e Temprão TF 12,328 → 12,251 (os de antes), Mareão TF 12,258 → 12,125. Nos 61 carros nenhuma
+   preparação ficou pior que antes da mudança da encomenda.
 
 Com as válvulas nas listas (402 m Velopark): Turbo Forte Astra 11,499, Opala 10,993, Golzera 11,833, Chevettão
 13,675, Mavericão 11,031, Kadettão 11,538, Mareão 12,258, Lancerão 11,047; Bólido Astra 8,879, Opala 8,298,

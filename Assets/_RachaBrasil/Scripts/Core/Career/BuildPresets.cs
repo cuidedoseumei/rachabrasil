@@ -182,10 +182,34 @@ namespace RachaBrasil.Career
                 // A largada nova pode levar o risco de volta para cima da margem: confere de novo.
                 for (int pass = 0; pass < 3 && LimitBoost(build, track, distance); pass++)
                     TuneLaunch(build, track, distance);
+                RetuneLaunchFromScratch(build, track, distance);
             }
 
             PerformanceSummary summary = CarPhysicsCalculator.Evaluate(build, track, distance);
             return TuneSafety.Review(build, summary, true);
+        }
+
+        /// <summary>
+        /// Depois de baixar a pressão do mapa, a embreagem e a largada ainda estão acertadas uma para a outra com a pressão
+        /// antiga e podem ficar presas num acerto ruim (Corollão bólido: 9,19 s com a largada na pressão cheia, 8,88 com a
+        /// largada acertada de novo). Acerta a largada partindo da embreagem e da largada padrão e fica com a melhor, desde
+        /// que o motor continue dentro da margem.
+        /// </summary>
+        private static void RetuneLaunchFromScratch(CarBuild build, TrackData track, RaceDistance distance)
+        {
+            if (!TuningRules.HasTwoStep(build)) return;
+            TuneSetup kept = build.tune.Clone();
+            float before = TunedLaunchTime(build, track, distance);
+            TuneSetup fresh = TuneSetup.CreateDefault(build.car, build.GetPart(PartSlot.Pneus));
+            build.tune.clutchBasePct = fresh.clutchBasePct;
+            build.tune.clutchCounterweightG = fresh.clutchCounterweightG;
+            build.tune.launchBoostBar = 0f;
+            build.tune.launchBoostRampSec = 0f;
+            TuningRules.ClampTune(build);
+            TuneLaunch(build, track, distance);
+            bool better = TunedLaunchTime(build, track, distance) < before - 0.005f &&
+                          EngineRiskAt(build, track, distance, build.tune.boostBar) <= TuneSafety.MaxRiskPerRun;
+            if (!better) build.tune = kept;
         }
 
         /// <summary>
@@ -697,6 +721,10 @@ namespace RachaBrasil.Career
             // pressão do pacote, não pode piorar: a pressão baixa depois, em TuneForTrack).
             float maxRisk = Mathf.Min(startRisk + SpecialOrderMaxAddedRisk, Mathf.Max(startRisk, TuneSafety.MaxRiskPerRun));
             int ordered = 0;
+            // O que cada componente encomendou e o que ele tinha antes, para a conferência do fim.
+            var chosenSlots = new List<PartSlot[]>();
+            var chosenParts = new List<PartData[]>();
+            var shelfParts = new List<PartData[]>();
 
             for (int g = 0; g < plan.Length; g++)
             {
@@ -746,11 +774,47 @@ namespace RachaBrasil.Career
                 build.tune.revLimitRpm = keepRev;
                 if (bestParts != null)
                 {
-                    for (int k = 0; k < bestParts.Length; k++) build.Install(bestParts[k]);
+                    var slots = new PartSlot[bestParts.Length];
+                    var shelf = new PartData[bestParts.Length];
+                    for (int k = 0; k < bestParts.Length; k++)
+                    {
+                        slots[k] = bestParts[k].slot;
+                        shelf[k] = build.GetPart(slots[k]);
+                        build.Install(bestParts[k]);
+                    }
+
                     build.tune.revLimitRpm = bestRev;
                     ordered += bestParts.Length;
+                    chosenSlots.Add(slots);
+                    chosenParts.Add(bestParts);
+                    shelfParts.Add(shelf);
                 }
 
+                TuningRules.ClampTune(build);
+            }
+
+            // Cada componente foi escolhido com o que os outros tinham naquela hora: o pistão de taxa baixa que ganhava
+            // 0,007 s com a turbina de prateleira perde 0,07 s com a encomendada depois. Com o pacote pronto, a peça sob
+            // medida que já não ganha o mínimo volta para a de prateleira.
+            for (int i = 0; i < chosenParts.Count; i++)
+            {
+                float keepRev = build.tune.revLimitRpm;
+                for (int k = 0; k < shelfParts[i].Length; k++)
+                    if (shelfParts[i][k] != null) build.Install(shelfParts[i][k]);
+                if (revsToSafe) build.tune.revLimitRpm = TuningRules.GetSafeRpm(build);
+                TuningRules.ClampTune(build);
+
+                float risk;
+                float score = OrderScore(build, track, distance, driver, launchRpm, out risk);
+                if (score < bestScore + SpecialOrderMinGainSec && risk <= maxRisk)
+                {
+                    bestScore = Mathf.Min(bestScore, score);
+                    ordered -= chosenParts[i].Length;
+                    continue;
+                }
+
+                for (int k = 0; k < chosenParts[i].Length; k++) build.Install(chosenParts[i][k]);
+                build.tune.revLimitRpm = keepRev;
                 TuningRules.ClampTune(build);
             }
 
