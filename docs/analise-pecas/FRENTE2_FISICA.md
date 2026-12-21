@@ -34,9 +34,16 @@ sozinha nunca rende (entra sem combustível) e só pode deixar o carro patinar m
    têm válvula interna. Sem ela o Bólido ia de ~8,3–9,1 s para 12,6–14,0 s.
 2. **Turbo Forte: `wastegate_60`** — feito. As turbinas encomendadas (66 a 78 mm) também passam de 60 mm; sem a
    válvula o preparador recusava a encomenda (o Lancer e o Mareão perdiam 0,7 a 0,9 s).
-3. **Pendente — kit de injeção do Aspirado forte e do Turbo de rua (`modulo_ft300`, `bicos_80`, `bomba_alta`)**:
-   alimenta ~430 cv na gasolina com turbo, ~300 no etanol. Nos turbo de fábrica fortes (Lancer e parecidos) pede
-   `bicos_120` e `bomba_dupla` (Lancer: 12,528 → 11,750 no Aspirado forte; Turbo de rua 12,219, hoje 12,117).
+3. **Bicos e bomba do tamanho da potência** — feito. O kit de injeção (`bicos_80`, `bomba_alta`) alimenta ~430 cv na
+   gasolina com turbo, ~300 no etanol, e só os turbo de fábrica (que nunca andam sem a turbina, nem no "aspirado
+   forte") passavam disso. Do Aspirado forte em diante, `BuildPresets.EnoughFuel` sobe bicos e bomba, um degrau
+   de prateleira por vez, até o motor não ficar pobre com 10% de folga (conferido de novo depois da encomenda).
+   Nenhuma preparação pronta fica pobre. Antes o BMW, o Porschão e o Godzilla andavam mais devagar no Aspirado
+   forte que no Mexido (o kit segurava ~475 cv); agora, 402 m: BMW 11,50 → 10,47 s, Audi RS3 11,00 → 10,68,
+   Porschão 10,99 → 9,25, Godzilla 11,38 → 10,07, Lancer 11,88 → 11,75 (Turbo de rua 12,12 → 12,12).
+4. **Pendente — encomenda do Temprão Bólido**: a conta rápida da largada em `OrderSpecialParts` passou a recusar
+   o stroker de 6 mm (9,58 contra 9,36 s na base) e o rival fica com as peças de prateleira (9,02 → 9,48 s). Com
+   as mesmas peças sob medida e o acerto completo ele faz 9,009 s, igual à base: é a conta rápida, não a física.
 
 Com as válvulas nas listas (402 m Velopark): Turbo Forte Astra 11,499, Opala 10,993, Golzera 11,833, Chevettão
 13,675, Mavericão 11,031, Kadettão 11,538, Mareão 12,258, Lancerão 11,047; Bólido Astra 8,879, Opala 8,298,

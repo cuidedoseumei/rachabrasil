@@ -71,9 +71,12 @@ namespace RachaBrasil.Career
         {
             CarBuild build = CarBuild.CreateStock(car, database);
             Apply(database, build, prep, eventClass);
-            // A encomenda pode subir o torque (cabeçote, comando sob medida): a embreagem é conferida de novo.
             if (OrderSpecialParts(database, build, prep, track, distance) > 0 && prep > CarPrep.Original)
+            {
+                // A encomenda pode subir a potência (turbina, virabrequim): bicos, bomba e embreagem conferidos de novo.
+                if (prep >= CarPrep.AspiradoForte) EnoughFuel(database, build);
                 StrongEnoughClutch(database, build);
+            }
             TuneForTrack(build, track, distance);
             if (FitRequiredCage(database, build, track, distance)) TuneForTrack(build, track, distance);
             return build;
@@ -327,6 +330,9 @@ namespace RachaBrasil.Career
                 Install(database, build, "carter_arrancada");
             if (prep >= CarPrep.AspiradoForte) build.tune.revLimitRpm = TuningRules.GetSafeRpm(build);
             TuningRules.ClampTune(build);
+            // Bicos e bomba do tamanho da potência (turbo consome 0,6, etanol 1,4× e metanol 2,1× a vazão): o carro turbo
+            // de fábrica nunca anda sem a turbina, nem no "aspirado forte", e os fortes passam do kit de injeção.
+            if (prep >= CarPrep.AspiradoForte) EnoughFuel(database, build);
             if (prep > CarPrep.Original) StrongEnoughClutch(database, build);
 
             // Quem anda rápido de verdade corre com paraquedas (ele abre sozinho na chegada).
@@ -882,6 +888,50 @@ namespace RachaBrasil.Career
             { "pistoes_forjados_competicao", "bielas_forjadas_h", "virabrequim_forjado", "bloco_encamisado", "junta_mls_prisioneiros" };
         private static readonly string[] Ecu = { "modulo_ft300", "bicos_80", "bomba_alta" };
         private static readonly string[] EcuPro = { "modulo_ft600", "bicos_duplos_200", "bomba_mecanica" };
+
+        /// <summary>Folga de vazão que a preparação deixa nos bicos e na bomba.</summary>
+        public const float FuelMargin = 0.10f;
+
+        /// <summary>Bicos e bombas de prateleira, do menor para o maior.</summary>
+        private static readonly string[] InjectorLadder =
+            { "bicos_80", "bicos_120", "bicos_160", "bicos_225", "bicos_duplos_200", "bicos_duplos_350", "bicos_nitro" };
+        private static readonly string[] PumpLadder = { "bomba_alta", "bomba_dupla", "bomba_mecanica", "bomba_mecanica_nitro" };
+
+        /// <summary>
+        /// Sobe bicos e bomba, um degrau de cada vez (o que estiver faltando), até o motor não ficar pobre na pressão e no
+        /// combustível da preparação. Nunca troca por um menor que o do pacote.
+        /// </summary>
+        private static void EnoughFuel(GameDatabase database, CarBuild build)
+        {
+            for (int attempt = 0; attempt < InjectorLadder.Length + PumpLadder.Length; attempt++)
+            {
+                // Com 10% de folga: o mapa da injeção enriquece a mistura com pressão.
+                VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, null);
+                spec.fuelFlowCapCv *= 1f - FuelMargin;
+                if (CarPhysicsCalculator.MaxLeanSeverity(spec) <= 0.005f) return;
+                string[] ladder = CarPhysicsCalculator.InjectorFlowCv(build) <= CarPhysicsCalculator.FuelPumpCapacityCv(build)
+                    ? InjectorLadder
+                    : PumpLadder;
+                if (!StepUp(database, build, ladder) && !StepUp(database, build, ladder == InjectorLadder ? PumpLadder : InjectorLadder))
+                    return;
+            }
+        }
+
+        /// <summary>Monta o próximo degrau acima do instalado (ou o primeiro, se o instalado é o original). False no topo.</summary>
+        private static bool StepUp(GameDatabase database, CarBuild build, string[] ladder)
+        {
+            PartData current = build.GetPart(database.GetPart(ladder[0]).slot);
+            int index = -1;
+            for (int i = 0; i < ladder.Length; i++)
+                if (current != null && current.id == ladder[i]) index = i;
+            for (int i = index + 1; i < ladder.Length; i++)
+            {
+                PartData next = database.GetPart(ladder[i]);
+                if (next != null && build.Install(next)) return true;
+            }
+
+            return false;
+        }
 
         private static void Install(GameDatabase database, CarBuild build, params string[] partIds)
         {
