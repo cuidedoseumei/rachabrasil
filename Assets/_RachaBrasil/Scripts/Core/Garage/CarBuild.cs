@@ -194,7 +194,7 @@ namespace RachaBrasil.Garage
             }
         }
 
-        /// <summary>Tem alguma peça billet montada? (Só vale nas categorias Slick e no No Prep.)</summary>
+        /// <summary>Tem alguma peça billet montada? (Só vale na Turbo A e no No Prep.)</summary>
         public bool HasBilletPart
         {
             get

@@ -144,17 +144,17 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void Billet_OnlyRunsInSlickClassesAndNoPrep()
+        public void Billet_OnlyRunsInTurboAAndNoPrep()
         {
             CarBuild turbo = TestGarage.GolzeraTurbo(1.5f, true);
-            Assert.AreEqual(RaceCategory.DTR, CategoryRules.Classify(turbo));
+            Assert.AreEqual(RaceCategory.DTB, CategoryRules.Classify(turbo));
 
             TestGarage.InstallAll(turbo, "bielas_billet");
             string reason;
-            Assert.AreEqual(RaceCategory.DTS, CategoryRules.Classify(turbo));
-            Assert.IsFalse(CategoryRules.IsEligible(turbo, RaceCategory.DTR, out reason));
+            Assert.AreEqual(RaceCategory.DTA, CategoryRules.Classify(turbo));
+            Assert.IsFalse(CategoryRules.IsEligible(turbo, RaceCategory.DTB, out reason));
             StringAssert.Contains("billet", reason);
-            Assert.IsTrue(CategoryRules.IsEligible(turbo, RaceCategory.DTS, out reason), reason);
+            Assert.IsTrue(CategoryRules.IsEligible(turbo, RaceCategory.DTA, out reason), reason);
 
             CarBuild aspirated = TestGarage.Build("golzera_quadrado_ap", "cabecote_billet");
             Assert.AreEqual(RaceCategory.Livre, CategoryRules.Classify(aspirated));

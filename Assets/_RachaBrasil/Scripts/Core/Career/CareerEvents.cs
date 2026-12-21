@@ -40,6 +40,12 @@ namespace RachaBrasil.Career
         public string rivalNickname;
         /// <summary>Etapa de rua (pista No Prep): sem categoria, entra qualquer carro inteiro.</summary>
         public bool street;
+        /// <summary>
+        /// A classe que o ritmo do nível pede (<see cref="CareerEvents.LevelClass"/>): aspirados até o Regional,
+        /// Turbo C no Nacional, Turbo B na Elite e Turbo A na Lenda. Só referência para o jogador: na pista
+        /// tratada o adversário corre na categoria do carro dele.
+        /// </summary>
+        public EventClass levelClass;
 
         /// <summary>A última etapa do nível: vencer fecha o nível.</summary>
         public bool IsFinal
@@ -133,6 +139,25 @@ namespace RachaBrasil.Career
             return LevelNames[ClampLevel(level) - 1];
         }
 
+        /// <summary>
+        /// A classe que o ritmo de cada nível pede, na ordem da arrancada brasileira: o ritmo do Estreante ao
+        /// Regional sai dos aspirados (original, mexido, aspirado forte); o do Nacional, do turbo de rua ao
+        /// turbo forte, é o da Turbo C (pneu até 215 mm, câmbio em H, turbina de bucha); a Elite pede mais
+        /// que o turbo forte, a Turbo B (drag radial, turbina roletada, engate rápido); a Lenda, o bólido da
+        /// Turbo A.
+        /// </summary>
+        private static readonly EventClass[] LevelClasses =
+        {
+            EventClass.Aspirado, EventClass.Aspirado, EventClass.Aspirado,
+            EventClass.TurboC, EventClass.TurboB, EventClass.TurboA
+        };
+
+        /// <summary>A classe que o ritmo do nível pede (veja <see cref="LevelClasses"/>).</summary>
+        public static EventClass LevelClass(int level)
+        {
+            return LevelClasses[ClampLevel(level) - 1];
+        }
+
         /// <summary>Quanto o carro do adversário é mais lento que o do jogador, em fração do tempo previsto.</summary>
         public static float PlayerEdge(int level, int stage)
         {
@@ -213,6 +238,7 @@ namespace RachaBrasil.Career
                 rivalSkill = RivalSkill(level, stage),
                 playerEdge = PlayerEdge(level, stage),
                 pace = Pace(level, stage),
+                levelClass = LevelClass(level),
                 rivalNickname = Nicknames[(level * 7 + stage * 11) % Nicknames.Length]
             };
             Describe(careerEvent, track);

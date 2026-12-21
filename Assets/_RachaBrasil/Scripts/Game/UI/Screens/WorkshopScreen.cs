@@ -935,7 +935,7 @@ namespace RachaBrasil.Game
                 }
 
                 y += 42f;
-                Ui.Label(new Rect(x, y, leftWidth, 18f), "Billet: só nas categorias Slick e no No Prep.", 11,
+                Ui.Label(new Rect(x, y, leftWidth, 18f), "Billet: só na Turbo A e no No Prep.", 11,
                     specialBillet ? UiTheme.Orange : UiTheme.TextFaint, TextAnchor.MiddleLeft, false);
                 y += 24f;
             }

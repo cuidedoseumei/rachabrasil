@@ -37,7 +37,7 @@ namespace RachaBrasil.Data
         [Tooltip("Custo para reparar 100% da durabilidade, como fração do preço da peça.")]
         public float repairCostFactor = 0.5f;
 
-        [Tooltip("Peça billet: usinada de um bloco maciço. Só vale nas categorias Slick e nas pistas No Prep.")]
+        [Tooltip("Peça billet: usinada de um bloco maciço. Só vale na Turbo A e nas pistas No Prep.")]
         public bool isBillet;
 
         // ------------------------------------------------------------------ MOTOR
@@ -285,6 +285,10 @@ namespace RachaBrasil.Data
         // ------------------------------------------------------------------ PNEUS
         [Header("Pneus")]
         public TireType tireType = TireType.Rua;
+
+        [Tooltip("Drag radial: radial de competição (composto mole, carcaça de arrancada). Proibido na Turbo C, " +
+                 "que só aceita pneu de rua e semi-slick.")]
+        public bool dragRadial;
 
         [Tooltip("Usa o atrito do pneu original do carro (CarData.chassis.stockTireMu) em vez de baseMu.")]
         public bool usesCarStockCompound;

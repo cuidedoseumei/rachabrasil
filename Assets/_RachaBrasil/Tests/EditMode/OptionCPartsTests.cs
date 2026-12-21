@@ -301,7 +301,7 @@ namespace RachaBrasil.Tests
                 Assert.AreEqual("pistoes_forjados_competicao", build.GetPart(PartSlot.Pistoes).id);
                 Assert.AreEqual(car.engine.DisplacementLiters < 3f ? 2.3f : 2.4f, build.tune.boostBar, 0.01f);
                 Assert.AreEqual(TireType.Slick,
-                    BuildPresets.Create(Db, car, CarPrep.TurboDePista, EventClass.TurboSlick).TireType);
+                    BuildPresets.Create(Db, car, CarPrep.TurboDePista, EventClass.TurboA).TireType);
             }
         }
 

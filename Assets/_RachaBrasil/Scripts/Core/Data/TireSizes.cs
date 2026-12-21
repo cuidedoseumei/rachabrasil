@@ -10,7 +10,7 @@ namespace RachaBrasil.Data
     /// de 10 em 10 mm, da largura original do carro até a maior que cabe na caixa de roda. O slick vai
     /// até 10 polegadas (<see cref="SlickMaxWidthMm"/>) em qualquer carro: a caixa de roda é trabalhada
     /// para ele, como nos carros de arrancada de verdade. O pneu de rua original não tem escolha: é o que veio
-    /// no carro. Slick continua proibido nas categorias Radial.
+    /// no carro. Slick continua proibido na Turbo C e na Turbo B; a Turbo C só vai até 215 mm e a Turbo B até 275 mm.
     ///
     /// Como na peça sob medida (<see cref="SpecialOrders"/>), o pneu numa largura é uma cópia do pneu
     /// do catálogo e o ID carrega a medida ("pneu_slick~w:255"): o save e o estoque guardam só o ID e

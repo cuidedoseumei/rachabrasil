@@ -63,9 +63,7 @@ namespace RachaBrasil.Game
         public static EventClass ClassFor(TrackData track, CarBuild player)
         {
             if (track == null || !track.enforcesCategories || !CategoryRules.HasOfficialCategory(player)) return EventClass.Livre;
-            RaceCategory category = CategoryRules.Classify(player);
-            if (!CategoryRules.IsTurboCategory(category)) return EventClass.Aspirado;
-            return CategoryRules.AllowsSlick(category) ? EventClass.TurboSlick : EventClass.TurboRadial;
+            return RivalMatcher.ClassFor(CategoryRules.Classify(player));
         }
 
         private RaceSetup BuildSetup()

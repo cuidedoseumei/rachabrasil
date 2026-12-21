@@ -169,7 +169,7 @@ namespace RachaBrasil.Tests
         // ----------------------------------------------------------------- nitro
 
         [Test]
-        public void Nitro_AddsPower_OnlyInSlickCategories_AndCostsARefillPerRun()
+        public void Nitro_AddsPower_OnlyInTurboA_AndCostsARefillPerRun()
         {
             // Embreagem e câmbio que aguentam o torque do nitro.
             CarBuild build = TestGarage.Build("opalao_4100", "pneu_slick", "embreagem_ceramica", "cambio_forjado");
@@ -179,7 +179,7 @@ namespace RachaBrasil.Tests
 
             TestGarage.InstallAll(build, "nitro_molhado_150");
             Assert.IsTrue(build.HasNitro);
-            // Aspirado com nitro não cabe em categoria oficial; turbo com nitro só nas Slick.
+            // Aspirado com nitro não cabe em categoria oficial; turbo com nitro só na Turbo A.
             Assert.AreEqual(RaceCategory.Livre, CategoryRules.Classify(build));
             Assert.IsFalse(CategoryRules.IsEligible(build, RaceCategory.TA, out string reason));
             StringAssert.Contains("Nitro", reason);
@@ -196,9 +196,9 @@ namespace RachaBrasil.Tests
 
             CarBuild turbo = TestGarage.GolzeraTurbo(1.0f, true, "pneu_slick");
             TestGarage.InstallAll(turbo, "nitro_seco_75");
-            Assert.AreEqual(RaceCategory.DTS, CategoryRules.Classify(turbo));
-            Assert.IsTrue(CategoryRules.IsEligible(turbo, RaceCategory.DTS, out _));
-            Assert.IsFalse(CategoryRules.AllowsNitro(RaceCategory.DTR));
+            Assert.AreEqual(RaceCategory.DTA, CategoryRules.Classify(turbo));
+            Assert.IsTrue(CategoryRules.IsEligible(turbo, RaceCategory.DTA, out _));
+            Assert.IsFalse(CategoryRules.AllowsNitro(RaceCategory.DTB));
         }
 
         [Test]
@@ -368,7 +368,7 @@ namespace RachaBrasil.Tests
             Assert.GreaterOrEqual(build.WeightKg, CategoryRules.MinWeightKg(build, RaceCategory.TA));
             Assert.IsTrue(CategoryRules.IsEligible(build, RaceCategory.TA, out _));
             Assert.AreEqual(0f, CategoryRules.MinWeightKg(build, RaceCategory.Livre));
-            Assert.AreEqual(0.80f, CategoryRules.MinWeightFraction(RaceCategory.TTS), 1e-4f);
+            Assert.AreEqual(0.80f, CategoryRules.MinWeightFraction(RaceCategory.TTA), 1e-4f);
         }
 
         [Test]

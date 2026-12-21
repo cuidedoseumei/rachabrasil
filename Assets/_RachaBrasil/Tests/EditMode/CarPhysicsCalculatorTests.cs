@@ -670,9 +670,9 @@ namespace RachaBrasil.Tests
             Assert.IsTrue(build.HasBrokenPart);
 
             string reason;
-            Assert.IsFalse(CategoryRules.CanEnter(build, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTR, out reason));
+            Assert.IsFalse(CategoryRules.CanEnter(build, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTB, out reason));
             build.RepairAll();
-            Assert.IsTrue(CategoryRules.CanEnter(build, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTR, out reason), reason);
+            Assert.IsTrue(CategoryRules.CanEnter(build, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTB, out reason), reason);
         }
 
         [Test]

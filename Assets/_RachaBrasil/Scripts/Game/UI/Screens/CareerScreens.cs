@@ -836,8 +836,11 @@ namespace RachaBrasil.Game
                     : CareerManager.RunsOpenRules(careerEvent, build) ? "Sem categoria oficial — regra livre"
                     : CareerManager.ResolveCategory(careerEvent, build).ToLabel();
                 UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 22f), "Sua categoria", category, UiTheme.Blue, 13);
-                y += 26f;
+                y += 22f;
             }
+
+            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 22f), "Ritmo do nível", careerEvent.levelClass.ToLabel(), UiTheme.TextDim, 13);
+            y += 26f;
 
             Ui.Label(new Rect(inner.x, y, w, 40f), PaceNote(careerEvent, current), 12,
                 current != null && current.playerBelowPace ? UiTheme.Orange : UiTheme.TextFaint, TextAnchor.UpperLeft, false);
@@ -988,7 +991,8 @@ namespace RachaBrasil.Game
             }
             if (outcome.unlockedLevel > 0)
                 Notice(inner, ref y, "NÍVEL " + outcome.unlockedLevel + " LIBERADO — " + CareerEvents.LevelName(outcome.unlockedLevel) +
-                                     ": adversários mais experientes e carros novos na concessionária.", UiTheme.Yellow);
+                                     ": adversários mais experientes e carros novos na concessionária. O ritmo do nível é o da " +
+                                     CareerEvents.LevelClass(outcome.unlockedLevel).ToLabel() + ".", UiTheme.Yellow);
             if (outcome.careerCompleted)
                 Notice(inner, ref y, "Você é o Rei da Reta. A carreira está completa!", UiTheme.Yellow);
             if (!outcome.won && Career.CanDoOddJob)
