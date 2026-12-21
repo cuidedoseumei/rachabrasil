@@ -143,6 +143,7 @@ namespace RachaBrasil.EditorTools
             {
                 PlayerSettings.productName = TestBuildSupport.ProductName;
                 PlayerSettings.SetApplicationIdentifier(android, AndroidPackageName);
+                AppIconSetup.Apply();
                 PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
                 PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
                 // O Google Play exige um número maior a cada envio.
