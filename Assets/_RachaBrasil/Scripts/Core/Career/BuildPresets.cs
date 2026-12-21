@@ -1102,7 +1102,7 @@ namespace RachaBrasil.Career
             if (track == null || !TuningRules.GetLimits(build).canEditNitro) return false;
             DriverProfile driver = DriverProfile.Ideal();
             float launchRpm = LaunchRpmFor(build, track, driver);
-            float[] shots = { 100f, 75f, 50f, 25f };
+            float[] shots = { 100f, 75f, 50f, 25f, TuningRules.NitroShotMinPct };
             float[] delays = { 0f, 0.4f, 0.8f, 1.2f, 1.8f, 2.5f };
             float bestShot = build.tune.nitroShotPct;
             float bestDelay = build.tune.nitroDelaySec;

@@ -331,6 +331,7 @@ namespace RachaBrasil.Race
 
             StepStaged(lane, input, dt);
             WarnLaunchBoost(lane);
+            WarnNitroOverSafe(lane);
             if (!wantsStage) return;
 
             lane.stagingX = Mathf.MoveTowards(lane.stagingX, 0f, RaceConstants.StageCreepSpeedMs * dt);
@@ -386,6 +387,7 @@ namespace RachaBrasil.Race
 
             StepStaged(lane, input, dt);
             WarnLaunchBoost(lane);
+            WarnNitroOverSafe(lane);
         }
 
         /// <summary>
@@ -398,6 +400,18 @@ namespace RachaBrasil.Race
             if (!lane.isPlayer || lane.launchBoostWarned || lane.launched || !lane.BoostOverSafe) return;
             lane.launchBoostWarned = true;
             Raise(RaceEventType.LaunchBoostOverSafe, lane.index, Mathf.RoundToInt(lane.state.boostBar * 100f));
+        }
+
+        /// <summary>
+        /// Aviso no alinhamento, uma vez por puxada e só para o jogador: a dose do nitro passa da pressão
+        /// segura do miolo, então a junta corre risco assim que ele abrir.
+        /// </summary>
+        private void WarnNitroOverSafe(RaceLane lane)
+        {
+            if (!lane.isPlayer || lane.nitroOverSafeWarned || lane.launched || !lane.NitroOverSafe) return;
+            lane.nitroOverSafeWarned = true;
+            Raise(RaceEventType.NitroOverSafe, lane.index,
+                Mathf.RoundToInt(Physics.CarPhysicsCalculator.TargetLoadBar(lane.spec) * 100f));
         }
 
         private void StepStaged(RaceLane lane, DriverInput input, float dt)

@@ -58,6 +58,8 @@ namespace RachaBrasil.Race
         public bool gaveUp;
         /// <summary>Já avisou, no alinhamento, que a pressão passou da segura do miolo.</summary>
         public bool launchBoostWarned;
+        /// <summary>O aviso do nitro acima da pressão segura já saiu nesta puxada.</summary>
+        public bool nitroOverSafeWarned;
 
         // ---- IA
         internal float aiBurnoutTarget;
@@ -92,6 +94,19 @@ namespace RachaBrasil.Race
         public float BoostBar
         {
             get { return state != null ? state.boostBar : 0f; }
+        }
+
+        /// <summary>
+        /// A dose do nitro, somada à pressão-alvo da turbina, passa da pressão segura do miolo: ao abrir, o
+        /// nitro põe a junta em risco como pressão de turbo a mais.
+        /// </summary>
+        public bool NitroOverSafe
+        {
+            get
+            {
+                return spec != null && spec.nitroCv > 0f &&
+                       Physics.CarPhysicsCalculator.TargetLoadBar(spec) > spec.safeBoostBar + RaceConstants.BoostOverSafeMarginBar;
+            }
         }
 
         /// <summary>A pressão da turbina agora está acima da segura do miolo (risco de queimar a junta).</summary>

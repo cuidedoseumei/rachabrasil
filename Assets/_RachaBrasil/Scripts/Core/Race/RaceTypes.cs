@@ -87,7 +87,12 @@ namespace RachaBrasil.Race
         /// Ainda no alinhamento, a pressão da turbina passou da segura do miolo: risco de queimar a junta
         /// logo na largada. Valor: pressão em centésimos de bar.
         /// </summary>
-        LaunchBoostOverSafe = 15
+        LaunchBoostOverSafe = 15,
+        /// <summary>
+        /// Ainda no alinhamento: a dose do nitro (somada à pressão-alvo da turbina) passa da pressão segura
+        /// do miolo. Valor: pressão equivalente no cilindro em centésimos de bar.
+        /// </summary>
+        NitroOverSafe = 16
     }
 
     /// <summary>Acontecimento da corrida, para áudio, câmeras e HUD reagirem.</summary>

@@ -173,6 +173,21 @@ namespace RachaBrasil.Physics
         }
 
         /// <summary>
+        /// Pressão no cilindro (bar): a da turbina mais o nitro aberto em "bar equivalentes". É ela que se
+        /// compara com a pressão segura do miolo (<see cref="VehicleSpec.safeBoostBar"/>).
+        /// </summary>
+        public static float CylinderLoadBar(VehicleSpec s, float boostBar, float nitroCv)
+        {
+            return (s.hasTurbo ? Mathf.Max(0f, boostBar) : 0f) + NitroLoadBar(s, Mathf.Max(0f, nitroCv));
+        }
+
+        /// <summary>Pressão no cilindro do acerto (bar): pressão-alvo da turbina mais a dose do nitro.</summary>
+        public static float TargetLoadBar(VehicleSpec s)
+        {
+            return CylinderLoadBar(s, s.targetBoostBar, s.nitroCv);
+        }
+
+        /// <summary>
         /// Nitro aberto agora (cv): depois do atraso do acerto, acima do giro mínimo do kit e com o pé no fundo.
         /// Fecha nas trocas sem engate rápido (o pé sai).
         /// </summary>

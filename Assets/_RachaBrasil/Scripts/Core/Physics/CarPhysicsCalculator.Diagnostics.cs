@@ -135,11 +135,29 @@ namespace RachaBrasil.Physics
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.PressaoAcimaDoMotor,
                         risk.overBoostRisk > 0.10f ? WarningSeverity.Critico : WarningSeverity.Atencao,
-                        "Pressão de " + F2(s.targetBoostBar) + " bar acima do que o motor aguenta (" +
-                        F2(s.safeBoostBar) + " bar). O elo mais fraco é: " + weakestBoost.ToLabel().ToLowerInvariant() +
+                        "Pressão de " + F2(s.targetBoostBar) + " bar" +
+                        (s.nitroCv > 0f ? " (mais " + F2(NitroLoadBar(s, s.nitroCv)) + " bar do nitro aberto)" : "") +
+                        " acima do que o motor aguenta (" + F2(s.safeBoostBar) + " bar). O elo mais fraco é: " + weakestBoost.ToLabel().ToLowerInvariant() +
                         ". Chance de " + s.boostFailure.ToLabel().ToLowerInvariant() + ": " + Pct(risk.overBoostRisk) +
                         " por puxada."));
                 }
+            }
+
+            // Nitro é pressão positiva entrando pela admissão: a dose soma com a pressão da turbina (ou vale
+            // sozinha no aspirado) contra o que junta, pistões, bloco e cabeçote aguentam.
+            if (s.nitroCv > 0f && risk.overBoostRisk >= 0.005f && TargetLoadBar(s) > s.safeBoostBar &&
+                !(s.hasTurbo && s.targetBoostBar > s.safeBoostBar))
+            {
+                float nitroBar = NitroLoadBar(s, s.nitroCv);
+                warnings.Add(new BuildWarning(BuildWarningType.PressaoAcimaDoMotor,
+                    risk.overBoostRisk > 0.10f ? WarningSeverity.Critico : WarningSeverity.Atencao,
+                    "O nitro de " + F0(s.nitroCv) + " cv enche o cilindro como " + F2(nitroBar) + " bar de turbo" +
+                    (s.hasTurbo ? ", por cima dos " + F2(s.targetBoostBar) + " bar da turbina" : "") + ": são " +
+                    F2(TargetLoadBar(s)) + " bar para um motor que aguenta " + F2(s.safeBoostBar) +
+                    " bar. O elo mais fraco é: " + weakestBoost.ToLabel().ToLowerInvariant() + ". Chance de " +
+                    s.boostFailure.ToLabel().ToLowerInvariant() + ": " + Pct(risk.overBoostRisk) +
+                    " por puxada. Feche a abertura do nitro" + (s.hasTurbo ? ", baixe a pressão" : "") +
+                    " ou reforce o miolo."));
             }
 
             // ------------------------------------------------------ MIOLO / QUEBRA

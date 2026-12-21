@@ -527,6 +527,8 @@ namespace RachaBrasil.Physics
 
         // ---- telemetria (desgaste e diagnóstico)
         public float maxBoostBar;
+        /// <summary>Maior pressão no cilindro da puxada (bar): turbina mais o nitro aberto em "bar equivalentes".</summary>
+        public float maxLoadBar;
         public float peakTorqueKgfm;
         public float peakPowerCv;
         public float peakEngineStress;
