@@ -42,7 +42,7 @@ namespace RachaBrasil.BalanceSim
                     parts.Sort((a, b) => a.tier != b.tier ? a.tier.CompareTo(b.tier) : a.basePriceBRL.CompareTo(b.basePriceBRL));
                     foreach (PartData part in parts)
                     {
-                        if (part.id.Contains("~")) continue;
+                        if (part.id.Contains("~") || !InductionRules.OfferedFor(part, car)) continue;
                         string a = Measure(naMgr, na, part);
                         string hold = Holds(db, car, part);
                         string t = Measure(tMgr, turbo, part);
@@ -63,7 +63,7 @@ namespace RachaBrasil.BalanceSim
             // Potencial de cada turbina: motor forte, metanol, pressão até onde a turbina ou o motor deixam.
             string[] strong = { "pistoes_forjados_pro", "bielas_billet", "virabrequim_billet", "bloco_billet", "junta_oring",
                 "cabecote_billet", "comando_272", "molas_titanio", "modulo_ft600", "bicos_nitro", "bomba_mecanica_nitro",
-                "intercooler_ar_agua", "wastegate_60", "escape_dimensionado_3", "admissao_coletor_alta", "ignicao_capacitiva",
+                "intercooler_ar_agua", "wastegate_60", "coletor_turbo_tubular", "escape_3", "admissao_coletor_alta", "ignicao_capacitiva",
                 "carter_seco_5", "cambio_forjado", "embreagem_multidisco" };
             foreach (PartData turbine in db.GetParts(PartSlot.Turbina))
             {

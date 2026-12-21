@@ -199,7 +199,7 @@ namespace RachaBrasil.Physics
             for (int i = 0; i < BreathingSlots.Length; i++)
             {
                 PartData breathing = build.GetPart(BreathingSlots[i]);
-                if (breathing == null) continue;
+                if (breathing == null || !InductionRules.ManifoldWorks(breathing, turbo != null)) continue;
                 airflow *= breathing.airflowMult;
                 lowEndLoss += breathing.lowEndTorqueLoss;
                 if (BreathingSlots[i] == PartSlot.Comando)
@@ -309,9 +309,11 @@ namespace RachaBrasil.Physics
                 s.spoolTimeSec *= 1f + PhysicsConstants.WornTurboSpoolPenalty * turboMissing;
                 s.turboWornK = PhysicsConstants.TurboWornK * turboMissing * turboMissing * turboMissing;
 
-                // Escape mais livre: a turbina enche com menos fluxo.
+                // Escape mais livre: a turbina enche com menos fluxo (coletor da turbina e escapamento).
                 PartData exhaust = build.GetPart(PartSlot.Escape);
                 if (exhaust != null && exhaust.spoolFlowMult > 0f) s.spoolFullFlow *= exhaust.spoolFlowMult;
+                PartData manifold = build.GetPart(PartSlot.ColetorEscape);
+                if (InductionRules.IsTurboManifold(manifold) && manifold.spoolFlowMult > 0f) s.spoolFullFlow *= manifold.spoolFlowMult;
 
                 // Wastegate externa: a válvula não abre antes da hora, a turbina enche mais rápido.
                 PartData wastegate = build.GetPart(PartSlot.Wastegate);
@@ -478,7 +480,7 @@ namespace RachaBrasil.Physics
 
         /// <summary>Componentes que mexem no fluxo de ar (fluxos se multiplicam, faixas se somam).</summary>
         private static readonly PartSlot[] BreathingSlots =
-            { PartSlot.Cabecote, PartSlot.Comando, PartSlot.Admissao, PartSlot.Escape };
+            { PartSlot.Cabecote, PartSlot.Comando, PartSlot.Admissao, PartSlot.ColetorEscape, PartSlot.Escape };
 
         /// <summary>Parte de baixo do motor. Em empate, cede o primeiro da lista (a biela, como na vida real).</summary>
         private static readonly PartSlot[] BottomEndSlots =
@@ -686,7 +688,10 @@ namespace RachaBrasil.Physics
 
         public static float InjectorFlowCv(CarBuild build)
         {
-            PartData injectors = build.GetPart(PartSlot.Bicos);
+            // Carro carburado sem conversão: quem dá o combustível é o carburador (o de fábrica = o original).
+            PartData carburetor = InductionRules.ActiveCarburetor(build.car, build.GetPart(PartSlot.Admissao));
+            if (carburetor != null && carburetor.fuelPumpCapacityCv > 0f) return carburetor.fuelPumpCapacityCv;
+            PartData injectors = carburetor != null ? null : build.GetPart(PartSlot.Bicos);
             float flow = injectors != null ? injectors.InjectorFlowCv(build.car.engine) : 0f;
             return flow > 0f ? flow : build.car.engine.nominalPowerCv * PhysicsConstants.StockFuelFlowMargin;
         }

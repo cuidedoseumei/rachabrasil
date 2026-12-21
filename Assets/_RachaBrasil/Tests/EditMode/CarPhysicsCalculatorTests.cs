@@ -956,7 +956,9 @@ namespace RachaBrasil.Tests
         [Test]
         public void InstallingTheProgrammableInjection_TunesTheLaunchForTheReferenceTrack()
         {
-            CarBuild build = TestGarage.Build("golzera_quadrado_ap", "turbina_media", "miolo_forjado", "cambio_forjado");
+            // Carburado de fábrica: a injeção programável pede a conversão antes.
+            CarBuild build = TestGarage.Build("golzera_quadrado_ap", InductionRules.ConversionId, "turbina_media", "miolo_forjado",
+                "cambio_forjado");
             build.tune.boostBar = 1.6f;
             var workshop = new TuningManager(TestGarage.Database, build, null, TestGarage.Velopark, RaceDistance.M201);
             float genericTwoStep = Mathf.Round(build.car.engine.redlineRpm * 0.65f / 100f) * 100f;

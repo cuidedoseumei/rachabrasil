@@ -54,8 +54,9 @@ namespace RachaBrasil.Data
         /// <summary>Bomba de combustível.</summary>
         Bomba = 10,
         // ---- Admissão e escape
-        /// <summary>Coletor de admissão e corpo de borboleta.</summary>
+        /// <summary>Coletor de admissão e corpo de borboleta (no carro carburado, o carburador).</summary>
         Admissao = 11,
+        /// <summary>Escapamento: os tubos do coletor para trás (o coletor é <see cref="ColetorEscape"/>).</summary>
         Escape = 12,
         // ---- Turbo
         /// <summary>Opcional (pode ficar vazio = aspirado).</summary>
@@ -105,7 +106,12 @@ namespace RachaBrasil.Data
         /// <summary>Alívio de peso da carroceria.</summary>
         Alivio = 37,
         /// <summary>Lastro e posição da bateria.</summary>
-        Lastro = 38
+        Lastro = 38,
+        /// <summary>
+        /// Coletor de escape (o "header" do aspirado ou o coletor da turbina), separado do escapamento
+        /// (<see cref="Escape"/>) desde a revisão da escada de peças.
+        /// </summary>
+        ColetorEscape = 39
     }
 
     /// <summary>Grupos de componentes, como a oficina mostra.</summary>
@@ -194,7 +200,7 @@ namespace RachaBrasil.Data
     /// <summary>Textos de exibição (pt-BR) e utilidades dos enums.</summary>
     public static class GameEnumExtensions
     {
-        public const int PartSlotCount = 39;
+        public const int PartSlotCount = 40;
         public const int PartGroupCount = 8;
 
         /// <summary>Grupo da oficina a que o componente pertence.</summary>
@@ -224,6 +230,7 @@ namespace RachaBrasil.Data
                 case PartSlot.AguaMetanol:
                     return PartGroup.Alimentacao;
                 case PartSlot.Admissao:
+                case PartSlot.ColetorEscape:
                 case PartSlot.Escape:
                     return PartGroup.AdmissaoEscape;
                 case PartSlot.Turbina:
@@ -256,7 +263,7 @@ namespace RachaBrasil.Data
             PartSlot.Polias,
             PartSlot.Cabecote, PartSlot.Comando, PartSlot.Molas, PartSlot.Junta,
             PartSlot.Modulo, PartSlot.Bicos, PartSlot.Bomba, PartSlot.Ignicao, PartSlot.Nitro, PartSlot.AguaMetanol,
-            PartSlot.Admissao, PartSlot.Escape,
+            PartSlot.Admissao, PartSlot.ColetorEscape, PartSlot.Escape,
             PartSlot.Turbina, PartSlot.Wastegate, PartSlot.Intercooler, PartSlot.BlowOff,
             PartSlot.Cambio, PartSlot.Conversor, PartSlot.Embreagem, PartSlot.Cardan, PartSlot.Diferencial,
             PartSlot.Suspensao, PartSlot.Amortecedores, PartSlot.BarrasTracao, PartSlot.Rodas, PartSlot.Pneus,
@@ -325,7 +332,8 @@ namespace RachaBrasil.Data
                 case PartSlot.Bicos: return "Bicos";
                 case PartSlot.Bomba: return "Bomba de combustível";
                 case PartSlot.Admissao: return "Coletor e borboleta";
-                case PartSlot.Escape: return "Escape";
+                case PartSlot.ColetorEscape: return "Coletor de escape";
+                case PartSlot.Escape: return "Escapamento";
                 case PartSlot.Turbina: return "Turbina";
                 case PartSlot.Wastegate: return "Wastegate";
                 case PartSlot.Intercooler: return "Intercooler";

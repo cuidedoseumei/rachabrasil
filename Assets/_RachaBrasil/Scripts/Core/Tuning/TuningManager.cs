@@ -359,6 +359,8 @@ namespace RachaBrasil.Tuning
             var parts = new List<PartData>();
             for (int i = 0; i < catalog.Count; i++)
             {
+                // Carburadores e conversão para injeção: só no carro carburado de fábrica.
+                if (!InductionRules.OfferedFor(catalog[i], Build.car)) continue;
                 parts.Add(catalog[i]);
                 for (int j = 0; j < specials.Count; j++)
                     if (specials[j].IsSizedTire && specials[j].BasePart == catalog[i]) parts.Add(specials[j]);

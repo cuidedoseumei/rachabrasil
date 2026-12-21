@@ -56,7 +56,7 @@ namespace RachaBrasil.BalanceSim
             "pistoes_forjados_pro", "bielas_billet", "virabrequim_billet", "bloco_billet", "cabecote_billet",
             "comando_310_roletado", "bicos_nitro", "bomba_mecanica_nitro", "intercooler_gelo", "wastegate_60",
             "cambio_pro_mod", "embreagem_multidisco_pro", "diferencial_pro_mod", "suspensao_drag", "pneu_slick",
-            "paraquedas_arrancada", "junta_oring", "molas_titanio", "modulo_ft600", "escape_dimensionado_3", "admissao_coletor_alta",
+            "paraquedas_arrancada", "junta_oring", "molas_titanio", "modulo_ft600", "coletor_turbo_tubular", "escape_3", "admissao_coletor_alta",
             // Peças novas: ignição, óleo, volante e polias, água-metanol, cardã, rodas, chassi e carroceria.
             "ignicao_capacitiva", "carter_seco_5", "volante_aluminio", "polias_bomba_eletrica",
             "agua_metanol_competicao", "cardan_carbono", "rodas_beadlock", "pneu_dianteiro_competicao", "four_link_competicao",
