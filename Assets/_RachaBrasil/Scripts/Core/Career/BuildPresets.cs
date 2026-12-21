@@ -18,18 +18,30 @@ namespace RachaBrasil.Career
         TurboDeRua = 3,
         /// <summary>Turbo com pressão alta, cabeçote e câmbio preparados.</summary>
         TurboForte = 4,
+        /// <summary>
+        /// Entre o turbo forte e o bólido: drag radial (ou slick), 2,3 a 2,4 bar, turbina de 60 a 68 mm, miolo de
+        /// competição e metanol.
+        /// </summary>
+        TurboDePista = 5,
         /// <summary>Tudo no máximo: slick, metanol, turbina grande.</summary>
-        Bolido = 5
+        Bolido = 6
     }
 
-    /// <summary>Classe de um evento. A categoria oficial (DA, TA, DTR...) sai dela mais a tração do carro.</summary>
+    /// <summary>
+    /// Classe de um evento, na ordem da carreira: aspirado, Turbo C, Turbo B, Turbo A. A categoria oficial
+    /// (DA, TA, DTC, TTB...) sai dela mais a tração do carro.
+    /// </summary>
     public enum EventClass
     {
         /// <summary>No Prep: entra qualquer carro inteiro.</summary>
         Livre = 0,
         Aspirado = 1,
-        TurboRadial = 2,
-        TurboSlick = 3
+        /// <summary>Turbo de entrada: pneu até 215 mm sem drag radial, câmbio em H, uma turbina de bucha.</summary>
+        TurboC = 2,
+        /// <summary>Turbo intermediário (a antiga Turbo Radial): sem slick, uma turbina, sem sequencial.</summary>
+        TurboB = 3,
+        /// <summary>Turbo de ponta (a antiga Turbo Slick): slick, nitro, billet e nitrometano liberados.</summary>
+        TurboA = 4
     }
 
     /// <summary>Monta carros preparados a partir do carro de fábrica.</summary>
@@ -44,6 +56,7 @@ namespace RachaBrasil.Career
                 case CarPrep.AspiradoForte: return "Aspirado forte";
                 case CarPrep.TurboDeRua: return "Turbo de rua";
                 case CarPrep.TurboForte: return "Turbo forte";
+                case CarPrep.TurboDePista: return "Turbo de pista";
                 case CarPrep.Bolido: return "Bólido";
                 default: return "Original";
             }
@@ -54,16 +67,49 @@ namespace RachaBrasil.Career
             switch (eventClass)
             {
                 case EventClass.Aspirado: return "Aspirados (DA/TA)";
-                case EventClass.TurboRadial: return "Turbo Radial (DTR/TTR)";
-                case EventClass.TurboSlick: return "Turbo Slick (DTS/TTS)";
+                case EventClass.TurboC: return "Turbo C (DTC/TTC)";
+                case EventClass.TurboB: return "Turbo B (DTB/TTB)";
+                case EventClass.TurboA: return "Turbo A (DTA/TTA)";
                 default: return "Livre (No Prep)";
             }
         }
 
         /// <summary>
+        /// A preparação que cabe na classe: no máximo o aspirado forte na Aspirado; no mínimo o turbo de rua nas
+        /// classes turbo (o carro turbo de fábrica fica com a turbina dele em qualquer preparação).
+        /// </summary>
+        public static CarPrep PrepForClass(CarPrep prep, EventClass eventClass, CarData car)
+        {
+            if (eventClass == EventClass.Aspirado && prep > CarPrep.AspiradoForte) return CarPrep.AspiradoForte;
+            if (eventClass.IsTurbo() && prep < CarPrep.TurboDeRua && !car.engine.factoryTurbo) return CarPrep.TurboDeRua;
+            return prep;
+        }
+
+        /// <summary>A classe é de carro turbo (Turbo C, B ou A)?</summary>
+        public static bool IsTurbo(this EventClass eventClass)
+        {
+            return eventClass == EventClass.TurboC || eventClass == EventClass.TurboB || eventClass == EventClass.TurboA;
+        }
+
+        /// <summary>A categoria oficial da classe na tração do carro (Livre na classe Livre).</summary>
+        public static RaceCategory CategoryFor(this EventClass eventClass, DrivetrainType drivetrain)
+        {
+            bool front = drivetrain == DrivetrainType.FWD;
+            switch (eventClass)
+            {
+                case EventClass.Aspirado: return front ? RaceCategory.DA : RaceCategory.TA;
+                case EventClass.TurboC: return CategoryRules.TurboCategory(1, front);
+                case EventClass.TurboB: return CategoryRules.TurboCategory(2, front);
+                case EventClass.TurboA: return CategoryRules.TurboCategory(3, front);
+                default: return RaceCategory.Livre;
+            }
+        }
+
+        /// <summary>
         /// Carro novo com a preparação pedida. Se <paramref name="eventClass"/> for uma classe
-        /// oficial, a preparação é ajustada para caber na regra (sem turbo em Aspirado, sem slick
-        /// em Turbo Radial). Com <paramref name="track"/>, a largada e o ponto já saem acertados para a pista
+        /// oficial, a preparação é ajustada para caber na regra (sem turbo em Aspirado; na Turbo C pneu até
+        /// 215 mm, câmbio em H e turbina de bucha; na Turbo B drag radial no lugar do slick, uma turbina e
+        /// sem sequencial; veja <see cref="FitClass"/>). Com <paramref name="track"/>, a largada e o ponto já saem acertados para a pista
         /// e a <paramref name="distance"/> do evento.
         /// </summary>
         public static CarBuild Create(GameDatabase database, CarData car, CarPrep prep,
@@ -71,9 +117,14 @@ namespace RachaBrasil.Career
         {
             CarBuild build = CarBuild.CreateStock(car, database);
             Apply(database, build, prep, eventClass);
-            // A encomenda pode subir o torque (cabeçote, comando sob medida): a embreagem é conferida de novo.
-            if (OrderSpecialParts(database, build, prep, track, distance) > 0 && prep > CarPrep.Original)
+            // As encomendas seguem a preparação que coube na classe (o aspirado não encomenda turbina).
+            prep = PrepForClass(prep, eventClass, car);
+            if (OrderSpecialParts(database, build, prep, track, distance, eventClass) > 0 && prep > CarPrep.Original)
+            {
+                // A encomenda pode subir a potência (turbina, virabrequim): bicos, bomba e embreagem conferidos de novo.
+                if (prep >= CarPrep.AspiradoForte) EnoughFuel(database, build);
                 StrongEnoughClutch(database, build);
+            }
             TuneForTrack(build, track, distance);
             if (FitRequiredCage(database, build, track, distance)) TuneForTrack(build, track, distance);
             return build;
@@ -131,10 +182,34 @@ namespace RachaBrasil.Career
                 // A largada nova pode levar o risco de volta para cima da margem: confere de novo.
                 for (int pass = 0; pass < 3 && LimitBoost(build, track, distance); pass++)
                     TuneLaunch(build, track, distance);
+                RetuneLaunchFromScratch(build, track, distance);
             }
 
             PerformanceSummary summary = CarPhysicsCalculator.Evaluate(build, track, distance);
             return TuneSafety.Review(build, summary, true);
+        }
+
+        /// <summary>
+        /// Depois de baixar a pressão do mapa, a embreagem e a largada ainda estão acertadas uma para a outra com a pressão
+        /// antiga e podem ficar presas num acerto ruim (Corollão bólido: 9,19 s com a largada na pressão cheia, 8,88 com a
+        /// largada acertada de novo). Acerta a largada partindo da embreagem e da largada padrão e fica com a melhor, desde
+        /// que o motor continue dentro da margem.
+        /// </summary>
+        private static void RetuneLaunchFromScratch(CarBuild build, TrackData track, RaceDistance distance)
+        {
+            if (!TuningRules.HasTwoStep(build)) return;
+            TuneSetup kept = build.tune.Clone();
+            float before = TunedLaunchTime(build, track, distance);
+            TuneSetup fresh = TuneSetup.CreateDefault(build.car, build.GetPart(PartSlot.Pneus));
+            build.tune.clutchBasePct = fresh.clutchBasePct;
+            build.tune.clutchCounterweightG = fresh.clutchCounterweightG;
+            build.tune.launchBoostBar = 0f;
+            build.tune.launchBoostRampSec = 0f;
+            TuningRules.ClampTune(build);
+            TuneLaunch(build, track, distance);
+            bool better = TunedLaunchTime(build, track, distance) < before - 0.005f &&
+                          EngineRiskAt(build, track, distance, build.tune.boostBar) <= TuneSafety.MaxRiskPerRun;
+            if (!better) build.tune = kept;
         }
 
         /// <summary>
@@ -245,14 +320,13 @@ namespace RachaBrasil.Career
             build.fuel = FuelType.GasolinaPremium;
             build.tune = TuneSetup.CreateDefault(car, build.GetPart(PartSlot.Pneus));
 
-            if (eventClass == EventClass.Aspirado && prep > CarPrep.AspiradoForte) prep = CarPrep.AspiradoForte;
-            if ((eventClass == EventClass.TurboRadial || eventClass == EventClass.TurboSlick) &&
-                prep < CarPrep.TurboDeRua && !factoryTurbo)
-                prep = CarPrep.TurboDeRua;
+            prep = PrepForClass(prep, eventClass, car);
 
             float liters = car.engine.DisplacementLiters;
             float boost = 0f;
             float timing = 0f;
+            // Carro carburado: quem passa do mexido converte para injeção antes do módulo e dos bicos.
+            if (car.carbureted && prep >= CarPrep.AspiradoForte) Install(database, build, InductionRules.ConversionId);
 
             switch (prep)
             {
@@ -265,7 +339,7 @@ namespace RachaBrasil.Career
                     Install(database, build, PortedHead);
                     Install(database, build, Ecu);
                     // Taxa alta e álcool passam do que a biela original aguenta com margem.
-                    Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo", "bielas_forjadas_i",
+                    Install(database, build, "cambio_forjado", "suspensao_rosca", WideRadial(database, car), "bielas_forjadas_i",
                         ClutchFor(car, prep));
                     // Com pneu largo a largada passa de 1 g: o óleo do cárter original foge do pescador.
                     Install(database, build, "carter_defletor");
@@ -276,7 +350,7 @@ namespace RachaBrasil.Career
                 case CarPrep.TurboDeRua:
                     Install(database, build, Ecu);
                     Install(database, build, ForgedBottomEnd);
-                    Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo", ClutchFor(car, prep));
+                    Install(database, build, "cambio_forjado", "suspensao_rosca", WideRadial(database, car), ClutchFor(car, prep));
                     // Velas frias e cabos bons: a ignição original falha com pressão acima da de fábrica.
                     Install(database, build, "ignicao_velas_cabos", "blowoff_simples", "carter_defletor");
                     if (!factoryTurbo) Install(database, build, liters < 1.2f ? "turbina_pequena" : "turbina_media");
@@ -288,12 +362,28 @@ namespace RachaBrasil.Career
                     Install(database, build, EcuPro);
                     Install(database, build, ForgedBottomEnd);
                     Install(database, build, PortedHead);
-                    Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo", ClutchFor(car, prep));
+                    Install(database, build, "cambio_forjado", "suspensao_rosca", WideRadial(database, car), ClutchFor(car, prep));
+                    // As turbinas encomendadas (66 a 78 mm) não têm válvula interna: wastegate externa.
                     Install(database, build, "ignicao_bobinas_individuais", "carter_defletor", "blowoff_dupla",
-                        "amortecedores_esportivos");
+                        "amortecedores_esportivos", "wastegate_60");
                     if (!factoryTurbo) Install(database, build, liters < 1.2f ? "turbina_pequena" : "turbina_media");
                     build.fuel = FuelType.Etanol;
                     boost = factoryTurbo ? car.engine.factoryBoostBar + 0.6f : 1.7f;
+                    timing = 2f;
+                    break;
+
+                case CarPrep.TurboDePista:
+                    Install(database, build, EcuPro);
+                    Install(database, build, TrackBottomEnd);
+                    Install(database, build, PortedHead);
+                    Install(database, build, "cambio_dentes_retos", "diferencial_reforcado", "suspensao_rosca",
+                        eventClass == EventClass.TurboA ? "pneu_slick" : "pneu_drag_radial", ClutchFor(car, prep));
+                    Install(database, build, "ignicao_bobinas_individuais", "carter_arrancada", "blowoff_simples",
+                        "amortecedores_esportivos", "barras_tracao", "intercooler_ar_ar_grande", "coletor_turbo_tubular", "escape_3");
+                    Install(database, build, liters < 1.5f ? "turbina_media" : liters < 3f ? "turbina_060_bucha" : "turbina_068_bucha");
+                    build.fuel = FuelType.Metanol;
+                    // Motor grande enche a turbina de 68 mm de bucha com folga: um pouco mais de pressão.
+                    boost = liters < 3f ? 2.3f : 2.4f;
                     timing = 2f;
                     break;
 
@@ -304,9 +394,10 @@ namespace RachaBrasil.Career
                     Install(database, build, "cambio_powershift", "diferencial_reforcado", "suspensao_drag", "pneu_slick",
                         ClutchFor(car, prep));
                     Install(database, build, liters < 1.5f ? "turbina_media" : "turbina_grande_roletada");
-                    // Com slick e 2 g de largada o óleo sai do pescador: cárter seco com bomba de 3 estágios.
-                    Install(database, build, "ignicao_capacitiva", "carter_seco", "bomba_oleo_externa_3",
-                        "amortecedores_arrancada", "barras_tracao");
+                    // Com slick e 2 g de largada o óleo sai do pescador: cárter seco com bomba de 3 estágios. A turbina
+                    // de 68 mm (e as encomendadas de 82 a 88 mm) não tem válvula interna: wastegate externa de 60 mm.
+                    Install(database, build, "ignicao_capacitiva", "carter_seco",
+                        "amortecedores_arrancada", "barras_tracao", "wastegate_60");
                     if (car.Drivetrain != DrivetrainType.FWD) Install(database, build, "cardan_aluminio");
                     build.fuel = FuelType.Metanol;
                     boost = 4.2f;
@@ -314,21 +405,117 @@ namespace RachaBrasil.Career
                     break;
             }
 
-            // Turbo Radial não aceita slick.
-            if (eventClass == EventClass.TurboRadial && build.TireType == TireType.Slick)
-                Install(database, build, "pneu_radial_largo");
+            FitClass(database, build, eventClass);
+
+            // Do turbo forte para cima a turbina (a do pacote ou a encomendada) passa do que a válvula interna
+            // segura, e as de 60 mm para cima nem têm válvula interna: wastegate externa grande.
+            if (prep >= CarPrep.TurboForte && build.HasTurbo) Install(database, build, "wastegate_60");
 
             if (boost > 0f) build.tune.boostBar = boost;
             build.tune.ignitionTimingDeg = timing;
             // A bomba de óleo original não segura o giro do comando bravo: bomba externa de 1 estágio.
             if (prep >= CarPrep.AspiradoForte && TuningRules.IsRevLimitedByOilPump(build))
-                Install(database, build, "bomba_oleo_externa_1");
+                Install(database, build, "carter_arrancada");
             if (prep >= CarPrep.AspiradoForte) build.tune.revLimitRpm = TuningRules.GetSafeRpm(build);
             TuningRules.ClampTune(build);
+            // Bicos e bomba do tamanho da potência (turbo consome 0,6, etanol 1,4× e metanol 2,1× a vazão): o carro turbo
+            // de fábrica nunca anda sem a turbina, nem no "aspirado forte", e os fortes passam do kit de injeção.
+            if (prep >= CarPrep.AspiradoForte) EnoughFuel(database, build);
             if (prep > CarPrep.Original) StrongEnoughClutch(database, build);
 
             // Quem anda rápido de verdade corre com paraquedas (ele abre sozinho na chegada).
             if (prep >= CarPrep.TurboForte) Install(database, build, "paraquedas_arrancada");
+        }
+
+        // =====================================================================
+        //  A PREPARAÇÃO NA REGRA DA CLASSE
+        // =====================================================================
+
+        /// <summary>Câmbio em H mais forte do catálogo: o que entra no lugar do engate rápido na Turbo C.</summary>
+        private const string TurboCGearbox = "cambio_dentes_retos";
+
+        /// <summary>
+        /// Ajusta a preparação para caber na classe do evento, trocando só o que a regra proíbe:
+        ///   Turbo C: pneu de rua ou semi-slick até 215 mm (o semi-slick largo na maior medida que cabe), câmbio
+        ///            em H (dentes retos), uma turbina de bucha (a de vazão mais perto da que estava) e nada de
+        ///            nitrometano.
+        ///   Turbo B: drag radial até 275 mm no lugar do slick ou do pneu mais largo, engate rápido no lugar do
+        ///            sequencial, nada de nitrometano; e, se o carro ainda cabe na Turbo C, o drag radial, que é o
+        ///            que a Turbo B tem a mais. Carro de pneu original mais largo que 275 mm fica como está.
+        ///   Turbo A, Aspirado e Livre: nada muda.
+        /// </summary>
+        public static void FitClass(GameDatabase database, CarBuild build, EventClass eventClass)
+        {
+            if (eventClass != EventClass.TurboC && eventClass != EventClass.TurboB) return;
+            bool turboC = eventClass == EventClass.TurboC;
+
+            if (build.fuel == FuelType.Nitrometano) build.fuel = FuelType.Metanol;
+
+            if (turboC)
+            {
+                if (build.TireType == TireType.Slick || CategoryRules.HasDragRadial(build) ||
+                    CategoryRules.TireWidthMm(build) > CategoryRules.TurboCMaxTireWidthMm + 0.5f)
+                {
+                    // Carro de pneu original mais largo que 215 mm não cabe na Turbo C: fica como está.
+                    PartData tire = TireUpTo(database, build.car, "pneu_radial", CategoryRules.TurboCMaxTireWidthMm);
+                    if (tire == null) return;
+                    build.Install(tire);
+                }
+
+                if (!CategoryRules.HasHPatternGearbox(build)) Install(database, build, TurboCGearbox);
+                if (build.HasTurbo && (!CategoryRules.HasBushingTurbo(build) || CategoryRules.TurboCount(build) > 1))
+                {
+                    PartData turbo = ClosestBushingTurbo(database, build.GetPart(PartSlot.Turbina));
+                    if (turbo != null) build.Install(turbo);
+                }
+            }
+            else
+            {
+                bool wide = CategoryRules.TireWidthMm(build) > CategoryRules.TurboBMaxTireWidthMm + 0.5f;
+                // Ainda cabe na Turbo C: o drag radial leva o carro para a Turbo B.
+                bool stillC = build.HasTurbo && CategoryRules.IsTurboC(CategoryRules.Classify(build));
+                if (build.TireType == TireType.Slick || wide || stillC)
+                {
+                    // Carro de pneu original mais largo que 275 mm não cabe na Turbo B: fica como está.
+                    PartData tire = TireUpTo(database, build.car, "pneu_drag_radial", CategoryRules.TurboBMaxTireWidthMm);
+                    if (tire == null) return;
+                    build.Install(tire);
+                }
+
+                if (CategoryRules.HasSequentialGearbox(build)) Install(database, build, "cambio_powershift");
+            }
+        }
+
+        /// <summary>
+        /// O pneu do catálogo na medida padrão dele, ou na maior até <paramref name="maxWidthMm"/> que cabe no carro;
+        /// null se nem a mais estreita cabe (carro com pneu original mais largo que o limite não corre a categoria).
+        /// </summary>
+        private static PartData TireUpTo(GameDatabase database, CarData car, string tireId, float maxWidthMm)
+        {
+            PartData basePart = database.GetPart(tireId);
+            if (basePart == null) return null;
+            if (TireSizes.WidthMm(basePart, car) <= maxWidthMm + 0.5f) return basePart;
+
+            float best = -1f;
+            foreach (float width in TireSizes.WidthsFor(car, basePart))
+                if (width <= maxWidthMm + 0.5f && width > best) best = width;
+            return best > 0f ? database.GetTireSize(basePart, best) : null;
+        }
+
+        /// <summary>A turbina de bucha (uma só) do catálogo com a vazão mais perto da desta.</summary>
+        private static PartData ClosestBushingTurbo(GameDatabase database, PartData current)
+        {
+            float flow = current != null ? current.turboFlowCapacityCv : 0f;
+            PartData best = null;
+            foreach (PartData turbo in database.GetParts(PartSlot.Turbina))
+            {
+                if (turbo.isFactoryMatchedTurbo || turbo.IsVariant || !CategoryRules.IsBushingTurbo(turbo) ||
+                    turbo.turboCount > 1) continue;
+                if (best == null || Mathf.Abs(turbo.turboFlowCapacityCv - flow) < Mathf.Abs(best.turboFlowCapacityCv - flow))
+                    best = turbo;
+            }
+
+            return best;
         }
 
         // =====================================================================
@@ -366,6 +553,20 @@ namespace RachaBrasil.Career
             {
                 this.slots = slots;
                 this.values = values;
+            }
+
+            /// <summary>A mesma encomenda com a turbina (se houver) de eixo de bucha.</summary>
+            public OrderChoice WithBushingTurbo(int shaftIndex)
+            {
+                var newValues = new float[values.Length][];
+                for (int i = 0; i < values.Length; i++)
+                {
+                    newValues[i] = (float[])values[i].Clone();
+                    if (slots[i] == PartSlot.Turbina && shaftIndex < newValues[i].Length)
+                        newValues[i][shaftIndex] = SpecialOrders.ShaftBucha;
+                }
+
+                return new OrderChoice(slots, newValues);
             }
 
             /// <summary>Kit: esta encomenda e mais outra, montadas juntas.</summary>
@@ -446,6 +647,14 @@ namespace RachaBrasil.Career
                         new[] { new OrderChoice(PartSlot.Cabecote, "valve", 0.5f), new OrderChoice(PartSlot.Cabecote, "valve", 1f) },
                         new[] { OrderCam(300f, 12f) }
                     };
+                case CarPrep.TurboDePista:
+                    return new[]
+                    {
+                        new[] { Pistons(-1f), Pistons(-2f) },
+                        new[] { Turbo(1, 60f, 0.82f), Turbo(1, 64f, 0.82f), Turbo(1, 68f, 0.88f) },
+                        new[] { new OrderChoice(PartSlot.Cabecote, "valve", 0.5f), new OrderChoice(PartSlot.Cabecote, "valve", 1f) },
+                        new[] { OrderCam(300f, 12f) }
+                    };
                 case CarPrep.Bolido:
                     return new[]
                     {
@@ -460,6 +669,29 @@ namespace RachaBrasil.Career
         }
 
         /// <summary>
+        /// O plano de encomendas na regra da classe: na Turbo C a turbina sob medida sai com eixo de bucha
+        /// (a roletada levaria o carro para a Turbo B). Nas outras classes, o plano como está.
+        /// </summary>
+        private static OrderChoice[][] ForClass(OrderChoice[][] plan, EventClass eventClass)
+        {
+            if (eventClass != EventClass.TurboC) return plan;
+            SpecialOrderMeasure[] measures = SpecialOrders.Measures(PartSlot.Turbina);
+            int shaft = -1;
+            for (int i = 0; i < measures.Length; i++)
+                if (measures[i].key == "shaft") shaft = i;
+            if (shaft < 0) return plan;
+
+            var result = new OrderChoice[plan.Length][];
+            for (int g = 0; g < plan.Length; g++)
+            {
+                result[g] = new OrderChoice[plan[g].Length];
+                for (int c = 0; c < plan[g].Length; c++) result[g][c] = plan[g][c].WithBushingTurbo(shaft);
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// O rival encomenda peças sob medida como um preparador: para cada componente do plano da
         /// preparação, testa as medidas na pista do evento e fica com a que dá o melhor tempo sem
         /// aumentar demais o risco de quebra (o risco entra como tempo: <see cref="SpecialOrderRiskCostSec"/>).
@@ -467,12 +699,14 @@ namespace RachaBrasil.Career
         /// Devolve quantas peças sob medida foram montadas.
         /// </summary>
         public static int OrderSpecialParts(GameDatabase database, CarBuild build, CarPrep prep, TrackData track,
-            RaceDistance distance = RaceDistance.M201)
+            RaceDistance distance = RaceDistance.M201, EventClass eventClass = EventClass.Livre)
         {
             if (database == null || track == null) return 0;
             if (!track.Supports(distance)) distance = track.supports201 ? RaceDistance.M201 : RaceDistance.M402;
-            OrderChoice[][] plan = SpecialOrderPlan(prep);
+            OrderChoice[][] plan = ForClass(SpecialOrderPlan(prep), eventClass);
             if (plan.Length == 0) return 0;
+            // Na classe oficial a encomenda não pode tirar o carro da categoria (biturbo na Turbo B, roletada na C).
+            RaceCategory keepCategory = eventClass != EventClass.Livre ? CategoryRules.Classify(build) : RaceCategory.Livre;
 
             DriverProfile driver = DriverProfile.Ideal();
             bool revsToSafe = prep >= CarPrep.AspiradoForte;
@@ -487,6 +721,10 @@ namespace RachaBrasil.Career
             // pressão do pacote, não pode piorar: a pressão baixa depois, em TuneForTrack).
             float maxRisk = Mathf.Min(startRisk + SpecialOrderMaxAddedRisk, Mathf.Max(startRisk, TuneSafety.MaxRiskPerRun));
             int ordered = 0;
+            // O que cada componente encomendou e o que ele tinha antes, para a conferência do fim.
+            var chosenSlots = new List<PartSlot[]>();
+            var chosenParts = new List<PartData[]>();
+            var shelfParts = new List<PartData[]>();
 
             for (int g = 0; g < plan.Length; g++)
             {
@@ -505,8 +743,7 @@ namespace RachaBrasil.Career
                 for (int c = 0; c < group.Length; c++)
                 {
                     OrderChoice choice = group[c];
-                    for (int k = 0; k < touched.Count; k++)
-                        if (keep[k] != null) build.Install(keep[k]);
+                    Restore(build, touched, keep);
 
                     var custom = new PartData[choice.slots.Length];
                     bool ok = true;
@@ -518,6 +755,7 @@ namespace RachaBrasil.Career
 
                     // A montagem tem de fechar: o preparador não manda fazer peça que não cabe.
                     if (!ok || !EngineAssembly.Of(build).Feasible) continue;
+                    if (eventClass != EventClass.Livre && CategoryRules.Classify(build) != keepCategory) continue;
                     if (revsToSafe) build.tune.revLimitRpm = TuningRules.GetSafeRpm(build);
                     TuningRules.ClampTune(build);
 
@@ -532,24 +770,72 @@ namespace RachaBrasil.Career
                 }
 
                 // Fica com a melhor encomenda do componente, ou volta as peças de antes.
-                for (int k = 0; k < touched.Count; k++)
-                    if (keep[k] != null) build.Install(keep[k]);
+                Restore(build, touched, keep);
                 build.tune.revLimitRpm = keepRev;
                 if (bestParts != null)
                 {
-                    for (int k = 0; k < bestParts.Length; k++) build.Install(bestParts[k]);
+                    var slots = new PartSlot[bestParts.Length];
+                    var shelf = new PartData[bestParts.Length];
+                    for (int k = 0; k < bestParts.Length; k++)
+                    {
+                        slots[k] = bestParts[k].slot;
+                        shelf[k] = build.GetPart(slots[k]);
+                        build.Install(bestParts[k]);
+                    }
+
                     build.tune.revLimitRpm = bestRev;
                     ordered += bestParts.Length;
+                    chosenSlots.Add(slots);
+                    chosenParts.Add(bestParts);
+                    shelfParts.Add(shelf);
                 }
 
+                TuningRules.ClampTune(build);
+            }
+
+            // Cada componente foi escolhido com o que os outros tinham naquela hora: o pistão de taxa baixa que ganhava
+            // 0,007 s com a turbina de prateleira perde 0,07 s com a encomendada depois. Com o pacote pronto, a peça sob
+            // medida que já não ganha o mínimo volta para a de prateleira.
+            for (int i = 0; i < chosenParts.Count; i++)
+            {
+                float keepRev = build.tune.revLimitRpm;
+                for (int k = 0; k < shelfParts[i].Length; k++)
+                    if (shelfParts[i][k] != null) build.Install(shelfParts[i][k]);
+                if (revsToSafe) build.tune.revLimitRpm = TuningRules.GetSafeRpm(build);
+                TuningRules.ClampTune(build);
+
+                float risk;
+                float score = OrderScore(build, track, distance, driver, launchRpm, out risk);
+                if (score < bestScore + SpecialOrderMinGainSec && risk <= maxRisk)
+                {
+                    bestScore = Mathf.Min(bestScore, score);
+                    ordered -= chosenParts[i].Length;
+                    continue;
+                }
+
+                for (int k = 0; k < chosenParts[i].Length; k++) build.Install(chosenParts[i][k]);
+                build.tune.revLimitRpm = keepRev;
                 TuningRules.ClampTune(build);
             }
 
             return ordered;
         }
 
-        /// <summary>Frações da pressão cheia testadas na largada rápida das encomendas.</summary>
-        private static readonly float[] QuickLaunchBoostFractions = { 0.75f, 0.5f, 0.3f };
+        /// <summary>Volta as peças de antes da encomenda; o carro que era aspirado fica sem a turbina encomendada.</summary>
+        private static void Restore(CarBuild build, List<PartSlot> slots, PartData[] keep)
+        {
+            for (int k = 0; k < slots.Count; k++)
+            {
+                if (keep[k] != null) build.Install(keep[k]);
+                else if (slots[k] == PartSlot.Turbina && build.HasTurbo) build.RemoveTurbo();
+            }
+        }
+
+        /// <summary>
+        /// Frações da pressão cheia testadas na largada rápida das encomendas. Perto do limite do pneu o tempo muda muito
+        /// de um degrau para o outro (60% pode andar 0,2 s mais que 75% ou 50%): degraus de 10 a 15%.
+        /// </summary>
+        private static readonly float[] QuickLaunchBoostFractions = { 0.9f, 0.75f, 0.6f, 0.5f, 0.4f, 0.3f };
 
         /// <summary>
         /// Tempo da puxada com a melhor de umas poucas largadas (a atual, menos pressão de largada, giro
@@ -876,16 +1162,76 @@ namespace RachaBrasil.Career
         private static readonly string[] PortedHead = { "cabecote_valvulas_maiores", "comando_284", "molas_duplas" };
         private static readonly string[] RaceHead = { "cabecote_cnc", "comando_296", "molas_titanio" };
         private static readonly string[] ForgedBottomEnd = { "pistoes_forjados", "bielas_forjadas_i", "junta_mls" };
+        /// <summary>Miolo do turbo de pista: pistões e bielas de competição, virabrequim nitretado e bloco encamisado.</summary>
+        private static readonly string[] TrackBottomEnd =
+            { "pistoes_forjados_competicao", "bielas_forjadas_h", "virabrequim_nitretado", "bloco_encamisado", "junta_mls_prisioneiros" };
         private static readonly string[] RaceBottomEnd =
             { "pistoes_forjados_competicao", "bielas_forjadas_h", "virabrequim_forjado", "bloco_encamisado", "junta_mls_prisioneiros" };
         private static readonly string[] Ecu = { "modulo_ft300", "bicos_80", "bomba_alta" };
         private static readonly string[] EcuPro = { "modulo_ft600", "bicos_duplos_200", "bomba_mecanica" };
 
+        /// <summary>O semi-slick na largura do antigo "radial largo" (80% do caminho até a caixa de roda).</summary>
+        private static string WideRadial(GameDatabase database, CarData car)
+        {
+            return SizedTire(database, car, "pneu_radial", 0.8f);
+        }
+
+        private static string SizedTire(GameDatabase database, CarData car, string baseId, float fraction)
+        {
+            PartData tire = database.GetPart(baseId);
+            if (tire == null || !TireSizes.Allows(tire)) return baseId;
+            return TireSizes.MakeId(tire, TireSizes.WidthAtFraction(car, tire, fraction));
+        }
+
+        /// <summary>Folga de vazão que a preparação deixa nos bicos e na bomba.</summary>
+        public const float FuelMargin = 0.10f;
+
+        /// <summary>Bicos e bombas de prateleira, do menor para o maior.</summary>
+        private static readonly string[] InjectorLadder =
+            { "bicos_80", "bicos_120", "bicos_160", "bicos_225", "bicos_duplos_200", "bicos_duplos_350", "bicos_nitro" };
+        private static readonly string[] PumpLadder = { "bomba_alta", "bomba_450", "bomba_dupla", "bomba_mecanica", "bomba_mecanica_nitro" };
+
+        /// <summary>
+        /// Sobe bicos e bomba, um degrau de cada vez (o que estiver faltando), até o motor não ficar pobre na pressão e no
+        /// combustível da preparação. Nunca troca por um menor que o do pacote.
+        /// </summary>
+        private static void EnoughFuel(GameDatabase database, CarBuild build)
+        {
+            for (int attempt = 0; attempt < InjectorLadder.Length + PumpLadder.Length; attempt++)
+            {
+                // Com 10% de folga: o mapa da injeção enriquece a mistura com pressão.
+                VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, null);
+                spec.fuelFlowCapCv *= 1f - FuelMargin;
+                if (CarPhysicsCalculator.MaxLeanSeverity(spec) <= 0.005f) return;
+                string[] ladder = CarPhysicsCalculator.InjectorFlowCv(build) <= CarPhysicsCalculator.FuelPumpCapacityCv(build)
+                    ? InjectorLadder
+                    : PumpLadder;
+                if (!StepUp(database, build, ladder) && !StepUp(database, build, ladder == InjectorLadder ? PumpLadder : InjectorLadder))
+                    return;
+            }
+        }
+
+        /// <summary>Monta o próximo degrau acima do instalado (ou o primeiro, se o instalado é o original). False no topo.</summary>
+        private static bool StepUp(GameDatabase database, CarBuild build, string[] ladder)
+        {
+            PartData current = build.GetPart(database.GetPart(ladder[0]).slot);
+            int index = -1;
+            for (int i = 0; i < ladder.Length; i++)
+                if (current != null && current.id == ladder[i]) index = i;
+            for (int i = index + 1; i < ladder.Length; i++)
+            {
+                PartData next = database.GetPart(ladder[i]);
+                if (next != null && build.Install(next)) return true;
+            }
+
+            return false;
+        }
+
         private static void Install(GameDatabase database, CarBuild build, params string[] partIds)
         {
             for (int i = 0; i < partIds.Length; i++)
             {
-                List<PartData> found = database.GetPartOrLegacy(partIds[i]);
+                List<PartData> found = database.GetPartOrLegacy(partIds[i], build.car);
                 for (int j = 0; j < found.Count; j++) build.Install(found[j]);
             }
         }

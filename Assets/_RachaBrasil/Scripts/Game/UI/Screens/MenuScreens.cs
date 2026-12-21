@@ -292,7 +292,7 @@ namespace RachaBrasil.Game
             y += 6f;
             Ui.Paragraph(inner.x, ref y, inner.width,
                 "Aqui tudo gasta: cada puxada desgasta as peças, e peça errada quebra. Motor quebrado só volta a correr " +
-                "depois do conserto. Nas pistas oficiais vale a categoria (DA, TA, DTR, TTR, DTS, TTS); na rua é livre.", 16,
+                "depois do conserto. Nas pistas oficiais vale a categoria (aspirada DA/TA, Turbo C DTC/TTC, Turbo B DTB/TTB ou Turbo A DTA/TTA); na rua é livre.", 16,
                 UiTheme.TextDim);
 
             if (Profile != null)

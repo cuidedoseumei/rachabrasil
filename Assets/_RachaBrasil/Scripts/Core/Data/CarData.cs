@@ -196,6 +196,9 @@ namespace RachaBrasil.Data
         public Sprite wheelSprite;
 
         [Header("Ficha técnica")]
+        [Tooltip("Saiu de fábrica carburado. A admissão dele é o carburador (corpo duplo, trio de 40, quadrijet); " +
+                 "bicos e injeção programável só depois da Conversão para Injeção (ver InductionRules).")]
+        public bool carbureted;
         public EngineSpec engine = new EngineSpec();
         public GearboxSpec gearbox = new GearboxSpec();
         public ChassisSpec chassis = new ChassisSpec();

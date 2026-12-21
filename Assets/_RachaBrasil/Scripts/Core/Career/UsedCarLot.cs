@@ -121,7 +121,7 @@ namespace RachaBrasil.Career
         private static readonly PartSlot[] RemovableMods =
         {
             PartSlot.Pneus, PartSlot.Suspensao, PartSlot.Amortecedores, PartSlot.Comando, PartSlot.Admissao,
-            PartSlot.Escape, PartSlot.Carter
+            PartSlot.ColetorEscape, PartSlot.Escape, PartSlot.Carter
         };
 
         private enum WearStory
@@ -563,6 +563,7 @@ namespace RachaBrasil.Career
                 case CarPrep.AspiradoForte: return "Aspirado forte: cabeçote, injeção programável e álcool";
                 case CarPrep.TurboDeRua: return "Turbo de rua: turbina, miolo forjado e injeção programável";
                 case CarPrep.TurboForte: return "Turbo forte: cabeçote, miolo forjado e turbina";
+                case CarPrep.TurboDePista: return "Turbo de pista: miolo de competição, turbina grande e drag radial";
                 default: return prep.ToLabel();
             }
         }

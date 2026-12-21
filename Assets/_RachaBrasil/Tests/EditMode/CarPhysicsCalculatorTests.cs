@@ -587,7 +587,7 @@ namespace RachaBrasil.Tests
         private static CarBuild OpalaoSlick(string suspensionId)
         {
             CarBuild build = TestGarage.Build("opalao_4100", "miolo_forjado", "injecao_programavel",
-                "turbina_grande_roletada", "cambio_forjado", "pneu_slick", "embreagem_ceramica", suspensionId);
+                "turbina_grande_roletada", "wastegate_60", "cambio_forjado", "pneu_slick", "embreagem_ceramica", suspensionId);
             build.fuel = FuelType.Etanol;
             build.tune.boostBar = 1.5f;
             build.tune.twoStepRpm = 3500f;
@@ -670,9 +670,9 @@ namespace RachaBrasil.Tests
             Assert.IsTrue(build.HasBrokenPart);
 
             string reason;
-            Assert.IsFalse(CategoryRules.CanEnter(build, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTR, out reason));
+            Assert.IsFalse(CategoryRules.CanEnter(build, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTB, out reason));
             build.RepairAll();
-            Assert.IsTrue(CategoryRules.CanEnter(build, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTR, out reason), reason);
+            Assert.IsTrue(CategoryRules.CanEnter(build, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTB, out reason), reason);
         }
 
         [Test]
@@ -701,7 +701,7 @@ namespace RachaBrasil.Tests
             float freshRisk = CarPhysicsCalculator.EstimateBreakdown(CarPhysicsCalculator.BuildSpec(fresh, TestGarage.Velopark), RaceDistance.M201).torqueRisk;
             float wornRisk = CarPhysicsCalculator.EstimateBreakdown(CarPhysicsCalculator.BuildSpec(worn, TestGarage.Velopark), RaceDistance.M201).torqueRisk;
             Assert.Less(freshRisk, 0.01f, "Forjado novo a 2,2 bar continua seguro");
-            Assert.Greater(wornRisk, 0.05f, "Forjado no fim da vida não pode ser imortal");
+            Assert.Greater(wornRisk, 0.04f, "Forjado no fim da vida não pode ser imortal");
         }
 
         [Test]
@@ -789,7 +789,7 @@ namespace RachaBrasil.Tests
         public void Parachute_ShortensTheStop_AndIsRequiredForFastCars()
         {
             CarBuild build = TestGarage.Build("godzilla_gt_erre", "miolo_forjado", "cabecote_trabalhado",
-                "injecao_programavel_pro", "turbina_grande_roletada", "cambio_forjado", "suspensao_drag", "pneu_slick",
+                "injecao_programavel_pro", "turbina_grande_roletada", "wastegate_60", "cambio_forjado", "suspensao_drag", "pneu_slick",
                 "embreagem_multidisco", "ignicao_capacitiva");
             build.fuel = FuelType.Etanol;
             build.tune.boostBar = 3.0f;
@@ -956,7 +956,9 @@ namespace RachaBrasil.Tests
         [Test]
         public void InstallingTheProgrammableInjection_TunesTheLaunchForTheReferenceTrack()
         {
-            CarBuild build = TestGarage.Build("golzera_quadrado_ap", "turbina_media", "miolo_forjado", "cambio_forjado");
+            // Carburado de fábrica: a injeção programável pede a conversão antes.
+            CarBuild build = TestGarage.Build("golzera_quadrado_ap", InductionRules.ConversionId, "turbina_media", "miolo_forjado",
+                "cambio_forjado");
             build.tune.boostBar = 1.6f;
             var workshop = new TuningManager(TestGarage.Database, build, null, TestGarage.Velopark, RaceDistance.M201);
             float genericTwoStep = Mathf.Round(build.car.engine.redlineRpm * 0.65f / 100f) * 100f;

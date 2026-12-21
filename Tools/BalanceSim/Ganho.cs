@@ -26,29 +26,29 @@ namespace RachaBrasil.BalanceSim
                 Console.WriteLine();
                 Console.WriteLine("== " + car.displayName + " (" + car.engine.engineName + ", " + car.engine.displacementCc + " cc)");
                 float stock = Row(car, "original", FuelType.GasolinaPremium, 0f);
-                Row(car, "escape 3\" + coletor de alta", FuelType.GasolinaPremium, 0f, stock, "escape_dimensionado_3", "admissao_coletor_alta");
-                Row(car, "+ comando 272 (sem ponto)", FuelType.GasolinaPremium, 0f, stock, "escape_dimensionado_3", "admissao_coletor_alta", "comando_272", "molas_reforcadas");
-                string[] street = { "escape_dimensionado_3", "admissao_coletor_alta", "comando_272", "molas_reforcadas", "modulo_ft300", "bicos_60", "bomba_alta" };
+                Row(car, "escape 3\" + coletor de alta", FuelType.GasolinaPremium, 0f, stock, "coletor_4x1_inox", "escape_3", "admissao_coletor_alta");
+                Row(car, "+ comando 272 (sem ponto)", FuelType.GasolinaPremium, 0f, stock, "coletor_4x1_inox", "escape_3", "admissao_coletor_alta", "comando_272", "molas_reforcadas");
+                string[] street = { "coletor_4x1_inox", "escape_3", "admissao_coletor_alta", "comando_272", "molas_reforcadas", "modulo_ft300", "bicos_60", "bomba_alta" };
                 Row(car, "+ FT300 acertada, gasolina", FuelType.GasolinaPremium, 0f, stock, street);
                 Row(car, "  mesma, etanol", FuelType.Etanol, 0f, stock, street);
-                string[] mid = { "escape_dimensionado_3", "admissao_coletor_alta", "comando_284", "molas_duplas", "cabecote_valvulas_maiores", "modulo_ft300", "bicos_80", "bomba_alta" };
+                string[] mid = { "coletor_4x1_inox", "escape_3", "admissao_coletor_alta", "comando_284", "molas_duplas", "cabecote_valvulas_maiores", "modulo_ft300", "bicos_80", "bomba_alta" };
                 Row(car, "cabeçote válv. maiores + 284, etanol", FuelType.Etanol, 0f, stock, mid);
-                string[] race = { "escape_aberto", "admissao_itb", "comando_296", "molas_titanio", "cabecote_cnc", "modulo_ft600", "bicos_120", "bomba_dupla", "polias_sem_acessorios" };
+                string[] race = { "coletor_4x1_inox", "escape_aberto", "admissao_itb", "comando_296", "molas_titanio", "cabecote_cnc", "modulo_ft600", "bicos_120", "bomba_dupla", "polias_sem_acessorios" };
                 Row(car, "CNC + 296 + ITB, etanol", FuelType.Etanol, 0f, stock, race);
                 Row(car, "  mesma, metanol", FuelType.Metanol, 0f, stock, race);
-                string[] top = { "escape_aberto", "admissao_itb", "comando_310_roletado", "molas_titanio", "cabecote_billet", "modulo_ft600", "bicos_160", "bomba_mecanica", "polias_bomba_eletrica", "carter_seco", "bomba_oleo_externa_5" };
+                string[] top = { "coletor_4x1_inox", "escape_aberto", "admissao_itb", "comando_310_roletado", "molas_titanio", "cabecote_billet", "modulo_ft600", "bicos_160", "bomba_mecanica", "polias_bomba_eletrica", "carter_seco_5" };
                 Row(car, "topo aspirado, metanol", FuelType.Metanol, 0f, stock, top);
 
                 Console.WriteLine("  -- turbo");
                 Row(car, "original + .42 0,5 bar gasolina", FuelType.GasolinaPremium, 0.5f, stock, "turbina_pequena");
                 Row(car, "original + .42 0,8 bar etanol", FuelType.Etanol, 0.8f, stock, "turbina_pequena", "bicos_60", "bomba_alta");
-                string[] t1 = { "turbina_media", "intercooler_ar_ar", "modulo_ft300", "bicos_80", "bomba_alta", "escape_dimensionado_3" };
+                string[] t1 = { "turbina_media", "intercooler_ar_ar", "modulo_ft300", "bicos_80", "bomba_alta", "coletor_turbo_tubular", "escape_3" };
                 Row(car, ".50 + inter + FT300 1,0 bar etanol", FuelType.Etanol, 1.0f, stock, t1);
                 Row(car, "  mesma 1,5 bar", FuelType.Etanol, 1.5f, stock, t1);
-                string[] t2 = { "turbina_063_roletada", "intercooler_ar_agua", "modulo_ft600", "bicos_160", "bomba_dupla", "escape_dimensionado_3", "comando_272", "molas_duplas", "cabecote_valvulas_maiores", "admissao_coletor_alta" };
+                string[] t2 = { "wastegate_60", "turbina_063_roletada", "intercooler_ar_agua", "modulo_ft600", "bicos_160", "bomba_dupla", "coletor_turbo_tubular", "escape_3", "comando_272", "molas_duplas", "cabecote_valvulas_maiores", "admissao_coletor_alta" };
                 Row(car, ".63 + cabeçote + 272 2,0 bar metanol", FuelType.Metanol, 2.0f, stock, t2);
                 Row(car, "  mesma 2,5 bar", FuelType.Metanol, 2.5f, stock, t2);
-                string[] t3 = { "turbina_096_roletada", "intercooler_gelo", "modulo_ft600", "bicos_duplos_350", "bomba_mecanica", "escape_aberto", "comando_310_roletado", "molas_titanio", "cabecote_billet", "admissao_coletor_alta", "wastegate_60", "polias_bomba_eletrica", "ignicao_capacitiva" };
+                string[] t3 = { "turbina_096_roletada", "intercooler_gelo", "modulo_ft600", "bicos_duplos_350", "bomba_mecanica", "coletor_turbo_tubular", "escape_aberto", "comando_310_roletado", "molas_titanio", "cabecote_billet", "admissao_coletor_alta", "wastegate_60", "polias_bomba_eletrica", "ignicao_capacitiva" };
                 Row(car, ".96 + topo 3,0 bar metanol", FuelType.Metanol, 3.0f, stock, t3);
                 Row(car, "  mesma 4,0 bar", FuelType.Metanol, 4.0f, stock, t3);
             }
@@ -57,6 +57,10 @@ namespace RachaBrasil.BalanceSim
         private static float Row(CarData car, string label, FuelType fuel, float boost, float stockCv = 0f, params string[] parts)
         {
             CarBuild b = CarBuild.CreateStock(car, db);
+            // Carro carburado: a injeção e os bicos pedem a conversão antes.
+            if (car.carbureted)
+                foreach (string id in parts)
+                    if (InductionRules.NeedsInjection(db.GetPart(id))) { b.Install(db.GetPart(InductionRules.ConversionId)); break; }
             foreach (string id in parts)
             {
                 PartData p = db.GetPart(id);

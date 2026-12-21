@@ -160,6 +160,8 @@ namespace RachaBrasil.Tests
         public void Workshop_Methanol_NeedsProgrammableInjection()
         {
             PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 50000);
+            // Carburado de fábrica: a injeção programável pede a conversão antes.
+            profile.ActiveCar.Install(Db.GetPart(InductionRules.ConversionId));
             TuningManager workshop = Workshop(profile);
 
             string reason;
@@ -198,6 +200,8 @@ namespace RachaBrasil.Tests
         public void Workshop_Tune_IsLimitedByTheParts()
         {
             PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 100000);
+            // Carburado de fábrica: a injeção programável pede a conversão antes.
+            profile.ActiveCar.Install(Db.GetPart(InductionRules.ConversionId));
             TuningManager workshop = Workshop(profile);
             CarBuild car = profile.ActiveCar;
 
@@ -685,6 +689,8 @@ namespace RachaBrasil.Tests
             PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 80000);
             TuningManager workshop = Workshop(profile);
             string reason;
+            // Carburado de fábrica: a conversão para injeção antes da programável.
+            workshop.BuyOrInstall(Db.GetPart(InductionRules.ConversionId), out reason);
             workshop.BuyOrInstall(Db.GetPart("modulo_ft300"), out reason);
             workshop.BuyOrInstall(Db.GetPart("turbina_media"), out reason);
             workshop.BuyOrInstall(Db.GetPart("cambio_forjado"), out reason);
@@ -835,7 +841,7 @@ namespace RachaBrasil.Tests
 
                 Assert.IsNotNull(recovered, "Deveria ler a cópia de segurança");
                 Assert.IsTrue(system.LoadedFromBackup);
-                Assert.AreEqual(80000 - 4300 - 7500 - 8000, recovered.career.money, "A cópia é o save anterior");
+                Assert.AreEqual(80000 - 3800 - 4300 - 4200 - 8000, recovered.career.money, "A cópia é o save anterior (conversão, FT-300, turbina e câmbio)");
 
                 system.Delete();
                 Assert.IsFalse(system.Exists);

@@ -73,6 +73,11 @@ namespace RachaBrasil.Save
     {
         /// <summary>Falso = ainda não começou uma carreira.</summary>
         public bool started;
+        /// <summary>
+        /// Versão da lista de peças com que a carreira foi salva (<see cref="StarterCatalog.CatalogVersion"/>);
+        /// 0 nos saves de antes de ela existir. Mais antiga que a atual = reembolso das peças revistas ao abrir.
+        /// </summary>
+        public int catalogVersion;
         /// <summary>Quando esta carreira foi gravada pela última vez (ISO 8601, UTC); vazio em save antigo.</summary>
         public string lastPlayedUtc;
         public string playerName = "Piloto";

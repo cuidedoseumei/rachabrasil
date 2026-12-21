@@ -7,7 +7,11 @@ namespace RachaBrasil.Game
     public enum UiIcon
     {
         None, Back, Trophy, Bolt, Gauge, People, Gear, Flag, Wrench, Piston, Sliders, Drop, Chart,
-        Repeat, Swap, Pause, Chip, Car, Play, Exit, Cash, Garage, Turbo, Cog, Tire, Head, Pipe, Paint, Check, Trash, Info, Stopwatch
+        Repeat, Swap, Pause, Chip, Car, Play, Exit, Cash, Garage, Turbo, Cog, Tire, Head, Pipe, Paint, Check, Trash, Info, Stopwatch,
+        /// <summary>Almotolia de óleo: o grupo de lubrificação e acessórios.</summary>
+        OilCan,
+        /// <summary>Cilindro de nitro: o grupo de nitro e água-metanol.</summary>
+        Bottle
     }
 
     /// <summary>
@@ -671,6 +675,46 @@ namespace RachaBrasil.Game
                         "...##########...",
                         "....########....",
                         "................",
+                        "................"
+                    };
+                case UiIcon.OilCan:
+                    return new[]
+                    {
+                        "................",
+                        "................",
+                        "..........#.....",
+                        "...........#....",
+                        ".....###....#...",
+                        "......#......#..",
+                        "....#####.....#.",
+                        "..##########.##.",
+                        ".#############..",
+                        ".############...",
+                        ".###########....",
+                        ".###########....",
+                        ".###########.#..",
+                        "..#########..#..",
+                        "................",
+                        "................"
+                    };
+                case UiIcon.Bottle:
+                    return new[]
+                    {
+                        "................",
+                        "......####......",
+                        "......#..#......",
+                        ".....######.....",
+                        "......####......",
+                        ".....######.....",
+                        "....########....",
+                        "....##....##....",
+                        "....##.##.##....",
+                        "....##.##.##....",
+                        "....##....##....",
+                        "....########....",
+                        "....########....",
+                        "....########....",
+                        ".....######.....",
                         "................"
                     };
                 default:

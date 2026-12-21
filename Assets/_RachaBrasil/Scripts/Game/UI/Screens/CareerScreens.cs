@@ -133,7 +133,7 @@ namespace RachaBrasil.Game
                     UiWidgets.SeverityColor(worst.severity), TextAnchor.UpperLeft, false);
 
             Ui.Label(new Rect(wearRect.x, wearRect.y, wearRect.width, 22f), "ESTADO DAS PEÇAS", 12, UiTheme.Yellow);
-            // Sete grupos de peças: as linhas encolhem se o painel for baixo, para a linha da revisão caber.
+            // Dez grupos de peças: as linhas encolhem se o painel for baixo, para a linha da revisão caber.
             float rowHeight = Mathf.Clamp((wearRect.height - 26f - 26f) / GameEnumExtensions.PartGroupCount, 16f, 27f);
             float used = UiWidgets.ConditionBars(Ui, new Rect(wearRect.x, wearRect.y + 26f, wearRect.width, rowHeight * GameEnumExtensions.PartGroupCount), build, rowHeight);
             int repair = build.GetTotalRepairCost();
@@ -836,8 +836,11 @@ namespace RachaBrasil.Game
                     : CareerManager.RunsOpenRules(careerEvent, build) ? "Sem categoria oficial — regra livre"
                     : CareerManager.ResolveCategory(careerEvent, build).ToLabel();
                 UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 22f), "Sua categoria", category, UiTheme.Blue, 13);
-                y += 26f;
+                y += 22f;
             }
+
+            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 22f), "Ritmo do nível", careerEvent.levelClass.ToLabel(), UiTheme.TextDim, 13);
+            y += 26f;
 
             Ui.Label(new Rect(inner.x, y, w, 40f), PaceNote(careerEvent, current), 12,
                 current != null && current.playerBelowPace ? UiTheme.Orange : UiTheme.TextFaint, TextAnchor.UpperLeft, false);
@@ -988,7 +991,8 @@ namespace RachaBrasil.Game
             }
             if (outcome.unlockedLevel > 0)
                 Notice(inner, ref y, "NÍVEL " + outcome.unlockedLevel + " LIBERADO — " + CareerEvents.LevelName(outcome.unlockedLevel) +
-                                     ": adversários mais experientes e carros novos na concessionária.", UiTheme.Yellow);
+                                     ": adversários mais experientes e carros novos na concessionária. O ritmo do nível é o da " +
+                                     CareerEvents.LevelClass(outcome.unlockedLevel).ToLabel() + ".", UiTheme.Yellow);
             if (outcome.careerCompleted)
                 Notice(inner, ref y, "Você é o Rei da Reta. A carreira está completa!", UiTheme.Yellow);
             if (!outcome.won && Career.CanDoOddJob)
@@ -1005,7 +1009,7 @@ namespace RachaBrasil.Game
             if (failureText != null) noticesHeight += Ui.TextHeight(failureText, 14, inner.width - 16f) + 18f;
             if (repairText != null) noticesHeight += Ui.TextHeight(repairText, 14, inner.width - 16f) + 18f;
             int groups = GameEnumExtensions.PartGroupCount;
-            float rowHeight = Mathf.Clamp((inner.height - buttonHeight - 16f - noticesHeight) / groups, 26f, 46f);
+            float rowHeight = Mathf.Clamp((inner.height - buttonHeight - 16f - noticesHeight) / groups, 22f, 46f);
             int labelSize = rowHeight >= 34f ? 16 : 14;
             // Um grupo por linha (motor, cabeçote...), mostrando o componente mais gasto dele.
             for (int i = 0; i < groups; i++)
@@ -1013,7 +1017,7 @@ namespace RachaBrasil.Game
                 var partGroup = (PartGroup)i;
                 float before = UiWidgets.GroupCondition(partGroup, s => outcome.conditionBefore[(int)s]);
                 float after = UiWidgets.GroupCondition(partGroup, s => outcome.conditionAfter[(int)s]);
-                Ui.Label(new Rect(inner.x, y, inner.width * 0.34f, rowHeight), partGroup.ToLabel(), labelSize, UiTheme.TextDim,
+                Ui.Label(new Rect(inner.x, y, inner.width * 0.34f, rowHeight), partGroup.ShortLabel(), labelSize, UiTheme.TextDim,
                     TextAnchor.MiddleLeft, false);
                 float barHeight = rowHeight >= 34f ? 14f : 10f;
                 var bar = new Rect(inner.x + inner.width * 0.34f, y + (rowHeight - barHeight) * 0.5f, inner.width * 0.36f, barHeight);

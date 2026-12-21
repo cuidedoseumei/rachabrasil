@@ -69,19 +69,22 @@ namespace RachaBrasil.Career
                 case RaceCategory.DA:
                 case RaceCategory.TA:
                     return EventClass.Aspirado;
-                case RaceCategory.DTR:
-                case RaceCategory.TTR:
-                    return EventClass.TurboRadial;
-                case RaceCategory.DTS:
-                case RaceCategory.TTS:
-                    return EventClass.TurboSlick;
+                case RaceCategory.DTC:
+                case RaceCategory.TTC:
+                    return EventClass.TurboC;
+                case RaceCategory.DTB:
+                case RaceCategory.TTB:
+                    return EventClass.TurboB;
+                case RaceCategory.DTA:
+                case RaceCategory.TTA:
+                    return EventClass.TurboA;
                 default:
                     return EventClass.Livre;
             }
         }
 
         private static readonly CarPrep[] AllPreps =
-            { CarPrep.Original, CarPrep.Mexido, CarPrep.AspiradoForte, CarPrep.TurboDeRua, CarPrep.TurboForte, CarPrep.Bolido };
+            { CarPrep.Original, CarPrep.Mexido, CarPrep.AspiradoForte, CarPrep.TurboDeRua, CarPrep.TurboForte, CarPrep.TurboDePista, CarPrep.Bolido };
 
         /// <summary>
         /// Tempo previsto (piloto perfeito, sem quebra) do carro na pista. Negativo se não completa.

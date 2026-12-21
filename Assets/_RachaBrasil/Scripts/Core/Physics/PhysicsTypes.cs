@@ -44,6 +44,9 @@ namespace RachaBrasil.Physics
         public float lowEndDeficit;
         /// <summary>Enchimento do motor sobre o de fábrica: o fluxo das peças já com o teto do aspirado.</summary>
         public float airflowMult;
+        /// <summary>Faixa que o comando pede (rpm) e a que o motor aproveita com o cabeçote, a admissão e o escape montados.</summary>
+        public float camBandShiftAskedRpm;
+        public float camBandShiftRpm;
         /// <summary>Fluxo das peças de respiro multiplicado, antes do teto (o que a bancada de fluxo mede).</summary>
         public float partsAirflowMult;
         public float fuelPowerMult;
@@ -74,6 +77,12 @@ namespace RachaBrasil.Physics
         public float spoolFullFlow;
         public float spoolStartFlow;
         public float spoolTimeSec;
+        /// <summary>
+        /// Pressão (bar) que a turbina faz com a válvula de alívio toda aberta, já cheia: a válvula pequena para a
+        /// turbina não desvia o escape todo e a pressão sobe acima do mapa ("boost creep"). 0 = a válvula segura
+        /// qualquer pressão. A injeção não consegue baixar a pressão abaixo disto, nem na largada.
+        /// </summary>
+        public float wastegateCreepBar;
         /// <summary>A injeção limita a pressão na largada em <see cref="launchBoostBar"/>: alinhado (two-step) e, na 1ª
         /// marcha, subindo até a do mapa em <see cref="launchBoostRampSec"/>.</summary>
         public bool hasLaunchBoost;
@@ -193,6 +202,26 @@ namespace RachaBrasil.Physics
         public float transferUse;
         public float frontLiftLimit;
         public float awdTractionEfficiency;
+        /// <summary>
+        /// Diferencial: razão de bias (torque da roda que agarra ÷ o da que patina). 1 = aberto; 100 = spool.
+        /// </summary>
+        public float diffBiasRatio = 1f;
+        /// <summary>Diferença de peso entre as rodas de tração (fração do peso de cada roda): pista, piso e acerto.</summary>
+        public float diffImbalance;
+        /// <summary>
+        /// Eixo rígido de tração traseira: o torque do cardã torce o eixo e alivia uma roda. Peso tirado de uma roda por
+        /// newton de força na roda × relação do diferencial (fração já descontada a parte que o chassi absorve).
+        /// </summary>
+        public float diffTorqueReaction;
+        /// <summary>Pulo do eixo na largada (wheel hop) no instante da saída, com pneu que agarra por inteiro: fração do peso de uma roda que alivia.</summary>
+        public float launchHop;
+        /// <summary>O mesmo pulo no carro de rua (sem barras, amortecedor original, suspensão nova): a referência do atrito dos pneus.</summary>
+        public float launchHopReference;
+        /// <summary>
+        /// Tração dianteira: constante de tempo (s) com que a transferência de peso sai do eixo de tração depois da
+        /// largada (o amortecedor de arrancada segura a frente). 0 = na hora, como no carro de rua.
+        /// </summary>
+        public float transferTauSec;
         public bool hasWheelieBar;
         /// <summary>Paraquedas instalado: abre sozinho depois da chegada.</summary>
         public bool hasParachute;
@@ -673,7 +702,9 @@ namespace RachaBrasil.Physics
         /// <summary>Muita potência por peso sem gaiola: o monobloco torce e perde tração.</summary>
         MonoblocoTorcendo = 31,
         /// <summary>Anti-squat do four-link longe do ideal da pista.</summary>
-        AntiSquatErrado = 32
+        AntiSquatErrado = 32,
+        /// <summary>Wastegate pequena para a turbina (ou turbina grande sem wastegate externa): a pressão sobe acima do pedido.</summary>
+        WastegatePequena = 33
     }
 
     /// <summary>Um aviso do diagnóstico, pronto para a UI da oficina.</summary>

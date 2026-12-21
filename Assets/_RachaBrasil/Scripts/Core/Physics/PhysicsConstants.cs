@@ -13,6 +13,14 @@ namespace RachaBrasil.Physics
         /// <summary>CV = torque (kgfm) × rpm / 716,2.</summary>
         public const float CvFactor = 716.2f;
         public const float MsToKmh = 3.6f;
+
+        // ------------------------------------------------ comando e respiração do motor
+        /// <summary>Faixa (rpm) que o comando pode subir com cabeçote, admissão e escape de fábrica.</summary>
+        public const float CamBandSupportBaseRpm = 400f;
+        /// <summary>Faixa a mais (rpm) por 100% de fluxo a mais em cabeçote, admissão e escape (+7% de fluxo = +630 rpm).</summary>
+        public const float CamBandSupportRpmPerFlow = 9000f;
+        /// <summary>Parte da faixa do comando que o motor ainda aproveita além do que o resto respira.</summary>
+        public const float CamBandUnsupportedShare = 0.15f;
         public const float SixtyFeetM = 18.288f;
         /// <summary>Parciais da papeleta entre os 60 pés e a chegada (as pistas daqui marcam em metros).</summary>
         public const float Distance100M = 100f;
@@ -145,6 +153,32 @@ namespace RachaBrasil.Physics
         /// <summary>Folga de vazão do sistema de combustível original sobre a potência nominal.</summary>
         public const float StockFuelFlowMargin = 1.35f;
 
+        // ---- wastegate
+        /// <summary>
+        /// Turbina com vazão por turbina a partir disto (rotor de 60 mm, 0,25 cv/mm²) não tem válvula interna: a
+        /// carcaça de turbina grande é feita para wastegate externa.
+        /// </summary>
+        public const float InternalWastegateMaxTurboCv = 900f;
+        /// <summary>
+        /// A válvula interna (furo na carcaça, aberto por uma haste) alivia esta fração da vazão da própria turbina: a
+        /// carcaça pequena é feita para ela.
+        /// </summary>
+        public const float InternalWastegateFlowShare = 1.0f;
+        /// <summary>
+        /// A pressão da válvula aberta (boost creep) começa quando o escape passa da vazão de pressão cheia e chega
+        /// toda a esta vazão × a de pressão cheia (giro alto, ou o two-step com a turbina cheia).
+        /// </summary>
+        public const float WastegateCreepFullFlowMult = 1.3f;
+
+        // ---- consumo (manual da FuelTech)
+        /// <summary>Consumo específico (lb/cv·h): aspirado 0,5; turbo 0,6 (mistura mais rica para segurar a detonação).</summary>
+        public const float NaBsfc = 0.5f;
+        public const float TurboBsfc = 0.6f;
+        /// <summary>Vazão de combustível por cv em relação à gasolina: etanol 1,4×, metanol 2,1×, nitrometano ~4,5×.</summary>
+        public const float EthanolFlowFactor = 1.4f;
+        public const float MethanolFlowFactor = 2.1f;
+        public const float NitromethaneFlowFactor = 4.5f;
+
         // --------------------------------------------------------------- transmissão
         public const float DrivetrainEfficiencyFwd = 0.90f;
         public const float DrivetrainEfficiencyRwd = 0.88f;
@@ -249,6 +283,52 @@ namespace RachaBrasil.Physics
         public const float FrontLiftTransferFraction = 0.75f;
         /// <summary>RWD sem wheelie bar só usa esta fração do peso total antes de empinar.</summary>
         public const float FrontLiftLimitNoWheelieBar = 0.94f;
+
+        // ---- diferencial
+        /// <summary>
+        /// Diferença de peso entre as rodas de tração numa pista boa (fração do peso de cada roda): a faixa da pista,
+        /// o piloto de um lado, o acerto. Pista irregular soma <see cref="DiffBumpImbalance"/> × irregularidade.
+        /// O diferencial aberto dá às duas rodas o torque da que tem menos chão.
+        /// </summary>
+        public const float DiffBaseImbalance = 0.03f;
+        public const float DiffBumpImbalance = 0.15f;
+        /// <summary>Bitola traseira típica (m): braço com que o torque do cardã alivia uma roda do eixo rígido.</summary>
+        public const float DriveAxleTrackM = 1.45f;
+        /// <summary>
+        /// Fração da reação do torque do cardã que chega aos pneus como diferença de peso (o resto o chassi e as
+        /// molas absorvem). É o que faz a roda direita do eixo rígido patinar primeiro na largada.
+        /// </summary>
+        public const float DiffTorqueReactionShare = 0.25f;
+        /// <summary>Spool: acima disto a razão de bias conta como travado.</summary>
+        public const float SpoolBiasRatio = 100f;
+
+        // ---- largada: pulo do eixo e transferência de peso
+        /// <summary>
+        /// Pulo do eixo (wheel hop) sem barras, com o pneu que mais agarra: fração do peso de uma roda que alivia
+        /// no instante da largada. Some em <see cref="LaunchHopTauSec"/>. Cresce com a aderência do pneu (o pneu
+        /// de rua solta antes de o eixo pular).
+        /// </summary>
+        public const float LaunchHopRwd = 0.35f;
+        public const float LaunchHopFwd = 0.25f;
+        public const float LaunchHopTauSec = 0.6f;
+        /// <summary>Aderência do pneu (atrito de pico) em que o eixo começa a pular e em que pula por inteiro.</summary>
+        public const float LaunchHopMuStart = 0.9f;
+        public const float LaunchHopMuFull = 2.0f;
+        /// <summary>Parte do pulo que tira chão das duas rodas (todo ele alivia uma roda, o que pesa no diferencial aberto).</summary>
+        public const float LaunchHopGripShare = 0.35f;
+        /// <summary>Amortecedor que segura o eixo: tira esta fração do pulo com controle 1.</summary>
+        public const float LaunchHopDamperShare = 0.5f;
+        /// <summary>
+        /// O atrito do slick foi medido no carro de arrancada: a referência do pulo dele já tem barras de tração e
+        /// amortecedores de arrancada (o controle destas peças). Slick sem barras pula mais que a referência.
+        /// </summary>
+        public const float SlickReferenceHopControl = 0.6f;
+        public const float SlickReferenceDamperControl = 0.6f;
+        /// <summary>
+        /// Tração dianteira: com o amortecedor de arrancada no máximo (extensão dura na frente), o peso sai do eixo de
+        /// tração com esta constante de tempo (s) depois da largada, em vez de na hora.
+        /// </summary>
+        public const float TransferTauFwdDrag = 0.06f;
 
         // ----------------------------------------------------- frenagem / paraquedas
         /// <summary>Cx × área do paraquedas aberto (m²).</summary>

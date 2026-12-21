@@ -163,10 +163,11 @@ namespace RachaBrasil.Tuning
                     FuelLoad(panel, build, s, false, true);
                     break;
                 case PartSlot.Admissao:
+                case PartSlot.ColetorEscape:
                 case PartSlot.Escape:
                     Fact(panel, "Fluxo", Percent(part != null ? part.airflowMult : 1f));
                     Fact(panel, "Faixa de potência", SignedRpm(part != null ? part.powerbandShiftRpm : 0f));
-                    if (slot == PartSlot.Escape && s.hasTurbo)
+                    if (slot != PartSlot.Admissao && s.hasTurbo)
                         Fact(panel, "Turbina enche com", Percent(part != null && part.spoolFlowMult > 0f ? part.spoolFlowMult : 1f) + " do fluxo");
                     Fact(panel, "Potência", F0(summary.dyno.peakPowerCv) + " cv a " + Rpm(summary.dyno.peakPowerRpm));
                     break;
@@ -281,11 +282,11 @@ namespace RachaBrasil.Tuning
                         Gauge(panel, "Aceleração na largada", F(st.peakAccelG, 1) + " de " + F(s.oilControlG, 1) + " g",
                             Mathf.Max(0.01f, st.peakAccelG / Mathf.Max(0.1f, s.oilControlG)));
                     Fact(panel, "Chance de fundir", F(summary.breakdown.oilRisk * 100f, 1) + "% por puxada");
-                    break;
+                    goto case PartSlot.BombaOleo;
                 case PartSlot.BombaOleo:
                 {
-                    int stages = part != null ? part.oilPumpStages : 0;
-                    Fact(panel, "Bomba", stages > 0 ? "Externa de " + stages + (stages == 1 ? " estágio" : " estágios") : "Original, no motor");
+                    int stages = CarPhysicsCalculator.OilPumpStages(build);
+                    Fact(panel, "Bomba", stages > 1 ? "Externa de " + stages + " estágios" : stages == 1 ? "De alto volume" : "Original, no motor");
                     Fact(panel, "Estágios de retorno", CarPhysicsCalculator.ScavengeStages(build).ToString());
                     Fact(panel, "Segura até", s.oilPumpMaxRpm >= 99999f ? "Qualquer giro" : Rpm(s.oilPumpMaxRpm));
                     PartData sump = build.GetPart(PartSlot.Carter);
@@ -314,7 +315,7 @@ namespace RachaBrasil.Tuning
                     if (part == null || part.nitroShotCv <= 0f)
                     {
                         Fact(panel, "Nitro", "Sem kit");
-                        Fact(panel, "Categorias", "Só Slick (DTS/TTS) e pistas No Prep");
+                        Fact(panel, "Categorias", "Só Turbo A (DTA/TTA) e pistas No Prep");
                         break;
                     }
 
@@ -323,7 +324,7 @@ namespace RachaBrasil.Tuning
                     Fact(panel, "Abre", "Depois de " + F(s.nitroDelaySec, 1) + " s, acima de " + Rpm(s.nitroMinRpm));
                     Fact(panel, "Recarga", "R$ " + F0(part.nitroRefillBRL * build.tune.nitroShotPct / 100f) + " por puxada");
                     if (st != null) Fact(panel, "Aberto na puxada", F(st.nitroTime, 1) + " s");
-                    Fact(panel, "Categorias", "Só Slick (DTS/TTS) e pistas No Prep");
+                    Fact(panel, "Categorias", "Só Turbo A (DTA/TTA) e pistas No Prep");
                     break;
                 case PartSlot.AguaMetanol:
                     Fact(panel, "Injeção", part != null && part.waterMethKnockRelief > 0f ? "Água-metanol" : "Sem injeção");
@@ -440,10 +441,7 @@ namespace RachaBrasil.Tuning
         /// <summary>Quanto dos bicos e da bomba o motor pede na pior rotação, com a pressão do mapa.</summary>
         private static void FuelLoad(PartInsightPanel panel, CarBuild build, VehicleSpec s, bool injectors, bool pump)
         {
-            float duty = 0f;
-            for (float rpm = s.peakTorqueRpm; rpm <= s.revLimitRpm; rpm += 250f)
-                duty = Mathf.Max(duty, CarPhysicsCalculator.ReadEcu(s, rpm, CarPhysicsCalculator.SteadyBoostBar(s, rpm, 1f)).injectorDuty);
-            float demandCv = duty * s.fuelFlowCapCv;
+            float demandCv = FuelDemandCv(s);
             if (injectors)
             {
                 float cap = CarPhysicsCalculator.InjectorFlowCv(build);
@@ -455,6 +453,18 @@ namespace RachaBrasil.Tuning
                 float cap = CarPhysicsCalculator.FuelPumpCapacityCv(build);
                 Gauge(panel, "Uso da bomba", F0(demandCv) + " de " + F0(cap) + " cv", demandCv / Mathf.Max(1f, cap));
             }
+        }
+
+        /// <summary>
+        /// Combustível que o motor pede na pior rotação, com a pressão do mapa, em cv na gasolina (o que bicos
+        /// e bomba têm de entregar).
+        /// </summary>
+        public static float FuelDemandCv(VehicleSpec s)
+        {
+            float duty = 0f;
+            for (float rpm = s.peakTorqueRpm; rpm <= s.revLimitRpm; rpm += 250f)
+                duty = Mathf.Max(duty, CarPhysicsCalculator.ReadEcu(s, rpm, CarPhysicsCalculator.SteadyBoostBar(s, rpm, 1f)).injectorDuty);
+            return duty * s.fuelFlowCapCv;
         }
 
         private static void AssemblyNotes(PartInsightPanel panel, EngineAssembly a)

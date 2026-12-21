@@ -451,6 +451,8 @@ namespace RachaBrasil.Tests
         {
             CarBuild build = CarBuild.CreateStock(Db.GetCar(carId), Db);
             BuildPresets.Apply(Db, build, prep, eventClass);
+            // Turbina de 60 mm para cima não tem válvula interna: a mesma wastegate do rival (TestGarage.Preset).
+            if (CarPhysicsCalculator.WastegateCreepBar(build) > 0f) build.Install(Db.GetPart("wastegate_60"));
             BuildPresets.TuneLaunch(build, TestGarage.Velopark);
             if (BuildPresets.TuneTiming(build, TestGarage.Velopark)) BuildPresets.TuneLaunch(build, TestGarage.Velopark);
             return build;
@@ -463,11 +465,11 @@ namespace RachaBrasil.Tests
             // encomenda compensa): no turbo forte, um carro que ainda aproveita força.
             foreach (CarPrep prep in new[] { CarPrep.AspiradoForte, CarPrep.TurboForte, CarPrep.Bolido })
             {
-                EventClass eventClass = prep == CarPrep.Bolido ? EventClass.TurboSlick
-                    : prep == CarPrep.TurboForte ? EventClass.TurboRadial : EventClass.Aspirado;
+                EventClass eventClass = prep == CarPrep.Bolido ? EventClass.TurboA
+                    : prep == CarPrep.TurboForte ? EventClass.TurboB : EventClass.Aspirado;
                 string carId = prep == CarPrep.TurboForte ? "temprao_turbo" : Car;
                 CarBuild shelf = ShelfRival(carId, prep, eventClass);
-                CarBuild rival = BuildPresets.Create(Db, Db.GetCar(carId), prep, eventClass, TestGarage.Velopark);
+                CarBuild rival = TestGarage.Preset(Db.GetCar(carId), prep, eventClass, TestGarage.Velopark);
                 Assert.Greater(CountSpecialOrders(rival), 0, prep.ToString());
                 Assert.IsTrue(EngineAssembly.Of(rival).Feasible, prep.ToString());
                 for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
@@ -486,8 +488,8 @@ namespace RachaBrasil.Tests
         [Test]
         public void Rivals_PickTheSameMeasures_EveryTime()
         {
-            CarBuild a = BuildPresets.Create(Db, Db.GetCar(Car), CarPrep.Bolido, EventClass.TurboSlick, TestGarage.Velopark);
-            CarBuild b = BuildPresets.Create(Db, Db.GetCar(Car), CarPrep.Bolido, EventClass.TurboSlick, TestGarage.Velopark);
+            CarBuild a = BuildPresets.Create(Db, Db.GetCar(Car), CarPrep.Bolido, EventClass.TurboA, TestGarage.Velopark);
+            CarBuild b = BuildPresets.Create(Db, Db.GetCar(Car), CarPrep.Bolido, EventClass.TurboA, TestGarage.Velopark);
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
                 Assert.AreSame(a.GetPart((PartSlot)i), b.GetPart((PartSlot)i), ((PartSlot)i).ToString());
         }
@@ -495,8 +497,8 @@ namespace RachaBrasil.Tests
         [Test]
         public void WithoutATrack_AndInThePlayersShortcut_NothingIsOrdered()
         {
-            Assert.AreEqual(0, CountSpecialOrders(BuildPresets.Create(Db, Db.GetCar(Car), CarPrep.Bolido, EventClass.TurboSlick)));
-            Assert.AreEqual(0, CountSpecialOrders(ShelfRival(Car, CarPrep.Bolido, EventClass.TurboSlick)));
+            Assert.AreEqual(0, CountSpecialOrders(BuildPresets.Create(Db, Db.GetCar(Car), CarPrep.Bolido, EventClass.TurboA)));
+            Assert.AreEqual(0, CountSpecialOrders(ShelfRival(Car, CarPrep.Bolido, EventClass.TurboA)));
             Assert.AreEqual(0, CountSpecialOrders(BuildPresets.Create(Db, Db.GetCar(Car), CarPrep.Original, EventClass.Livre,
                 TestGarage.Velopark)));
         }

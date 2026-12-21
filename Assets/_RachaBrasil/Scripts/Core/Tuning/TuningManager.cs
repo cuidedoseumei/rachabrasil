@@ -188,11 +188,13 @@ namespace RachaBrasil.Tuning
     /// Com um <see cref="PlayerProfile"/> a oficina cobra, guarda a peça desmontada e exige dinheiro
     /// (Carreira). Sem perfil é o modo livre da Corrida Rápida e do Dinamômetro: tudo de graça.
     /// </summary>
-    public sealed class TuningManager
+    public sealed partial class TuningManager
     {
         private readonly GameDatabase database;
         private readonly PlayerProfile profile;
         private PerformanceSummary cached;
+        /// <summary>O carro de agora com a largada acertada para a pista de referência (base das prévias).</summary>
+        private PerformanceSummary launchTunedBefore;
         private bool issuesMerged;
         private List<BuildWarning> autoTuneIssues = new List<BuildWarning>();
         private int changeCount;
@@ -321,6 +323,7 @@ namespace RachaBrasil.Tuning
         private void Invalidate()
         {
             cached = null;
+            launchTunedBefore = null;
             changeCount++;
             Action handler = Changed;
             if (handler != null) handler();
@@ -356,6 +359,8 @@ namespace RachaBrasil.Tuning
             var parts = new List<PartData>();
             for (int i = 0; i < catalog.Count; i++)
             {
+                // Carburadores e conversão para injeção: só no carro carburado de fábrica.
+                if (!InductionRules.OfferedFor(catalog[i], Build.car)) continue;
                 parts.Add(catalog[i]);
                 for (int j = 0; j < specials.Count; j++)
                     if (specials[j].IsSizedTire && specials[j].BasePart == catalog[i]) parts.Add(specials[j]);
@@ -437,7 +442,27 @@ namespace RachaBrasil.Tuning
             copy.Install(part);
             CarPhysicsCalculator.RefreshDefaultEcuMap(copy, injectionInstalled);
             TuneLaunchIfNew(copy, hadTwoStep, hadLaunchBoost, hadSlipper);
-            return new BuildComparison { before = Summary, after = Evaluate(copy) };
+            return Compare(copy);
+        }
+
+        /// <summary>
+        /// Compara o carro de agora com a cópia modificada. Com pista de referência, os dois lados são medidos
+        /// com a largada acertada para ela (giro, pressão de largada, embreagem, calibragem): com a largada da
+        /// peça antiga, a peça que dá mais força só patinaria e pareceria mais lenta. Ponto, pressão e mapa
+        /// ficam como o jogador deixou.
+        /// </summary>
+        private BuildComparison Compare(CarBuild copy)
+        {
+            if (referenceTrack == null) return new BuildComparison { before = Summary, after = Evaluate(copy) };
+            if (launchTunedBefore == null)
+            {
+                CarBuild now = Build.Clone();
+                BuildPresets.TuneLaunch(now, referenceTrack, referenceDistance);
+                launchTunedBefore = Evaluate(now);
+            }
+
+            BuildPresets.TuneLaunch(copy, referenceTrack, referenceDistance);
+            return new BuildComparison { before = launchTunedBefore, after = Evaluate(copy) };
         }
 
         // ------------------------------------------------------------ montagem
@@ -455,9 +480,15 @@ namespace RachaBrasil.Tuning
         /// </summary>
         public bool CanFit(PartData part, out string reason)
         {
-            if (!Build.CanInstall(part, out reason)) return false;
-            if (part == Build.GetPart(part.slot)) return true;
-            List<AssemblyIssue> added = EngineAssembly.With(Build, part).NewProblems(EngineAssembly.Of(Build));
+            return Fits(Build, part, out reason);
+        }
+
+        /// <summary><see cref="CanFit"/> num carro qualquer (a cópia em que o kit é simulado).</summary>
+        private static bool Fits(CarBuild build, PartData part, out string reason)
+        {
+            if (!build.CanInstall(part, out reason)) return false;
+            if (part == build.GetPart(part.slot)) return true;
+            List<AssemblyIssue> added = EngineAssembly.With(build, part).NewProblems(EngineAssembly.Of(build));
             if (added.Count == 0) return true;
             reason = added[0].text;
             return false;
@@ -519,7 +550,7 @@ namespace RachaBrasil.Tuning
             CarBuild copy = Build.Clone();
             copy.RemoveTurbo();
             CarPhysicsCalculator.RefreshDefaultEcuMap(copy, false);
-            return new BuildComparison { before = Summary, after = Evaluate(copy) };
+            return Compare(copy);
         }
 
         /// <summary>"E se eu trocar o combustível?"</summary>
@@ -528,7 +559,7 @@ namespace RachaBrasil.Tuning
             CarBuild copy = Build.Clone();
             copy.fuel = fuel;
             CarPhysicsCalculator.RefreshDefaultEcuMap(copy, false);
-            return new BuildComparison { before = Summary, after = Evaluate(copy) };
+            return Compare(copy);
         }
 
         /// <summary>
