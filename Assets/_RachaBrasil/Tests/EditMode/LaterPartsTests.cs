@@ -51,9 +51,9 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void TheWorkshop_ShowsTheBodyworkGroup_WithReliefCageAndBallast()
+        public void TheWorkshop_ShowsTheBodyworkGroup_WithReliefBallastCageAndParachute()
         {
-            CollectionAssert.AreEquivalent(new[] { PartSlot.Alivio, PartSlot.Gaiola, PartSlot.Lastro },
+            CollectionAssert.AreEquivalent(new[] { PartSlot.Alivio, PartSlot.Gaiola, PartSlot.Lastro, PartSlot.Paraquedas },
                 PartGroup.Carroceria.Slots());
             foreach (PartSlot slot in NewSlots)
                 Assert.IsFalse(string.IsNullOrEmpty(slot.ToLabel()), slot.ToString());

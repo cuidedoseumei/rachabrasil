@@ -440,10 +440,7 @@ namespace RachaBrasil.Tuning
         /// <summary>Quanto dos bicos e da bomba o motor pede na pior rotação, com a pressão do mapa.</summary>
         private static void FuelLoad(PartInsightPanel panel, CarBuild build, VehicleSpec s, bool injectors, bool pump)
         {
-            float duty = 0f;
-            for (float rpm = s.peakTorqueRpm; rpm <= s.revLimitRpm; rpm += 250f)
-                duty = Mathf.Max(duty, CarPhysicsCalculator.ReadEcu(s, rpm, CarPhysicsCalculator.SteadyBoostBar(s, rpm, 1f)).injectorDuty);
-            float demandCv = duty * s.fuelFlowCapCv;
+            float demandCv = FuelDemandCv(s);
             if (injectors)
             {
                 float cap = CarPhysicsCalculator.InjectorFlowCv(build);
@@ -455,6 +452,18 @@ namespace RachaBrasil.Tuning
                 float cap = CarPhysicsCalculator.FuelPumpCapacityCv(build);
                 Gauge(panel, "Uso da bomba", F0(demandCv) + " de " + F0(cap) + " cv", demandCv / Mathf.Max(1f, cap));
             }
+        }
+
+        /// <summary>
+        /// Combustível que o motor pede na pior rotação, com a pressão do mapa, em cv na gasolina (o que bicos
+        /// e bomba têm de entregar).
+        /// </summary>
+        public static float FuelDemandCv(VehicleSpec s)
+        {
+            float duty = 0f;
+            for (float rpm = s.peakTorqueRpm; rpm <= s.revLimitRpm; rpm += 250f)
+                duty = Mathf.Max(duty, CarPhysicsCalculator.ReadEcu(s, rpm, CarPhysicsCalculator.SteadyBoostBar(s, rpm, 1f)).injectorDuty);
+            return duty * s.fuelFlowCapCv;
         }
 
         private static void AssemblyNotes(PartInsightPanel panel, EngineAssembly a)
