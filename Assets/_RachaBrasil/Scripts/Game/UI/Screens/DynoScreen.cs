@@ -275,9 +275,8 @@ namespace RachaBrasil.Game
             }
 
             Nitro01 = NitroLive ? Mathf.Clamp01(build.tune.nitroShotPct / 100f) : 0f;
-            // Junção com a frente do som: o SetDyno ganha o último parâmetro nitro01 — passar Nitro01 aqui
-            // (App.Sound.SetDyno(engineRpm, throttle, engineBoostBar, onLimiter, Nitro01)), com o mesmo som de nitro da pista.
-            App.Sound.SetDyno(engineRpm, throttle, engineBoostBar, onLimiter);
+            // O mesmo som de nitro da pista: sopro, estalos do solenoide e o motor mais cheio.
+            App.Sound.SetDyno(engineRpm, throttle, engineBoostBar, onLimiter, Nitro01);
         }
 
         /// <summary>Rolos acompanham o motor com o pé embaixo; com o pé fora vão parando pelo próprio peso.</summary>

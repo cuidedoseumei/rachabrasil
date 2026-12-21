@@ -161,6 +161,12 @@ namespace RachaBrasil.Game
                         Toast("PRESSÃO ACIMA DA SEGURA DO MIOLO (" + Seconds(session.Player.spec.safeBoostBar, 2) + " bar)",
                             new Color(1f, 0.6f, 0.15f), 3f);
                     break;
+                case RaceEventType.NitroOverSafe:
+                    // O nitro conta como pressão: a dose (mais a turbina) passa do que o miolo aguenta.
+                    if (mine)
+                        Toast("NITRO ACIMA DA PRESSÃO SEGURA DO MIOLO (" + Seconds(raceEvent.value / 100f, 2) + " de " +
+                              Seconds(session.Player.spec.safeBoostBar, 2) + " bar)", new Color(1f, 0.6f, 0.15f), 3f);
+                    break;
                 case RaceEventType.LiftedToSave:
                     if (mine) Toast("Tirou o pé: carro salvo, puxada perdida", Color.white, 2.5f);
                     break;
@@ -594,8 +600,6 @@ namespace RachaBrasil.Game
             if (shiftLight && session.Phase == RacePhase.Running && !session.Setup.autoShift && blink)
                 Title(new Rect(right.x - 20f, right.y - (tach != null ? 52f : 96f), right.width + 40f, 46f), "TROCA!", 38, UiTheme.Blue, TextAnchor.MiddleCenter);
             // Aviso curto na hora em que o nitro abre, em cima do conta-giros.
-            // (Lugar do aviso de "nitro acima da pressão segura do miolo", quando a física criar o evento:
-            // ele entra em OnRaceEvent como o LaunchBoostOverSafe do turbo.)
             float flashLeft = nitroFlashUntil - Time.unscaledTime;
             if (flashLeft > 0f && session.Phase == RacePhase.Running)
             {
