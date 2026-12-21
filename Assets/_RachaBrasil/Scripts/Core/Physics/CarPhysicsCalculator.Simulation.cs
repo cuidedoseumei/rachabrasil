@@ -241,13 +241,13 @@ namespace RachaBrasil.Physics
 
             float accel;
             float newWheelSpeed;
-            float contactForce01 = 0f;
+            float slipContactForceN = 0f;
             if (spinning)
             {
                 // Patinando: atrito cinético < estático, e piora quanto maior o escorregamento.
                 float slipRatio = (st.wheelSpeedMs - speed) / (speed + PhysicsConstants.SlipReferenceSpeedMs);
                 float tractionForce = tractionLimit * SpinGripFactor(s, slipRatio);
-                contactForce01 = tractionForce;
+                slipContactForceN = tractionForce;
                 accel = (tractionForce - resistance) / carMass;
 
                 // O que sobra de força acelera a roda e o motor: o giro dispara rumo ao corte.
@@ -288,7 +288,7 @@ namespace RachaBrasil.Physics
             st.slip = (newWheelSpeed - newSpeed) / (newSpeed + PhysicsConstants.SlipReferenceSpeedMs);
             st.wheelSpinning = st.slip > OptimalSlip(s) + PhysicsConstants.SpinCountMargin;
             // O que o pneu esfrega no chão vira calor: força no contato × velocidade de escorregamento.
-            float slipPowerKw = contactForce01 * Mathf.Max(0f, newWheelSpeed - newSpeed) / 1000f;
+            float slipPowerKw = slipContactForceN * Mathf.Max(0f, newWheelSpeed - newSpeed) / 1000f;
             st.tireTemp01 = UpdateRunningTireTemp(s, st.tireTemp01, slipPowerKw, dt);
 
             float newDistance = st.distanceM + (speed + newSpeed) * 0.5f * dt;
