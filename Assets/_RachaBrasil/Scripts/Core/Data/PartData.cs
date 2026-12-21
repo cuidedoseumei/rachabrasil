@@ -24,6 +24,16 @@ namespace RachaBrasil.Data
         [Tooltip("0 = original de fábrica; quanto maior, mais preparada.")]
         public int tier;
 
+        [Tooltip("Selo de estágio na loja (Rua, Forte, Pista, Competição, Pro). Original = vem da tabela " +
+                 "PartStages (por ID) ou da regra de reserva pelo tier. Leia por Stage.")]
+        public PartStage stage;
+
+        /// <summary>Selo de estágio desta peça (<see cref="PartStages.Of"/>).</summary>
+        public PartStage Stage
+        {
+            get { return PartStages.Of(this); }
+        }
+
         [Header("Economia e durabilidade")]
         [Tooltip("Preço base (R$). O preço final é multiplicado pelo fator do carro.")]
         public int basePriceBRL;

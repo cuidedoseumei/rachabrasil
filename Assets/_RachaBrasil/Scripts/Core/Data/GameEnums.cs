@@ -114,18 +114,32 @@ namespace RachaBrasil.Data
         ColetorEscape = 39
     }
 
-    /// <summary>Grupos de componentes, como a oficina mostra.</summary>
+    /// <summary>
+    /// Grupos de componentes, como a oficina mostra (dez, na ordem da oficina). Só a tela usa: o save
+    /// guarda o ID da peça, então a ordem e os números podem mudar.
+    /// </summary>
     public enum PartGroup
     {
+        /// <summary>Resistência do motor: pistões, bielas, virabrequim, bloco, junta e prisioneiros.</summary>
         Motor = 0,
+        /// <summary>Cabeçote, comando e molas.</summary>
         Cabecote = 1,
-        Alimentacao = 2,
-        AdmissaoEscape = 3,
-        Turbo = 4,
-        Transmissao = 5,
-        Chassi = 6,
-        /// <summary>Alívio de peso, gaiola e lastro.</summary>
-        Carroceria = 7
+        /// <summary>Lubrificação (cárter e bomba de óleo), polias e volante.</summary>
+        Lubrificacao = 2,
+        /// <summary>Módulo, bicos, bomba de combustível e ignição.</summary>
+        Alimentacao = 3,
+        /// <summary>Admissão, coletor de escape e escapamento.</summary>
+        AdmissaoEscape = 4,
+        /// <summary>Turbina, wastegate, intercooler e blow-off.</summary>
+        Turbo = 5,
+        /// <summary>Nitro e água-metanol.</summary>
+        Nitro = 6,
+        /// <summary>Câmbio, conversor, embreagem, cardã, diferencial e semieixos.</summary>
+        Transmissao = 7,
+        /// <summary>Suspensão e pneus: suspensão, amortecedores, barras, rodas e pneus.</summary>
+        Chassi = 8,
+        /// <summary>Carroceria e segurança: alívio, lastro, gaiola e paraquedas.</summary>
+        Carroceria = 9
     }
 
     /// <summary>Composto do pneu de tração.</summary>
@@ -206,9 +220,18 @@ namespace RachaBrasil.Data
     public static class GameEnumExtensions
     {
         public const int PartSlotCount = 40;
-        public const int PartGroupCount = 8;
+        public const int PartGroupCount = 10;
 
-        /// <summary>Grupo da oficina a que o componente pertence.</summary>
+        /// <summary>
+        /// Lugar do coletor de escape (componente que vem depois, separado do escapamento). Enquanto o enum
+        /// não tiver esse número, ele não aparece na oficina; quando tiver, já cai em "Admissão e escape".
+        /// </summary>
+        private const PartSlot ColetorEscapeSlot = PartSlot.ColetorEscape;
+
+        /// <summary>
+        /// Grupo da oficina a que o componente pertence. Componente que esta lista ainda não conhece cai
+        /// em "Carroceria e segurança" (aparece no fim da oficina em vez de sumir).
+        /// </summary>
         public static PartGroup Group(this PartSlot slot)
         {
             switch (slot)
@@ -217,25 +240,24 @@ namespace RachaBrasil.Data
                 case PartSlot.Bielas:
                 case PartSlot.Virabrequim:
                 case PartSlot.Bloco:
-                case PartSlot.Volante:
-                case PartSlot.Polias:
-                case PartSlot.Carter:
-                case PartSlot.BombaOleo:
+                case PartSlot.Junta:
                     return PartGroup.Motor;
                 case PartSlot.Cabecote:
                 case PartSlot.Comando:
                 case PartSlot.Molas:
-                case PartSlot.Junta:
                     return PartGroup.Cabecote;
+                case PartSlot.Carter:
+                case PartSlot.BombaOleo:
+                case PartSlot.Polias:
+                case PartSlot.Volante:
+                    return PartGroup.Lubrificacao;
                 case PartSlot.Modulo:
                 case PartSlot.Bicos:
                 case PartSlot.Bomba:
                 case PartSlot.Ignicao:
-                case PartSlot.Nitro:
-                case PartSlot.AguaMetanol:
                     return PartGroup.Alimentacao;
                 case PartSlot.Admissao:
-                case PartSlot.ColetorEscape:
+                case ColetorEscapeSlot:
                 case PartSlot.Escape:
                     return PartGroup.AdmissaoEscape;
                 case PartSlot.Turbina:
@@ -243,46 +265,85 @@ namespace RachaBrasil.Data
                 case PartSlot.Intercooler:
                 case PartSlot.BlowOff:
                     return PartGroup.Turbo;
+                case PartSlot.Nitro:
+                case PartSlot.AguaMetanol:
+                    return PartGroup.Nitro;
                 case PartSlot.Cambio:
                 case PartSlot.Embreagem:
                 case PartSlot.Diferencial:
                 case PartSlot.Conversor:
                 case PartSlot.Cardan:
                     return PartGroup.Transmissao;
-                case PartSlot.Alivio:
-                case PartSlot.Gaiola:
-                case PartSlot.Lastro:
-                    return PartGroup.Carroceria;
-                default:
+                case PartSlot.Suspensao:
+                case PartSlot.Amortecedores:
+                case PartSlot.BarrasTracao:
+                case PartSlot.Rodas:
+                case PartSlot.Pneus:
+                case PartSlot.PneusDianteiros:
                     return PartGroup.Chassi;
+                default:
+                    return PartGroup.Carroceria;
             }
         }
 
         /// <summary>
-        /// Ordem dos componentes na oficina (a do enum, com os acrescentados depois ao lado dos parentes:
-        /// o conversor junto do câmbio, os pneus da frente junto dos de tração).
+        /// Ordem dos componentes na oficina, grupo por grupo. Um número que o enum ainda não tem (o coletor de
+        /// escape) é pulado; um componente do enum que não está aqui entra no fim do grupo dele.
         /// </summary>
         private static readonly PartSlot[] WorkshopOrder =
         {
-            PartSlot.Pistoes, PartSlot.Bielas, PartSlot.Virabrequim, PartSlot.Bloco, PartSlot.Volante, PartSlot.Carter,
-            PartSlot.Polias,
-            PartSlot.Cabecote, PartSlot.Comando, PartSlot.Molas, PartSlot.Junta,
-            PartSlot.Modulo, PartSlot.Bicos, PartSlot.Bomba, PartSlot.Ignicao, PartSlot.Nitro, PartSlot.AguaMetanol,
-            PartSlot.Admissao, PartSlot.ColetorEscape, PartSlot.Escape,
+            PartSlot.Pistoes, PartSlot.Bielas, PartSlot.Virabrequim, PartSlot.Bloco, PartSlot.Junta,
+            PartSlot.Cabecote, PartSlot.Comando, PartSlot.Molas,
+            PartSlot.Carter, PartSlot.Polias, PartSlot.Volante,
+            PartSlot.Modulo, PartSlot.Bicos, PartSlot.Bomba, PartSlot.Ignicao,
+            PartSlot.Admissao, ColetorEscapeSlot, PartSlot.Escape,
             PartSlot.Turbina, PartSlot.Wastegate, PartSlot.Intercooler, PartSlot.BlowOff,
+            PartSlot.Nitro, PartSlot.AguaMetanol,
             PartSlot.Cambio, PartSlot.Conversor, PartSlot.Embreagem, PartSlot.Cardan, PartSlot.Diferencial,
             PartSlot.Suspensao, PartSlot.Amortecedores, PartSlot.BarrasTracao, PartSlot.Rodas, PartSlot.Pneus,
-            PartSlot.PneusDianteiros, PartSlot.Paraquedas,
-            PartSlot.Alivio, PartSlot.Gaiola, PartSlot.Lastro
+            PartSlot.PneusDianteiros,
+            PartSlot.Alivio, PartSlot.Lastro, PartSlot.Gaiola, PartSlot.Paraquedas
         };
 
-        /// <summary>Componentes de um grupo, na ordem da oficina.</summary>
+        /// <summary>Componentes que existem só para o save antigo e não aparecem na oficina.</summary>
+        public static bool IsHiddenInWorkshop(this PartSlot slot)
+        {
+            return slot == PartSlot.BombaOleo;
+        }
+
+        private static PartSlot[][] slotsByGroup;
+
+        /// <summary>Componentes de um grupo, na ordem da oficina (sempre pelo menos um).</summary>
         public static PartSlot[] Slots(this PartGroup group)
         {
-            var list = new System.Collections.Generic.List<PartSlot>();
+            if (slotsByGroup == null) slotsByGroup = BuildSlotsByGroup();
+            int index = (int)group;
+            return index >= 0 && index < slotsByGroup.Length ? slotsByGroup[index] : new PartSlot[0];
+        }
+
+        private static PartSlot[][] BuildSlotsByGroup()
+        {
+            var lists = new System.Collections.Generic.List<PartSlot>[PartGroupCount];
+            for (int g = 0; g < PartGroupCount; g++) lists[g] = new System.Collections.Generic.List<PartSlot>();
             for (int i = 0; i < WorkshopOrder.Length; i++)
-                if (WorkshopOrder[i].Group() == group) list.Add(WorkshopOrder[i]);
-            return list.ToArray();
+            {
+                PartSlot slot = WorkshopOrder[i];
+                if (!Enum.IsDefined(typeof(PartSlot), slot) || lists[(int)slot.Group()].Contains(slot)) continue;
+                lists[(int)slot.Group()].Add(slot);
+            }
+
+            // Componente novo que a ordem ainda não lista: entra no fim do grupo dele.
+            foreach (PartSlot slot in (PartSlot[])Enum.GetValues(typeof(PartSlot)))
+            {
+                if (slot.IsHiddenInWorkshop()) continue;
+                int g = (int)slot.Group();
+                if (g < 0 || g >= PartGroupCount || lists[g].Contains(slot)) continue;
+                lists[g].Add(slot);
+            }
+
+            var result = new PartSlot[PartGroupCount][];
+            for (int g = 0; g < PartGroupCount; g++) result[g] = lists[g].ToArray();
+            return result;
         }
 
         public static string ToLabel(this PartGroup group)
@@ -290,13 +351,33 @@ namespace RachaBrasil.Data
             switch (group)
             {
                 case PartGroup.Motor: return "Motor";
-                case PartGroup.Cabecote: return "Cabeçote";
-                case PartGroup.Alimentacao: return "Alimentação";
+                case PartGroup.Cabecote: return "Cabeçote e comando";
+                case PartGroup.Lubrificacao: return "Lubrificação e acessórios";
+                case PartGroup.Alimentacao: return "Alimentação e ignição";
                 case PartGroup.AdmissaoEscape: return "Admissão e escape";
                 case PartGroup.Turbo: return "Turbo";
+                case PartGroup.Nitro: return "Nitro e água-metanol";
                 case PartGroup.Transmissao: return "Transmissão";
-                case PartGroup.Carroceria: return "Carroceria";
-                default: return "Chassi";
+                case PartGroup.Chassi: return "Suspensão e pneus";
+                default: return "Carroceria e segurança";
+            }
+        }
+
+        /// <summary>Nome curto do grupo, para as listas de condição (uma linha estreita por grupo).</summary>
+        public static string ShortLabel(this PartGroup group)
+        {
+            switch (group)
+            {
+                case PartGroup.Motor: return "Motor";
+                case PartGroup.Cabecote: return "Cabeçote";
+                case PartGroup.Lubrificacao: return "Lubrificação";
+                case PartGroup.Alimentacao: return "Alimentação";
+                case PartGroup.AdmissaoEscape: return "Admissão/escape";
+                case PartGroup.Turbo: return "Turbo";
+                case PartGroup.Nitro: return "Nitro";
+                case PartGroup.Transmissao: return "Transmissão";
+                case PartGroup.Chassi: return "Suspensão";
+                default: return "Carroceria";
             }
         }
 

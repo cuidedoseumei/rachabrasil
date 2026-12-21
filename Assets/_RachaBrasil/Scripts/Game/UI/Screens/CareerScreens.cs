@@ -133,7 +133,7 @@ namespace RachaBrasil.Game
                     UiWidgets.SeverityColor(worst.severity), TextAnchor.UpperLeft, false);
 
             Ui.Label(new Rect(wearRect.x, wearRect.y, wearRect.width, 22f), "ESTADO DAS PEÇAS", 12, UiTheme.Yellow);
-            // Sete grupos de peças: as linhas encolhem se o painel for baixo, para a linha da revisão caber.
+            // Dez grupos de peças: as linhas encolhem se o painel for baixo, para a linha da revisão caber.
             float rowHeight = Mathf.Clamp((wearRect.height - 26f - 26f) / GameEnumExtensions.PartGroupCount, 16f, 27f);
             float used = UiWidgets.ConditionBars(Ui, new Rect(wearRect.x, wearRect.y + 26f, wearRect.width, rowHeight * GameEnumExtensions.PartGroupCount), build, rowHeight);
             int repair = build.GetTotalRepairCost();
@@ -1009,7 +1009,7 @@ namespace RachaBrasil.Game
             if (failureText != null) noticesHeight += Ui.TextHeight(failureText, 14, inner.width - 16f) + 18f;
             if (repairText != null) noticesHeight += Ui.TextHeight(repairText, 14, inner.width - 16f) + 18f;
             int groups = GameEnumExtensions.PartGroupCount;
-            float rowHeight = Mathf.Clamp((inner.height - buttonHeight - 16f - noticesHeight) / groups, 26f, 46f);
+            float rowHeight = Mathf.Clamp((inner.height - buttonHeight - 16f - noticesHeight) / groups, 22f, 46f);
             int labelSize = rowHeight >= 34f ? 16 : 14;
             // Um grupo por linha (motor, cabeçote...), mostrando o componente mais gasto dele.
             for (int i = 0; i < groups; i++)
@@ -1017,7 +1017,7 @@ namespace RachaBrasil.Game
                 var partGroup = (PartGroup)i;
                 float before = UiWidgets.GroupCondition(partGroup, s => outcome.conditionBefore[(int)s]);
                 float after = UiWidgets.GroupCondition(partGroup, s => outcome.conditionAfter[(int)s]);
-                Ui.Label(new Rect(inner.x, y, inner.width * 0.34f, rowHeight), partGroup.ToLabel(), labelSize, UiTheme.TextDim,
+                Ui.Label(new Rect(inner.x, y, inner.width * 0.34f, rowHeight), partGroup.ShortLabel(), labelSize, UiTheme.TextDim,
                     TextAnchor.MiddleLeft, false);
                 float barHeight = rowHeight >= 34f ? 14f : 10f;
                 var bar = new Rect(inner.x + inner.width * 0.34f, y + (rowHeight - barHeight) * 0.5f, inner.width * 0.36f, barHeight);

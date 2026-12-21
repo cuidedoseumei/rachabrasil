@@ -188,7 +188,7 @@ namespace RachaBrasil.Tuning
     /// Com um <see cref="PlayerProfile"/> a oficina cobra, guarda a peça desmontada e exige dinheiro
     /// (Carreira). Sem perfil é o modo livre da Corrida Rápida e do Dinamômetro: tudo de graça.
     /// </summary>
-    public sealed class TuningManager
+    public sealed partial class TuningManager
     {
         private readonly GameDatabase database;
         private readonly PlayerProfile profile;
@@ -480,9 +480,15 @@ namespace RachaBrasil.Tuning
         /// </summary>
         public bool CanFit(PartData part, out string reason)
         {
-            if (!Build.CanInstall(part, out reason)) return false;
-            if (part == Build.GetPart(part.slot)) return true;
-            List<AssemblyIssue> added = EngineAssembly.With(Build, part).NewProblems(EngineAssembly.Of(Build));
+            return Fits(Build, part, out reason);
+        }
+
+        /// <summary><see cref="CanFit"/> num carro qualquer (a cópia em que o kit é simulado).</summary>
+        private static bool Fits(CarBuild build, PartData part, out string reason)
+        {
+            if (!build.CanInstall(part, out reason)) return false;
+            if (part == build.GetPart(part.slot)) return true;
+            List<AssemblyIssue> added = EngineAssembly.With(build, part).NewProblems(EngineAssembly.Of(build));
             if (added.Count == 0) return true;
             reason = added[0].text;
             return false;
