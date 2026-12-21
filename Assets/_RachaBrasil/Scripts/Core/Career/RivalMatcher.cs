@@ -81,7 +81,7 @@ namespace RachaBrasil.Career
         }
 
         private static readonly CarPrep[] AllPreps =
-            { CarPrep.Original, CarPrep.Mexido, CarPrep.AspiradoForte, CarPrep.TurboDeRua, CarPrep.TurboForte, CarPrep.Bolido };
+            { CarPrep.Original, CarPrep.Mexido, CarPrep.AspiradoForte, CarPrep.TurboDeRua, CarPrep.TurboForte, CarPrep.TurboDePista, CarPrep.Bolido };
 
         /// <summary>
         /// Tempo previsto (piloto perfeito, sem quebra) do carro na pista. Negativo se não completa.

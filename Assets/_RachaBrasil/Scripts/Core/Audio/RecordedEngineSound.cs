@@ -35,6 +35,7 @@ namespace RachaBrasil.Audio
             PartData module = build.GetPart(PartSlot.Modulo);
             if (IsPrepared(build.GetPart(PartSlot.Cabecote)) || IsPrepared(build.GetPart(PartSlot.Comando)) ||
                 IsPrepared(build.GetPart(PartSlot.Admissao)) || IsPrepared(build.GetPart(PartSlot.Escape)) ||
+                IsPrepared(build.GetPart(PartSlot.ColetorEscape)) ||
                 (module != null && module.isProgrammable) || IsPrepared(build.GetPart(PartSlot.Turbina)))
                 return EngineSoundVariant.Esportivo;
             return EngineSoundVariant.Original;

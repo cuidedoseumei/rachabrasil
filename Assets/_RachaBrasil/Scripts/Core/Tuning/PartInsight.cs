@@ -163,10 +163,11 @@ namespace RachaBrasil.Tuning
                     FuelLoad(panel, build, s, false, true);
                     break;
                 case PartSlot.Admissao:
+                case PartSlot.ColetorEscape:
                 case PartSlot.Escape:
                     Fact(panel, "Fluxo", Percent(part != null ? part.airflowMult : 1f));
                     Fact(panel, "Faixa de potência", SignedRpm(part != null ? part.powerbandShiftRpm : 0f));
-                    if (slot == PartSlot.Escape && s.hasTurbo)
+                    if (slot != PartSlot.Admissao && s.hasTurbo)
                         Fact(panel, "Turbina enche com", Percent(part != null && part.spoolFlowMult > 0f ? part.spoolFlowMult : 1f) + " do fluxo");
                     Fact(panel, "Potência", F0(summary.dyno.peakPowerCv) + " cv a " + Rpm(summary.dyno.peakPowerRpm));
                     break;

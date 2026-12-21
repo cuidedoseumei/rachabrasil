@@ -362,6 +362,7 @@ namespace RachaBrasil.Physics
             Wear(wear, baseWear, PartSlot.Bicos, corrosion);
             Wear(wear, baseWear, PartSlot.Bomba, corrosion);
             Wear(wear, baseWear, PartSlot.Admissao, 1f);
+            Wear(wear, baseWear, PartSlot.ColetorEscape, sqrtFuel);
             Wear(wear, baseWear, PartSlot.Escape, sqrtFuel);
 
             // ---- transmissão

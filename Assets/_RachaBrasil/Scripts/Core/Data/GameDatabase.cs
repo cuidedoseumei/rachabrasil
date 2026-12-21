@@ -225,11 +225,28 @@ namespace RachaBrasil.Data
         /// </summary>
         public List<PartData> GetPartOrLegacy(string id)
         {
+            return GetPartOrLegacy(id, null);
+        }
+
+        /// <summary>
+        /// Como <see cref="GetPartOrLegacy(string)"/>, e o pneu antigo que saiu (<see cref="StarterCatalog.LegacyTires"/>)
+        /// vira o que ficou no lugar na largura equivalente neste carro (<paramref name="car"/> nulo: na medida do ID,
+        /// ou o pneu do catálogo).
+        /// </summary>
+        public List<PartData> GetPartOrLegacy(string id, CarData car)
+        {
             var result = new List<PartData>();
             PartData part = GetPart(id);
             if (part != null)
             {
                 result.Add(part);
+                return result;
+            }
+
+            PartData tire = GetLegacyTire(id, car);
+            if (tire != null)
+            {
+                result.Add(tire);
                 return result;
             }
 
@@ -244,6 +261,31 @@ namespace RachaBrasil.Data
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// O pneu que substitui um pneu que saiu da loja ("pneu_radial_largo", "pneu_slick_estreito~w:235"): o
+        /// composto que ficou, na medida do ID ou, sem ela, na largura em que o antigo vinha neste carro. Null se o
+        /// ID não é de um pneu antigo.
+        /// </summary>
+        public PartData GetLegacyTire(string id, CarData car)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            string baseId;
+            float width;
+            if (!TireSizes.TryParseId(id, out baseId, out width))
+            {
+                baseId = id;
+                width = 0f;
+            }
+
+            KeyValuePair<string, float> legacy;
+            if (!StarterCatalog.LegacyTires.TryGetValue(baseId, out legacy)) return null;
+            PartData now = GetPart(legacy.Key);
+            if (now == null) return null;
+            if (width <= 0f) width = TireSizes.WidthAtFraction(car, now, legacy.Value);
+            if (width <= 0f) return now;
+            return GetTireSize(now, width) ?? now;
         }
 
         /// <summary>Reconstrói os índices por ID (chame após alterar as listas em runtime).</summary>

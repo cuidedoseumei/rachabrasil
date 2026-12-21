@@ -75,12 +75,17 @@ namespace RachaBrasil.Save
             bool hasParachute = false;
             if (saved.parts != null)
             {
+                // Carro carburado de save antigo com bicos ou injeção programável: a conversão para injeção vem
+                // junto (antes ela não existia e a loja vendia a injeção direto).
+                if (car.carbureted && NeedsConversion(saved, database, car))
+                    build.Install(database.GetPart(InductionRules.ConversionId));
+
                 for (int i = 0; i < saved.parts.Count; i++)
                 {
                     // O ID diz o componente (o número do slot mudou quando as peças foram divididas).
                     // Peça antiga ("miolo_forjado"...) vira as peças por componente que a substituem.
                     SavedPart savedPart = saved.parts[i];
-                    List<PartData> found = database.GetPartOrLegacy(savedPart.partId);
+                    List<PartData> found = database.GetPartOrLegacy(savedPart.partId, car);
                     if (found.Count == 0)
                     {
                         Warn(warnings, "Peça desconhecida no save (" + savedPart.partId + "): voltou para a original.");
@@ -132,6 +137,24 @@ namespace RachaBrasil.Save
             }
             TuningRules.ClampTune(build);
             return build;
+        }
+
+        /// <summary>
+        /// O save tem peça que pede motor injetado? Então a conversão entra antes de tudo: o módulo e os bicos vêm
+        /// antes da admissão na ordem dos componentes, e a admissão salva (a conversão ou uma de injeção) toma o
+        /// lugar dela depois.
+        /// </summary>
+        private static bool NeedsConversion(SavedCar saved, GameDatabase database, CarData car)
+        {
+            for (int i = 0; i < saved.parts.Count; i++)
+            {
+                if (saved.parts[i] == null) continue;
+                List<PartData> found = database.GetPartOrLegacy(saved.parts[i].partId, car);
+                for (int j = 0; j < found.Count; j++)
+                    if (InductionRules.NeedsInjection(found[j])) return true;
+            }
+
+            return false;
         }
 
         // --------------------------------------------------------------- carreira
@@ -204,8 +227,9 @@ namespace RachaBrasil.Save
                 for (int i = 0; i < saved.storedParts.Count; i++)
                 {
                     SavedStoredPart stored = saved.storedParts[i];
-                    if (profile.FindCar(stored.carInstanceId) == null) continue;
-                    List<PartData> found = database.GetPartOrLegacy(stored.partId);
+                    CarBuild owner = profile.FindCar(stored.carInstanceId);
+                    if (owner == null) continue;
+                    List<PartData> found = database.GetPartOrLegacy(stored.partId, owner.car);
                     for (int j = 0; j < found.Count; j++)
                     {
                         // Peça antiga guardada: só as que não são originais (a original já vem com o carro).
@@ -259,24 +283,40 @@ namespace RachaBrasil.Save
                     CarBuild build = savedCar != null ? profile.FindCar(savedCar.instanceId) : null;
                     if (build == null || savedCar.parts == null) continue;
                     float mult = build.car.partsCostMultiplier;
-                    // Por componente: o que as peças antigas dele valiam contra o que vale a que ficou.
+                    // Por componente: o que as peças antigas dele valiam contra o que vale a que ficou. A peça antiga
+                    // que virou duas (o coletor com escape 3", que virou coletor e escapamento) conta as duas.
                     var before = new Dictionary<PartSlot, int>();
+                    var alsoSlots = new Dictionary<PartSlot, List<PartSlot>>();
                     for (int k = 0; k < savedCar.parts.Count; k++)
                     {
                         int old;
                         string id = savedCar.parts[k].partId;
-                        if (id == null || !StarterCatalog.RevisedPrices.TryGetValue(id, out old)) continue;
-                        List<PartData> now = database.GetPartOrLegacy(id);
+                        if (!TryRevisedPrice(id, out old)) continue;
+                        List<PartData> now = database.GetPartOrLegacy(id, build.car);
                         if (now.Count == 0) continue;
                         int sum;
                         before.TryGetValue(now[0].slot, out sum);
                         before[now[0].slot] = sum + Mathf.RoundToInt(old * mult / 10f) * 10;
+                        for (int j = 1; j < now.Count; j++)
+                        {
+                            List<PartSlot> extra;
+                            if (!alsoSlots.TryGetValue(now[0].slot, out extra)) alsoSlots[now[0].slot] = extra = new List<PartSlot>();
+                            if (now[j].slot != now[0].slot && !extra.Contains(now[j].slot)) extra.Add(now[j].slot);
+                        }
                     }
 
                     foreach (KeyValuePair<PartSlot, int> entry in before)
                     {
                         PartData part = build.GetPart(entry.Key);
-                        total += Mathf.Max(0, entry.Value - (part != null ? part.GetPrice(build.car) : 0));
+                        int after = part != null ? part.GetPrice(build.car) : 0;
+                        List<PartSlot> extra;
+                        if (alsoSlots.TryGetValue(entry.Key, out extra))
+                            for (int j = 0; j < extra.Count; j++)
+                            {
+                                PartData other = build.GetPart(extra[j]);
+                                if (other != null) after += other.GetPrice(build.car);
+                            }
+                        total += Mathf.Max(0, entry.Value - after);
                     }
                 }
             }
@@ -288,15 +328,26 @@ namespace RachaBrasil.Save
                     int old;
                     SavedStoredPart stored = saved.storedParts[i];
                     CarBuild build = stored != null ? profile.FindCar(stored.carInstanceId) : null;
-                    if (build == null || stored.partId == null || !StarterCatalog.RevisedPrices.TryGetValue(stored.partId, out old)) continue;
+                    if (build == null || !TryRevisedPrice(stored.partId, out old)) continue;
                     int after = 0;
-                    List<PartData> now = database.GetPartOrLegacy(stored.partId);
+                    List<PartData> now = database.GetPartOrLegacy(stored.partId, build.car);
                     for (int j = 0; j < now.Count; j++) after += now[j].GetPrice(build.car);
                     total += Mathf.Max(0, Mathf.RoundToInt(old * build.car.partsCostMultiplier / 10f) * 10 - after);
                 }
             }
 
             return total;
+        }
+
+        /// <summary>Preço antigo da peça revista; o pneu numa largura ("pneu_radial_largo~w:225") vale o da base.</summary>
+        private static bool TryRevisedPrice(string id, out int old)
+        {
+            old = 0;
+            if (id == null) return false;
+            if (StarterCatalog.RevisedPrices.TryGetValue(id, out old)) return true;
+            string baseId;
+            float width;
+            return TireSizes.TryParseId(id, out baseId, out width) && StarterCatalog.RevisedPrices.TryGetValue(baseId, out old);
         }
 
         private static void Warn(List<string> warnings, string message)

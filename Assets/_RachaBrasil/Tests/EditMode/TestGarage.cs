@@ -45,10 +45,17 @@ namespace RachaBrasil.Tests
         /// </summary>
         public static bool InstallAll(CarBuild build, string partId)
         {
-            List<PartData> parts = Database.GetPartOrLegacy(partId);
+            List<PartData> parts = Database.GetPartOrLegacy(partId, build.car);
             if (parts.Count == 0) throw new ArgumentException("Peça inexistente: " + partId);
             foreach (PartData part in parts)
+            {
+                // Carro carburado de fábrica: bicos e injeção pedem a conversão antes, como no save antigo.
+                if (build.car.carbureted && InductionRules.NeedsInjection(part) &&
+                    !InductionRules.IsInjected(build.car, build.GetPart(PartSlot.Admissao)))
+                    build.Install(Database.GetPart(InductionRules.ConversionId));
                 if (!build.Install(part)) throw new InvalidOperationException("Não foi possível instalar: " + part.id);
+            }
+
             return true;
         }
 

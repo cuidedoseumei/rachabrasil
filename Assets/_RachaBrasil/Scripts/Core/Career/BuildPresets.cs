@@ -18,8 +18,13 @@ namespace RachaBrasil.Career
         TurboDeRua = 3,
         /// <summary>Turbo com pressão alta, cabeçote e câmbio preparados.</summary>
         TurboForte = 4,
+        /// <summary>
+        /// Entre o turbo forte e o bólido: drag radial (ou slick), 2,3 a 2,4 bar, turbina de 60 a 68 mm, miolo de
+        /// competição e metanol.
+        /// </summary>
+        TurboDePista = 5,
         /// <summary>Tudo no máximo: slick, metanol, turbina grande.</summary>
-        Bolido = 5
+        Bolido = 6
     }
 
     /// <summary>Classe de um evento. A categoria oficial (DA, TA, DTR...) sai dela mais a tração do carro.</summary>
@@ -44,6 +49,7 @@ namespace RachaBrasil.Career
                 case CarPrep.AspiradoForte: return "Aspirado forte";
                 case CarPrep.TurboDeRua: return "Turbo de rua";
                 case CarPrep.TurboForte: return "Turbo forte";
+                case CarPrep.TurboDePista: return "Turbo de pista";
                 case CarPrep.Bolido: return "Bólido";
                 default: return "Original";
             }
@@ -253,6 +259,8 @@ namespace RachaBrasil.Career
             float liters = car.engine.DisplacementLiters;
             float boost = 0f;
             float timing = 0f;
+            // Carro carburado: quem passa do mexido converte para injeção antes do módulo e dos bicos.
+            if (car.carbureted && prep >= CarPrep.AspiradoForte) Install(database, build, InductionRules.ConversionId);
 
             switch (prep)
             {
@@ -265,7 +273,7 @@ namespace RachaBrasil.Career
                     Install(database, build, PortedHead);
                     Install(database, build, Ecu);
                     // Taxa alta e álcool passam do que a biela original aguenta com margem.
-                    Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo", "bielas_forjadas_i",
+                    Install(database, build, "cambio_forjado", "suspensao_rosca", WideRadial(database, car), "bielas_forjadas_i",
                         ClutchFor(car, prep));
                     // Com pneu largo a largada passa de 1 g: o óleo do cárter original foge do pescador.
                     Install(database, build, "carter_defletor");
@@ -276,7 +284,7 @@ namespace RachaBrasil.Career
                 case CarPrep.TurboDeRua:
                     Install(database, build, Ecu);
                     Install(database, build, ForgedBottomEnd);
-                    Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo", ClutchFor(car, prep));
+                    Install(database, build, "cambio_forjado", "suspensao_rosca", WideRadial(database, car), ClutchFor(car, prep));
                     // Velas frias e cabos bons: a ignição original falha com pressão acima da de fábrica.
                     Install(database, build, "ignicao_velas_cabos", "blowoff_simples", "carter_defletor");
                     if (!factoryTurbo) Install(database, build, liters < 1.2f ? "turbina_pequena" : "turbina_media");
@@ -288,12 +296,27 @@ namespace RachaBrasil.Career
                     Install(database, build, EcuPro);
                     Install(database, build, ForgedBottomEnd);
                     Install(database, build, PortedHead);
-                    Install(database, build, "cambio_forjado", "suspensao_rosca", "pneu_radial_largo", ClutchFor(car, prep));
+                    Install(database, build, "cambio_forjado", "suspensao_rosca", WideRadial(database, car), ClutchFor(car, prep));
                     Install(database, build, "ignicao_bobinas_individuais", "carter_defletor", "blowoff_dupla",
                         "amortecedores_esportivos");
                     if (!factoryTurbo) Install(database, build, liters < 1.2f ? "turbina_pequena" : "turbina_media");
                     build.fuel = FuelType.Etanol;
                     boost = factoryTurbo ? car.engine.factoryBoostBar + 0.6f : 1.7f;
+                    timing = 2f;
+                    break;
+
+                case CarPrep.TurboDePista:
+                    Install(database, build, EcuPro);
+                    Install(database, build, TrackBottomEnd);
+                    Install(database, build, PortedHead);
+                    Install(database, build, "cambio_dentes_retos", "diferencial_reforcado", "suspensao_rosca",
+                        eventClass == EventClass.TurboSlick ? "pneu_slick" : "pneu_drag_radial", ClutchFor(car, prep));
+                    Install(database, build, "ignicao_bobinas_individuais", "carter_arrancada", "blowoff_simples",
+                        "amortecedores_esportivos", "barras_tracao", "intercooler_ar_ar_grande", "coletor_turbo_tubular", "escape_3");
+                    Install(database, build, liters < 1.5f ? "turbina_media" : liters < 3f ? "turbina_060_bucha" : "turbina_068_bucha");
+                    build.fuel = FuelType.Metanol;
+                    // Motor grande enche a turbina de 68 mm de bucha com folga: um pouco mais de pressão.
+                    boost = liters < 3f ? 2.3f : 2.4f;
                     timing = 2f;
                     break;
 
@@ -316,7 +339,7 @@ namespace RachaBrasil.Career
 
             // Turbo Radial não aceita slick.
             if (eventClass == EventClass.TurboRadial && build.TireType == TireType.Slick)
-                Install(database, build, "pneu_radial_largo");
+                Install(database, build, WideRadial(database, car));
 
             if (boost > 0f) build.tune.boostBar = boost;
             build.tune.ignitionTimingDeg = timing;
@@ -443,6 +466,14 @@ namespace RachaBrasil.Career
                     {
                         new[] { Pistons(-1f), Pistons(-2f) },
                         new[] { Turbo(1, 66f, 0.82f), Turbo(1, 72f, 0.82f), Turbo(1, 78f, 0.88f) },
+                        new[] { new OrderChoice(PartSlot.Cabecote, "valve", 0.5f), new OrderChoice(PartSlot.Cabecote, "valve", 1f) },
+                        new[] { OrderCam(300f, 12f) }
+                    };
+                case CarPrep.TurboDePista:
+                    return new[]
+                    {
+                        new[] { Pistons(-1f), Pistons(-2f) },
+                        new[] { Turbo(1, 60f, 0.82f), Turbo(1, 64f, 0.82f), Turbo(1, 68f, 0.88f) },
                         new[] { new OrderChoice(PartSlot.Cabecote, "valve", 0.5f), new OrderChoice(PartSlot.Cabecote, "valve", 1f) },
                         new[] { OrderCam(300f, 12f) }
                     };
@@ -876,16 +907,32 @@ namespace RachaBrasil.Career
         private static readonly string[] PortedHead = { "cabecote_valvulas_maiores", "comando_284", "molas_duplas" };
         private static readonly string[] RaceHead = { "cabecote_cnc", "comando_296", "molas_titanio" };
         private static readonly string[] ForgedBottomEnd = { "pistoes_forjados", "bielas_forjadas_i", "junta_mls" };
+        /// <summary>Miolo do turbo de pista: pistões e bielas de competição, virabrequim nitretado e bloco encamisado.</summary>
+        private static readonly string[] TrackBottomEnd =
+            { "pistoes_forjados_competicao", "bielas_forjadas_h", "virabrequim_nitretado", "bloco_encamisado", "junta_mls_prisioneiros" };
         private static readonly string[] RaceBottomEnd =
             { "pistoes_forjados_competicao", "bielas_forjadas_h", "virabrequim_forjado", "bloco_encamisado", "junta_mls_prisioneiros" };
         private static readonly string[] Ecu = { "modulo_ft300", "bicos_80", "bomba_alta" };
         private static readonly string[] EcuPro = { "modulo_ft600", "bicos_duplos_200", "bomba_mecanica" };
 
+        /// <summary>O semi-slick na largura do antigo "radial largo" (80% do caminho até a caixa de roda).</summary>
+        private static string WideRadial(GameDatabase database, CarData car)
+        {
+            return SizedTire(database, car, "pneu_radial", 0.8f);
+        }
+
+        private static string SizedTire(GameDatabase database, CarData car, string baseId, float fraction)
+        {
+            PartData tire = database.GetPart(baseId);
+            if (tire == null || !TireSizes.Allows(tire)) return baseId;
+            return TireSizes.MakeId(tire, TireSizes.WidthAtFraction(car, tire, fraction));
+        }
+
         private static void Install(GameDatabase database, CarBuild build, params string[] partIds)
         {
             for (int i = 0; i < partIds.Length; i++)
             {
-                List<PartData> found = database.GetPartOrLegacy(partIds[i]);
+                List<PartData> found = database.GetPartOrLegacy(partIds[i], build.car);
                 for (int j = 0; j < found.Count; j++) build.Install(found[j]);
             }
         }

@@ -117,6 +117,7 @@ namespace RachaBrasil.BalanceSim
                 case CarPrep.AspiradoForte: return "aspF";
                 case CarPrep.TurboDeRua: return "tRua";
                 case CarPrep.TurboForte: return "tFor";
+                case CarPrep.TurboDePista: return "tPis";
                 default: return "bol";
             }
         }

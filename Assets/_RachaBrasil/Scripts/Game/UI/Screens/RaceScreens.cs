@@ -29,7 +29,8 @@ namespace RachaBrasil.Game
 
         private static readonly CarPrep[] Preps =
         {
-            CarPrep.Original, CarPrep.Mexido, CarPrep.AspiradoForte, CarPrep.TurboDeRua, CarPrep.TurboForte, CarPrep.Bolido
+            CarPrep.Original, CarPrep.Mexido, CarPrep.AspiradoForte, CarPrep.TurboDeRua, CarPrep.TurboForte, CarPrep.TurboDePista,
+            CarPrep.Bolido
         };
 
         private PerformanceSummary summary;
