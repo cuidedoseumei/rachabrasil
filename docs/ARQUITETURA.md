@@ -33,7 +33,7 @@ rachabrasil/
 │  │  │  ├─ Tuning/                    TuningManager (oficina: compra, instalação, acerto, conserto)
 │  │  │  ├─ Career/                    PlayerProfile, CareerManager, CareerEvents, EconomyRules, BuildPresets
 │  │  │  ├─ Save/                      SaveData, SaveMapper, SaveSystem (JSON por IDs)
-│  │  │  ├─ Audio/                     SoundSynth (síntese dos sons), EngineSoundModel (mistura do motor), CrowdSoundModel (plateia), RecordedEngineSound (laços gerados por carro)
+│  │  │  ├─ Audio/                     SoundSynth (síntese dos sons), EngineSoundModel (mistura do motor), CrowdSoundModel (plateia), NitroSoundModel (nitro), RecordedEngineSound (laços gerados por carro)
 │  │  │  └─ Network/                   INetworkRaceService, GhostRun, OfflineRaceService (serviço local de exemplo)
 │  │  ├─ Game/                         RachaBrasil.Game.asmdef → Core (+ Input System, se instalado)
 │  │  │  ├─ App/                       GameApp (raiz do jogo e pilha de telas), GameScreen
@@ -226,6 +226,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `Tests/EditMode/DragRaceSessionTests.cs` | Testes da corrida: fases, pinheirinho, queimada, No Prep, acelerador/freio/paraquedas automáticos, desistência, sintomas de quebra e tirar o pé, desgaste, determinismo. |
 | `Tests/EditMode/CareerAndSaveTests.cs` | 28 testes da Etapa 3: oficina (8), carreira (10), save (7), fantasma e multiplayer (3). |
 | `Tests/EditMode/BreakdownEffectsTests.cs` | Roteiro das quebras: cada uma com som próprio e sinal na pista, som e câmera sorteando o mesmo fogo, fogo e poça no tempo certo, sintomas afinados pelo giro ou pela roda. |
+| `Tests/EditMode/NitroSoundModelTests.cs` | Nitro fechado não muda o motor; aberto, o motor fica mais alto e sopra, mais com dose maior; purga uma vez só, rolando para a linha ou no pré-estágio. |
 | `Tests/EditMode/CrowdSoundModelTests.cs` | A plateia se cala ao alinhar no pinheirinho, grita no verde e na chegada, sobe rápido e desce devagar. |
 | `Tests/EditMode/SoundSynthTests.cs` | 12 testes do som: duração, pico e volume de cada efeito, laços sem estalo na emenda, motor com número inteiro de ciclos, faixa de frequência audível em alto-falante pequeno, mistura do motor. |
 | `Tests/EditMode/RecordedEngineSoundTests.cs` | Laços de motor gerados por carro: escolha entre som original e esportivo, leitura do WAV, e cada arquivo de `Resources/Audio/Motores` presente, no giro certo e sem estalo na emenda. |
@@ -1378,6 +1379,15 @@ chiado.
   quase muda nas amarelas, explode no verde, grita na chegada e volta a conversar com o resultado na
   tela. Sobe rápido e desce devagar. Segue o controle de som ambiente. Os dois laços são gerados nos
   menus, um por quadro, para a largada não engasgar.
+- **Nitro** (`NitroSoundModel`, sons em `SoundSynth.Nitro.cs`): carro com kit purga uma vez por
+  puxada ao chegar ao alinhamento (`Sfx.NitroPurge`, `PurgeDue`: Pre-Stage ou Stage, ainda sem largar;
+  rearma no burnout), com a mesma regra e a mesma duração (0,7 s) da nuvem desenhada. Na puxada,
+  quando `RunState.nitroCv` abre, estalam os solenoides (`Sfx.NitroOn`); enquanto aberto, o motor sobe
+  de volume (até +2,3 dB) com timbre de pé embaixo e o sopro do gás (`SoundLoop.NitroFlow`) fica por
+  baixo dele; ao fechar (troca sem engate rápido, tirar o pé, chegada) o sopro corta em ~40 ms e estala
+  `Sfx.NitroOff`. A dose conta em relação ao motor aspirado (`naReferencePowerCv`). Vale para os dois
+  carros e para o dinamômetro (`SetDyno(..., nitro01)`). Os sons foram montados pela física (jato de gás
+  por bico pequeno, êmbolo do solenoide), sem gravação real para comparar.
 - **Quebras**: o som do instante é o do tipo de quebra, a plateia reage 0,3 s depois e cada carro tem
   quatro fontes a mais (sintoma, fogo, vapor, peças soltas) guiadas por `BreakdownEffects` (seção 5.5).
   Os sons das quebras são gerados nos menus, um por quadro, depois dos da plateia.
