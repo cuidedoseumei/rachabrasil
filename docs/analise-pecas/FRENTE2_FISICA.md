@@ -28,18 +28,19 @@ sozinha nunca rende (entra sem combustível) e só pode deixar o carro patinar m
 | Mareão Turbo | 15,838 → 15,848 | 14,667 → 14,667 | 13,212 → 13,212 | 13,688 → 13,688 | 12,273 → 13,192 (com wastegate 60: 12,258) | 9,069 → 13,993 (9,064) |
 | Lancerão Evo | 13,250 → 13,250 | 12,899 → 12,899 | 11,883 → 12,528 (bicos 120 + bomba dupla: 11,750) | 12,117 → 12,219 (bomba dupla: 12,225) | 11,046 → 11,740 (wastegate 60: 11,047) | 8,618 → 8,584 |
 
-## O que as preparações precisam (listas de `BuildPresets`, outra sessão)
+## O que as preparações precisam (listas de `BuildPresets`)
 
-1. **Bólido: `wastegate_60`.** A `turbina_grande_roletada` (68 mm) e as encomendadas de 82 a 88 mm não têm
-   válvula interna. Sem ela o Bólido vai de ~8,3–9,1 s para 12,6–14,0 s. (O Chevettão, de motor abaixo de 1,5 L,
-   usa a turbina de 47 mm e não precisa.)
-2. **Turbo Forte: `wastegate_60`.** As turbinas encomendadas (66 a 78 mm) também passam de 60 mm; sem a válvula o
-   preparador recusa a encomenda e fica na turbina de prateleira (o Lancer e o Mareão perdem 0,7 a 0,9 s).
-3. **Kit de injeção do Aspirado forte e do Turbo de rua (`modulo_ft300`, `bicos_80`, `bomba_alta`)**: alimenta
-   ~430 cv na gasolina com turbo, ~300 no etanol. Nos turbo de fábrica fortes (Lancer e parecidos) pede
-   `bicos_120` e `bomba_dupla`.
+1. **Bólido: `wastegate_60`** — feito. A `turbina_grande_roletada` (68 mm) e as encomendadas de 82 a 88 mm não
+   têm válvula interna. Sem ela o Bólido ia de ~8,3–9,1 s para 12,6–14,0 s.
+2. **Turbo Forte: `wastegate_60`** — feito. As turbinas encomendadas (66 a 78 mm) também passam de 60 mm; sem a
+   válvula o preparador recusava a encomenda (o Lancer e o Mareão perdiam 0,7 a 0,9 s).
+3. **Pendente — kit de injeção do Aspirado forte e do Turbo de rua (`modulo_ft300`, `bicos_80`, `bomba_alta`)**:
+   alimenta ~430 cv na gasolina com turbo, ~300 no etanol. Nos turbo de fábrica fortes (Lancer e parecidos) pede
+   `bicos_120` e `bomba_dupla` (Lancer: 12,528 → 11,750 no Aspirado forte; Turbo de rua 12,219, hoje 12,117).
 
-Com isso, as preparações voltam aos tempos de hoje (tabela acima, entre parênteses).
+Com as válvulas nas listas (402 m Velopark): Turbo Forte Astra 11,499, Opala 10,993, Golzera 11,833, Chevettão
+13,675, Mavericão 11,031, Kadettão 11,538, Mareão 12,258, Lancerão 11,047; Bólido Astra 8,879, Opala 8,298,
+Golzera 8,938, Chevettão 10,711, Mavericão 8,586, Kadettão 8,933, Mareão 9,064, Lancerão 8,563.
 
 ## Peças, uma a uma (variação no tempo dos 402 m, acerto refeito)
 
@@ -86,11 +87,6 @@ pequeno não sopra escape suficiente para a pressão subir sozinha.
   291 cv no Astra (383 → 194 no Opala); com `wastegate_60` na lista, 321 e 375 cv (o bico de 160 lb fica justo no
   metanol com turbo e mapa rico).
   A linha ".42 0,5 bar gasolina" caiu de 179 para 153 cv: o bico original não alimenta o turbo.
-- **Testes** (`dotnet test Tools/CoreTests`: 441 de 442; 14 testes novos em `HoldingPartsPhysicsTests`):
-  `TestGarage.Preset` monta a preparação com a wastegate que a turbina pede (vira o próprio `Create` quando a
-  lista do Bólido trouxer a válvula). Os testes de carreira usam o Bólido pronto por dentro do `RivalMatcher`
-  (ritmo da etapa e rivais) e dependem da `wastegate_60` na lista: hoje falha
-  `CareerAndSaveTests.StockCar_WinsTheStart_ButNotTheAmador_WithoutParts` (e, conforme o ajuste,
-  `Rival_IsUsuallyAnotherCar…`). Conferido pondo a válvula no Bólido e no Turbo Forte numa cópia local (não
-  enviada): os dois passam, junto com os do Bólido (o Omegão rival cansado em 8,801 s contra alvo de 8,811 s no
-  n5_e8).
+- **Testes** (`dotnet test Tools/CoreTests`: 442 de 442; 14 testes novos em `HoldingPartsPhysicsTests`):
+  `TestGarage.Preset` monta a preparação com a wastegate que a turbina pede; com a `wastegate_60` já nas listas
+  do Bólido e do Turbo Forte ele é o próprio `Create`, e pode sair na junção.

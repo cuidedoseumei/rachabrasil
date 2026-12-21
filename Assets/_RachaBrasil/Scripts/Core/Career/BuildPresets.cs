@@ -336,8 +336,9 @@ namespace RachaBrasil.Career
                     Install(database, build, ForgedBottomEnd);
                     Install(database, build, PortedHead);
                     Install(database, build, "cambio_forjado", "suspensao_rosca", WideRadial(database, car), ClutchFor(car, prep));
+                    // As turbinas encomendadas (66 a 78 mm) não têm válvula interna: wastegate externa.
                     Install(database, build, "ignicao_bobinas_individuais", "carter_defletor", "blowoff_dupla",
-                        "amortecedores_esportivos");
+                        "amortecedores_esportivos", "wastegate_60");
                     if (!factoryTurbo) Install(database, build, liters < 1.2f ? "turbina_pequena" : "turbina_media");
                     build.fuel = FuelType.Etanol;
                     boost = factoryTurbo ? car.engine.factoryBoostBar + 0.6f : 1.7f;
@@ -366,9 +367,10 @@ namespace RachaBrasil.Career
                     Install(database, build, "cambio_powershift", "diferencial_reforcado", "suspensao_drag", "pneu_slick",
                         ClutchFor(car, prep));
                     Install(database, build, liters < 1.5f ? "turbina_media" : "turbina_grande_roletada");
-                    // Com slick e 2 g de largada o óleo sai do pescador: cárter seco com bomba de 3 estágios.
+                    // Com slick e 2 g de largada o óleo sai do pescador: cárter seco com bomba de 3 estágios. A turbina
+                    // de 68 mm (e as encomendadas de 82 a 88 mm) não tem válvula interna: wastegate externa de 60 mm.
                     Install(database, build, "ignicao_capacitiva", "carter_seco",
-                        "amortecedores_arrancada", "barras_tracao");
+                        "amortecedores_arrancada", "barras_tracao", "wastegate_60");
                     if (car.Drivetrain != DrivetrainType.FWD) Install(database, build, "cardan_aluminio");
                     build.fuel = FuelType.Metanol;
                     boost = 4.2f;
