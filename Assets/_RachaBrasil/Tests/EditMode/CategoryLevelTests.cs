@@ -173,11 +173,19 @@ namespace RachaBrasil.Tests
             Assert.AreEqual(RaceCategory.TTA,
                 CategoryRules.Classify(BuildPresets.Create(Db, Db.GetCar("beeme_m_tres"), CarPrep.TurboForte, EventClass.TurboB)));
 
-            // A preparação da Turbo B põe o drag radial na maior medida até 275 mm (o Landauzão iria a 279 mm).
-            CarBuild landau = BuildPresets.Create(Db, Db.GetCar("landauzao_v8"), CarPrep.Bolido, EventClass.TurboB);
-            Assert.IsTrue(CategoryRules.HasDragRadial(landau));
-            Assert.LessOrEqual(CategoryRules.TireWidthMm(landau), CategoryRules.TurboBMaxTireWidthMm + 0.5f);
-            Assert.AreEqual(RaceCategory.TTB, CategoryRules.Classify(landau));
+            // A preparação da Turbo B põe o drag radial até 275 mm; os carros de caixa larga (Mavericão, Dodjão e
+            // Landauzão) cabem na TTB com o pneu na medida do catálogo.
+            foreach (string carId in new[] { "mavericao_v8", "dodjao_charger", "landauzao_v8" })
+            {
+                CarBuild bolido = BuildPresets.Create(Db, Db.GetCar(carId), CarPrep.Bolido, EventClass.TurboB);
+                Assert.IsTrue(CategoryRules.HasDragRadial(bolido), carId);
+                Assert.LessOrEqual(CategoryRules.TireWidthMm(bolido), CategoryRules.TurboBMaxTireWidthMm + 0.5f, carId);
+                Assert.AreEqual(RaceCategory.TTB, CategoryRules.Classify(bolido), carId);
+
+                CarBuild turbo = TestGarage.Build(carId, "injecao_programavel", "turbina_media", "pneu_radial_largo");
+                Assert.LessOrEqual(CategoryRules.TireWidthMm(turbo), CategoryRules.TurboBMaxTireWidthMm + 0.5f, carId);
+                Assert.AreEqual(RaceCategory.TTB, CategoryRules.Classify(turbo), carId + ": semi-slick largo do catálogo");
+            }
         }
 
         [Test]
