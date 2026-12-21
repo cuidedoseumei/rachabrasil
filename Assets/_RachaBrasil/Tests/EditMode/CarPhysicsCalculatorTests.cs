@@ -587,7 +587,7 @@ namespace RachaBrasil.Tests
         private static CarBuild OpalaoSlick(string suspensionId)
         {
             CarBuild build = TestGarage.Build("opalao_4100", "miolo_forjado", "injecao_programavel",
-                "turbina_grande_roletada", "cambio_forjado", "pneu_slick", "embreagem_ceramica", suspensionId);
+                "turbina_grande_roletada", "wastegate_60", "cambio_forjado", "pneu_slick", "embreagem_ceramica", suspensionId);
             build.fuel = FuelType.Etanol;
             build.tune.boostBar = 1.5f;
             build.tune.twoStepRpm = 3500f;
@@ -789,7 +789,7 @@ namespace RachaBrasil.Tests
         public void Parachute_ShortensTheStop_AndIsRequiredForFastCars()
         {
             CarBuild build = TestGarage.Build("godzilla_gt_erre", "miolo_forjado", "cabecote_trabalhado",
-                "injecao_programavel_pro", "turbina_grande_roletada", "cambio_forjado", "suspensao_drag", "pneu_slick",
+                "injecao_programavel_pro", "turbina_grande_roletada", "wastegate_60", "cambio_forjado", "suspensao_drag", "pneu_slick",
                 "embreagem_multidisco", "ignicao_capacitiva");
             build.fuel = FuelType.Etanol;
             build.tune.boostBar = 3.0f;

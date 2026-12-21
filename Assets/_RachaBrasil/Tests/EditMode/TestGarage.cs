@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using RachaBrasil.Career;
 using RachaBrasil.Data;
 using RachaBrasil.Garage;
 using RachaBrasil.Physics;
@@ -64,6 +65,29 @@ namespace RachaBrasil.Tests
             build.fuel = FuelType.Etanol;
             build.tune.boostBar = boostBar;
             build.tune.twoStepRpm = 4500f;
+            return build;
+        }
+
+        /// <summary>
+        /// Preparação pronta (<see cref="BuildPresets.Create"/>) com a wastegate externa que a turbina
+        /// pede: turbina de 60 mm para cima não tem válvula interna. Enquanto a lista do Bólido não traz a válvula,
+        /// ela entra aqui antes da encomenda e do acerto; quando trouxer, isto é o mesmo que o Create.
+        /// </summary>
+        public static CarBuild Preset(CarData car, CarPrep prep, EventClass eventClass = EventClass.Livre,
+            TrackData track = null, RaceDistance distance = RaceDistance.M201)
+        {
+            CarBuild probe = CarBuild.CreateStock(car, Database);
+            BuildPresets.Apply(Database, probe, prep, eventClass);
+            if (CarPhysicsCalculator.WastegateCreepBar(probe) <= 0f)
+                return BuildPresets.Create(Database, car, prep, eventClass, track, distance);
+
+            CarBuild build = probe;
+            build.Install(Database.GetPart("wastegate_60"));
+            TuningRules.ClampTune(build);
+            BuildPresets.OrderSpecialParts(Database, build, prep, track, distance);
+            BuildPresets.TuneForTrack(build, track, distance);
+            if (BuildPresets.FitRequiredCage(Database, build, track, distance))
+                BuildPresets.TuneForTrack(build, track, distance);
             return build;
         }
 

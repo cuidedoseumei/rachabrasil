@@ -231,7 +231,7 @@ namespace RachaBrasil.Physics
 
             float mu = s.muPeak * TireTempGripFactor(s, st.tireTemp01);
             bool liftLimited;
-            float tractionLimit = TractionLimitN(s, mu, out liftLimited);
+            float tractionLimit = TractionLimitN(s, mu, out liftLimited, st.time);
 
             // Se o pneu segurar tudo, carro e roda aceleram juntos; isso exige do contato pneu-solo
             // a força "contactForce". Se ela passa do limite de aderência, o pneu se solta.

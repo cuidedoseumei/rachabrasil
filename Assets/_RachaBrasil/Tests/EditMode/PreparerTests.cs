@@ -151,7 +151,7 @@ namespace RachaBrasil.Tests
             // Bólidos com o mapa padrão: com 25% a mais de potência e a largada antiga, patinavam mais.
             foreach (string carId in new[] { "mavericao_v8", "dodjao_charger", "lancerao_evo" })
             {
-                CarBuild build = BuildPresets.Create(TestGarage.Database, TestGarage.Database.GetCar(carId), CarPrep.Bolido);
+                CarBuild build = TestGarage.Preset(TestGarage.Database.GetCar(carId), CarPrep.Bolido);
                 CarPhysicsCalculator.GenerateDefaultEcuMap(build);
                 var workshop = new TuningManager(TestGarage.Database, build, null, TestGarage.Velopark, RaceDistance.M201);
                 PreparerJob job = workshop.StartPreparer();

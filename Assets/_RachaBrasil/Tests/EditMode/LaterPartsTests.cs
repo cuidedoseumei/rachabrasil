@@ -340,7 +340,7 @@ namespace RachaBrasil.Tests
 
             // O rival rápido sai da oficina com a gaiola que o tempo dele pede.
             TrackData track = TestGarage.Track("curitiba_aic");
-            CarBuild bolido = BuildPresets.Create(Db, Db.GetCar("opalao_4100"), CarPrep.Bolido, EventClass.Livre, track,
+            CarBuild bolido = TestGarage.Preset(Db.GetCar("opalao_4100"), CarPrep.Bolido, EventClass.Livre, track,
                 RaceDistance.M402);
             RunResult run = CarPhysicsCalculator.Evaluate(bolido, track, RaceDistance.M402).predictedRun;
             Assert.GreaterOrEqual(bolido.CageLevel, CategoryRules.RequiredCageLevel(run.elapsedTime, RaceDistance.M402));

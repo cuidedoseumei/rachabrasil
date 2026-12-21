@@ -173,6 +173,11 @@ namespace RachaBrasil.Data
         [Tooltip("Wastegate externa: multiplica o tempo de enchimento (0,9 = enche 10% mais rápido). 1 = neutro.")]
         public float spoolTimeMult = 1f;
 
+        [Tooltip("Wastegate externa: vazão de turbina (cv) que a válvula alivia por inteiro, por turbina. Turbina maior " +
+                 "que isso não segura pressão baixa: o escape que não passa pela válvula empurra a turbina acima do " +
+                 "mapa. 0 = válvula interna da turbina (só existe em turbina abaixo de 60 mm).")]
+        public float wastegateValveCv;
+
         [Range(0f, 1f)]
         [Tooltip("Intercooler: quanto esfria o ar comprimido. 0 = nenhum/original, 1 = perfeito. " +
                  "Mais ar por bar de pressão e menos detonação.")]
@@ -200,11 +205,16 @@ namespace RachaBrasil.Data
         [Tooltip("Bicos por cilindro (2 = rampa dupla).")]
         public int injectorsPerCylinder = 1;
 
-        [Tooltip("Bomba: potência (cv na gasolina) que a bomba alimenta. 0 = bomba original (potência nominal × 1,35).")]
+        [Tooltip("Bomba: potência (cv na gasolina, motor aspirado) que a bomba alimenta. Com turbo o motor gasta 20% " +
+                 "a mais por cv (consumo específico 0,6 contra 0,5). 0 = bomba original (potência nominal × 1,35).")]
         public float fuelPumpCapacityCv;
 
-        /// <summary>cv na gasolina por lb/h de bico (BSFC 0,5 e 80% de abertura).</summary>
-        public const float CvPerInjectorLbPerHour = 1.62f;
+        /// <summary>
+        /// cv na gasolina por lb/h de bico num motor aspirado: consumo específico 0,5 lb/cv·h e 80% de abertura
+        /// (manual da FuelTech). Com turbo o consumo é 0,6 (1,33 cv por lb/h); o etanol pede 1,4× e o metanol 2,1×
+        /// a vazão da gasolina.
+        /// </summary>
+        public const float CvPerInjectorLbPerHour = 1.6f;
 
         /// <summary>Vazão dos bicos neste motor, em cv na gasolina (0 = original).</summary>
         public float InjectorFlowCv(EngineSpec engine)
@@ -217,6 +227,11 @@ namespace RachaBrasil.Data
         [Header("Transmissão (câmbio, embreagem, diferencial)")]
         [Tooltip("Câmbio e diferencial: múltiplo do torque que o câmbio original aguenta. Vale o menor dos dois.")]
         public float gearboxCapacityMult = 1f;
+
+        [Tooltip("Diferencial: quanto do torque ele manda para a roda que agarra mais, em múltiplos do da roda que " +
+                 "patina (razão de bias). 0 ou 1 = aberto (as duas rodas ficam com o torque da que tem menos chão); " +
+                 "autoblocante ~1,6; blocante ~6; spool (travado) 100.")]
+        public float diffBiasRatio;
 
         [Tooltip("Tempo de troca (s). 0 = usa o tempo do câmbio original do carro.")]
         public float shiftTimeSec;
@@ -429,6 +444,16 @@ namespace RachaBrasil.Data
 
         [Tooltip("Four-link: anti-squat regulável no acerto.")]
         public bool adjustableAntiSquat;
+
+        [Range(0f, 1f)]
+        [Tooltip("Barras de tração: quanto seguram o eixo (ou o motor) na largada. Sem elas, com pneu que agarra, o " +
+                 "eixo pula (wheel hop): a força chega aos trancos e uma roda alivia. 0 = sem barras, 1 = four-link de competição.")]
+        public float launchHopControl;
+
+        [Range(0f, 1f)]
+        [Tooltip("Amortecedores: quanto controlam a transferência de peso na largada. Na tração traseira o peso chega " +
+                 "mais depressa ao eixo de tração; na dianteira demora mais a sair dele. 0 = amortecedor de rua.")]
+        public float damperLaunchControl;
 
         [Range(0f, 1f)]
         [Tooltip("Amortecedores: quanto a regulagem de extensão e compressão mexe no carro (0 = não regula).")]

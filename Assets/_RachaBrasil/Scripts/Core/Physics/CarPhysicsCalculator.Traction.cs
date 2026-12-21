@@ -142,6 +142,112 @@ namespace RachaBrasil.Physics
 
             s.frontLiftLimit = (s.hasWheelieBar ? 1f : PhysicsConstants.FrontLiftLimitNoWheelieBar) * liftMult;
             s.awdTractionEfficiency = Mathf.Lerp(0.93f, 0.98f, control);
+            ResolveDifferentialAndLaunch(s, build, tune, compliance);
+        }
+
+        /// <summary>
+        /// Diferencial e a largada. O diferencial aberto dá às duas rodas o torque da roda que tem menos chão: a
+        /// diferença de peso entre elas (pista, piso, e no eixo rígido o torque do cardã, que alivia uma roda) vira
+        /// tração perdida; o autoblocante, o blocante e o spool mandam o torque para a roda que agarra. Na largada,
+        /// com pneu que agarra, o eixo sem barras pula e alivia uma roda; barras e amortecedores seguram o pulo. Na
+        /// tração dianteira o amortecedor de arrancada (extensão dura na frente) ainda atrasa a saída do peso do eixo.
+        /// A referência é o carro de rua (diferencial aberto, sem barras, amortecedor original, pista boa): é nele
+        /// que o atrito dos pneus foi medido; o do slick, no carro de arrancada (com barras e amortecedores de arrancada).
+        /// </summary>
+        private static void ResolveDifferentialAndLaunch(VehicleSpec s, CarBuild build, TuneSetup tune, float compliance)
+        {
+            PartData diff = build.GetPart(PartSlot.Diferencial);
+            s.diffBiasRatio = diff != null && diff.diffBiasRatio > 1f ? diff.diffBiasRatio : 1f;
+            s.diffImbalance = PhysicsConstants.DiffBaseImbalance +
+                              PhysicsConstants.DiffBumpImbalance * s.trackBumpiness * (1f - Mathf.Clamp01(compliance));
+            s.diffTorqueReaction = s.drivetrain == DrivetrainType.FWD
+                ? 0f
+                : PhysicsConstants.DiffTorqueReactionShare * s.tireRadiusM / PhysicsConstants.DriveAxleTrackM;
+
+            PartData bars = build.GetPart(PartSlot.BarrasTracao);
+            PartData dampers = build.GetPart(PartSlot.Amortecedores);
+            float hopControl = bars != null ? Mathf.Clamp01(bars.launchHopControl) : 0f;
+            float damperControl = dampers != null ? Mathf.Clamp01(dampers.damperLaunchControl) : 0f;
+            if (dampers != null && dampers.adjustableDampers && dampers.damperRange > 0f)
+            {
+                // A mesma regulagem do acerto: na traseira, frente solta e traseira firme; na dianteira, as duas firmes.
+                float front = Mathf.Clamp01(tune.damperFront) - 0.5f;
+                float rear = Mathf.Clamp01(tune.damperRear) - 0.5f;
+                float lean = s.drivetrain == DrivetrainType.FWD ? front + rear : rear - front;
+                damperControl = Mathf.Clamp01(damperControl + 0.25f * dampers.damperRange * lean);
+            }
+
+            // Suspensão gasta copia pior o piso e pula mais.
+            float suspensionWear = 1f - WornFactor(PhysicsConstants.WornSuspensionControlFloor, build.GetCondition(PartSlot.Suspensao));
+            float hop = s.drivetrain == DrivetrainType.FWD ? PhysicsConstants.LaunchHopFwd
+                : s.drivetrain == DrivetrainType.RWD ? PhysicsConstants.LaunchHopRwd
+                : 0.5f * PhysicsConstants.LaunchHopRwd;
+            // O atrito de cada pneu foi medido no carro em que ele anda: o de rua e o radial no carro de rua; o slick no
+            // carro de arrancada, que já larga com barras e amortecedores de arrancada.
+            s.launchHopReference = s.tireType == TireType.Slick
+                ? hop * (1f - PhysicsConstants.SlickReferenceHopControl) *
+                  (1f - PhysicsConstants.LaunchHopDamperShare * PhysicsConstants.SlickReferenceDamperControl)
+                : hop;
+            s.launchHop = hop * (1f - hopControl) * (1f - PhysicsConstants.LaunchHopDamperShare * damperControl) *
+                          (1f + suspensionWear);
+
+            s.transferTauSec = s.drivetrain == DrivetrainType.FWD
+                ? PhysicsConstants.TransferTauFwdDrag * damperControl
+                : 0f;
+        }
+
+        /// <summary>
+        /// Pulo do eixo (fração do peso de uma roda que alivia) <paramref name="timeSec"/> depois da largada, com este
+        /// atrito de pico: só o pneu que agarra deixa o eixo pular. Antes da largada ou sem tempo (&lt; 0), 0.
+        /// </summary>
+        public static float LaunchHopAt(VehicleSpec s, float mu, float timeSec)
+        {
+            return HopAt(s.launchHop, mu, timeSec);
+        }
+
+        private static float HopAt(float hop, float mu, float timeSec)
+        {
+            // Depois de ~6 constantes de tempo o pulo já sumiu (e^-6 = 0,25%).
+            if (timeSec < 0f || hop <= 0f || timeSec > 6f * PhysicsConstants.LaunchHopTauSec) return 0f;
+            float bite = Mathf.InverseLerp(PhysicsConstants.LaunchHopMuStart, PhysicsConstants.LaunchHopMuFull, mu);
+            return hop * bite * Mathf.Exp(-timeSec / PhysicsConstants.LaunchHopTauSec);
+        }
+
+        /// <summary>
+        /// Tração do eixo (diferencial e pulo do eixo) em relação ao carro de rua na mesma pista lisa e no mesmo
+        /// instante: 1 = igual. Barras, amortecedores e um diferencial que trava passam de 1; pista irregular e
+        /// suspensão gasta ficam abaixo. Separado do resto para o eixo dianteiro da integral, sem reação do cardã.
+        /// </summary>
+        public static float AxleGripFactor(VehicleSpec s, float mu, float launchTimeSec)
+        {
+            return AxleGripFactor(s, mu, launchTimeSec, s.diffTorqueReaction);
+        }
+
+        private static float AxleGripFactor(VehicleSpec s, float mu, float launchTimeSec, float torqueReaction)
+        {
+            float hop = HopAt(s.launchHop, mu, launchTimeSec);
+            float hopRef = HopAt(s.launchHopReference, mu, launchTimeSec);
+            float c = s.finalDrive > 0.1f ? torqueReaction / s.finalDrive : 0f;
+            float bias = s.diffBiasRatio > 1f ? s.diffBiasRatio : 1f;
+            float share = Mathf.Max(0f, PhysicsConstants.LaunchHopGripShare);
+            float axle = AxleShare(bias, s.diffImbalance + hop, mu, c) * (1f - share * hop);
+            float reference = AxleShare(1f, PhysicsConstants.DiffBaseImbalance + hopRef, mu, c) * (1f - share * hopRef);
+            return axle / Mathf.Max(0.01f, reference);
+        }
+
+        /// <summary>
+        /// Fração de μ·N que o eixo põe no chão (0..1). Com a roda mais leve aliviada por <paramref name="imbalance"/>
+        /// (fração do peso de cada roda) e pela reação do cardã (eixo rígido, <paramref name="c"/> por newton de força),
+        /// a roda leve segura μ·(N/2·(1 − δ) − F·c) e o diferencial manda à outra até bias × isso:
+        ///   F = (1 + bias)·μ·N/2·(1 − δ) / (1 + (1 + bias)·μ·c),  no máximo μ·N (as duas no limite).
+        /// Aberto (bias 1): F = μ·N·(1 − δ)/(1 + 2μc). Spool: μ·N. O aberto perde quando uma roda alivia (pista
+        /// irregular, eixo pulando); o autoblocante, o blocante e o spool ganham em degraus.
+        /// </summary>
+        private static float AxleShare(float bias, float imbalance, float mu, float c)
+        {
+            if (bias >= PhysicsConstants.SpoolBiasRatio) return 1f;
+            float share = (1f + bias) * 0.5f * (1f - Mathf.Clamp01(imbalance)) / (1f + (1f + bias) * Mathf.Max(0f, mu) * c);
+            return Mathf.Clamp(share, 0.01f, 1f);
         }
 
         /// <summary>Beadlock: calibragem ideal × isto (roda mais vazio sem o pneu girar no aro) e atrito × isto.</summary>
@@ -276,19 +382,29 @@ namespace RachaBrasil.Physics
         /// h = altura do CG, L = entre-eixos, k = ação da suspensão (<see cref="VehicleSpec.transferUse"/>).
         /// </summary>
         /// <param name="frontLiftLimited">Verdadeiro quando o limite é a frente levantar (empinada), não o atrito.</param>
-        public static float TractionLimitN(VehicleSpec s, float mu, out bool frontLiftLimited)
+        /// <param name="launchTimeSec">
+        /// Segundos desde a largada: a transferência de peso ainda está chegando (<see cref="VehicleSpec.transferTauSec"/>)
+        /// na tração dianteira e o eixo pode estar pulando (<see cref="LaunchHopAt"/>). Negativo = em regime, sem pulo.
+        /// </param>
+        public static float TractionLimitN(VehicleSpec s, float mu, out bool frontLiftLimited, float launchTimeSec = -1f)
         {
             frontLiftLimited = false;
             float weight = s.massKg * PhysicsConstants.Gravity;
             float hOverL = s.cgHeightM / s.wheelbaseM;
 
+            // Diferencial e eixo pulando, em relação ao carro de rua (é nele que o atrito do pneu foi medido).
+            float transfer = s.transferUse;
+            if (launchTimeSec >= 0f && s.transferTauSec > 0f)
+                transfer *= 1f - Mathf.Exp(-launchTimeSec / s.transferTauSec);
+
             switch (s.drivetrain)
             {
                 case DrivetrainType.RWD:
                 {
+                    float muAxle = mu * AxleGripFactor(s, mu, launchTimeSec);
                     float rearWeight = weight * (1f - s.frontWeightFraction);
-                    float denominator = 1f - mu * s.transferUse * hOverL;
-                    float force = denominator > 0.05f ? mu * rearWeight / denominator : float.MaxValue;
+                    float denominator = 1f - muAxle * transfer * hOverL;
+                    float force = denominator > 0.05f ? muAxle * rearWeight / denominator : float.MaxValue;
                     float liftCap = mu * weight * s.frontLiftLimit;
                     if (force >= liftCap)
                     {
@@ -300,11 +416,17 @@ namespace RachaBrasil.Physics
                 }
                 case DrivetrainType.FWD:
                 {
+                    float muAxle = mu * AxleGripFactor(s, mu, launchTimeSec);
                     float frontWeight = weight * s.frontWeightFraction;
-                    return mu * frontWeight / (1f + mu * s.transferUse * hOverL);
+                    return muAxle * frontWeight / (1f + muAxle * transfer * hOverL);
                 }
                 default:
-                    return mu * weight * s.awdTractionEfficiency;
+                {
+                    // Integral: o eixo dianteiro não tem a reação do cardã do eixo rígido.
+                    float rear = AxleGripFactor(s, mu, launchTimeSec);
+                    float front = AxleGripFactor(s, mu, launchTimeSec, 0f);
+                    return mu * 0.5f * (front + rear) * weight * s.awdTractionEfficiency;
+                }
             }
         }
 
