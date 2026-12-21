@@ -419,14 +419,14 @@ namespace RachaBrasil.BalanceSim
             {
                 CarBuild b = B("golzera_quadrado_ap", "miolo_forjado_pro", "cabecote_competicao", "injecao_programavel_pro", "turbina_grande_roletada", "cambio_engate_rapido", "suspensao_drag", "pneu_slick");
                 b.fuel = FuelType.Metanol; b.tune.boostBar = 2.8f; b.tune.revLimitRpm = 9000; b.tune.twoStepRpm = 6500;
-                Report("DTS Golzera AP metanol 2.8", b, velo, RaceDistance.M201);
-                Report("DTS Golzera AP metanol 2.8 402", b, velo, RaceDistance.M402, false);
+                Report("DTA Golzera AP metanol 2.8", b, velo, RaceDistance.M201);
+                Report("DTA Golzera AP metanol 2.8 402", b, velo, RaceDistance.M402, false);
             }
             {
                 CarBuild b = B("opalao_4100", "miolo_forjado_pro", "cabecote_competicao", "injecao_programavel_pro", "turbina_grande_roletada", "cambio_engate_rapido", "suspensao_drag", "pneu_slick");
                 b.fuel = FuelType.Metanol; b.tune.boostBar = 2.5f; b.tune.revLimitRpm = 7500; b.tune.twoStepRpm = 4500;
-                Report("TTS Opalao metanol 2.5", b, velo, RaceDistance.M201);
-                Report("TTS Opalao metanol 2.5 402", b, velo, RaceDistance.M402, false);
+                Report("TTA Opalao metanol 2.5", b, velo, RaceDistance.M201);
+                Report("TTA Opalao metanol 2.5 402", b, velo, RaceDistance.M402, false);
             }
             {
                 CarBuild b = B("godzilla_gt_erre", "miolo_forjado", "cabecote_trabalhado", "injecao_programavel_pro", "turbina_grande_roletada", "cambio_forjado", "suspensao_drag", "pneu_slick");

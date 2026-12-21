@@ -169,7 +169,7 @@ namespace RachaBrasil.Tests
         // ----------------------------------------------------------------- nitro
 
         [Test]
-        public void Nitro_AddsPower_OnlyInSlickCategories_AndCostsARefillPerRun()
+        public void Nitro_AddsPower_OnlyInTurboA_AndCostsARefillPerRun()
         {
             // Embreagem e câmbio que aguentam o torque do nitro.
             CarBuild build = TestGarage.Build("opalao_4100", "pneu_slick", "embreagem_ceramica", "cambio_forjado");
@@ -179,7 +179,7 @@ namespace RachaBrasil.Tests
 
             TestGarage.InstallAll(build, "nitro_molhado_150");
             Assert.IsTrue(build.HasNitro);
-            // Aspirado com nitro não cabe em categoria oficial; turbo com nitro só nas Slick.
+            // Aspirado com nitro não cabe em categoria oficial; turbo com nitro só na Turbo A.
             Assert.AreEqual(RaceCategory.Livre, CategoryRules.Classify(build));
             Assert.IsFalse(CategoryRules.IsEligible(build, RaceCategory.TA, out string reason));
             StringAssert.Contains("Nitro", reason);

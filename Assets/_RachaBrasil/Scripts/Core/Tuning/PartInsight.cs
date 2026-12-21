@@ -314,7 +314,7 @@ namespace RachaBrasil.Tuning
                     if (part == null || part.nitroShotCv <= 0f)
                     {
                         Fact(panel, "Nitro", "Sem kit");
-                        Fact(panel, "Categorias", "Só Slick (DTS/TTS) e pistas No Prep");
+                        Fact(panel, "Categorias", "Só Turbo A (DTA/TTA) e pistas No Prep");
                         break;
                     }
 
@@ -323,7 +323,7 @@ namespace RachaBrasil.Tuning
                     Fact(panel, "Abre", "Depois de " + F(s.nitroDelaySec, 1) + " s, acima de " + Rpm(s.nitroMinRpm));
                     Fact(panel, "Recarga", "R$ " + F0(part.nitroRefillBRL * build.tune.nitroShotPct / 100f) + " por puxada");
                     if (st != null) Fact(panel, "Aberto na puxada", F(st.nitroTime, 1) + " s");
-                    Fact(panel, "Categorias", "Só Slick (DTS/TTS) e pistas No Prep");
+                    Fact(panel, "Categorias", "Só Turbo A (DTA/TTA) e pistas No Prep");
                     break;
                 case PartSlot.AguaMetanol:
                     Fact(panel, "Injeção", part != null && part.waterMethKnockRelief > 0f ? "Água-metanol" : "Sem injeção");

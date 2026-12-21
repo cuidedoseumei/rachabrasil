@@ -144,7 +144,7 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void Billet_OnlyRunsInSlickClassesAndNoPrep()
+        public void Billet_OnlyRunsInTurboAAndNoPrep()
         {
             CarBuild turbo = TestGarage.GolzeraTurbo(1.5f, true);
             Assert.AreEqual(RaceCategory.DTB, CategoryRules.Classify(turbo));

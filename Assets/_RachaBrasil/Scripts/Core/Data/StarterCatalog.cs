@@ -802,7 +802,7 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("bielas_billet", "Bielas Billet", PartSlot.Bielas, 3, 16000, 0.004f,
-                "Usinadas de um bloco maciço de aço: com pistões Pro, virabrequim e bloco billet, o motor aguenta ~95 kgfm num 1.0, ~145 num 2.0 e ~255 num V8 5.0, seja qual for o original. Billet: só nas categorias Slick e no No Prep.");
+                "Usinadas de um bloco maciço de aço: com pistões Pro, virabrequim e bloco billet, o motor aguenta ~95 kgfm num 1.0, ~145 num 2.0 e ~255 num V8 5.0, seja qual for o original. Billet: só na Turbo A e no No Prep.");
             p.factoryStrengthShare = 0f;
             Strength(p, 4.0f, 1f, 2000f);
             p.torqueFloorKgfmAtOneLiter = 97.0f;
@@ -822,7 +822,7 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("virabrequim_billet", "Virabrequim Billet", PartSlot.Virabrequim, 2, 19000, 0.002f,
-                "Usinado de uma barra maciça de aço: com pistões Pro, bielas e bloco billet, o motor aguenta ~95 kgfm num 1.0, ~145 num 2.0 e ~255 num V8 5.0. Billet: só nas categorias Slick e no No Prep.");
+                "Usinado de uma barra maciça de aço: com pistões Pro, bielas e bloco billet, o motor aguenta ~95 kgfm num 1.0, ~145 num 2.0 e ~255 num V8 5.0. Billet: só na Turbo A e no No Prep.");
             p.factoryStrengthShare = 0f;
             Strength(p, 4.0f, 1f, 2500f);
             p.torqueFloorKgfmAtOneLiter = 97.0f;
@@ -854,7 +854,7 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("bloco_billet", "Bloco Billet", PartSlot.Bloco, 3, 45000, 0.001f,
-                "Usinado de um bloco maciço de alumínio: com pistões Pro, bielas e virabrequim billet, ~95 kgfm num 1.0, ~145 num 2.0 e ~255 num V8 5.0, e 5× a pressão do original. Billet: só nas categorias Slick e no No Prep.");
+                "Usinado de um bloco maciço de alumínio: com pistões Pro, bielas e virabrequim billet, ~95 kgfm num 1.0, ~145 num 2.0 e ~255 num V8 5.0, e 5× a pressão do original. Billet: só na Turbo A e no No Prep.");
             p.factoryStrengthShare = 0f;
             Strength(p, 6.0f, 5.0f, 0f);
             p.torqueFloorKgfmAtOneLiter = 97.0f;
@@ -893,7 +893,7 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("cabecote_billet", "Cabeçote Billet", PartSlot.Cabecote, 4, 30000, 0.005f,
-                "Usinado de um bloco maciço: +19% de fluxo e vedação para pressão absurda. Billet: só nas categorias Slick e no No Prep.");
+                "Usinado de um bloco maciço: +19% de fluxo e vedação para pressão absurda. Billet: só na Turbo A e no No Prep.");
             p.factoryStrengthShare = 0f;
             Flow(p, 1.19f, 0f, 0f);
             p.boostToleranceMult = 5.0f;
@@ -1299,14 +1299,14 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("pneu_drag_radial", "Drag Radial", PartSlot.Pneus, 3, 6400, 0.022f,
-                "Radial de competição com composto mole: o melhor permitido nas categorias Radial. Gasta rápido e pede burnout.");
+                "Radial de competição com composto mole: o melhor permitido na Turbo B (proibido na Turbo C). Gasta rápido e pede burnout.");
             p.tireType = TireType.RadialSemiSlick;
             p.dragRadial = true;
             Tire(p, 1.70f, 0.75f, 0.38f, 0.8f, 14f, 0.40f, 0.70f, 0.18f, 0.28f, 0.22f, 0.018f, 0.80f);
             parts.Add(p);
 
             p = Part("pneu_slick_estreito", "Slick Estreito", PartSlot.Pneus, 4, 6900, 0.035f,
-                "Slick na largura do radial: gruda mais que qualquer radial, mas é proibido nas categorias Radial.");
+                "Slick na largura do radial: gruda mais que qualquer radial, mas é proibido na Turbo C e na Turbo B.");
             p.tireType = TireType.Slick;
             Tire(p, 2.10f, 1.00f, 0.42f, 0.6f, 10f, 0.52f, 0.80f, 0.28f, 0.30f, 0.21f, 0.020f, 0.62f);
             parts.Add(p);
@@ -1518,14 +1518,14 @@ namespace RachaBrasil.Data
             parts.Add(p);
             Nitro(parts, "nitro_seco_75", "Kit de Nitro Seco 75 cv", 1, 2800, 75f, false, 3000f, 60, 8f,
                 "Só o nitro entra pela admissão: o combustível a mais vem dos bicos, que precisam ter vazão sobrando. " +
-                "Proibido nas categorias Radial e Aspirada.");
+                "Proibido na aspirada, na Turbo C e na Turbo B.");
             Nitro(parts, "nitro_molhado_150", "Kit de Nitro Molhado 150 cv", 2, 4800, 150f, true, 3000f, 110, 10f,
                 "O kit injeta nitro e combustível juntos: não depende dos bicos. Ponto e pressão precisam de folga para " +
-                "não detonar. Proibido nas categorias Radial e Aspirada.");
+                "não detonar. Proibido na aspirada, na Turbo C e na Turbo B.");
             Nitro(parts, "nitro_placa_250", "Nitro de Placa 250 cv", 3, 7800, 250f, true, 3500f, 180, 12f,
                 "Placa entre o coletor e o corpo de borboleta: muito nitro bem distribuído. Pede miolo forte e ignição boa.");
             Nitro(parts, "nitro_fogger_400", "Nitro Fogger 400 cv (Bico por Cilindro)", 4, 13500, 400f, true, 4000f, 300, 16f,
-                "Um bico de nitro em cada cilindro: a maior dose da loja. Coisa de bólido de categoria Slick.");
+                "Um bico de nitro em cada cilindro: a maior dose da loja. Coisa de bólido da Turbo A.");
 
             // ======================================================== ÁGUA-METANOL
             p = Part("agua_metanol_sem", "Sem Água-Metanol", PartSlot.AguaMetanol, 0, 0, 0f, "Nenhuma injeção de água e metanol.");

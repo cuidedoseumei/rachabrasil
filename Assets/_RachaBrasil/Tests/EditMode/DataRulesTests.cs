@@ -143,7 +143,7 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void Categories_NitroOnlyInSlickClasses()
+        public void Categories_NitroOnlyInTurboA()
         {
             CarBuild radialCar = TestGarage.GolzeraTurbo(1f, true, "pneu_radial_largo");
             radialCar.fuel = FuelType.Nitrometano;

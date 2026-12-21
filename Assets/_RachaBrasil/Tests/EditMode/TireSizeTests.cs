@@ -129,7 +129,7 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void SlickStaysForbiddenInRadialClasses_InAnyWidth()
+        public void SlickStaysForbiddenInTurboCAndB_InAnyWidth()
         {
             CarBuild build = TestGarage.GolzeraTurbo(1.0f, true, "pneu_slick~w:185");
             string reason;

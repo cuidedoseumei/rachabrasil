@@ -37,7 +37,7 @@ namespace RachaBrasil.Data
         [Tooltip("Custo para reparar 100% da durabilidade, como fração do preço da peça.")]
         public float repairCostFactor = 0.5f;
 
-        [Tooltip("Peça billet: usinada de um bloco maciço. Só vale nas categorias Slick e nas pistas No Prep.")]
+        [Tooltip("Peça billet: usinada de um bloco maciço. Só vale na Turbo A e nas pistas No Prep.")]
         public bool isBillet;
 
         // ------------------------------------------------------------------ MOTOR

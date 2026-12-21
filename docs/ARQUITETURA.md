@@ -76,9 +76,9 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 | `PartData.cs` | ScriptableObject de peça. Uma classe para os 7 slots (Miolo, Cabeçote, Turbina, Injeção, Câmbio, Suspensão, Pneus); cada slot usa o seu bloco de campos. Preço por carro e custo de reparo. O nome é o mesmo em qualquer carro ("Bicos 60 lb", "Comando 272°"), sem o motor. |
 | `TrackData.cs` | ScriptableObject de pista: aderência, tratamento, irregularidade, altitude, temperatura, distâncias, área de escape, se exige categoria, se queimar largada desclassifica, velocidade que obriga paraquedas, inscrição e prêmio. |
 | `FuelType.cs` | Enum + tabela fixa `FuelDatabase` dos 4 combustíveis. |
-| `CategoryRules.cs` | Regras de DA/TA/DTR/TTR/DTS/TTS/Livre: classificar e validar inscrição. |
+| `CategoryRules.cs` | Regras das categorias por nível (seção 4.5): aspirada (DA/TA), Turbo C (DTC/TTC), Turbo B (DTB/TTB), Turbo A (DTA/TTA) e Livre. `Classify` devolve a mais restrita em que o carro cabe; `PartsFit`, `IsEligible` e `CanEnter` validam a inscrição e dizem o motivo em pt-BR. |
 | `GameDatabase.cs` | Registro central (listas + busca por ID). O save guarda só IDs. As variações se refazem pelo ID: pneu na largura escolhida (`pneu_slick~w:255`) e peça sob medida (`virabrequim_billet~so:stroke=6`; o formato antigo `comando_272~so:6:0` ainda abre). |
-| `SpecialOrders.cs` | Special order: uma por componente (pistões, bielas, virabrequim, bloco, cabeçote, comando, turbina, bicos e o alívio de peso), a última opção da lista. O alívio sob medida é painel por painel (interior 5%, capô 2%, vidros 2,5%, portas 3%, teto 1,5%, para-lamas 1,5%, porta-malas 1% do peso de fábrica; todos = o estágio 3) e custa os painéis escolhidos + 40%. O jogador escolhe o material (forjado em toda categoria; billet onde o catálogo tem billet, que só vale nas categorias Slick e no No Prep), configura as medidas e paga a peça anterior (a melhor do catálogo naquele material) + 40%; sai na hora. A turbina é feita do zero: uma ou duas, rotor do compressor e carcaça fria (A/R), rotor da turbina e carcaça quente (A/R), e eixo (bucha, roletado ou cerâmico). A vazão é a do lado que segura menos (compressor ou lado quente); a montagem recusa rotor de turbina fora de 0,78–1,10× o do compressor e carcaça fria apertada demais para o rotor (surge), e avisa eixo de bucha com rotor de 70 mm ou mais. O eixo muda pressão máxima (−0,3 / 0 / +0,3 bar), resposta e desgaste. Encomendas antigas abrem com o rotor da turbina casado com o do compressor. |
+| `SpecialOrders.cs` | Special order: uma por componente (pistões, bielas, virabrequim, bloco, cabeçote, comando, turbina, bicos e o alívio de peso), a última opção da lista. O alívio sob medida é painel por painel (interior 5%, capô 2%, vidros 2,5%, portas 3%, teto 1,5%, para-lamas 1,5%, porta-malas 1% do peso de fábrica; todos = o estágio 3) e custa os painéis escolhidos + 40%. O jogador escolhe o material (forjado em toda categoria; billet onde o catálogo tem billet, que só vale na Turbo A e no No Prep), configura as medidas e paga a peça anterior (a melhor do catálogo naquele material) + 40%; sai na hora. A turbina é feita do zero: uma ou duas, rotor do compressor e carcaça fria (A/R), rotor da turbina e carcaça quente (A/R), e eixo (bucha, roletado ou cerâmico). A vazão é a do lado que segura menos (compressor ou lado quente); a montagem recusa rotor de turbina fora de 0,78–1,10× o do compressor e carcaça fria apertada demais para o rotor (surge), e avisa eixo de bucha com rotor de 70 mm ou mais. O eixo muda pressão máxima (−0,3 / 0 / +0,3 bar), resposta e desgaste. Encomendas antigas abrem com o rotor da turbina casado com o do compressor. |
 | `StarterCatalog.cs` | Catálogo inicial em código: 17 carros, 27 peças, 7 pistas. Só os carros de `CarsWithEngineSound` (com som de motor próprio) ficam liberados; os outros ficam bloqueados (`CarData.locked`): fora das listas e trocados nos adversários pelo liberado mais parecido. |
 
 ### 3.2 Garagem — `Scripts/Core/Garage` (namespace `RachaBrasil.Garage`)
@@ -160,8 +160,8 @@ As regras da corrida, sem cena e sem MonoBehaviour (seção 6).
 |---------|------------------|
 | `PlayerProfile.cs` | O estado da carreira: dinheiro, garagem (`CarBuild`), carro ativo, peças guardadas, progresso por evento, recordes e estatísticas. |
 | `EconomyRules.cs` | Todos os números de dinheiro em um lugar: dinheiro inicial, revenda de carro e peça, prêmio de revanche, bico, conserto fiado e o "acordo da puxada". |
-| `CareerEvents.cs` | Os 24 eventos em 6 degraus (seção 11) e os nomes dos degraus. |
-| `BuildPresets.cs` | Monta carros preparados de exemplo (`CarPrep`: original, mexido, aspirado forte, turbo de rua, turbo forte, bólido) respeitando a classe do evento (`EventClass`). É de onde saem os adversários, os pilotos da casa do multiplayer e as preparações prontas da Corrida Rápida. Os adversários (`Create` com pista) ainda encomendam peças sob medida como um preparador (`OrderSpecialParts`, sempre forjadas): para cada componente do plano da preparação (aspirado: comando, válvulas, pistões de taxa alta; turbo: pistões de taxa baixa, turbina sob medida, bicos; bólido: também o kit stroker, virabrequim de curso longo com pistões de pino mais alto) testam as opções que fecham a montagem na pista e ficam com a de menor tempo + 1,5 s × risco de quebra, desde que o risco não suba mais de 1 ponto percentual no total. As preparações prontas do jogador (`Apply`) continuam só com peças de prateleira. `TuneForTrack` é o acerto automático completo de carro pronto (rival e Corrida Rápida): largada, ponto (a 1,5° da detonação) e `LimitBoost`, que baixa a pressão do pacote até o risco do motor caber na margem de 0,5%; devolve o que não deu para acertar com margem. A embreagem comum do pacote sobe (original → reforçada → cerâmica) até segurar 1,4× o torque do motor. |
+| `CareerEvents.cs` | As 48 etapas: 6 níveis × 8 etapas (1 a 4 na rua, 5 a 8 em pista tratada), com o ritmo, a folga, o piloto e o dinheiro de cada nível, e a classe que o ritmo do nível pede (`LevelClass`: aspirados até o Regional, Turbo C no Nacional, Turbo B na Elite, Turbo A na Lenda). Seção 11.2. |
+| `BuildPresets.cs` | Monta carros preparados de exemplo (`CarPrep`: original, mexido, aspirado forte, turbo de rua, turbo forte, bólido) respeitando a classe do evento (`EventClass`: Livre, Aspirado, Turbo C, Turbo B, Turbo A). `FitClass` troca só o que a regra da classe proíbe: na Turbo C pneu até 215 mm sem drag radial, câmbio em H (dentes retos) e turbina de bucha; na Turbo B drag radial no lugar do slick (e no lugar do semi-slick, se o carro ainda cabe na C) e engate rápido no lugar do sequencial. É de onde saem os adversários, os pilotos da casa do multiplayer e as preparações prontas da Corrida Rápida. Os adversários (`Create` com pista) ainda encomendam peças sob medida como um preparador (`OrderSpecialParts`, sempre forjadas): para cada componente do plano da preparação (aspirado: comando, válvulas, pistões de taxa alta; turbo: pistões de taxa baixa, turbina sob medida, bicos; bólido: também o kit stroker, virabrequim de curso longo com pistões de pino mais alto) testam as opções que fecham a montagem na pista e ficam com a de menor tempo + 1,5 s × risco de quebra, desde que o risco não suba mais de 1 ponto percentual no total e, numa classe oficial, que a encomenda não tire o carro da categoria (na Turbo C a turbina sob medida sai de bucha). As preparações prontas do jogador (`Apply`) continuam só com peças de prateleira. `TuneForTrack` é o acerto automático completo de carro pronto (rival e Corrida Rápida): largada, ponto (a 1,5° da detonação) e `LimitBoost`, que baixa a pressão do pacote até o risco do motor caber na margem de 0,5%; devolve o que não deu para acertar com margem. A embreagem comum do pacote sobe (original → reforçada → cerâmica) até segurar 1,4× o torque do motor. |
 | `PreparerTuner.cs` | O acerto completo do preparador (seção 5.10): pressão, mapa de 96% (novato) ou 98% (experiente, 50% mais caro), corte, largada, 2-step, shift light, pressão por marcha, compensações por tempo e controle de tração para o menor tempo na pista dentro da margem de `TuneSafety`; `Steps` aos pedaços, `SafeBoost` para o orçamento e `Describe` com o que mudou. |
 | `CareerManager.cs` | As regras: `EnterEvent` (confere degrau, dinheiro, peças inteiras e categoria; cobra inscrição, combustível e aposta; devolve a `CareerRace` com o `RaceSetup`), `CompleteRace` (prêmio, aposta, desgaste, quebra, recorde, degrau novo; devolve o `RaceOutcome` que a tela mostra), compra e venda de carro, bico e conserto fiado. |
 
@@ -222,6 +222,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `Scripts/Editor/RaceSceneBuilder.cs` | Menu **Racha Brasil > Criar Cena do Jogo** (cria `Jogo.unity` com o `GameApp` e a coloca como primeira cena do build) e **Criar Cena de Corrida (Demo)** (a cena da Etapa 2). |
 | `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 65 testes do motor de física: uma garantia de design por teste. |
 | `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
+| `Tests/EditMode/CategoryLevelTests.cs` | 14 testes das categorias por nível: números antigos mantidos, a regra da Turbo C (pneu, câmbio, turbina de bucha), da Turbo B (sem sequencial, uma turbina) e da Turbo A, a classificação na mais restrita, as preparações dos rivais em cada classe e o adversário da carreira na mesma Turbo C. |
 | `Tests/EditMode/DragRaceSessionTests.cs` | Testes da corrida: fases, pinheirinho, queimada, No Prep, acelerador/freio/paraquedas automáticos, desistência, sintomas de quebra e tirar o pé, desgaste, determinismo. |
 | `Tests/EditMode/CareerAndSaveTests.cs` | 28 testes da Etapa 3: oficina (8), carreira (10), save (7), fantasma e multiplayer (3). |
 | `Tests/EditMode/BreakdownEffectsTests.cs` | Roteiro das quebras: cada uma com som próprio e sinal na pista, som e câmera sorteando o mesmo fogo, fogo e poça no tempo certo, sintomas afinados pelo giro ou pela roda. |
@@ -289,7 +290,7 @@ Cada lugar novo tem uma peça original (nível 0) que não muda nada: save antig
 | Motor | Cárter | original (1,1 g) · com defletor (1,6 g) · de arrancada (2,4 g) · seco (4,5 g) | Até quantos g o óleo fica no pescador. Acima disso a bronzina fica seca: λ = 0,6 × (g / limite − 1)² por segundo (quebra `BronzinaFundida`). Cárter seco precisa de bomba com estágio de retorno. |
 | Motor | Bomba de óleo | original · externa de 1 a 5 estágios | A original segura até 1,15× o corte de fábrica (o giro seguro passa a ser o menor entre cabeçote/miolo e bomba). A externa tira o limite; cada estágio de retorno (até 4) faz vácuo no cárter: +0,3% de potência (+0,8% no cárter seco) e −4% de desgaste do miolo. |
 | Alimentação | Ignição | original · velas e cabos (1,8 bar) · bobinas individuais (3,5 bar) · capacitiva (9 bar) | A original acende 1,0 bar de carga (turbo de fábrica: a pressão de fábrica + 0,5). Acima disso falha: perde 30% do torque por bar a mais, até 60%. O nitro conta como carga (cv do nitro / cv do motor aspirado). |
-| Alimentação | Nitro | sem · seco 75 cv · molhado 150 · placa 250 · fogger 400 | cv a mais depois do atraso do acerto, acima do giro mínimo do kit e com o pé no fundo; o seco usa os bicos (pode empobrecer). Detona (0,03°/cv/L; 30% disso com injeção programável), ajuda a turbina a encher. Recarga por puxada = preço do kit × abertura. Só nas categorias Slick e Livre. |
+| Alimentação | Nitro | sem · seco 75 cv · molhado 150 · placa 250 · fogger 400 | cv a mais depois do atraso do acerto, acima do giro mínimo do kit e com o pé no fundo; o seco usa os bicos (pode empobrecer). Detona (0,03°/cv/L; 30% disso com injeção programável), ajuda a turbina a encher. Recarga por puxada = preço do kit × abertura. Só na Turbo A e na Livre. |
 | Alimentação | Água-metanol | sem · simples · progressivo · competição | Menos detonação e ar mais frio; rende menos no etanol (50%), metanol (25%) e nitrometano (15%). |
 | Turbo | Blow-off | sem · simples · dupla · eletrônica | Quanto a turbina fica cheia nas trocas sem engate rápido (sem: 15%; turbo de fábrica 35%; até 85%); sem ela o compressor engasga e gasta. |
 | Transmissão | Câmbio automático | Pauerglaide (2 marchas) · Turbo-Hidra 400 (3) · Pauerglaide de competição | Só tração traseira. Não tem embreagem: o conversor de torque acopla. Traz relações próprias (o diferencial de partida é recalculado). |
@@ -343,28 +344,45 @@ aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em toda
 
 ### 4.5 Categorias (`CategoryRules`)
 
-| Categoria | Tração | Motor | Pneu | Nitrometano, nitro e billet | Peso mínimo (sem piloto) |
-|-----------|--------|-------|------|-----------------------------|--------------------------|
-| DA — Dianteira Aspirado | dianteira | aspirado | qualquer | não | 90% do de fábrica |
-| TA — Traseira Aspirado | traseira | aspirado | qualquer | não | 90% |
-| DTR — Dianteira Turbo Radial | dianteira | turbo | rua ou radial | não | 88% |
-| TTR — Traseira Turbo Radial | traseira | turbo | rua ou radial | não | 88% |
-| DTS — Dianteira Turbo Slick | dianteira | turbo | qualquer | sim | 80% |
-| TTS — Traseira Turbo Slick | traseira | turbo | qualquer | sim | 80% |
-| Livre | — | — | — | sim | livre |
+Por nível, como na arrancada brasileira: aspirada, Turbo C (entrada), Turbo B (intermediária) e Turbo A
+(ponta). A Turbo B é a antiga Turbo Radial (DTR/TTR) e a Turbo A, a antiga Turbo Slick (DTS/TTS), com os
+mesmos números no `RaceCategory` (2 a 5): fantasmas e recordes gravados abrem no nível certo. A Turbo C
+entrou com os números 7 e 8.
+
+| Categoria | Tração | Motor | Pneu | Câmbio | Turbina | Nitrometano, nitro e billet | Peso mínimo (sem piloto) |
+|-----------|--------|-------|------|--------|---------|-----------------------------|--------------------------|
+| DA — Dianteira Aspirada | dianteira | aspirado | qualquer | qualquer | — | não | 90% do de fábrica |
+| TA — Traseira Aspirada | traseira | aspirado | qualquer | qualquer | — | não | 90% |
+| DTC — Dianteira Turbo C | dianteira | turbo | rua ou semi-slick, até 215 mm (drag radial não) | em H (sem engate rápido, sequencial ou automático) | uma, de bucha (a de fábrica vale) | não | 88% |
+| TTC — Traseira Turbo C | traseira | turbo | rua ou semi-slick, até 215 mm (drag radial não) | em H | uma, de bucha | não | 88% |
+| DTB — Dianteira Turbo B | dianteira | turbo | rua, semi-slick ou drag radial (slick não) | sem sequencial | uma | não | 88% |
+| TTB — Traseira Turbo B | traseira | turbo | rua, semi-slick ou drag radial (slick não) | sem sequencial | uma | não | 88% |
+| DTA — Dianteira Turbo A | dianteira | turbo | qualquer | qualquer | qualquer (biturbo) | sim | 80% |
+| TTA — Traseira Turbo A | traseira | turbo | qualquer | qualquer | qualquer (biturbo) | sim | 80% |
+| Livre | — | — | — | — | — | sim | livre |
+
+- O drag radial é o pneu marcado com `PartData.dragRadial` (só o `pneu_drag_radial`, em qualquer
+  largura). A largura é a escolhida na compra (`TireSizes.WidthMm`); carro com pneu original mais largo
+  que 215 mm não tem Turbo C.
+- Câmbio em H é o original ou um manual sem `powerShift`; sequencial é o `cambio_sequencial`, o
+  `cambio_pro_mod` ou qualquer manual com "Sequencial" no nome (`IsSequentialGearbox`).
+- Turbina de bucha é a de `turboShaft` 0 ou a original de fábrica (`isFactoryMatchedTurbo`); a roletada
+  e a cerâmica vão para a Turbo B. O biturbo (`turboCount` 2) só na Turbo A.
 
 - **Gaiola por tempo** nas pistas oficiais: abaixo de 11,5 s nos 402 m (7,35 s nos 201 m) pede santo
   antônio; abaixo de 10,0 s (6,4 s) gaiola de 6 pontos; abaixo de 8,5 s (5,5 s) gaiola completa. Quem
   anda abaixo do tempo sem a gaiola do nível é desclassificado (`LaneFoul.SemGaiola`); o diagnóstico
   avisa antes e os rivais saem da oficina com a gaiola que o tempo deles pede (`BuildPresets.FitRequiredCage`).
 
-- Pistas oficiais (`enforcesCategories`) só aceitam as 6 categorias e o carro precisa se enquadrar;
+- Pistas oficiais (`enforcesCategories`) só aceitam as 8 categorias e o carro precisa se enquadrar;
   `CanEnter` devolve o motivo em pt-BR quando recusa. Pistas No Prep aceitam qualquer coisa.
-- `Classify` devolve a categoria natural do carro (a UI usa para sugerir a inscrição).
+- `Classify` devolve a categoria mais restrita em que o carro cabe do jeito que está montado (no turbo,
+  a Turbo C, depois a B, depois a A); a UI usa para sugerir a inscrição. Quem cabe num nível pode correr
+  nos de cima. O peso não entra: abaixo do mínimo o carro continua na categoria e precisa de lastro.
 - **Tração integral não tem categoria oficial**: Lancerão Evo, Audizão RS-Três, Porschão Nove-Onze
   Turbo e Godzilla GT-Erre só correm nas pistas No Prep (categoria Livre). `Classify` devolve `Livre`
-  para eles e `CanEnter` recusa qualquer pista oficial explicando o motivo (menos num evento especial
-  da carreira, que usa a regra da No Prep em pista oficial; seção 11.2).
+  para eles e `CanEnter` recusa qualquer pista oficial explicando o motivo. Na etapa de pista tratada da
+  carreira e nos eventos especiais, o carro sem categoria corre pela regra livre (seção 11.2).
 - Carro com peça quebrada (durabilidade 0) não pode se inscrever em lugar nenhum.
 
 ### 4.6 Durabilidade
@@ -1119,27 +1137,33 @@ pelo motor de física (seções 4.6 e 5.5). Carro com peça quebrada não se ins
 igual (paga 1,0×), pedir luz (você larga 5 m na frente e a aposta paga 0,5×) ou dar luz (o adversário
 larga 5 m na frente e paga 1,8×). Queimar a largada na No Prep não desclassifica: vale quem chega.
 
-### 11.2 Degraus e eventos (`CareerEvents`)
+### 11.2 Níveis e etapas (`CareerEvents`)
 
-Seis degraus, quatro eventos cada: três provas e um desafio. O desafio abre com duas provas vencidas no
-degrau, e vencê-lo libera o degrau seguinte, com pistas, adversários e carros novos na concessionária.
+Seis níveis de oito etapas, corridas em ordem: as etapas 1 a 4 na rua (No Prep, sem categoria: entra
+qualquer carro inteiro, inclusive tração integral) e as 5 a 8 em pista tratada, na categoria do carro do
+jogador. A 4 e a 8 são de 402 m, e vencer a 8 fecha o nível. O adversário não é fixo: `RivalMatcher`
+monta outro carro da mesma tração (e, na pista tratada, da mesma categoria) com a preparação de
+`BuildPresets` na classe da categoria (`RivalMatcher.ClassFor`), um pouco mais lento que o do jogador,
+mas nunca abaixo do ritmo da etapa.
 
-| Degrau | Classe das provas oficiais | Pistas |
-|--------|----------------------------|--------|
-| 1 · Rua | Aspirados (DA/TA) | Reta 011, ECPA Piracicaba, Londrina |
-| 2 · Aspirados Mexidos | Aspirados (DA/TA) | Reta 011, Interlagos, Curitiba, Velopark |
-| 3 · Turbo de Rua | Turbo Radial (DTR/TTR) | Aeroporto, ECPA Piracicaba, Interlagos, Velopark |
-| 4 · Turbo Forte | Turbo Radial e Turbo Slick | Reta 011, Curitiba, Londrina, Aeroporto |
-| 5 · Bólidos | Turbo Slick (DTS/TTS) | Aeroporto, Velopark, Interlagos, Curitiba |
-| 6 · Lendas | Turbo Slick e livre | Reta 011, Aeroporto, Velopark, Curitiba (final) |
+O ritmo de cada nível sobe de uma preparação para a outra, e cada faixa tem a sua categoria
+(`CareerEvents.LevelClass`, que a tela da etapa mostra como "Ritmo do nível"):
 
-As provas de No Prep (Reta 011 e Aeroporto Abandonado) são sempre de classe livre: entra qualquer carro
-inteiro, inclusive tração integral. A final da carreira (Rei da Reta, 402 m) é um **evento especial**
-(`CareerEvent.openRules`): corre em Curitiba, pista colada, mas com a regra da No Prep, sem categoria e
-sem aposta. Na pista colada a tração 4x4 do rival deixa de decidir sozinha, e quem preparou bem o carro
-chega lá com qualquer tração. Usa o mesmo caminho do torneio Apocalipse: `CategoryRules.CanEnterOpen` na
-inscrição e `RaceSetup.openClass`/`classLabel` na corrida. O adversário de cada evento é montado por `BuildPresets` na classe
-do evento, e a tela mostra em que casa de tempo ele anda.
+| Nível | Ritmo (0 = original típico, 1 = bólido típico) | Classe que o ritmo pede |
+|-------|-----------------------------------------------|-------------------------|
+| 1 · Estreante | −0,38 a −0,15 (original) | Aspirados (DA/TA) |
+| 2 · Amador | −0,12 a 0,05 (mexido) | Aspirados (DA/TA) |
+| 3 · Regional | 0,06 a 0,20 (aspirado forte) | Aspirados (DA/TA) |
+| 4 · Nacional | 0,22 a 0,50 (turbo de rua a turbo forte) | Turbo C (DTC/TTC) |
+| 5 · Elite | 0,53 a 0,92 (mais que o turbo forte) | Turbo B (DTB/TTB) |
+| 6 · Lenda | 0,94 a 1,14 (bólido) | Turbo A (DTA/TTA) |
+
+A classe do nível é só referência: o jogador corre a pista tratada na categoria em que o carro dele se
+enquadra, e o adversário vem nessa mesma categoria. Carro sem categoria oficial (tração integral,
+aspirado com nitrometano) corre a pista tratada pela regra livre (`CareerManager.RunsOpenRules`, com
+`RaceSetup.openClass`), o mesmo caminho do torneio Apocalipse e da meia milha (`CategoryRules.CanEnterOpen`).
+O `Tools/BalanceSim` mostra a progressão com `-- etapas` e, com `-- categorias ritmo`, o ritmo das
+preparações turbo montadas em cada classe.
 
 ### 11.3 Fluxo de uma corrida da carreira
 
@@ -1243,13 +1267,14 @@ com radial largo o mesmo carro patina 89% da puxada e faz 7,22 s.
 - **Arte de um carro:** crie o projeto do carro (seção 14.1). Quem preferir desenhar à mão preenche
   `sideSprite` e `wheelSprite` no `CarData`. Sem nenhum dos dois o jogo desenha a
   silhueta genérica de `bodyStyle` com a cor de `paintColor`.
-- **Evento da carreira:** uma linha em `CareerEvents.cs` (degrau, pista, distância, classe, prêmio).
+- **Etapa da carreira:** as tabelas de `CareerEvents.cs` (pistas tratadas, ritmo, folga, piloto, dinheiro e classe de cada nível).
 - **Tela nova:** herde de `GameScreen` (seção 8.2).
 - **Campo novo no save:** acrescente o campo público em `SaveData.cs` com um valor padrão; saves
   antigos abrem com o padrão. Mudança que quebra o formato pede um passo em `SaveSystem.Upgrade`.
 - **Servidor de multiplayer:** implemente `INetworkRaceService` e troque a criação em `GameApp.LoadGame`.
 - **Rebalancear:** altere `PhysicsConstants.cs` ou os assets, rode `dotnet test Tools/CoreTests` e
-  `dotnet run --project Tools/BalanceSim -- scen` (física) ou `-- career` (economia e adversários).
+  `dotnet run --project Tools/BalanceSim -- scen` (física), `-- career` (economia e adversários), `-- etapas`
+  (a progressão etapa a etapa) ou `-- categorias` (em que categoria cai cada preparação pronta em cada classe).
 
 ### 14.1 Projeto de um carro (semelhança com o carro real)
 
