@@ -104,6 +104,30 @@ namespace RachaBrasil.Race
             }
         }
 
+        /// <summary>O carro tem kit de nitro com dose aberta no acerto (vale para o painel e para a arte).</summary>
+        public bool HasNitro
+        {
+            get { return spec != null && spec.nitroCv > 0f; }
+        }
+
+        /// <summary>O nitro está aberto neste passo (a potência dele só entra enquanto isto for verdade).</summary>
+        public bool NitroOpen
+        {
+            get { return state != null && state.nitroCv > 0f; }
+        }
+
+        /// <summary>Cavalos que o nitro está dando agora (zero com ele fechado).</summary>
+        public float NitroCv
+        {
+            get { return state != null ? state.nitroCv : 0f; }
+        }
+
+        /// <summary>Kit montado e ainda fechado: antes da largada ou esperando o atraso e o giro mínimo.</summary>
+        public bool NitroArmed
+        {
+            get { return HasNitro && !NitroOpen && (state == null || (!state.broken && !state.finished)); }
+        }
+
         public int Gear
         {
             get { return state != null ? state.gear : 1; }
