@@ -781,15 +781,15 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("pistoes_forjados", "Pistões Forjados (Liga 4032)", PartSlot.Pistoes, 2, 4200, 0.007f,
-                "Pistões forjados: aguentam 1,8× o torque e bem mais pressão. Sem bielas e junta à altura, não adiantam.");
+                "Pistões forjados: aguentam 2× o torque e bem mais pressão. Sem bielas e junta à altura, não adiantam.");
             p.factoryStrengthShare = 0.5f;
-            Strength(p, 1.8f, 2.4f, 600f);
+            Strength(p, 2.0f, 2.4f, 600f);
             parts.Add(p);
 
             p = Part("pistoes_forjados_competicao", "Pistões Forjados de Competição (Liga 2618)", PartSlot.Pistoes, 3, 11000, 0.006f,
                 "Liga 2618, anéis de aço e saia curta. Para metanol, nitro e pressão absurda.");
             p.factoryStrengthShare = 0.25f;
-            Strength(p, 4.0f, 4.0f, 1200f);
+            Strength(p, 3.0f, 4.0f, 1200f);
             parts.Add(p);
 
             // O pistão do topo acompanha as bielas e a junta do topo: não pode ser ele o elo mais fraco
@@ -808,15 +808,15 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("bielas_forjadas_i", "Bielas Forjadas", PartSlot.Bielas, 1, 3400, 0.006f,
-                "Forjadas em aço, com parafusos de cromo-molibdênio: 1,8× o torque e 600 rpm a mais.");
+                "Forjadas em aço, com parafusos de cromo-molibdênio: 2× o torque e 600 rpm a mais.");
             p.factoryStrengthShare = 0.5f;
-            Strength(p, 1.8f, 1f, 600f);
+            Strength(p, 2.0f, 1f, 600f);
             parts.Add(p);
 
             p = Part("bielas_forjadas_h", "Bielas Forjadas Pro (Parafusos Especiais)", PartSlot.Bielas, 2, 7000, 0.005f,
-                "Aço de competição, perfil reforçado e parafusos de liga especial: 4× o torque original e 1200 rpm a mais.");
+                "Aço de competição, perfil reforçado e parafusos de liga especial: 3× o torque original e 1200 rpm a mais.");
             p.factoryStrengthShare = 0.25f;
-            Strength(p, 4.0f, 1f, 1200f);
+            Strength(p, 3.0f, 1f, 1200f);
             parts.Add(p);
 
             p = Part("bielas_billet", "Bielas Billet", PartSlot.Bielas, 3, 16000, 0.004f,

@@ -89,3 +89,7 @@ Reespaçar a escada de pistões e bielas, hoje com um salto de 2,2× no meio (As
 147 kgfm). Alvo da análise: pistões em 1,3× / 2,0× / 3,0× / topo e bielas em 2,0× / 3,0× / billet
 (Astra: 44 / 68 / 100 / 147 kgfm). Fica para depois de juntar as quatro frentes porque mexe no limite
 de todas as preparações prontas: cada uma tem de ser conferida de novo no BalanceSim.
+
+**Feito em 21/12:** pistões e bielas reespaçados. Forjados de 1,8× para 2,0×; de competição (pistões 2618 e
+bielas Pro) de 4,0× para 3,0×. Limite do motor, Astra: 34 / 44 / 67 / 100 / 147 kgfm; Opala: 56 / 71 / 107 /
+157 / 226 kgfm. As preparações prontas ficaram iguais, menos o Bólido do Astra (762 → 755 cv, 9,09 → 9,12 s).

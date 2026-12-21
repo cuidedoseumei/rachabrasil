@@ -701,7 +701,7 @@ namespace RachaBrasil.Tests
             float freshRisk = CarPhysicsCalculator.EstimateBreakdown(CarPhysicsCalculator.BuildSpec(fresh, TestGarage.Velopark), RaceDistance.M201).torqueRisk;
             float wornRisk = CarPhysicsCalculator.EstimateBreakdown(CarPhysicsCalculator.BuildSpec(worn, TestGarage.Velopark), RaceDistance.M201).torqueRisk;
             Assert.Less(freshRisk, 0.01f, "Forjado novo a 2,2 bar continua seguro");
-            Assert.Greater(wornRisk, 0.05f, "Forjado no fim da vida não pode ser imortal");
+            Assert.Greater(wornRisk, 0.04f, "Forjado no fim da vida não pode ser imortal");
         }
 
         [Test]
