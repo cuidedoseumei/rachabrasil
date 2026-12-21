@@ -19,8 +19,8 @@ namespace RachaBrasil.Audio
     /// </summary>
     public static class NitroSoundModel
     {
-        /// <summary>Depois que o carro sai do burnout, quanto tempo rolando até o piloto purgar.</summary>
-        public const float PurgeDelaySec = 0.6f;
+        /// <summary>Duração do jato da purga (s): a mesma da nuvem desenhada (CameraManager.NitroPurgeSec).</summary>
+        public const float PurgeSec = 0.7f;
 
         /// <summary>Quanto o motor sobe de volume com a dose cheia (1,3 = +2,3 dB).</summary>
         public const float MaxEngineBoost = 1.3f;
@@ -60,15 +60,14 @@ namespace RachaBrasil.Audio
         }
 
         /// <summary>
-        /// Hora de purgar: carro com nitro, rolando para a linha há <see cref="PurgeDelaySec"/>, ou
-        /// chegando ao pré-estágio sem ter purgado ainda (quem alinha rápido purga ali). Uma vez só
-        /// por corrida. O visual da nuvem usa a mesma regra.
+        /// Hora de purgar: carro com nitro chegando ao alinhamento (Pre-Stage ou Stage) e ainda sem
+        /// largar, uma vez por puxada (rearma quando a pista volta ao burnout). É a mesma regra da
+        /// nuvem desenhada (CameraManager.UpdateNitro), para o som sair junto com ela.
         /// </summary>
-        public static bool PurgeDue(bool hasNitro, LaneStage stage, float secondsInStage, bool alreadyPurged)
+        public static bool PurgeDue(bool hasNitro, LaneStage stage, bool launched, bool alreadyPurged)
         {
-            if (!hasNitro || alreadyPurged) return false;
-            if (stage == LaneStage.RollingToLine) return secondsInStage >= PurgeDelaySec;
-            return stage == LaneStage.PreStaged;
+            if (!hasNitro || alreadyPurged || launched) return false;
+            return stage == LaneStage.PreStaged || stage == LaneStage.Staged;
         }
     }
 }

@@ -169,8 +169,6 @@ namespace RachaBrasil.Game
         // Nitro de cada pista: aberto no quadro anterior (para o estalo ao abrir e fechar) e a purga.
         private readonly bool[] nitroOpen = new bool[2];
         private readonly bool[] nitroPurged = new bool[2];
-        private readonly LaneStage[] nitroStage = new LaneStage[2];
-        private readonly float[] nitroStageSec = new float[2];
 
         private GameObject host;
         private AudioSource menuAmbience;
@@ -437,8 +435,6 @@ namespace RachaBrasil.Game
             {
                 nitroOpen[i] = false;
                 nitroPurged[i] = false;
-                nitroStage[i] = LaneStage.Burnout;
-                nitroStageSec[i] = 0f;
             }
 
             dynoActive = false;
@@ -1020,17 +1016,8 @@ namespace RachaBrasil.Game
         private void UpdateNitro(int index, RaceLane lane, float gain, float pan, float deltaTime)
         {
             bool hasNitro = lane.spec != null && lane.spec.nitroCv > 0f;
-            if (lane.stage != nitroStage[index])
-            {
-                nitroStage[index] = lane.stage;
-                nitroStageSec[index] = 0f;
-            }
-            else
-            {
-                nitroStageSec[index] += deltaTime;
-            }
-
-            if (NitroSoundModel.PurgeDue(hasNitro, lane.stage, nitroStageSec[index], nitroPurged[index]))
+            if (lane.stage == LaneStage.Burnout) nitroPurged[index] = false;
+            if (NitroSoundModel.PurgeDue(hasNitro, lane.stage, lane.launched, nitroPurged[index]))
             {
                 nitroPurged[index] = true;
                 Play(Sfx.NitroPurge, nitroPurgeVolume * gain, pan);

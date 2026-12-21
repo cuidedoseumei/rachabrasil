@@ -46,15 +46,24 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void PurgaUmaVezSoRolandoParaALinhaOuNoPreEstagio()
+        public void PurgaUmaVezSoAoChegarAoAlinhamento()
         {
-            Assert.IsFalse(NitroSoundModel.PurgeDue(false, LaneStage.RollingToLine, 5f, false), "Sem kit não purga");
-            Assert.IsFalse(NitroSoundModel.PurgeDue(true, LaneStage.Burnout, 5f, false), "No burnout ainda não");
-            Assert.IsFalse(NitroSoundModel.PurgeDue(true, LaneStage.RollingToLine, 0.1f, false), "Acabou de sair do burnout");
-            Assert.IsTrue(NitroSoundModel.PurgeDue(true, LaneStage.RollingToLine, NitroSoundModel.PurgeDelaySec, false));
-            Assert.IsTrue(NitroSoundModel.PurgeDue(true, LaneStage.PreStaged, 0f, false), "Alinhou rápido: purga no pré-estágio");
-            Assert.IsFalse(NitroSoundModel.PurgeDue(true, LaneStage.PreStaged, 0f, true), "Já purgou");
-            Assert.IsFalse(NitroSoundModel.PurgeDue(true, LaneStage.Running, 3f, false), "Correndo não purga");
+            Assert.IsFalse(NitroSoundModel.PurgeDue(false, LaneStage.PreStaged, false, false), "Sem kit não purga");
+            Assert.IsFalse(NitroSoundModel.PurgeDue(true, LaneStage.Burnout, false, false), "No burnout ainda não");
+            Assert.IsFalse(NitroSoundModel.PurgeDue(true, LaneStage.RollingToLine, false, false), "Rolando para a linha ainda não");
+            Assert.IsTrue(NitroSoundModel.PurgeDue(true, LaneStage.PreStaged, false, false), "Chegou ao Pre-Stage: purga");
+            Assert.IsTrue(NitroSoundModel.PurgeDue(true, LaneStage.Staged, false, false), "Foi direto ao Stage: purga ali");
+            Assert.IsFalse(NitroSoundModel.PurgeDue(true, LaneStage.Staged, false, true), "Já purgou");
+            Assert.IsFalse(NitroSoundModel.PurgeDue(true, LaneStage.Staged, true, false), "Já largou");
+            Assert.IsFalse(NitroSoundModel.PurgeDue(true, LaneStage.Running, true, false), "Correndo não purga");
+        }
+
+        [Test]
+        public void PurgaDuraOTempoDaNuvemDesenhada()
+        {
+            float[] purge = SoundSynth.Create(Sfx.NitroPurge);
+            float seconds = (float)purge.Length / SoundSynth.SampleRate;
+            Assert.That(seconds, Is.InRange(NitroSoundModel.PurgeSec, NitroSoundModel.PurgeSec + 0.35f));
         }
     }
 }

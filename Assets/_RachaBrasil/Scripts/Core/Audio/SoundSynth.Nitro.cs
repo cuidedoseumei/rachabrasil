@@ -25,11 +25,12 @@ namespace RachaBrasil.Audio
             {
                 case Sfx.NitroPurge:
                 {
-                    // Estala, o jato sobe em 40 ms (a linha enche), sopra perto de um segundo
-                    // perdendo um pouco de pressão, e o solenoide fecha: corta seco, sobra a nuvem.
-                    data = Buffer(1.30f);
+                    // Estala, o jato sobe em 40 ms (a linha enche), sopra o tempo da nuvem desenhada
+                    // (dois bicos no capô) perdendo um pouco de pressão, e o solenoide fecha: corta
+                    // seco, sobra a nuvem.
+                    data = Buffer(0.70f + 0.27f);
                     const float open = 0.004f;
-                    const float close = 1.02f;
+                    const float close = NitroSoundModel.PurgeSec;
                     AddSolenoidClick(data, 0f, 1f, ref rng);
                     AddJet(data, open, close - open, 0.04f, 1f, 2600f, 0.55f, ref rng);
                     AddSolenoidClick(data, close, 0.6f, ref rng);
