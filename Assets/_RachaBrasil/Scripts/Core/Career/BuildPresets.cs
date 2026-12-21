@@ -427,7 +427,7 @@ namespace RachaBrasil.Career
                     CategoryRules.TireWidthMm(build) > CategoryRules.TurboCMaxTireWidthMm + 0.5f)
                 {
                     // Carro de pneu original mais largo que 215 mm não cabe na Turbo C: fica como está.
-                    PartData tire = TireUpTo(database, build.car, "pneu_radial_largo", CategoryRules.TurboCMaxTireWidthMm);
+                    PartData tire = TireUpTo(database, build.car, "pneu_radial", CategoryRules.TurboCMaxTireWidthMm);
                     if (tire == null) return;
                     build.Install(tire);
                 }

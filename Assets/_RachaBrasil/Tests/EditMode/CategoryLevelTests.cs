@@ -106,7 +106,7 @@ namespace RachaBrasil.Tests
             foreach (PartData part in Db.GetParts(PartSlot.Pneus))
                 Assert.AreEqual(part.id == "pneu_drag_radial", part.dragRadial, part.id);
             Assert.IsTrue(Db.GetPart("pneu_drag_radial~w:245").dragRadial);
-            Assert.IsFalse(Db.GetPart("pneu_radial_largo~w:245").dragRadial);
+            Assert.IsFalse(Db.GetPart("pneu_radial~w:245").dragRadial);
         }
 
         [Test]

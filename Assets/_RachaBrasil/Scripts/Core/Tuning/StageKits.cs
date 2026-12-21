@@ -62,14 +62,14 @@ namespace RachaBrasil.Tuning
                 "bielas forjadas para a taxa alta e óleo que não foge na largada.",
                 I("cabecote_valvulas_maiores"), I("comando_284"), I("molas_duplas"), I("modulo_ft300"), I("bicos_60"),
                 I("bomba_alta"), I("bielas_forjadas_i"), I("carter_arrancada"), I("admissao_coletor_alta"),
-                I("escape_aberto"), I("cambio_forjado"), I("pneu_radial_largo")),
+                I("escape_aberto"), I("cambio_forjado"), I("pneu_radial")),
 
             new StageKit("turbo_rua", "Turbo de Rua", PartStage.Forte,
                 "A entrada no turbo, com pressão baixa: turbina de bucha, módulo com controle de pressão, combustível " +
                 "para o turbo, velas frias, junta de aço, miolo forjado e embreagem que segura a força.",
                 new KitItem(true, "turbina_media"), I("modulo_ft300"), I("bicos_80"), I("bomba_alta"),
                 I("ignicao_velas_cabos"), I("junta_mls"), I("pistoes_forjados"), I("bielas_forjadas_i"),
-                I("embreagem_ceramica"), I("blowoff_simples"), I("cambio_forjado"), I("pneu_radial_largo")),
+                I("embreagem_ceramica"), I("blowoff_simples"), I("cambio_forjado"), I("pneu_radial")),
 
             new StageKit("turbo_forte", "Turbo Forte", PartStage.Pista,
                 "Pressão alta no radial: injeção completa com rampa dupla, bomba mecânica, bobinas individuais, " +
