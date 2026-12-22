@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Arte do Facebook: usa o mesmo código de desenho do jogo (via Tools/TrackStudio) para gerar
+    cenas largas com os carros escolhidos e cada carro recortado, com fundo transparente.
+    Uso: dotnet run project docs/divulgacao/facebook/fonte/arte (dois hífens) <pasta de saída>
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <StartupObject>RachaBrasil.TrackStudio.FbArte</StartupObject>
+    <R>../../../../../</R>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(R)Assets/_RachaBrasil/Scripts/Core/**/*.cs" LinkBase="Core" />
+    <Compile Include="$(R)Assets/_RachaBrasil/Scripts/Game/Art/**/*.cs" LinkBase="Art" />
+    <Compile Include="$(R)Assets/_RachaBrasil/Scripts/Game/Cameras/TrackLayout.cs" Link="TrackLayout.cs" />
+    <Compile Include="$(R)Tools/BalanceSim/UnityStubs.cs" Link="UnityStubs.cs" />
+    <Compile Include="$(R)Tools/CarStudio/ArtStubs.cs" Link="ArtStubs.cs" />
+    <Compile Include="$(R)Tools/TrackStudio/*.cs" LinkBase="TrackStudio" />
+  </ItemGroup>
+</Project>

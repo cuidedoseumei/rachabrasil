@@ -1,0 +1,115 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:BC;font-weight:900;font-style:italic;src:url(fontes/barlow-condensed-latin-900-italic.woff2)}
+@font-face{font-family:BC;font-weight:700;font-style:italic;src:url(fontes/barlow-condensed-latin-700-italic.woff2)}
+@font-face{font-family:BS;font-weight:500;src:url(fontes/barlow-semi-condensed-latin-500-normal.woff2)}
+@font-face{font-family:BS;font-weight:600;src:url(fontes/barlow-semi-condensed-latin-600-normal.woff2)}
+:root{--n:#090e1b;--d:#ffc430;--c:#38c7ff;--t:#edf5ff}
+*{box-sizing:border-box;margin:0}
+body{background:#444;font-family:BS;color:var(--t)}
+.p{position:relative;overflow:hidden;margin:20px;background:var(--n)}
+.capa{width:1640px;height:720px}.post{width:1080px;height:1350px}
+.p>*,.abs{position:absolute}
+img.px{image-rendering:pixelated}
+h1,h2,.y,b.n{font:italic 900 100px/0.9 BC;text-transform:uppercase;letter-spacing:-.005em}
+.gold{background:linear-gradient(#ffe07a,#ffc430 45%,#f28f1c)}
+.logo{filter:drop-shadow(0 6px 18px #000a)}
+.txt{font:600 38px/1.3 BS}
+</style>
+
+<!-- CAPA A: encontro no posto -->
+<div class="p capa" id="capa-a">
+ <img src="ARTE/posto_noite_largo.png" style="width:2201px;left:-300px;top:-262px">
+ <div style="inset:0;background:linear-gradient(#070b16f5 0,#070b16e0 200px,#070b1680 300px,#070b1600 400px)"></div>
+ <img class="logo" src="LOGO" style="width:860px;left:390px;top:46px">
+</div>
+
+<!-- CAPA B: linha do tempo -->
+<div class="p capa" id="capa-b" style="background:radial-gradient(1000px 520px at 50% 62%,#1f3c78,#0f1a36 60%,#090e1b)">
+ <div style="left:0;right:0;top:500px;height:100px;background:#0a0f1d"></div>
+ <div class="gold" style="left:-20px;right:-20px;top:578px;height:142px"></div>
+ <div id="fila" style="inset:0"></div>
+ <img class="logo" src="LOGO" style="width:860px;left:390px;top:40px">
+</div>
+
+<!-- CAPA C: dia de arrancada -->
+<div class="p capa" id="capa-c">
+ <img src="ARTE/dia_opalao_mavericao.png" style="width:1843px;left:-80px;top:-118px">
+ <div style="left:450px;top:-20px;width:780px;height:352px;background:#090e1b;transform:skewX(-10deg);border-bottom:10px solid var(--d);box-shadow:0 14px 30px #0008"></div>
+ <img src="LOGO" style="width:720px;left:478px;top:58px">
+ <img src="ARTE/carros/mavericao_v8.png" style="left:337px;top:304px">
+</div>
+
+<!-- MOLDE 1: ficha do clássico -->
+<div class="p post" id="m1-ficha" style="background:linear-gradient(#15264d,#0b1225 60%,#090e1b)">
+ <h1 style="left:64px;top:64px;font-size:250px;line-height:.8">Opalão<br><span style="color:var(--d)">4100</span></h1>
+ <div class="y" style="right:64px;top:270px;font-size:170px;color:transparent;-webkit-text-stroke:3px #38c7ff">1975</div>
+ <div class="gold" style="left:-40px;width:1160px;top:790px;height:96px;transform:skewX(-14deg)"></div>
+ <img class="px carro" data-c="opalao_4100" data-s="2.2" data-x="540" data-y="838">
+ <div style="left:64px;right:64px;top:930px;display:flex;justify-content:space-between" class="num">
+  <div><b class="n">6</b><span>cilindros em linha</span></div><div><b class="n">4.1</b><span>litros</span></div><div><b class="n">135</b><span>cv de fábrica</span></div></div>
+ <p class="txt" style="left:64px;top:1120px;width:900px">Torque de trator e bloco que aguenta desaforo.</p>
+ <img src="LOGO" style="width:330px;left:44px;top:1216px">
+</div>
+<div class="p post" id="m1-pergunta" style="background:linear-gradient(#15264d,#0b1225 60%,#090e1b)">
+ <h1 style="left:64px;top:64px;font-size:178px;line-height:.84">Qual foi<br>a sua<br><span style="color:var(--d)">escola?</span></h1>
+ <div class="gold" style="left:-40px;width:1160px;top:742px;height:52px;transform:skewX(-14deg)"></div>
+ <img class="px carro" data-c="fusqueta_1600" data-s="1.6" data-x="345" data-y="768">
+ <div style="left:-40px;width:1160px;top:1072px;height:52px;transform:skewX(-14deg);background:var(--c)"></div>
+ <img class="px carro" data-c="chevettao_tubarao" data-s="1.5" data-x="745" data-y="1098">
+ <h2 style="left:700px;top:640px;font-size:84px">Fusqueta</h2>
+ <h2 style="left:64px;top:966px;font-size:84px">Chevettão</h2>
+ <img src="LOGO" style="width:330px;left:44px;top:1216px">
+</div>
+
+<!-- MOLDE 2: encontro no posto -->
+<div class="p post" id="m2-ficha">
+ <img class="px" src="ARTE/posto_noite_largo.png" style="width:4402px;left:-2240px;top:-920px">
+ <div style="inset:0;background:linear-gradient(#070b16fa 0,#070b16e6 330px,#070b1600 560px,#070b1600 900px,#070b16f0 1120px)"></div>
+ <h1 style="left:60px;top:60px;font-size:212px;line-height:.82">Opalão <span style="color:var(--d)">4100</span></h1>
+ <p class="txt" style="left:60px;top:1090px;width:940px;font-size:44px">1975. Seis cilindros em linha, 4.1 litros e 135 cv. Bloco que aguenta desaforo.</p>
+ <img src="LOGO" style="width:330px;left:40px;top:1222px">
+</div>
+<div class="p post" id="m2-pergunta">
+ <img src="ARTE/posto_noite_largo.png" style="width:2935px;left:-800px;top:-130px">
+ <div style="inset:0;background:linear-gradient(#070b16fa 0,#070b16e6 380px,#070b1600 640px,#070b1600 1060px,#070b16f0 1230px)"></div>
+ <h1 style="left:60px;top:60px;font-size:180px;line-height:.84">Qual foi a<br>sua <span style="color:var(--d)">escola?</span></h1>
+ <p class="txt" style="left:60px;top:392px;font-size:48px">Fusqueta ou Chevettão?</p>
+ <img src="LOGO" style="width:330px;left:40px;top:1222px">
+</div>
+
+<!-- MOLDE 3: álbum de figurinhas -->
+<div class="p post alb" id="m3-ficha">
+ <div class="vaga" style="left:-560px;top:250px"></div><div class="vaga" style="left:1000px;top:250px"></div>
+ <h1 style="left:64px;top:56px;font-size:116px;white-space:nowrap;color:#1a1300">Álbum da arrancada</h1>
+ <div class="fig" style="left:110px;top:236px;width:860px;height:900px;transform:rotate(-2deg)"><div class="cena" style="background:linear-gradient(#38c7ff,#bfeaff 62%,#3a4152 62%)"><b class="n nu">Nº 3</b></div>
+  <h2 style="font-size:118px">Opalão 4100</h2><p>1975 · 6 cilindros em linha · 4.1 · 135 cv</p></div>
+ <img class="px carro" data-c="opalao_4100" data-s="1.85" data-x="540" data-y="800" style="transform:rotate(-2deg)">
+ <img src="LOGO" style="width:350px;left:44px;top:1204px">
+ <p class="txt" style="right:64px;top:1240px;color:#1a1300;font-size:40px">Quem completa?</p>
+</div>
+<div class="p post alb" id="m3-pergunta">
+ <h1 style="left:64px;top:56px;font-size:107px;white-space:nowrap;color:#1a1300">Qual foi a sua escola?</h1>
+ <div class="fig" style="left:50px;top:206px;width:680px;height:520px;transform:rotate(-3deg)"><div class="cena" style="background:linear-gradient(#38c7ff,#bfeaff 62%,#3a4152 62%)"><b class="n nu">Nº 1</b></div><h2 style="font-size:78px">Fusqueta</h2></div>
+ <img class="px carro" data-c="fusqueta_1600" data-s="1.5" data-x="392" data-y="580" style="transform:rotate(-3deg)">
+ <div class="fig" style="left:360px;top:716px;width:660px;height:480px;transform:rotate(2.5deg)"><div class="cena" style="background:linear-gradient(#2a4fa0,#7fa4ea 62%,#3a4152 62%)"><b class="n nu">Nº 2</b></div><h2 style="font-size:78px">Chevettão</h2></div>
+ <img class="px carro" data-c="chevettao_tubarao" data-s="1.3" data-x="692" data-y="1058" style="transform:rotate(2.5deg)">
+ <img src="LOGO" style="width:350px;left:44px;top:1204px">
+</div>
+<style>
+.num b.n{display:block;font-size:150px;color:var(--d);line-height:.86}.num span{font:600 36px/1.2 BS}
+.alb{background:#ffc430}
+.vaga{width:500px;height:880px;border:6px dashed #a86a00}
+.fig{background:#fff;padding:26px;color:#10182c;box-shadow:0 22px 40px #6b430066}
+.fig .cena{position:relative;height:calc(100% - 200px);overflow:hidden}
+.fig h2{margin-top:20px;line-height:.9}.fig p{font:600 36px/1.3 BS;margin-top:8px}
+#m3-pergunta .cena{height:calc(100% - 84px)}
+.nu{position:absolute;left:20px;top:14px;font-size:64px;color:#fff;-webkit-text-stroke:0}
+</style>
+<script>
+const f=document.getElementById('fila');
+[['uninho_bota',1990],['brasilinha_1600',1978],['fusqueta_1600',1974],['opalao_4100',1975],['chevettao_tubarao',1974],['golzera_quadrado_ap',1989]]
+.sort((a,b)=>a[1]-b[1]).forEach(([c,y],i)=>{const x=820+(i-2.5)*268;
+ f.insertAdjacentHTML('beforeend',`<div class="abs y" style="left:${x-150}px;width:300px;text-align:center;top:352px;font-size:128px;color:#38c7ff59">${y}</div><img class="carro" data-c="${c}" data-s=".62" data-x="${x}" data-y="600">`)});
+document.querySelectorAll('img.carro').forEach(i=>{const go=()=>{const s=+i.dataset.s;i.style.position='absolute';i.style.width=i.naturalWidth*s+'px';i.style.left=i.dataset.x-i.naturalWidth*s/2+'px';i.style.top=i.dataset.y-(i.naturalHeight-2)*s+'px';if(!i.style.transform)i.style.filter='drop-shadow(0 10px 8px #0007)'};i.onload=go;i.src='ARTE/carros/'+i.dataset.c+'.png'});
+</script>
