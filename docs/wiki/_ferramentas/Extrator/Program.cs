@@ -21,5 +21,6 @@ public static class P{
   if(a[0]=="burnprep"){var c=db.GetAvailableCar(a[1]);var t0=db.GetTrack(a[3]);var b=BuildPresets.Create(db,c,(CarPrep)int.Parse(a[2]),EventClass.Livre,t0,RaceDistance.M201);Console.WriteLine(a[1]+" "+a[2]+" "+b.GetPart(PartSlot.Pneus).displayName+" "+a[3]);
      foreach(float t in new[]{0f,.05f,.2f,.35f,.5f,.6f,.7f,.8f,.9f,1f}){var r=Run(b,t0,RaceDistance.M201,t);Console.WriteLine("  "+t.ToString("F2")+" 60 "+r.time60ft.ToString("F3")+" 201 "+r.elapsedTime.ToString("F3"));}return 0;}
   if(a[0]=="grid"){var c=db.GetAvailableCar(a[1]);foreach(var t0 in db.tracks){var b=CarBuild.CreateStock(c,db);string l=t0.displayName;foreach(float t in new[]{0f,.05f,.3f,.6f,1f})l+=" | "+t+": "+Run(b,t0,RaceDistance.M201,t).elapsedTime.ToString("F3");Console.WriteLine(l);}return 0;}
+  if(a[0]=="wiki")return Wiki.Main_(a,db);if(a[0]=="fichas")return Wiki.Fichas(a,db);if(a[0]=="seq")return Wiki.Seqs(a,db);
   return 1;}
 }

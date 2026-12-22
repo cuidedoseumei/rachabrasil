@@ -1,0 +1,37 @@
+---
+titulo: Chegada, freio e paraquedas
+secao: corrida
+ordem: 7
+resumo: O que acontece depois da linha e quando o paraquedas é obrigatório.
+---
+
+# Chegada, freio e paraquedas
+
+Cruzou a linha, o tempo já está gravado. Mas o carro ainda precisa parar. Esta é a **Fase 4** e ela é automática. Se quiser, toque em PULAR.
+
+## Paraquedas
+
+O [paraquedas](../oficina/chassi.md) abre sozinho 0,35 s depois da linha e leva mais meio segundo para encher. Ele é **obrigatório** em dois casos:
+
+- quando o carro passa de **240 km/h** na chegada;
+- quando só o freio não consegue parar dentro de 85% da área de escape da pista.
+
+Sem ele, a puxada é **invalidada**, mesmo que você chegue na frente. A oficina avisa antes, e a tela pisca um aviso na corrida.
+
+## Área de freio de cada pista
+
+| Pista | 201 m | 402 m | 804 m |
+|---|---|---|---|
+| Velopark | 700 m | 600 m | – |
+| Curitiba | 650 m | 550 m | – |
+| Interlagos | 700 m | 600 m | – |
+| Piracicaba | 500 m | 420 m | – |
+| Londrina | 520 m | 450 m | – |
+| Reta 011 | 320 m | – | – |
+| Aeroporto Abandonado | 1.200 m | 1.000 m | 900 m |
+
+## Se não parar a tempo
+
+Chegar ao fim da área de escape a mais de 30 km/h, mais ou menos, machuca o carro: a suspensão perde 25% e os pneus 15% da durabilidade.
+
+O paraquedas custa R$ 3.500 e pesa 7 kg. Só compre quando o carro pedir.
