@@ -1,6 +1,6 @@
 # Racha Brasil no Facebook
 
-Situação: **aguardando a aprovação do dono**. Escolha feita: capa A (encontro no posto) e molde 3 (álbum de
+Situação: **peças aprovadas pelo dono em 22/12/2026**, prontas para usar. Linha escolhida: capa A (encontro no posto) e molde 3 (álbum de
 figurinhas). Nada foi publicado.
 
 | Arquivo | O que é |
