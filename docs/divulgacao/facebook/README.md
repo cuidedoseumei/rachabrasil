@@ -1,13 +1,20 @@
 # Racha Brasil no Facebook
 
-Situação: **aguardando a escolha do dono** (capa A, B ou C e molde de post 1, 2 ou 3). Nada foi publicado.
+Situação: **aguardando a aprovação do dono**. Escolha feita: capa A (encontro no posto) e molde 3 (álbum de
+figurinhas). Nada foi publicado.
 
-- [`ESTRUTURA.md`](ESTRUTURA.md): nome, textos, botão e grupo propostos para a página.
-- `opcoes/`: as 3 capas (`capa-a/b/c`) e os 3 moldes (`m1/m2/m3`), cada molde em dois usos.
-- `fonte/`: tudo o que gera as imagens.
+| Arquivo | O que é |
+|---|---|
+| [`ESTRUTURA.md`](ESTRUTURA.md) | nome, textos, botão e grupo |
+| [`CALENDARIO.md`](CALENDARIO.md) | as 4 primeiras semanas |
+| [`POSTS.md`](POSTS.md) | 12 posts, 4 enquetes e evento, com os textos prontos |
+| [`VIDEOS.md`](VIDEOS.md) | 3 roteiros de vídeo curto |
+| `pecas/` | imagens finais: `capa`, `perfil`, `evento-capa`, `post-*` e `enquete-*` |
+| `opcoes/` | as 3 capas e os 3 moldes da primeira rodada |
+| `fonte/` | o que gera tudo (textos em `conteudo.js`, desenho em `pecas.js`) |
 
-Depois da escolha entram aqui: capa e perfil finais, 12 posts, 4 enquetes, capa do evento, 3 roteiros
-de vídeo e o calendário de 4 semanas.
+**Refazer com captura real, quando houver build:** post 4 (4 imagens) e post 10. O vídeo 3 só pode ser gravado
+com o jogo rodando. Na capa do evento é opcional.
 
 ## Gerar as imagens de novo
 
@@ -16,11 +23,11 @@ dotnet run --project docs/divulgacao/facebook/fonte/arte -- /tmp/arte-fb
 ```
 
 ```bash
-node docs/divulgacao/facebook/fonte/render.js opcoes.html /tmp/arte-fb /tmp/pecas-fb
+node docs/divulgacao/facebook/fonte/pecas.js /tmp/arte-fb docs/divulgacao/facebook/pecas
 ```
 
 O primeiro comando desenha carros e cenários com o mesmo código do jogo; o segundo monta as peças
-(precisa de Playwright com Chromium). As fontes Barlow estão em `fonte/fontes` (licença OFL).
+(dá para passar só alguns ids no fim, como `post-05`; precisa de Playwright com Chromium). `node fonte/paginas.js` refaz os `.md`. As fontes Barlow estão em `fonte/fontes` (licença OFL).
 
 ## Medidas usadas
 
@@ -29,7 +36,8 @@ O primeiro comando desenha carros e cenários com o mesmo código do jogo; o seg
 | Capa da página | 1640 × 720 | computador mostra 1640 × 624 (corta 48 px em cima e embaixo); celular mostra 1280 × 720 (corta 180 px de cada lado) |
 | Área segura da capa | 1280 × 624, no centro | logo e texto só aqui, longe do canto inferior esquerdo, onde fica a foto de perfil |
 | Post | 1080 × 1350 (4:5) | inteiro no feed do celular |
-| Capa do evento | 1920 × 1005 | a produzir |
+| Foto de perfil | 720 × 720 | o círculo não corta o RB nem a faixa |
+| Capa do evento | 1920 × 1005 | logo e título no centro |
 
 Os números de recorte vêm de guias de terceiros de 2026 (820 × 312 no computador e 640 × 360 no celular),
 não da ajuda oficial do Facebook. Confira a capa nos dois aparelhos antes de tornar a página pública.

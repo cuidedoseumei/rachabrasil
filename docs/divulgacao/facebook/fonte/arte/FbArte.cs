@@ -65,6 +65,10 @@ namespace RachaBrasil.TrackStudio
 
             Program.Scene(Path.Combine(dir, "dia_opalao_mavericao.png"), "velopark", "opalao_4100", "mavericao_v8", -1.0f, -0.6f, 3.4f, 5.4f);
             Program.Scene(Path.Combine(dir, "dia_correndo.png"), "velopark", "chevettao_tubarao", "brasilinha_1600", 60f, 61.5f, 1.5f, 5.4f);
+            Program.Scene(Path.Combine(dir, "passo_burnout.png"), "velopark", "chevettao_tubarao", "brasilinha_1600", -6.0f, -7.0f, 0.4f, 4.6f);
+            Program.Scene(Path.Combine(dir, "passo_largada.png"), "velopark", "chevettao_tubarao", "brasilinha_1600", -0.2f, -0.2f, 3.6f, 4.6f);
+            Program.Scene(Path.Combine(dir, "passo_puxada.png"), "velopark", "chevettao_tubarao", "brasilinha_1600", 60f, 57.5f, 0.5f, 4.6f);
+            Program.Scene(Path.Combine(dir, "passo_chegada.png"), "velopark", "chevettao_tubarao", "brasilinha_1600", 403.5f, 400.2f, 0.2f, 4.6f);
             Program.Scene(Path.Combine(dir, "aeroporto_noite.png"), "aeroporto_abandonado", "mavericao_v8", "opalao_4100", -1.0f, -0.6f, 3.4f, 5.4f);
         }
     }

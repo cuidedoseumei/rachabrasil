@@ -1,0 +1,88 @@
+// Conteúdo único do Facebook: daqui saem as imagens (pecas.js), os .md e a página de revisão (paginas.js).
+const RODAPE = 'Racha Brasil: jogo de arrancada 2D, em breve para Android.';
+const SEG = 'Racha, só no jogo.';
+const T = '#RachaBrasil #Arrancada #CarroAntigo';
+const p = (...l) => l.join('\n\n');
+
+exports.posts = [
+{id:'post-01', titulo:'O álbum começou', imgs:['post-01'], semana:1, dia:'Terça', hora:'19h30',
+ alt:'Página dourada de álbum com a figurinha do Fusqueta colada e três espaços vazios.',
+ texto:p('Quem aqui já trocou figurinha na porta da escola?','Estamos fazendo um jogo de arrancada só com a turma que a gente viu na garagem de casa, na oficina do bairro e no posto da esquina. E resolvemos apresentar os carros do jeito certo: um por um, em figurinha.','A primeira já está colada. Qual carro você quer ver na número 2?',RODAPE,T)},
+{id:'post-02', titulo:'Nº 1: Fusqueta 1600', imgs:['post-02'], semana:1, dia:'Quinta', hora:'19h30',
+ alt:'Figurinha número 1: Fusqueta 1600 bege, 1974, motor a ar, 54 cavalos.',
+ texto:p('Figurinha nº 1: Fusqueta 1600, 1974.','Motor a ar lá atrás e 54 cv. Pouco cavalo, muita tração: com o peso em cima da roda que empurra, ele larga melhor do que a ficha faz parecer.','No jogo é o carro mais barato da loja. Muita carreira vai começar nele, como muita vida de motorista começou.','Quem ensinou você a dirigir num desses?',T)},
+{id:'post-03', titulo:'Nº 2: Chevettão Tubarão', imgs:['post-03'], semana:2, dia:'Terça', hora:'19h30',
+ alt:'Figurinha número 2: Chevettão Tubarão laranja, 1974, 1.4, 62 cavalos.',
+ texto:p('Figurinha nº 2: Chevettão Tubarão, 1974.','Leve, barato e com tração traseira. A escola de arrancada de muita gente.','De fábrica são 62 cv. Na oficina do jogo, ele aceita preparação e muda de conversa.','Você teve um? De que cor era?',T)},
+{id:'post-04', titulo:'Uma puxada em 4 passos', imgs:['post-04a','post-04b','post-04c','post-04d'], semana:2, dia:'Quinta', hora:'19h30', refazer:'As 4 imagens: burnout, pinheirinho, troca de marcha e chegada, com o painel da corrida aparecendo.',
+ alt:'Álbum de 4 figurinhas: burnout, pinheirinho, puxada e chegada.',
+ texto:p('Para quem nunca correu e para quem quer matar a saudade, uma puxada em 4 passos:','1. Burnout: esquente o pneu. Frio não gruda, quente demais gasta.\n2. Pinheirinho: segure no freio, suba o giro e solte no verde. Queimou na pista oficial, perdeu.\n3. Puxada: troque a marcha na hora certa.\n4. Chegada: 201 ou 402 metros, e quem cruzar na frente leva.','É assim no jogo também. Em qual passo você mais errava?',T)},
+{id:'post-05', titulo:'Nº 3: Opalão 4100', imgs:['post-05'], semana:2, dia:'Sábado', hora:'11h',
+ alt:'Figurinha número 3: Opalão 4100 preto, 1975, seis cilindros em linha, 135 cavalos.',
+ texto:p('Figurinha nº 3: Opalão 4100, 1975.','Seis cilindros em linha, 4.1 litros e 135 cv de fábrica. Torque de trator e um bloco que aguenta desaforo.','No jogo ele custa R$ 38 mil. Você começa com R$ 14 mil no bolso, então vai ter que correr muito para merecer.','Seis em linha: qual foi o melhor ronco que você já ouviu num desses?',T)},
+{id:'post-06', titulo:'Nº 4: Brasilinha 1600', imgs:['post-06'], semana:3, dia:'Terça', hora:'19h30',
+ alt:'Figurinha número 4: Brasilinha 1600 amarela, 1978, 60 cavalos.',
+ texto:p('Figurinha nº 4: Brasilinha 1600, 1978.','Motor a ar lá atrás, dupla carburação, 60 cv e espaço para a família toda.','Quantas pessoas couberam na sua, na viagem mais cheia? Vale contar o cachorro.',T)},
+{id:'post-07', titulo:'Que carro é esse?', imgs:['post-07a','post-07b'], semana:3, dia:'Quinta', hora:'19h30',
+ alt:'Primeira imagem: detalhe ampliado de um carro verde. Segunda imagem: a figurinha número 9, Espezão Dois.',
+ texto:p('Só com esse pedaço, você descobre?','Pista: cupê dos anos 70, baixinho, com motor a ar atrás.','Escreva o palpite antes de passar para a segunda imagem. A gente vai saber.',T)},
+{id:'post-08', titulo:'Encontro no posto', imgs:['post-08'], semana:3, dia:'Sábado', hora:'18h',
+ alt:'Figurinha grande com o posto do jogo à noite, carros parados e a turma conversando.',
+ texto:p('Sábado à noite, carro lavado, cadeira de praia e conversa que não acaba.','Esse é o posto do jogo: é por aqui que você entra antes de ir para a garagem ou para a pista.','Onde era o ponto de encontro da sua turma? Conte a cidade também.',SEG+' No posto, a conversa é com o carro desligado.',T)},
+{id:'post-09', titulo:'Nº 5: Mavericão V8', imgs:['post-09'], semana:3, dia:'Domingo', hora:'11h',
+ alt:'Figurinha número 5: Mavericão V8 amarelo, 1974, 5 litros, 142 cavalos.',
+ texto:p('Figurinha nº 5: Mavericão V8, 1974.','Cinco litros, 142 cv e o ronco que para o posto de gasolina.','No jogo ele custa R$ 85 mil. É carro para quem já ganhou bastante corrida.','Você já andou em um V8 nacional? Dirigindo ou de carona?',T)},
+{id:'post-10', titulo:'De Estreante a Lenda', imgs:['post-10'], semana:4, dia:'Terça', hora:'19h30', refazer:'Trocar a escada pela tela da carreira, com a garagem e o próximo evento.',
+ alt:'Escada de seis degraus: Estreante, Amador, Regional, Nacional, Elite e Lenda, com o Fusqueta no primeiro.',
+ texto:p('Ninguém começa lenda.','Na carreira do jogo são seis níveis: Estreante, Amador, Regional, Nacional, Elite e Lenda. Cada um tem oito etapas, metade em pista sem preparo e metade em pista tratada.','Ganhou, recebe. Forçou demais, quebra e paga o conserto. No fim de tudo está a última puxada: o Rei da Reta, 402 metros.','Com qual carro você faria a carreira inteira, sem trocar?',T)},
+{id:'post-11', titulo:'Nº 6: Golzera Quadrado AP', imgs:['post-11'], semana:4, dia:'Sexta', hora:'19h30',
+ alt:'Figurinha número 6: Golzera Quadrado AP vermelho, 1989, 1.8, 96 cavalos.',
+ texto:p('Figurinha nº 6: Golzera Quadrado AP, 1989.','O quadrado com um dos motores mais preparados do Brasil. Sai de fábrica com 96 cv e aceita turbina como ninguém.','Se o seu motor falasse, o que ele ia reclamar de você?',T)},
+{id:'post-12', titulo:'Primeira página completa', imgs:['post-12a','post-12b'], semana:4, dia:'Sábado', hora:'11h',
+ alt:'Primeira imagem: seis figurinhas coladas. Segunda imagem: três figurinhas reveladas e três silhuetas.',
+ texto:p('Primeira página completa: Fusqueta, Chevettão, Opalão, Brasilinha, Mavericão e Golzera.','Na segunda imagem está a próxima página. Três já apareceram por aqui e três ainda são sombra. Dá para reconhecer pela silhueta?','Escreva os seus palpites para as números 8, 10 e 12. E obrigado a quem está contando história nos comentários: a gente lê tudo.',RODAPE,T)},
+];
+
+exports.enquetes = [
+{id:'enquete-01', titulo:'Qual foi a sua escola?', imgs:['enquete-01'], semana:1, dia:'Sexta', hora:'12h', opcoes:'Fusqueta ou Chevettão',
+ alt:'Duas figurinhas: Fusqueta e Chevettão.',
+ texto:p('Todo mundo aprendeu em algum lugar. Fusqueta ou Chevettão: qual foi a sua escola?','Conte também quem ficou no banco do carona com o pé no freio imaginário.',T)},
+{id:'enquete-02', titulo:'Aspirado ou turbo?', imgs:['enquete-02'], semana:3, dia:'Segunda', hora:'12h', opcoes:'Uninho Bota (aspirado) ou Uninho Turbo',
+ alt:'Duas figurinhas: Uninho Bota e Uninho Turbo.',
+ texto:p('Mesma família, duas conversas: Uninho Bota aspirado, 85 cv, ou Uninho Turbo, 118 cv.','Um você entende só de ouvir. O outro empurra quando a turbina enche.','Qual vai para a sua garagem e por quê?',T)},
+{id:'enquete-03', titulo:'Seis em linha ou V8?', imgs:['enquete-03'], semana:4, dia:'Segunda', hora:'12h', opcoes:'Opalão 4100 ou Mavericão V8',
+ alt:'Duas figurinhas: Opalão e Mavericão.',
+ texto:p('A discussão que já acabou com muito churrasco: Opalão seis em linha ou Mavericão V8?','No jogo, de fábrica, são 135 cv contra 142 cv. Quem larga na frente?',T)},
+{id:'enquete-04', titulo:'Que carro falta no álbum?', imgs:['enquete-04'], semana:4, dia:'Domingo', hora:'19h30', opcoes:'pergunta aberta',
+ alt:'Moldura de figurinha vazia com um ponto de interrogação.',
+ texto:p('O jogo já tem mais de 60 carros, mas sempre falta um.','Qual não pode ficar de fora? Diga o carro, o ano e a cor, e conte de quem ele era.','As respostas entram na lista de pedidos da equipe.',T)},
+];
+
+exports.evento = {id:'evento-capa', titulo:'Lançamento do Racha Brasil', imgs:['evento-capa'], refazer:'Opcional: incluir uma captura real da corrida quando houver.',
+ alt:'Posto do jogo à noite com o logo e a faixa "É dia de lançamento".',
+ texto:p('Chegou a hora de tirar o carro da garagem.','No dia do lançamento, o Racha Brasil chega à Play Store, para Android. Marque presença para receber o aviso e entre na conversa: vamos responder dúvidas, juntar os primeiros tempos e abrir o grupo Garagem Racha Brasil.','Mais de 60 carros, provas de 201 e 402 metros, oficina para montar o motor do seu jeito e uma carreira de Estreante a Lenda.','Evento on-line, sem encontro presencial. Racha, só no jogo.')};
+
+exports.videos = [
+{id:'video-1', titulo:'A figurinha ganha vida', dur:'20 s', semana:1, dia:'Domingo', hora:'11h', pronto:'Dá para produzir já, com a arte do jogo.',
+ cenas:[['0 a 3 s','Pacote de figurinha rasga; aparece o verso dourado','"Lembra dessa sensação?"','papel rasgando'],
+ ['3 a 7 s','A figurinha do Fusqueta vira e cola no álbum','Nº 1 · Fusqueta 1600','tapinha na folha'],
+ ['7 a 13 s','O carro liga dentro da figurinha; roda gira, o fundo corre','"E se ele andasse?"','ronco do Fusqueta subindo de giro'],
+ ['13 a 17 s','Chevettão, Opalão e Mavericão passam em sequência','nome de cada um','um ronco para cada carro'],
+ ['17 a 20 s','Logo sobre o posto à noite','Em breve para Android','música do menu']],
+ texto:p('Tem figurinha que não para quieta no álbum.','Qual foi a mais difícil que você já conseguiu?',T)},
+{id:'video-2', titulo:'Adivinhe pelo ronco', dur:'30 s', semana:2, dia:'Domingo', hora:'11h', pronto:'Dá para produzir já, com os sons de motor do jogo. Ouça os sons antes: até agora foram conferidos só por medição.',
+ cenas:[['0 a 3 s','Três figurinhas viradas de costas','"Feche os olhos. Só o ronco."','silêncio'],
+ ['3 a 10 s','Primeira figurinha treme; contagem 3, 2, 1','"Número 1?"','Fusqueta 1600: marcha lenta e acelerada'],
+ ['10 a 17 s','Segunda figurinha treme','"Número 2?"','Opalão 4100'],
+ ['17 a 24 s','Terceira figurinha treme','"Número 3?"','Mavericão V8'],
+ ['24 a 30 s','As três viram juntas; logo no fim','"Acertou quantos?"','os três roncos juntos']],
+ texto:p('Coloque o som no máximo. Três carros, só pelo ronco.','Acertou quantos? Sem voltar o vídeo.',T)},
+{id:'video-3', titulo:'Uma puxada, do burnout à chegada', dur:'35 s', semana:4, dia:'Quinta', hora:'19h30', refazer:'Só gravar com o jogo rodando. Sem captura real, este vídeo não sai.',
+ cenas:[['0 a 3 s','Captura: pneu fumaçando no burnout','"402 metros. Uma chance."','pneu cantando'],
+ ['3 a 9 s','Captura: barra do pneu entrando na zona ideal','1. Esquente o pneu','plateia agitada'],
+ ['9 a 16 s','Captura: carro alinhando e luzes descendo','2. Solte no verde','a plateia cala; giro preso'],
+ ['16 a 28 s','Captura: puxada inteira, com as trocas de marcha','3. Troque na luz','motor e trocas'],
+ ['28 a 32 s','Captura: chegada e tempo na tela','4. Cruze na frente','torcida'],
+ ['32 a 35 s','Logo','Em breve para Android','música da corrida']],
+ texto:p('Do burnout à bandeirada, sem corte.','Você teria trocado antes ou depois?',SEG,T)},
+];
