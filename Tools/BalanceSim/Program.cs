@@ -11,6 +11,18 @@ namespace RachaBrasil.BalanceSim
     {
         private static GameDatabase db;
 
+        // Conjuntos de peças por componente usados nos cenários (IDs separados por espaço; ver B).
+        private const string MioloForjado = "pistoes_forjados bielas_forjadas_i junta_mls";
+        private const string MioloForjadoPro = "pistoes_forjados_competicao bielas_forjadas_h virabrequim_forjado bloco_encamisado junta_mls_prisioneiros";
+        private const string CabecoteTrabalhado = "cabecote_valvulas_maiores comando_284 molas_duplas";
+        private const string CabecoteCompeticao = "cabecote_cnc comando_296 molas_titanio";
+        private const string InjecaoFt300 = "modulo_ft300 bicos_80 bomba_alta";
+        private const string InjecaoFt600 = "modulo_ft600 bicos_duplos_200 bomba_mecanica";
+        private const string CambioPowershift = "cambio_powershift diferencial_reforcado";
+
+        /// <summary>Semi-slick a 80% do caminho entre a largura original e a caixa de roda do carro.</summary>
+        private const string SemiSlickLargo = "pneu_radial@0.8";
+
         public static int Main(string[] args)
         {
             CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
@@ -171,7 +183,7 @@ namespace RachaBrasil.BalanceSim
                 new KeyValuePair<string, Func<string, CarBuild>>("Golzera turbo 1,8", t => Golzera(1.8f, t)),
                 new KeyValuePair<string, Func<string, CarBuild>>("Opalão bólido", t => Bolido(t)),
             };
-            string[] tires = { "pneu_rua", "pneu_radial", "pneu_radial_largo", "pneu_slick" };
+            string[] tires = { "pneu_rua", "pneu_radial", SemiSlickLargo, "pneu_slick" };
             foreach (string trackId in new[] { "velopark", "reta_011" })
             {
                 TrackData track = db.GetTrack(trackId);
@@ -212,7 +224,7 @@ namespace RachaBrasil.BalanceSim
                 new KeyValuePair<string, Func<string, CarBuild>>("Golzera turbo 1,8", t => Golzera(1.8f, t)),
                 new KeyValuePair<string, Func<string, CarBuild>>("Opalão bólido", t => Bolido(t)),
             };
-            string[] tires = { "pneu_rua", "pneu_radial", "pneu_radial_largo", "pneu_slick" };
+            string[] tires = { "pneu_rua", "pneu_radial", SemiSlickLargo, "pneu_slick" };
             foreach (string trackId in new[] { "velopark", "reta_011" })
             {
                 TrackData track = db.GetTrack(trackId);
@@ -257,7 +269,7 @@ namespace RachaBrasil.BalanceSim
 
         private static CarBuild Golzera(float boost, string tire)
         {
-            CarBuild b = B("golzera_quadrado_ap", "injecao_programavel", "turbina_media", "cambio_forjado", "miolo_forjado", tire);
+            CarBuild b = B("golzera_quadrado_ap", InjecaoFt300, "turbina_media", "cambio_forjado", MioloForjado, tire);
             b.fuel = FuelType.Etanol;
             b.tune.boostBar = boost;
             b.tune.twoStepRpm = 4500f;
@@ -266,8 +278,8 @@ namespace RachaBrasil.BalanceSim
 
         private static CarBuild Bolido(string tire)
         {
-            CarBuild b = B("opalao_4100", "miolo_forjado_pro", "cabecote_competicao", "injecao_programavel_pro",
-                "turbina_grande_roletada", "cambio_engate_rapido", "suspensao_drag", tire);
+            CarBuild b = B("opalao_4100", MioloForjadoPro, CabecoteCompeticao, InjecaoFt600,
+                "turbina_grande_roletada", CambioPowershift, "suspensao_drag", tire);
             b.fuel = FuelType.Metanol;
             b.tune.boostBar = 2.5f;
             b.tune.revLimitRpm = 7500f;
@@ -275,16 +287,33 @@ namespace RachaBrasil.BalanceSim
             return b;
         }
 
+        /// <summary>
+        /// Carro original com as peças por cima. Cada item é um ID do catálogo ou um conjunto de IDs separados por
+        /// espaço; pneu com "@fração" vem na largura entre a original (0) e a caixa de roda (1). No carro
+        /// carburado, a primeira peça de injeção traz a conversão junto.
+        /// </summary>
         private static CarBuild B(string carId, params string[] partIds)
         {
             CarBuild b = CarBuild.CreateStock(db.GetCar(carId), db);
-            foreach (string id in partIds)
+            foreach (string id in string.Join(" ", partIds).Split(' ', StringSplitOptions.RemoveEmptyEntries))
             {
-                PartData part = db.GetPart(id);
+                PartData part = Find(id, b.car);
                 if (part == null) throw new Exception("peca " + id);
+                if (InductionRules.NeedsInjection(part) && !InductionRules.IsInjected(b.car, b.GetPart(PartSlot.Admissao)) &&
+                    !b.Install(db.GetPart(InductionRules.ConversionId)))
+                    throw new Exception("install " + InductionRules.ConversionId);
                 if (!b.Install(part)) throw new Exception("install " + id);
             }
             return b;
+        }
+
+        private static PartData Find(string id, CarData car)
+        {
+            int at = id.IndexOf('@');
+            if (at < 0) return db.GetPart(id);
+            PartData tire = db.GetPart(id.Substring(0, at));
+            float fraction = float.Parse(id.Substring(at + 1), CultureInfo.InvariantCulture);
+            return tire == null ? null : db.GetTireSize(tire, TireSizes.WidthAtFraction(car, tire, fraction));
         }
 
         private static void Report(string label, CarBuild b, TrackData track, RaceDistance d, bool warnings = true)
@@ -304,7 +333,7 @@ namespace RachaBrasil.BalanceSim
 
         private static void Floor()
         {
-            CarBuild b = B("golzera_quadrado_ap", "miolo_forjado", "injecao_programavel", "turbina_media", "cambio_forjado", "suspensao_rosca", "pneu_radial");
+            CarBuild b = B("golzera_quadrado_ap", MioloForjado, InjecaoFt300, "turbina_media", "cambio_forjado", "suspensao_rosca", "pneu_radial");
             b.fuel = FuelType.Etanol; b.tune.boostBar = 1.8f; b.tune.twoStepRpm = 4500;
             VehicleSpec spec = CarPhysicsCalculator.BuildSpec(b, db.GetTrack("velopark"));
             var driver = new DriverProfile { throttleControl = 0 };
@@ -330,14 +359,14 @@ namespace RachaBrasil.BalanceSim
             Console.WriteLine("\n--- A. Turbina x motor pequeno (Chevettão 1.4, etanol, 1.2 bar, 201 m Velopark)");
             foreach (string t in new[] { "turbina_pequena", "turbina_media", "turbina_grande_roletada" })
             {
-                CarBuild b = B("chevettao_tubarao", "miolo_forjado", "injecao_programavel", t, "pneu_radial");
+                CarBuild b = B("chevettao_tubarao", MioloForjado, InjecaoFt300, t, "pneu_radial");
                 b.fuel = FuelType.Etanol; b.tune.boostBar = 1.2f; b.tune.twoStepRpm = 4500;
                 Report(t, b, velo, RaceDistance.M201);
             }
             Console.WriteLine("\n--- A2. Mesmas turbinas no Opalão 4100 (etanol, 1.2 bar)");
             foreach (string t in new[] { "turbina_pequena", "turbina_media", "turbina_grande_roletada" })
             {
-                CarBuild b = B("opalao_4100", "miolo_forjado", "injecao_programavel", t, "pneu_radial_largo", "cambio_forjado");
+                CarBuild b = B("opalao_4100", MioloForjado, InjecaoFt300, t, SemiSlickLargo, "cambio_forjado");
                 b.fuel = FuelType.Etanol; b.tune.boostBar = 1.2f; b.tune.twoStepRpm = 3000;
                 Report(t, b, velo, RaceDistance.M201);
             }
@@ -345,26 +374,26 @@ namespace RachaBrasil.BalanceSim
             Console.WriteLine("\n--- B. Miolo original x pressão (Golzera AP, turbina média, etanol)");
             foreach (float boost in new[] { 0.6f, 1.0f, 1.4f, 1.8f, 2.2f })
             {
-                CarBuild b = B("golzera_quadrado_ap", "injecao_programavel", "turbina_media", "pneu_radial_largo", "cambio_forjado");
+                CarBuild b = B("golzera_quadrado_ap", InjecaoFt300, "turbina_media", SemiSlickLargo, "cambio_forjado");
                 b.fuel = FuelType.Etanol; b.tune.boostBar = boost; b.tune.twoStepRpm = 4500;
                 Report("original " + boost + " bar", b, velo, RaceDistance.M201, boost > 1.7f);
             }
             foreach (float boost in new[] { 1.4f, 2.2f })
             {
-                CarBuild b = B("golzera_quadrado_ap", "miolo_forjado", "injecao_programavel", "turbina_media", "pneu_radial_largo", "cambio_forjado");
+                CarBuild b = B("golzera_quadrado_ap", MioloForjado, InjecaoFt300, "turbina_media", SemiSlickLargo, "cambio_forjado");
                 b.fuel = FuelType.Etanol; b.tune.boostBar = boost; b.tune.twoStepRpm = 4500;
                 Report("forjado " + boost + " bar", b, velo, RaceDistance.M201, false);
             }
             {
-                CarBuild b = B("golzera_quadrado_ap", "injecao_programavel", "turbina_media", "pneu_radial_largo", "cambio_forjado");
+                CarBuild b = B("golzera_quadrado_ap", InjecaoFt300, "turbina_media", SemiSlickLargo, "cambio_forjado");
                 b.fuel = FuelType.GasolinaPremium; b.tune.boostBar = 1.4f; b.tune.ignitionTimingDeg = 4;
                 Report("gasolina 1.4 bar +4 graus", b, velo, RaceDistance.M201);
             }
 
             Console.WriteLine("\n--- C. Pneu x potência (Golzera AP forjado, média 1.8 bar, etanol, 201 m Velopark)");
-            foreach (string t in new[] { "pneu_rua", "pneu_radial", "pneu_radial_largo", "pneu_slick" })
+            foreach (string t in new[] { "pneu_rua", "pneu_radial", SemiSlickLargo, "pneu_slick" })
             {
-                CarBuild b = B("golzera_quadrado_ap", "miolo_forjado", "injecao_programavel", "turbina_media", "cambio_forjado", "suspensao_rosca", t);
+                CarBuild b = B("golzera_quadrado_ap", MioloForjado, InjecaoFt300, "turbina_media", "cambio_forjado", "suspensao_rosca", t);
                 b.fuel = FuelType.Etanol; b.tune.boostBar = 1.8f; b.tune.twoStepRpm = 4500;
                 Report(t, b, velo, RaceDistance.M201);
                 VehicleSpec spec = CarPhysicsCalculator.BuildSpec(b, velo);
@@ -384,14 +413,14 @@ namespace RachaBrasil.BalanceSim
             Console.WriteLine("\n--- E. Combustíveis (Golzera AP forjado pro, média 1.6 bar, inj pro, slick)");
             foreach (FuelType f in new[] { FuelType.GasolinaPremium, FuelType.Etanol, FuelType.Metanol, FuelType.Nitrometano })
             {
-                CarBuild b = B("golzera_quadrado_ap", "miolo_forjado_pro", "injecao_programavel_pro", "turbina_media", "cambio_engate_rapido", "suspensao_drag", "pneu_slick");
+                CarBuild b = B("golzera_quadrado_ap", MioloForjadoPro, InjecaoFt600, "turbina_media", CambioPowershift, "suspensao_drag", "pneu_slick");
                 b.fuel = f; b.tune.boostBar = 1.6f; b.tune.twoStepRpm = 5000;
                 Report(f.ToString(), b, velo, RaceDistance.M201);
                 VehicleSpec spec = CarPhysicsCalculator.BuildSpec(b, velo);
                 RunResult r = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, null, RunOptions.Prediction());
                 WearReport w = CarPhysicsCalculator.ComputeWear(spec, r);
-                Console.WriteLine("      desgaste %: miolo {0:0.00} cab {1:0.00} turbo {2:0.00} inj {3:0.00} cx {4:0.00} susp {5:0.00} pneu {6:0.00}",
-                    w.wearBySlot[0] * 100, w.wearBySlot[1] * 100, w.wearBySlot[2] * 100, w.wearBySlot[3] * 100, w.wearBySlot[4] * 100, w.wearBySlot[5] * 100, w.wearBySlot[6] * 100);
+                Console.WriteLine("      desgaste %: pistoes {0:0.00} cab {1:0.00} turbo {2:0.00} bicos {3:0.00} cx {4:0.00} susp {5:0.00} pneu {6:0.00}",
+                    w.wearBySlot[(int)PartSlot.Pistoes] * 100, w.wearBySlot[(int)PartSlot.Cabecote] * 100, w.wearBySlot[(int)PartSlot.Turbina] * 100, w.wearBySlot[(int)PartSlot.Bicos] * 100, w.wearBySlot[(int)PartSlot.Cambio] * 100, w.wearBySlot[(int)PartSlot.Suspensao] * 100, w.wearBySlot[(int)PartSlot.Pneus] * 100);
             }
             {
                 CarBuild b = B("golzera_quadrado_ap");
@@ -413,38 +442,38 @@ namespace RachaBrasil.BalanceSim
             foreach (string susp in new[] { "suspensao_original", "suspensao_rosca", "suspensao_drag" })
                 foreach (TrackData tr in new[] { velo, lon, reta })
                 {
-                    CarBuild b = B("opalao_4100", "miolo_forjado", "injecao_programavel", "turbina_grande_roletada", "cambio_forjado", "pneu_slick", susp);
+                    CarBuild b = B("opalao_4100", MioloForjado, InjecaoFt300, "turbina_grande_roletada", "cambio_forjado", "pneu_slick", susp);
                     b.fuel = FuelType.Etanol; b.tune.boostBar = 1.5f; b.tune.twoStepRpm = 3500;
                     Report(susp + " " + tr.id, b, tr, RaceDistance.M201, tr == reta && susp == "suspensao_original");
                 }
 
             Console.WriteLine("\n--- H. Bólidos");
             {
-                CarBuild b = B("golzera_quadrado_ap", "miolo_forjado_pro", "cabecote_competicao", "injecao_programavel_pro", "turbina_grande_roletada", "cambio_engate_rapido", "suspensao_drag", "pneu_slick");
+                CarBuild b = B("golzera_quadrado_ap", MioloForjadoPro, CabecoteCompeticao, InjecaoFt600, "turbina_grande_roletada", CambioPowershift, "suspensao_drag", "pneu_slick");
                 b.fuel = FuelType.Metanol; b.tune.boostBar = 2.8f; b.tune.revLimitRpm = 9000; b.tune.twoStepRpm = 6500;
                 Report("DTA Golzera AP metanol 2.8", b, velo, RaceDistance.M201);
                 Report("DTA Golzera AP metanol 2.8 402", b, velo, RaceDistance.M402, false);
             }
             {
-                CarBuild b = B("opalao_4100", "miolo_forjado_pro", "cabecote_competicao", "injecao_programavel_pro", "turbina_grande_roletada", "cambio_engate_rapido", "suspensao_drag", "pneu_slick");
+                CarBuild b = B("opalao_4100", MioloForjadoPro, CabecoteCompeticao, InjecaoFt600, "turbina_grande_roletada", CambioPowershift, "suspensao_drag", "pneu_slick");
                 b.fuel = FuelType.Metanol; b.tune.boostBar = 2.5f; b.tune.revLimitRpm = 7500; b.tune.twoStepRpm = 4500;
                 Report("TTA Opalao metanol 2.5", b, velo, RaceDistance.M201);
                 Report("TTA Opalao metanol 2.5 402", b, velo, RaceDistance.M402, false);
             }
             {
-                CarBuild b = B("godzilla_gt_erre", "miolo_forjado", "cabecote_trabalhado", "injecao_programavel_pro", "turbina_grande_roletada", "cambio_forjado", "suspensao_drag", "pneu_slick");
+                CarBuild b = B("godzilla_gt_erre", MioloForjado, CabecoteTrabalhado, InjecaoFt600, "turbina_grande_roletada", "cambio_forjado", "suspensao_drag", "pneu_slick");
                 b.fuel = FuelType.Etanol; b.tune.boostBar = 2.0f; b.tune.twoStepRpm = 4500;
                 Report("Godzilla 1000cv etanol 2.0", b, velo, RaceDistance.M402);
             }
             {
-                CarBuild b = B("fusqueta_1600", "miolo_forjado", "cabecote_trabalhado", "injecao_programavel", "turbina_media", "cambio_forjado", "suspensao_drag", "pneu_slick");
+                CarBuild b = B("fusqueta_1600", MioloForjado, CabecoteTrabalhado, InjecaoFt300, "turbina_media", "cambio_forjado", "suspensao_drag", "pneu_slick");
                 b.fuel = FuelType.Etanol; b.tune.boostBar = 1.5f; b.tune.twoStepRpm = 4500;
                 Report("Fusqueta turbo 1.5", b, velo, RaceDistance.M201);
             }
 
             Console.WriteLine("\n--- I. Monte Carlo de quebra x risco estimado");
             {
-                CarBuild b = B("golzera_quadrado_ap", "injecao_programavel", "turbina_media", "pneu_radial_largo", "cambio_forjado");
+                CarBuild b = B("golzera_quadrado_ap", InjecaoFt300, "turbina_media", SemiSlickLargo, "cambio_forjado");
                 b.fuel = FuelType.Etanol; b.tune.boostBar = 1.4f; b.tune.twoStepRpm = 4500;
                 VehicleSpec spec = CarPhysicsCalculator.BuildSpec(b, velo);
                 BreakdownReport est = CarPhysicsCalculator.EstimateBreakdown(spec, RaceDistance.M201);

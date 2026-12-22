@@ -302,7 +302,10 @@ O terminal lista quais carros já têm projeto. O passo a passo para fazer um ca
 ```csharp
 GameDatabase db = GameDatabase.LoadOrCreateDefault();
 CarBuild carro = CarBuild.CreateStock(db.GetCar("golzera_quadrado_ap"), db);
-carro.Install(db.GetPart("injecao_programavel"));
+carro.Install(db.GetPart("conversao_injecao")); // o Golzera é carburado: sem ela, a injeção não monta
+carro.Install(db.GetPart("modulo_ft300"));
+carro.Install(db.GetPart("bicos_80"));
+carro.Install(db.GetPart("bomba_alta"));
 carro.Install(db.GetPart("turbina_media"));
 carro.fuel = FuelType.Etanol;
 carro.tune.boostBar = 1.4f;
