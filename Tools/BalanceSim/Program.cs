@@ -27,8 +27,14 @@ namespace RachaBrasil.BalanceSim
         /// <summary>O que o turbo de rua pede junto. A bi-disco não tem regulagem: só muda o que o cenário compara.</summary>
         private const string ApoioTurbo = "embreagem_bidisco ignicao_bobinas_individuais";
 
-        /// <summary>O mesmo para os bólidos. A multidisco só rende regulada para a pista (BuildPresets.TuneClutch).</summary>
-        private const string ApoioBolido = "embreagem_multidisco ignicao_capacitiva";
+        /// <summary>
+        /// Largada de slick passa do que o cárter original segura, e a pista oficial exige gaiola: a de 6 pontos vale
+        /// até 5,5 s nos 201 m e 8,5 s nos 402 m.
+        /// </summary>
+        private const string OleoEGaiola = "carter_seco gaiola_6_pontos";
+
+        /// <summary>O que os bólidos pedem junto. A multidisco só rende regulada para a pista (BuildPresets.TuneClutch ou TuneLaunch).</summary>
+        private const string ApoioBolido = "embreagem_multidisco ignicao_capacitiva " + OleoEGaiola;
 
         /// <summary>Semi-slick a 80% do caminho entre a largura original e a caixa de roda do carro.</summary>
         private const string SemiSlickLargo = "pneu_radial@0.8";
@@ -429,7 +435,7 @@ namespace RachaBrasil.BalanceSim
             {
                 CarBuild b = B("golzera_quadrado_ap", MioloForjadoPro, ApoioBolido, InjecaoFt600, "turbina_media", CambioPowershift, "suspensao_drag", "pneu_slick");
                 b.fuel = f; b.tune.boostBar = 1.6f; b.tune.twoStepRpm = 5000;
-                BuildPresets.TuneClutch(b, velo);
+                BuildPresets.TuneLaunch(b, velo);
                 Report(f.ToString(), b, velo, RaceDistance.M201);
                 VehicleSpec spec = CarPhysicsCalculator.BuildSpec(b, velo);
                 RunResult r = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, null, RunOptions.Prediction());
@@ -466,19 +472,19 @@ namespace RachaBrasil.BalanceSim
             {
                 CarBuild b = B("golzera_quadrado_ap", MioloForjadoPro, ApoioBolido, CabecoteCompeticao, InjecaoFt600, TurbinaGrande, CambioPowershift, "suspensao_drag", "pneu_slick");
                 b.fuel = FuelType.Metanol; b.tune.boostBar = 2.8f; b.tune.revLimitRpm = 9000; b.tune.twoStepRpm = 6500;
-                BuildPresets.TuneClutch(b, velo);
+                BuildPresets.TuneLaunch(b, velo);
                 Report("DTA Golzera AP metanol 2.8", b, velo, RaceDistance.M201);
                 Report("DTA Golzera AP metanol 2.8 402", b, velo, RaceDistance.M402, false);
             }
             {
                 CarBuild b = B("opalao_4100", MioloForjadoPro, ApoioBolido, CabecoteCompeticao, InjecaoFt600, TurbinaGrande, CambioPowershift, "suspensao_drag", "pneu_slick");
                 b.fuel = FuelType.Metanol; b.tune.boostBar = 2.5f; b.tune.revLimitRpm = 7500; b.tune.twoStepRpm = 4500;
-                BuildPresets.TuneClutch(b, velo);
+                BuildPresets.TuneLaunch(b, velo);
                 Report("TTA Opalao metanol 2.5", b, velo, RaceDistance.M201);
                 Report("TTA Opalao metanol 2.5 402", b, velo, RaceDistance.M402, false);
             }
             {
-                CarBuild b = B("godzilla_gt_erre", MioloForjado, CabecoteTrabalhado, InjecaoFt600, ApoioTurbo, TurbinaGrande, "cambio_forjado", "suspensao_drag", "pneu_slick");
+                CarBuild b = B("godzilla_gt_erre", MioloForjado, CabecoteTrabalhado, InjecaoFt600, ApoioTurbo, OleoEGaiola, TurbinaGrande, "cambio_forjado", "suspensao_drag", "pneu_slick");
                 b.fuel = FuelType.Etanol; b.tune.boostBar = 2.0f; b.tune.twoStepRpm = 4500;
                 Report("Godzilla 1000cv etanol 2.0", b, velo, RaceDistance.M402);
             }
