@@ -34,7 +34,7 @@ resumo: 2006, tração integral, 286 cv, R$ 260.000. 201 m em 8,45 s.
 
 **Lobo-Guará Turbo** é um carro de 2006, da turma dos anos 2000 em diante, com motor Quatro-G 2.0 Turbo e tração integral. Na carreira ele aparece na loja no [nível 4, Nacional](../carreira/niveis.md), por R$ 260.000. Cada peça custa 2,2× o preço de tabela.
 
-Original, ele faz os 201 m em **8,45 s** a 132 km/h e os 402 m em **13,25 s** a 168 km/h. É o 4º mais rápido dos 61 carros originais e o 1º entre os 1 do seu nível. São 4,9 kg para cada cavalo. O turbo já vem de fábrica: dá para subir até 0,6 bar acima da pressão original sem trocar a turbina, se o motor aguentar.
+Original, ele faz os 201 m em **8,45 s** a 132 km/h e os 402 m em **13,25 s** a 168 km/h. É o 4º mais rápido dos 61 carros originais e o único do seu nível. São 4,9 kg para cada cavalo. O turbo já vem de fábrica: dá para subir até 0,6 bar acima da pressão original sem trocar a turbina, se o motor aguentar.
 
 ## O que comprar primeiro
 

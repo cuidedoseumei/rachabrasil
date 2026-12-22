@@ -108,7 +108,7 @@ ${c.turbo?`| Pressão de fábrica | ${f(c.bar,2)} bar |\n`:''}| Corte de giro | 
 
 **${c.name}** é um carro de ${c.year}, da turma ${c.era=='Classicos50a70'?'dos clássicos':c.era=='Anos80e90'?'dos anos 80 e 90':'dos anos 2000 em diante'}, com motor ${c.engine} e tração ${DR[c.drive].toLowerCase()}. Na carreira ele aparece na loja no [nível ${c.tier}, ${NV[c.tier]}](../carreira/niveis.md)${c.tier==1?', ou seja, desde o começo':''}, por ${R(c.price)}. ${c.tier==1?(c.price<=14000?`Você começa com R$ 14.000: comprando este, ${c.price==14000?'não sobra nada para peças':'sobram '+R(14000-c.price)+' para peças e inscrições'}.`:`Com os R$ 14.000 do começo ele ainda não cabe no bolso.`):`Cada peça custa ${c.mult==1?'o preço de tabela':f(c.mult,1)+'× o preço de tabela'}.`}
 
-Original, ele faz os 201 m em **${f(c.t201,2)} s** a ${f(c.v201)} km/h e os 402 m em **${f(c.t402,2)} s** a ${f(c.v402)} km/h. É o ${ordT.indexOf(c.id)+1}º mais rápido dos 61 carros originais e o ${pos}º entre os ${pares.length} do seu nível. São ${f(kgcv,1)} kg para cada cavalo.${c.turbo?` O turbo já vem de fábrica: dá para subir até 0,6 bar acima da pressão original sem trocar a turbina, se o motor aguentar.`:''}
+Original, ele faz os 201 m em **${f(c.t201,2)} s** a ${f(c.v201)} km/h e os 402 m em **${f(c.t402,2)} s** a ${f(c.v402)} km/h. É o ${ordT.indexOf(c.id)+1}º mais rápido dos 61 carros originais e ${pares.length==1?'o único':`o ${pos}º entre os ${pares.length}`} do seu nível. São ${f(kgcv,1)} kg para cada cavalo.${c.turbo?` O turbo já vem de fábrica: dá para subir até 0,6 bar acima da pressão original sem trocar a turbina, se o motor aguentar.`:''}
 
 ## O que comprar primeiro
 
