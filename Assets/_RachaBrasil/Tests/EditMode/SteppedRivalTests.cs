@@ -103,6 +103,35 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void SteppedSearch_WithTheCarsCeiling_FindsTheSameRivalAsMatch()
+        {
+            // Chevettão na última da Lenda: o ritmo da tração passa do que ele faz, o teto do carro entra na conta.
+            var career = new CareerManager(Db, CareerManager.CreateNewProfile("Teste"));
+            CarData car = Db.GetCar("chevettao_tubarao");
+            CareerEvent careerEvent = career.GetStage(CareerEvents.MaxLevel, CareerEvents.StagesPerLevel);
+            TrackData track = Db.GetTrack(careerEvent.trackId);
+            CarBuild player = CarBuild.CreateStock(car, Db);
+            RaceCategory category = CareerManager.ResolveCategory(careerEvent, player);
+
+            RivalMatcher.ClearCache();
+            RivalSearch search = RivalMatcher.StartMatch(Db, careerEvent, player, category, 0);
+            int steps = 0;
+            while (search.Step()) Assert.Less(++steps, 100000);
+            Assert.IsNotNull(search.Rival);
+            Assert.IsTrue(search.Rival.playerBelowPace);
+            float ceiling = RivalMatcher.CarCeilingTime(Db, car, track, careerEvent.distance);
+            Assert.Greater(ceiling, 0f);
+            Assert.GreaterOrEqual(search.Rival.stageTime, ceiling * (1f + RivalMatcher.CeilingMargin) - 0.001f);
+
+            RivalMatcher.ClearCache();
+            CareerRival atOnce = RivalMatcher.Match(Db, careerEvent, player, category, 0);
+            Assert.AreEqual(atOnce.name, search.Rival.name);
+            Assert.AreEqual(atOnce.stageTime, search.Rival.stageTime);
+            Assert.AreEqual(atOnce.predictedTime, search.Rival.predictedTime);
+            RivalMatcher.ClearCache();
+        }
+
+        [Test]
         public void CareerSearch_LeavesTheRivalReadyForTheRace()
         {
             PlayerProfile profile = CareerManager.CreateNewProfile("Teste");

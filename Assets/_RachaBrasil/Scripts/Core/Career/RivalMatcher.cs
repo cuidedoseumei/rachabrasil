@@ -195,12 +195,19 @@ namespace RachaBrasil.Career
             RaceDistance distance = careerEvent.distance;
             float playerTime = PredictTime(player, track, distance);
             EventClass eventClass = ClassFor(category);
-            float stageTime = StageTime(database, player.car, track, distance, careerEvent.pace);
+            float stageTime = StageTime(database, player.car.Drivetrain, track, distance, careerEvent.pace);
             if (starved) return null; // procura aos pedaços: falta conta, continua no próximo
 
-            // O alvo: a folga do jogador, mas nunca abaixo do ritmo da etapa.
+            // O alvo: a folga do jogador, mas nunca abaixo do ritmo da etapa (nem acima do teto do carro dele).
             // Carro do jogador que não completa: o adversário mais lento que houver.
             float target = playerTime > 0f ? playerTime * (1f + careerEvent.playerEdge) : float.MaxValue;
+            if (playerTime > 0f && stageTime > 0f && stageTime < target)
+            {
+                // O teto só muda o alvo quando o ritmo passa da folga: só então vale a conta (cara) do teto.
+                stageTime = CapToCeiling(database, player.car, track, distance, stageTime);
+                if (starved) return null;
+            }
+
             bool belowPace = playerTime > 0f && stageTime > 0f && stageTime < target;
             if (belowPace) target = stageTime;
 
@@ -374,7 +381,8 @@ namespace RachaBrasil.Career
         /// </summary>
         public const float CeilingMargin = 0.02f;
 
-        private static readonly CarPrep[] CeilingPreps = { CarPrep.TurboForte, CarPrep.TurboDePista, CarPrep.Bolido };
+        /// <summary>Do mais forte para o mais fraco: o teto é o primeiro que completa a puxada.</summary>
+        private static readonly CarPrep[] CeilingPreps = { CarPrep.Bolido, CarPrep.TurboDePista, CarPrep.TurboForte };
 
         /// <summary>
         /// Ritmo da etapa para o carro do jogador: o da tração (<see cref="StageTime(GameDatabase, DrivetrainType, TrackData, RaceDistance, float)"/>),
@@ -386,18 +394,23 @@ namespace RachaBrasil.Career
         {
             float stage = StageTime(database, car.Drivetrain, track, distance, pace);
             if (starved) return -1f;
+            return CapToCeiling(database, car, track, distance, stage);
+        }
+
+        private static float CapToCeiling(GameDatabase database, CarData car, TrackData track, RaceDistance distance, float stage)
+        {
+            if (stage <= 0f) return stage;
             float ceiling = CarCeilingTime(database, car, track, distance);
             if (starved) return -1f;
-            if (stage > 0f && ceiling > 0f) stage = System.Math.Max(stage, ceiling * (1f + CeilingMargin));
-            return stage;
+            return ceiling > 0f ? System.Math.Max(stage, ceiling * (1f + CeilingMargin)) : stage;
         }
 
         private static readonly Dictionary<string, float> CeilingCache = new Dictionary<string, float>();
 
         /// <summary>
-        /// O melhor tempo previsto do carro nas preparações prontas de turbo, já acertadas para a pista (como o
-        /// jogador as monta). Negativo se nenhuma completa. Guardado por carro, pista e distância; na procura aos
-        /// pedaços, monta um pedaço de carro por vez.
+        /// Um tempo que o carro alcança com uma preparação pronta, já acertada para a pista (como o jogador a monta):
+        /// a mais forte que completa a puxada (bólido, senão turbo de pista, senão turbo forte). Negativo se nenhuma
+        /// completa. Guardado por carro, pista e distância; na procura aos pedaços, monta um pedaço de carro por vez.
         /// </summary>
         public static float CarCeilingTime(GameDatabase database, CarData car, TrackData track, RaceDistance distance)
         {
@@ -406,7 +419,7 @@ namespace RachaBrasil.Career
             if (CeilingCache.TryGetValue(key, out best)) return best;
 
             best = -1f;
-            for (int i = 0; i < CeilingPreps.Length; i++)
+            for (int i = 0; i < CeilingPreps.Length && best < 0f; i++)
             {
                 string jobKey = "teto|" + key + "|" + (int)CeilingPreps[i];
                 PresetJob job;
@@ -414,23 +427,20 @@ namespace RachaBrasil.Career
                     Jobs[jobKey] = job = BuildPresets.StartCreate(database, car, CeilingPreps[i], EventClass.Livre, track, distance);
                 if (stepping != null)
                 {
-                    bool more = presetStepUsed || job.Step();
+                    // Um pedaço de montagem por pedaço da procura, como em Get.
+                    bool more = !job.Done && (presetStepUsed || job.Step());
                     presetStepUsed = true;
                     if (more)
                     {
                         starved = true;
+                        stepping.Progress = System.Math.Max(stepping.Progress, 0.3f * job.Progress);
                         return -1f;
                     }
                 }
                 else job.RunToEnd();
-            }
 
-            for (int i = 0; i < CeilingPreps.Length; i++)
-            {
-                string jobKey = "teto|" + key + "|" + (int)CeilingPreps[i];
-                float time = PredictTime(Jobs[jobKey].Build, track, distance);
                 Jobs.Remove(jobKey);
-                if (time > 0f && (best < 0f || time < best)) best = time;
+                best = PredictTime(job.Build, track, distance);
             }
 
             CeilingCache[key] = best;
