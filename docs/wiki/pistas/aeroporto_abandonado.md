@@ -38,7 +38,7 @@ Pista de pouso de concreto sem tratamento, no interior de Goiás. Tem pouca ader
 
 ## Tempos de referência
 
-Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (traseira) e o Golzera Quadrado AP (dianteira).
+Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (traseira) e o Golzera Quadrado (dianteira).
 
 | Carro | Preparação | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|

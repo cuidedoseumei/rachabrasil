@@ -1,6 +1,6 @@
 // Gráficos da wiki. O mesmo desenho serve para o SVG do Markdown e para o gráfico da página.
-import {readFileSync} from 'node:fs';
-const D=n=>JSON.parse(readFileSync(new URL('./dados/'+n+'.json',import.meta.url)));
+import {le} from './nomes.mjs';
+const D=le;
 const r2=(v,d=3)=>+v.toFixed(d);
 export const CORES=['#0b63b5','#c91f26','#1f8a43','#5b2476'];
 export function specs(){
@@ -11,14 +11,14 @@ export function specs(){
  return {
   burnout:{titulo:'Tempo nos 201 m conforme o calor do pneu',nota:'Chevettão Tubarão original, pneu de rua, Velopark.',x:{nome:'Temperatura do pneu na largada',un:'%',d:0},y:{nome:'Tempo',un:' s',d:2,dd:3},zona:[15,45,'Zona Ideal'],series:[{nome:'201 m',p:bu.t201.map((v,i)=>[i*5,v])}]},
   potencia:{titulo:'Potência do Chevettão em cada preparação',nota:'Potência no motor, medida no dinamômetro.',x:{nome:'Giro',un:' rpm',d:0},y:{nome:'Potência',un:' cv',d:0},series:cu.preparos.map(p=>({nome:p.nome,p:curva(p.c,'cv')}))},
-  comando:{titulo:'Torque do Golzera Quadrado AP com três comandos',nota:'Quanto mais graus, mais tarde vem a força.',x:{nome:'Giro',un:' rpm',d:0},y:{nome:'Torque',un:' kgfm',d:0,dd:1},series:cu.comandos.map(p=>({nome:p.nome,p:curva(p.c,'kgfm')}))},
-  turbinas:{titulo:'Quando cada turbina enche num motor 1.8',nota:'Golzera Quadrado AP, turbo forte, alvo de 1,5 bar.',x:{nome:'Giro',un:' rpm',d:0},y:{nome:'Pressão',un:' bar',d:1,dd:2},series:cu.turbinas.map(p=>({nome:p.nome.replace('Turbina ',''),p:curva(p.c,'bar')}))},
-  pressao:{titulo:'Tempo nos 201 m conforme a pressão do turbo',nota:'Golzera Quadrado AP, turbo de rua, álcool, Velopark.',x:{nome:'Pressão do turbo',un:' bar',d:1},y:{nome:'Tempo',un:' s',d:1,dd:2},series:[{nome:'201 m',p:linha(ac.pressao_turbo,r=>r.t201)}]},
+  comando:{titulo:'Torque do Golzera Quadrado com três comandos',nota:'Quanto mais graus, mais tarde vem a força.',x:{nome:'Giro',un:' rpm',d:0},y:{nome:'Torque',un:' kgfm',d:0,dd:1},series:cu.comandos.map(p=>({nome:p.nome,p:curva(p.c,'kgfm')}))},
+  turbinas:{titulo:'Quando cada turbina enche num motor 1.8',nota:'Golzera Quadrado, turbo forte, alvo de 1,5 bar.',x:{nome:'Giro',un:' rpm',d:0},y:{nome:'Pressão',un:' bar',d:1,dd:2},series:cu.turbinas.map(p=>({nome:p.nome.replace('Turbina ',''),p:curva(p.c,'bar')}))},
+  pressao:{titulo:'Tempo nos 201 m conforme a pressão do turbo',nota:'Golzera Quadrado, turbo de rua, álcool, Velopark.',x:{nome:'Pressão do turbo',un:' bar',d:1},y:{nome:'Tempo',un:' s',d:1,dd:2},series:[{nome:'201 m',p:linha(ac.pressao_turbo,r=>r.t201)}]},
   risco:{titulo:'Risco de quebra conforme a pressão do turbo',nota:'O mesmo Golzera: por puxada de 201 m.',x:{nome:'Pressão do turbo',un:' bar',d:1},y:{nome:'Risco',un:'%',d:0,dd:1},series:[{nome:'Risco',p:linha(ac.pressao_turbo,r=>r.risco*100)}]},
-  ponto:{titulo:'Potência conforme o ponto de ignição',nota:'Golzera Quadrado AP, turbo de rua, 1,0 bar, álcool.',x:{nome:'Ponto em relação ao padrão',un:'°',d:0,sinal:1},y:{nome:'Potência',un:' cv',d:0},series:[{nome:'Potência',p:linha(ac.ponto,r=>r.cv)}]},
+  ponto:{titulo:'Potência conforme o ponto de ignição',nota:'Golzera Quadrado, turbo de rua, 1,0 bar, álcool.',x:{nome:'Ponto em relação ao padrão',un:'°',d:0,sinal:1},y:{nome:'Potência',un:' cv',d:0},series:[{nome:'Potência',p:linha(ac.ponto,r=>r.cv)}]},
   lambda:{titulo:'Potência conforme a mistura (lambda)',nota:'Conta do jogo: o melhor é lambda 0,87.',x:{nome:'Lambda',un:'',d:2},y:{nome:'Potência',un:'%',d:0,dd:1},series:[{nome:'Potência',p:lam}]},
   diferencial:{titulo:'Tempo nos 201 m conforme o diferencial',nota:'Chevettão Tubarão, turbo forte, Velopark.',x:{nome:'Relação do diferencial',un:'',d:1},y:{nome:'Tempo',un:' s',d:1,dd:3},series:[{nome:'201 m',p:linha(ac.diferencial_turbo,r=>r.t201)}]},
-  calibragem:{titulo:'Tempo nos 201 m conforme a calibragem',nota:'Golzera Quadrado AP, turbo forte, radial largo (ideal: 16 psi).',x:{nome:'Calibragem',un:' psi',d:0},y:{nome:'Tempo',un:' s',d:1,dd:3},series:[{nome:'201 m',p:linha(ac.calibragem_mexido,r=>r.t201)}]},
+  calibragem:{titulo:'Tempo nos 201 m conforme a calibragem',nota:'Golzera Quadrado, turbo forte, radial largo (ideal: 16 psi).',x:{nome:'Calibragem',un:' psi',d:0},y:{nome:'Tempo',un:' s',d:1,dd:3},series:[{nome:'201 m',p:linha(ac.calibragem_mexido,r=>r.t201)}]},
   corte:{titulo:'Tempo nos 201 m conforme o corte de giro',nota:'Chevettão Tubarão, aspirado forte, Velopark.',x:{nome:'Corte de giro',un:' rpm',d:0},y:{nome:'Tempo',un:' s',d:1,dd:3},series:[{nome:'201 m',p:linha(ac.corte,r=>r.t201)}]},
   twostep:{titulo:'Tempo nos 60 pés conforme o giro do two-step',nota:'Chevettão Tubarão, turbo forte, radial largo, Velopark.',x:{nome:'Giro do two-step',un:' rpm',d:0},y:{nome:'60 pés',un:' s',d:2,dd:3},series:[{nome:'60 pés',p:linha(ac.twostep,r=>r.t60)}]},
   carros:{tipo:'pontos',log:1,titulo:'Preço e tempo dos 61 carros originais',nota:'201 m no Velopark, com piloto ideal.',x:{nome:'Preço (R$)',un:'',d:0,marcas:[7000,15000,40000,100000,300000,1000000]},y:{nome:'201 m',un:' s',d:0,dd:2},

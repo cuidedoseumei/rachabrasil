@@ -3,8 +3,8 @@
 // O texto escrito à mão fica fora dos blocos <!-- gerado:... --> e <!-- /gerado --> e nunca é tocado.
 import {readFileSync as rd,writeFileSync as wr,readdirSync,mkdirSync,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';import {join,dirname} from 'node:path';
-import {specs,desenha,CORES} from './graficos.mjs';
-const T=dirname(fileURLToPath(import.meta.url)),W=dirname(T),D=n=>JSON.parse(rd(join(T,'dados',n+'.json')));
+import {specs,desenha,CORES} from './graficos.mjs';import {le} from './nomes.mjs';
+const T=dirname(fileURLToPath(import.meta.url)),W=dirname(T),D=le;
 const f=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}),R=v=>'R$ '+f(v);
 const pecas=D('pecas'),grupos=D('grupos'),carros=D('carros'),fichas=D('fichas'),pistas=D('pistas'),etapas=D('etapas'),prim=D('primeira'),seqs=D('sequencias');
 const DR={FWD:'Dianteira',RWD:'Traseira',AWD:'Integral'},NV=['','Estreante','Amador','Regional','Nacional','Elite','Lenda'];
@@ -65,7 +65,7 @@ const G={
  rapidos:(d,n)=>tab(['Carro','Nível','Preço','Potência','201 m','402 m'],carros.filter(c=>c.drive==d).sort((a,b)=>a.t201-b.t201).slice(0,+n).map(c=>`| ${lk(c)} | ${c.tier} | ${R(c.price)} | ${f(c.cv)} cv | ${f(c.t201,2)} s | ${f(c.t402,2)} s |`)),
  iniciais:n=>tab(['Carro','Preço','Sobra dos R$ 14.000','Tração','Potência','201 m original','201 m mexido'],carros.filter(c=>c.tier==1&&c.price<=14000).sort((a,b)=>a.t201-b.t201).slice(0,+n).map(c=>`| ${lkf(c)} | ${R(c.price)} | ${R(14000-c.price)} | ${DR[c.drive]} | ${f(c.cv)} cv | ${f(c.t201,2)} s | ${f(fichas.find(x=>x.id==c.id).preparos[1].r.t201,2)} s |`)),
  pistas:()=>tab(['Pista','Piso','Aderência','Irregularidade','Altitude','Temperatura','Distâncias'],pistas.map(p=>`| [${p.nome}](${p.id}.md) | ${PR[p.prep]} | ${f(p.gripCoefficient,2)} | ${f(p.bumpiness*100)}% | ${f(p.altitudeM)} m | ${p.ambientTempC} °C | ${dist(p)} |`)),
- tempospistas:()=>tab(['Pista','Chevettão original','Chevettão turbo forte','Golzera original','Golzera turbo forte'],pistas.map(p=>{const g=(c,r)=>f(p.tempos.find(t=>t.carro==c&&t.prep==r).t201,2)+' s';return `| [${p.nome}](${p.id}.md) | ${g('chevettao_tubarao','Original')} | ${g('chevettao_tubarao','Turbo forte')} | ${g('golzera_quadrado_ap','Original')} | ${g('golzera_quadrado_ap','Turbo forte')} |`})),
+ tempospistas:()=>tab(['Pista','Chevettão original','Chevettão turbo forte','Golzera original','Golzera turbo forte'],pistas.map(p=>{const g=(c,r)=>f(p.tempos.find(t=>t.carro==c&&t.prep==r).t201,2)+' s';return `| [${p.nome}](${p.id}.md) | ${g('chevettao_tubarao','Original')} | ${g('chevettao_tubarao','Turbo forte')} | ${g('golzera_quadrado_1_8','Original')} | ${g('golzera_quadrado_1_8','Turbo forte')} |`})),
 };
 const PR={VHT:'Tratado, máximo',Alto:'Tratado, alto',Medio:'Tratado, médio',NoPrep:'No Prep'},dist=p=>[p.supports201&&'201',p.supports402&&'402',p.supports804&&'804'].filter(Boolean).join(', ').replace(/, (\d+)$/,' e $1')+' m';
 const cab=(t,s,o,r)=>`---\ntitulo: ${t}\nsecao: ${s}\nordem: ${o}\nresumo: ${r}\n---\n`;
@@ -106,7 +106,7 @@ ${c.turbo?`| Pressão de fábrica | ${f(c.bar,2)} bar |\n`:''}| Corte de giro | 
 
 <!-- /quadro -->
 
-O **${c.name}** é um carro de ${c.year}, da turma ${c.era=='Classicos50a70'?'dos clássicos':c.era=='Anos80e90'?'dos anos 80 e 90':'dos anos 2000 em diante'}, com motor ${c.engine} e tração ${DR[c.drive].toLowerCase()}. Na carreira ele aparece na loja no [nível ${c.tier}, ${NV[c.tier]}](../carreira/niveis.md)${c.tier==1?', ou seja, desde o começo':''}, por ${R(c.price)}. ${c.tier==1?(c.price<=14000?`Você começa com R$ 14.000: comprando este, ${c.price==14000?'não sobra nada para peças':'sobram '+R(14000-c.price)+' para peças e inscrições'}.`:`Com os R$ 14.000 do começo ele ainda não cabe no bolso.`):`Cada peça custa ${c.mult==1?'o preço de tabela':f(c.mult,1)+'× o preço de tabela'}.`}
+**${c.name}** é um carro de ${c.year}, da turma ${c.era=='Classicos50a70'?'dos clássicos':c.era=='Anos80e90'?'dos anos 80 e 90':'dos anos 2000 em diante'}, com motor ${c.engine} e tração ${DR[c.drive].toLowerCase()}. Na carreira ele aparece na loja no [nível ${c.tier}, ${NV[c.tier]}](../carreira/niveis.md)${c.tier==1?', ou seja, desde o começo':''}, por ${R(c.price)}. ${c.tier==1?(c.price<=14000?`Você começa com R$ 14.000: comprando este, ${c.price==14000?'não sobra nada para peças':'sobram '+R(14000-c.price)+' para peças e inscrições'}.`:`Com os R$ 14.000 do começo ele ainda não cabe no bolso.`):`Cada peça custa ${c.mult==1?'o preço de tabela':f(c.mult,1)+'× o preço de tabela'}.`}
 
 Original, ele faz os 201 m em **${f(c.t201,2)} s** a ${f(c.v201)} km/h e os 402 m em **${f(c.t402,2)} s** a ${f(c.v402)} km/h. É o ${ordT.indexOf(c.id)+1}º mais rápido dos 61 carros originais e o ${pos}º entre os ${pares.length} do seu nível. São ${f(kgcv,1)} kg para cada cavalo.${c.turbo?` O turbo já vem de fábrica: dá para subir até 0,6 bar acima da pressão original sem trocar a turbina, se o motor aguentar.`:''}
 
@@ -172,7 +172,7 @@ ${TXT[p.id].acerto.map(x=>'- '+x).join('\n')}
 
 ## Tempos de referência
 
-Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (traseira) e o Golzera Quadrado AP (dianteira).
+Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (traseira) e o Golzera Quadrado (dianteira).
 
 ${tab(['Carro','Preparação','60 pés','201 m','402 m'],p.tempos.map(t=>`| ${t.carro=='chevettao_tubarao'?'Chevettão':'Golzera'} | ${t.prep} | ${f(t.t60,2)} s | ${d(t,'t201')} | ${d(t,'t402')} |`))}
 

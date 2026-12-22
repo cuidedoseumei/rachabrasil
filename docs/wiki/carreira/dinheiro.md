@@ -43,7 +43,7 @@ A venda do carro nunca paga menos do que 25% do preço dele.
 
 ## O preço muda conforme o carro
 
-O preço das tabelas da oficina é o de base. Carros mais caros multiplicam esse valor. O radial fino custa R$ 2.800 no Chevettão, R$ 3.080 no Uninho Turbo e R$ 3.640 no Opalão 4100.
+O preço das tabelas da oficina é o de base. Carros mais caros multiplicam esse valor. O radial fino custa R$ 2.800 no Chevettão, R$ 3.080 no Botinha Turbo e R$ 3.640 no Opalão 4.1.
 
 ## Quanto dá para ganhar no Estreante
 

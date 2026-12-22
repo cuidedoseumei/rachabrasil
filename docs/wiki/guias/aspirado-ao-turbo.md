@@ -7,11 +7,11 @@ resumo: A ordem certa das peças, o que trava a potência e quando chamar o prep
 
 # Do aspirado ao turbo
 
-Montar um turbo não é comprar uma turbina. É comprar uma turbina **e tudo o que ela pede**. Este guia segue um Golzera Quadrado AP 1.8, passo a passo, no Velopark.
+Montar um turbo não é comprar uma turbina. É comprar uma turbina **e tudo o que ela pede**. Este guia segue um Golzera Quadrado 1.8, passo a passo, no Velopark.
 
 ## A sequência medida
 
-<!-- gerado:passos velopark golzera_quadrado_ap 7 201402 -->
+<!-- gerado:passos velopark golzera_quadrado_1_8 7 201402 -->
 
 | Compra | Preço | Gasto total | Potência | 60 pés | 201 m | 402 m | Risco |
 |---|---|---|---|---|---|---|---|
@@ -78,7 +78,7 @@ O motor 1.4 é menor e aguenta menos. A mesma receita, com R$ 39.800 em peças e
 
 Ótimo atalho. Ele já tem turbina e embreagem feitas para isso. Comece por radial, bicos, bomba, FT-300, álcool e preparador:
 
-<!-- gerado:passos velopark uninho_turbo 0 -->
+<!-- gerado:passos velopark botinha_turbo 0 -->
 
 | Compra | Preço | Gasto total | Potência | 60 pés | 201 m | Risco |
 |---|---|---|---|---|---|---|

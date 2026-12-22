@@ -25,7 +25,7 @@ Exemplo com o Chevettão: a 5.400 rpm ele faz 62 cv. Isso dá 8,2 kgfm. O torque
 1. **Mais torque no mesmo giro:** turbo, nitro, combustível melhor.
 2. **O mesmo torque em giro mais alto:** comando, cabeçote, admissão, escape.
 
-![Torque do Golzera Quadrado AP com três comandos](../img/graficos/comando.svg)
+![Torque do Golzera Quadrado com três comandos](../img/graficos/comando.svg)
 
 O segundo jeito tem um preço: o motor fica mais fraco embaixo. O comando de 296° dá 130 cv ao Golzera, contra 95 do original, mas pede giro alto e molas de válvula para aguentar.
 

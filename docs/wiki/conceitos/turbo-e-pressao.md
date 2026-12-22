@@ -33,7 +33,7 @@ A diferença é a **vazão máxima**: a .42 sopra até uns 300 cv, a .50 até 56
 
 ![Tempo nos 201 m conforme a pressão do turbo](../img/graficos/pressao.svg)
 
-No Golzera AP turbo de rua, cada degrau de pressão ajuda até 1,8 bar. Depois o tempo piora, porque a mistura e a ignição já não acompanham, e o [risco de quebra](../corrida/quebras.md) dispara.
+No Golzera Quadrado turbo de rua, cada degrau de pressão ajuda até 1,8 bar. Depois o tempo piora, porque a mistura e a ignição já não acompanham, e o [risco de quebra](../corrida/quebras.md) dispara.
 
 ## O que limita a pressão
 

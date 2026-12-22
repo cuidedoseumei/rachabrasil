@@ -37,7 +37,7 @@ O que afasta: álcool ou metanol, mistura rica, [intercooler](../oficina/pecas-d
 
 ## O exemplo que resume tudo
 
-Golzera AP turbo de rua, 1,0 bar, álcool:
+Golzera Quadrado turbo de rua, 1,0 bar, álcool:
 
 | Ponto | Potência | 201 m | Risco |
 |---|---|---|---|

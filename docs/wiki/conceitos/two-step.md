@@ -20,7 +20,7 @@ Sem 2-step, um motor turbo parado junta só 40% da energia que teria em carga. A
 
 | Carro | Sem 2-step | Com 2-step |
 |---|---|---|
-| Golzera AP, radial, turbina .42 | 9,91 s | 9,83 s (com controle de pressão) |
+| Golzera Quadrado, radial, turbina .42 | 9,91 s | 9,83 s (com controle de pressão) |
 | Chevettão aspirado | igual | igual na previsão, mais fácil de acertar |
 
 No aspirado, o piloto ideal já segura o giro certo. Para você, o ganho é a constância.

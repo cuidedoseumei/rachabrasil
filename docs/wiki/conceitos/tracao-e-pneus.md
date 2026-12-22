@@ -11,7 +11,7 @@ resumo: Por que o pneu costuma valer mais que o motor.
 
 ## O pneu é a peça que mais muda o carro
 
-Golzera Quadrado AP original, trocando só o pneu:
+Golzera Quadrado original, trocando só o pneu:
 
 | Pneu | Preço | Velopark, 201 m | Reta 011, 201 m |
 |---|---|---|---|

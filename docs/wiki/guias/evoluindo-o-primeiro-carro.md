@@ -84,9 +84,9 @@ Comando e radial juntos dão 12,19 s na Reta 011. Só o comando dá 13,87 s, por
 
 ## E se eu tiver um tração dianteira?
 
-A lógica é a mesma, mais radical. Num Golzera Quadrado AP o radial sozinho vale 1,12 s:
+A lógica é a mesma, mais radical. Num Golzera Quadrado o radial sozinho vale 1,12 s:
 
-<!-- gerado:compras golzera_quadrado_ap 6 -->
+<!-- gerado:compras golzera_quadrado_1_8 6 -->
 
 | Peça | Preço | 201 m | Ganho | Ganho por R$ 1.000 |
 |---|---|---|---|---|

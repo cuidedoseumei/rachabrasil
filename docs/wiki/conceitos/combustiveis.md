@@ -30,7 +30,7 @@ Os dois só funcionam com [injeção programável](../injecao/mapas-de-injecao.m
 
 ## Comparando no mesmo carro
 
-Golzera AP turbo forte, com o acerto refeito para cada um:
+Golzera Quadrado turbo forte, com o acerto refeito para cada um:
 
 | Combustível | Pressão | Potência | 201 m | 402 m | Risco |
 |---|---|---|---|---|---|

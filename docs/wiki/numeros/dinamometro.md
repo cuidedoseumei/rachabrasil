@@ -45,4 +45,4 @@ A perda até a roda depende da tração: dianteira entrega 90% da potência, tra
 
 Use **FIXAR COMO REFERÊNCIA** antes de mexer. A curva antiga fica na tela e a nova aparece por cima. Assim você vê se ganhou no pico, embaixo, ou se só trocou um pelo outro.
 
-> **Dica:** pico maior não garante carro mais rápido. Olhe a previsão de tempo. O Golzera AP com 0,5 bar e um [mapa padrão](../injecao/mapas-de-injecao.md) recém-gerado perde potência e fica mais lento, até ser acertado.
+> **Dica:** pico maior não garante carro mais rápido. Olhe a previsão de tempo. O Golzera Quadrado com 0,5 bar e um [mapa padrão](../injecao/mapas-de-injecao.md) recém-gerado perde potência e fica mais lento, até ser acertado.

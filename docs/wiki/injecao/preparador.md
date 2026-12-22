@@ -45,7 +45,7 @@ Exemplo: turbo na FT-300, saindo com 198 cv. São R$ 1.000 + R$ 1.176, vezes 1,2
 
 O mapa vale para o carro **como está montado**. Se você trocar peça, combustível, pressão ou corte, precisa pagar de novo. Pior: o mapa velho pode quebrar o motor.
 
-Um caso medido: um Golzera AP foi acertado pelo preparador e depois ganhou bobinas de ignição novas. A faísca, que falhava na pressão alta, passou a funcionar. A potência pulou de 199 para 343 cv, com o câmbio ainda original, e o risco foi de 2,3% para **45%** por puxada.
+Um caso medido: um Golzera Quadrado foi acertado pelo preparador e depois ganhou bobinas de ignição novas. A faísca, que falhava na pressão alta, passou a funcionar. A potência pulou de 199 para 343 cv, com o câmbio ainda original, e o risco foi de 2,3% para **45%** por puxada.
 
 > **Regra:** primeiro todas as peças, depois o preparador.
 

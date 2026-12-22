@@ -40,7 +40,7 @@ Com peça a zero o carro **não corre** até consertar. O conserto de 0 a 100% c
 
 ![Risco de quebra conforme a pressão do turbo](../img/graficos/risco.svg)
 
-O Golzera AP turbo de rua anda sem risco até 1,6 bar. Com 1,8 bar o risco é de 0,5%. Com 2,0 bar pula para 4,9%, e com 2,4 bar passa de 21%. E o carro nem fica mais rápido: acima de 1,8 bar o tempo piora.
+O Golzera Quadrado turbo de rua anda sem risco até 1,6 bar. Com 1,8 bar o risco é de 0,5%. Com 2,0 bar pula para 4,9%, e com 2,4 bar passa de 21%. E o carro nem fica mais rápido: acima de 1,8 bar o tempo piora.
 
 > **Regra prática:** até 1% de risco por puxada dá para correr tranquilo. Com 5%, a conta do conserto chega em umas 20 puxadas.
 

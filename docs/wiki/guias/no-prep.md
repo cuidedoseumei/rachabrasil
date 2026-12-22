@@ -27,9 +27,9 @@ Do pneu de rua para o radial fino, o Golzera ganha 1,09 s na Reta 011. Do radial
 
 ## Suspensão conta mais aqui
 
-Golzera AP na Reta 011, somando peças:
+Golzera Quadrado na Reta 011, somando peças:
 
-<!-- gerado:passos reta_011 golzera_quadrado_ap 2 -->
+<!-- gerado:passos reta_011 golzera_quadrado_1_8 2 -->
 
 | Compra | Preço | Gasto total | Potência | 60 pés | 201 m | Risco |
 |---|---|---|---|---|---|---|

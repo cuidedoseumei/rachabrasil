@@ -40,9 +40,9 @@ O **Aspirado forte** anda mais que o **Turbo de rua** neste carro. O motor 1.4 �
 
 ## E num motor maior?
 
-Golzera Quadrado AP, motor 1.8:
+Golzera Quadrado, motor 1.8:
 
-<!-- gerado:preparos golzera_quadrado_ap -->
+<!-- gerado:preparos golzera_quadrado_1_8 -->
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|

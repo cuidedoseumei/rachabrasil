@@ -39,7 +39,7 @@ Racha de rua na Zona Leste de São Paulo. Asfalto comum, sujo e ondulado: é a p
 
 ## Tempos de referência
 
-Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (traseira) e o Golzera Quadrado AP (dianteira).
+Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (traseira) e o Golzera Quadrado (dianteira).
 
 | Carro | Preparação | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|

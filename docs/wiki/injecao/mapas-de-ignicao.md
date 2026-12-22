@@ -27,7 +27,7 @@ O mapa padrão nasce atrasado. Por isso, os primeiros graus que você adianta re
 
 ## Margem de segurança
 
-O acerto automático do jogo para 1,5° antes da detonação. Use a mesma folga. No Golzera AP turbo de rua, o último grau antes do pico não deu potência nenhuma e levou o risco de zero para 6,3%.
+O acerto automático do jogo para 1,5° antes da detonação. Use a mesma folga. No Golzera Quadrado turbo de rua, o último grau antes do pico não deu potência nenhuma e levou o risco de zero para 6,3%.
 
 > **Dica:** combustível melhor não dá só potência. O álcool dá 5° a mais de folga que a gasolina, e é nesses graus que mora boa parte do ganho.
 

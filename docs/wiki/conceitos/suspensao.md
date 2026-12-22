@@ -33,11 +33,11 @@ Quando o carro acelera, o corpo dele é empurrado para trás. O peso sai da fren
 
 ## Piso ruim
 
-Em pista ondulada, o pneu perde contato. O número que importa na loja é o quanto a suspensão **copia o piso**. Na Reta 011, que tem 45% de irregularidade, um Golzera AP com radial fino baixa de 11,48 para 11,04 s ao ganhar uma suspensão de rosca. Mas o pneu vem primeiro. Veja [Correndo em pista No Prep](../guias/no-prep.md).
+Em pista ondulada, o pneu perde contato. O número que importa na loja é o quanto a suspensão **copia o piso**. Na Reta 011, que tem 45% de irregularidade, um Golzera Quadrado com radial fino baixa de 11,48 para 11,04 s ao ganhar uma suspensão de rosca. Mas o pneu vem primeiro. Veja [Correndo em pista No Prep](../guias/no-prep.md).
 
 ## Anti-squat na prática
 
-Um Opalão 4100 turbo forte com four-link, na Reta 011, faz 8,71 s com 50% de anti-squat e 9,01 s com 150%. No Velopark, liso, a diferença some: 7,13 s contra 7,14 s. **Piso ruim pede anti-squat baixo.**
+Um Opalão 4.1 turbo forte com four-link, na Reta 011, faz 8,71 s com 50% de anti-squat e 9,01 s com 150%. No Velopark, liso, a diferença some: 7,13 s contra 7,14 s. **Piso ruim pede anti-squat baixo.**
 
 ## O carro também torce
 

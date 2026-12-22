@@ -31,7 +31,7 @@ resumo: 1974, tração traseira, 54 cv, R$ 6.500. 201 m em 12,45 s.
 
 <!-- /quadro -->
 
-O **Fusqueta 1600** é um carro de 1974, da turma dos clássicos, com motor Boxer 1600 a ar e tração traseira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 6.500. Você começa com R$ 14.000: comprando este, sobram R$ 7.500 para peças e inscrições.
+**Fusqueta 1600** é um carro de 1974, da turma dos clássicos, com motor Boxer 1600 a ar e tração traseira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 6.500. Você começa com R$ 14.000: comprando este, sobram R$ 7.500 para peças e inscrições.
 
 Original, ele faz os 201 m em **12,45 s** a 89 km/h e os 402 m em **19,74 s** a 106 km/h. É o 54º mais rápido dos 61 carros originais e o 21º entre os 28 do seu nível. São 14,4 kg para cada cavalo.
 
@@ -67,6 +67,6 @@ Só a preparação **Mexido** já tira 0,66 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Brasilinha 1600](brasilinha_1600.md) (12,46 s), [Chevettinho S/R](chevettinho_sr.md) (12,28 s), [Espezão Dois](espezao_dois.md) (12,12 s).
+Com a mesma tração e tempo próximo: [Brasileirinha 1600](brasileirinha_1600.md) (12,46 s), [Chevettinho 1.6](chevettinho_1_6.md) (12,28 s), [Espetão 1700](espetao_1700.md) (12,12 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

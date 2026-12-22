@@ -31,7 +31,7 @@ resumo: 1974, tração traseira, 62 cv, R$ 8.000. 201 m em 12,82 s.
 
 <!-- /quadro -->
 
-O **Chevettão Tubarão** é um carro de 1974, da turma dos clássicos, com motor 1.4 Carburado e tração traseira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 8.000. Você começa com R$ 14.000: comprando este, sobram R$ 6.000 para peças e inscrições.
+**Chevettão Tubarão** é um carro de 1974, da turma dos clássicos, com motor 1.4 Carburado e tração traseira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 8.000. Você começa com R$ 14.000: comprando este, sobram R$ 6.000 para peças e inscrições.
 
 Original, ele faz os 201 m em **12,82 s** a 89 km/h e os 402 m em **20,02 s** a 111 km/h. É o 60º mais rápido dos 61 carros originais e o 27º entre os 28 do seu nível. São 14,0 kg para cada cavalo.
 
@@ -67,6 +67,6 @@ Só a preparação **Mexido** já tira 1,08 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Karmanguinha TC](karmanguinha_tc.md) (12,95 s), [Brasilinha 1600](brasilinha_1600.md) (12,46 s), [Fusqueta 1600](fusqueta_1600.md) (12,45 s).
+Com a mesma tração e tempo próximo: [Carminha 1600](carminha_1600.md) (12,95 s), [Brasileirinha 1600](brasileirinha_1600.md) (12,46 s), [Fusqueta 1600](fusqueta_1600.md) (12,45 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

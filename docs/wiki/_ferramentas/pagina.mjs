@@ -3,7 +3,7 @@
 import {readFileSync,writeFileSync,readdirSync,mkdirSync,cpSync,existsSync} from 'node:fs';
 import {join,dirname,normalize,basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {specs,desenha,CORES} from './graficos.mjs';
+import {specs,desenha,CORES} from './graficos.mjs';import {le} from './nomes.mjs';
 const W=join(dirname(fileURLToPath(import.meta.url)),'..'),OUT=process.argv[2];
 if(!OUT){console.error('Diga a pasta de saída.');process.exit(1)}
 // slug, nome, cor, texto escuro sobre a cor?, descrição
@@ -55,7 +55,7 @@ for(const [d] of SEC)for(const f of readdirSync(join(W,d)).filter(f=>f.endsWith(
 arts.sort((a,b)=>SEC.findIndex(s=>s[0]==a.d)-SEC.findIndex(s=>s[0]==b.d)||a.o-b.o||a.t.localeCompare(b.t));
 const ids=[...arts.map(a=>a.s),...SEC.map(s=>s[0])],dup=ids.filter((x,i)=>ids.indexOf(x)!=i);if(dup.length)erros.push('nome repetido: '+dup);
 const DR={FWD:'Dianteira',RWD:'Traseira',AWD:'Integral'},NV=['','Estreante','Amador','Regional','Nacional','Elite','Lenda'];
-const carros=JSON.parse(readFileSync(join(W,'_ferramentas/dados/carros.json'))).map(c=>[c.id,c.name,c.price,c.tier,DR[c.drive],Math.round(c.cv),+c.t201.toFixed(2)]);
+const carros=le('carros').map(c=>[c.id,c.name,c.price,c.tier,DR[c.drive],Math.round(c.cv),+c.t201.toFixed(2)]);
 ['img/capa.webp'].forEach(x=>imgs.add(x));
 if(erros.length){console.error('ERROS\n'+erros.join('\n'));process.exit(1)}
 const js=o=>JSON.stringify(o).replace(/</g,'\\u003c');

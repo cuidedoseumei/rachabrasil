@@ -25,7 +25,7 @@ Este setor põe combustível e faísca no lugar certo. Potência que não é ali
 
 <!-- /gerado -->
 
-> **Atenção:** a injeção programável nova vem com um **mapa padrão** fraco, de no máximo 80% do rendimento. Num Golzera AP com turbina .42, montar a FT-300 derrubou a potência de 153 para 126 cv. Só depois do acerto ela subiu para 198 cv, já no álcool. Compre o módulo quando tiver dinheiro também para o [preparador](../injecao/preparador.md), ou acerte você mesmo.
+> **Atenção:** a injeção programável nova vem com um **mapa padrão** fraco, de no máximo 80% do rendimento. Num Golzera Quadrado com turbina .42, montar a FT-300 derrubou a potência de 153 para 126 cv. Só depois do acerto ela subiu para 198 cv, já no álcool. Compre o módulo quando tiver dinheiro também para o [preparador](../injecao/preparador.md), ou acerte você mesmo.
 
 ## Bicos e bomba
 
