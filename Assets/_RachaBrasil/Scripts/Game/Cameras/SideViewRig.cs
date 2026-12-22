@@ -38,6 +38,7 @@ namespace RachaBrasil.Game
             public SpriteRenderer frontWheel;
             public SpriteRenderer chute;
             public SpriteRenderer flame;
+            public SpriteRenderer nitroFlame;
         }
 
         private readonly SceneryView scenery = new SceneryView();
@@ -206,6 +207,12 @@ namespace RachaBrasil.Game
             car.flame.transform.localPosition = new Vector3(-art.lengthM * 0.5f - art.rearAxle.x + 0.05f, 0.30f - art.rearAxle.y, 0f);
             car.flame.enabled = false;
 
+            Sprite nitroSprite = PlaceholderArt.Cached("nitro_flame", PlaceholderArt.DrawNitroFlame, PlaceholderArt.SidePpu,
+                new Vector2(1f, 0.5f));
+            car.nitroFlame = SceneKit.Sprite(car.pivot, "Chama do nitro", nitroSprite, order + 2);
+            car.nitroFlame.transform.localPosition = car.flame.transform.localPosition;
+            car.nitroFlame.enabled = false;
+
             Sprite chuteSprite = PlaceholderArt.Cached("chute_side", PlaceholderArt.DrawChuteSide, PlaceholderArt.SidePpu,
                 new Vector2(1f, 0.5f));
             car.chute = SceneKit.Sprite(car.root, "Paraquedas", chuteSprite, order + 1);
@@ -270,6 +277,16 @@ namespace RachaBrasil.Game
             {
                 float size = 0.6f + visual.flame01 * 0.9f;
                 car.flame.transform.localScale = new Vector3(size, 0.7f + visual.flame01 * 0.5f, 1f);
+            }
+
+            // Nitro aberto: chama azul curta, tremendo.
+            bool nitro = visual.nitro01 > 0.1f;
+            car.nitroFlame.enabled = nitro;
+            if (nitro)
+            {
+                float flicker = Mathf.PerlinNoise(Time.time * 26f, visual.lateralM * 3.7f);
+                car.nitroFlame.transform.localScale = new Vector3(
+                    visual.nitro01 * (1.15f + flicker * 0.5f), 1.05f + flicker * 0.4f, 1f);
             }
 
             bool chute = visual.chuteOpen01 > 0.02f;
@@ -379,10 +396,11 @@ namespace RachaBrasil.Game
                 renderer.sortingOrder = (particle.lane == 0 ? OrderNearLane : OrderFarLane) + 8;
                 renderer.transform.localPosition = new Vector3(particle.along, LaneY(particle.lateral) + particle.height, 0f);
                 renderer.transform.localScale = new Vector3(particle.size, particle.size, 1f);
-                float shade = 0.92f - 0.25f * (particle.age / particle.life);
-                Color tint = SmokeSystem.Tint(particle);
-                // À noite a fumaça pega a cor da luz do lugar, como o resto.
-                renderer.color = new Color(shade * tint.r * carTint.r, shade * tint.g * carTint.g, shade * tint.b * carTint.b,
+                float shade = Mathf.Lerp(0.92f - 0.25f * (particle.age / particle.life), 1f, particle.bright);
+                Color tint = Color.Lerp(SmokeSystem.Tint(particle), particle.tint, particle.bright);
+                // À noite a fumaça pega a cor da luz do lugar, como o resto (o vapor da purga, bem menos).
+                Color light = Color.Lerp(carTint, Color.white, particle.bright);
+                renderer.color = new Color(shade * tint.r * light.r, shade * tint.g * light.g, shade * tint.b * light.b,
                     SmokeSystem.Alpha(particle));
             }
         }
