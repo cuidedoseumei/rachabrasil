@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     Tira do núcleo do jogo os números usados na wiki (fichas dos carros, tempos simulados, pneus).
-    Uso, nesta pasta: dotnet run -c Release -- cars saida.json | tires | prep <carro> | burn <carro> <pneu>
+    Uso, nesta pasta: "dotnet run" seguido do modo: cars saida.json, tires, prep CARRO, burn CARRO PNEU.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
