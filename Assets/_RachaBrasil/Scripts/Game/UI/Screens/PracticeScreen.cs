@@ -129,7 +129,7 @@ namespace RachaBrasil.Game
                 var info = new Rect(rect.x + (last % columns) * (cardWidth + gap), top + (last / columns) * (cardHeight + gap), cardWidth, cardHeight);
                 UiSkin.Stroke(info, UiTheme.Line, 1f, 8f);
                 Ui.Label(new Rect(info.x + 12f, info.y + 6f, info.width - 24f, info.height - 12f),
-                    "VHT, Alto e Médio: pista tratada, largada no pinheirinho. No Prep: asfalto cru, largada na lanterna.", 13,
+                    "Cola, Alto e Médio: pista tratada, largada no pinheirinho. No Prep: asfalto cru, largada na lanterna.", 13,
                     UiTheme.TextDim, TextAnchor.MiddleLeft, false);
             }
         }
@@ -165,7 +165,7 @@ namespace RachaBrasil.Game
         {
             switch (level)
             {
-                case TrackPrepLevel.VHT: return "VHT";
+                case TrackPrepLevel.VHT: return "COLA";
                 case TrackPrepLevel.Alto: return "ALTO";
                 case TrackPrepLevel.Medio: return "MÉDIO";
                 default: return "NO PREP";
