@@ -41,3 +41,22 @@ O primeiro comando desenha carros e cenários com o mesmo código do jogo; o seg
 
 Os números de recorte vêm de guias de terceiros de 2026 (820 × 312 no computador e 640 × 360 no celular),
 não da ajuda oficial do Facebook. Confira a capa nos dois aparelhos antes de tornar a página pública.
+
+## Vídeos 1 e 2
+
+Situação: **esperando o dono escolher o estilo** entre as 3 amostras de `opcoes/videos/` (A álbum vivo, B a figurinha
+vira pista, C salto na noite). Os vídeos inteiros ainda não foram feitos.
+
+O movimento é animado para o vídeo, com a arte e os sons do jogo; não é captura do jogo rodando. Para refazer:
+
+```bash
+B=<pasta base>; mkdir -p $B
+dotnet run --project docs/divulgacao/facebook/fonte/arte -- $B/corrida corrida velopark 8 100
+python3 docs/divulgacao/facebook/fonte/videos/limpar_cena.py $B/corrida   # uma vez só; apaga o telefone da placa
+dotnet run --project Tools/CarStudio -- $B/carros dyno-web fusqueta_1600 chevettao_tubarao opalao_4100 mavericao_v8
+python3 docs/divulgacao/facebook/fonte/videos/som.py $B
+node docs/divulgacao/facebook/fonte/videos/gravar.js amostras.js amostra-a $B $B/a.wav $B/a.mp4   # idem b e c
+```
+
+`palco.js` tem o desenho comum, `amostras.js` as 3 amostras, `som.py` o ronco (laços do jogo com as contas de
+`EngineSoundModel`), a música e os efeitos.

@@ -49,11 +49,44 @@ namespace RachaBrasil.TrackStudio
         }
     }
 
+    public static partial class Program
+    {
+        /// <summary>
+        /// Quadros da pista passando, sem carros, para os vídeos: o carro é desenhado depois, com a roda girando.
+        /// Um quadro por posição (m); a câmera segue o carro. Escreve também a altura do chão da raia de perto.
+        /// </summary>
+        public static void Corrida(string dir, string trackId, float[] fronts, float lead)
+        {
+            Directory.CreateDirectory(dir);
+            TrackData track = StarterCatalog.CreateTracks().Find(t => t.id == trackId);
+            CarData car = StarterCatalog.CreateCars()[0];
+            var ctx = new SceneryContext { raceDistanceM = 402f, shutdownEndM = 902f, roadStartM = -60f, roadEndM = 982f };
+            SceneryPlan plan = TrackScenery.Build(track, ctx);
+            const float away = 40f;
+            for (int i = 0; i < fronts.Length; i++)
+                Png.WritePng(Path.Combine(dir, i.ToString("000") + ".png"),
+                    Crop(Frame(plan, car, car, fronts[i] - away, fronts[i] - away, 30f, 30f, 0.9f, 0f, away + lead), 1570));
+            float ground = (-TrackLayout.LaneLateralM * TrackScenery.DepthScale - (CameraCenterY - Ortho)) * SceneryArt.Ppu;
+            File.WriteAllText(Path.Combine(dir, "chao.txt"), ground.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+    }
+
     public static class FbArte
     {
         public static void Main(string[] args)
         {
             string dir = args[0];
+            if (args.Length > 4 && args[1] == "corrida")
+            {
+                // <pasta> corrida <pista> <aceleração m/s²> <quadros> [frente inicial]
+                var inv = System.Globalization.CultureInfo.InvariantCulture;
+                float a = float.Parse(args[3], inv);
+                var fronts = new float[int.Parse(args[4])];
+                for (int i = 0; i < fronts.Length; i++) fronts[i] = (args.Length > 5 ? float.Parse(args[5], inv) : 0f) + 0.5f * a * (i / 30f) * (i / 30f);
+                Program.Corrida(dir, args[2], fronts, 0f);
+                return;
+            }
+
             string cars = Path.Combine(dir, "carros");
             Directory.CreateDirectory(cars);
             foreach (CarData car in StarterCatalog.CreateCars())
