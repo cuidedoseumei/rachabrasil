@@ -1,5 +1,5 @@
 // Nomes aprovados para os carros (nomes.json: identificador no jogo -> nome e arquivo na wiki).
-// O jogo ainda usa os nomes antigos; a troca é feita aqui, ao ler os dados do Extrator.
+// Os identificadores do jogo não mudaram; aqui eles viram o nome e o arquivo de cada ficha da wiki.
 import {readFileSync} from 'node:fs';
 export const NOMES=JSON.parse(readFileSync(new URL('./nomes.json',import.meta.url)));
 export function le(n){

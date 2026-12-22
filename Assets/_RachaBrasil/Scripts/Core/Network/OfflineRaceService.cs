@@ -42,9 +42,9 @@ namespace RachaBrasil.Network
         {
             new BotSpec("Tonhão_SP", "voyageira_gl", CarPrep.Mexido, 0.45f),
             new BotSpec("xX_Opaleiro_Xx", "opalao_4100", CarPrep.Mexido, 0.55f),
-            new BotSpec("AP_na_Veia", "golzera_quadrado_ap", CarPrep.TurboDeRua, 0.60f),
-            new BotSpec("ChevetteDoMal", "chevettao_tubarao", CarPrep.TurboForte, 0.70f),
-            new BotSpec("VTi_Kanjo", "civiczao_vti", CarPrep.TurboForte, 0.75f),
+            new BotSpec("Turbo_na_Veia", "golzera_quadrado_ap", CarPrep.TurboDeRua, 0.60f),
+            new BotSpec("ChevettaoDoMal", "chevettao_tubarao", CarPrep.TurboForte, 0.70f),
+            new BotSpec("Marimbondo_Kanjo", "civiczao_vti", CarPrep.TurboForte, 0.75f),
             new BotSpec("Rei_do_Metanol", "opalao_4100", CarPrep.Bolido, 0.85f)
         };
 

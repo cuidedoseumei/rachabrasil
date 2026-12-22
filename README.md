@@ -262,21 +262,21 @@ O terminal lista quais carros já têm projeto. O passo a passo para fazer um ca
 |---|---|
 | ![Fusqueta](docs/previa/14_fusqueta_projeto.png) | ![Chevettão](docs/previa/13_chevettao_projeto.png) |
 
-| Opalão 4100 (1975) | Mavericão V8 (1974) |
+| Opalão 4.1 (1975) | Malvadão V8 (1974) |
 |---|---|
-| ![Opalão](docs/previa/15_opalao_projeto.png) | ![Mavericão](docs/previa/16_mavericao_projeto.png) |
+| ![Opalão](docs/previa/15_opalao_projeto.png) | ![Malvadão](docs/previa/16_mavericao_projeto.png) |
 
-| Dodjão Charger (1975) | Kadettão GSi (1992) |
+| Coronel V8 (1975) | Calango 2.0 (1992) |
 |---|---|
-| ![Dodjão](docs/previa/17_dodjao_projeto.png) | ![Kadettão](docs/previa/18_kadettao_projeto.png) |
+| ![Coronel](docs/previa/17_dodjao_projeto.png) | ![Calango](docs/previa/18_kadettao_projeto.png) |
 
-| Golzera Quadrado AP (1989) | Uninho Bota (1990) |
+| Golzera Quadrado 1.8 (1989) | Botinha 1.5 (1990) |
 |---|---|
-| ![Golzera](docs/previa/19_golzera_projeto.png) | ![Uninho](docs/previa/20_uninho_projeto.png) |
+| ![Golzera](docs/previa/19_golzera_projeto.png) | ![Botinha](docs/previa/20_uninho_projeto.png) |
 
-| Civiczão VTi (1994) | Lancerão Evo (2006) |
+| Marimbondo 1.6 (1994) | Lobo-Guará Turbo (2006) |
 |---|---|
-| ![Civiczão](docs/previa/21_civic_projeto.png) | ![Lancerão](docs/previa/22_lancer_projeto.png) |
+| ![Marimbondo](docs/previa/21_civic_projeto.png) | ![Lobo-Guará](docs/previa/22_lancer_projeto.png) |
 
 ## Exemplo de uso do motor de física
 

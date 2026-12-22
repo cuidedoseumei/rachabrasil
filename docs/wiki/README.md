@@ -115,4 +115,4 @@ Os números vêm do código do jogo. As tabelas entre `<!-- gerado:... -->` e `<
 
 Os números citados no meio do texto foram escritos à mão a partir desses dados. Quando o balanceamento mudar, confira também o texto.
 
-Os nomes dos carros vêm de `_ferramentas/nomes.json` (lista aprovada em `_ferramentas/nomes-aprovados.md`). O código do jogo ainda usa os nomes antigos.
+Os nomes dos carros vêm de `_ferramentas/nomes.json` (lista aprovada em `_ferramentas/nomes-aprovados.md`). O catálogo do jogo (`StarterCatalog.cs`) usa os mesmos nomes; os identificadores internos não mudaram.
