@@ -22,9 +22,9 @@ Antes do lançamento:
 > Jogo de arrancada com os carros do Brasil 🏁
 > Prepare, alinhe e acelere: 201 e 402 m
 > Do carro de rua à lenda das pistas
-> Em breve no Android
+> Em breve, grátis no Android
 
-Depois do lançamento, a última linha vira "Baixe grátis na Play Store" (ou só "Na Play Store", se for pago).
+O jogo será grátis (confirmado pelo dono). Depois do lançamento, a última linha vira "Baixe grátis na Play Store".
 
 ## Destaques
 
