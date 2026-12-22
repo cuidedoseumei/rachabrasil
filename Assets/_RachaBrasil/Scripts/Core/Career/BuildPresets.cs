@@ -45,6 +45,63 @@ namespace RachaBrasil.Career
     }
 
     /// <summary>Monta carros preparados a partir do carro de fábrica.</summary>
+    /// <summary>
+    /// A montagem de um carro pronto (<see cref="BuildPresets.StartCreate"/>) feita aos pedaços. A tela chama
+    /// <see cref="Step"/> uns milissegundos por quadro até ele devolver false; aí <see cref="Build"/> está pronto.
+    /// </summary>
+    public sealed class PresetJob
+    {
+        private readonly IEnumerator<float> steps;
+        private readonly CarBuild build;
+        private readonly bool quick;
+
+        internal PresetJob(CarBuild build, IEnumerator<float> steps, bool quick)
+        {
+            this.build = build;
+            this.steps = steps;
+            this.quick = quick;
+        }
+
+        /// <summary>O carro, pronto só depois de <see cref="Done"/>.</summary>
+        public CarBuild Build { get { return build; } }
+        /// <summary>Quanto da conta já foi (0 a 1, aproximado).</summary>
+        public float Progress { get; private set; }
+        public bool Done { get; private set; }
+
+        /// <summary>Faz mais um pedaço. Devolve false quando o carro ficou pronto.</summary>
+        public bool Step()
+        {
+            if (Done) return false;
+            // O acerto grosso só vale enquanto este carro está na conta (outro acerto pode rodar entre dois pedaços).
+            bool more;
+            bool before = BuildPresets.QuickTune;
+            BuildPresets.QuickTune = quick;
+            try
+            {
+                more = steps.MoveNext();
+            }
+            finally
+            {
+                BuildPresets.QuickTune = before;
+            }
+
+            if (more)
+            {
+                Progress = steps.Current;
+                return true;
+            }
+
+            Done = true;
+            Progress = 1f;
+            return false;
+        }
+
+        public void RunToEnd()
+        {
+            while (Step()) { }
+        }
+    }
+
     public static class BuildPresets
     {
 
@@ -115,19 +172,65 @@ namespace RachaBrasil.Career
         public static CarBuild Create(GameDatabase database, CarData car, CarPrep prep,
             EventClass eventClass = EventClass.Livre, TrackData track = null, RaceDistance distance = RaceDistance.M201)
         {
+            PresetJob job = StartCreate(database, car, prep, eventClass, track, distance);
+            job.RunToEnd();
+            return job.Build;
+        }
+
+        /// <summary>
+        /// O mesmo carro de <see cref="Create"/>, montado aos pedaços: cada <see cref="PresetJob.Step"/> faz uma
+        /// parte da conta (uma encomenda, um acerto de largada), para a tela não travar enquanto o adversário é
+        /// montado. A conta e a ordem são as mesmas: o carro sai igual.
+        /// </summary>
+        /// <param name="quick">
+        /// Acerto grosso de largada e de embreagem (umas quatro vezes mais barato; o carro pode ficar alguns
+        /// centésimos atrás do acerto completo). Para o adversário da carreira, que é levado ao tempo da etapa
+        /// depois de montado. A margem de segurança e a pressão dentro do risco valem igual.
+        /// </param>
+        public static PresetJob StartCreate(GameDatabase database, CarData car, CarPrep prep,
+            EventClass eventClass = EventClass.Livre, TrackData track = null, RaceDistance distance = RaceDistance.M201,
+            bool quick = false)
+        {
             CarBuild build = CarBuild.CreateStock(car, database);
+            return new PresetJob(build, CreateSteps(database, build, car, prep, eventClass, track, distance), quick);
+        }
+
+        /// <summary>Ligado pelo <see cref="PresetJob"/> só durante a conta de um carro de acerto grosso.</summary>
+        internal static bool QuickTune;
+
+        /// <summary>Os pedaços de <see cref="Create"/>; cada valor é o quanto da conta já foi (0 a 1, aproximado).</summary>
+        private static IEnumerator<float> CreateSteps(GameDatabase database, CarBuild build, CarData car, CarPrep prep,
+            EventClass eventClass, TrackData track, RaceDistance distance)
+        {
             Apply(database, build, prep, eventClass);
             // As encomendas seguem a preparação que coube na classe (o aspirado não encomenda turbina).
             prep = PrepForClass(prep, eventClass, car);
-            if (OrderSpecialParts(database, build, prep, track, distance, eventClass) > 0 && prep > CarPrep.Original)
+            var ordered = new int[1];
+            int done = 0;
+            foreach (bool unused in OrderSpecialPartsSteps(database, build, prep, track, distance, eventClass, ordered))
+                yield return PhaseProgress(0f, 0.4f, ++done);
+            if (ordered[0] > 0 && prep > CarPrep.Original)
             {
                 // A encomenda pode subir a potência (turbina, virabrequim): bicos, bomba e embreagem conferidos de novo.
                 if (prep >= CarPrep.AspiradoForte) EnoughFuel(database, build);
                 StrongEnoughClutch(database, build);
             }
-            TuneForTrack(build, track, distance);
-            if (FitRequiredCage(database, build, track, distance)) TuneForTrack(build, track, distance);
-            return build;
+
+            done = 0;
+            foreach (bool unused in TuneForTrackSteps(build, track, distance, null))
+                yield return PhaseProgress(0.4f, 0.75f, ++done);
+            if (FitRequiredCage(database, build, track, distance))
+            {
+                done = 0;
+                foreach (bool unused in TuneForTrackSteps(build, track, distance, null))
+                    yield return PhaseProgress(0.75f, 1f, ++done);
+            }
+        }
+
+        /// <summary>Avanço dentro de uma fase de tamanho desconhecido: anda rápido no começo e nunca passa do fim dela.</summary>
+        private static float PhaseProgress(float from, float to, int stepsDone)
+        {
+            return from + (to - from) * (1f - 1f / (1f + stepsDone * 0.25f));
         }
 
         /// <summary>
@@ -170,23 +273,40 @@ namespace RachaBrasil.Career
         /// </summary>
         public static List<BuildWarning> TuneForTrack(CarBuild build, TrackData track, RaceDistance distance = RaceDistance.M201)
         {
-            if (track == null) return new List<BuildWarning>();
+            var warnings = new List<BuildWarning>();
+            foreach (bool unused in TuneForTrackSteps(build, track, distance, warnings)) { }
+            return warnings;
+        }
+
+        /// <summary>
+        /// <see cref="TuneForTrack"/> aos pedaços (um por acerto de largada, de embreagem ou de pressão). O que não
+        /// deu para acertar com margem entra em <paramref name="warnings"/>, se a lista for passada.
+        /// </summary>
+        private static IEnumerable<bool> TuneForTrackSteps(CarBuild build, TrackData track, RaceDistance distance,
+            List<BuildWarning> warnings)
+        {
+            if (track == null) yield break;
             if (!track.Supports(distance)) distance = track.supports201 ? RaceDistance.M201 : RaceDistance.M402;
-            TuneLaunch(build, track, distance);
-            if (TuneTiming(build, track, distance)) TuneLaunch(build, track, distance);
+            foreach (bool step in TuneLaunchSteps(build, track, distance)) yield return step;
+            bool timingChanged = TuneTiming(build, track, distance);
+            yield return true;
+            if (timingChanged)
+                foreach (bool step in TuneLaunchSteps(build, track, distance)) yield return step;
             if (LimitBoost(build, track, distance))
             {
                 TuneTiming(build, track, distance);
                 LimitBoost(build, track, distance);
-                TuneLaunch(build, track, distance);
+                yield return true;
+                foreach (bool step in TuneLaunchSteps(build, track, distance)) yield return step;
                 // A largada nova pode levar o risco de volta para cima da margem: confere de novo.
                 for (int pass = 0; pass < 3 && LimitBoost(build, track, distance); pass++)
-                    TuneLaunch(build, track, distance);
-                RetuneLaunchFromScratch(build, track, distance);
+                    foreach (bool step in TuneLaunchSteps(build, track, distance)) yield return step;
+                foreach (bool step in RetuneLaunchFromScratchSteps(build, track, distance)) yield return step;
             }
 
+            if (warnings == null) yield break;
             PerformanceSummary summary = CarPhysicsCalculator.Evaluate(build, track, distance);
-            return TuneSafety.Review(build, summary, true);
+            warnings.AddRange(TuneSafety.Review(build, summary, true));
         }
 
         /// <summary>
@@ -195,9 +315,9 @@ namespace RachaBrasil.Career
         /// largada acertada de novo). Acerta a largada partindo da embreagem e da largada padrão e fica com a melhor, desde
         /// que o motor continue dentro da margem.
         /// </summary>
-        private static void RetuneLaunchFromScratch(CarBuild build, TrackData track, RaceDistance distance)
+        private static IEnumerable<bool> RetuneLaunchFromScratchSteps(CarBuild build, TrackData track, RaceDistance distance)
         {
-            if (!TuningRules.HasTwoStep(build)) return;
+            if (!TuningRules.HasTwoStep(build)) yield break;
             TuneSetup kept = build.tune.Clone();
             float before = TunedLaunchTime(build, track, distance);
             TuneSetup fresh = TuneSetup.CreateDefault(build.car, build.GetPart(PartSlot.Pneus));
@@ -206,7 +326,7 @@ namespace RachaBrasil.Career
             build.tune.launchBoostBar = 0f;
             build.tune.launchBoostRampSec = 0f;
             TuningRules.ClampTune(build);
-            TuneLaunch(build, track, distance);
+            foreach (bool step in TuneLaunchSteps(build, track, distance)) yield return step;
             bool better = TunedLaunchTime(build, track, distance) < before - 0.005f &&
                           EngineRiskAt(build, track, distance, build.tune.boostBar) <= TuneSafety.MaxRiskPerRun;
             if (!better) build.tune = kept;
@@ -724,10 +844,20 @@ namespace RachaBrasil.Career
         public static int OrderSpecialParts(GameDatabase database, CarBuild build, CarPrep prep, TrackData track,
             RaceDistance distance = RaceDistance.M201, EventClass eventClass = EventClass.Livre)
         {
-            if (database == null || track == null) return 0;
+            var result = new int[1];
+            foreach (bool unused in OrderSpecialPartsSteps(database, build, prep, track, distance, eventClass, result)) { }
+            return result[0];
+        }
+
+        /// <summary><see cref="OrderSpecialParts"/> aos pedaços (um por componente); a contagem sai em <paramref name="result"/>[0].</summary>
+        private static IEnumerable<bool> OrderSpecialPartsSteps(GameDatabase database, CarBuild build, CarPrep prep, TrackData track,
+            RaceDistance distance, EventClass eventClass, int[] result)
+        {
+            result[0] = 0;
+            if (database == null || track == null) yield break;
             if (!track.Supports(distance)) distance = track.supports201 ? RaceDistance.M201 : RaceDistance.M402;
             OrderChoice[][] plan = ForClass(SpecialOrderPlan(prep), eventClass);
-            if (plan.Length == 0) return 0;
+            if (plan.Length == 0) yield break;
             // Na classe oficial a encomenda não pode tirar o carro da categoria (biturbo na Turbo B, roletada na C).
             RaceCategory keepCategory = eventClass != EventClass.Livre ? CategoryRules.Classify(build) : RaceCategory.Livre;
 
@@ -735,7 +865,7 @@ namespace RachaBrasil.Career
             bool revsToSafe = prep >= CarPrep.AspiradoForte;
             // A largada acertada antes de medir: com a do pacote a força a mais só patinaria a saída, e a
             // peça que anda mais ficaria de fora.
-            TuneLaunch(build, track, distance);
+            foreach (bool step in TuneLaunchSteps(build, track, distance)) yield return step;
             VehicleSpec first = CarPhysicsCalculator.BuildSpec(build, track);
             float launchRpm = first.hasTwoStep ? first.twoStepRpm : CarPhysicsCalculator.FindBestLaunchRpm(first, driver);
             float startRisk;
@@ -824,6 +954,7 @@ namespace RachaBrasil.Career
                 }
 
                 TuningRules.ClampTune(build);
+                yield return true;
             }
 
             // Cada componente foi escolhido com o que os outros tinham naquela hora: o pistão de taxa baixa que ganhava
@@ -852,7 +983,7 @@ namespace RachaBrasil.Career
                 TuningRules.ClampTune(build);
             }
 
-            return ordered;
+            result[0] = ordered;
         }
 
         /// <summary>Volta as peças de antes da encomenda; o carro que era aspirado fica sem a turbina encomendada.</summary>
@@ -968,17 +1099,36 @@ namespace RachaBrasil.Career
         /// </summary>
         public static void TuneLaunch(CarBuild build, TrackData track, RaceDistance distance = RaceDistance.M201)
         {
-            if (track == null) return;
+            foreach (bool unused in TuneLaunchSteps(build, track, distance)) { }
+        }
+
+        /// <summary><see cref="TuneLaunch"/> aos pedaços: um por regulagem (chassi e nitro, embreagem, two-step).</summary>
+        private static IEnumerable<bool> TuneLaunchSteps(CarBuild build, TrackData track, RaceDistance distance)
+        {
+            if (track == null) yield break;
             if (!track.Supports(distance)) distance = track.supports201 ? RaceDistance.M201 : RaceDistance.M402;
             TuneChassis(build, track, distance);
             TuneNitro(build, track, distance);
+            yield return true;
             bool slipper = TuningRules.GetLimits(build).canEditClutch;
-            if (slipper) TuneClutch(build, track, distance);
-            if (!TuningRules.HasTwoStep(build)) return;
+            if (slipper)
+            {
+                TuneClutch(build, track, distance);
+                yield return true;
+            }
+
+            if (!TuningRules.HasTwoStep(build)) yield break;
 
             TuneTwoStep(build, track, distance);
-            if (!slipper) return;
+            yield return true;
+            if (!slipper) yield break;
+            float clutchBase = build.tune.clutchBasePct;
+            float clutchWeight = build.tune.clutchCounterweightG;
             TuneClutch(build, track, distance);
+            yield return true;
+            // A embreagem ficou como estava: a procura da largada daria o mesmo resultado de agora há pouco
+            // (ela só depende do carro, não da largada atual), e nada mudaria. Pula a conta repetida.
+            if (build.tune.clutchBasePct == clutchBase && build.tune.clutchCounterweightG == clutchWeight) yield break;
 
             // A embreagem regulada muda onde o pneu solta: a largada achada antes pode ter ficado do
             // lado ruim do degrau. Procura de novo com a embreagem pronta e só troca se ganhar.
@@ -987,7 +1137,8 @@ namespace RachaBrasil.Career
             float rampSec = build.tune.launchBoostRampSec;
             float before = TunedLaunchTime(build, track, distance);
             TuneTwoStep(build, track, distance);
-            if (TunedLaunchTime(build, track, distance) < before - 0.005f) return;
+            yield return true;
+            if (TunedLaunchTime(build, track, distance) < before - 0.005f) yield break;
             build.tune.twoStepRpm = twoStepRpm;
             build.tune.launchBoostBar = launchBoost;
             build.tune.launchBoostRampSec = rampSec;
@@ -1001,7 +1152,8 @@ namespace RachaBrasil.Career
             if (spec.hasLaunchBoost)
             {
                 float rampSec;
-                float boost = CarPhysicsCalculator.FindBestLaunchBoost(spec, DriverProfile.Ideal(), distance, -1f, out rpm, out rampSec);
+                float boost = CarPhysicsCalculator.FindBestLaunchBoost(spec, DriverProfile.Ideal(), distance, -1f, out rpm, out rampSec,
+                    QuickTune);
                 build.tune.launchBoostBar = boost >= spec.targetBoostBar - 0.001f ? 0f : Mathf.Round(boost / 0.05f) * 0.05f;
                 build.tune.launchBoostRampSec = build.tune.launchBoostBar <= 0f ||
                                                 Mathf.Abs(rampSec - TuningRules.LaunchBoostRampDefaultSec) < 0.001f
@@ -1010,7 +1162,7 @@ namespace RachaBrasil.Career
             }
             else
             {
-                rpm = CarPhysicsCalculator.FindBestLaunchRpm(spec, DriverProfile.Ideal());
+                rpm = CarPhysicsCalculator.FindBestLaunchRpm(spec, DriverProfile.Ideal(), -1f, QuickTune ? 500f : 250f);
             }
 
             build.tune.twoStepRpm = Mathf.Round(rpm / 50f) * 50f;
@@ -1053,8 +1205,9 @@ namespace RachaBrasil.Career
             float bestTime = ClutchTrial(build, track, distance, driver, launchRpm, bestBase, bestWeight);
 
             // Grade grossa (10% de base, 6 g de contrapeso) e depois o refino em volta do melhor.
-            float[] baseSteps = { 10f, 5f };
-            float[] weightSteps = { 6f, 2f };
+            // No acerto grosso (carro do adversário), a grade tem o dobro do passo.
+            float[] baseSteps = QuickTune ? new[] { 20f, 10f } : new[] { 10f, 5f };
+            float[] weightSteps = QuickTune ? new[] { 12f, 6f } : new[] { 6f, 2f };
             for (int pass = 0; pass < 2; pass++)
             {
                 float baseFrom = pass == 0 ? TuningRules.ClutchBaseMinPct : Mathf.Max(TuningRules.ClutchBaseMinPct, bestBase - 10f);

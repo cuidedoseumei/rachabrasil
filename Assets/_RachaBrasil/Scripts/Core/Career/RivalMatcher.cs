@@ -32,10 +32,45 @@ namespace RachaBrasil.Career
     /// da etapa. O alvo é o tempo previsto do carro do jogador mais a folga dele
     /// (<see cref="CareerEvent.playerEdge"/>), mas nunca mais lento que o ritmo da etapa
     /// (<see cref="StageTime"/>): carro fraco demais para a etapa enfrenta um adversário no ritmo.
-    /// Entre os modelos que chegam no alvo, cada tentativa sorteia um, com uma cor sorteada.
+    /// Entre os modelos que devem chegar no alvo (pela conta rápida, sem acerto), cada tentativa sorteia um,
+    /// com uma cor sorteada; só o sorteado recebe o acerto completo de pista, que é a conta demorada.
     /// Se o carro sorteado ainda anda mais que o alvo, ele vem cansado (peças gastas) até chegar lá.
     /// Os tempos são de piloto perfeito: na pista, conta também a experiência de cada um.
     /// </summary>
+    /// <summary>
+    /// A procura do adversário (<see cref="RivalMatcher.StartMatch"/>) feita aos pedaços: a tela chama
+    /// <see cref="Step"/> uns milissegundos por quadro e mostra <see cref="Progress"/>; quando ele devolve
+    /// false, <see cref="Rival"/> é o mesmo que <see cref="RivalMatcher.Match"/> daria.
+    /// </summary>
+    public sealed class RivalSearch
+    {
+        private readonly System.Func<RivalSearch, bool> step;
+
+        internal RivalSearch(System.Func<RivalSearch, bool> step)
+        {
+            this.step = step;
+        }
+
+        /// <summary>O adversário achado (pode ser null: nenhum carro serve). Só vale depois de <see cref="Done"/>.</summary>
+        public CareerRival Rival { get; internal set; }
+        public bool Done { get; internal set; }
+        /// <summary>Quanto da procura já foi (0 a 1, aproximado).</summary>
+        public float Progress { get; internal set; }
+        /// <summary>Carros com o acerto completo já prontos nesta procura.</summary>
+        internal int Tuned;
+
+        /// <summary>Faz mais um pedaço da procura. Devolve false quando terminou.</summary>
+        public bool Step()
+        {
+            return !Done && step(this);
+        }
+
+        public void RunToEnd()
+        {
+            while (Step()) { }
+        }
+    }
+
     public static class RivalMatcher
     {
         /// <summary>Quanto mais lento que o alvo o carro pode ser e ainda entrar no sorteio (fração do alvo).</summary>
@@ -60,6 +95,58 @@ namespace RachaBrasil.Career
             RoughCache.Clear();
             CeilingCache.Clear();
             PaceCache.Clear();
+            Jobs.Clear();
+        }
+
+        // ---- procura aos pedaços: a mesma conta de Match, repetida até não faltar nada no que já está guardado
+        /// <summary>Carros com a montagem pela metade, por chave de <see cref="Cache"/>.</summary>
+        private static readonly Dictionary<string, PresetJob> Jobs = new Dictionary<string, PresetJob>();
+        /// <summary>A procura em andamento neste pedaço (null: a conta vai até o fim, como sempre).</summary>
+        private static RivalSearch stepping;
+        /// <summary>Faltou conta neste pedaço: o resultado dele não vale e nada dele é guardado.</summary>
+        private static bool starved;
+        private static bool presetStepUsed;
+        private static long roughDeadline;
+
+        /// <summary>Tempo de contas rápidas (carros sem acerto) por pedaço da procura.</summary>
+        private const double RoughSliceSec = 0.008;
+
+        /// <summary>
+        /// Começa a procura de <see cref="Match"/> aos pedaços, para a tela não travar: cada
+        /// <see cref="RivalSearch.Step"/> faz algumas contas rápidas ou um pedaço da montagem de um carro.
+        /// O adversário achado é o mesmo de <see cref="Match"/>.
+        /// </summary>
+        public static RivalSearch StartMatch(GameDatabase database, CareerEvent careerEvent, CarBuild player, RaceCategory category,
+            int attempt = 0)
+        {
+            return new RivalSearch(search =>
+            {
+                stepping = search;
+                starved = false;
+                presetStepUsed = false;
+                roughDeadline = System.Diagnostics.Stopwatch.GetTimestamp() +
+                                (long)(RoughSliceSec * System.Diagnostics.Stopwatch.Frequency);
+                CareerRival rival;
+                try
+                {
+                    rival = Match(database, careerEvent, player, category, attempt);
+                }
+                finally
+                {
+                    stepping = null;
+                }
+
+                if (starved)
+                {
+                    starved = false;
+                    return true;
+                }
+
+                search.Rival = rival;
+                search.Progress = 1f;
+                search.Done = true;
+                return false;
+            });
         }
 
         /// <summary>A classe de preparação que cabe na categoria (Livre fora das categorias oficiais).</summary>
@@ -109,6 +196,7 @@ namespace RachaBrasil.Career
             float playerTime = PredictTime(player, track, distance);
             EventClass eventClass = ClassFor(category);
             float stageTime = StageTime(database, player.car, track, distance, careerEvent.pace);
+            if (starved) return null; // procura aos pedaços: falta conta, continua no próximo
 
             // O alvo: a folga do jogador, mas nunca abaixo do ritmo da etapa.
             // Carro do jogador que não completa: o adversário mais lento que houver.
@@ -116,52 +204,53 @@ namespace RachaBrasil.Career
             bool belowPace = playerTime > 0f && stageTime > 0f && stageTime < target;
             if (belowPace) target = stageTime;
 
-            var options = new List<Candidate>();
-            CollectCandidates(database, player, track, distance, category, eventClass, true, target, options);
-            List<Candidate> pool = Acceptable(options, target);
-            // Nenhum outro carro da mesma tração chega no alvo (o mais lento de todos, original, por exemplo):
-            // o mesmo modelo do jogador entra.
-            if (pool.Count == 0)
-            {
-                var same = new List<Candidate>();
-                CollectCandidates(database, player, track, distance, category, eventClass, false, target, same);
-                List<Candidate> samePool = Acceptable(same, target);
-                if (samePool.Count > 0)
-                {
-                    options = same;
-                    pool = samePool;
-                }
-                else if (same.Count > 0 && (options.Count == 0 || BestGap(same, target) < BestGap(options, target)))
-                    options = same;
-            }
-
-            if (options.Count == 0) return null;
-            Candidate closest = options[0];
-            for (int i = 1; i < options.Count; i++)
-                if (Gap(options[i].time, target) < Gap(closest.time, target)) closest = options[i];
-            if (pool.Count == 0) pool.Add(closest);
-
-            // Sorteio da etapa e da tentativa entre os modelos que chegam no alvo (o mais rápido, cansado):
-            // a mesma tentativa dá o mesmo adversário; correu de novo, vem outro carro.
-            // Ordem fixa (pelo id) antes do sorteio: o resultado não depende da ordem da conta.
-            pool.Sort((a, b) => string.CompareOrdinal(a.car.id + (int)a.prep, b.car.id + (int)b.prep));
+            // Sorteio da etapa e da tentativa: a mesma tentativa dá o mesmo adversário; correu de novo, vem outro carro.
             uint seed = Mix((uint)(careerEvent.level * 7919 + careerEvent.stage * 104729) ^ Mix((uint)(attempt + 1)));
-            Candidate chosen = closest;
+            bool hasTarget = playerTime > 0f;
+
+            // Só o carro sorteado recebe o acerto completo de pista (a conta cara). Quem entra no sorteio sai da
+            // conta rápida; se, acertado, ele não chega no alvo nem cansado, tenta o próximo.
+            Candidate chosen = default(Candidate);
             CarBuild build = null;
             float time = 0f;
             bool worn = false;
+            Candidate closest = default(Candidate);
+            bool anyTuned = false;
             bool fitted = false;
-            for (int n = 0; n < pool.Count && !fitted; n++)
+
+            List<RoughPick> others = RankRough(database, player, track, distance, category, eventClass, true, target, seed);
+            if (starved) return null;
+            for (int pass = 0; pass < 2 && !fitted; pass++)
             {
-                chosen = pool[(int)((seed + (uint)n) % (uint)pool.Count)];
-                fitted = Fit(chosen, track, distance, target, playerTime > 0f, out build, out time, out worn);
+                // Nenhum outro carro da mesma tração chega no alvo (o mais lento de todos, original, por exemplo):
+                // o mesmo modelo do jogador entra.
+                List<RoughPick> picks = pass == 0
+                    ? others
+                    : RankRough(database, player, track, distance, category, eventClass, false, target, seed);
+                if (starved) return null;
+                int tuned = 0;
+                for (int i = 0; i < picks.Count && tuned < TunedPerMatch && !fitted; i++)
+                {
+                    Candidate? candidate = Get(database, picks[i].car, picks[i].prep, eventClass, track, distance);
+                    if (starved) return null;
+                    if (!candidate.HasValue) continue;
+                    // Na pista tratada o adversário corre na mesma categoria do jogador.
+                    if (category != RaceCategory.Livre && CategoryRules.Classify(candidate.Value.build) != category) continue;
+                    tuned++;
+                    if (!anyTuned || Gap(candidate.Value.time, target) < Gap(closest.time, target)) closest = candidate.Value;
+                    anyTuned = true;
+                    if (!InWindow(candidate.Value.time, target)) continue;
+                    chosen = candidate.Value;
+                    fitted = Fit(chosen, track, distance, target, hasTarget, out build, out time, out worn);
+                }
             }
 
+            if (!anyTuned) return null;
             // Nenhum chega no alvo nem cansado: vai o mais perto.
             if (!fitted)
             {
                 chosen = closest;
-                Fit(chosen, track, distance, target, playerTime > 0f, out build, out time, out worn);
+                Fit(chosen, track, distance, target, hasTarget, out build, out time, out worn);
             }
 
             // A cor do carro dele: sorteada, nunca a mesma do carro do jogador (a de fábrica entra no sorteio).
@@ -186,28 +275,10 @@ namespace RachaBrasil.Career
         /// <summary>Quanto mais rápido que o alvo o carro pode ser e ainda entrar no sorteio (vem cansado).</summary>
         public const float FasterForWear = 0.12f;
 
-        /// <summary>Os candidatos que podem chegar no alvo: até um pouco mais lentos, ou mais rápidos (cansados).</summary>
-        private static List<Candidate> Acceptable(List<Candidate> options, float target)
+        /// <summary>O tempo pode chegar no alvo: até um pouco mais lento, ou mais rápido (o carro vem cansado).</summary>
+        private static bool InWindow(float time, float target)
         {
-            var pool = new List<Candidate>();
-            for (int i = 0; i < options.Count; i++)
-            {
-                float time = options[i].time;
-                if (target == float.MaxValue || (time <= target * (1f + CloseEnough) && time >= target * (1f - FasterForWear)))
-                    pool.Add(options[i]);
-            }
-
-            if (target == float.MaxValue && pool.Count > 1)
-            {
-                // Jogador que não completa: só o mais lento.
-                Candidate slowest = pool[0];
-                for (int i = 1; i < pool.Count; i++)
-                    if (pool[i].time > slowest.time) slowest = pool[i];
-                pool.Clear();
-                pool.Add(slowest);
-            }
-
-            return pool;
+            return target == float.MaxValue || (time <= target * (1f + CloseEnough) && time >= target * (1f - FasterForWear));
         }
 
         /// <summary>
@@ -288,6 +359,7 @@ namespace RachaBrasil.Career
                     TypicalTime(database, drivetrain, CarPrep.Original, track, distance),
                     TypicalTime(database, drivetrain, CarPrep.Bolido, track, distance)
                 };
+                if (starved) return -1f;
                 PaceCache[key] = ends;
             }
 
@@ -313,7 +385,9 @@ namespace RachaBrasil.Career
         public static float StageTime(GameDatabase database, CarData car, TrackData track, RaceDistance distance, float pace)
         {
             float stage = StageTime(database, car.Drivetrain, track, distance, pace);
+            if (starved) return -1f;
             float ceiling = CarCeilingTime(database, car, track, distance);
+            if (starved) return -1f;
             if (stage > 0f && ceiling > 0f) stage = System.Math.Max(stage, ceiling * (1f + CeilingMargin));
             return stage;
         }
@@ -322,7 +396,8 @@ namespace RachaBrasil.Career
 
         /// <summary>
         /// O melhor tempo previsto do carro nas preparações prontas de turbo, já acertadas para a pista (como o
-        /// jogador as monta). Negativo se nenhuma completa. Guardado por carro, pista e distância.
+        /// jogador as monta). Negativo se nenhuma completa. Guardado por carro, pista e distância; na procura aos
+        /// pedaços, monta um pedaço de carro por vez.
         /// </summary>
         public static float CarCeilingTime(GameDatabase database, CarData car, TrackData track, RaceDistance distance)
         {
@@ -333,8 +408,28 @@ namespace RachaBrasil.Career
             best = -1f;
             for (int i = 0; i < CeilingPreps.Length; i++)
             {
-                float time = PredictTime(BuildPresets.Create(database, car, CeilingPreps[i], EventClass.Livre, track, distance),
-                    track, distance);
+                string jobKey = "teto|" + key + "|" + (int)CeilingPreps[i];
+                PresetJob job;
+                if (!Jobs.TryGetValue(jobKey, out job))
+                    Jobs[jobKey] = job = BuildPresets.StartCreate(database, car, CeilingPreps[i], EventClass.Livre, track, distance);
+                if (stepping != null)
+                {
+                    bool more = presetStepUsed || job.Step();
+                    presetStepUsed = true;
+                    if (more)
+                    {
+                        starved = true;
+                        return -1f;
+                    }
+                }
+                else job.RunToEnd();
+            }
+
+            for (int i = 0; i < CeilingPreps.Length; i++)
+            {
+                string jobKey = "teto|" + key + "|" + (int)CeilingPreps[i];
+                float time = PredictTime(Jobs[jobKey].Build, track, distance);
+                Jobs.Remove(jobKey);
                 if (time > 0f && (best < 0f || time < best)) best = time;
             }
 
@@ -363,14 +458,6 @@ namespace RachaBrasil.Career
 
         /// <summary>Acima desta diferença (fração do alvo), o mesmo modelo do jogador pode ser o adversário.</summary>
         public const float SameModelAbove = CloseEnough;
-
-        private static float BestGap(List<Candidate> options, float target)
-        {
-            float best = float.MaxValue;
-            for (int i = 0; i < options.Count; i++)
-                best = System.Math.Min(best, Gap(options[i].time, target));
-            return best;
-        }
 
         private static float Gap(float time, float target)
         {
@@ -430,15 +517,29 @@ namespace RachaBrasil.Career
             return probe;
         }
 
-        /// <summary>Quantos modelos, dos mais promissores pela conta rápida, recebem o acerto completo de pista.</summary>
+        /// <summary>
+        /// No máximo quantos modelos recebem o acerto completo de pista numa procura (quando os sorteados não
+        /// servem depois de acertados). O normal é um só.
+        /// </summary>
         public const int TunedPerMatch = 8;
 
-        private static void CollectCandidates(GameDatabase database, CarBuild player, TrackData track, RaceDistance distance,
-            RaceCategory category, EventClass eventClass, bool otherModel, float target, List<Candidate> options)
+        private struct RoughPick
         {
-            // 1) Conta rápida: só o pacote da preparação, sem encomendas nem acerto (milissegundos cada).
-            var rough = new List<KeyValuePair<float, CarData>>();
-            var roughPrep = new List<CarPrep>();
+            public CarData car;
+            public CarPrep prep;
+            public float estimate;
+        }
+
+        /// <summary>
+        /// A fila de carros a tentar, pela conta rápida (só o pacote da preparação, sem encomendas nem acerto:
+        /// milissegundos cada): um de cada modelo, na preparação mais perto do alvo. Na frente, sorteados pela
+        /// <paramref name="seed"/>, os que devem chegar no alvo depois de acertados; atrás, os outros, do mais
+        /// perto para o mais longe.
+        /// </summary>
+        private static List<RoughPick> RankRough(GameDatabase database, CarBuild player, TrackData track, RaceDistance distance,
+            RaceCategory category, EventClass eventClass, bool otherModel, float target, uint seed)
+        {
+            var rough = new List<RoughPick>();
             List<CarData> cars = database.AvailableCars;
             for (int c = 0; c < cars.Count; c++)
             {
@@ -446,39 +547,46 @@ namespace RachaBrasil.Career
                 if (car.Drivetrain != player.car.Drivetrain) continue;
                 if (otherModel == (car.id == player.car.id)) continue;
 
+                // A preparação mais perto do alvo deste modelo.
+                bool found = false;
+                var best = new RoughPick();
                 for (int p = 0; p < AllPreps.Length; p++)
                 {
                     float estimate = RoughTime(database, car, AllPreps[p], eventClass, track, distance, category);
+                    if (starved) return rough;
                     if (estimate == -1f) continue;
-                    // A classe pode igualar pacotes (Bólido vira Aspirado Forte na DA): uma vez só.
-                    bool same = false;
-                    for (int r = rough.Count - 1; r >= 0 && rough[r].Value == car; r--)
-                        if (rough[r].Key == estimate) same = true;
-                    if (same) continue;
-                    rough.Add(new KeyValuePair<float, CarData>(estimate, car));
-                    roughPrep.Add(AllPreps[p]);
+                    if (found && RoughGap(estimate, target) >= RoughGap(best.estimate, target)) continue;
+                    best = new RoughPick { car = car, prep = AllPreps[p], estimate = estimate };
+                    found = true;
                 }
+
+                if (found) rough.Add(best);
             }
 
-            // 2) Acerto completo só nas mais perto (o acerto costuma tirar alguns por cento do tempo).
-            var order = new List<int>();
-            for (int i = 0; i < rough.Count; i++) order.Add(i);
-            order.Sort((a, b) => RoughGap(rough[a].Key, target).CompareTo(RoughGap(rough[b].Key, target)));
-
-            // Um de cada modelo (a preparação mais perto do alvo), para o sorteio ter carros diferentes.
-            for (int i = 0; i < order.Count && options.Count < TunedPerMatch; i++)
+            // Ordem fixa (pelo id) antes de tudo: o resultado não depende da ordem do catálogo.
+            rough.Sort((a, b) => string.CompareOrdinal(a.car.id, b.car.id));
+            var likely = new List<RoughPick>();
+            var rest = new List<RoughPick>();
+            for (int i = 0; i < rough.Count; i++)
             {
-                int k = order[i];
-                bool taken = false;
-                for (int o = 0; o < options.Count; o++)
-                    if (options[o].car == rough[k].Value) taken = true;
-                if (taken) continue;
-                Candidate? candidate = Get(database, rough[k].Value, roughPrep[k], eventClass, track, distance);
-                if (!candidate.HasValue) continue;
-                // Na pista tratada o adversário corre na mesma categoria do jogador.
-                if (category != RaceCategory.Livre && CategoryRules.Classify(candidate.Value.build) != category) continue;
-                options.Add(candidate.Value);
+                bool inWindow = target != float.MaxValue && rough[i].estimate > 0f &&
+                                InWindow(rough[i].estimate * (1f - TypicalTuneGain), target);
+                (inWindow ? likely : rest).Add(rough[i]);
             }
+
+            var queue = new List<RoughPick>();
+            for (int n = 0; n < likely.Count; n++)
+                queue.Add(likely[(int)((seed + (uint)n) % (uint)likely.Count)]);
+            // Ordenação estável: empate na distância fica na ordem do id.
+            var order = new List<int>();
+            for (int i = 0; i < rest.Count; i++) order.Add(i);
+            order.Sort((a, b) =>
+            {
+                int byGap = RoughGap(rest[a].estimate, target).CompareTo(RoughGap(rest[b].estimate, target));
+                return byGap != 0 ? byGap : a.CompareTo(b);
+            });
+            for (int i = 0; i < order.Count; i++) queue.Add(rest[order[i]]);
+            return queue;
         }
 
         /// <summary>Quanto o acerto de pista costuma tirar do tempo da conta rápida.</summary>
@@ -504,6 +612,11 @@ namespace RachaBrasil.Career
             string key = car.id + "|" + (int)prep + "|" + (int)eventClass + "|" + track.id + "|" + (int)distance + "|" + (int)category;
             float cached;
             if (RoughCache.TryGetValue(key, out cached)) return cached;
+            if (stepping != null && (starved || System.Diagnostics.Stopwatch.GetTimestamp() > roughDeadline))
+            {
+                starved = true;
+                return -1f;
+            }
 
             CarBuild build = CarBuild.CreateStock(car, database);
             BuildPresets.Apply(database, build, prep, eventClass);
@@ -522,7 +635,38 @@ namespace RachaBrasil.Career
             if (Cache.TryGetValue(key, out cached)) return cached;
 
             Candidate? result = null;
-            CarBuild build = BuildPresets.Create(database, car, prep, eventClass, track, distance);
+            CarBuild build;
+            PresetJob job;
+            if (stepping != null)
+            {
+                // Um pedaço da montagem por pedaço da procura; o carro só segue adiante quando fica pronto.
+                if (!Jobs.TryGetValue(key, out job))
+                    Jobs[key] = job = BuildPresets.StartCreate(database, car, prep, eventClass, track, distance, true);
+                bool more = presetStepUsed || job.Step();
+                presetStepUsed = true;
+                if (more)
+                {
+                    starved = true;
+                    // Quase sempre é um carro só; se ele não servir e vier outro, a barra não volta.
+                    stepping.Progress = System.Math.Max(stepping.Progress,
+                        1f - (1f - 0.95f * job.Progress) / (stepping.Tuned + 1f));
+                    return null;
+                }
+
+                Jobs.Remove(key);
+                stepping.Tuned++;
+                build = job.Build;
+            }
+            else
+            {
+                // Acerto grosso: o carro do adversário é levado ao tempo da etapa depois, cansado se preciso.
+                if (!Jobs.TryGetValue(key, out job))
+                    job = BuildPresets.StartCreate(database, car, prep, eventClass, track, distance, true);
+                Jobs.Remove(key);
+                job.RunToEnd();
+                build = job.Build;
+            }
+
             RaceCategory category = CategoryRules.Classify(build);
             string reason;
             bool fits = eventClass == EventClass.Livre
