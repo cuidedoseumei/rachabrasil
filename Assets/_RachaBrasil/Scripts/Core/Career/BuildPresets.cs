@@ -535,6 +535,28 @@ namespace RachaBrasil.Career
         public const float SpecialOrderMaxAddedRisk = 0.01f;
 
         /// <summary>
+        /// Quanto cada real a mais da encomenda "custa" em segundos na escolha do preparador (R$ 10.000 = 0,01 s).
+        /// A encomenda segue a regra da loja (1,4× a peça mais cara do componente): a turbina sob medida sai pelo
+        /// preço da biturbo. Ninguém paga R$ 70 mil a mais por um centésimo no turbo de rua.
+        /// </summary>
+        public const float SpecialOrderSecPerBRL = 0.01f / 10000f;
+
+        /// <summary>Quanto as peças custam a mais que as que estavam (só o que sobe; peça ausente custa zero).</summary>
+        private static float ExtraCostBRL(PartData[] custom, List<PartSlot> slots, PartData[] keep)
+        {
+            float extra = 0f;
+            for (int k = 0; k < custom.Length; k++)
+            {
+                if (custom[k] == null) continue;
+                int i = slots.IndexOf(custom[k].slot);
+                float before = i >= 0 && keep[i] != null ? keep[i].basePriceBRL : 0f;
+                extra += custom[k].basePriceBRL - before;
+            }
+
+            return Mathf.Max(0f, extra);
+        }
+
+        /// <summary>
         /// Uma opção que o preparador experimenta: uma ou mais peças sob medida montadas juntas (um kit,
         /// como o virabrequim de curso longo com os pistões de pino mais alto que ele pede).
         /// </summary>
@@ -694,7 +716,8 @@ namespace RachaBrasil.Career
         /// <summary>
         /// O rival encomenda peças sob medida como um preparador: para cada componente do plano da
         /// preparação, testa as medidas na pista do evento e fica com a que dá o melhor tempo sem
-        /// aumentar demais o risco de quebra (o risco entra como tempo: <see cref="SpecialOrderRiskCostSec"/>).
+        /// aumentar demais o risco de quebra (o risco entra como tempo: <see cref="SpecialOrderRiskCostSec"/>)
+        /// nem pagar caro por pouco (o preço a mais também: <see cref="SpecialOrderSecPerBRL"/>).
         /// Se nenhuma medida compensa, fica a peça de prateleira. Sem pista não há como testar: nada muda.
         /// Devolve quantas peças sob medida foram montadas.
         /// </summary>
@@ -717,6 +740,8 @@ namespace RachaBrasil.Career
             float launchRpm = first.hasTwoStep ? first.twoStepRpm : CarPhysicsCalculator.FindBestLaunchRpm(first, driver);
             float startRisk;
             float bestScore = OrderScore(build, track, distance, driver, launchRpm, out startRisk);
+            // O mesmo tempo com o custo das encomendas já escolhidas (o preparador olha os dois).
+            float spentSec = 0f;
             // Encomenda não pode levar o carro além da margem de segurança (se ele já está além, por causa da
             // pressão do pacote, não pode piorar: a pressão baixa depois, em TuneForTrack).
             float maxRisk = Mathf.Min(startRisk + SpecialOrderMaxAddedRisk, Mathf.Max(startRisk, TuneSafety.MaxRiskPerRun));
@@ -725,6 +750,7 @@ namespace RachaBrasil.Career
             var chosenSlots = new List<PartSlot[]>();
             var chosenParts = new List<PartData[]>();
             var shelfParts = new List<PartData[]>();
+            var chosenCostSec = new List<float>();
 
             for (int g = 0; g < plan.Length; g++)
             {
@@ -739,6 +765,8 @@ namespace RachaBrasil.Career
                 float keepRev = build.tune.revLimitRpm;
                 PartData[] bestParts = null;
                 float bestRev = keepRev;
+                float bestCostSec = 0f;
+                float groupBest = bestScore + spentSec;
 
                 for (int c = 0; c < group.Length; c++)
                 {
@@ -761,11 +789,14 @@ namespace RachaBrasil.Career
 
                     float risk;
                     float score = OrderScore(build, track, distance, driver, launchRpm, out risk);
-                    if (score < bestScore - SpecialOrderMinGainSec && risk <= maxRisk)
+                    float costSec = ExtraCostBRL(custom, touched, keep) * SpecialOrderSecPerBRL;
+                    if (score + spentSec + costSec < groupBest - SpecialOrderMinGainSec && risk <= maxRisk)
                     {
+                        groupBest = score + spentSec + costSec;
                         bestScore = score;
                         bestParts = custom;
                         bestRev = build.tune.revLimitRpm;
+                        bestCostSec = costSec;
                     }
                 }
 
@@ -785,9 +816,11 @@ namespace RachaBrasil.Career
 
                     build.tune.revLimitRpm = bestRev;
                     ordered += bestParts.Length;
+                    spentSec += bestCostSec;
                     chosenSlots.Add(slots);
                     chosenParts.Add(bestParts);
                     shelfParts.Add(shelf);
+                    chosenCostSec.Add(bestCostSec);
                 }
 
                 TuningRules.ClampTune(build);
@@ -806,7 +839,8 @@ namespace RachaBrasil.Career
 
                 float risk;
                 float score = OrderScore(build, track, distance, driver, launchRpm, out risk);
-                if (score < bestScore + SpecialOrderMinGainSec && risk <= maxRisk)
+                // Voltar à de prateleira também devolve o dinheiro da encomenda.
+                if (score < bestScore + chosenCostSec[i] + SpecialOrderMinGainSec && risk <= maxRisk)
                 {
                     bestScore = Mathf.Min(bestScore, score);
                     ordered -= chosenParts[i].Length;
