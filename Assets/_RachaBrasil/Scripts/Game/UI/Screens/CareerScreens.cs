@@ -691,18 +691,38 @@ namespace RachaBrasil.Game
         private CareerEvent selected;
         private float scroll;
 
-        // O adversário dá algumas contas de física: feito uma vez por etapa/carro, um quadro depois de pedir
-        // (para a tela mostrar "procurando" em vez de travar).
+        // O adversário dá muitas contas de física (monta e acerta vários carros): feito uma vez por etapa/carro,
+        // aos pedaços, uns milissegundos por quadro, com a tela mostrando "procurando" e o quanto já foi.
         private CareerRival rival;
         private CareerEvent rivalFor;
         private string rivalCarKey;
-        private bool rivalRequested;
+        private RivalSearch rivalSearch;
+        private CareerEvent searchFor;
+        private string searchCarKey;
+
+        /// <summary>Tempo da procura do adversário por quadro (s): o resto do quadro fica para a tela.</summary>
+        private const float RivalSliceSec = 0.012f;
+
+        public override void Update(float deltaTime)
+        {
+            if (rivalSearch == null) return;
+            float until = Time.realtimeSinceStartup + RivalSliceSec;
+            bool more;
+            do more = rivalSearch.Step();
+            while (more && Time.realtimeSinceStartup < until);
+            if (more) return;
+            rival = rivalSearch.Rival;
+            rivalFor = searchFor;
+            rivalCarKey = searchCarKey;
+            rivalSearch = null;
+        }
 
         public override void OnShow()
         {
             if (level == 0) level = Career.CurrentLevel;
             if (selected == null || selected.level != level) SelectDefault();
             rivalFor = null; // a oficina pode ter mexido no carro
+            rivalSearch = null;
         }
 
         private void SelectDefault()
@@ -815,7 +835,8 @@ namespace RachaBrasil.Game
             {
                 Ui.Label(new Rect(inner.x + 142f, y + 24f, w - 148f, 60f),
                     build == null ? "Compre um carro para ver contra quem vai correr."
-                    : rivalFor == careerEvent ? "Nenhum adversário para este carro." : "Procurando um carro à altura do seu...", 13,
+                    : rivalFor == careerEvent ? "Nenhum adversário para este carro."
+                    : "Procurando um carro à altura do seu... " + SearchPercent() + "%", 13,
                     UiTheme.TextDim, TextAnchor.UpperLeft, false);
             }
 
@@ -867,17 +888,22 @@ namespace RachaBrasil.Game
             string carKey = build.instanceId + "|" + build.car.id;
             if (rivalFor == careerEvent && rivalCarKey == carKey) return rival;
 
-            if (!rivalRequested)
-            {
-                rivalRequested = true; // este quadro mostra "procurando"; a conta vem no próximo
-                return null;
-            }
+            // Este quadro mostra "procurando"; a conta anda no Update, aos pedaços.
+            if (rivalSearch != null && searchFor == careerEvent && searchCarKey == carKey) return null;
+            rivalSearch = Career.StartRivalSearch(careerEvent, build);
+            searchFor = careerEvent;
+            searchCarKey = carKey;
+            if (rivalSearch != null) return null;
 
-            rivalRequested = false;
-            rival = Career.GetRival(careerEvent, build);
+            rival = null; // sem pista ou sem carro: não há o que procurar
             rivalFor = careerEvent;
             rivalCarKey = carKey;
-            return rival;
+            return null;
+        }
+
+        private int SearchPercent()
+        {
+            return rivalSearch != null ? Mathf.RoundToInt(Mathf.Clamp01(rivalSearch.Progress) * 100f) : 0;
         }
 
         /// <summary>O ritmo da etapa e a folga do jogador, ou o aviso de que o carro dele não acompanha.</summary>

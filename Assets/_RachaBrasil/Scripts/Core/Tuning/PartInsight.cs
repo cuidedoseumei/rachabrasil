@@ -433,9 +433,11 @@ namespace RachaBrasil.Tuning
 
         private static void BoostLoad(PartInsightPanel panel, VehicleSpec s)
         {
-            if (!s.hasTurbo) return;
-            Gauge(panel, "Pressão no motor", Bar(s.targetBoostBar) + " de " + Bar(s.safeBoostBar) + " seguros",
-                s.targetBoostBar / Mathf.Max(0.1f, s.safeBoostBar));
+            if (!s.hasTurbo && s.nitroCv <= 0f) return;
+            // O nitro aberto conta como pressão: a dose entra em "bar equivalentes" por cima da turbina.
+            float load = CarPhysicsCalculator.TargetLoadBar(s);
+            Gauge(panel, s.nitroCv > 0f ? (s.hasTurbo ? "Pressão no motor com o nitro" : "Nitro como pressão no motor") : "Pressão no motor",
+                Bar(load) + " de " + Bar(s.safeBoostBar) + " seguros", load / Mathf.Max(0.1f, s.safeBoostBar));
         }
 
         /// <summary>Quanto dos bicos e da bomba o motor pede na pior rotação, com a pressão do mapa.</summary>

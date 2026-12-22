@@ -195,6 +195,8 @@ namespace RachaBrasil.Game
                 visual.flame01 = 1f;
             }
 
+            UpdateNitro(visual, lane, dt);
+
             // ---- fumaça nos pneus de tração
             float intensity = lane.Smoke;
             if (intensity > 0.05f)
@@ -252,6 +254,47 @@ namespace RachaBrasil.Game
             }
 
             if (visual.wrecked) UpdateWreck(visual, dt);
+        }
+
+        /// <summary>Duração da purga da garrafa (s). O som da purga usa o mesmo momento e a mesma duração.</summary>
+        public const float NitroPurgeSec = RachaBrasil.Audio.NitroSoundModel.PurgeSec;
+
+        /// <summary>
+        /// Nitro na arte: a purga da garrafa quando o carro com kit chega ao alinhamento (um esguicho só,
+        /// rápido e denso, de vapor branco saindo do capô para a frente e para cima, que some logo: não
+        /// pode parecer fumaça de carro quebrado) e a chama azul no escape enquanto o nitro está aberto.
+        /// </summary>
+        private void UpdateNitro(LaneVisual visual, RaceLane lane, float dt)
+        {
+            visual.nitro01 = Mathf.MoveTowards(visual.nitro01, lane.NitroOpen ? 1f : 0f, dt / 0.10f);
+
+            if (lane.stage == LaneStage.Burnout) visual.purged = false;
+            bool atLine = lane.stage == LaneStage.PreStaged || lane.stage == LaneStage.Staged;
+            if (lane.HasNitro && atLine && !lane.launched && !visual.purged)
+            {
+                visual.purged = true;
+                visual.purgeSec = NitroPurgeSec;
+            }
+
+            if (visual.purgeSec <= 0f)
+            {
+                visual.purgeDebt = 0f;
+                return;
+            }
+
+            visual.purgeSec -= dt;
+            visual.purgeDebt += 210f * dt;
+            float hoodX = visual.CenterM + visual.EngineX;
+            while (visual.purgeDebt >= 1f)
+            {
+                visual.purgeDebt -= 1f;
+                // Um bico só. As partículas vivem pouco: o esguicho abre em leque e se desfaz em meio segundo.
+                smoke.Emit(lane.index, hoodX + UnityEngine.Random.Range(-0.04f, 0.04f),
+                    visual.lateralM, visual.HoodHeightM,
+                    UnityEngine.Random.Range(2.5f, 6.5f), UnityEngine.Random.Range(4.5f, 8.5f),
+                    UnityEngine.Random.Range(0.26f, 0.46f), UnityEngine.Random.Range(0.12f, 0.20f),
+                    UnityEngine.Random.Range(1.8f, 2.8f), Color.white, 3f, 0.9f);
+            }
         }
 
         // =====================================================================

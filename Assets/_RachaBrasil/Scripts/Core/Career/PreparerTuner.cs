@@ -471,7 +471,7 @@ namespace RachaBrasil.Career
         private static float Launch(Trial trial)
         {
             TuneLimits limits = TuningRules.GetLimits(trial.build);
-            if (limits.hasTwoStep || limits.canEditClutch) BuildPresets.TuneLaunch(trial.build, trial.track, trial.distance);
+            if (limits.hasTwoStep || limits.canEditClutch || limits.canEditNitro) BuildPresets.TuneLaunch(trial.build, trial.track, trial.distance);
             trial.MarkLaunched();
             return trial.Score();
         }

@@ -44,8 +44,8 @@ namespace RachaBrasil.Data
             { "pistoes_hipereuteticos", R }, { "pistoes_forjados", F }, { "pistoes_forjados_competicao", C },
             { "pistoes_forjados_pro", X },
             { "bielas_forjadas_i", F }, { "bielas_forjadas_h", C }, { "bielas_billet", X },
-            { "virabrequim_forjado", C }, { "virabrequim_billet", X },
-            { "bloco_encamisado", C }, { "bloco_competicao", X }, { "bloco_billet", X },
+            { "virabrequim_nitretado", P }, { "virabrequim_forjado", C }, { "virabrequim_billet", X },
+            { "bloco_cinta", P }, { "bloco_encamisado", C }, { "bloco_competicao", X }, { "bloco_billet", X },
             { "junta_mls", F }, { "junta_mls_prisioneiros", C }, { "junta_oring", X },
             // ---- Cabeçote e comando
             { "cabecote_polido", R }, { "cabecote_valvulas_maiores", F }, { "cabecote_cnc", C }, { "cabecote_billet", X },
@@ -61,11 +61,17 @@ namespace RachaBrasil.Data
             { "modulo_corte_2step", R }, { "modulo_corte_pressao", F }, { "modulo_ft300", F }, { "modulo_ft600", P },
             { "bicos_42", R }, { "bicos_60", F }, { "bicos_80", F }, { "bicos_120", P }, { "bicos_160", P },
             { "bicos_225", C }, { "bicos_duplos_200", C }, { "bicos_duplos_350", X }, { "bicos_nitro", X },
-            { "bomba_alta", F }, { "bomba_dupla", P }, { "bomba_mecanica", C }, { "bomba_mecanica_nitro", X },
+            { "bomba_alta", F }, { "bomba_450", F }, { "bomba_dupla", P }, { "bomba_mecanica", C }, { "bomba_mecanica_nitro", X },
             { "ignicao_velas_cabos", R }, { "ignicao_bobinas_individuais", P }, { "ignicao_capacitiva", C },
             // ---- Admissão e escape
-            { "admissao_borboleta_maior", R }, { "admissao_coletor_alta", F }, { "admissao_itb", P },
-            { "escape_2_5", R }, { "escape_aberto", F }, { "escape_dimensionado_3", P },
+            // Carburado e injetado são duas escadas no mesmo componente (o carro carburado só vê a primeira até a
+            // conversão): os carburadores vêm antes no tier, mas o selo segue o nível de preparação de cada uma.
+            { "admissao_filtro", R },
+            { "carburador_corpo_duplo", R }, { "carburador_trio_40", F }, { "carburador_quadrijet", F },
+            { "conversao_injecao", R }, { "admissao_borboleta_maior", R }, { "admissao_coletor_alta", F },
+            { "admissao_coletor_alta_borboleta", F }, { "admissao_itb", P },
+            { "coletor_4x2x1", R }, { "coletor_4x1_inox", F }, { "coletor_turbo_reforcado", F }, { "coletor_turbo_tubular", P },
+            { "escape_2_5", R }, { "escape_3", F }, { "escape_aberto", F }, { "escape_dimensionado_3", P },
             // ---- Turbo
             { "turbina_pequena", F }, { "turbina_048", F }, { "turbina_media", F },
             { "turbina_047_roletada", P }, { "turbina_057", P }, { "turbina_054_roletada", P },
@@ -73,7 +79,7 @@ namespace RachaBrasil.Data
             { "turbina_grande_roletada", X }, { "turbina_078_bucha", X }, { "turbina_082_roletada", X },
             { "turbina_096_roletada", X }, { "biturbo_082_roletado", X },
             { "wastegate_38", F }, { "wastegate_44", P }, { "wastegate_60", C },
-            { "intercooler_ar_ar", F }, { "intercooler_ar_agua", P }, { "intercooler_gelo", C },
+            { "intercooler_ar_ar", F }, { "intercooler_ar_ar_grande", P }, { "intercooler_ar_agua", P }, { "intercooler_gelo", C },
             { "blowoff_simples", F }, { "blowoff_dupla", P }, { "blowoff_eletronica", C },
             // ---- Nitro e água-metanol
             { "nitro_seco_75", P }, { "nitro_molhado_150", C }, { "nitro_placa_250", X }, { "nitro_fogger_400", X },
@@ -83,18 +89,18 @@ namespace RachaBrasil.Data
             { "cambio_turbo_hidra", P }, { "cambio_powershift", C }, { "cambio_sequencial", X },
             { "cambio_pro_mod", X }, { "cambio_pauerglaide_pro", X },
             { "conversor_3500", F }, { "conversor_4500", P }, { "conversor_5500", C }, { "conversor_6500", X },
-            { "embreagem_reforcada", R }, { "embreagem_ceramica", F }, { "embreagem_multidisco", P },
+            { "embreagem_reforcada", R }, { "embreagem_ceramica", F }, { "embreagem_bidisco", P }, { "embreagem_multidisco", P },
             { "embreagem_multidisco_pro", X },
             { "cardan_reforcado", F }, { "cardan_aluminio", P }, { "cardan_carbono", X },
-            { "diferencial_reforcado", F }, { "diferencial_blocado", C }, { "diferencial_pro_mod", X },
+            { "diferencial_reforcado", F }, { "diferencial_autoblocante", P }, { "diferencial_blocado", C }, { "diferencial_pro_mod", X },
             // ---- Suspensão e pneus
             { "suspensao_molas_esportivas", R }, { "suspensao_rosca", R }, { "suspensao_rosca_arrancada", P },
             { "suspensao_drag", C },
             { "amortecedores_esportivos", R }, { "amortecedores_arrancada", P }, { "amortecedores_duplo", C },
             { "barras_tracao", F }, { "four_link", P }, { "four_link_competicao", C },
             { "rodas_liga_leve", F }, { "rodas_forjadas", P }, { "rodas_beadlock", C },
-            { "pneu_radial", R }, { "pneu_radial_largo", F }, { "pneu_drag_radial", P },
-            { "pneu_slick_estreito", C }, { "pneu_slick", C },
+            { "pneu_esportivo", R }, { "pneu_radial", R }, { "pneu_radial_largo", F }, { "pneu_drag_radial", P },
+            { "pneu_slick_estreito", C }, { "pneu_slick", C }, { "pneu_slick_pro", X },
             { "pneu_dianteiro_estreito", P }, { "pneu_dianteiro_competicao", C },
             // ---- Carroceria e segurança
             { "alivio_estagio1", R }, { "alivio_estagio2", P }, { "alivio_estagio3", C },

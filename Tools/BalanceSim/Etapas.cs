@@ -76,7 +76,7 @@ namespace RachaBrasil.BalanceSim
                 foreach (string id in carIds)
                 {
                     CarData car = db.GetCar(id);
-                    float stageTime = RivalMatcher.StageTime(db, car.Drivetrain, track, ev.distance, ev.pace);
+                    float stageTime = RivalMatcher.StageTime(db, car, track, ev.distance, ev.pace);
                     string need = "nenhuma";
                     for (int p = 0; p <= (int)CarPrep.Bolido; p++)
                     {

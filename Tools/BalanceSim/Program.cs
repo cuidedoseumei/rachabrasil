@@ -34,6 +34,8 @@ namespace RachaBrasil.BalanceSim
             if (args.Length > 0 && args[0] == "pecas") { Pecas.Run(db, args); return 0; }
             if (args.Length > 0 && args[0] == "pecas-auto") { Pecas.Auto(db, args); return 0; }
             if (args.Length > 0 && args[0] == "pecas-extra") { Pecas.Extra(db, args); return 0; }
+            if (args.Length > 0 && args[0] == "carreira-todos") { CarreiraTodos.Run(db, args); return 0; }
+            if (args.Length > 0 && args[0] == "custo-corrida") { CustoCorrida.Run(db, args); return 0; }
             if (args.Length > 0 && args[0] == "etapas") { Etapas.Run(db, args); return 0; }
             if (args.Length > 0 && args[0] == "preparacoes") { Preparacoes.Run(db, args); return 0; }
             if (args.Length > 0 && args[0] == "categorias") { Categorias.Run(db, args); return 0; }

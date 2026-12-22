@@ -107,6 +107,16 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void EveryPartOnSale_HasItsStageInTheTable()
+        {
+            // A regra de reserva (pelo tier) é só para não quebrar: peça nova à venda entra na tabela.
+            for (int s = 0; s < GameEnumExtensions.PartSlotCount; s++)
+                foreach (PartData part in Db.GetParts((PartSlot)s))
+                    if (part.basePriceBRL > 0 && part.tier > 0)
+                        Assert.IsTrue(PartStages.InTable(part), "peça à venda sem selo na tabela de estágios: " + part.id);
+        }
+
+        [Test]
         public void TheStage_NeverGoesDown_AsTheTierGoesUp()
         {
             // Só as peças da tabela: as que entram depois usam a regra de reserva até entrarem nela.
@@ -117,6 +127,8 @@ namespace RachaBrasil.Tests
                 foreach (PartData b in parts)
                 {
                     if (!PartStages.InTable(a) || !PartStages.InTable(b) || a.tier >= b.tier) continue;
+                    // Carburador e admissão de injeção são escadas separadas no mesmo componente.
+                    if (InductionRules.IsCarburetorUpgrade(a) && InductionRules.IsInjectionIntake(b)) continue;
                     Assert.LessOrEqual((int)a.Stage, (int)b.Stage, a.id + " (nível " + a.tier + ") × " + b.id + " (nível " + b.tier + ")");
                 }
             }

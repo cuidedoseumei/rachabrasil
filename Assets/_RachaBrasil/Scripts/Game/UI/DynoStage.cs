@@ -61,6 +61,15 @@ namespace RachaBrasil.Game
         private float coastTime;
         private DynoPhase phase = DynoPhase.Idle;
         private readonly List<Puff> puffs = new List<Puff>();
+        /// <summary>Jato da purga do nitro, saindo da frente do carro (deslocamento em texels).</summary>
+        private readonly List<Puff> purge = new List<Puff>();
+        private float purgeDebt;
+
+        /// <summary>O kit de nitro está fazendo a purga (antes da puxada com nitro).</summary>
+        public bool Purging { get; set; }
+
+        /// <summary>O nitro está aberto agora: chama azul no escapamento e mais fumaça.</summary>
+        public bool NitroOpen { get; set; }
         private readonly System.Random random = new System.Random(7);
         private float spawnDebt;
 
@@ -126,18 +135,53 @@ namespace RachaBrasil.Game
                 default: rate = 6f; break;
             }
 
+            if (NitroOpen) rate += 40f;
             spawnDebt += rate * deltaTime;
             while (spawnDebt >= 1f)
             {
                 spawnDebt -= 1f;
-                float push = throttle ? 1.6f : 0.6f;
+                float push = throttle ? (NitroOpen ? 2f : 1.6f) : 0.6f;
                 puffs.Add(new Puff
                 {
                     offset = Vector2.zero,
                     velocity = new Vector2(-(30f + Next() * 50f) * push, -(6f + Next() * 14f)),
                     max = 0.7f + Next() * 0.8f,
-                    size = 2f + Next() * 2f
+                    size = (NitroOpen ? 3f : 2f) + Next() * 2f
                 });
+            }
+
+            // Purga: jato branco para cima e para a frente, que abre e some.
+            if (Purging)
+            {
+                purgeDebt += 110f * deltaTime;
+                while (purgeDebt >= 1f)
+                {
+                    purgeDebt -= 1f;
+                    purge.Add(new Puff
+                    {
+                        offset = new Vector2(Next() * 2f - 1f, Next() * 2f),
+                        velocity = new Vector2(10f + Next() * 30f, -(110f + Next() * 70f)),
+                        max = 0.45f + Next() * 0.55f,
+                        size = 1.5f + Next() * 1.5f
+                    });
+                }
+            }
+
+            float purgeDrag = Mathf.Pow(0.975f, deltaTime * 60f);
+            for (int i = purge.Count - 1; i >= 0; i--)
+            {
+                Puff p = purge[i];
+                p.life += deltaTime;
+                if (p.life >= p.max)
+                {
+                    purge.RemoveAt(i);
+                    continue;
+                }
+
+                p.offset += p.velocity * deltaTime;
+                p.velocity *= purgeDrag;
+                p.size += deltaTime * 11f;
+                purge[i] = p;
             }
 
             float drag = Mathf.Pow(0.97f, deltaTime * 60f);
@@ -259,7 +303,11 @@ namespace RachaBrasil.Game
             // Escapamento na traseira (o carro olha para a direita), perto do chão.
             var tail = new Vector2(body.x + 2f * Texel, floorY - Mathf.Max(0.24f * scale, 6f) + shake);
             DrawSmoke(tail);
-            if (Popping) DrawPop(tail);
+            if (NitroOpen) DrawNitroFlame(tail);
+            else if (Popping) DrawPop(tail);
+
+            // Purga do nitro: sai de baixo do para-choque da frente.
+            if (purge.Count > 0) DrawPurge(new Vector2(body.xMax - 3f * Texel, floorY - Mathf.Max(0.3f * scale, 8f) + shake));
 
             if (fan) DrawFan(fanCenter, fanR, floorY);
         }
@@ -446,6 +494,34 @@ namespace RachaBrasil.Game
                 float radius = Mathf.Round(p.size) * Texel;
                 Vector2 at = tail + p.offset * Texel;
                 GUI.color = new Color(smoke.r, smoke.g, smoke.b, alpha);
+                GUI.DrawTexture(new Rect(at.x - radius, at.y - radius, radius * 2f, radius * 2f), puff);
+            }
+
+            GUI.color = Color.white;
+        }
+
+        /// <summary>Chama azul do nitro no escapamento, tremendo.</summary>
+        private void DrawNitroFlame(Vector2 tail)
+        {
+            int flicker = Mathf.FloorToInt(time * 24f) % 3;
+            float length = Mathf.Round(18f * (0.8f + 0.25f * flicker)) * Texel;
+            float y = tail.y;
+            UiSkin.Flat(new Rect(tail.x - length - 6f * Texel, y - 6f * Texel, length + 8f * Texel, 12f * Texel), new Color32(122, 92, 255, 64));
+            UiSkin.Flat(new Rect(tail.x - length, y - 3f * Texel, length, 6f * Texel), new Color32(91, 77, 255, 255));
+            UiSkin.Flat(new Rect(tail.x - length * 0.8f, y - 2f * Texel, length * 0.8f, 4f * Texel), new Color32(69, 182, 255, 255));
+            UiSkin.Flat(new Rect(tail.x - length * 0.45f, y - 1f * Texel, length * 0.45f, 2f * Texel), new Color32(234, 247, 255, 255));
+            UiSkin.Flat(new Rect(tail.x - length - 3f * Texel, y - 1.5f * Texel, 3f * Texel, 3f * Texel), new Color32(91, 77, 255, 255));
+        }
+
+        private void DrawPurge(Vector2 nozzle)
+        {
+            for (int i = 0; i < purge.Count; i++)
+            {
+                Puff p = purge[i];
+                float alpha = (1f - p.life / p.max) * 0.6f;
+                float radius = Mathf.Round(p.size) * Texel;
+                Vector2 at = nozzle + p.offset * Texel;
+                GUI.color = p.life < 0.12f ? new Color(0.91f, 0.96f, 1f, alpha) : new Color(0.96f, 0.97f, 0.98f, alpha);
                 GUI.DrawTexture(new Rect(at.x - radius, at.y - radius, radius * 2f, radius * 2f), puff);
             }
 
