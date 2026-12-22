@@ -1,8 +1,8 @@
 // Estilos da divulgação. O dono escolheu em 22/12/2026: imagens no C, vídeos no B. O A ficou como registro.
 // Cada estilo tem compo(g,W,H,o); quadro(g,W,H,sim) desenha a simulação (Corrida, Desfile ou Passeio).
 'use strict';
-/** Nome em maiúsculas, sem estragar injeção: "2.0i" continua "2.0i". */
-const caixaAlta = k => k.nome.toUpperCase().replace(/(\d)I\b/g, '$1i');
+/** Nome em maiúsculas, sem estragar injeção e tração: "2.0i" e "4x4" ficam como são. */
+const caixaAlta = k => k.nome.toUpperCase().replace(/(\d)I\b/g, '$1i').replace(/(\d)X(\d)/g, '$1x$2');
 const formato = (W, H) => W > H * 1.2 ? 'h' : H > W * 1.2 ? 'v' : 'q';
 
 /** Pintura puxada para o amarelo ou laranja: some na faixa dourada, então a faixa vira ciano. */
@@ -152,7 +152,7 @@ const C = {
     const w = W * (f === 'h' ? .62 : .92), y1 = f === 'v' ? H * .4 : f === 'q' ? H * .385 : H * .46; const des = (1 - sai(e)) * W * .5 * -d;
     const x0 = f === 'h' ? W * .045 : W * .04;
     const r = letra(g, primeira, x0 + des, y1, Math.min(W * .5, (y1 - H * .035) / 1.24), { larg: w, cor: COR.texto, contorno: W * .012 });
-    const tam2 = Math.max(r.tam * .4, W * (f === 'h' ? .034 : .058)); letra(g, `${resto ? resto + ' · ' : ''}${k.ano}`, x0 + r.tam * .1 + des, y1 - r.tam * (k.nome.match(/^[^ ]*[ãõáéíóúâêô]/i) ? .92 : .84), tam2, { cor: COR.dourado, contorno: W * .008, larg: w });
+    const tam2 = Math.max(r.tam * .4, W * (f === 'h' ? .034 : .058)); letra(g, `${resto ? resto + ' · ' : ''}${k.ano}`, x0 + r.tam * .1 + des, y1 - r.tam * (k.nome.match(/^[^ ]*[ãõáéíóúâêô]/i) ? .92 : .84), tam2, { cor: COR.dourado, contorno: W * .008, larg: w - r.tam * .1 - W * .02 });
     // carro
     const s = W * (f === 'h' ? .58 : .9) / k.comprimentoM, cx = W * (f === 'h' ? .62 : .5) + (1 - sai(e)) * -W * 1.1 * d + (o.deriva || 0) * W * d;
     const chao = cy + k.alturaM * s * .5; carro(g, id, cx, chao, s, { sombra: .75, giro: cx / (k.raioRodaM * s) * d, borra: e < .9 ? .7 : 0, espelha: d < 0 });

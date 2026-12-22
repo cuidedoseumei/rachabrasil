@@ -15,7 +15,7 @@ para os vídeos. **As peças prontas ainda esperam a aprovação dele: não publ
 |---|---|---|
 | `carros/` | 61 PNG, `carros.json`, `carros.csv` | Cada carro recortado, de lado, com fundo transparente |
 | `cenarios/` | 69 PNG | As 7 pistas e o posto, sem carro de corrida na frente |
-| `composicoes/` | 99 JPG | Os 33 carros liberados sobre cenário, com nome e logo, em três formatos |
+| `composicoes/` | 162 JPG | Os 54 carros liberados sobre cenário, com nome e logo, em três formatos |
 | `videos/` | 14 MP4 | 7 animações, cada uma na horizontal e na vertical, 1080p a 60 quadros por segundo |
 
 ### Carros
@@ -29,11 +29,38 @@ planilha. `comprimentoM` e `alturaM` servem para manter a proporção entre dois
 
 | Valor | Carros | Regra |
 |---|---|---|
-| `livre` | 33 | Pode usar |
-| `revisar` | 18 | O apelido contém por inteiro o nome de um modelo real. Não use sem o dono liberar |
-| `evitar` | 10 | O nome traz um modelo ou versão real, ou remete a esportivo ou marca de luxo estrangeira |
+| `livre` | 54 | Pode usar |
+| `revisar` | nenhum hoje | O apelido contém por inteiro o nome de um modelo real. Não use sem o dono liberar |
+| `evitar` | 7 | O nome traz um modelo ou versão real, ou remete a esportivo ou marca de luxo estrangeira |
 
 O campo `motivo` explica cada caso. A lista fica em `Tools/MidiaStudio/Uso.cs`.
+
+Em 22/12/2026 o dono trocou 21 apelidos, no jogo e aqui. **O id não mudou**, então o nome do arquivo
+ainda lembra o apelido antigo: escreva nas peças sempre o `nome` da planilha, nunca o id.
+
+| Id | Nome antigo | Nome novo |
+|---|---|---|
+| `dodjao_charger` | Dodjão Charger | Dodjão V8 |
+| `voyageira_gl` | Voyageira GL | Viajeira GL |
+| `kadettao_gsi` | Kadettão GSi | Cadetão GSi |
+| `civiczao_vti` | Civiczão VTi | Civizão VTi |
+| `civiczao_si` | Civiczão Si | Civizão Si |
+| `golfao_gti` | Golfão GTI | Gofão GTI |
+| `dusterzao_4x4` | Dusterzão 4x4 | Poeirão 4x4 |
+| `upzinho_tsi` | Upzinho TSI | Tampinha TSI |
+| `virtusao_tsi` | Virtusão TSI | Virtudão TSI |
+| `corcelao_gt` | Corcelão GT | Alazão GT |
+| `corcelao_dois_gt` | Corcelão II GT | Alazão II GT |
+| `passatao_ts` | Passatão TS | Passadão TS |
+| `passatao_gts` | Passatão GTS Pointer | Passadão GTS |
+| `landauzao_v8` | Landauzão V8 | Landão V8 |
+| `ogginho_css` | Ogginho CSS | Oginho CSS |
+| `escortao_xr3` | Escortão XR3 | Escoltão XR3 |
+| `opalao_diplomata` | Opalão Diplomata SE 4.1 | Opalão Embaixador 4.1 |
+| `paratizona_gls` | Paratizona GLS 1.8 | Paratona GLS 1.8 |
+| `paratizona_gti` | Paratizona GTI 16V | Paratona GTI 16V |
+| `pointerzao_gti` | Pointerzão GTI | Ponteirão GTI |
+| `paliozinho_16v` | Paliozinho 16V | Palitinho 16V |
 
 ### Cenários
 
@@ -92,6 +119,9 @@ python3 Tools/MidiaStudio/acervo.py carros composicoes   # só algumas pastas
 python3 Tools/MidiaStudio/acervo.py composicoes --so opalao_4100
 python3 Tools/MidiaStudio/acervo.py videos --so posto_noite --em 1,4.5 --saida /tmp/prova
 ```
+
+A cada exportação o jogo sorteia de novo o horizonte distante das pistas, então ele pode sair um pouco
+diferente do que está aqui. O resto não muda.
 
 `--so` filtra pelo nome do arquivo. `--em` grava só esses instantes do vídeo, em segundos, para
 conferir sem renderizar tudo. O script regrava os arquivos, mas não apaga os que deixaram de existir.

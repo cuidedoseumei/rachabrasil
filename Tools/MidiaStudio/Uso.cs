@@ -11,9 +11,6 @@ namespace RachaBrasil.MidiaStudio
     {
         private static readonly Dictionary<string, string> Evitar = new Dictionary<string, string>
         {
-            { "dodjao_charger", "o nome traz o modelo real Charger" },
-            { "passatao_gts", "o nome traz o modelo real Pointer" },
-            { "opalao_diplomata", "o nome traz a versão real Diplomata" },
             { "miurao_saga", "o nome traz o modelo real Saga" },
             { "lancerao_evo", "remete a esportivo estrangeiro (Evo)" },
             { "beeme_m_tres", "remete a marca estrangeira de luxo" },
@@ -23,15 +20,11 @@ namespace RachaBrasil.MidiaStudio
             { "godzilla_gt_erre", "remete a esportivo estrangeiro e a personagem registrado" }
         };
 
-        private static readonly Dictionary<string, string> Revisar = new Dictionary<string, string>
-        {
-            { "voyageira_gl", "Voyage" }, { "kadettao_gsi", "Kadett" }, { "civiczao_vti", "Civic" },
-            { "civiczao_si", "Civic" }, { "corcelao_gt", "Corcel" }, { "corcelao_dois_gt", "Corcel" },
-            { "golfao_gti", "Golf" }, { "dusterzao_4x4", "Duster" }, { "upzinho_tsi", "Up" },
-            { "virtusao_tsi", "Virtus" }, { "passatao_ts", "Passat" }, { "landauzao_v8", "Landau" },
-            { "ogginho_css", "Oggi" }, { "escortao_xr3", "Escort" }, { "paratizona_gls", "Parati" },
-            { "paratizona_gti", "Parati" }, { "pointerzao_gti", "Pointer" }, { "paliozinho_16v", "Palio" }
-        };
+        /// <summary>
+        /// Id -> nome real que o apelido contém. Está vazia porque o dono trocou os apelidos no catálogo;
+        /// serve para segurar um carro novo até ele decidir.
+        /// </summary>
+        private static readonly Dictionary<string, string> Revisar = new Dictionary<string, string>();
 
         public static string De(string id, out string motivo)
         {

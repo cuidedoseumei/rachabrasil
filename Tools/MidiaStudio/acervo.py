@@ -13,6 +13,10 @@ H, V, Q = (1920, 1080), (1080, 1920), (1080, 1080)
 NOME = {H: "1920x1080", V: "1080x1920", Q: "1080x1080"}
 PISTAS = ["velopark", "curitiba_aic", "interlagos", "ecpa_piracicaba", "londrina", "reta_011", "aeroporto_abandonado"]
 POSTOS = ["posto_noite", "posto_fimdetarde", "posto_dia"]
+# Liberados depois, com a troca de apelido. Ficam no fim da fila para os outros não mudarem de pista de fundo.
+DEPOIS = ["dodjao_charger", "voyageira_gl", "kadettao_gsi", "civiczao_vti", "golfao_gti", "civiczao_si", "dusterzao_4x4", "upzinho_tsi",
+          "virtusao_tsi", "corcelao_gt", "passatao_ts", "landauzao_v8", "corcelao_dois_gt", "ogginho_css", "passatao_gts", "escortao_xr3",
+          "opalao_diplomata", "paratizona_gls", "pointerzao_gti", "paliozinho_16v", "paratizona_gti"]
 # (arquivo, pedido): todos no estilo B, escolhido pelo dono para os vídeos.
 VIDEOS = [
     ("largada_golzera-x-mavericao", dict(car="golzera_quadrado_ap", rival="mavericao_v8", cena="velopark")),
@@ -39,7 +43,8 @@ def pedidos(partes, carros):
                         continue  # na vertical, o geral é igual à vaga com o carro
                     lista.append(dict(tipo="imagem", arquivo=f"cenarios/{cena}_{ponto}_{NOME[(w, h)]}.png", cena=cena, ponto=ponto, W=w, H=h))
     if "composicoes" in partes:
-        for i, c in enumerate(x for x in carros if x["divulgacao"] == "livre"):
+        livres = [x for x in carros if x["divulgacao"] == "livre"]
+        for i, c in enumerate(sorted(livres, key=lambda x: x["id"] in DEPOIS)):
             for w, h in (H, V, Q):
                 lista.append(dict(tipo="imagem", arquivo=f"composicoes/{c['id']}_{NOME[(w, h)]}.jpg", estilo="C", car=c["id"], cena=PISTAS[i % 5], W=w, H=h))
     if "videos" in partes:
