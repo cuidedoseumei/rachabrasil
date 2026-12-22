@@ -24,6 +24,8 @@ namespace RachaBrasil.Audio
         public float popsVolume;
         public float turboVolume;
         public float turboPitch;
+        /// <summary>Sopro do óxido nitroso entrando pela admissão, 0..1 (0 = nitro fechado). Ver <see cref="NitroSoundModel"/>.</summary>
+        public float nitroVolume;
     }
 
     /// <summary>
@@ -120,6 +122,19 @@ namespace RachaBrasil.Audio
             }
 
             return mix;
+        }
+
+        /// <summary>
+        /// O mesmo, com o nitro: <paramref name="nitroCv"/> é o que está aberto neste instante (0 =
+        /// fechado) e <paramref name="naReferencePowerCv"/> a potência do motor aspirado, que dá o
+        /// tamanho da dose (<see cref="NitroSoundModel"/>).
+        /// </summary>
+        public static EngineMix Evaluate(float rpm, float idleRpm, float revLimitRpm, float throttle, bool onLimiter,
+            bool twoStepActive, bool hasTurbo, float boostBar, bool broken, float nitroCv, float naReferencePowerCv)
+        {
+            EngineMix mix = Evaluate(rpm, idleRpm, revLimitRpm, throttle, onLimiter, twoStepActive, hasTurbo, boostBar, broken);
+            if (broken) return mix;
+            return NitroSoundModel.Apply(mix, NitroSoundModel.Dose(nitroCv, naReferencePowerCv));
         }
 
         /// <summary>Volume da cantada de pneu a partir da fumaça (0..1) que o carro está fazendo.</summary>

@@ -427,6 +427,16 @@ namespace RachaBrasil.Game
             return canvas;
         }
 
+        /// <summary>Chama do nitro: curta, azul por fora e quase branca no miolo.</summary>
+        public static PixelCanvas DrawNitroFlame()
+        {
+            var canvas = new PixelCanvas(12, 5);
+            canvas.FillPolygon(new Color32(40, 130, 255, 255), 12f, 0.5f, 12f, 4.5f, 5f, 5f, 0f, 2.5f, 5f, 0f);
+            canvas.FillPolygon(new Color32(140, 215, 255, 255), 12f, 1.3f, 12f, 3.7f, 6f, 3.9f, 3f, 2.5f, 6f, 1.1f);
+            canvas.FillPolygon(new Color32(240, 250, 255, 255), 12f, 2f, 12f, 3f, 8f, 3.1f, 7f, 2.5f, 8f, 1.9f);
+            return canvas;
+        }
+
         /// <summary>Paraquedas de lado: a copa à esquerda, as cordas indo para o carro à direita.</summary>
         public static PixelCanvas DrawChuteSide()
         {
