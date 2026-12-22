@@ -244,12 +244,12 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | Chevettão Tubarão | 1974 | traseira | 1.4 Carburado | 62 | 9,8 | 870 | 8.000 | 1 |
 | Opalão 4100 | 1975 | traseira | Seis-em-linha 4100 | 135 | 28,5 | 1180 | 38.000 | 3 |
 | Mavericão V8 | 1974 | traseira | V8 302 | 142 | 32,0 | 1390 | 85.000 | 3 |
-| Dodjão Charger | 1975 | traseira | V8 318 | 165 | 36,0 | 1560 | 110.000 | 3 |
+| Dodjão V8 | 1975 | traseira | V8 318 | 165 | 36,0 | 1560 | 110.000 | 3 |
 | Golzera Quadrado AP | 1989 | dianteira | APzão 1.8 | 96 | 15,2 | 900 | 16.000 | 2 |
-| Voyageira GL | 1987 | dianteira | APzão 1.6 | 80 | 12,5 | 920 | 11.000 | 1 |
+| Viajeira GL | 1987 | dianteira | APzão 1.6 | 80 | 12,5 | 920 | 11.000 | 1 |
 | Uninho Bota | 1990 | dianteira | Sevelzinho 1.5 | 85 | 12,9 | 830 | 12.000 | 1 |
-| Kadettão GSi | 1992 | dianteira | Família Dois 2.0 | 121 | 17,6 | 1040 | 24.000 | 2 |
-| Civiczão VTi | 1994 | dianteira | Vetequi 1.6 16V | 160 | 15,3 | 1070 | 55.000 | 3 |
+| Cadetão GSi | 1992 | dianteira | Família Dois 2.0 | 121 | 17,6 | 1040 | 24.000 | 2 |
+| Civizão VTi | 1994 | dianteira | Vetequi 1.6 16V | 160 | 15,3 | 1070 | 55.000 | 3 |
 | Golzera G4 | 2006 | dianteira | APzão 1.8 Flex | 103 | 15,5 | 950 | 22.000 | 2 |
 | Lancerão Evo | 2006 | integral | Quatro-G 2.0 Turbo (turbo) | 286 | 40,0 | 1400 | 260.000 | 4 |
 | Bêeme M-Três | 2022 | traseira | Seis-em-linha 3.0 Biturbo (turbo) | 510 | 66,3 | 1730 | 620.000 | 5 |
@@ -482,9 +482,9 @@ Golzera montados), tempo da largada à chegada:
 | Dodjão turbo forte | 7,84 s | 7,63 s | 7,42 s (3.750 rpm, 0,60 bar) |
 | Mavericão turbo forte | 7,85 s | 7,66 s | 7,43 s (3.500 rpm, 0,60 bar) |
 | Opalão turbo forte | 7,88 s | 7,71 s | 7,51 s (3.000 rpm, 0,30 bar) |
-| Civiczão turbo forte | 8,48 s | 8,26 s | 8,06 s (8.000 rpm, 0,05 bar) |
+| Civizão turbo forte | 8,48 s | 8,26 s | 8,06 s (8.000 rpm, 0,05 bar) |
 | Golzera turbo forte | 8,80 s | 8,56 s | 8,46 s (2.000 rpm, 0,10 bar) |
-| Kadettão turbo forte | 8,65 s | 8,41 s | 8,33 s (2.250 rpm, 0,05 bar) |
+| Cadetão turbo forte | 8,65 s | 8,41 s | 8,33 s (2.250 rpm, 0,05 bar) |
 | Fusqueta turbo de rua | 11,12 s | 11,25 s | 10,84 s (5.000 rpm, cheia) |
 | Chevettão turbo de rua | 11,07 s | 11,25 s | 10,81 s (6.250 rpm, cheia) |
 | Uninho turbo de rua | 9,69 s | 9,50 s | 9,54 s (3.250 rpm, 0,05 bar) |
@@ -1212,12 +1212,12 @@ depois da largada. Os originais de mais potência patinam no pneu de rua.
 | Chevettão Tubarão | 3,00 | 20,12 | 111 |
 | Opalão 4100 | 3,16 | 18,11 | 132 |
 | Mavericão V8 | 3,07 | 18,17 | 131 |
-| Dodjão Charger | 3,06 | 17,99 | 133 |
+| Dodjão V8 | 3,06 | 17,99 | 133 |
 | Golzera Quadrado AP | 3,03 | 17,99 | 128 |
-| Voyageira GL | 3,08 | 18,96 | 121 |
+| Viajeira GL | 3,08 | 18,96 | 121 |
 | Uninho Bota | 3,07 | 18,38 | 126 |
-| Kadettão GSi | 2,98 | 17,46 | 136 |
-| Civiczão VTi | 2,70 | 16,18 | 144 |
+| Cadetão GSi | 2,98 | 17,46 | 136 |
+| Civizão VTi | 2,70 | 16,18 | 144 |
 | Golzera G4 | 2,96 | 17,76 | 130 |
 | Lancerão Evo | 1,88 | 13,30 | 168 |
 | Bêeme M-Três | 2,39 | 12,90 | 194 |
@@ -1378,7 +1378,7 @@ sintetizados: sem compressão, o laço fecha sem falha também no WebGL).
 - O laço tem um número inteiro de ciclos do motor, e a rotação em que foi gerado sai do tamanho dele
   (`RecordedEngineSound.LoopRpm`); por isso o `EngineSoundModel` mistura e afina igual ao sintetizado.
 - Carro sem laços (ou com arquivo faltando) continua com o som sintetizado.
-- Hoje têm laços gerados o Fusqueta 1600, o Chevettão Tubarão, o Opalão 4100, o Mavericão V8, o Dodjão Charger, o Golzera Quadrado AP, o Uninho Bota, o Kadettão GSi, o Civiczão VTi (com o comando de alta do VTEC no laço de 7000 rpm) e o Lancerão Evo (escape abafado pela turbina; o assobio dela e a válvula de alívio continuam sintetizados à parte).
+- Hoje têm laços gerados o Fusqueta 1600, o Chevettão Tubarão, o Opalão 4100, o Mavericão V8, o Dodjão V8, o Golzera Quadrado AP, o Uninho Bota, o Cadetão GSi, o Civizão VTi (com o comando de alta do VTEC no laço de 7000 rpm) e o Lancerão Evo (escape abafado pela turbina; o assobio dela e a válvula de alívio continuam sintetizados à parte).
 
 ### 16.3 Sensação (`GameFeel`)
 

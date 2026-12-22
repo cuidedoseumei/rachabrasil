@@ -4,7 +4,7 @@ Experimentos para trocar o som de motor sintetizado do jogo (`SoundSynth.CreateE
 gerados ou gravados. O jogo usa 6 laços por motor: faixas de 1500, 3500 e 7000 rpm, cada uma com pé
 embaixo (`carga`) e pé fora (`solto`). Os scripts geram esses mesmos 6 laços, no mesmo giro e duração.
 
-Carros feitos com o [enginesound](https://github.com/DasEtwas/enginesound) (MIT): Fusqueta 1600, Chevettão Tubarão, Opalão 4100, Mavericão V8, Dodjão Charger, Golzera Quadrado AP, Uninho Bota, Kadettão GSi, Civiczão VTi e Lancerão Evo,
+Carros feitos com o [enginesound](https://github.com/DasEtwas/enginesound) (MIT): Fusqueta 1600, Chevettão Tubarão, Opalão 4100, Mavericão V8, Dodjão V8, Golzera Quadrado AP, Uninho Bota, Cadetão GSi, Civizão VTi e Lancerão Evo,
 cada um nas variantes `original` e `esportivo`. As medidas de cada motor estão em `esc_configs.py`.
 
 ## Como refazer
@@ -37,7 +37,7 @@ python3 Tools/EngineAudio/esc_configs.py /tmp/ea_esc chevettao_tubarao
 Um carro de `esc_configs.py` pode ter `high_cam`: a partir da faixa `from_band`, os laços usam outra
 config, com a admissão mais aberta e o tempo das válvulas do comando de alta. O `esc_configs.py`
 grava essas configs como `<id>_<variante>_<carga|solto>_b<faixa>.esc`, e o `make_loops.py` usa a da
-faixa quando ela existe. Hoje só o Civiczão VTi (VTEC na faixa de 7000 rpm).
+faixa quando ela existe. Hoje só o Civizão VTi (VTEC na faixa de 7000 rpm).
 
 ## Limites conhecidos do enginesound
 

@@ -58,7 +58,7 @@ namespace RachaBrasil.Data
                 Gearbox(3.07f, 0.50f, 48f, 2.78f, 1.93f, 1.36f, 1.00f),
                 Chassis(DrivetrainType.RWD, 1390f, 0.56f, 2.62f, 0.52f, 0.45f, 1.95f, 0.629f, 195f, 295f, 0.90f)));
 
-            cars.Add(Car("dodjao_charger", "Dodjão Charger", 1975, CarEra.Classicos50a70, 110000, 3, 1.3f,
+            cars.Add(Car("dodjao_charger", "Dodjão V8", 1975, CarEra.Classicos50a70, 110000, 3, 1.3f,
                 "O maior V8 nacional: 5,2 litros de torque bruto em uma carroceria pesada.",
                 Engine("V8 318", 5212, 8, 165f, 4400f, 36f, 2400f, 5000f, 70f, 0.8f, 0f),
                 Gearbox(3.15f, 0.50f, 52f, 2.67f, 1.86f, 1.30f, 1.00f),
@@ -71,7 +71,7 @@ namespace RachaBrasil.Data
                 Gearbox(4.11f, 0.45f, 22f, 3.45f, 1.94f, 1.29f, 0.97f, 0.80f),
                 Chassis(DrivetrainType.FWD, 900f, 0.61f, 2.36f, 0.50f, 0.42f, 1.85f, 0.578f, 185f, 225f, 0.96f)));
 
-            cars.Add(Car("voyageira_gl", "Voyageira GL", 1987, CarEra.Anos80e90, 11000, 1, 1.0f,
+            cars.Add(Car("voyageira_gl", "Viajeira GL", 1987, CarEra.Anos80e90, 11000, 1, 1.0f,
                 "Sedã de família com o mesmo coração do Golzera. Discreta até a turbina encher.",
                 Engine("APzão 1.6", 1596, 4, 80f, 5600f, 12.5f, 2600f, 6200f, 30f, 1.2f, 0f),
                 Gearbox(4.11f, 0.45f, 20f, 3.45f, 1.94f, 1.29f, 0.91f),
@@ -83,13 +83,13 @@ namespace RachaBrasil.Data
                 Gearbox(3.76f, 0.45f, 18f, 4.09f, 2.24f, 1.47f, 1.04f, 0.86f),
                 Chassis(DrivetrainType.FWD, 830f, 0.62f, 2.36f, 0.52f, 0.36f, 1.83f, 0.545f, 165f, 205f, 0.95f)));
 
-            cars.Add(Car("kadettao_gsi", "Kadettão GSi", 1992, CarEra.Anos80e90, 24000, 2, 1.0f,
+            cars.Add(Car("kadettao_gsi", "Cadetão GSi", 1992, CarEra.Anos80e90, 24000, 2, 1.0f,
                 "Esportivo dos anos 90 com 2 litros de injeção e câmbio curtinho.",
                 Engine("Família Dois 2.0", 1998, 4, 121f, 5400f, 17.6f, 3000f, 6400f, 32f, 0.9f, 0f),
                 Gearbox(3.72f, 0.45f, 26f, 3.55f, 2.16f, 1.48f, 1.13f, 0.89f),
                 Chassis(DrivetrainType.FWD, 1040f, 0.61f, 2.52f, 0.50f, 0.32f, 1.90f, 0.578f, 185f, 225f, 0.98f)));
 
-            cars.Add(Car("civiczao_vti", "Civiczão VTi", 1994, CarEra.Anos80e90, 55000, 3, 1.5f,
+            cars.Add(Car("civiczao_vti", "Civizão VTi", 1994, CarEra.Anos80e90, 55000, 3, 1.5f,
                 "Japonês que gira 8 mil rpm. Aspirado de 100 cv por litro: taxa alta, detona fácil com turbo.",
                 Engine("Vetequi 1.6 16V", 1595, 4, 160f, 7600f, 15.3f, 7000f, 8200f, 30f, 0.8f, 2f),
                 Gearbox(4.40f, 0.40f, 24f, 3.23f, 2.105f, 1.458f, 1.107f, 0.848f),
@@ -202,7 +202,7 @@ namespace RachaBrasil.Data
                 Gearbox(3.89f, 0.45f, 26f, 3.50f, 2.12f, 1.43f, 1.03f, 0.84f),
                 Chassis(DrivetrainType.FWD, 1060f, 0.62f, 2.47f, 0.50f, 0.34f, 1.90f, 0.576f, 195f, 235f, 1.00f)));
 
-            cars.Add(Car("golfao_gti", "Golfão GTI", 2003, CarEra.Anos2000Atuais, 45000, 3, 1.4f,
+            cars.Add(Car("golfao_gti", "Gofão GTI", 2003, CarEra.Anos2000Atuais, 45000, 3, 1.4f,
                 "1.8 20V turbo de 180 cv. Torque cheio desde baixo e a turbina que aceita muito mais.",
                 FactoryTurboEngine("1.8 20V Turbo", 1781, 4, 180f, 5500f, 23.5f, 3500f, 6800f,
                     0.90f, 2000f, false, 36f, 1.3f, -3f),
@@ -216,7 +216,7 @@ namespace RachaBrasil.Data
                 Gearbox(3.176f, 0.45f, 32f, 3.80f, 2.235f, 1.52f, 1.156f, 0.914f),
                 Chassis(DrivetrainType.FWD, 1310f, 0.62f, 2.54f, 0.52f, 0.32f, 2.05f, 0.615f, 195f, 245f, 1.00f)));
 
-            cars.Add(Car("civiczao_si", "Civiczão Si", 2007, CarEra.Anos2000Atuais, 60000, 3, 1.5f,
+            cars.Add(Car("civiczao_si", "Civizão Si", 2007, CarEra.Anos2000Atuais, 60000, 3, 1.5f,
                 "Sedã de 192 cv a 7.800 rpm e câmbio de seis marchas. O VTEC que grita.",
                 Engine("Cá-Vinte 2.0 i-VTEC", 1998, 4, 192f, 7800f, 19.2f, 6100f, 8000f, 34f, 0.8f, 2f),
                 Gearbox(4.765f, 0.35f, 30f, 3.267f, 2.130f, 1.517f, 1.147f, 0.921f, 0.659f),
@@ -240,7 +240,7 @@ namespace RachaBrasil.Data
                 Gearbox(4.06f, 0.45f, 26f, 3.545f, 2.045f, 1.281f, 0.951f, 0.756f),
                 Chassis(DrivetrainType.FWD, 1340f, 0.61f, 2.64f, 0.52f, 0.31f, 2.15f, 0.632f, 205f, 245f, 1.00f)));
 
-            cars.Add(Car("dusterzao_4x4", "Dusterzão 4x4", 2015, CarEra.Anos2000Atuais, 50000, 2, 1.2f,
+            cars.Add(Car("dusterzao_4x4", "Poeirão 4x4", 2015, CarEra.Anos2000Atuais, 50000, 2, 1.2f,
                 "Utilitário 2.0 com tração nas quatro e primeira curtíssima. Sai do lugar como trator.",
                 Engine("Efe-Quatro-Erre 2.0 Flex", 1998, 4, 142f, 5500f, 20.9f, 3750f, 6200f, 34f, 1.0f, 1f),
                 Gearbox(4.86f, 0.45f, 30f, 4.45f, 2.59f, 1.69f, 1.17f, 0.87f, 0.67f),
@@ -252,14 +252,14 @@ namespace RachaBrasil.Data
                 Gearbox(3.94f, 0.45f, 18f, 3.54f, 1.90f, 1.31f, 0.97f, 0.80f),
                 Chassis(DrivetrainType.FWD, 965f, 0.62f, 2.46f, 0.53f, 0.33f, 2.10f, 0.603f, 185f, 225f, 0.98f)));
 
-            cars.Add(Car("upzinho_tsi", "Upzinho TSI", 2017, CarEra.Anos2000Atuais, 45000, 2, 1.2f,
+            cars.Add(Car("upzinho_tsi", "Tampinha TSI", 2017, CarEra.Anos2000Atuais, 45000, 2, 1.2f,
                 "Três cilindros turbo de injeção direta: 105 cv num carrinho de 950 kg. Remap e vira foguete.",
                 FactoryTurboEngine("TSI 1.0 Três Cilindros", 999, 3, 105f, 5000f, 16.8f, 1500f, 6200f,
                     1.00f, 1500f, false, 26f, 1.3f, -3f),
                 Gearbox(4.929f, 0.40f, 22f, 3.769f, 2.095f, 1.281f, 0.927f, 0.740f),
                 Chassis(DrivetrainType.FWD, 958f, 0.63f, 2.421f, 0.52f, 0.37f, 2.05f, 0.603f, 185f, 225f, 1.00f)));
 
-            cars.Add(Car("virtusao_tsi", "Virtusão TSI", 2023, CarEra.Anos2000Atuais, 85000, 2, 1.3f,
+            cars.Add(Car("virtusao_tsi", "Virtudão TSI", 2023, CarEra.Anos2000Atuais, 85000, 2, 1.3f,
                 "Sedã de três cilindros turbo com câmbio manual de cinco marchas. Leve para o tamanho.",
                 FactoryTurboEngine("TSI 1.0 Três Cilindros", 999, 3, 116f, 5500f, 16.8f, 1750f, 6200f,
                     1.00f, 1750f, false, 26f, 1.3f, -3f),
@@ -281,19 +281,19 @@ namespace RachaBrasil.Data
                 Gearbox(3.875f, 0.50f, 17f, 3.80f, 2.06f, 1.32f, 0.89f),
                 Chassis(DrivetrainType.RWD, 890f, 0.40f, 2.40f, 0.44f, 0.38f, 1.58f, 0.615f, 185f, 225f, 0.90f)));
 
-            cars.Add(Car("corcelao_gt", "Corcelão GT", 1973, CarEra.Classicos50a70, 9500, 1, 1.0f,
+            cars.Add(Car("corcelao_gt", "Alazão GT", 1973, CarEra.Classicos50a70, 9500, 1, 1.0f,
                 "O cupê de faixas pretas: 1.4 de corpo duplo e tração dianteira num carro leve.",
                 Engine("Cléon 1.4 corpo duplo", 1372, 4, 72f, 5400f, 10.5f, 3600f, 5900f, 17f, 0.6f, 1f),
                 Gearbox(4.12f, 0.48f, 15f, 3.61f, 2.27f, 1.48f, 1.03f),
                 Chassis(DrivetrainType.FWD, 920f, 0.62f, 2.438f, 0.50f, 0.43f, 1.85f, 0.589f, 185f, 215f, 0.90f)));
 
-            cars.Add(Car("passatao_ts", "Passatão TS", 1976, CarEra.Classicos50a70, 10000, 1, 1.0f,
+            cars.Add(Car("passatao_ts", "Passadão TS", 1976, CarEra.Classicos50a70, 10000, 1, 1.0f,
                 "O primeiro VW nacional de motor a água na frente: 1.6 de corpo duplo que gira a 6.100 rpm.",
                 Engine("Bê-Esse 1.6 corpo duplo", 1588, 4, 80f, 6100f, 12.4f, 3600f, 6500f, 20f, 0.8f, 1f),
                 Gearbox(4.11f, 0.45f, 17f, 3.45f, 2.06f, 1.37f, 0.94f),
                 Chassis(DrivetrainType.FWD, 902f, 0.60f, 2.47f, 0.50f, 0.39f, 1.80f, 0.575f, 175f, 215f, 0.92f)));
 
-            cars.Add(Car("landauzao_v8", "Landauzão V8", 1976, CarEra.Classicos50a70, 14000, 1, 1.0f,
+            cars.Add(Car("landauzao_v8", "Landão V8", 1976, CarEra.Classicos50a70, 14000, 1, 1.0f,
                 "Quase duas toneladas de sedã de luxo com o V8 302 e câmbio automático de três marchas.",
                 Engine("V8 302", 4942, 8, 154f, 4400f, 35f, 2400f, 5000f, 62f, 0.8f, 0f),
                 Gearbox(3.07f, 0.40f, 50f, 2.46f, 1.46f, 1.00f),
@@ -317,25 +317,25 @@ namespace RachaBrasil.Data
                 Gearbox(3.07f, 0.50f, 44f, 3.07f, 2.02f, 1.39f, 1.00f),
                 Chassis(DrivetrainType.RWD, 1240f, 0.55f, 2.37f, 0.48f, 0.39f, 1.85f, 0.643f, 205f, 285f, 0.92f)));
 
-            cars.Add(Car("corcelao_dois_gt", "Corcelão II GT", 1980, CarEra.Anos80e90, 10500, 1, 1.0f,
-                "O Corcel de segunda geração com faixas de GT e câmbio de cinco marchas.",
+            cars.Add(Car("corcelao_dois_gt", "Alazão II GT", 1980, CarEra.Anos80e90, 10500, 1, 1.0f,
+                "O Alazão de segunda geração com faixas de GT e câmbio de cinco marchas.",
                 Engine("Cléon 1.6 corpo duplo", 1555, 4, 71f, 5600f, 11.0f, 3600f, 6000f, 18f, 0.6f, 1f),
                 Gearbox(4.125f, 0.45f, 16f, 3.46f, 2.21f, 1.42f, 0.97f, 0.86f),
                 Chassis(DrivetrainType.FWD, 950f, 0.62f, 2.438f, 0.50f, 0.42f, 1.84f, 0.589f, 185f, 215f, 0.90f)));
 
-            cars.Add(Car("ogginho_css", "Ogginho CSS", 1984, CarEra.Anos80e90, 9000, 1, 1.0f,
+            cars.Add(Car("ogginho_css", "Oginho CSS", 1984, CarEra.Anos80e90, 9000, 1, 1.0f,
                 "O sedãzinho preto de filetes vermelhos: 1.4 a álcool com Weber de corpo duplo em 810 kg.",
                 Engine("Fiasa 1.4 Weber", 1415, 4, 66f, 5600f, 10.8f, 3000f, 6300f, 18f, 0.6f, 1f),
                 Gearbox(4.07f, 0.45f, 15f, 4.09f, 2.24f, 1.45f, 0.96f, 0.80f),
                 Chassis(DrivetrainType.FWD, 810f, 0.62f, 2.225f, 0.50f, 0.42f, 1.71f, 0.561f, 165f, 205f, 0.92f)));
 
-            cars.Add(Car("passatao_gts", "Passatão GTS Pointer", 1984, CarEra.Anos80e90, 12500, 1, 1.0f,
+            cars.Add(Car("passatao_gts", "Passadão GTS", 1984, CarEra.Anos80e90, 12500, 1, 1.0f,
                 "O fastback esportivo com o AP 1.8 a álcool e rodas de liga aro 14.",
                 Engine("APzão 1.8 Álcool", 1781, 4, 92f, 5000f, 15.2f, 2600f, 6200f, 34f, 1.2f, 0f),
                 Gearbox(4.111f, 0.45f, 20f, 3.455f, 1.789f, 1.133f, 0.829f),
                 Chassis(DrivetrainType.FWD, 980f, 0.61f, 2.47f, 0.50f, 0.40f, 1.80f, 0.578f, 185f, 225f, 0.94f)));
 
-            cars.Add(Car("escortao_xr3", "Escortão XR3", 1984, CarEra.Anos80e90, 12000, 1, 1.0f,
+            cars.Add(Car("escortao_xr3", "Escoltão XR3", 1984, CarEra.Anos80e90, 12000, 1, 1.0f,
                 "O hatch esportivo da Ford: CHT 1.6 com Weber duplo e cinco marchas.",
                 Engine("CHT 1.6 Weber", 1555, 4, 83f, 5600f, 12.8f, 4000f, 6200f, 18f, 0.7f, 1f),
                 Gearbox(4.06f, 0.45f, 16f, 3.15f, 1.91f, 1.27f, 0.95f, 0.75f),
@@ -359,13 +359,13 @@ namespace RachaBrasil.Data
                 Gearbox(3.89f, 0.45f, 28f, 3.45f, 1.94f, 1.29f, 0.97f, 0.80f),
                 Chassis(DrivetrainType.FWD, 1080f, 0.60f, 2.55f, 0.52f, 0.40f, 1.97f, 0.589f, 185f, 225f, 0.92f)));
 
-            cars.Add(Car("opalao_diplomata", "Opalão Diplomata SE 4.1", 1988, CarEra.Anos80e90, 14000, 1, 1.0f,
+            cars.Add(Car("opalao_diplomata", "Opalão Embaixador 4.1", 1988, CarEra.Anos80e90, 14000, 1, 1.0f,
                 "O Opalão de luxo: seis-em-linha 4.1 de torque baixo e tração traseira. Pesado, mas empurra.",
                 Engine("Seis-em-linha 4100", 4093, 6, 118f, 4000f, 28f, 2000f, 4800f, 56f, 0.8f, 0f),
                 Gearbox(3.077f, 0.50f, 42f, 3.07f, 2.02f, 1.39f, 1.00f),
                 Chassis(DrivetrainType.RWD, 1332f, 0.55f, 2.667f, 0.52f, 0.42f, 2.06f, 0.629f, 195f, 275f, 0.92f)));
 
-            cars.Add(Car("paratizona_gls", "Paratizona GLS 1.8", 1988, CarEra.Anos80e90, 11500, 1, 1.0f,
+            cars.Add(Car("paratizona_gls", "Paratona GLS 1.8", 1988, CarEra.Anos80e90, 11500, 1, 1.0f,
                 "A perua do Golzera Quadrado com o AP 1.8. Leve e com porta-malas para as peças.",
                 Engine("APzão 1.8", 1781, 4, 95f, 5400f, 15.6f, 3200f, 6200f, 34f, 1.2f, 0f),
                 Gearbox(4.11f, 0.45f, 22f, 3.45f, 1.94f, 1.29f, 0.97f, 0.80f),
@@ -378,7 +378,7 @@ namespace RachaBrasil.Data
                 Chassis(DrivetrainType.FWD, 1129f, 0.62f, 2.574f, 0.52f, 0.38f, 1.86f, 0.596f, 185f, 225f, 0.94f)));
 
             cars.Add(Car("veronao_glx", "Veronão 2.0i GLX", 1993, CarEra.Anos80e90, 12000, 1, 1.0f,
-                "O Escortão de porta-malas: AP-2000 de injeção num sedã de 1.115 kg.",
+                "O Escoltão de porta-malas: AP-2000 de injeção num sedã de 1.115 kg.",
                 Engine("APzão 2.0i", 1984, 4, 116f, 5600f, 17.7f, 3200f, 6300f, 34f, 1.0f, 1f),
                 Gearbox(3.67f, 0.45f, 26f, 3.78f, 2.12f, 1.34f, 1.03f, 0.84f),
                 Chassis(DrivetrainType.FWD, 1115f, 0.62f, 2.52f, 0.50f, 0.32f, 1.91f, 0.575f, 175f, 215f, 0.94f)));
@@ -396,19 +396,19 @@ namespace RachaBrasil.Data
                 Gearbox(3.55f, 0.45f, 28f, 3.55f, 2.16f, 1.48f, 1.13f, 0.89f),
                 Chassis(DrivetrainType.FWD, 1235f, 0.62f, 2.60f, 0.50f, 0.29f, 1.99f, 0.615f, 195f, 235f, 1.00f)));
 
-            cars.Add(Car("pointerzao_gti", "Pointerzão GTI", 1994, CarEra.Anos80e90, 13500, 1, 1.0f,
-                "O hatch de cinco portas da Autolatina com o AP-2000 de injeção. Corpo de Escortão, alma de Golzera.",
+            cars.Add(Car("pointerzao_gti", "Ponteirão GTI", 1994, CarEra.Anos80e90, 13500, 1, 1.0f,
+                "O hatch de cinco portas da Autolatina com o AP-2000 de injeção. Corpo de Escoltão, alma de Golzera.",
                 Engine("APzão 2.0i", 1984, 4, 116f, 5600f, 17.4f, 3000f, 6300f, 34f, 1.0f, 1f),
                 Gearbox(3.89f, 0.45f, 26f, 3.45f, 2.12f, 1.44f, 1.03f, 0.84f),
                 Chassis(DrivetrainType.FWD, 1190f, 0.62f, 2.525f, 0.50f, 0.34f, 1.90f, 0.578f, 185f, 225f, 0.96f)));
 
-            cars.Add(Car("paliozinho_16v", "Paliozinho 16V", 1997, CarEra.Anos80e90, 13000, 1, 1.0f,
+            cars.Add(Car("paliozinho_16v", "Palitinho 16V", 1997, CarEra.Anos80e90, 13000, 1, 1.0f,
                 "O hatch compacto com o 1.6 de dezesseis válvulas e duplo comando. Gosta de giro.",
                 Engine("Torque 1.6 16V", 1581, 4, 106f, 5750f, 15.1f, 4500f, 6500f, 24f, 0.9f, 1f),
                 Gearbox(3.77f, 0.45f, 20f, 3.91f, 2.24f, 1.52f, 1.16f, 0.87f),
                 Chassis(DrivetrainType.FWD, 960f, 0.62f, 2.37f, 0.52f, 0.33f, 1.96f, 0.583f, 175f, 215f, 0.96f)));
 
-            cars.Add(Car("paratizona_gti", "Paratizona GTI 16V", 1998, CarEra.Anos80e90, 30000, 2, 1.1f,
+            cars.Add(Car("paratizona_gti", "Paratona GTI 16V", 1998, CarEra.Anos80e90, 30000, 2, 1.1f,
                 "A perua bolinha com o 2.0 16V de 145 cv. Leva a família a 200 km/h.",
                 Engine("Dois-litros 16V", 1984, 4, 145f, 6250f, 18.5f, 4750f, 6800f, 34f, 1.0f, 1f),
                 Gearbox(3.89f, 0.45f, 26f, 3.50f, 2.12f, 1.43f, 0.97f, 0.80f),

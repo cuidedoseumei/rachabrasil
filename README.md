@@ -266,17 +266,17 @@ O terminal lista quais carros já têm projeto. O passo a passo para fazer um ca
 |---|---|
 | ![Opalão](docs/previa/15_opalao_projeto.png) | ![Mavericão](docs/previa/16_mavericao_projeto.png) |
 
-| Dodjão Charger (1975) | Kadettão GSi (1992) |
+| Dodjão V8 (1975) | Cadetão GSi (1992) |
 |---|---|
-| ![Dodjão](docs/previa/17_dodjao_projeto.png) | ![Kadettão](docs/previa/18_kadettao_projeto.png) |
+| ![Dodjão](docs/previa/17_dodjao_projeto.png) | ![Cadetão](docs/previa/18_kadettao_projeto.png) |
 
 | Golzera Quadrado AP (1989) | Uninho Bota (1990) |
 |---|---|
 | ![Golzera](docs/previa/19_golzera_projeto.png) | ![Uninho](docs/previa/20_uninho_projeto.png) |
 
-| Civiczão VTi (1994) | Lancerão Evo (2006) |
+| Civizão VTi (1994) | Lancerão Evo (2006) |
 |---|---|
-| ![Civiczão](docs/previa/21_civic_projeto.png) | ![Lancerão](docs/previa/22_lancer_projeto.png) |
+| ![Civizão](docs/previa/21_civic_projeto.png) | ![Lancerão](docs/previa/22_lancer_projeto.png) |
 
 ## Exemplo de uso do motor de física
 
