@@ -22,8 +22,6 @@ namespace RachaBrasil.Audio
         public float volume;
         /// <summary>Estouros de escape do corte de giro e do two-step, 0..1.</summary>
         public float popsVolume;
-        public float turboVolume;
-        public float turboPitch;
         /// <summary>Sopro do óxido nitroso entrando pela admissão, 0..1 (0 = nitro fechado). Ver <see cref="NitroSoundModel"/>.</summary>
         public float nitroVolume;
     }
@@ -55,13 +53,12 @@ namespace RachaBrasil.Audio
         /// <param name="throttle">Acelerador, 0..1.</param>
         /// <param name="onLimiter">Batendo no corte de giro.</param>
         /// <param name="twoStepActive">Segurando o giro no two-step.</param>
-        /// <param name="hasTurbo">O carro tem turbina.</param>
-        /// <param name="boostBar">Pressão de turbo (bar).</param>
         /// <param name="broken">Motor ou câmbio quebrado: silêncio.</param>
+        /// <remarks>A turbina tem o seu próprio modelo, com a inércia do eixo: <see cref="TurboSoundModel"/>.</remarks>
         public static EngineMix Evaluate(float rpm, float idleRpm, float revLimitRpm, float throttle, bool onLimiter,
-            bool twoStepActive, bool hasTurbo, float boostBar, bool broken)
+            bool twoStepActive, bool broken)
         {
-            var mix = new EngineMix { lowPitch = 1f, midPitch = 1f, highPitch = 1f, turboPitch = 1f };
+            var mix = new EngineMix { lowPitch = 1f, midPitch = 1f, highPitch = 1f };
             if (broken) return mix;
 
             if (idleRpm < 300f) idleRpm = 300f;
@@ -113,14 +110,6 @@ namespace RachaBrasil.Audio
                 mix.volume *= 0.7f;
             }
 
-            // ---- turbo: só apita com pressão
-            if (hasTurbo && boostBar > 0.05f)
-            {
-                float boost01 = Clamp01(boostBar / 2f);
-                mix.turboVolume = (float)Math.Sqrt(boost01) * (0.35f + 0.65f * throttle);
-                mix.turboPitch = 0.62f + 0.75f * boost01;
-            }
-
             return mix;
         }
 
@@ -130,9 +119,9 @@ namespace RachaBrasil.Audio
         /// tamanho da dose (<see cref="NitroSoundModel"/>).
         /// </summary>
         public static EngineMix Evaluate(float rpm, float idleRpm, float revLimitRpm, float throttle, bool onLimiter,
-            bool twoStepActive, bool hasTurbo, float boostBar, bool broken, float nitroCv, float naReferencePowerCv)
+            bool twoStepActive, bool broken, float nitroCv, float naReferencePowerCv)
         {
-            EngineMix mix = Evaluate(rpm, idleRpm, revLimitRpm, throttle, onLimiter, twoStepActive, hasTurbo, boostBar, broken);
+            EngineMix mix = Evaluate(rpm, idleRpm, revLimitRpm, throttle, onLimiter, twoStepActive, broken);
             if (broken) return mix;
             return NitroSoundModel.Apply(mix, NitroSoundModel.Dose(nitroCv, naReferencePowerCv));
         }

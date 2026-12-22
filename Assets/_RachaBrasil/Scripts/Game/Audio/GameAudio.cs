@@ -43,6 +43,10 @@ namespace RachaBrasil.Game
         [Range(0f, 1f)] public float opponentEngineVolume = 0.55f;
         [Range(0f, 1f)] public float limiterPopsVolume = 0.55f;
         [Range(0f, 1f)] public float turboVolume = 0.28f;
+        [Tooltip("Blow-off soltando a pressão ao tirar o pé (relativo ao volume dos efeitos da corrida).")]
+        [Range(0f, 1f)] public float blowOffVolume = 1f;
+        [Tooltip("Flutter da turbina sem blow-off ao tirar o pé.")]
+        [Range(0f, 1f)] public float flutterVolume = 1f;
         [Tooltip("Sopro do nitro entrando pela admissão, por baixo do motor (ver NitroSoundModel).")]
         [Range(0f, 1f)] public float nitroFlowVolume = 0.30f;
         [Tooltip("Estalo dos solenoides ao abrir e fechar o nitro.")]
@@ -110,6 +114,7 @@ namespace RachaBrasil.Game
             public readonly float[] recordedRpm = new float[BandCount];
             public AudioSource pops;
             public AudioSource turbo;
+            public AudioSource whoosh;
             public AudioSource tire;
             /// <summary>Sopro do nitro aberto (os dois carros: o nitro do adversário também se ouve).</summary>
             public AudioSource nitro;
@@ -169,6 +174,10 @@ namespace RachaBrasil.Game
         // Nitro de cada pista: aberto no quadro anterior (para o estalo ao abrir e fechar) e a purga.
         private readonly bool[] nitroOpen = new bool[2];
         private readonly bool[] nitroPurged = new bool[2];
+        private readonly TurboSoundModel[] turboModels = new TurboSoundModel[2];
+        private readonly bool[] turboPedalOn = new bool[2];
+        private readonly float[] flutterHz = new float[2];
+        private readonly Dictionary<string, AudioClip> turboClips = new Dictionary<string, AudioClip>();
 
         private GameObject host;
         private AudioSource menuAmbience;
@@ -202,11 +211,13 @@ namespace RachaBrasil.Game
         private bool dynoOnLimiter;
         private float dynoIdleRpm;
         private float dynoRevLimitRpm;
-        private bool dynoHasTurbo;
         private float dynoNitroCv;
         private float dynoNaReferenceCv = 100f;
         private float dynoNitro01;
         private bool dynoNitroOpen;
+        private TurboSoundModel dynoTurbo;
+        private bool dynoPedalOn;
+        private float dynoFlutterHz;
 
         // =====================================================================
         //  MONTAGEM
@@ -299,6 +310,21 @@ namespace RachaBrasil.Game
             if (volume <= 0.001f || now - lastPlayed[index] < MinRepeatSec) return;
             lastPlayed[index] = now;
 
+            bool ui = id <= Sfx.Cash;
+            bool varied = id == Sfx.UiClick || id == Sfx.UiToggle || id == Sfx.TreeStage || id == Sfx.Shift || id == Sfx.BlowOff;
+            PlayOnPool(GetClip(id), Mathf.Clamp01(volume) * (ui ? uiVolume : raceEventVolume),
+                varied ? 1f + Random.Range(-pitchVariation, pitchVariation) : 1f, pan);
+        }
+
+        /// <summary>Toca um som guardado fora da lista de <see cref="Sfx"/> (blow-off e flutter de cada tamanho).</summary>
+        private void PlayClip(AudioClip clip, float volume, float pitch, float pan)
+        {
+            if (clip == null || volume <= 0.001f) return;
+            PlayOnPool(clip, Mathf.Clamp01(volume * raceEventVolume), pitch, pan);
+        }
+
+        private void PlayOnPool(AudioClip clip, float volume, float pitch, float pan)
+        {
             // Pega uma fonte livre; se todas estiverem tocando, reaproveita a mais antiga.
             int chosen = nextShot;
             for (int i = 0; i < pool.Length; i++)
@@ -310,17 +336,14 @@ namespace RachaBrasil.Game
             }
 
             nextShot = (chosen + 1) % pool.Length;
-
-            bool ui = id <= Sfx.Cash;
-            bool varied = id == Sfx.UiClick || id == Sfx.UiToggle || id == Sfx.TreeStage || id == Sfx.Shift || id == Sfx.BlowOff;
-            pool[chosen].volume = Mathf.Clamp01(volume) * (ui ? uiVolume : raceEventVolume);
+            pool[chosen].volume = volume;
 
             AudioSource source = pool[chosen].source;
             source.Stop();
-            source.clip = GetClip(id);
-            source.pitch = varied ? 1f + Random.Range(-pitchVariation, pitchVariation) : 1f;
+            source.clip = clip;
+            source.pitch = pitch;
             source.panStereo = Mathf.Clamp(pan, -1f, 1f);
-            source.volume = pool[chosen].volume * SfxGain;
+            source.volume = volume * SfxGain;
             source.Play();
         }
 
@@ -352,6 +375,97 @@ namespace RachaBrasil.Game
             }
 
             return clip;
+        }
+
+        /// <summary>Blow-off guardada num dos tamanhos de <see cref="SoundSynth.TurboLiftSizes"/>.</summary>
+        private AudioClip BlowOffClip(int size)
+        {
+            string key = "blowoff/" + size;
+            AudioClip clip;
+            if (!turboClips.TryGetValue(key, out clip))
+            {
+                clip = MakeClip("Blow-off " + size, SoundSynth.CreateBlowOff(SoundSynth.TurboLiftSizes[size]));
+                turboClips[key] = clip;
+            }
+
+            return clip;
+        }
+
+        /// <summary>Flutter guardado num tamanho, com o apito no tom da turbina do carro.</summary>
+        private AudioClip FlutterClip(int size, float whistleHz)
+        {
+            string key = "flutter/" + size + "/" + Mathf.RoundToInt(whistleHz);
+            AudioClip clip;
+            if (!turboClips.TryGetValue(key, out clip))
+            {
+                clip = MakeClip("Flutter " + size + " " + Mathf.RoundToInt(whistleHz) + " Hz",
+                    SoundSynth.CreateTurboFlutter(SoundSynth.TurboLiftSizes[size], whistleHz));
+                turboClips[key] = clip;
+            }
+
+            return clip;
+        }
+
+        /// <summary>
+        /// Prepara a turbina de um carro: o modelo do eixo e, sem válvula, os três flutters no tom
+        /// dela (gerados agora, para o primeiro "chuf" não engasgar a corrida).
+        /// </summary>
+        private TurboSoundModel PrepareTurbo(VehicleSpec spec, out float liftHz)
+        {
+            TurboSoundModel turbo = TurboSoundModel.For(spec);
+            liftHz = 0f;
+            if (!turbo.HasTurbo) return turbo;
+            liftHz = Mathf.Round(turbo.TypicalLiftWhistleHz(spec.targetBoostBar) / 50f) * 50f;
+            for (int size = 0; size < SoundSynth.TurboLiftSizes.Length; size++)
+            {
+                if (TurboSoundModel.HasValve(spec)) BlowOffClip(size);
+                else FlutterClip(size, liftHz);
+            }
+
+            return turbo;
+        }
+
+        /// <summary>Tirou o pé com pressão: o "psssh" da válvula ou o flutter, do tamanho da pressão.</summary>
+        private void PlayTurboLift(TurboSoundModel turbo, float boostBar, float liftHz, float gain, float pan)
+        {
+            if (turbo == null) return;
+            TurboLiftSound kind = turbo.LiftSound(boostBar);
+            if (kind == TurboLiftSound.None) return;
+            int size = TurboSoundModel.LiftSizeIndex(boostBar);
+            if (kind == TurboLiftSound.BlowOff)
+            {
+                PlayClip(BlowOffClip(size), blowOffVolume * gain, 1f + Random.Range(-0.03f, 0.03f), pan);
+                return;
+            }
+
+            // O flutter foi gerado no tom típico da turbina; o tom de agora acerta a diferença.
+            float pitch = Mathf.Clamp(turbo.WhistleHzNow / Mathf.Max(100f, liftHz), 0.8f, 1.2f);
+            PlayClip(FlutterClip(size, liftHz), flutterVolume * gain * SoundSynth.FlutterPlaybackGain, pitch, pan);
+            turbo.Duck(TurboSoundModel.FlutterSeconds(size) / pitch);
+        }
+
+        /// <summary>Pé no acelerador para a turbina: na troca sem engate rápido o piloto tira o pé.</summary>
+        private static float TurboThrottle(RaceLane lane)
+        {
+            RunState state = lane.state;
+            if (lane.stage == LaneStage.Burnout || state == null) return lane.burnoutThrottle;
+            bool shifting = lane.launched && state.shiftTimer > 0f && !lane.spec.powerShift;
+            return shifting ? 0f : state.throttle;
+        }
+
+        /// <summary>Uma pista tirou o pé com pressão (troca, soltou o acelerador, chegada)?</summary>
+        private void UpdateTurboLift(int index, RaceLane lane, float gain, float pan)
+        {
+            TurboSoundModel turbo = turboModels[index];
+            if (turbo == null || !turbo.HasTurbo || (lane.state != null && lane.state.broken)) return;
+            float throttle = TurboThrottle(lane);
+            if (turboPedalOn[index] && throttle < 0.3f)
+            {
+                turboPedalOn[index] = false;
+                PlayTurboLift(turbo, lane.BoostBar, flutterHz[index], gain, pan);
+            }
+
+            if (throttle > 0.8f) turboPedalOn[index] = true;
         }
 
         private AudioClip GetEngineClip(EngineVoice voice, int band, bool load, out float recordedRpm)
@@ -449,6 +563,8 @@ namespace RachaBrasil.Game
 
                 if (voices[i] == null) voices[i] = NewVoice(i == 0);
                 PrepareVoice(voices[i], session.Lanes[i].build);
+                turboModels[i] = PrepareTurbo(session.Lanes[i].spec, out flutterHz[i]);
+                turboPedalOn[i] = false;
             }
         }
 
@@ -507,8 +623,8 @@ namespace RachaBrasil.Game
                     Play(Sfx.Launch, gain, pan);
                     break;
                 case RaceEventType.Shifted:
+                    // O alívio da turbina sai de UpdateTurboLift, quando o pé sai do acelerador.
                     Play(Sfx.Shift, gain, pan);
-                    if (lane != null && lane.spec.hasTurbo && lane.BoostBar > 0.3f) Play(Sfx.BlowOff, gain * 0.8f, pan);
                     break;
                 case RaceEventType.CrossedFinish:
                     if (mine) Play(Sfx.FinishLine);
@@ -619,10 +735,14 @@ namespace RachaBrasil.Game
                 RaceLane lane = session.Lanes[i];
                 float ahead = lane.TrackPositionM - player.TrackPositionM;
                 float gain = i == 0 ? 1f : opponentEngineVolume * EngineSoundModel.DistanceGain(ahead);
-                UpdateVoice(voices[i], lane, gain * raceLevel * SfxGain, i == 0 ? 0f : OpponentPan(ahead), deltaTime);
+                UpdateVoice(voices[i], lane, turboModels[i], gain * raceLevel * SfxGain, i == 0 ? 0f : OpponentPan(ahead),
+                    deltaTime);
                 if (!paused)
-                    UpdateNitro(i, lane, (i == 0 ? 1f : opponentEventVolume * EngineSoundModel.DistanceGain(ahead)) * raceLevel,
-                        i == 0 ? 0f : OpponentPan(ahead), deltaTime);
+                {
+                    float eventGain = (i == 0 ? 1f : opponentEventVolume * EngineSoundModel.DistanceGain(ahead)) * raceLevel;
+                    UpdateNitro(i, lane, eventGain, i == 0 ? 0f : OpponentPan(ahead), deltaTime);
+                    UpdateTurboLift(i, lane, eventGain, i == 0 ? 0f : OpponentPan(ahead));
+                }
                 float wreckGain = i == 0 ? 1f : Mathf.Min(1f, 1.6f * opponentEngineVolume * EngineSoundModel.DistanceGain(ahead));
                 UpdateWreck(wrecks[i], lane, wreckGain * raceLevel * SfxGain, i == 0 ? 0f : OpponentPan(ahead),
                     paused ? 0f : deltaTime);
@@ -831,10 +951,11 @@ namespace RachaBrasil.Game
             dynoActive = true;
             dynoIdleRpm = spec.idleRpm;
             dynoRevLimitRpm = spec.revLimitRpm;
-            dynoHasTurbo = spec.hasTurbo;
             dynoNitroCv = spec.nitroCv;
             dynoNaReferenceCv = spec.naReferencePowerCv;
             dynoNitroOpen = false;
+            dynoTurbo = PrepareTurbo(spec, out dynoFlutterHz);
+            dynoPedalOn = false;
             SetDyno(spec.idleRpm, 0f, 0f, false);
         }
 
@@ -881,8 +1002,21 @@ namespace RachaBrasil.Game
             clipBudget = 1;
             float nitroCv = dynoNitro01 * dynoNitroCv;
             EngineMix mix = EngineSoundModel.Evaluate(dynoRpm, dynoIdleRpm, dynoRevLimitRpm, dynoThrottle, dynoOnLimiter, false,
-                dynoHasTurbo, dynoBoostBar, false, nitroCv, dynoNaReferenceCv);
-            ApplyVoice(voice, mix, 0f, dynoLevel * SfxGain, 0f, deltaTime);
+                false, nitroCv, dynoNaReferenceCv);
+            TurboMix turbo = dynoTurbo != null ? dynoTurbo.Step(dynoRpm, dynoBoostBar, dynoThrottle, deltaTime) : default(TurboMix);
+            ApplyVoice(voice, mix, turbo, 0f, dynoLevel * SfxGain, 0f, deltaTime);
+
+            // Fim da puxada no rolo: o mesmo alívio da pista.
+            if (dynoActive && dynoTurbo != null)
+            {
+                if (dynoPedalOn && dynoThrottle < 0.3f)
+                {
+                    dynoPedalOn = false;
+                    PlayTurboLift(dynoTurbo, dynoBoostBar, dynoFlutterHz, dynoLevel, 0f);
+                }
+
+                if (dynoThrottle > 0.8f) dynoPedalOn = true;
+            }
 
             bool open = nitroCv > 0f && dynoActive;
             if (open != dynoNitroOpen) Play(open ? Sfx.NitroOn : Sfx.NitroOff, nitroSolenoidVolume * dynoLevel);
@@ -902,6 +1036,7 @@ namespace RachaBrasil.Game
                 voice.coast = new AudioSource[BandCount];
                 for (int band = 0; band < BandCount; band++) voice.coast[band] = NewSource(true);
                 voice.turbo = NewSource(true);
+                voice.whoosh = NewSource(true);
             }
 
             voice.pops = NewSource(true);
@@ -924,6 +1059,7 @@ namespace RachaBrasil.Game
             voice.nitro.Stop();
             voice.nitroLevel = 0f;
             if (voice.turbo != null) voice.turbo.Stop();
+            if (voice.whoosh != null) voice.whoosh.Stop();
         }
 
         private static void ClearEngineClips(EngineVoice voice)
@@ -935,7 +1071,8 @@ namespace RachaBrasil.Game
             }
         }
 
-        private void UpdateVoice(EngineVoice voice, RaceLane lane, float gain, float pan, float deltaTime)
+        private void UpdateVoice(EngineVoice voice, RaceLane lane, TurboSoundModel turboModel, float gain, float pan,
+            float deltaTime)
         {
             if (voice == null) return;
 
@@ -943,13 +1080,17 @@ namespace RachaBrasil.Game
             bool burnout = lane.stage == LaneStage.Burnout || state == null;
             float throttle = burnout ? lane.burnoutThrottle : state.throttle;
             EngineMix mix = EngineSoundModel.Evaluate(lane.Rpm, lane.spec.idleRpm, lane.spec.revLimitRpm, throttle,
-                !burnout && state.onLimiter, !burnout && state.twoStepActive, lane.spec.hasTurbo, lane.BoostBar,
+                !burnout && state.onLimiter, !burnout && state.twoStepActive,
                 !burnout && state.broken, burnout ? 0f : state.nitroCv, lane.spec.naReferencePowerCv);
-            ApplyVoice(voice, mix, lane.Smoke, gain, pan, deltaTime);
+            TurboMix turbo = turboModel != null && !(state != null && state.broken)
+                ? turboModel.Step(lane.Rpm, lane.BoostBar, TurboThrottle(lane), deltaTime)
+                : default(TurboMix);
+            ApplyVoice(voice, mix, turbo, lane.Smoke, gain, pan, deltaTime);
         }
 
         /// <summary>Toca a voz do motor com o som calculado para o instante (corrida ou dinamômetro).</summary>
-        private void ApplyVoice(EngineVoice voice, EngineMix mix, float smoke, float gain, float pan, float deltaTime)
+        private void ApplyVoice(EngineVoice voice, EngineMix mix, TurboMix turbo, float smoke, float gain, float pan,
+            float deltaTime)
         {
             voice.load01 = Mathf.MoveTowards(voice.load01, mix.load01, loadFollowPerSec * deltaTime);
             float loadGain;
@@ -1000,8 +1141,14 @@ namespace RachaBrasil.Game
             SetLoop(voice.tire, SoundLoop.TireScreech, EngineSoundModel.TireVolume(smoke) * tireVolume * gain, 0.9f + 0.2f * smoke);
             voice.tire.panStereo = pan;
 
+            // Turbina: apito da roda e sopro do ar, pela rotação do eixo (TurboSoundModel).
             if (voice.turbo != null)
-                SetLoop(voice.turbo, SoundLoop.TurboWhistle, mix.turboVolume * turboVolume * gain, mix.turboPitch);
+            {
+                SetLoop(voice.turbo, SoundLoop.TurboWhistle, turbo.whistleVolume * turboVolume * gain, turbo.whistlePitch);
+                SetLoop(voice.whoosh, SoundLoop.TurboWhoosh, turbo.whooshVolume * turboVolume * gain, turbo.whooshPitch);
+                voice.turbo.panStereo = pan;
+                voice.whoosh.panStereo = pan;
+            }
 
             // Nitro: entra e corta em poucos milissegundos (seco, mas sem estalo).
             voice.nitroLevel = Mathf.MoveTowards(voice.nitroLevel, mix.nitroVolume, nitroCutPerSec * deltaTime);
