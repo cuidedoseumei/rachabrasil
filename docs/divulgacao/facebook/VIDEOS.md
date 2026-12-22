@@ -7,7 +7,7 @@ longe do rodapé e da lateral direita, onde ficam os botões do Reels.
 
 ## Vídeo 1: A figurinha ganha vida (20 s)
 
-Semana 1, domingo, 11h. Arquivo: [`video-1.mp4`](pecas/video-1.mp4). Produzido, aguardando a sua aprovação. Ouça com som antes de aprovar.
+Semana 1, domingo, 11h. Arquivo: [`video-1.mp4`](pecas/video-1.mp4). Pronto e aprovado em 22/12/2026.
 
 | Tempo | Imagem | Texto na tela | Som |
 |---|---|---|---|
@@ -28,7 +28,7 @@ Legenda do post:
 
 ## Vídeo 2: Adivinhe pelo ronco (30 s)
 
-Semana 2, domingo, 11h. Arquivo: [`video-2.mp4`](pecas/video-2.mp4). Produzido, aguardando a sua aprovação. É todo sobre o ronco: ouça com som antes de aprovar.
+Semana 2, domingo, 11h. Arquivo: [`video-2.mp4`](pecas/video-2.mp4). Pronto e aprovado em 22/12/2026.
 
 | Tempo | Imagem | Texto na tela | Som |
 |---|---|---|---|

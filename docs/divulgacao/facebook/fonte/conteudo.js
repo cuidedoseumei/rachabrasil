@@ -63,7 +63,7 @@ exports.evento = {id:'evento-capa', titulo:'Lançamento do Racha Brasil', imgs:[
  texto:p('Chegou a hora de tirar o carro da garagem.','No dia do lançamento, o Racha Brasil chega à Play Store, para Android. Marque presença para receber o aviso e entre na conversa: vamos responder dúvidas, juntar os primeiros tempos e abrir o grupo Garagem Racha Brasil.','Mais de 60 carros, provas de 201 e 402 metros, oficina para montar o motor do seu jeito e uma carreira de Estreante a Lenda.','Evento on-line, sem encontro presencial. Racha, só no jogo.')};
 
 exports.videos = [
-{id:'video-1', titulo:'A figurinha ganha vida', dur:'20 s', semana:1, dia:'Domingo', hora:'11h', arquivo:'video-1.mp4', pronto:'Produzido, aguardando a sua aprovação. Ouça com som antes de aprovar.',
+{id:'video-1', titulo:'A figurinha ganha vida', dur:'20 s', semana:1, dia:'Domingo', hora:'11h', arquivo:'video-1.mp4', pronto:'Pronto e aprovado em 22/12/2026.',
  cenas:[['0 a 3,5 s','O pacote rasga e a figurinha sai de dentro, de costas','"Lembra dessa sensação?"','papel rasgando, música do menu baixinha'],
  ['3,5 a 7 s','A figurinha vira e cola no álbum','Fusqueta 1600','tapinha na folha'],
  ['7 a 9,5 s','O motor liga dentro da figurinha e o carro treme','"E se ele andasse?"','partida e duas aceleradas'],
@@ -71,7 +71,7 @@ exports.videos = [
  ['13 a 17 s','Chevettão, Opalão e Mavericão passam em sequência','nome de cada um','um ronco para cada carro'],
  ['17 a 20 s','Logo sobre o posto à noite','Em breve para Android','música do menu']],
  texto:p('Tem figurinha que não para quieta no álbum.','Qual foi a mais difícil que você já conseguiu?',T)},
-{id:'video-2', titulo:'Adivinhe pelo ronco', dur:'30 s', semana:2, dia:'Domingo', hora:'11h', arquivo:'video-2.mp4', pronto:'Produzido, aguardando a sua aprovação. É todo sobre o ronco: ouça com som antes de aprovar.',
+{id:'video-2', titulo:'Adivinhe pelo ronco', dur:'30 s', semana:2, dia:'Domingo', hora:'11h', arquivo:'video-2.mp4', pronto:'Pronto e aprovado em 22/12/2026.',
  cenas:[['0 a 3 s','Três figurinhas de costas','"Feche os olhos. Só o ronco. Ligue o som"','silêncio'],
  ['3 a 9 s','A primeira figurinha cresce e treme; contagem 3, 2, 1','"Primeiro ronco? Que carro é esse?"','Fusqueta 1600: marcha lenta, duas aceleradas e giro até o corte'],
  ['9 a 15 s','A segunda figurinha','"Segundo ronco?"','Opalão 4100'],

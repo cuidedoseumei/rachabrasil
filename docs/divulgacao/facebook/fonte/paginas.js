@@ -40,7 +40,7 @@ fs.writeFileSync(R+'/CALENDARIO.md',`# Calendário das 4 primeiras semanas
 A semana 1 começa quando a página abrir ao público. Não há data de lançamento definida, então nada aqui depende dela.
 Os horários são ponto de partida: depois de duas semanas, ajuste pelos horários de maior audiência nas estatísticas da página.
 
-${[1,2,3,4].map(s=>`## Semana ${s}\n\n| Dia | Hora | Peça | Tipo | Situação |\n|---|---|---|---|---|\n${tudo.filter(x=>x.semana===s).map(x=>`| ${x.dia} | ${x.hora} | ${x.rot}: ${x.titulo} | ${x.tipo==='Vídeo'?`vídeo de ${x.dur}`:x.imgs.length>1?`álbum de ${x.imgs.length}`:x.tipo==='Enquete'?'pergunta com imagem':'imagem'} | ${x.tipo==='Vídeo'?(x.refazer?'**esperar captura real**':'produzido, aguardando aprovação'):x.refazer?'**refazer com captura real**':'pronta'} |`).join('\n')}`).join('\n\n')}
+${[1,2,3,4].map(s=>`## Semana ${s}\n\n| Dia | Hora | Peça | Tipo | Situação |\n|---|---|---|---|---|\n${tudo.filter(x=>x.semana===s).map(x=>`| ${x.dia} | ${x.hora} | ${x.rot}: ${x.titulo} | ${x.tipo==='Vídeo'?`vídeo de ${x.dur}`:x.imgs.length>1?`álbum de ${x.imgs.length}`:x.tipo==='Enquete'?'pergunta com imagem':'imagem'} | ${x.tipo==='Vídeo'?(x.refazer?'**esperar captura real**':'pronto'):x.refazer?'**refazer com captura real**':'pronta'} |`).join('\n')}`).join('\n\n')}
 
 ## O que fazer junto
 
@@ -74,7 +74,7 @@ fs.writeFileSync(path.join(out,'index.html'),`<title>Racha Brasil no Facebook</t
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,900&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
 <style>${css}</style>
-<div class="band"><div class="in"><h1>Racha Brasil no Facebook</h1><p>Imagens e textos aprovados em 22/12/2026. Os vídeos <a href="#video-1">1</a> e <a href="#video-2">2</a> são novos e esperam a sua aprovação: assista com som. Nada foi publicado. Para pedir mudança, diga no chat o nome da peça, por exemplo “post 5”.</p>
+<div class="band"><div class="in"><h1>Racha Brasil no Facebook</h1><p>Imagens, textos e os vídeos <a href="#video-1">1</a> e <a href="#video-2">2</a> aprovados em 22/12/2026. Nada foi publicado. Para pedir mudança, diga no chat o nome da peça, por exemplo “post 5”.</p>
 <div class="vistas"><figure><div class="tela pc"><img src="img/capa.jpg" alt="Capa no recorte do computador"><img class="perfil" src="img/perfil.jpg" alt="Foto de perfil RB"></div><figcaption>No computador</figcaption></figure><figure><div class="tela cel"><img src="img/capa.jpg" alt="Capa no recorte do celular"><img class="perfil" src="img/perfil.jpg" alt=""></div><figcaption>No celular</figcaption></figure></div></div></div>
 <div class="band rec"><div class="in"><h2>Três peças dependem do jogo rodando</h2><p>O <a href="#post-04">post 4</a> e o <a href="#post-10">post 10</a> têm versão provisória com a arte do jogo e devem ser refeitos com captura. O <a href="#video-3">vídeo 3</a> só pode ser gravado com o build.</p></div></div>
 <div class="band"><div class="in"><h2>Calendário de 4 semanas</h2><p class="dim">A semana 1 começa quando a página abrir ao público. Os horários são ponto de partida.</p><div class="cal">${[1,2,3,4].map(s=>`<section><h3>Semana ${s}</h3><ul>${tudo.filter(x=>x.semana===s).map(x=>`<li><a href="#${x.id}"><b>${x.dia}</b> ${e(x.titulo)}</a>${x.refazer?' <i>captura</i>':''}</li>`).join('')}</ul></section>`).join('')}</div></div></div>

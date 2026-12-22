@@ -1,6 +1,6 @@
 # Racha Brasil no Facebook
 
-Situação: **imagens e textos aprovados pelo dono em 22/12/2026**, prontos para usar; vídeos 1 e 2 aguardando aprovação. Linha escolhida: capa A (encontro no posto) e molde 3 (álbum de
+Situação: **imagens, textos e vídeos 1 e 2 aprovados pelo dono em 22/12/2026**, prontos para usar. Linha escolhida: capa A (encontro no posto) e molde 3 (álbum de
 figurinhas). Nada foi publicado.
 
 | Arquivo | O que é |
@@ -44,7 +44,7 @@ não da ajuda oficial do Facebook. Confira a capa nos dois aparelhos antes de to
 
 ## Vídeos 1 e 2
 
-Situação: **produzidos, aguardando a aprovação do dono** (`pecas/video-1.mp4`, 20 s, e `pecas/video-2.mp4`, 30 s;
+Situação: **aprovados pelo dono em 22/12/2026** (`pecas/video-1.mp4`, 20 s, e `pecas/video-2.mp4`, 30 s;
 1080 × 1920, 30 quadros por segundo, com som). Estilo escolhido por ele: B, a figurinha vira pista. As 3 amostras da
 escolha estão em `opcoes/videos/`.
 
