@@ -96,6 +96,7 @@ namespace RachaBrasil.Career
             CeilingCache.Clear();
             PaceCache.Clear();
             Jobs.Clear();
+            Builds.Clear();
         }
 
         // ---- procura aos pedaços: a mesma conta de Match, repetida até não faltar nada no que já está guardado
@@ -203,7 +204,7 @@ namespace RachaBrasil.Career
             float target = playerTime > 0f ? playerTime * (1f + careerEvent.playerEdge) : float.MaxValue;
             if (playerTime > 0f && stageTime > 0f && stageTime < target)
             {
-                // O teto só muda o alvo quando o ritmo passa da folga: só então vale a conta (cara) do teto.
+                // O teto só muda o alvo quando o ritmo passa da folga: só então vale a conta do teto.
                 stageTime = CapToCeiling(database, player.car, track, distance, stageTime);
                 if (starved) return null;
             }
@@ -381,8 +382,13 @@ namespace RachaBrasil.Career
         /// </summary>
         public const float CeilingMargin = 0.02f;
 
-        /// <summary>Do mais forte para o mais fraco: o teto é o primeiro que completa a puxada.</summary>
-        private static readonly CarPrep[] CeilingPreps = { CarPrep.Bolido, CarPrep.TurboDePista, CarPrep.TurboForte };
+        /// <summary>
+        /// Com o melhor pacote do carro, ainda sem acerto, andando esta folga a mais que o ritmo da etapa, o teto
+        /// não chega a limitar o ritmo (o acerto de pista não deixa o carro 10% mais lento).
+        /// </summary>
+        private const float CeilingClearlyFaster = 1.10f;
+
+        private static readonly CarPrep[] CeilingPreps = { CarPrep.TurboForte, CarPrep.TurboDePista, CarPrep.Bolido };
 
         /// <summary>
         /// Ritmo da etapa para o carro do jogador: o da tração (<see cref="StageTime(GameDatabase, DrivetrainType, TrackData, RaceDistance, float)"/>),
@@ -399,18 +405,33 @@ namespace RachaBrasil.Career
 
         private static float CapToCeiling(GameDatabase database, CarData car, TrackData track, RaceDistance distance, float stage)
         {
-            if (stage <= 0f) return stage;
+            // O teto só muda o ritmo quando o melhor do carro fica perto dele. A conta rápida (pacote sem acerto)
+            // já diz quando o carro passa do ritmo com sobra: aí não é preciso montar e acertar o carro do teto.
+            if (stage > 0f)
+            {
+                float rough = -1f;
+                for (int i = 0; i < CeilingPreps.Length; i++)
+                {
+                    float time = RoughTime(database, car, CeilingPreps[i], EventClass.Livre, track, distance, RaceCategory.Livre);
+                    if (starved) return -1f;
+                    if (time > 0f && (rough < 0f || time < rough)) rough = time;
+                }
+
+                if (rough > 0f && rough * CeilingClearlyFaster <= stage) return stage;
+            }
+
             float ceiling = CarCeilingTime(database, car, track, distance);
             if (starved) return -1f;
-            return ceiling > 0f ? System.Math.Max(stage, ceiling * (1f + CeilingMargin)) : stage;
+            if (stage > 0f && ceiling > 0f) stage = System.Math.Max(stage, ceiling * (1f + CeilingMargin));
+            return stage;
         }
 
         private static readonly Dictionary<string, float> CeilingCache = new Dictionary<string, float>();
 
         /// <summary>
-        /// Um tempo que o carro alcança com uma preparação pronta, já acertada para a pista (como o jogador a monta):
+        /// Um tempo que o carro alcança com uma preparação pronta, acertada para a pista como o jogador a recebe:
         /// a mais forte que completa a puxada (bólido, senão turbo de pista, senão turbo forte). Negativo se nenhuma
-        /// completa. Guardado por carro, pista e distância; na procura aos pedaços, monta um pedaço de carro por vez.
+        /// completa. Guardado por carro, pista e distância; na procura aos pedaços, monta um pedaço por vez.
         /// </summary>
         public static float CarCeilingTime(GameDatabase database, CarData car, TrackData track, RaceDistance distance)
         {
@@ -419,28 +440,15 @@ namespace RachaBrasil.Career
             if (CeilingCache.TryGetValue(key, out best)) return best;
 
             best = -1f;
-            for (int i = 0; i < CeilingPreps.Length && best < 0f; i++)
+            for (int i = CeilingPreps.Length - 1; i >= 0 && best < 0f; i--)
             {
-                string jobKey = "teto|" + key + "|" + (int)CeilingPreps[i];
-                PresetJob job;
-                if (!Jobs.TryGetValue(jobKey, out job))
-                    Jobs[jobKey] = job = BuildPresets.StartCreate(database, car, CeilingPreps[i], EventClass.Livre, track, distance);
-                if (stepping != null)
-                {
-                    // Um pedaço de montagem por pedaço da procura, como em Get.
-                    bool more = !job.Done && (presetStepUsed || job.Step());
-                    presetStepUsed = true;
-                    if (more)
-                    {
-                        starved = true;
-                        stepping.Progress = System.Math.Max(stepping.Progress, 0.3f * job.Progress);
-                        return -1f;
-                    }
-                }
-                else job.RunToEnd();
-
-                Jobs.Remove(jobKey);
-                best = PredictTime(job.Build, track, distance);
+                // Com o acerto fino, como o jogador recebe o carro pronto: o grosso do adversário às vezes anda mais
+                // (Fusqueta bólido na Reta 011: 6,84 s contra 7,02) e pediria um tempo que o pacote pronto não faz.
+                // Do mais forte ao mais fraco, o primeiro que completa: um carro só para montar, quase sempre.
+                CarBuild ready = ReadyBuild("teto|" + ReadyKey(car, CeilingPreps[i], EventClass.Livre, track, distance), database,
+                    car, CeilingPreps[i], EventClass.Livre, track, distance, false);
+                if (ready == null) return -1f;
+                best = PredictTime(ready, track, distance);
             }
 
             CeilingCache[key] = best;
@@ -637,45 +645,64 @@ namespace RachaBrasil.Career
             return time;
         }
 
-        private static Candidate? Get(GameDatabase database, CarData car, CarPrep prep, EventClass eventClass, TrackData track,
-            RaceDistance distance)
-        {
-            string key = car.id + "|" + (int)prep + "|" + (int)eventClass + "|" + track.id + "|" + (int)distance;
-            Candidate? cached;
-            if (Cache.TryGetValue(key, out cached)) return cached;
+        /// <summary>Carros prontos (montados e acertados) por chave de <see cref="Cache"/>, sirvam ou não de adversário.</summary>
+        private static readonly Dictionary<string, CarBuild> Builds = new Dictionary<string, CarBuild>();
 
-            Candidate? result = null;
+        /// <summary>
+        /// O carro pronto da chave, com o acerto grosso (ele é levado ao tempo da etapa depois, cansado se preciso).
+        /// Na procura aos pedaços faz um pedaço da montagem por vez e devolve null (com <see cref="starved"/>) enquanto
+        /// o carro não fica pronto.
+        /// </summary>
+        private static CarBuild ReadyBuild(string key, GameDatabase database, CarData car, CarPrep prep, EventClass eventClass,
+            TrackData track, RaceDistance distance, bool quick = true)
+        {
             CarBuild build;
+            if (Builds.TryGetValue(key, out build)) return build;
+
             PresetJob job;
+            if (!Jobs.TryGetValue(key, out job))
+                Jobs[key] = job = BuildPresets.StartCreate(database, car, prep, eventClass, track, distance, quick);
             if (stepping != null)
             {
                 // Um pedaço da montagem por pedaço da procura; o carro só segue adiante quando fica pronto.
-                if (!Jobs.TryGetValue(key, out job))
-                    Jobs[key] = job = BuildPresets.StartCreate(database, car, prep, eventClass, track, distance, true);
                 bool more = presetStepUsed || job.Step();
                 presetStepUsed = true;
                 if (more)
                 {
                     starved = true;
-                    // Quase sempre é um carro só; se ele não servir e vier outro, a barra não volta.
+                    // Quase sempre são poucos carros; se um não servir e vier outro, a barra não volta.
                     stepping.Progress = System.Math.Max(stepping.Progress,
                         1f - (1f - 0.95f * job.Progress) / (stepping.Tuned + 1f));
                     return null;
                 }
 
-                Jobs.Remove(key);
                 stepping.Tuned++;
-                build = job.Build;
             }
             else
             {
-                // Acerto grosso: o carro do adversário é levado ao tempo da etapa depois, cansado se preciso.
-                if (!Jobs.TryGetValue(key, out job))
-                    job = BuildPresets.StartCreate(database, car, prep, eventClass, track, distance, true);
-                Jobs.Remove(key);
                 job.RunToEnd();
-                build = job.Build;
             }
+
+            Jobs.Remove(key);
+            Builds[key] = job.Build;
+            return job.Build;
+        }
+
+        private static string ReadyKey(CarData car, CarPrep prep, EventClass eventClass, TrackData track, RaceDistance distance)
+        {
+            return car.id + "|" + (int)prep + "|" + (int)eventClass + "|" + track.id + "|" + (int)distance;
+        }
+
+        private static Candidate? Get(GameDatabase database, CarData car, CarPrep prep, EventClass eventClass, TrackData track,
+            RaceDistance distance)
+        {
+            string key = ReadyKey(car, prep, eventClass, track, distance);
+            Candidate? cached;
+            if (Cache.TryGetValue(key, out cached)) return cached;
+
+            Candidate? result = null;
+            CarBuild build = ReadyBuild(key, database, car, prep, eventClass, track, distance);
+            if (build == null) return null; // procura aos pedaços: o carro ainda não ficou pronto
 
             RaceCategory category = CategoryRules.Classify(build);
             string reason;
