@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Tira do núcleo do jogo os números usados na wiki (fichas dos carros, tempos simulados, pneus).
+    Uso, nesta pasta: dotnet run -c Release -- cars saida.json | tires | prep <carro> | burn <carro> <pneu>
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RootNamespace>RachaBrasil.Wiki</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../../Assets/_RachaBrasil/Scripts/Core/**/*.cs" LinkBase="Core" />
+    <Compile Include="../../../../Tools/BalanceSim/UnityStubs.cs" />
+  </ItemGroup>
+</Project>
