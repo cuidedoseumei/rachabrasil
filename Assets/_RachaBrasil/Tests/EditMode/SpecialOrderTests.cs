@@ -54,6 +54,16 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void Rival_DoesNotPayForAnOrderThatBarelyGainsTime()
+        {
+            // A turbina sob medida sai a 1,4× a biturbo: no turbo de rua do Astra ela andava um centésimo a mais
+            // por uns R$ 70 mil. O preparador fica com a de prateleira.
+            CarBuild rival = BuildPresets.Create(Db, Db.GetCar("astrinha_gsi"), CarPrep.TurboDeRua, EventClass.Livre,
+                TestGarage.Velopark, RaceDistance.M402);
+            Assert.IsFalse(rival.GetPart(PartSlot.Turbina).IsSpecialOrder, rival.GetPart(PartSlot.Turbina).id);
+        }
+
+        [Test]
         public void OneOrderPerComponent_BilletOnlyWhereTheCatalogHasBillet()
         {
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
