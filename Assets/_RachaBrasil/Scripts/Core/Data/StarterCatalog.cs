@@ -986,7 +986,7 @@ namespace RachaBrasil.Data
             p.springMaxLiftMm = 13.5f;
             parts.Add(p);
 
-            p = Part("molas_duplas", "Molas Duplas + Válvulas de Inconel", PartSlot.Molas, 2, 2400, 0.002f,
+            p = Part("molas_duplas", "Molas Duplas + Válvulas de Superliga", PartSlot.Molas, 2, 2400, 0.002f,
                 "Molas duplas e válvulas que aguentam calor de turbo: 1000 rpm a mais.");
             p.revLimitBonusRpm = 1000f;
             p.springMaxLiftMm = 15f;
@@ -1329,7 +1329,7 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("embreagem_reforcada", "Embreagem Reforçada (Platô de Carga Alta)", PartSlot.Embreagem, 1, 900, 0.004f,
-                "Disco de kevlar e platô de carga alta: ainda pega macio, mas casa mais rápido e segura um turbo leve " +
+                "Disco de aramida e platô de carga alta: ainda pega macio, mas casa mais rápido e segura um turbo leve " +
                 "sem patinar nas marchas. Esquenta menos que a original.");
             p.clutchGrab = 1.1f;
             p.clutchClampPerSec = 1.8f;
@@ -1455,7 +1455,7 @@ namespace RachaBrasil.Data
             parts.Add(p);
 
             p = Part("pneu_slick", "Slick de Arrancada", PartSlot.Pneus, 4, 7800, 0.040f,
-                "Borracha pura: gruda no VHT como chiclete, mas precisa de burnout caprichado e gasta rápido. Em pista sem tratamento perde boa parte da vantagem. Proibido na Turbo C e na Turbo B.");
+                "Borracha pura: gruda na cola da pista como chiclete, mas precisa de burnout caprichado e gasta rápido. Em pista sem tratamento perde boa parte da vantagem. Proibido na Turbo C e na Turbo B.");
             p.tireType = TireType.Slick;
             Tire(p, 2.30f, 1.00f, 0.45f, 1f, 9f, 0.55f, 0.82f, 0.30f, 0.32f, 0.20f, 0.022f, 0.60f);
             parts.Add(p);
@@ -1682,7 +1682,7 @@ namespace RachaBrasil.Data
                 "não detonar. Proibido na aspirada, na Turbo C e na Turbo B.");
             Nitro(parts, "nitro_placa_250", "Nitro de Placa 250 cv", 3, 7800, 250f, true, 3500f, 180, 12f,
                 "Placa entre o coletor e o corpo de borboleta: muito nitro bem distribuído. Pede miolo forte e ignição boa.");
-            Nitro(parts, "nitro_fogger_400", "Nitro Fogger 400 cv (Bico por Cilindro)", 4, 13500, 400f, true, 4000f, 300, 16f,
+            Nitro(parts, "nitro_fogger_400", "Nitro Direto 400 cv (Bico por Cilindro)", 4, 13500, 400f, true, 4000f, 300, 16f,
                 "Um bico de nitro em cada cilindro: a maior dose da loja. Coisa de bólido da Turbo A.");
 
             // ======================================================== ÁGUA-METANOL
