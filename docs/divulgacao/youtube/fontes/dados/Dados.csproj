@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Números do jogo usados nos roteiros, trajetória da puxada do trailer e efeitos sonoros do jogo em WAV. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>12.0</LangVersion>
+    <Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><InvariantGlobalization>true</InvariantGlobalization>
+    <Repo>$(MSBuildProjectDirectory)/../../../../..</Repo>
+  </PropertyGroup>
+  <ItemGroup><Compile Include="$(Repo)/Assets/_RachaBrasil/Scripts/Core/**/*.cs" LinkBase="Core" /><Compile Include="$(Repo)/Tools/BalanceSim/UnityStubs.cs" Link="UnityStubs.cs" /></ItemGroup>
+</Project>

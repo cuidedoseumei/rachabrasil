@@ -1,6 +1,6 @@
 # Canal do Racha Brasil no YouTube: estrutura proposta
 
-Proposta para aprovação. Nada foi criado nem publicado.
+Proposta para aprovação. Nada foi criado nem publicado. Os roteiros completos estão em `roteiros/`.
 
 ## Nome e endereço
 
@@ -63,6 +63,7 @@ O link da Play Store entra na descrição quando a página da loja existir.
 - Nome, emblema ou logotipo de montadora, e nome de outros jogos.
 - Carros importados de luxo e nomes que contêm modelo real (Dodjão Charger, Civiczão, Voyageira, Kadettão e semelhantes).
 - Autódromos reais em título, thumbnail ou descrição, até a decisão do dono. O jogo usa nomes como Velopark e Interlagos. Nos vídeos dá para dizer "pista oficial", ou mostrar a Reta 011 e o Aeroporto Abandonado.
+- Apelidos de rivais que podem ofender fora do jogo ("Neguinho" e "Japa", no Apocalipse).
 - As injeções "FuelTéqui FT-300" e "FT-600", porque o nome fica próximo de um produto real. Nos vídeos: "injeção programável".
 
 ## Ritmo
