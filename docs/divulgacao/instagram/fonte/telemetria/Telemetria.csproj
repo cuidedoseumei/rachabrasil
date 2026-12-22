@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Números das peças do Instagram, medidos no simulador do próprio jogo.
+       Uso: dotnet run, depois a pasta de saída -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <BaseIntermediateOutputPath>$([System.IO.Path]::GetTempPath())rb-telemetria/obj/</BaseIntermediateOutputPath>
+    <OutputPath>$([System.IO.Path]::GetTempPath())rb-telemetria/bin/</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../../../Assets/_RachaBrasil/Scripts/Core/**/*.cs" LinkBase="Core" />
+    <Compile Include="../../../../../Tools/BalanceSim/UnityStubs.cs" Link="UnityStubs.cs" />
+  </ItemGroup>
+</Project>

@@ -1,6 +1,8 @@
 # Instagram do Racha Brasil: estratégia do perfil
 
-Proposta para o dono do jogo aprovar. Nada aqui foi publicado. Os números vêm do catálogo e do
+Estratégia aprovada pelo dono em linhas gerais; nada foi publicado. **Linha visual escolhida por ele: C (Cartaz de
+arrancada) no feed, A (Noite de racha) nos stories e Reels.** Peças em `pecas/`, textos em `legendas.md`, roteiros em
+`reels.md`, datas em `calendario.md`. Os números vêm do catálogo e do
 simulador do jogo (`dotnet run --project Tools/BalanceSim`), com os carros originais.
 
 ## Perfil
@@ -55,12 +57,14 @@ O jogo será grátis (confirmado pelo dono). Depois do lançamento, a última li
 ## Formato
 
 - Feed em 1080x1080. A grade do perfil hoje mostra as miniaturas em 3:4 e corta cerca de 135 px de
-  cada lado do quadrado, por isso todo texto fica nos 810 px do meio.
+  cada lado do quadrado, por isso todo texto fica nos 780 px do meio.
 - Legenda curta: gancho na primeira linha, um dado real, uma pergunta no fim.
 - 5 hashtags específicas por post, sem nome de montadora.
 
 ## Cuidados
 
+- **Números.** Usar só o que `fonte/telemetria` mede: parte dos valores de `docs/ARQUITETURA.md` (erros de preparação,
+  degraus da carreira) ficou para trás em relação ao código. Hoje a carreira tem 6 níveis de 8 etapas.
 - **Racha é só no jogo.** O nome do jogo pode ser lido como incentivo a corrida de rua. Toda legenda de
   X1 e de pista de rua fecha com "No jogo é racha. Na vida real, só em pista fechada".
 - **Nomes de carros.** Usar só os que não contêm nome de modelo real: Fusqueta, Chevettão, Opalão,
