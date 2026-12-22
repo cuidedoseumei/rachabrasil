@@ -22,3 +22,4 @@ button{margin-top:16px;min-height:44px;padding:0 18px;font:700 16px "Barlow Semi
 .stack tr{display:grid;padding-block:10px;border-top:1px solid #ffffff26}.stack td{display:flow-root;padding:2px 0 2px 7.5em}.stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--dim)}
 .stack td:first-child{font-weight:700;color:var(--d)}
 @media(max-width:700px){.vistas,.ev{grid-template-columns:minmax(0,1fr)}.cel{max-width:340px}article header{min-height:0}}
+video{display:block;width:100%;aspect-ratio:9/16;border-radius:6px;background:#000;margin-top:14px}

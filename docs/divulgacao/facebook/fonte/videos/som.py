@@ -1,6 +1,6 @@
 """Som dos vídeos. O motor usa os laços do jogo misturados com as contas de EngineSoundModel; a música é a do jogo;
 papel, tapa, pneu e vento são ruído sintetizado aqui. Precisa só de numpy e ffmpeg."""
-import math, os, subprocess, sys, wave, numpy as np
+import json, math, os, subprocess, sys, wave, numpy as np
 SR = 44100; BANDS = [1500., 3500., 7000.]
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../../Assets/_RachaBrasil/Resources/Audio'))
 LIMITE = dict(fusqueta_1600=4800, chevettao_tubarao=6000, opalao_4100=4800, mavericao_v8=5200)
@@ -57,12 +57,27 @@ class Mesa:
         y = np.tanh(s.y * 1.15); y *= pico / np.abs(y).max(); n = int(.25 * SR); y[-n:] *= np.linspace(1, 0, n)
         with wave.open(f, 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype('<i2').tobytes())
 
-def amostra(f, dur, fundo):
-    d = dur; m = Mesa(dur)
-    m.poe(rasgo(), .0, .4).poe(vira(), 1.05, .5).poe(tapa(), 1.8, .8)
-    m.poe(motor('fusqueta_1600', [(0, 300, 0, 0), (3.3, 400, .3, 0), (3.36, 1300, .8, 1), (3.7, 950, 0, .9), (3.95, 3000, 1, 1), (4.25, 1500, 0, .9), (4.5, 1100, 0, .9), (4.75, 3400, 1, 1),
-        (5.0, 3300, 1, 1), (5.15, 2500, 1, 1), (6.5, 4800, 1, 1), (6.56, 4600, 0, .9), (6.75, 2650, .1, .9), (6.8, 2700, 1, 1), (d, 3900, 1, 1)]), 0, 1.5)
-    m.poe(pneu(.9), 5.0, .16); m.fundo(fundo, .16, ini=0); m.grava(f)
+def do_roteiro(carro, chaves):
+    return motor(carro, [(t, 900 + f * (LIMITE[carro] - 900), pe, vol) for t, f, pe, vol in chaves])
+
+def video1(f, R):
+    m = Mesa(R['dur'])
+    m.poe(rasgo(1.0), .9, .55).poe(vira(.5), 1.85, .3).poe(vira(), 3.55, .5).poe(tapa(), 4.55, .9)
+    for x in R['motores']: m.poe(do_roteiro(x['carro'], x['chaves']), x['t0'], 1.5)
+    m.poe(pneu(.9), 9.5, .16)
+    m.fundo('menu', .13, ini=0, fim=17.1, desce=.3).fundo('menu', .75, sobe=.1, desce=.6, ini=17, inicio=17)
+    m.grava(f)
+
+def video2(f, R):
+    m = Mesa(R['dur'])
+    for i in range(3): m.poe(tapa(), .05 + i * .15, .35)
+    for c, a, r in zip(R['carros'], R['inicio'], R['revela']):
+        m.poe(do_roteiro(c, R['palpite']), a, 1.6).poe(do_roteiro(c, R['resposta']), r, 1.4).poe(vira(), r, .35)
+        for k in range(3): m.poe(bip(), a + 2.9 + k, .12)
+        m.poe(bip(990, .3), r + .7, .16).poe(do_roteiro(c, [(0, .02, 0, 0), (.1, .6, 1, 1), (.5, .1, 0, .8), (.9, .02, 0, 0)]), R['fim'], .8)
+    m.fundo('corrida_rapida', .2, ini=R['revela'][0], fim=R['fim'] + .1, desce=.2).fundo('corrida_rapida', .6, sobe=.2, desce=.6, ini=R['fim'], inicio=R['fim'] - R['revela'][0])
+    m.grava(f)
 
 if __name__ == '__main__':
-    amostra(sys.argv[1] + '/a.wav', 8.5, 'menu'); amostra(sys.argv[1] + '/b.wav', 8.3, 'corrida_rapida'); amostra(sys.argv[1] + '/c.wav', 8.5, 'corrida_rapida')
+    R = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'roteiro.json')))
+    video1(sys.argv[1] + '/v1.wav', R['v1']); video2(sys.argv[1] + '/v2.wav', R['v2'])

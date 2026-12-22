@@ -27,18 +27,20 @@ Criar só com a data confirmada, cerca de duas semanas antes. ${D.evento.refazer
 
 ${cit(D.evento.texto)}
 `);
-fs.writeFileSync(R+'/VIDEOS.md',`# Roteiros de 3 vídeos curtos
+fs.writeFileSync(R+'/VIDEOS.md',`# 3 vídeos curtos
+
+Os vídeos 1 e 2 estão produzidos; o 3 é só roteiro e depende do jogo rodando.
 
 Formato: vertical 9:16 (1080 × 1920), com legenda na tela, para funcionar sem som. Texto e logo no meio do quadro,
 longe do rodapé e da lateral direita, onde ficam os botões do Reels.
 
-${D.videos.map((x,i)=>`## Vídeo ${i+1}: ${x.titulo} (${x.dur})\n\nSemana ${x.semana}, ${x.dia.toLowerCase()}, ${x.hora}. ${x.refazer?'**PRECISA DE CAPTURA REAL.** '+x.refazer:x.pronto}\n\n| Tempo | Imagem | Texto na tela | Som |\n|---|---|---|---|\n${x.cenas.map(c=>`| ${c.join(' | ')} |`).join('\n')}\n\nLegenda do post:\n\n${cit(x.texto)}\n`).join('\n')}`);
+${D.videos.map((x,i)=>`## Vídeo ${i+1}: ${x.titulo} (${x.dur})\n\nSemana ${x.semana}, ${x.dia.toLowerCase()}, ${x.hora}. ${x.refazer?'**PRECISA DE CAPTURA REAL.** '+x.refazer:`Arquivo: [\`${x.arquivo}\`](pecas/${x.arquivo}). ${x.pronto}`}\n\n| Tempo | Imagem | Texto na tela | Som |\n|---|---|---|---|\n${x.cenas.map(c=>`| ${c.join(' | ')} |`).join('\n')}\n\nLegenda do post:\n\n${cit(x.texto)}\n`).join('\n')}`);
 fs.writeFileSync(R+'/CALENDARIO.md',`# Calendário das 4 primeiras semanas
 
 A semana 1 começa quando a página abrir ao público. Não há data de lançamento definida, então nada aqui depende dela.
 Os horários são ponto de partida: depois de duas semanas, ajuste pelos horários de maior audiência nas estatísticas da página.
 
-${[1,2,3,4].map(s=>`## Semana ${s}\n\n| Dia | Hora | Peça | Tipo | Situação |\n|---|---|---|---|---|\n${tudo.filter(x=>x.semana===s).map(x=>`| ${x.dia} | ${x.hora} | ${x.rot}: ${x.titulo} | ${x.tipo==='Vídeo'?`vídeo de ${x.dur}`:x.imgs.length>1?`álbum de ${x.imgs.length}`:x.tipo==='Enquete'?'pergunta com imagem':'imagem'} | ${x.tipo==='Vídeo'?(x.refazer?'**esperar captura real**':'roteiro pronto, falta produzir'):x.refazer?'**refazer com captura real**':'pronta'} |`).join('\n')}`).join('\n\n')}
+${[1,2,3,4].map(s=>`## Semana ${s}\n\n| Dia | Hora | Peça | Tipo | Situação |\n|---|---|---|---|---|\n${tudo.filter(x=>x.semana===s).map(x=>`| ${x.dia} | ${x.hora} | ${x.rot}: ${x.titulo} | ${x.tipo==='Vídeo'?`vídeo de ${x.dur}`:x.imgs.length>1?`álbum de ${x.imgs.length}`:x.tipo==='Enquete'?'pergunta com imagem':'imagem'} | ${x.tipo==='Vídeo'?(x.refazer?'**esperar captura real**':'produzido, aguardando aprovação'):x.refazer?'**refazer com captura real**':'pronta'} |`).join('\n')}`).join('\n\n')}
 
 ## O que fazer junto
 
@@ -63,16 +65,16 @@ ${[1,2,3,4].map(s=>`## Semana ${s}\n\n| Dia | Hora | Peça | Tipo | Situação |
 if(!out)process.exit();
 const e=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const card=x=>`<article id="${x.id}"><header><p class="q">${x.dia}, ${x.hora}</p><h3>${x.rot}: ${e(x.titulo)}</h3>${x.refazer?`<p class="selo">${x.tipo==='Vídeo'?'Precisa de captura real':'Refazer com captura real'}. <span>${e(x.refazer)}</span></p>`:''}</header>
-${x.cenas?`<div class="rot">${x.pronto?`<p class="dim">${e(x.pronto)}</p>`:''}<table class="stack"><thead><tr><th>Tempo</th><th>Imagem</th><th>Texto na tela</th><th>Som</th></tr></thead><tbody>${x.cenas.map(c=>`<tr>${c.map(v=>`<td>${e(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+${x.cenas?`${x.arquivo?`<video src="v/${x.arquivo}" poster="v/${x.id}.jpg" controls playsinline preload="metadata" aria-label="${e(x.titulo)}"></video>`:''}<div class="rot">${x.pronto?`<p class="dim">${e(x.pronto)}</p>`:''}<table class="stack"><thead><tr><th>Tempo</th><th>Imagem</th><th>Texto na tela</th><th>Som</th></tr></thead><tbody>${x.cenas.map(c=>`<tr>${c.map(v=>`<td>${e(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
 :`<div class="fotos${x.imgs.length>1?' alb':''}"${x.imgs.length>1?' tabindex="0"':''}>${x.imgs.map((i,k)=>`<img loading="lazy" src="img/${i}.jpg" alt="${k?'':e(x.alt)}">`).join('')}</div>${x.imgs.length>1?`<p class="dim peq">Álbum de ${x.imgs.length} imagens: deslize para o lado.</p>`:''}`}
 <div class="leg">${x.texto.split('\n\n').map(t=>`<p>${e(t).replace(/\n/g,'<br>')}</p>`).join('')}<button type="button">Copiar texto</button></div></article>`;
 const css=fs.readFileSync(__dirname+'/revisao.css','utf8');
 fs.writeFileSync(path.join(out,'index.html'),`<title>Racha Brasil no Facebook</title>
-<meta name="claude:search" content="Página de revisão do conteúdo do Racha Brasil para o Facebook: capa, foto de perfil, 12 posts em figurinhas, 4 enquetes, capa do evento, 3 roteiros de vídeo e calendário de 4 semanas, com botão para copiar cada texto. Fundo azul-noite e dourado com arte em pixel. Também: plano de conteúdo, calendário editorial, aprovação de posts.">
+<meta name="claude:search" content="Página de revisão do conteúdo do Racha Brasil para o Facebook: capa, foto de perfil, 12 posts em figurinhas, 4 enquetes, capa do evento, 2 vídeos prontos com som, 1 roteiro de vídeo e calendário de 4 semanas, com botão para copiar cada texto. Fundo azul-noite e dourado com arte em pixel. Também: plano de conteúdo, calendário editorial, aprovação de posts.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,900&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
 <style>${css}</style>
-<div class="band"><div class="in"><h1>Racha Brasil no Facebook</h1><p>Peças aprovadas em 22/12/2026, com a capa “Encontro no posto” e o molde “Álbum de figurinhas”. Nada foi publicado. Para pedir mudança, diga no chat o nome da peça, por exemplo “post 5”.</p>
+<div class="band"><div class="in"><h1>Racha Brasil no Facebook</h1><p>Imagens e textos aprovados em 22/12/2026. Os vídeos <a href="#video-1">1</a> e <a href="#video-2">2</a> são novos e esperam a sua aprovação: assista com som. Nada foi publicado. Para pedir mudança, diga no chat o nome da peça, por exemplo “post 5”.</p>
 <div class="vistas"><figure><div class="tela pc"><img src="img/capa.jpg" alt="Capa no recorte do computador"><img class="perfil" src="img/perfil.jpg" alt="Foto de perfil RB"></div><figcaption>No computador</figcaption></figure><figure><div class="tela cel"><img src="img/capa.jpg" alt="Capa no recorte do celular"><img class="perfil" src="img/perfil.jpg" alt=""></div><figcaption>No celular</figcaption></figure></div></div></div>
 <div class="band rec"><div class="in"><h2>Três peças dependem do jogo rodando</h2><p>O <a href="#post-04">post 4</a> e o <a href="#post-10">post 10</a> têm versão provisória com a arte do jogo e devem ser refeitos com captura. O <a href="#video-3">vídeo 3</a> só pode ser gravado com o build.</p></div></div>
 <div class="band"><div class="in"><h2>Calendário de 4 semanas</h2><p class="dim">A semana 1 começa quando a página abrir ao público. Os horários são ponto de partida.</p><div class="cal">${[1,2,3,4].map(s=>`<section><h3>Semana ${s}</h3><ul>${tudo.filter(x=>x.semana===s).map(x=>`<li><a href="#${x.id}"><b>${x.dia}</b> ${e(x.titulo)}</a>${x.refazer?' <i>captura</i>':''}</li>`).join('')}</ul></section>`).join('')}</div></div></div>

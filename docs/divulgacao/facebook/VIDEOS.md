@@ -1,17 +1,20 @@
-# Roteiros de 3 vídeos curtos
+# 3 vídeos curtos
+
+Os vídeos 1 e 2 estão produzidos; o 3 é só roteiro e depende do jogo rodando.
 
 Formato: vertical 9:16 (1080 × 1920), com legenda na tela, para funcionar sem som. Texto e logo no meio do quadro,
 longe do rodapé e da lateral direita, onde ficam os botões do Reels.
 
 ## Vídeo 1: A figurinha ganha vida (20 s)
 
-Semana 1, domingo, 11h. Dá para produzir já, com a arte do jogo.
+Semana 1, domingo, 11h. Arquivo: [`video-1.mp4`](pecas/video-1.mp4). Produzido, aguardando a sua aprovação. Ouça com som antes de aprovar.
 
 | Tempo | Imagem | Texto na tela | Som |
 |---|---|---|---|
-| 0 a 3 s | Pacote de figurinha rasga; aparece o verso dourado | "Lembra dessa sensação?" | papel rasgando |
-| 3 a 7 s | A figurinha do Fusqueta vira e cola no álbum | Nº 1 · Fusqueta 1600 | tapinha na folha |
-| 7 a 13 s | O carro liga dentro da figurinha; roda gira, o fundo corre | "E se ele andasse?" | ronco do Fusqueta subindo de giro |
+| 0 a 3,5 s | O pacote rasga e a figurinha sai de dentro, de costas | "Lembra dessa sensação?" | papel rasgando, música do menu baixinha |
+| 3,5 a 7 s | A figurinha vira e cola no álbum | Fusqueta 1600 | tapinha na folha |
+| 7 a 9,5 s | O motor liga dentro da figurinha e o carro treme | "E se ele andasse?" | partida e duas aceleradas |
+| 9,5 a 13 s | A figurinha cresce, vira a pista do jogo e o Fusqueta larga | "E ele anda!" | ronco do Fusqueta com troca de marcha |
 | 13 a 17 s | Chevettão, Opalão e Mavericão passam em sequência | nome de cada um | um ronco para cada carro |
 | 17 a 20 s | Logo sobre o posto à noite | Em breve para Android | música do menu |
 
@@ -25,15 +28,16 @@ Legenda do post:
 
 ## Vídeo 2: Adivinhe pelo ronco (30 s)
 
-Semana 2, domingo, 11h. Dá para produzir já, com os sons de motor do jogo. Ouça os sons antes: até agora foram conferidos só por medição.
+Semana 2, domingo, 11h. Arquivo: [`video-2.mp4`](pecas/video-2.mp4). Produzido, aguardando a sua aprovação. É todo sobre o ronco: ouça com som antes de aprovar.
 
 | Tempo | Imagem | Texto na tela | Som |
 |---|---|---|---|
-| 0 a 3 s | Três figurinhas viradas de costas | "Feche os olhos. Só o ronco." | silêncio |
-| 3 a 10 s | Primeira figurinha treme; contagem 3, 2, 1 | "Número 1?" | Fusqueta 1600: marcha lenta e acelerada |
-| 10 a 17 s | Segunda figurinha treme | "Número 2?" | Opalão 4100 |
-| 17 a 24 s | Terceira figurinha treme | "Número 3?" | Mavericão V8 |
-| 24 a 30 s | As três viram juntas; logo no fim | "Acertou quantos?" | os três roncos juntos |
+| 0 a 3 s | Três figurinhas de costas | "Feche os olhos. Só o ronco. Ligue o som" | silêncio |
+| 3 a 9 s | A primeira figurinha cresce e treme; contagem 3, 2, 1 | "Primeiro ronco? Que carro é esse?" | Fusqueta 1600: marcha lenta, duas aceleradas e giro até o corte |
+| 9 a 15 s | A segunda figurinha | "Segundo ronco?" | Opalão 4100 |
+| 15 a 21,5 s | A terceira figurinha | "Terceiro ronco?" | Mavericão V8 |
+| 21,5 a 27,5 s | Cada figurinha vira e abre na pista do jogo, uma de cada vez | "Primeiro era o Fusqueta 1600" e assim por diante | o ronco de cada carro e a música da corrida |
+| 27,5 a 30 s | As três figurinhas no álbum e o logo | "Acertou quantos? Conte nos comentários" | os três roncos juntos |
 
 Legenda do post:
 

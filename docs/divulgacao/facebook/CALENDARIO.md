@@ -10,7 +10,7 @@ Os horários são ponto de partida: depois de duas semanas, ajuste pelos horári
 | Terça | 19h30 | Post 1: O álbum começou | imagem | pronta |
 | Quinta | 19h30 | Post 2: Nº 1: Fusqueta 1600 | imagem | pronta |
 | Sexta | 12h | Enquete 1: Qual foi a sua escola? | pergunta com imagem | pronta |
-| Domingo | 11h | Vídeo 1: A figurinha ganha vida | vídeo de 20 s | roteiro pronto, falta produzir |
+| Domingo | 11h | Vídeo 1: A figurinha ganha vida | vídeo de 20 s | produzido, aguardando aprovação |
 
 ## Semana 2
 
@@ -19,7 +19,7 @@ Os horários são ponto de partida: depois de duas semanas, ajuste pelos horári
 | Terça | 19h30 | Post 3: Nº 2: Chevettão Tubarão | imagem | pronta |
 | Quinta | 19h30 | Post 4: Uma puxada em 4 passos | álbum de 4 | **refazer com captura real** |
 | Sábado | 11h | Post 5: Nº 3: Opalão 4100 | imagem | pronta |
-| Domingo | 11h | Vídeo 2: Adivinhe pelo ronco | vídeo de 30 s | roteiro pronto, falta produzir |
+| Domingo | 11h | Vídeo 2: Adivinhe pelo ronco | vídeo de 30 s | produzido, aguardando aprovação |
 
 ## Semana 3
 

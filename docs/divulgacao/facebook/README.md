@@ -1,6 +1,6 @@
 # Racha Brasil no Facebook
 
-Situação: **peças aprovadas pelo dono em 22/12/2026**, prontas para usar. Linha escolhida: capa A (encontro no posto) e molde 3 (álbum de
+Situação: **imagens e textos aprovados pelo dono em 22/12/2026**, prontos para usar; vídeos 1 e 2 aguardando aprovação. Linha escolhida: capa A (encontro no posto) e molde 3 (álbum de
 figurinhas). Nada foi publicado.
 
 | Arquivo | O que é |
@@ -8,8 +8,8 @@ figurinhas). Nada foi publicado.
 | [`ESTRUTURA.md`](ESTRUTURA.md) | nome, textos, botão e grupo |
 | [`CALENDARIO.md`](CALENDARIO.md) | as 4 primeiras semanas |
 | [`POSTS.md`](POSTS.md) | 12 posts, 4 enquetes e evento, com os textos prontos |
-| [`VIDEOS.md`](VIDEOS.md) | 3 roteiros de vídeo curto |
-| `pecas/` | imagens finais: `capa`, `perfil`, `evento-capa`, `post-*` e `enquete-*` |
+| [`VIDEOS.md`](VIDEOS.md) | vídeos 1 e 2 produzidos e roteiro do 3 |
+| `pecas/` | imagens finais: `capa`, `perfil`, `evento-capa`, `post-*`, `enquete-*` e `video-1`, `video-2` |
 | `opcoes/` | as 3 capas e os 3 moldes da primeira rodada |
 | `fonte/` | o que gera tudo (textos em `conteudo.js`, desenho em `pecas.js`) |
 
@@ -44,19 +44,22 @@ não da ajuda oficial do Facebook. Confira a capa nos dois aparelhos antes de to
 
 ## Vídeos 1 e 2
 
-Situação: **esperando o dono escolher o estilo** entre as 3 amostras de `opcoes/videos/` (A álbum vivo, B a figurinha
-vira pista, C salto na noite). Os vídeos inteiros ainda não foram feitos.
+Situação: **produzidos, aguardando a aprovação do dono** (`pecas/video-1.mp4`, 20 s, e `pecas/video-2.mp4`, 30 s;
+1080 × 1920, 30 quadros por segundo, com som). Estilo escolhido por ele: B, a figurinha vira pista. As 3 amostras da
+escolha estão em `opcoes/videos/`.
 
 O movimento é animado para o vídeo, com a arte e os sons do jogo; não é captura do jogo rodando. Para refazer:
 
 ```bash
-B=<pasta base>; mkdir -p $B
-dotnet run --project docs/divulgacao/facebook/fonte/arte -- $B/corrida corrida velopark 8 100
-python3 docs/divulgacao/facebook/fonte/videos/limpar_cena.py $B/corrida   # uma vez só; apaga o telefone da placa
+B=<pasta base>; V=docs/divulgacao/facebook/fonte/videos; mkdir -p $B
+dotnet run --project docs/divulgacao/facebook/fonte/arte -- $B/arte
+dotnet run --project docs/divulgacao/facebook/fonte/arte -- $B/corrida corrida velopark 8 240 17
+python3 $V/limpar_cena.py $B/corrida   # apaga os telefones das placas
 dotnet run --project Tools/CarStudio -- $B/carros dyno-web fusqueta_1600 chevettao_tubarao opalao_4100 mavericao_v8
-python3 docs/divulgacao/facebook/fonte/videos/som.py $B
-node docs/divulgacao/facebook/fonte/videos/gravar.js amostras.js amostra-a $B $B/a.wav $B/a.mp4   # idem b e c
+python3 $V/som.py $B
+node $V/gravar.js videos.js v1 $B $B/v1.wav docs/divulgacao/facebook/pecas/video-1.mp4   # idem v2 e video-2
 ```
 
-`palco.js` tem o desenho comum, `amostras.js` as 3 amostras, `som.py` o ronco (laços do jogo com as contas de
-`EngineSoundModel`), a música e os efeitos.
+`palco.js` tem o desenho comum e `videos.js` as cenas. `roteiro.json` guarda o giro de cada motor no tempo: dele saem
+o ronco e o tremor da imagem. `som.py` monta o ronco (sons do jogo com as contas de `EngineSoundModel`), a música do
+jogo e os efeitos. `amostras.js` é o desenho das 3 amostras.
