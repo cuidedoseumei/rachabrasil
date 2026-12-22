@@ -58,6 +58,7 @@ namespace RachaBrasil.Career
         {
             Cache.Clear();
             RoughCache.Clear();
+            CeilingCache.Clear();
             PaceCache.Clear();
         }
 
@@ -107,7 +108,7 @@ namespace RachaBrasil.Career
             RaceDistance distance = careerEvent.distance;
             float playerTime = PredictTime(player, track, distance);
             EventClass eventClass = ClassFor(category);
-            float stageTime = StageTime(database, player.car.Drivetrain, track, distance, careerEvent.pace);
+            float stageTime = StageTime(database, player.car, track, distance, careerEvent.pace);
 
             // O alvo: a folga do jogador, mas nunca abaixo do ritmo da etapa.
             // Carro do jogador que não completa: o adversário mais lento que houver.
@@ -293,6 +294,52 @@ namespace RachaBrasil.Career
             if (ends[0] <= 0f || ends[1] <= 0f) return -1f;
             double log = System.Math.Log(ends[0]) + pace * (System.Math.Log(ends[1]) - System.Math.Log(ends[0]));
             return (float)System.Math.Exp(log) * (1f - TypicalTuneGain);
+        }
+
+        /// <summary>
+        /// Folga sobre o teto do carro do jogador (fração do tempo): o ritmo da etapa nunca pede mais que a melhor
+        /// preparação pronta do próprio carro, e ainda deixa esta folga para dar para vencer.
+        /// </summary>
+        public const float CeilingMargin = 0.02f;
+
+        private static readonly CarPrep[] CeilingPreps = { CarPrep.TurboForte, CarPrep.TurboDePista, CarPrep.Bolido };
+
+        /// <summary>
+        /// Ritmo da etapa para o carro do jogador: o da tração (<see cref="StageTime(GameDatabase, DrivetrainType, TrackData, RaceDistance, float)"/>),
+        /// mas nunca mais rápido que o teto do próprio carro (<see cref="CarCeilingTime"/>) mais a <see cref="CeilingMargin"/>.
+        /// Assim todo carro termina a carreira: o mais fraco pode ter de juntar dinheiro, mas sempre há uma preparação
+        /// que alcança a etapa. Negativo se não há como medir.
+        /// </summary>
+        public static float StageTime(GameDatabase database, CarData car, TrackData track, RaceDistance distance, float pace)
+        {
+            float stage = StageTime(database, car.Drivetrain, track, distance, pace);
+            float ceiling = CarCeilingTime(database, car, track, distance);
+            if (stage > 0f && ceiling > 0f) stage = System.Math.Max(stage, ceiling * (1f + CeilingMargin));
+            return stage;
+        }
+
+        private static readonly Dictionary<string, float> CeilingCache = new Dictionary<string, float>();
+
+        /// <summary>
+        /// O melhor tempo previsto do carro nas preparações prontas de turbo, já acertadas para a pista (como o
+        /// jogador as monta). Negativo se nenhuma completa. Guardado por carro, pista e distância.
+        /// </summary>
+        public static float CarCeilingTime(GameDatabase database, CarData car, TrackData track, RaceDistance distance)
+        {
+            string key = car.id + "|" + track.id + "|" + (int)distance;
+            float best;
+            if (CeilingCache.TryGetValue(key, out best)) return best;
+
+            best = -1f;
+            for (int i = 0; i < CeilingPreps.Length; i++)
+            {
+                float time = PredictTime(BuildPresets.Create(database, car, CeilingPreps[i], EventClass.Livre, track, distance),
+                    track, distance);
+                if (time > 0f && (best < 0f || time < best)) best = time;
+            }
+
+            CeilingCache[key] = best;
+            return best;
         }
 
         /// <summary>O tempo da conta rápida do carro do meio (mediana) da tração naquela preparação.</summary>

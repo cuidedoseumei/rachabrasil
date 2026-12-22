@@ -581,6 +581,24 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void ThePace_NeverAsksMoreThanThePlayersOwnCarCanDo()
+        {
+            // O Chevettão no bólido não acompanhava a Lenda 4 em diante: todo carro tem de terminar a carreira.
+            CarData car = Db.GetCar("chevettao_tubarao");
+            foreach (CareerEvent careerEvent in CareerEvents.Create(Db))
+            {
+                if (careerEvent.level != CareerEvents.MaxLevel) continue;
+                TrackData track = Db.GetTrack(careerEvent.trackId);
+                float ceiling = RivalMatcher.CarCeilingTime(Db, car, track, careerEvent.distance);
+                float stage = RivalMatcher.StageTime(Db, car, track, careerEvent.distance, careerEvent.pace);
+                Assert.Greater(ceiling, 0f, careerEvent.id);
+                Assert.GreaterOrEqual(stage, ceiling * (1f + RivalMatcher.CeilingMargin) - 0.001f, careerEvent.id);
+                // O carro forte segue no ritmo da tração.
+                Assert.GreaterOrEqual(stage, RivalMatcher.StageTime(Db, car.Drivetrain, track, careerEvent.distance, careerEvent.pace) - 0.001f);
+            }
+        }
+
+        [Test]
         public void EnteringAStage_ChargesEntryAndFuel_AndHasNoBet()
         {
             PlayerProfile profile = ProfileWith("uninho_bota", 3000);
