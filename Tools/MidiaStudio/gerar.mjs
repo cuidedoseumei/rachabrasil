@@ -1,6 +1,9 @@
 // Gera composições e animações a partir do kit exportado pelo MidiaStudio (C#).
 //   node Tools/MidiaStudio/gerar.mjs <pasta do kit> <pasta de saída> <pedidos.json>
-// pedidos: [{tipo:"imagem"|"video", arquivo, estilo:"A|B|C", car, rival, W, H, [cena], [em:[segundos]]}]
+// pedidos (ver docs/divulgacao/midia/README.md):
+//   {tipo:"imagem", arquivo, estilo:"A|B|C", car, [rival], [cena], W, H}       composição
+//   {tipo:"imagem", arquivo, cena, ponto, W, H}                                cenário limpo
+//   {tipo:"video", arquivo, estilo:"A|B|C", [roteiro:"largada"|"desfile"|"posto"], car, rival | carros:[...], [cena], W, H, [crf], [em:[segundos]]}
 // "em" num vídeo grava só esses instantes em PNG (para conferir sem codificar).
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');

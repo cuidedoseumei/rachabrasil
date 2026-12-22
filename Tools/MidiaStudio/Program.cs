@@ -81,6 +81,8 @@ namespace RachaBrasil.MidiaStudio
             {
                 int tel = sponsor.line2 != null ? sponsor.line2.IndexOf(" - TEL", StringComparison.Ordinal) : -1;
                 if (tel >= 0) sponsor.line2 = sponsor.line2.Substring(0, tel);
+                // "Leite Ninho" é marca de verdade.
+                if (sponsor.line2 != null) sponsor.line2 = sponsor.line2.Replace("LEITE NINHO", "LEITE EM PÓ");
             }
         }
 
