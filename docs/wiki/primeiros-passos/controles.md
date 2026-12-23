@@ -32,7 +32,7 @@ O jogo tem poucos botões, porque na puxada o acelerador vai a 100% sozinho. O q
 
 ## O tutorial
 
-O tutorial é uma corrida guiada em quatro passos, com um Fusqueta contra um Chevettão, em 201 m no Velopark. Dá para repetir pelas Opções.
+O tutorial é uma corrida guiada em quatro passos, com um Fusqueta contra um Chevettão, em 201 m no Tchê Park. Dá para repetir pelas Opções.
 
 ## Opções que ajudam no começo
 

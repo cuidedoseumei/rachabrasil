@@ -31,23 +31,24 @@ Segure o acelerador e olhe a barra de temperatura. Ela mostra três situações:
 
 | Pneu | Zona Ideal | Entra em | Sai em | Perde frio | Perde quente demais |
 |---|---|---|---|---|---|
-| Rua | 15 a 45% | 0,3 s | 1,4 s | 6% | 15% |
-| Radial fino e largo | 35 a 65% | 1,2 s | 2,6 s | 15% | 12% |
-| Drag radial | 40 a 70% | 1,7 s | 3,2 s | 18% | 12% |
-| Slick estreito | 52 a 80% | 2,4 s | 3,9 s | 28% | 10% |
-| Slick de arrancada | 55 a 82% | 2,7 s | 4,2 s | 30% | 10% |
+| Rua | 15 a 45% | 0,3 s | 1,4 s | 6% | 25% |
+| Esportivo de Rua | 22 a 52% | 0,6 s | 1,8 s | 10% | 25% |
+| Semi-Slick | 35 a 65% | 1,2 s | 2,6 s | 15% | 25% |
+| Drag Radial | 40 a 70% | 1,7 s | 3,2 s | 18% | 28% |
+| Slick de Arrancada | 55 a 82% | 2,7 s | 4,2 s | 30% | 32% |
+| Slick Pro de Parede Mole | 58 a 84% | 3,0 s | 4,6 s | 32% | 33% |
 
-As duas últimas colunas são o quanto de aderência o pneu perde no pior caso. Repare: pneu de rua quase não precisa de burnout, e o erro comum é passar do ponto. No slick é o contrário: frio, ele perde quase um terço da aderência.
+As duas últimas colunas são o quanto de aderência o pneu perde no pior caso. Repare: pneu de rua quase não precisa de burnout, e o erro comum é passar do ponto, que tira um quarto da aderência. O slick sofre dos dois lados: frio ou queimado, ele perde quase um terço.
 
 ![Tempo nos 201 m conforme o calor do pneu](../img/graficos/burnout.svg)
 
 ## Quanto isso vale
 
-No Chevettão original com pneu de rua, largar com o pneu a 100% custa 0,63 s nos 201 m.
+No Chevettão original com pneu de rua, largar com o pneu a 100% custa 1,31 s nos 201 m: de 12,81 para 14,12 s. Totalmente frio, custa 0,19 s.
 
-Num carro forte a diferença aparece dos dois lados. O Chevettão turbo forte, com radial largo, faz 8,51 s com o pneu frio, 8,15 s na zona e 8,63 s com o pneu passado.
+Num carro forte a diferença aparece dos dois lados. O Chevettão turbo forte, com Semi-Slick, faz 9,11 s com o pneu frio, 8,60 s na zona e 9,73 s com o pneu a 100%.
 
-Num carro fraco com pneu bom, a temperatura quase não muda o tempo, porque sobra aderência.
+Ou seja: na dúvida, é melhor sair um pouco frio do que passar do ponto.
 
 ## Alinhe sem demora
 

@@ -18,6 +18,7 @@ resumo: 1976, tração traseira, 60 cv, R$ 12.500. 201 m em 11,86 s.
 | Nível na carreira | 1, Estreante |
 | Motor | Boxer 1600 dupla carburação |
 | Cilindrada | 1.584 cm³, 4 cilindros |
+| Alimentação | carburador |
 | Potência | 60 cv |
 | Torque | 11,7 kgfm |
 | Corte de giro | 5.200 rpm |
@@ -35,38 +36,41 @@ resumo: 1976, tração traseira, 60 cv, R$ 12.500. 201 m em 11,86 s.
 
 Original, ele faz os 201 m em **11,86 s** a 94 km/h e os 402 m em **18,71 s** a 115 km/h. É o 43º mais rápido dos 61 carros originais e o 11º entre os 28 do seu nível. São 12,8 kg para cada cavalo.
 
+Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
+
 ## O que comprar primeiro
 
-Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark. A ordem é pelo ganho por real gasto.
+Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tchê Park, com a largada acertada antes e depois. A ordem é pelo ganho por real gasto.
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Comando 272° | R$ 1.800 | 0,44 s |
-| Turbina Pequena .42 | R$ 3.800 | 0,80 s |
+| Escape Aberto | R$ 600 | 0,13 s |
+| Comando 272° | R$ 1.800 | 0,30 s |
 | Polias Aliviadas sem Ar e sem Direção Hidráulica | R$ 1.500 | 0,18 s |
-| Escape Aberto | R$ 1.800 | 0,22 s |
+| Filtro Esportivo e Duto Frio | R$ 400 | 0,05 s |
 
-> **Atenção:** os ganhos não se somam certinho. A turbina também pede embreagem, combustível e, mais tarde, injeção: veja [Do aspirado ao turbo](../guias/aspirado-ao-turbo.md).
+> **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
-A tração traseira ganha peso no eixo de trás quando arranca. Peso bem colocado e pneu radial ajudam muito na saída. Veja [Suspensão e transferência de peso](../conceitos/suspensao.md).
+A tração traseira ganha peso no eixo de trás quando arranca. Peso bem colocado e pneu melhor ajudam muito na saída. Veja [Suspensão e transferência de peso](../conceitos/suspensao.md).
 
 ## Até onde ele vai
 
-São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark.
+São as preparações prontas da Corrida Rápida, já com o acerto automático, no Tchê Park. O câmbio, o pneu e a turbina mudam junto com a potência.
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 59 cv | 2,39 s | 11,86 s a 94 km/h | 18,71 s a 115 km/h |
-| Mexido | 78 cv | 2,24 s | 11,16 s a 100 km/h | 17,63 s a 122 km/h |
-| Aspirado forte | 162 cv | 1,75 s | 8,60 s a 130 km/h | 13,57 s a 159 km/h |
-| Turbo de rua | 125 cv | 1,84 s | 9,10 s a 122 km/h | 14,46 s a 149 km/h |
-| Turbo forte | 198 cv | 1,68 s | 7,94 s a 142 km/h | 12,55 s a 174 km/h |
-| Bólido | 522 cv | 1,21 s | 5,65 s a 195 km/h | 8,94 s a 242 km/h |
+| Original | 59 cv | 2,40 s | 11,86 s a 94 km/h | 18,71 s a 115 km/h |
+| Mexido | 67 cv | 2,32 s | 11,58 s a 96 km/h | 18,29 s a 117 km/h |
+| Aspirado forte | 112 cv | 1,93 s | 9,61 s a 115 km/h | 15,16 s a 144 km/h |
+| Turbo de rua | 116 cv | 1,88 s | 9,34 s a 119 km/h | 14,83 s a 145 km/h |
+| Turbo forte | 178 cv | 1,68 s | 8,16 s a 137 km/h | 12,93 s a 167 km/h |
+| Turbo de pista | 323 cv | 1,49 s | 6,93 s a 161 km/h | 10,88 s a 203 km/h |
+| Bólido | 355 cv | 1,34 s | 6,43 s a 170 km/h | 10,21 s a 211 km/h |
 
-Só a preparação **Mexido** já tira 0,70 s dos 201 m.
+Só a preparação **Mexido** já tira 0,28 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Opalão 4.1](opalao_4_1.md) (11,97 s), [Excelência V8](excelencia_v8.md) (11,72 s), [Espetão 1700](espetao_1700.md) (12,12 s).
+Com a mesma tração e tempo próximo: [Excelência V8](excelencia_v8.md) (11,72 s), [Dona Encrenca 4.1](dona_encrenca_4_1.md) (11,69 s), [Espetão 1700](espetao_1700.md) (12,12 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

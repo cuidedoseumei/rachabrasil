@@ -2,24 +2,29 @@
 titulo: Erros comuns de iniciante
 secao: guias
 ordem: 5
-resumo: Doze tropeços e como sair de cada um.
+resumo: Dezessete tropeços e como sair de cada um.
 ---
 
 # Erros comuns de iniciante
 
 | Erro | O que acontece | O certo |
 |---|---|---|
-| Comprar motor antes de pneu | O carro só patina | Radial primeiro |
+| Comprar motor antes de pneu | O carro só patina | Esportivo de Rua ou Semi-Slick primeiro |
 | Comprar a maior turbina | Ela não enche, e o carro fica mais lento | A turbina do tamanho do motor |
-| Pôr álcool com bicos originais | Mistura pobre e risco de quebra | Bicos e bomba antes |
+| Pôr álcool com bicos originais | Mistura pobre, menos potência e risco de quebra | Bicos e bomba antes |
+| Turbo e comando bravo num carro carburado | O carburador não dá conta e o pistão fura | Conversão para injeção antes |
+| Turbina de 60 mm sem wastegate externa | A pressão sobe sozinha e o motor detona | Wastegate junto com a turbina |
 | Montar a injeção e não acertar | Perde até 20% da força | Guardar dinheiro para o acerto |
 | Chamar o preparador cedo | Cada peça nova pede outro acerto | Ele é o último |
 | Trocar só pistões | A biela original quebra do mesmo jeito | Pistões, bielas e junta juntos |
 | Subir a pressão até o máximo | O tempo piora e o risco dispara | Parar quando o tempo para de cair |
 | Largar com giro máximo | Patina, ou quebra o câmbio | Usar o giro indicado |
-| Pular o burnout | Pneu frio: num Chevettão turbo forte são 0,36 s a mais | Aquecer até a Zona Ideal |
+| Exagerar no burnout | Pneu queimado: num Chevettão turbo forte, até 1,13 s a mais | Parar quando a barra entra na zona |
+| Pular o burnout | Pneu frio: no mesmo carro, 0,51 s a mais | Aquecer até a Zona Ideal |
 | Trocar cedo demais | O giro cai para onde não há força | Trocar quando a luz acende |
 | Aliviar um tração traseira de pneu de rua | A traseira fica leve e não acelera mais | Pneu primeiro |
+| Embreagem forte em motor fraco | Gruda de uma vez e o pneu solta | Só quando a original patinar |
+| Testar acerto na corrida | Paga inscrição, combustível e desgaste | Usar o Treino livre |
 | Gastar tudo em peças | Falta para inscrição, combustível e conserto | Guardar R$ 1.500 |
 
 ## A oficina avisa quase tudo

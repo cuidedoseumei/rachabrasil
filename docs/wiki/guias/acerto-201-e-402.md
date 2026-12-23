@@ -15,10 +15,12 @@ O mesmo carro pede acertos diferentes. Nos 201 m manda a **saída**. Nos 402 m, 
 
 | Preparação | Melhor para 201 m | Melhor para 402 m |
 |---|---|---|
-| Aspirado forte | 3,6 (9,20 s) | 4,0 (14,49 s) |
-| Turbo forte | 3,8 (8,15 s) | 3,4 (12,74 s) |
+| Aspirado forte | 4,6 (10,17 s) | 4,4 a 4,6 (16,09 s) |
+| Turbo forte | 4,0 (8,59 s) | 4,0 (13,60 s) |
 
-Não existe regra fixa de "mais longo nos 402". Num carro o melhor encurta, no outro alonga: depende de quantas trocas cabem na distância e do giro em que o motor cruza a linha. Teste sempre os dois lados.
+Neste carro, o mesmo diferencial serviu para as duas distâncias. Mas olhe quanto custa errar no turbo forte: com 3,4 em vez de 4,0, são 0,17 s a mais nos 201 m e 0,50 s nos 402 m. Com 4,2, o pneu solta e são 0,36 s nos 201 m.
+
+Não existe regra fixa de "mais longo nos 402". Depende de quantas trocas cabem na distância e do giro em que o motor cruza a linha. Teste sempre os dois lados.
 
 ## O que muda, item por item
 
@@ -32,7 +34,7 @@ Não existe regra fixa de "mais longo nos 402". Num carro o melhor encurta, no o
 
 ## Turbina: a diferença é pequena
 
-Num motor 1.8 com 1,5 bar, trocar a .42 pela .50 rende 0,08 s nos 201 m e 0,21 s nos 402 m. Quem corre mais 402 aproveita mais a turbina maior.
+Num motor 1.8 com 1,5 bar, a .42 e a .50 fazem o mesmo tempo nas duas distâncias: 7,83 e 7,84 s nos 201 m, 12,01 e 12,02 s nos 402 m. A .70 fica 0,2 s atrás em ambas. Turbina maior só compensa quando você vai usar a **pressão** que ela permite.
 
 ## Roteiro de acerto
 

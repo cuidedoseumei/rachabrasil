@@ -20,11 +20,17 @@ O menu principal tem quatro modos. Só um deles mexe no seu dinheiro.
 
 É o modo principal. Você compra o carro, instala peças, corre as etapas e paga os consertos. Dá para ter até 5 carreiras salvas ao mesmo tempo. O jogo salva sozinho. Veja [Níveis e etapas](../carreira/niveis.md).
 
+### Treino livre
+
+Dentro da carreira existe o **Treino livre**: o seu carro, sozinho, em qualquer pista e em qualquer distância que ela tenha. Não cobra inscrição nem combustível, não gasta peça e não conta como etapa.
+
+É o lugar certo para testar um acerto antes de pagar uma corrida. A tela já mostra a previsão, o risco por puxada e o seu melhor tempo, e tem atalho para a oficina e para o dinamômetro.
+
 ## Corrida Rápida
 
 Escolha o carro, a pista, a distância e uma preparação pronta. O adversário também tem carro e preparação à sua escolha, ou você pode treinar sozinho. Os 61 carros estão liberados.
 
-As preparações prontas vão do **Original** ao **Bólido**, passando por Mexido, Aspirado forte, Turbo de rua e Turbo forte. É o melhor jeito de sentir a diferença entre elas antes de gastar na carreira.
+São sete preparações prontas: **Original**, **Mexido**, **Aspirado forte**, **Turbo de rua**, **Turbo forte**, **Turbo de pista** e **Bólido**. É o melhor jeito de sentir a diferença entre elas antes de gastar na carreira.
 
 ## Dinamômetro
 

@@ -18,6 +18,7 @@ resumo: 2007, tração dianteira, 192 cv, R$ 60.000. 201 m em 10,33 s.
 | Nível na carreira | 3, Regional |
 | Motor | Cá-Vinte 2.0 i-VTEC |
 | Cilindrada | 1.998 cm³, 4 cilindros |
+| Alimentação | injeção de fábrica |
 | Potência | 192 cv |
 | Torque | 19,2 kgfm |
 | Corte de giro | 8.000 rpm |
@@ -37,36 +38,37 @@ Original, ele faz os 201 m em **10,33 s** a 117 km/h e os 402 m em **15,80 s** a
 
 ## O que comprar primeiro
 
-Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark. A ordem é pelo ganho por real gasto.
+Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tchê Park, com a largada acertada antes e depois. A ordem é pelo ganho por real gasto.
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Radial Semi-Slick Fino | R$ 4.200 | 0,78 s |
-| Comando 272° | R$ 2.700 | 0,30 s |
-| Turbina Pequena .42 | R$ 5.700 | 0,64 s |
-| Polias Aliviadas de Alumínio | R$ 1.050 | 0,07 s |
+| Semi-Slick | R$ 5.700 | 0,77 s |
+| Polias Aliviadas de Alumínio | R$ 1.050 | 0,11 s |
+| Escape Aberto | R$ 900 | 0,09 s |
+| Filtro Esportivo e Duto Frio | R$ 600 | 0,04 s |
 
-> **Atenção:** os ganhos não se somam certinho. A turbina também pede embreagem, combustível e, mais tarde, injeção: veja [Do aspirado ao turbo](../guias/aspirado-ao-turbo.md).
+> **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
 A tração dianteira perde peso na frente quando arranca, bem no eixo que puxa. Por isso o pneu costuma vir antes do motor. Veja [Tração e pneus](../conceitos/tracao-e-pneus.md).
 
 ## Até onde ele vai
 
-São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark.
+São as preparações prontas da Corrida Rápida, já com o acerto automático, no Tchê Park. O câmbio, o pneu e a turbina mudam junto com a potência.
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
 | Original | 190 cv | 2,56 s | 10,33 s a 117 km/h | 15,80 s a 146 km/h |
-| Mexido | 230 cv | 2,10 s | 9,33 s a 124 km/h | 14,56 s a 154 km/h |
-| Aspirado forte | 416 cv | 2,05 s | 8,20 s a 147 km/h | 12,53 s a 188 km/h |
-| Turbo de rua | 386 cv | 1,87 s | 7,95 s a 147 km/h | 12,22 s a 186 km/h |
-| Turbo forte | 594 cv | 2,04 s | 7,67 s a 165 km/h | 11,44 s a 212 km/h |
-| Bólido | 1.175 cv | 1,37 s | 5,44 s a 221 km/h | 8,33 s a 277 km/h |
+| Mexido | 205 cv | 2,06 s | 9,59 s a 119 km/h | 14,99 s a 148 km/h |
+| Aspirado forte | 263 cv | 2,16 s | 8,96 s a 131 km/h | 13,84 s a 164 km/h |
+| Turbo de rua | 369 cv | 1,88 s | 8,02 s a 145 km/h | 12,35 s a 184 km/h |
+| Turbo forte | 562 cv | 1,88 s | 7,50 s a 164 km/h | 11,32 s a 209 km/h |
+| Turbo de pista | 798 cv | 1,71 s | 6,80 s a 186 km/h | 10,21 s a 237 km/h |
+| Bólido | 1.010 cv | 1,38 s | 5,62 s a 211 km/h | 8,65 s a 264 km/h |
 
-Só a preparação **Mexido** já tira 1,00 s dos 201 m.
+Só a preparação **Mexido** já tira 0,74 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Ressaca Turbo](ressaca_turbo.md) (10,40 s), [Tacada Turbo](tacada_turbo.md) (10,17 s), [Pimenta Turbo](pimenta_turbo.md) (10,51 s).
+Com a mesma tração e tempo próximo: [Ressaca Turbo](ressaca_turbo.md) (10,41 s), [Pimenta Turbo](pimenta_turbo.md) (10,46 s), [Tacada Turbo](tacada_turbo.md) (10,19 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

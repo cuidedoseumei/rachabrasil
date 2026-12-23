@@ -55,6 +55,7 @@ rachabrasil/
 │  └─ Tests/EditMode/                  RachaBrasil.Tests.EditMode.asmdef
 ├─ Tools/
 │  ├─ BalanceSim/                      simulador de balanceamento no terminal
+│  ├─ RivalGarage/                     gera a garagem dos adversários (carros prontos por pista)
 │  ├─ CarStudio/                       desenha os carros em PNG para conferir contra as fotos
 │  └─ CoreTests/                       roda os testes EditMode com `dotnet test`
 └─ docs/                               ARQUITETURA.md e previa/ (capturas das telas)
@@ -247,12 +248,12 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | Chevettão Tubarão | 1974 | traseira | 1.4 Carburado | 62 | 9,8 | 870 | 8.000 | 1 |
 | Opalão 4100 | 1975 | traseira | Seis-em-linha 4100 | 135 | 28,5 | 1180 | 38.000 | 3 |
 | Mavericão V8 | 1974 | traseira | V8 302 | 142 | 32,0 | 1390 | 85.000 | 3 |
-| Dodjão V8 | 1975 | traseira | V8 318 | 165 | 36,0 | 1560 | 110.000 | 3 |
+| Dodjão Charger | 1975 | traseira | V8 318 | 165 | 36,0 | 1560 | 110.000 | 3 |
 | Golzera Quadrado AP | 1989 | dianteira | APzão 1.8 | 96 | 15,2 | 900 | 16.000 | 2 |
-| Viajeira GL | 1987 | dianteira | APzão 1.6 | 80 | 12,5 | 920 | 11.000 | 1 |
+| Voyageira GL | 1987 | dianteira | APzão 1.6 | 80 | 12,5 | 920 | 11.000 | 1 |
 | Uninho Bota | 1990 | dianteira | Sevelzinho 1.5 | 85 | 12,9 | 830 | 12.000 | 1 |
-| Cadetão GSi | 1992 | dianteira | Família Dois 2.0 | 121 | 17,6 | 1040 | 24.000 | 2 |
-| Civizão VTi | 1994 | dianteira | Vetequi 1.6 16V | 160 | 15,3 | 1070 | 55.000 | 3 |
+| Kadettão GSi | 1992 | dianteira | Família Dois 2.0 | 121 | 17,6 | 1040 | 24.000 | 2 |
+| Civiczão VTi | 1994 | dianteira | Vetequi 1.6 16V | 160 | 15,3 | 1070 | 55.000 | 3 |
 | Golzera G4 | 2006 | dianteira | APzão 1.8 Flex | 103 | 15,5 | 950 | 22.000 | 2 |
 | Lancerão Evo | 2006 | integral | Quatro-G 2.0 Turbo (turbo) | 286 | 40,0 | 1400 | 260.000 | 4 |
 | Bêeme M-Três | 2022 | traseira | Seis-em-linha 3.0 Biturbo (turbo) | 510 | 66,3 | 1730 | 620.000 | 5 |
@@ -332,16 +333,16 @@ e as regras de categoria dependem deles.
 
 | Pista | Aderência | Irregularidade | Altitude | Distâncias | Categoria | Queimar a largada |
 |-------|-----------|----------------|----------|------------|-----------|-------------------|
-| Velopark (Nova Santa Rita - RS) | 1,00 | 0,04 | 30 m | 201 e 402 | obrigatória | desclassifica |
-| Autódromo de Curitiba (AIC) (Pinhais - PR) | 0,96 | 0,08 | 900 m | 201 e 402 | obrigatória | desclassifica |
-| Interlagos (São Paulo - SP) | 0,90 | 0,12 | 760 m | 201 e 402 | obrigatória | desclassifica |
-| ECPA Piracicaba (Piracicaba - SP) | 0,84 | 0,15 | 540 m | 201 e 402 | obrigatória | desclassifica |
-| Autódromo de Londrina (Londrina - PR) | 0,82 | 0,16 | 580 m | 201 e 402 | obrigatória | desclassifica |
+| Tchê Park (Campanha gaúcha - RS) | 1,00 | 0,04 | 30 m | 201 e 402 | obrigatória | desclassifica |
+| Autódromo Gralha Azul (Serra paranaense - PR) | 0,96 | 0,08 | 900 m | 201 e 402 | obrigatória | desclassifica |
+| Autódromo da Garoa (Capital - SP) | 0,90 | 0,12 | 760 m | 201 e 402 | obrigatória | desclassifica |
+| Pista do Canavial (Interior - SP) | 0,84 | 0,15 | 540 m | 201 e 402 | obrigatória | desclassifica |
+| Autódromo Pé-Vermelho (Norte do Paraná - PR) | 0,82 | 0,16 | 580 m | 201 e 402 | obrigatória | desclassifica |
 | Reta 011 (Zona Leste - SP) | 0,62 | 0,45 | 760 m | 201 | livre | vale o acordo |
 | Aeroporto Abandonado (Interior - GO) | 0,66 | 0,35 | 800 m | 201 e 402 | livre | vale o acordo |
 
 Nas pistas No Prep a categoria é livre e queimar a largada não desclassifica: "vale o acordo da puxada".
-A Reta 011 só tem 201 m e área de escape curta. A altitude de Curitiba tira cerca de 9% de um motor
+A Reta 011 só tem 201 m e área de escape curta. A altitude do Gralha Azul tira cerca de 9% de um motor
 aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em todas.
 
 ### 4.5 Categorias (`CategoryRules`)
@@ -371,8 +372,8 @@ entrou com os números 7 e 8.
 - Turbina de bucha é a de `turboShaft` 0 ou a original de fábrica (`isFactoryMatchedTurbo`); a roletada
   e a cerâmica vão para a Turbo B. O biturbo (`turboCount` 2) só na Turbo A.
 
-- **Gaiola por tempo** nas pistas oficiais: abaixo de 11,5 s nos 402 m (7,35 s nos 201 m) pede santo
-  antônio; abaixo de 10,0 s (6,4 s) gaiola de 6 pontos; abaixo de 8,5 s (5,5 s) gaiola completa. Quem
+- **Gaiola por tempo** nas pistas oficiais: abaixo de 11,75 s nos 402 m (7,6 s nos 201 m) pede santo
+  antônio; abaixo de 10,2 s (6,6 s) gaiola de 6 pontos; abaixo de 8,7 s (5,7 s) gaiola completa. Quem
   anda abaixo do tempo sem a gaiola do nível é desclassificado (`LaneFoul.SemGaiola`); o diagnóstico
   avisa antes e os rivais saem da oficina com a gaiola que o tempo deles pede (`BuildPresets.FitRequiredCage`).
 
@@ -496,7 +497,7 @@ até 0,24 s, e baixar a pressão de largada não resolvia, porque deixava o carr
 `FindBestLaunchBoost` procura, da pressão cheia até 0,05 bar (passo de 0,1 bar), a pressão e o giro
 do two-step de cada uma com a rampa padrão; depois testa as outras rampas (0,5, 1, 2,5, 4 s e a 1ª
 inteira) e refina o giro com a puxada inteira, não só os 60 m. Só baixa a pressão ou muda a rampa se
-ganhar tempo. Leva ~0,1 s no .NET. Medido nos 201 m do Velopark (presets da Corrida Rápida e dois
+ganhar tempo. Leva ~0,1 s no .NET. Medido nos 201 m do Tchê Park (presets da Corrida Rápida e dois
 Golzera montados), tempo da largada à chegada:
 
 | Carro | Two-step padrão (65% do corte, pressão cheia) | Sem two-step | Largada acertada |
@@ -504,9 +505,9 @@ Golzera montados), tempo da largada à chegada:
 | Dodjão turbo forte | 7,84 s | 7,63 s | 7,42 s (3.750 rpm, 0,60 bar) |
 | Mavericão turbo forte | 7,85 s | 7,66 s | 7,43 s (3.500 rpm, 0,60 bar) |
 | Opalão turbo forte | 7,88 s | 7,71 s | 7,51 s (3.000 rpm, 0,30 bar) |
-| Civizão turbo forte | 8,48 s | 8,26 s | 8,06 s (8.000 rpm, 0,05 bar) |
+| Civiczão turbo forte | 8,48 s | 8,26 s | 8,06 s (8.000 rpm, 0,05 bar) |
 | Golzera turbo forte | 8,80 s | 8,56 s | 8,46 s (2.000 rpm, 0,10 bar) |
-| Cadetão turbo forte | 8,65 s | 8,41 s | 8,33 s (2.250 rpm, 0,05 bar) |
+| Kadettão turbo forte | 8,65 s | 8,41 s | 8,33 s (2.250 rpm, 0,05 bar) |
 | Fusqueta turbo de rua | 11,12 s | 11,25 s | 10,84 s (5.000 rpm, cheia) |
 | Chevettão turbo de rua | 11,07 s | 11,25 s | 10,81 s (6.250 rpm, cheia) |
 | Uninho turbo de rua | 9,69 s | 9,50 s | 9,54 s (3.250 rpm, 0,05 bar) |
@@ -566,7 +567,7 @@ avisa com `EmbreagemSemAcerto` e, quando qualquer embreagem patina fora da larga
 | Cerâmica + Platô Reforçado | 2,6× | 1,25 / 3,0 (gruda seco) | 1,5 | 500 kJ | R$ 2.800 |
 | Multidisco Deslizante | 2,5× × base + 6× × (contrapeso/60 g) × (giro/corte)² | sem pedal | pela capacidade | 300 kJ | R$ 9.500 |
 
-Medido com a largada acertada (Velopark 201 m, presets):
+Medido com a largada acertada (Tchê Park 201 m, presets):
 
 - **Turbo de rua de tração traseira:** a cerâmica ganha ou empata com a deslizante acertada (Opalão 8,51 ×
   8,52 s; Chevettão 10,27 × 10,40 s). Com a deslizante no ajuste de fábrica, ela perde (8,62 e 10,69 s).
@@ -628,15 +629,18 @@ O outro lado da aderência: pneu mais largo que o original e calibragem baixa au
 rolamento (`RollingWidthExponent`, `RollingPressureExponent`), e roda larga pesa mais
 (`WheelInertiaWidthExponent`). Carro forte troca isso por tração; carro fraco, que não patina nem com
 pneu de rua, só perde velocidade — e para ele um pneu um pouco mais cheio que o ideal rola mais solto.
-Medido nos 201 m do Velopark (`dotnet run -- grip` no BalanceSim): Fusqueta original 12,72 s com pneu
+Medido nos 201 m do Tchê Park (`dotnet run -- grip` no BalanceSim): Fusqueta original 12,72 s com pneu
 de rua, 12,79 s com radial, 12,84 s com radial largo e 12,99 s com slick; Golzera turbo de 1,8 bar
 11,39 s com pneu de rua (patinando 85% da puxada), 8,93 s com radial largo e 8,29 s com slick.
 
 ### 5.4 Cronometragem
 
-Como na pista: o relógio só dispara quando o pneu sai do feixe de Stage (rollout de 30 cm). São
-registrados reação, 60 pés, 201 m, 402 m e velocidade final. Para decidir o vencedor usa-se o tempo
-desde o verde (`finishTimeFromLaunch`), que inclui a reação.
+O relógio de cada pista dispara na largada, quando o carro sai da inércia. São registrados reação,
+60 pés, 201 m, 402 m e velocidade final, em milésimos. O vencedor sai do tempo desde o verde
+(`LaneResult.totalTime`) = reação + tempo de pista, e a diferença do veredito sai dos mesmos totais: os
+números do painel e da papeleta fecham na soma. Saves da versão 1 contavam só depois dos primeiros
+30 cm; `SaveSystem.Upgrade` converte os fantasmas e os recordes. Os tempos medidos citados neste
+documento antes dessa mudança são do relógio antigo (0,17 a 0,43 s menores).
 
 ### 5.5 Quebra
 
@@ -755,7 +759,7 @@ Referência (Golzera AP turbo, etanol, 201 m):
 | Gasolina com pressão e ponto | detonação | 44% de risco de furar pistão (1,4 bar, +4°) |
 | Metanol com injeção original | faltam bicos | de 95 para 74 cv, mistura pobre |
 | Potência demais em pneu de rua | patina nas 3 primeiras marchas | 60 pés 0,7 s piores que com slick |
-| Slick em pista sem tratamento | slick depende 100% do tratamento | 60 pés de 1,59 s (Velopark) para 1,96 s (Reta 011) |
+| Slick em pista sem tratamento | slick depende 100% do tratamento | 60 pés de 1,59 s (Tchê Park) para 1,96 s (Reta 011) |
 | Câmbio longo demais nos 201 m | não chega na faixa de potência | 0,5 s mais lento; aviso "Câmbio longo" |
 | Turbo forte em câmbio original | torque e tranco de largada | aguenta turbo leve (0,3% a 1,0 bar); 13% a 1,6 bar e 24% a 1,8 bar com slick |
 | Corte de giro acima do seguro | flutuação de válvula | risco cresce com o quadrado do excesso |
@@ -818,7 +822,7 @@ pressão, de 0 até a pressão máxima da turbina. Os valores entre pontos são 
   (0–90%, padrão 50%). Sem atraso, vai direto ao corte. No turbo pode **tirar pressão** (0–1,5 bar)
   enquanto atua (`TractionBoostCap`). Fica parado na troca de marcha e antes do **tempo de início**
   (0–2 s depois da largada). Vem desligado. Ganha pouco na pista para a qual o carro foi acertado e
-  muito numa pista mais lisa (Golzera turbo forte acertado no Velopark, na Reta 011: 9,85 → 9,29 s).
+  muito numa pista mais lisa (Golzera turbo forte acertado no Tchê Park, na Reta 011: 9,85 → 9,29 s).
 - **Shift light por marcha**: giro de troca escolhido (0 = automático, o ponto ideal calculado). O
   piloto automático e a luz do conta-giros passam a usar esse giro.
 
@@ -1160,6 +1164,16 @@ O ritmo de cada nível sobe de uma preparação para a outra, e cada faixa tem a
 | 5 · Elite | 0,53 a 0,92 (mais que o turbo forte) | Turbo B (DTB/TTB) |
 | 6 · Lenda | 0,94 a 1,14 (bólido) | Turbo A (DTA/TTA) |
 
+Os carros dos adversários saem prontos da garagem dos adversários (`RivalGarage`, tabela gerada em
+`RivalGarageData.cs` por `Tools/RivalGarage`): para cada pista e distância da carreira, cada modelo em
+cada preparação e classe já montado (peças sob medida escolhidas) e acertado, com o tempo previsto. A
+procura só escolhe pelo tempo de pista, remonta o escolhido e confere a puxada dele com a física de agora
+(`RivalMatcher.Qualifies`): o tempo que vale é o conferido, não o da tabela. Da mesma tabela saem o carro
+do teto de cada modelo (`CarCeilingTime`) e os carros do meio de cada tração (o ritmo da etapa). Sem a
+pista na tabela, ou com `RivalGarage.Enabled` desligado, a procura monta e acerta os carros na hora, aos
+pedaços (`BuildPresets.StartCreate`), que é o caminho lento. Quando gerar a tabela de novo está em
+`Tools/RivalGarage/LEIAME.md`.
+
 A classe do nível é só referência: o jogador corre a pista tratada na categoria em que o carro dele se
 enquadra, e o adversário vem nessa mesma categoria. Carro sem categoria oficial (tração integral,
 aspirado com nitrometano) corre a pista tratada pela regra livre (`CareerManager.RunsOpenRules`, com
@@ -1215,7 +1229,7 @@ trocar uma linha em `GameApp.LoadGame`.
 2. O jogador escolhe um e corre: o `GhostRun` do desafio entra em `RaceSetup.opponentGhost` e a raia do
    adversário reproduz a telemetria gravada, com a mesma reação de largada do dono.
 3. `SubmitChallengeResult` informa o resultado e `UploadGhost` publica a puxada do jogador. O serviço
-   guarda a melhor de cada pista e distância ("do verde à chegada" = reação + rolagem + pista).
+   guarda a melhor de cada pista e distância ("do verde à chegada" = reação + pista).
 4. `FetchLeaderboard` devolve o ranking da pista.
 
 Um `GhostRun` tem o dono, a pista, a distância, a categoria, o carro (IDs das peças e acerto, para
@@ -1243,12 +1257,12 @@ depois da largada. Os originais de mais potência patinam no pneu de rua.
 | Chevettão Tubarão | 3,00 | 20,12 | 111 |
 | Opalão 4100 | 3,16 | 18,11 | 132 |
 | Mavericão V8 | 3,07 | 18,17 | 131 |
-| Dodjão V8 | 3,06 | 17,99 | 133 |
+| Dodjão Charger | 3,06 | 17,99 | 133 |
 | Golzera Quadrado AP | 3,03 | 17,99 | 128 |
-| Viajeira GL | 3,08 | 18,96 | 121 |
+| Voyageira GL | 3,08 | 18,96 | 121 |
 | Uninho Bota | 3,07 | 18,38 | 126 |
-| Cadetão GSi | 2,98 | 17,46 | 136 |
-| Civizão VTi | 2,70 | 16,18 | 144 |
+| Kadettão GSi | 2,98 | 17,46 | 136 |
+| Civiczão VTi | 2,70 | 16,18 | 144 |
 | Golzera G4 | 2,96 | 17,76 | 130 |
 | Lancerão Evo | 1,88 | 13,30 | 168 |
 | Bêeme M-Três | 2,39 | 12,90 | 194 |
@@ -1256,7 +1270,7 @@ depois da largada. Os originais de mais potência patinam no pneu de rua.
 | Porschão Nove-Onze Turbo | 1,69 | 10,52 | 215 |
 | Godzilla GT-Erre | 1,76 | 11,46 | 201 |
 
-Bólido de exemplo (Velopark): Opalão traseira slick a metanol, 2,5 bar — 5,29 s nos 201 m a 219 km/h;
+Bólido de exemplo (Tchê Park): Opalão traseira slick a metanol, 2,5 bar — 5,29 s nos 201 m a 219 km/h;
 com radial largo o mesmo carro patina 89% da puxada e faz 7,22 s.
 
 ## 14. Como adicionar conteúdo
@@ -1277,6 +1291,9 @@ com radial largo o mesmo carro patina 89% da puxada e faz 7,22 s.
 - **Rebalancear:** altere `PhysicsConstants.cs` ou os assets, rode `dotnet test Tools/CoreTests` e
   `dotnet run --project Tools/BalanceSim -- scen` (física), `-- career` (economia e adversários), `-- etapas`
   (a progressão etapa a etapa) ou `-- categorias` (em que categoria cai cada preparação pronta em cada classe).
+  Depois de mexer bastante na física, nas peças ou nas preparações, confira a garagem dos adversários
+  (`dotnet run -c Release --project Tools/RivalGarage -- conferir`) e gere de novo se ela envelheceu
+  (`Tools/RivalGarage/LEIAME.md`).
 
 ### 14.1 Projeto de um carro (semelhança com o carro real)
 
@@ -1435,7 +1452,7 @@ sintetizados: sem compressão, o laço fecha sem falha também no WebGL).
 - O laço tem um número inteiro de ciclos do motor, e a rotação em que foi gerado sai do tamanho dele
   (`RecordedEngineSound.LoopRpm`); por isso o `EngineSoundModel` mistura e afina igual ao sintetizado.
 - Carro sem laços (ou com arquivo faltando) continua com o som sintetizado.
-- Hoje têm laços gerados o Fusqueta 1600, o Chevettão Tubarão, o Opalão 4100, o Mavericão V8, o Dodjão V8, o Golzera Quadrado AP, o Uninho Bota, o Cadetão GSi, o Civizão VTi (com o comando de alta do VTEC no laço de 7000 rpm) e o Lancerão Evo (escape abafado pela turbina; o assobio dela e a válvula de alívio continuam sintetizados à parte).
+- Hoje têm laços gerados o Fusqueta 1600, o Chevettão Tubarão, o Opalão 4100, o Mavericão V8, o Dodjão Charger, o Golzera Quadrado AP, o Uninho Bota, o Kadettão GSi, o Civiczão VTi (com o comando de alta do VTEC no laço de 7000 rpm) e o Lancerão Evo (escape abafado pela turbina; o assobio dela e a válvula de alívio continuam sintetizados à parte).
 
 ### 16.3 Sensação (`GameFeel`)
 

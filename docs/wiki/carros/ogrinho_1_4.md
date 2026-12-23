@@ -2,7 +2,7 @@
 titulo: Ogrinho 1.4
 secao: carros
 ordem: 145
-resumo: 1984, tração dianteira, 66 cv, R$ 9.000. 201 m em 12,61 s.
+resumo: 1984, tração dianteira, 66 cv, R$ 9.000. 201 m em 12,49 s.
 ---
 
 # Ogrinho 1.4
@@ -18,6 +18,7 @@ resumo: 1984, tração dianteira, 66 cv, R$ 9.000. 201 m em 12,61 s.
 | Nível na carreira | 1, Estreante |
 | Motor | Fiasa 1.4 Weber |
 | Cilindrada | 1.415 cm³, 4 cilindros |
+| Alimentação | carburador |
 | Potência | 66 cv |
 | Torque | 10,8 kgfm |
 | Corte de giro | 6.300 rpm |
@@ -33,40 +34,43 @@ resumo: 1984, tração dianteira, 66 cv, R$ 9.000. 201 m em 12,61 s.
 
 **Ogrinho 1.4** é um carro de 1984, da turma dos anos 80 e 90, com motor Fiasa 1.4 Weber e tração dianteira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 9.000. Você começa com R$ 14.000: comprando este, sobram R$ 5.000 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,61 s** a 95 km/h e os 402 m em **19,41 s** a 115 km/h. É o 59º mais rápido dos 61 carros originais e o 26º entre os 28 do seu nível. São 12,3 kg para cada cavalo.
+Original, ele faz os 201 m em **12,49 s** a 95 km/h e os 402 m em **19,28 s** a 115 km/h. É o 58º mais rápido dos 61 carros originais e o 25º entre os 28 do seu nível. São 12,3 kg para cada cavalo.
+
+Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
 ## O que comprar primeiro
 
-Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark. A ordem é pelo ganho por real gasto.
+Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tchê Park, com a largada acertada antes e depois. A ordem é pelo ganho por real gasto.
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Radial Semi-Slick Fino | R$ 2.800 | 0,90 s |
-| Comando 272° | R$ 1.800 | 0,32 s |
-| Turbina Pequena .42 | R$ 3.800 | 0,67 s |
-| Alívio Estágio 1 (Interior) | R$ 1.500 | 0,15 s |
+| Esportivo de Rua | R$ 1.800 | 0,56 s |
+| Alívio Estágio 1 (Interior) | R$ 1.500 | 0,14 s |
+| Molas Esportivas Rebaixadas | R$ 1.800 | 0,14 s |
+| Polias Aliviadas sem Ar e sem Direção Hidráulica | R$ 1.500 | 0,10 s |
 
-> **Atenção:** os ganhos não se somam certinho. A turbina também pede embreagem, combustível e, mais tarde, injeção: veja [Do aspirado ao turbo](../guias/aspirado-ao-turbo.md).
+> **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
 A tração dianteira perde peso na frente quando arranca, bem no eixo que puxa. Por isso o pneu costuma vir antes do motor. Veja [Tração e pneus](../conceitos/tracao-e-pneus.md).
 
 ## Até onde ele vai
 
-São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark.
+São as preparações prontas da Corrida Rápida, já com o acerto automático, no Tchê Park. O câmbio, o pneu e a turbina mudam junto com a potência.
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 65 cv | 3,07 s | 12,61 s a 95 km/h | 19,41 s a 115 km/h |
-| Mexido | 84 cv | 2,28 s | 11,02 s a 102 km/h | 17,42 s a 123 km/h |
-| Aspirado forte | 167 cv | 2,09 s | 9,04 s a 129 km/h | 14,08 s a 157 km/h |
-| Turbo de rua | 137 cv | 2,07 s | 9,34 s a 120 km/h | 14,66 s a 150 km/h |
-| Turbo forte | 242 cv | 1,98 s | 8,16 s a 144 km/h | 12,57 s a 182 km/h |
-| Bólido | 515 cv | 1,41 s | 5,98 s a 191 km/h | 9,36 s a 235 km/h |
+| Original | 65 cv | 3,03 s | 12,49 s a 95 km/h | 19,28 s a 115 km/h |
+| Mexido | 72 cv | 2,26 s | 11,38 s a 97 km/h | 18,02 s a 118 km/h |
+| Aspirado forte | 116 cv | 2,21 s | 10,00 s a 114 km/h | 15,61 s a 140 km/h |
+| Turbo de rua | 128 cv | 2,06 s | 9,68 s a 118 km/h | 15,33 s a 139 km/h |
+| Turbo forte | 190 cv | 1,97 s | 8,60 s a 136 km/h | 13,40 s a 167 km/h |
+| Turbo de pista | 313 cv | 1,79 s | 7,42 s a 158 km/h | 11,45 s a 198 km/h |
+| Bólido | 364 cv | 1,45 s | 6,58 s a 169 km/h | 10,39 s a 209 km/h |
 
-Só a preparação **Mexido** já tira 1,59 s dos 201 m.
+Só a preparação **Mexido** já tira 1,11 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Quarentona 1.3](quarentona_1_3.md) (12,58 s), [Alazão 1.6](alazao_1_6.md) (12,52 s), [Alazão 1.4](alazao_1_4.md) (12,51 s).
+Com a mesma tração e tempo próximo: [Alazão 1.4](alazao_1_4.md) (12,48 s), [Quarentona 1.3](quarentona_1_3.md) (12,50 s), [Alazão 1.6](alazao_1_6.md) (12,44 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

@@ -473,9 +473,9 @@ namespace RachaBrasil.Game
 
         private void DrawUsedCars(Rect area)
         {
-            string trackLine = usedLot.track != null ? usedLot.track.displayName + " " + usedLot.distance.ToLabel() : "";
+            string trackLine = usedLot.track != null ? " " + CareerEvents.PlaceOf(usedLot.track) + " " + usedLot.distance.ToLabel() : "";
             string band = usedLot.newSlowest > 0f
-                ? "Novos do nível " + usedLot.tier + " em " + trackLine + ": " + Num(usedLot.newFastest, 2) + " a " +
+                ? "Novos do nível " + usedLot.tier + trackLine + ": " + Num(usedLot.newFastest, 2) + " a " +
                   Num(usedLot.newSlowest, 2) + " s."
                 : "";
             int races = Career.UsedLotRacesUntilRefresh;
@@ -795,11 +795,17 @@ namespace RachaBrasil.Game
                 Ui.LabelLine(new Rect(x, rect.y + 50f, width, rect.height - 54f), unlocked ? careerEvent.description : lockReason, 12,
                     unlocked ? UiTheme.TextFaint : UiTheme.Orange, TextAnchor.UpperLeft, false);
 
+            // Prêmio, inscrição e situação: na linha encolhida (62 de altura) as três sobem e ficam mais juntas,
+            // senão a última passa da borda de baixo.
             float sx = rect.xMax - 186f;
-            Ui.Label(new Rect(sx, rect.y + 6f, 172f, 24f), Money(Career.GetPrize(careerEvent)), 18, unlocked ? UiTheme.Green : UiTheme.TextFaint,
+            bool tight = rect.height < 72f;
+            float prizeY = rect.y + (tight ? 2f : 6f);
+            float feeY = rect.y + (tight ? 24f : 30f);
+            float stateY = rect.y + (tight ? 40f : 48f);
+            Ui.Label(new Rect(sx, prizeY, 172f, 24f), Money(Career.GetPrize(careerEvent)), 18, unlocked ? UiTheme.Green : UiTheme.TextFaint,
                 TextAnchor.MiddleRight);
-            Ui.Label(new Rect(sx, rect.y + 30f, 172f, 18f), "Inscrição " + Money(careerEvent.entryFee), 12, UiTheme.TextDim, TextAnchor.MiddleRight, false);
-            Ui.Label(new Rect(sx, rect.y + 48f, 172f, 18f), wins > 0 ? "Vencida " + wins + "x" : (unlocked ? "A vencer" : "Fechada"), 12,
+            Ui.Label(new Rect(sx, feeY, 172f, 18f), "Inscrição " + Money(careerEvent.entryFee), 12, UiTheme.TextDim, TextAnchor.MiddleRight, false);
+            Ui.Label(new Rect(sx, stateY, 172f, 18f), wins > 0 ? "Vencida " + wins + "x" : (unlocked ? "A vencer" : "Fechada"), 12,
                 wins > 0 ? UiTheme.Green : UiTheme.TextFaint, TextAnchor.MiddleRight);
 
             if (Ui.Clicked(rect) && careerEvent != selected) selected = careerEvent;
@@ -823,13 +829,11 @@ namespace RachaBrasil.Game
             if (current != null)
             {
                 UiWidgets.DrawCar(Ui, new Rect(inner.x + 6f, y + 16f, 126f, 64f), current.build);
-                Ui.LabelLine(new Rect(inner.x + 142f, y + 21f, w - 148f, 24f), current.name, 17, UiTheme.Text);
-                Ui.LabelLine(new Rect(inner.x + 142f, y + 45f, w - 148f, 17f), current.car.NameWithYear + " · " + current.prep.ToLabel() + (current.worn ? " · cansado" : ""), 12,
+                Ui.LabelLine(new Rect(inner.x + 142f, y + 27f, w - 148f, 24f), current.name, 17, UiTheme.Text);
+                Ui.LabelLine(new Rect(inner.x + 142f, y + 53f, w - 148f, 17f), current.car.NameWithYear + " · " + current.prep.ToLabel() + (current.worn ? " · cansado" : ""), 12,
                     UiTheme.TextDim, TextAnchor.MiddleLeft, false);
-                Ui.LabelLine(new Rect(inner.x + 142f, y + 62f, w - 148f, 17f), "Piloto " + CareerEvents.SkillLabel(current.skill), 12,
+                Ui.LabelLine(new Rect(inner.x + 142f, y + 73f, w - 148f, 17f), "Piloto " + CareerEvents.SkillLabel(current.skill), 12,
                     UiTheme.Orange, TextAnchor.MiddleLeft, false);
-                Ui.LabelLine(new Rect(inner.x + 142f, y + 80f, w - 148f, 17f), PredictionLine(current), 12, UiTheme.TextDim,
-                    TextAnchor.MiddleLeft, false);
             }
             else
             {
@@ -906,21 +910,18 @@ namespace RachaBrasil.Game
             return rivalSearch != null ? Mathf.RoundToInt(Mathf.Clamp01(rivalSearch.Progress) * 100f) : 0;
         }
 
-        /// <summary>O ritmo da etapa e a folga do jogador, ou o aviso de que o carro dele não acompanha.</summary>
+        /// <summary>
+        /// A folga do jogador na etapa, ou o aviso de que o carro dele não acompanha o ritmo. Sem os tempos
+        /// previstos: quanto cada um anda se descobre na pista.
+        /// </summary>
         private static string PaceNote(CareerEvent careerEvent, CareerRival rival)
         {
             if (rival == null || rival.stageTime <= 0f)
-                return "Seu carro tem " + Num(careerEvent.playerEdge * 100f, 1) + "% de folga no tempo previsto nesta etapa.";
+                return "Seu carro tem " + Num(careerEvent.playerEdge * 100f, 1) + "% de folga nesta etapa.";
             if (rival.playerBelowPace)
-                return "Ritmo da etapa: " + Num(rival.stageTime, 2) + " s previstos. Seu carro não chega nele, então o adversário anda mais. Prepare o carro na oficina.";
-            return "Ritmo da etapa: " + Num(rival.stageTime, 2) + " s. Seu carro anda mais e tem " + Num(careerEvent.playerEdge * 100f, 1) +
+                return "Seu carro não acompanha o ritmo desta etapa: o adversário anda mais. Prepare o carro na oficina.";
+            return "Seu carro acompanha o ritmo da etapa e tem " + Num(careerEvent.playerEdge * 100f, 1) +
                    "% de folga: o resto é reação, largada e trocas. Correu de novo, vem outro carro.";
-        }
-
-        private static string PredictionLine(CareerRival rival)
-        {
-            if (rival.predictedTime <= 0f || rival.playerTime <= 0f) return "";
-            return "Previsto: você " + Num(rival.playerTime, 2) + " s · ele " + Num(rival.predictedTime, 2) + " s";
         }
 
         private void Enter(CareerEvent careerEvent)

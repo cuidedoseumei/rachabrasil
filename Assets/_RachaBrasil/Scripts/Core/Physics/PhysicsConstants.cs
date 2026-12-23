@@ -25,11 +25,6 @@ namespace RachaBrasil.Physics
         /// <summary>Parciais da papeleta entre os 60 pés e a chegada (as pistas daqui marcam em metros).</summary>
         public const float Distance100M = 100f;
         public const float Distance300M = 300f;
-        /// <summary>
-        /// Rollout: o cronômetro da pista só dispara quando o pneu dianteiro sai do feixe de Stage
-        /// (~30 cm depois de o carro começar a andar), como em uma pista real.
-        /// </summary>
-        public const float RolloutM = 0.30f;
         public const float Distance201M = 201.168f;
         public const float Distance402M = 402.336f;
 

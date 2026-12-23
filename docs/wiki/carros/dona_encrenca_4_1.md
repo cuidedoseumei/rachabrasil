@@ -2,7 +2,7 @@
 titulo: Dona Encrenca 4.1
 secao: carros
 ordem: 143
-resumo: 1978, tração traseira, 153 cv, R$ 50.000. 201 m em 11,34 s.
+resumo: 1978, tração traseira, 153 cv, R$ 50.000. 201 m em 11,69 s.
 ---
 
 # Dona Encrenca 4.1
@@ -18,6 +18,7 @@ resumo: 1978, tração traseira, 153 cv, R$ 50.000. 201 m em 11,34 s.
 | Nível na carreira | 3, Regional |
 | Motor | Seis-em-linha 250-S |
 | Cilindrada | 4.093 cm³, 6 cilindros |
+| Alimentação | carburador |
 | Potência | 153 cv |
 | Torque | 30,0 kgfm |
 | Corte de giro | 5.300 rpm |
@@ -33,40 +34,43 @@ resumo: 1978, tração traseira, 153 cv, R$ 50.000. 201 m em 11,34 s.
 
 **Dona Encrenca 4.1** é um carro de 1978, da turma dos clássicos, com motor Seis-em-linha 250-S e tração traseira. Na carreira ele aparece na loja no [nível 3, Regional](../carreira/niveis.md), por R$ 50.000. Cada peça custa 1,3× o preço de tabela.
 
-Original, ele faz os 201 m em **11,34 s** a 109 km/h e os 402 m em **17,12 s** a 140 km/h. É o 27º mais rápido dos 61 carros originais e o 11º entre os 12 do seu nível. São 8,1 kg para cada cavalo.
+Original, ele faz os 201 m em **11,69 s** a 107 km/h e os 402 m em **17,51 s** a 139 km/h. É o 36º mais rápido dos 61 carros originais e o 11º entre os 12 do seu nível. São 8,1 kg para cada cavalo.
+
+Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
 ## O que comprar primeiro
 
-Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark. A ordem é pelo ganho por real gasto.
+Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tchê Park, com a largada acertada antes e depois. A ordem é pelo ganho por real gasto.
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Bateria Realocada e Lastro de 50 kg | R$ 1.300 | 0,79 s |
-| Radial Semi-Slick Fino | R$ 3.640 | 1,22 s |
-| FuelTéqui FT-300 | R$ 5.590 | 0,55 s |
-| Pneus da Frente Estreitos (Skinny) | R$ 1.820 | 0,10 s |
+| Bateria Realocada e Lastro de 50 kg | R$ 1.300 | 1,15 s |
+| Esportivo de Rua | R$ 2.340 | 1,59 s |
+| Comando 296° | R$ 4.940 | 1,23 s |
+| Diferencial Autoblocante + Semieixos Reforçados | R$ 6.240 | 0,77 s |
 
 > **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
-A tração traseira ganha peso no eixo de trás quando arranca. Peso bem colocado e pneu radial ajudam muito na saída. Veja [Suspensão e transferência de peso](../conceitos/suspensao.md).
+A tração traseira ganha peso no eixo de trás quando arranca. Peso bem colocado e pneu melhor ajudam muito na saída. Veja [Suspensão e transferência de peso](../conceitos/suspensao.md).
 
 ## Até onde ele vai
 
-São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark.
+São as preparações prontas da Corrida Rápida, já com o acerto automático, no Tchê Park. O câmbio, o pneu e a turbina mudam junto com a potência.
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 151 cv | 2,90 s | 11,34 s a 109 km/h | 17,12 s a 140 km/h |
-| Mexido | 197 cv | 2,10 s | 9,49 s a 119 km/h | 14,82 s a 148 km/h |
-| Aspirado forte | 398 cv | 1,86 s | 7,67 s a 152 km/h | 11,83 s a 191 km/h |
-| Turbo de rua | 300 cv | 1,73 s | 7,91 s a 143 km/h | 12,43 s a 176 km/h |
-| Turbo forte | 597 cv | 1,72 s | 6,91 s a 176 km/h | 10,56 s a 219 km/h |
-| Bólido | 1.110 cv | 1,12 s | 5,04 s a 222 km/h | 7,93 s a 276 km/h |
+| Original | 151 cv | 2,98 s | 11,69 s a 107 km/h | 17,51 s a 139 km/h |
+| Mexido | 169 cv | 2,19 s | 9,86 s a 114 km/h | 15,42 s a 145 km/h |
+| Aspirado forte | 278 cv | 1,88 s | 8,27 s a 136 km/h | 12,94 s a 172 km/h |
+| Turbo de rua | 292 cv | 1,74 s | 7,97 s a 141 km/h | 12,54 s a 174 km/h |
+| Turbo forte | 480 cv | 1,69 s | 7,10 s a 165 km/h | 10,99 s a 203 km/h |
+| Turbo de pista | 711 cv | 1,41 s | 6,18 s a 188 km/h | 9,63 s a 234 km/h |
+| Bólido | 1.024 cv | 1,15 s | 5,18 s a 216 km/h | 8,15 s a 268 km/h |
 
-Só a preparação **Mexido** já tira 1,85 s dos 201 m.
+Só a preparação **Mexido** já tira 1,83 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Opalão Luxo 4.1](opalao_luxo_4_1.md) (11,26 s), [Suçuarana 4.1](sucuarana_4_1.md) (11,24 s), [Coronel V8](coronel_v8.md) (11,24 s).
+Com a mesma tração e tempo próximo: [Excelência V8](excelencia_v8.md) (11,72 s), [Suçuarana 4.1](sucuarana_4_1.md) (11,53 s), [Jaguatirica 1600](jaguatirica_1600.md) (11,86 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

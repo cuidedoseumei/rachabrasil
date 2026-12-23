@@ -58,8 +58,45 @@ O jogo será grátis (confirmado pelo dono). Depois do lançamento, a última li
 
 - Feed em 1080x1080. A grade do perfil hoje mostra as miniaturas em 3:4 e corta cerca de 135 px de
   cada lado do quadrado, por isso todo texto fica nos 780 px do meio.
-- Legenda curta: gancho na primeira linha, um dado real, uma pergunta no fim.
-- 5 hashtags específicas por post, sem nome de montadora.
+- Legenda curta: gancho com palavra pesquisável na primeira linha, um dado real e, no fim, uma pergunta ou um
+  "mande para quem...".
+
+## Busca e alcance
+
+**Hashtags: o máximo é 5.** Desde dezembro de 2025 o Instagram aceita até 5 por post ou Reel, contando legenda e
+comentários ([Tecnoblog](https://tecnoblog.net/noticias/instagram-limita-numero-de-hashtags-em-posts/),
+[Loggi](https://www.loggi.com/conteudos/empreendedorismo/hashtags-para-instagram/)). Há páginas antigas, inclusive da Central
+de Ajuda, que ainda falam em 30. Se o aplicativo aceitar mais na sua conta, as da reserva já estão prontas.
+
+Por isso a quantidade vem da variedade: cada peça tem 5 em uso e 5 de reserva (`fonte/busca.js`). As 5 misturam
+
+1. o universo do carro ou da pista (`#carrosantigos`, `#arrancada`), onde está a maior parte do público;
+2. o assunto exato da peça (`#motoraar`, `#seiscilindros`, `#burnout`);
+3. o jogo (`#jogodecarro`, `#jogobrasileiro`), para atrair quem instala.
+
+| Hashtag | Publicações, ordem de grandeza |
+|---|---|
+| #pixelart | 3,1 milhões |
+| #indiedev | 880 mil |
+| #carrosclassicos | 200 a 410 mil |
+| #carroantigo | 400 mil |
+| #arrancada | 160 a 230 mil |
+| #antigomobilismo | 170 mil |
+| #arrancadabrasil | 5 mil |
+
+Estimativas do best-hashtags.com, sem data clara. Das outras não achei número: conferir no próprio aplicativo antes de postar.
+`#racha` e nomes reais de carro ou montadora ficam fora, mesmo tendo muita busca.
+
+**Palavras na legenda.** O Instagram diz que a busca compara o que a pessoa digita com nome de usuário, bio, legenda,
+hashtags e lugar, e pede palavras-chave e hashtags na legenda, não nos comentários
+([como funciona a busca](https://about.instagram.com/blog/announcements/break-down-how-instagram-search-works)). Por isso
+"jogo de arrancada", "carro antigo" e "pixel art" aparecem em frases normais, e o nome exibido inclui "Jogo de arrancada".
+
+**Texto alternativo.** Serve a quem usa leitor de tela. Não achei fonte oficial dizendo que melhora a busca; vale pela acessibilidade.
+
+**O que mais pesa na distribuição:** tempo assistido, curtidas por alcance e envios por alcance, segundo o chefe do
+Instagram ([resumo do Buffer](https://buffer.com/resources/instagram-algorithms/)). Os envios contam mais para chegar a quem não segue. As
+contas e o que fazer com cada uma estão em `calendario.md`.
 
 ## Cuidados
 

@@ -27,7 +27,7 @@ O **dinamômetro** mede a força do motor sem ir para a pista. No jogo, medir n�
 
 ![Potência do Chevettão em cada preparação](../img/graficos/potencia.svg)
 
-Veja o gráfico: do original para o aspirado forte, o pico sobe de 61 para 161 cv e também muda de lugar, de 5.500 para 7.600 rpm. O motor ficou mais forte, mas precisa girar mais.
+Veja o gráfico: do original para o aspirado forte, o pico sobe de 61 para 112 cv e também muda de lugar, de 5.500 para 7.250 rpm. O motor ficou mais forte, mas precisa girar mais.
 
 ## Os outros números
 
@@ -41,8 +41,12 @@ Veja o gráfico: do original para o aspirado forte, o pico sobe de 61 para 161 c
 
 A perda até a roda depende da tração: dianteira entrega 90% da potência, traseira 88% e integral 86%.
 
+## Com nitro
+
+Se o carro tem kit de nitro, aparecem dois botões: **COM NITRO** e **SEM NITRO**. Com nitro, a tela mostra as duas curvas juntas, o giro em que o kit abre e o ganho no pico. Se faltar combustível, ela avisa: "mistura pobre no nitro: bicos no limite".
+
 ## Antes e depois
 
 Use **FIXAR COMO REFERÊNCIA** antes de mexer. A curva antiga fica na tela e a nova aparece por cima. Assim você vê se ganhou no pico, embaixo, ou se só trocou um pelo outro.
 
-> **Dica:** pico maior não garante carro mais rápido. Olhe a previsão de tempo. O Golzera Quadrado com 0,5 bar e um [mapa padrão](../injecao/mapas-de-injecao.md) recém-gerado perde potência e fica mais lento, até ser acertado.
+> **Dica:** pico maior não garante carro mais rápido. Olhe a previsão de tempo. Um Golzera Quadrado com turbina a 0,5 bar cai de 108 para 99 cv ao ganhar a injeção programável com o [mapa padrão](../injecao/mapas-de-injecao.md), e fica 0,36 s mais lento até ser acertado.

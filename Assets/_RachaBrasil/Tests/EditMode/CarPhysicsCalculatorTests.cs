@@ -48,11 +48,11 @@ namespace RachaBrasil.Tests
             float godzilla = TestGarage.Run(TestGarage.Build("godzilla_gt_erre"), null, RaceDistance.M402).elapsedTime;
             float porschao = TestGarage.Run(TestGarage.Build("porschao_nove_onze_turbo"), null, RaceDistance.M402).elapsedTime;
 
-            Assert.That(fusqueta, Is.InRange(18.5f, 21.5f), "Fusqueta 402 m");
-            Assert.That(golzera, Is.InRange(16.0f, 18.5f), "Golzera 402 m");
-            Assert.That(lancerao, Is.InRange(12.5f, 14.2f), "Lancerão 402 m");
-            Assert.That(godzilla, Is.InRange(10.6f, 12.0f), "Godzilla 402 m");
-            Assert.That(porschao, Is.InRange(9.8f, 11.0f), "Porschão 402 m");
+            Assert.That(fusqueta, Is.InRange(18.8f, 21.8f), "Fusqueta 402 m");
+            Assert.That(golzera, Is.InRange(16.3f, 18.8f), "Golzera 402 m");
+            Assert.That(lancerao, Is.InRange(12.8f, 14.5f), "Lancerão 402 m");
+            Assert.That(godzilla, Is.InRange(10.9f, 12.3f), "Godzilla 402 m");
+            Assert.That(porschao, Is.InRange(10.1f, 11.3f), "Porschão 402 m");
             Assert.Less(porschao, godzilla);
             Assert.Less(godzilla, lancerao);
             Assert.Less(lancerao, golzera);
@@ -344,8 +344,8 @@ namespace RachaBrasil.Tests
             RunResult run = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201, DriverProfile.Ideal(), RunOptions.Prediction());
             RunState st = run.state;
 
-            Assert.Greater(st.fullThrottleTime, run.timeFromLaunch * 0.85f, "Depois da largada o acelerador fica a 100%");
-            Assert.Greater(st.spinTime / run.timeFromLaunch, 0.6f, "Muita potência para pneu de rua: patina quase a puxada toda");
+            Assert.Greater(st.fullThrottleTime, run.elapsedTime * 0.85f, "Depois da largada o acelerador fica a 100%");
+            Assert.Greater(st.spinTime / run.elapsedTime, 0.6f, "Muita potência para pneu de rua: patina quase a puxada toda");
             Assert.Greater(st.limiterTime, 0.3f, "Patinando, o giro tem que disparar até o corte");
             Assert.Greater(st.tireTemp01, spec.tireOptTempMax, "Patinando, o pneu passa do ponto e esquenta demais");
         }
@@ -373,7 +373,7 @@ namespace RachaBrasil.Tests
             foreach (string tire in new[] { "pneu_rua", "pneu_radial", "pneu_radial_largo", "pneu_slick" })
             {
                 RunResult run = TestGarage.Run(TestGarage.GolzeraTurbo(1.8f, true, tire), TestGarage.Velopark, RaceDistance.M201);
-                float spin = run.state.spinTime / run.timeFromLaunch;
+                float spin = run.state.spinTime / run.elapsedTime;
                 Assert.Less(spin, lastSpin, tire + " tinha que patinar menos que o pneu anterior");
                 Assert.Less(run.elapsedTime, lastEt, tire + " tinha que ser mais rápido que o pneu anterior");
                 lastSpin = spin;

@@ -7,7 +7,7 @@ resumo: Quanto combustível em cada giro e em cada pressão.
 
 # Mapas de injeção
 
-A injeção programável abre com os módulos **FuelTéqui FT-300** (R$ 4.300) e **FT-600** (R$ 7.000). O mapa de injeção diz quanto combustível o motor recebe.
+A injeção programável abre com os módulos **FuelTéqui FT-300** (R$ 4.300) e **FT-600** (R$ 11.000). Carro carburado precisa antes da [conversão para injeção](../oficina/carburador.md). O mapa de injeção diz quanto combustível o motor recebe.
 
 ## O mapa principal
 

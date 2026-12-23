@@ -15,7 +15,7 @@ para os vídeos. **As peças prontas ainda esperam a aprovação dele: não publ
 |---|---|---|
 | `carros/` | 61 PNG, `carros.json`, `carros.csv` | Cada carro recortado, de lado, com fundo transparente |
 | `cenarios/` | 69 PNG | As 7 pistas e o posto, sem carro de corrida na frente |
-| `composicoes/` | 162 JPG | Os 54 carros liberados sobre cenário, com nome e logo, em três formatos |
+| `composicoes/` | 165 JPG | Os 55 carros liberados sobre cenário, com nome e logo, em três formatos |
 | `videos/` | 14 MP4 | 7 animações, cada uma na horizontal e na vertical, 1080p a 60 quadros por segundo |
 
 ### Carros
@@ -29,38 +29,15 @@ planilha. `comprimentoM` e `alturaM` servem para manter a proporção entre dois
 
 | Valor | Carros | Regra |
 |---|---|---|
-| `livre` | 54 | Pode usar |
+| `livre` | 55 | Pode usar |
 | `revisar` | nenhum hoje | O apelido contém por inteiro o nome de um modelo real. Não use sem o dono liberar |
-| `evitar` | 7 | O nome traz um modelo ou versão real, ou remete a esportivo ou marca de luxo estrangeira |
+| `evitar` | 6 | O desenho remete a esportivo ou marca de luxo estrangeira |
 
 O campo `motivo` explica cada caso. A lista fica em `Tools/MidiaStudio/Uso.cs`.
 
-Em 22/12/2026 o dono trocou 21 apelidos, no jogo e aqui. **O id não mudou**, então o nome do arquivo
-ainda lembra o apelido antigo: escreva nas peças sempre o `nome` da planilha, nunca o id.
-
-| Id | Nome antigo | Nome novo |
-|---|---|---|
-| `dodjao_charger` | Dodjão Charger | Dodjão V8 |
-| `voyageira_gl` | Voyageira GL | Viajeira GL |
-| `kadettao_gsi` | Kadettão GSi | Cadetão GSi |
-| `civiczao_vti` | Civiczão VTi | Civizão VTi |
-| `civiczao_si` | Civiczão Si | Civizão Si |
-| `golfao_gti` | Golfão GTI | Gofão GTI |
-| `dusterzao_4x4` | Dusterzão 4x4 | Poeirão 4x4 |
-| `upzinho_tsi` | Upzinho TSI | Tampinha TSI |
-| `virtusao_tsi` | Virtusão TSI | Virtudão TSI |
-| `corcelao_gt` | Corcelão GT | Alazão GT |
-| `corcelao_dois_gt` | Corcelão II GT | Alazão II GT |
-| `passatao_ts` | Passatão TS | Passadão TS |
-| `passatao_gts` | Passatão GTS Pointer | Passadão GTS |
-| `landauzao_v8` | Landauzão V8 | Landão V8 |
-| `ogginho_css` | Ogginho CSS | Oginho CSS |
-| `escortao_xr3` | Escortão XR3 | Escoltão XR3 |
-| `opalao_diplomata` | Opalão Diplomata SE 4.1 | Opalão Embaixador 4.1 |
-| `paratizona_gls` | Paratizona GLS 1.8 | Paratona GLS 1.8 |
-| `paratizona_gti` | Paratizona GTI 16V | Paratona GTI 16V |
-| `pointerzao_gti` | Pointerzão GTI | Ponteirão GTI |
-| `paliozinho_16v` | Paliozinho 16V | Palitinho 16V |
+Os nomes são os do catálogo do jogo, trocados em 23/12/2026 (pull request 10). **O id não mudou**, então
+o nome do arquivo ainda lembra o apelido antigo: escreva nas peças sempre o `nome` da planilha, nunca
+o id. Exemplo: `mavericao_v8.png` é o Malvadão V8.
 
 ### Cenários
 
@@ -72,7 +49,17 @@ ainda lembra o apelido antigo: escreva nas peças sempre o `nome` da planilha, n
   (espaço livre para colocar um carro) e `geral` (só na horizontal). Há carros estacionados ao fundo,
   todos `livre`.
 
-Esses ids são internos, e alguns lembram autódromos reais. Não os escreva nas peças.
+Esses ids são internos, e alguns lembram autódromos reais. Não os escreva nas peças: use os nomes do jogo.
+
+| Id | Nome no jogo |
+|---|---|
+| `velopark` | Tchê Park |
+| `curitiba_aic` | Autódromo Gralha Azul |
+| `interlagos` | Autódromo da Garoa |
+| `ecpa_piracicaba` | Pista do Canavial |
+| `londrina` | Autódromo Pé-Vermelho |
+| `reta_011` | Reta 011 |
+| `aeroporto_abandonado` | Aeroporto Abandonado |
 
 ### Composições
 
@@ -84,11 +71,11 @@ Esses ids são internos, e alguns lembram autódromos reais. Não os escreva nas
 
 | Nome | Duração | O que mostra |
 |---|---|---|
-| `largada_golzera-x-mavericao` | 8 s | Alinhamento, pinheirinho e arrancada, de dia |
+| `largada_golzera-x-malvadao` | 8 s | Alinhamento, pinheirinho e arrancada, de dia |
 | `largada_fusqueta-x-chevettao` | 8 s | O mesmo, com os dois clássicos |
-| `largada-noturna_calibrao-x-monzao` | 8 s | O mesmo, à noite |
-| `desfile_classicos` | 11,4 s | Fusqueta, Chevettão, Brasilinha, Puminha e Opalão passam pela pista |
-| `desfile_anos-80-e-90` | 11,4 s | Uninho, Monzão, Golzera, Corsinha e Calibrão passam pela pista |
+| `largada-noturna_calibrado-x-monjao` | 8 s | O mesmo, à noite |
+| `desfile_classicos` | 11,4 s | Fusqueta, Chevettão, Brasileirinha, Jaguatirica e Opalão passam pela pista |
+| `desfile_anos-80-e-90` | 11,4 s | Botinha, Monjão, Golzera, Curupira e Calibrado passam pela pista |
 | `posto_noite` | 13,4 s | Passeio pelo posto à noite |
 | `posto_fim-de-tarde` | 13,4 s | Passeio pelo posto no fim da tarde |
 
@@ -99,15 +86,15 @@ jogo; até lá, não simule telas.
 
 ## O que muda em relação ao jogo
 
-Só na divulgação, sem alterar o jogo, a ferramenta troca estes textos do cenário:
+Os textos do cenário são os do jogo. Em 23/12/2026 o dono trocou também lá os que traziam nome real:
 
-- a faixa "FUSCA É VIDA" vira "FUSQUETA É VIDA";
-- a testeira "AIC PINHAIS" vira "RACHA BRASIL";
-- os telefones das placas "Guincho Já" e "Turbão Peças" saem;
-- na placa "Açaí do Pistão", "leite Ninho", que é marca real, vira "leite em pó".
+- a faixa "FUSCA É VIDA" virou "FUSQUETA É VIDA";
+- a testeira "AIC PINHAIS" virou "GRALHA AZUL", o nome novo da pista (pull request 11);
+- os telefones das placas "Guincho Já" e "Turbão Peças" saíram;
+- na placa "Açaí do Pistão", "leite Ninho", que é marca real, virou "leite em pó".
 
-Carros marcados como `evitar` ou `revisar` também não aparecem estacionados no posto nem nas pistas
-noturnas. As saídas do `TrackStudio` ainda trazem os textos originais: para divulgação, use as daqui.
+A única diferença é quem aparece ao fundo: carros marcados como `evitar` ou `revisar` não ficam
+estacionados no posto nem nas pistas noturnas da divulgação.
 
 ## Como regenerar
 

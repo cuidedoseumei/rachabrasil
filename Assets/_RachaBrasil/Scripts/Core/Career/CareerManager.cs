@@ -398,7 +398,8 @@ namespace RachaBrasil.Career
         {
             RaceCategory category;
             int attempt;
-            string key = RivalKey(careerEvent, build, out category, out attempt);
+            float playerTime;
+            string key = RivalKey(careerEvent, build, out category, out attempt, out playerTime);
             if (key == null) return null;
             if (!refresh && cachedRival != null && cachedRivalKey == key) return cachedRival;
 
@@ -416,7 +417,8 @@ namespace RachaBrasil.Career
         {
             RaceCategory category;
             int attempt;
-            string key = RivalKey(careerEvent, build, out category, out attempt);
+            float playerTime;
+            string key = RivalKey(careerEvent, build, out category, out attempt, out playerTime);
             if (key == null) return null;
             if (cachedRival != null && cachedRivalKey == key)
             {
@@ -424,7 +426,7 @@ namespace RachaBrasil.Career
                 return ready;
             }
 
-            RivalSearch inner = RivalMatcher.StartMatch(database, careerEvent, build, category, attempt);
+            RivalSearch inner = RivalMatcher.StartMatch(database, careerEvent, build, category, attempt, playerTime);
             return new RivalSearch(search =>
             {
                 bool more = inner.Step();
@@ -439,16 +441,18 @@ namespace RachaBrasil.Career
         }
 
         /// <summary>A chave do adversário guardado (null se não há etapa, carro ou pista), com a categoria e a tentativa.</summary>
-        private string RivalKey(CareerEvent careerEvent, CarBuild build, out RaceCategory category, out int attempt)
+        private string RivalKey(CareerEvent careerEvent, CarBuild build, out RaceCategory category, out int attempt,
+            out float playerTime)
         {
             category = RaceCategory.Livre;
             attempt = 0;
+            playerTime = -1f;
             if (careerEvent == null || build == null) return null;
             TrackData track = database.GetTrack(careerEvent.trackId);
             if (track == null) return null;
 
             // O tempo previsto do carro do jogador entra na chave: mexeu no carro, o adversário é refeito.
-            float playerTime = RivalMatcher.PredictTime(build, track, careerEvent.distance);
+            playerTime = RivalMatcher.PredictTime(build, track, careerEvent.distance);
             category = ResolveCategory(careerEvent, build);
             // Cada tentativa traz outro adversário (outro carro, outra cor) no mesmo ritmo.
             EventProgress progress = Profile.GetProgress(careerEvent.id, false);

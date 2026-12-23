@@ -20,10 +20,12 @@ Sem 2-step, um motor turbo parado junta só 40% da energia que teria em carga. A
 
 | Carro | Sem 2-step | Com 2-step |
 |---|---|---|
-| Golzera Quadrado, radial, turbina .42 | 9,91 s | 9,83 s (com controle de pressão) |
+| Golzera, Semi-Slick, turbina .50 a 0,5 bar | 10,25 s | 10,39 s só com o módulo de R$ 900; 10,25 s com o de controle de pressão |
 | Chevettão aspirado | igual | igual na previsão, mais fácil de acertar |
 
-No aspirado, o piloto ideal já segura o giro certo. Para você, o ganho é a constância.
+Parece estranho, mas é assim: em turbo fraco e tração dianteira, a turbina cheia na saída faz o carro patinar mais. Só com **controle de pressão** dá para dosar. Já num carro que consegue usar a força, o giro certo vale muito: no Chevettão turbo forte, largar a 4.500 rpm em vez de 3.000 rpm tira 0,87 s dos 201 m.
+
+Para o piloto ideal, segurar o giro é fácil. Para você, o maior ganho é a constância.
 
 ## Pressão de largada
 

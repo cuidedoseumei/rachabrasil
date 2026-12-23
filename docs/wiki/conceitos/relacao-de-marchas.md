@@ -27,7 +27,7 @@ Exemplo com o Chevettão: primeira de 3,75 e diferencial de 3,90. São 14,6 volt
 
 ![Tempo nos 201 m conforme o diferencial](../img/graficos/diferencial.svg)
 
-No Chevettão turbo forte, o melhor diferencial para os 201 m é 3,8. Repare no lado direito: com 4,2 a força passa do que o pneu segura, o carro patina, e o tempo piora 0,18 s de uma vez. Ficar um pouco longo é mais seguro do que um pouco curto.
+No Chevettão turbo forte, o melhor diferencial para os 201 m é 4,0. Repare no lado direito: com 4,2 a força passa do que o pneu segura, o carro patina, e o tempo piora 0,36 s de uma vez. Ficar um pouco longo é mais seguro do que um pouco curto.
 
 ## O que precisa para mexer
 

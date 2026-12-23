@@ -18,6 +18,7 @@ resumo: 2006, tração integral, 286 cv, R$ 260.000. 201 m em 8,45 s.
 | Nível na carreira | 4, Nacional |
 | Motor | Quatro-G 2.0 Turbo |
 | Cilindrada | 1.997 cm³, 4 cilindros |
+| Alimentação | injeção de fábrica |
 | Potência | 286 cv, turbo de fábrica |
 | Torque | 40,0 kgfm |
 | Pressão de fábrica | 1,25 bar |
@@ -38,14 +39,14 @@ Original, ele faz os 201 m em **8,45 s** a 132 km/h e os 402 m em **13,25 s** a 
 
 ## O que comprar primeiro
 
-Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark. A ordem é pelo ganho por real gasto.
+Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tchê Park, com a largada acertada antes e depois. A ordem é pelo ganho por real gasto.
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Comando 272° | R$ 3.960 | 0,41 s |
-| Escape Aberto | R$ 3.960 | 0,18 s |
-| Alívio Estágio 1 (Interior) | R$ 3.300 | 0,13 s |
-| Coletor de Admissão de Alta | R$ 5.280 | 0,20 s |
+| Escape Aberto | R$ 1.320 | 0,10 s |
+| Comando 272° | R$ 3.960 | 0,22 s |
+| Filtro Esportivo e Duto Frio | R$ 880 | 0,04 s |
+| Intercooler Ar-Ar Frontal | R$ 3.960 | 0,19 s |
 
 > **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
@@ -53,21 +54,22 @@ A tração integral larga com as quatro rodas, mas não tem categoria oficial: n
 
 ## Até onde ele vai
 
-São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark.
+São as preparações prontas da Corrida Rápida, já com o acerto automático, no Tchê Park. O câmbio, o pneu e a turbina mudam junto com a potência.
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 284 cv | 1,86 s | 8,45 s a 132 km/h | 13,25 s a 168 km/h |
-| Mexido | 357 cv | 1,69 s | 7,94 s a 140 km/h | 12,46 s a 176 km/h |
-| Aspirado forte | 425 cv | 1,46 s | 7,25 s a 153 km/h | 11,47 s a 191 km/h |
-| Turbo de rua | 400 cv | 1,53 s | 7,43 s a 148 km/h | 11,73 s a 185 km/h |
-| Turbo forte | 620 cv | 1,41 s | 6,60 s a 168 km/h | 10,36 s a 211 km/h |
-| Bólido | 1.021 cv | 1,15 s | 5,35 s a 208 km/h | 8,45 s a 258 km/h |
+| Original | 284 cv | 1,85 s | 8,45 s a 132 km/h | 13,25 s a 168 km/h |
+| Mexido | 313 cv | 1,78 s | 8,23 s a 135 km/h | 12,91 s a 171 km/h |
+| Aspirado forte | 396 cv | 1,58 s | 7,45 s a 148 km/h | 11,74 s a 187 km/h |
+| Turbo de rua | 361 cv | 1,60 s | 7,68 s a 143 km/h | 12,12 s a 178 km/h |
+| Turbo forte | 522 cv | 1,58 s | 7,10 s a 161 km/h | 11,10 s a 202 km/h |
+| Turbo de pista | 693 cv | 1,38 s | 6,36 s a 175 km/h | 9,96 s a 221 km/h |
+| Bólido | 1.015 cv | 1,22 s | 5,46 s a 207 km/h | 8,56 s a 257 km/h |
 
-Só a preparação **Mexido** já tira 0,51 s dos 201 m.
+Só a preparação **Mexido** já tira 0,22 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Perua Braba](perua_braba.md) (8,51 s), [Caninana Turbo](caninana_turbo.md) (7,88 s), [Boitatá Biturbo](boitata_biturbo.md) (7,47 s).
+Com a mesma tração e tempo próximo: [Perua Braba](perua_braba.md) (8,51 s), [Caninana Turbo](caninana_turbo.md) (8,02 s), [Boitatá Biturbo](boitata_biturbo.md) (7,69 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

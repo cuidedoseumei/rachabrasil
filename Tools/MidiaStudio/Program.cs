@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Reflection;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -47,13 +46,11 @@ namespace RachaBrasil.MidiaStudio
             Directory.CreateDirectory(Path.Combine(outDir, "recortes"));
             List<CarData> cars = StarterCatalog.CreateCars();
             ExportCars(outDir, cars);
-            CleanTexts();
 
             foreach (TrackData track in StarterCatalog.CreateTracks())
             {
                 var ctx = new SceneryContext { raceDistanceM = 201f, shutdownEndM = 420f, roadStartM = -60f, roadEndM = 440f };
                 SceneryPlan plan = TrackScenery.Build(track, ctx);
-                CleanFascia(plan);
                 ExportScene(outDir, "cena_" + track.id, plan, track.displayName);
             }
 
@@ -63,42 +60,6 @@ namespace RachaBrasil.MidiaStudio
                 ExportScene(outDir, "cena_posto_" + mood.ToString().ToLowerInvariant(),
                     PostoScenery.Build(mood, parked, PostoCars[0]), "Posto Racha Brasil");
             return 0;
-        }
-
-        // ------------------------------------------------------------ textos com nome real
-
-        /// <summary>Troca, só na memória, textos do cenário que não podem ir para a divulgação.</summary>
-        private static void CleanTexts()
-        {
-            var field = typeof(TrackScenery).GetField("Banners", BindingFlags.NonPublic | BindingFlags.Static);
-            var banners = field != null ? field.GetValue(null) as string[] : null;
-            if (banners == null) throw new InvalidOperationException("TrackScenery.Banners mudou: revise CleanTexts.");
-            for (int i = 0; i < banners.Length; i++)
-                if (banners[i].Contains("FUSCA")) banners[i] = "FUSQUETA É VIDA";
-
-            // Telefone de placa pode ser de alguém de verdade: sai da divulgação.
-            foreach (SponsorArt.Sponsor sponsor in SponsorArt.Sponsors)
-            {
-                int tel = sponsor.line2 != null ? sponsor.line2.IndexOf(" - TEL", StringComparison.Ordinal) : -1;
-                if (tel >= 0) sponsor.line2 = sponsor.line2.Substring(0, tel);
-                // "Leite Ninho" é marca de verdade.
-                if (sponsor.line2 != null) sponsor.line2 = sponsor.line2.Replace("LEITE NINHO", "LEITE EM PÓ");
-            }
-        }
-
-        /// <summary>A testeira da arquibancada só leva o nome do jogo.</summary>
-        private static void CleanFascia(SceneryPlan plan)
-        {
-            foreach (SceneryStrip strip in plan.strips)
-            {
-                object closure = strip.draw.Target;
-                if (closure == null) continue;
-                foreach (FieldInfo field in closure.GetType().GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
-                {
-                    var spec = field.GetValue(closure) as StandsSpec;
-                    if (spec != null && !string.IsNullOrEmpty(spec.fasciaText)) spec.fasciaText = "RACHA BRASIL";
-                }
-            }
         }
 
         // ------------------------------------------------------------ carros

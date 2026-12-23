@@ -18,6 +18,7 @@ resumo: 2015, tração integral, 142 cv, R$ 50.000. 201 m em 10,66 s.
 | Nível na carreira | 2, Amador |
 | Motor | Efe-Quatro-Erre 2.0 Flex |
 | Cilindrada | 1.998 cm³, 4 cilindros |
+| Alimentação | injeção de fábrica |
 | Potência | 142 cv |
 | Torque | 20,9 kgfm |
 | Corte de giro | 6.200 rpm |
@@ -37,36 +38,37 @@ Original, ele faz os 201 m em **10,66 s** a 103 km/h e os 402 m em **16,83 s** a
 
 ## O que comprar primeiro
 
-Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark. A ordem é pelo ganho por real gasto.
+Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tchê Park, com a largada acertada antes e depois. A ordem é pelo ganho por real gasto.
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Comando 272° | R$ 2.160 | 0,45 s |
-| Turbina Pequena .42 | R$ 4.560 | 0,77 s |
-| Escape Aberto | R$ 2.160 | 0,19 s |
+| Escape Aberto | R$ 720 | 0,09 s |
+| Comando 272° | R$ 2.160 | 0,22 s |
 | Alívio Estágio 1 (Interior) | R$ 1.800 | 0,14 s |
+| Polias Aliviadas de Alumínio | R$ 840 | 0,06 s |
 
-> **Atenção:** os ganhos não se somam certinho. A turbina também pede embreagem, combustível e, mais tarde, injeção: veja [Do aspirado ao turbo](../guias/aspirado-ao-turbo.md).
+> **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
 A tração integral larga com as quatro rodas, mas não tem categoria oficial: nas pistas tratadas da carreira ela corre pela regra livre. Veja [Categorias e regras](../carreira/categorias.md).
 
 ## Até onde ele vai
 
-São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark.
+São as preparações prontas da Corrida Rápida, já com o acerto automático, no Tchê Park. O câmbio, o pneu e a turbina mudam junto com a potência.
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
 | Original | 141 cv | 2,18 s | 10,66 s a 103 km/h | 16,83 s a 130 km/h |
-| Mexido | 180 cv | 2,06 s | 10,14 s a 108 km/h | 15,97 s a 137 km/h |
-| Aspirado forte | 366 cv | 1,69 s | 7,98 s a 140 km/h | 12,52 s a 174 km/h |
-| Turbo de rua | 296 cv | 1,72 s | 8,31 s a 136 km/h | 13,11 s a 166 km/h |
-| Turbo forte | 437 cv | 1,61 s | 7,43 s a 153 km/h | 11,65 s a 188 km/h |
-| Bólido | 1.029 cv | 1,16 s | 5,35 s a 208 km/h | 8,45 s a 254 km/h |
+| Mexido | 155 cv | 2,13 s | 10,48 s a 105 km/h | 16,54 s a 133 km/h |
+| Aspirado forte | 237 cv | 1,83 s | 8,99 s a 122 km/h | 14,24 s a 152 km/h |
+| Turbo de rua | 275 cv | 1,74 s | 8,48 s a 132 km/h | 13,40 s a 162 km/h |
+| Turbo forte | 473 cv | 1,59 s | 7,35 s a 155 km/h | 11,50 s a 191 km/h |
+| Turbo de pista | 686 cv | 1,42 s | 6,44 s a 179 km/h | 10,08 s a 220 km/h |
+| Bólido | 823 cv | 1,21 s | 5,70 s a 192 km/h | 9,05 s a 237 km/h |
 
-Só a preparação **Mexido** já tira 0,52 s dos 201 m.
+Só a preparação **Mexido** já tira 0,19 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Perua Braba](perua_braba.md) (8,51 s), [Lobo-Guará Turbo](lobo_guara_turbo.md) (8,45 s), [Caninana Turbo](caninana_turbo.md) (7,88 s).
+Com a mesma tração e tempo próximo: [Perua Braba](perua_braba.md) (8,51 s), [Lobo-Guará Turbo](lobo_guara_turbo.md) (8,45 s), [Caninana Turbo](caninana_turbo.md) (8,02 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

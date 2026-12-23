@@ -26,14 +26,14 @@ resumo: No Prep. Aderência 0,62, 201 m.
 
 <!-- /quadro -->
 
-Racha de rua na Zona Leste de São Paulo. Asfalto comum, sujo e ondulado: é a pista com menos aderência do jogo. Só tem prova de 201 m, não cobra inscrição, não olha categoria e não desclassifica quem queima a largada. A carreira começa aqui.
+Racha de rua na Zona Leste da capital paulista. Asfalto comum, sujo e ondulado: é a pista com menos aderência do jogo. Só tem prova de 201 m, não cobra inscrição, não olha categoria e não desclassifica quem queima a largada. A carreira começa aqui.
 
-![Largada em Reta 011, na arte do jogo](../img/pistas/reta_011-largada.webp)
+![Largada: Reta 011, na arte do jogo](../img/pistas/reta_011-largada.webp)
 
 ## Como acertar o carro aqui
 
 - Potência demais vira fumaça. Largue com menos giro e, no turbo, com menos pressão.
-- Pneu radial faz uma diferença enorme: o Chevettão original cai de 14,08 para 12,80 s.
+- Pneu melhor faz uma diferença enorme: o Chevettão original cai de 13,94 para 12,76 s só com o Esportivo de Rua.
 - Suspensão de rosca e amortecedores ajudam o pneu a copiar as ondulações.
 - A área de freio é a mais curta de todas: 320 m.
 
@@ -43,12 +43,12 @@ Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (tras
 
 | Carro | Preparação | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Chevettão | Original | 3,54 s | 14,08 s | – |
-| Golzera | Original | 3,31 s | 12,57 s | – |
-| Chevettão | Mexido | 2,49 s | 12,05 s | – |
-| Golzera | Mexido | 2,41 s | 10,60 s | – |
-| Chevettão | Turbo forte | 2,16 s | 8,78 s | – |
-| Golzera | Turbo forte | 2,26 s | 8,62 s | – |
+| Chevettão | Original | 3,58 s | 13,94 s | – |
+| Golzera | Original | 3,36 s | 12,54 s | – |
+| Chevettão | Mexido | 2,55 s | 12,45 s | – |
+| Golzera | Mexido | 2,58 s | 11,06 s | – |
+| Chevettão | Turbo forte | 2,16 s | 9,21 s | – |
+| Golzera | Turbo forte | 2,21 s | 8,65 s | – |
 
 ## Na carreira
 
@@ -56,15 +56,15 @@ Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (tras
 |---|---|---|---|
 | 1, Estreante | 1. Racha da Madrugada | 201 m | R$ 400 |
 | 1, Estreante | 3. Revanche na 011 | 201 m | R$ 400 |
-| 2, Amador | 1. Racha da Madrugada | 201 m | R$ 950 |
-| 2, Amador | 3. Revanche na 011 | 201 m | R$ 950 |
-| 3, Regional | 1. Racha da Madrugada | 201 m | R$ 2.400 |
-| 3, Regional | 3. Revanche na 011 | 201 m | R$ 2.400 |
-| 4, Nacional | 1. Racha da Madrugada | 201 m | R$ 6.400 |
-| 4, Nacional | 3. Revanche na 011 | 201 m | R$ 6.400 |
-| 5, Elite | 1. Racha da Madrugada | 201 m | R$ 16.000 |
-| 5, Elite | 3. Revanche na 011 | 201 m | R$ 16.000 |
-| 6, Lenda | 1. Racha da Madrugada | 201 m | R$ 36.000 |
-| 6, Lenda | 3. Revanche na 011 | 201 m | R$ 36.000 |
+| 2, Amador | 1. Racha da Madrugada | 201 m | R$ 1.200 |
+| 2, Amador | 3. Revanche na 011 | 201 m | R$ 1.200 |
+| 3, Regional | 1. Racha da Madrugada | 201 m | R$ 2.650 |
+| 3, Regional | 3. Revanche na 011 | 201 m | R$ 2.650 |
+| 4, Nacional | 1. Racha da Madrugada | 201 m | R$ 4.200 |
+| 4, Nacional | 3. Revanche na 011 | 201 m | R$ 4.200 |
+| 5, Elite | 1. Racha da Madrugada | 201 m | R$ 7.200 |
+| 5, Elite | 3. Revanche na 011 | 201 m | R$ 7.200 |
+| 6, Lenda | 1. Racha da Madrugada | 201 m | R$ 12.000 |
+| 6, Lenda | 3. Revanche na 011 | 201 m | R$ 12.000 |
 
 Veja também: [Comparação das pistas](comparacao-pistas.md) e [Correndo em pista No Prep](../guias/no-prep.md).

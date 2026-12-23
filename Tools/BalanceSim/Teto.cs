@@ -198,7 +198,7 @@ namespace RachaBrasil.BalanceSim
                 if (what == "pressão -1 bar") { spec.targetBoostBar -= 1f; spec.launchBoostBar = Math.Min(spec.launchBoostBar, spec.targetBoostBar); }
                 float launch = spec.hasTwoStep ? spec.twoStepRpm : CarPhysicsCalculator.FindBestLaunchRpm(spec, DriverProfile.Ideal());
                 RunResult run = CarPhysicsCalculator.SimulateRun(spec, distance, DriverProfile.Ideal(), RunOptions.Prediction());
-                line += "  " + what + " " + (run.finished ? run.timeFromLaunch : -1f).ToString("F2") + " (60ft " + run.time60ft.ToString("F2") + ")";
+                line += "  " + what + " " + (run.finished ? run.elapsedTime : -1f).ToString("F2") + " (60ft " + run.time60ft.ToString("F2") + ")";
             }
             Console.WriteLine(line);
         }
@@ -207,7 +207,7 @@ namespace RachaBrasil.BalanceSim
         {
             VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, track);
             RunResult run = CarPhysicsCalculator.SimulateRun(spec, distance, DriverProfile.Ideal(), RunOptions.Prediction());
-            return run.finished ? run.timeFromLaunch : 99f;
+            return run.finished ? run.elapsedTime : 99f;
         }
 
         public static string Line(GameDatabase db, CarBuild build, TrackData track, RaceDistance distance)
@@ -218,7 +218,7 @@ namespace RachaBrasil.BalanceSim
             PartSlot weakBoost, weakTorque;
             float tol = CarPhysicsCalculator.BoostToleranceMult(build, out weakBoost);
             float cap = CarPhysicsCalculator.EngineTorqueCapacityMult(build, out weakTorque);
-            return (run.finished ? run.timeFromLaunch : -1f).ToString("F2") + "s 60ft " + run.time60ft.ToString("F2") +
+            return (run.finished ? run.elapsedTime : -1f).ToString("F2") + "s 60ft " + run.time60ft.ToString("F2") +
                    " " + run.trapSpeedKmh.ToString("F0") + "km/h " + spec.dynoPeakPowerCv.ToString("F0") + "cv " +
                    build.tune.boostBar.ToString("F2") + "bar " + build.fuel + " risco " + (risk.totalRisk * 100f).ToString("F1") +
                    "% tol " + tol.ToString("F2") + "(" + weakBoost + ") torque " + cap.ToString("F2") + "(" + weakTorque + ") " +
