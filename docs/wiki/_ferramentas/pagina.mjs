@@ -62,7 +62,9 @@ const js=o=>JSON.stringify(o).replace(/</g,'\\u003c');
 const molde=readFileSync(new URL('./pagina-molde.html',import.meta.url),'utf8');
 const tile=s=>`<a class="lona" href="#${s[0]}" style="--c:${s[2]};--t:${s[3]?'#14161a':'#fff'}"><strong>${s[1]}</strong><span>${s[4]}</span></a>`;
 const html=molde.replace('/*DADOS*/',()=>`const A=${js(arts)},SEC=${js(SEC)},CARROS=${js(carros)},NV=${js(NV)},G=${js(G)},CORES=${js(CORES)};\n${desenha.toString()}`).replace('<!--LONAS-->',()=>SEC.map(tile).join(''));
-mkdirSync(OUT,{recursive:true});writeFileSync(join(OUT,'wiki.html'),html);
+// Página completa: o molde começa no <title> e no <style>; aqui ganha cabeçalho e corpo.
+const corte=html.indexOf('</style>')+8,cabeca='<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<style>html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}</style>\n';
+mkdirSync(OUT,{recursive:true});writeFileSync(join(OUT,'index.html'),cabeca+html.slice(0,corte)+'</head><body>'+html.slice(corte)+'</body></html>');
 for(const f of imgs){mkdirSync(dirname(join(OUT,f)),{recursive:true});cpSync(join(W,f),join(OUT,f))}
 writeFileSync(join(OUT,'arquivos.json'),JSON.stringify(Object.fromEntries([...imgs].map(f=>[f,f]))));
 console.log(arts.length+' artigos, '+imgs.size+' imagens, '+(html.length/1024|0)+' KB');

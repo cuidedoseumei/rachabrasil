@@ -105,6 +105,13 @@ Guias, peças, carros e pistas do Racha Brasil, explicados para quem está come�
 
 ## Como manter
 
+A cada mudança do jogo no `main`, a wiki precisa acompanhar. `_ferramentas/em-dia-com.txt` guarda até qual commit ela está conferida.
+
+- `node docs/wiki/_ferramentas/confere.mjs` diz se o jogo mudou desde então e quais artigos reler.
+- Depois de atualizar a wiki: `node docs/wiki/_ferramentas/confere.mjs marcar`.
+
+### Refazer os números e a página
+
 Os números vêm do código do jogo. As tabelas entre `<!-- gerado:... -->` e `<!-- /gerado -->`, as fichas e os gráficos são refeitos por ferramenta: não edite à mão.
 
 1. `cd docs/wiki/_ferramentas/Extrator && dotnet build -c Release`. O programa fica em `bin/Release/net8.0/Extrator.dll`; abaixo, `X` é ele e `D` é a pasta `docs/wiki/_ferramentas/dados`.
@@ -114,9 +121,10 @@ Os números vêm do código do jogo. As tabelas entre `<!-- gerado:... -->` e `<
 5. `dotnet X fichas D 0 1` mede cada carro. É a parte lenta: dá para dividir em `fichas D k n` (k de 0 a n−1) e juntar os `fichas-k.json` em `D/fichas.json`, na ordem dos carros.
 6. `node docs/wiki/_ferramentas/gerar.mjs` refaz tabelas, fichas e gráficos.
 7. `python3 docs/wiki/_ferramentas/indice.py` refaz este índice e confere os links.
-8. `node docs/wiki/_ferramentas/pagina.mjs <pasta>` monta a página navegável.
+8. `node docs/wiki/_ferramentas/pagina.mjs <pasta>` monta a página navegável (`index.html` e imagens).
+9. `node docs/wiki/_ferramentas/testa-pagina.cjs <pasta>` abre todos os artigos em três larguras de tela.
 
-As imagens das pistas vêm do `Tools/TrackStudio` (de dia, e com `RACHA_NOITE=1` para as `-noite`), e as dos carros, do `Tools/CarStudio`.
+As imagens das pistas vêm do `Tools/TrackStudio` (de dia, e com `RACHA_NOITE=1` para as `-noite`; `imagens-pistas.py` converte e copia), e as dos carros, do `Tools/CarStudio`.
 
 Os números citados no meio do texto foram escritos à mão a partir desses dados. Quando o balanceamento mudar, confira também o texto.
 
