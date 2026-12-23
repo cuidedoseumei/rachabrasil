@@ -21,7 +21,7 @@ resumo: Dois caminhos para a potência, com custo e risco de cada um.
 
 ## No mesmo carro
 
-Chevettão Tubarão, preparações prontas, no Velopark:
+Chevettão Tubarão, preparações prontas, no Tchê Park:
 
 <!-- gerado:preparos chevettao_tubarao -->
 

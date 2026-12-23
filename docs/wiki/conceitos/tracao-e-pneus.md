@@ -15,7 +15,7 @@ Golzera Quadrado original, trocando só o pneu. Cada modelo aparece na menor e n
 
 <!-- gerado:pneus golzera_quadrado_1_8 -->
 
-| Pneu | Preço | Largura | Velopark, 201 m | Reta 011, 201 m |
+| Pneu | Preço | Largura | Tchê Park, 201 m | Reta 011, 201 m |
 |---|---|---|---|---|
 | Pneu de Rua | de fábrica | original | 11,75 s | 12,54 s |
 | Esportivo de Rua | R$ 1.800 | 185 mm | 11,06 s | 12,10 s |
@@ -33,8 +33,8 @@ Golzera Quadrado original, trocando só o pneu. Cada modelo aparece na menor e n
 
 Três lições:
 
-1. O **Esportivo de Rua**, de R$ 1.800, já tira 0,79 s no Velopark. É o maior ganho por real.
-2. O **Semi-Slick** resolve quase tudo num carro de 95 cv. No Velopark, os pneus mais caros até pioram: são mais pesados de girar e rolam com mais arrasto.
+1. O **Esportivo de Rua**, de R$ 1.800, já tira 0,79 s no Tchê Park. É o maior ganho por real.
+2. O **Semi-Slick** resolve quase tudo num carro de 95 cv. No Tchê Park, os pneus mais caros até pioram: são mais pesados de girar e rolam com mais arrasto.
 3. Na rua a ordem muda. Na Reta 011, que não tem cola, o slick ainda é o mais rápido.
 
 ## Que largura escolher
@@ -71,7 +71,7 @@ Em pista No Prep, a pressão ideal cai mais 10%. Com roda beadlock, que prende o
 
 ## Diferencial: as duas rodas ou uma só
 
-O diferencial de fábrica é **aberto**: quando uma roda patina, a outra fica com pouca força. Um **autoblocante** ou um **blocante** faz as duas puxarem juntas. No Golzera turbo forte, o autoblocante tirou 0,12 s no Velopark e 0,13 s na Reta 011. O blocante não ganhou mais nada em cima. Veja [Transmissão](../oficina/transmissao.md).
+O diferencial de fábrica é **aberto**: quando uma roda patina, a outra fica com pouca força. Um **autoblocante** ou um **blocante** faz as duas puxarem juntas. No Golzera turbo forte, o autoblocante tirou 0,12 s no Tchê Park e 0,13 s na Reta 011. O blocante não ganhou mais nada em cima. Veja [Transmissão](../oficina/transmissao.md).
 
 ## Dianteira, traseira e integral
 

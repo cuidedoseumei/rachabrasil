@@ -126,7 +126,7 @@ Os termos marcados com * são gírias comuns do meio que não aparecem como opç
 - **2-step:** corte de giro para a largada. Veja [2-step](../conceitos/two-step.md).
 
 ### V
-- **VHT:** cola passada no asfalto. É o tratamento do Velopark.
+- **VHT:** cola passada no asfalto. É o tratamento do Tchê Park.
 - **Válvula flutuando:** a válvula não fecha a tempo por causa do giro.
 
 ### W

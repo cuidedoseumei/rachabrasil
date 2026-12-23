@@ -1,19 +1,19 @@
 ---
-titulo: Velopark
+titulo: Tchê Park
 secao: pistas
 ordem: 10
 resumo: Tratado, máximo. Aderência 1,00, 201 e 402 m.
 ---
 
-# Velopark
+# Tchê Park
 
 <!-- quadro: Dados da pista -->
 
-![Vista da pista Velopark no jogo](../img/pistas/velopark-aberto.webp)
+![Vista da pista Tchê Park no jogo](../img/pistas/tche_park-aberto.webp)
 
 | | |
 |---|---|
-| Local | Nova Santa Rita - RS |
+| Local | Campanha gaúcha - RS |
 | Piso | Tratado, máximo |
 | Aderência | 1,00 |
 | Irregularidade | 4% |
@@ -26,11 +26,11 @@ resumo: Tratado, máximo. Aderência 1,00, 201 e 402 m.
 
 <!-- /quadro -->
 
-O Velopark é a referência do jogo: o piso mais grudento, o mais liso e quase ao nível do mar. É aqui que os carros fazem os seus melhores tempos, e é por isso que a wiki usa esta pista em quase todas as comparações. O torneio [Apocalipse](../carreira/eventos-especiais.md) também corre aqui.
+O Tchê Park é a referência do jogo: o piso mais grudento, o mais liso e quase ao nível do mar. É aqui que os carros fazem os seus melhores tempos, e é por isso que a wiki usa esta pista em quase todas as comparações. O torneio [Apocalipse](../carreira/eventos-especiais.md) também corre aqui.
 
-![Largada em Velopark, na arte do jogo](../img/pistas/velopark-largada.webp)
+![Largada: Tchê Park, na arte do jogo](../img/pistas/tche_park-largada.webp)
 
-![Velopark à noite, com os postes acesos](../img/pistas/velopark-noite.webp)
+![Tchê Park à noite, com os postes acesos](../img/pistas/tche_park-noite.webp)
 
 ## Como acertar o carro aqui
 
@@ -56,10 +56,10 @@ Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (tras
 
 | Nível | Etapa | Distância | Prêmio |
 |---|---|---|---|
-| 3, Regional | 7. Semifinal em Velopark | 201 m | R$ 4.400 |
-| 4, Nacional | 7. Semifinal em Velopark | 201 m | R$ 7.000 |
-| 4, Nacional | 8. Final Nacional em Velopark | 402 m | R$ 14.000 |
-| 5, Elite | 5. Abertura em Velopark | 201 m | R$ 12.000 |
-| 6, Lenda | 6. Rodada em Velopark | 201 m | R$ 20.000 |
+| 3, Regional | 7. Semifinal no Tchê Park | 201 m | R$ 4.400 |
+| 4, Nacional | 7. Semifinal no Tchê Park | 201 m | R$ 7.000 |
+| 4, Nacional | 8. Final Nacional no Tchê Park | 402 m | R$ 14.000 |
+| 5, Elite | 5. Abertura no Tchê Park | 201 m | R$ 12.000 |
+| 6, Lenda | 6. Rodada no Tchê Park | 201 m | R$ 20.000 |
 
 Veja também: [Comparação das pistas](comparacao-pistas.md) e [Categorias e regras](../carreira/categorias.md).

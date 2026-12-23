@@ -11,7 +11,7 @@ São dois eventos que ficam fora dos níveis. Não liberam carro nem etapa. **Va
 
 ## Apocalipse
 
-Mata-mata de **16 pilotos** no [Velopark](../pistas/velopark.md), 201 m, qualquer tração. A categoria é aberta: vale tudo, inclusive nitro e slick.
+Mata-mata de **16 pilotos** no [Tchê Park](../pistas/tche_park.md), 201 m, qualquer tração. A categoria é aberta: vale tudo, inclusive nitro e slick.
 
 1. Uma puxada de classificação monta a chave: o 1º pega o 16º.
 2. Perdeu, saiu. Quem chega ao título faz cinco puxadas.

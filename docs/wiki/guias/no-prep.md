@@ -11,7 +11,7 @@ resumo: Rua e aeroporto: como andar onde o asfalto não ajuda.
 
 ## O que muda
 
-| | Velopark | Reta 011 |
+| | Tchê Park | Reta 011 |
 |---|---|---|
 | Aderência | 1,00 | 0,62 |
 | Irregularidade | 4% | 45% |
@@ -19,7 +19,7 @@ resumo: Rua e aeroporto: como andar onde o asfalto não ajuda.
 | Categorias e vistoria | Sim | Não |
 | Inscrição | Paga | De graça |
 
-O mesmo Golzera original faz 11,75 s no Velopark e 12,54 s na Reta 011.
+O mesmo Golzera original faz 11,75 s no Tchê Park e 12,54 s na Reta 011.
 
 ## Pneu primeiro
 

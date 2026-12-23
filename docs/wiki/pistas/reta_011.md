@@ -26,9 +26,9 @@ resumo: No Prep. Aderência 0,62, 201 m.
 
 <!-- /quadro -->
 
-Racha de rua na Zona Leste de São Paulo. Asfalto comum, sujo e ondulado: é a pista com menos aderência do jogo. Só tem prova de 201 m, não cobra inscrição, não olha categoria e não desclassifica quem queima a largada. A carreira começa aqui.
+Racha de rua na Zona Leste da capital paulista. Asfalto comum, sujo e ondulado: é a pista com menos aderência do jogo. Só tem prova de 201 m, não cobra inscrição, não olha categoria e não desclassifica quem queima a largada. A carreira começa aqui.
 
-![Largada em Reta 011, na arte do jogo](../img/pistas/reta_011-largada.webp)
+![Largada: Reta 011, na arte do jogo](../img/pistas/reta_011-largada.webp)
 
 ## Como acertar o carro aqui
 

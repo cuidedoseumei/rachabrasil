@@ -1,19 +1,19 @@
 ---
-titulo: Autódromo de Londrina
+titulo: Autódromo Pé-Vermelho
 secao: pistas
 ordem: 14
 resumo: Tratado, médio. Aderência 0,82, 201 e 402 m.
 ---
 
-# Autódromo de Londrina
+# Autódromo Pé-Vermelho
 
 <!-- quadro: Dados da pista -->
 
-![Vista da pista Autódromo de Londrina no jogo](../img/pistas/londrina-aberto.webp)
+![Vista da pista Autódromo Pé-Vermelho no jogo](../img/pistas/pe_vermelho-aberto.webp)
 
 | | |
 |---|---|
-| Local | Londrina - PR |
+| Local | Norte do Paraná - PR |
 | Piso | Tratado, médio |
 | Aderência | 0,82 |
 | Irregularidade | 16% |
@@ -26,17 +26,17 @@ resumo: Tratado, médio. Aderência 0,82, 201 e 402 m.
 
 <!-- /quadro -->
 
-A pista oficial com menos aderência e mais ondulação. É parecida com Piracicaba, só que um pouco mais exigente. Aparece em três níveis da carreira.
+A pista oficial com menos aderência e mais ondulação. É parecida com o Canavial, só que um pouco mais exigente. Aparece em três níveis da carreira.
 
-![Largada em Autódromo de Londrina, na arte do jogo](../img/pistas/londrina-largada.webp)
+![Largada: Autódromo Pé-Vermelho, na arte do jogo](../img/pistas/pe_vermelho-largada.webp)
 
-![Autódromo de Londrina à noite, com os postes acesos](../img/pistas/londrina-noite.webp)
+![Autódromo Pé-Vermelho à noite, com os postes acesos](../img/pistas/pe_vermelho-noite.webp)
 
 ## Como acertar o carro aqui
 
 - Trate como um meio-termo entre pista tratada e No Prep.
 - Suspensão que copia bem o piso segura o tempo.
-- Se o carro foi acertado no Velopark, refaça a largada para esta pista.
+- Se o carro foi acertado no Tchê Park, refaça a largada para esta pista.
 
 ## Tempos de referência
 
@@ -55,8 +55,8 @@ Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (tras
 
 | Nível | Etapa | Distância | Prêmio |
 |---|---|---|---|
-| 1, Estreante | 6. Rodada em Londrina | 201 m | R$ 350 |
-| 2, Amador | 5. Abertura em Londrina | 201 m | R$ 1.000 |
-| 4, Nacional | 6. Rodada em Londrina | 201 m | R$ 3.500 |
+| 1, Estreante | 6. Rodada no Pé-Vermelho | 201 m | R$ 350 |
+| 2, Amador | 5. Abertura no Pé-Vermelho | 201 m | R$ 1.000 |
+| 4, Nacional | 6. Rodada no Pé-Vermelho | 201 m | R$ 3.500 |
 
 Veja também: [Comparação das pistas](comparacao-pistas.md) e [Categorias e regras](../carreira/categorias.md).

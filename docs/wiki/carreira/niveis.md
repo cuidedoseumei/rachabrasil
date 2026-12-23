@@ -18,7 +18,7 @@ A carreira tem **6 níveis**. Cada nível tem **8 etapas**, que abrem em ordem. 
 | 5. Elite | R$ 7.200 a R$ 18.000 | Profissionais | Turbo de pista |
 | 6. Lenda | R$ 10.000 a R$ 34.000 | Lendas da reta | Bólido |
 
-A última prova do jogo é a **Rei da Reta**, em Curitiba, nos 402 m, valendo R$ 34.000.
+A última prova do jogo é a **Rei da Reta**, no Gralha Azul, nos 402 m, valendo R$ 34.000.
 
 ## O desenho de cada nível
 
@@ -48,10 +48,10 @@ As colunas de ritmo abaixo são o tempo do rival mais lento possível, já com p
 | 2. Pista de Pouso | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 201 m | grátis | R$ 600 | novato | 13,70 / 14,87 s |
 | 3. Revanche na 011 | [Reta 011](../pistas/reta_011.md) | 201 m | grátis | R$ 400 | novato | 13,56 / 14,78 s |
 | 4. 402 no Escuro | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 402 m | grátis | R$ 900 | novato | 20,38 / 21,94 s |
-| 5. Abertura em Piracicaba | [ECPA Piracicaba](../pistas/ecpa_piracicaba.md) | 201 m | R$ 50 | R$ 350 | novato | 12,85 / 13,40 s |
-| 6. Rodada em Londrina | [Autódromo de Londrina](../pistas/londrina.md) | 201 m | R$ 50 | R$ 350 | de fim de semana | 12,63 / 13,20 s |
-| 7. Semifinal em Interlagos | [Interlagos](../pistas/interlagos.md) | 201 m | R$ 100 | R$ 500 | de fim de semana | 12,21 / 12,90 s |
-| 8. Final Estreante em Piracicaba | [ECPA Piracicaba](../pistas/ecpa_piracicaba.md) | 402 m | R$ 50 | R$ 650 | de fim de semana | 18,78 / 19,39 s |
+| 5. Abertura no Canavial | [Pista do Canavial](../pistas/canavial.md) | 201 m | R$ 50 | R$ 350 | novato | 12,85 / 13,40 s |
+| 6. Rodada no Pé-Vermelho | [Autódromo Pé-Vermelho](../pistas/pe_vermelho.md) | 201 m | R$ 50 | R$ 350 | de fim de semana | 12,63 / 13,20 s |
+| 7. Semifinal na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 201 m | R$ 100 | R$ 500 | de fim de semana | 12,21 / 12,90 s |
+| 8. Final Estreante no Canavial | [Pista do Canavial](../pistas/canavial.md) | 402 m | R$ 50 | R$ 650 | de fim de semana | 18,78 / 19,39 s |
 
 <!-- /gerado -->
 ### Amador
@@ -63,10 +63,10 @@ As colunas de ritmo abaixo são o tempo do rival mais lento possível, já com p
 | 2. Pista de Pouso | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 201 m | grátis | R$ 1.800 | de fim de semana | 12,29 / 13,10 s |
 | 3. Revanche na 011 | [Reta 011](../pistas/reta_011.md) | 201 m | grátis | R$ 1.200 | de fim de semana | 12,30 / 13,15 s |
 | 4. 402 no Escuro | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 402 m | grátis | R$ 2.700 | de fim de semana | 18,25 / 19,36 s |
-| 5. Abertura em Londrina | [Autódromo de Londrina](../pistas/londrina.md) | 201 m | R$ 200 | R$ 1.000 | de fim de semana | 11,48 / 11,87 s |
-| 6. Rodada em Interlagos | [Interlagos](../pistas/interlagos.md) | 201 m | R$ 300 | R$ 1.500 | de fim de semana | 11,10 / 11,67 s |
-| 7. Semifinal em Curitiba | [Autódromo de Curitiba (AIC)](../pistas/curitiba_aic.md) | 201 m | R$ 350 | R$ 1.700 | experiente | 10,91 / 11,57 s |
-| 8. Final Amador em Curitiba | [Autódromo de Curitiba (AIC)](../pistas/curitiba_aic.md) | 402 m | R$ 350 | R$ 3.400 | experiente | 16,60 / 17,45 s |
+| 5. Abertura no Pé-Vermelho | [Autódromo Pé-Vermelho](../pistas/pe_vermelho.md) | 201 m | R$ 200 | R$ 1.000 | de fim de semana | 11,48 / 11,87 s |
+| 6. Rodada na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 201 m | R$ 300 | R$ 1.500 | de fim de semana | 11,10 / 11,67 s |
+| 7. Semifinal no Gralha Azul | [Autódromo Gralha Azul](../pistas/gralha_azul.md) | 201 m | R$ 350 | R$ 1.700 | experiente | 10,91 / 11,57 s |
+| 8. Final Amador no Gralha Azul | [Autódromo Gralha Azul](../pistas/gralha_azul.md) | 402 m | R$ 350 | R$ 3.400 | experiente | 16,60 / 17,45 s |
 
 <!-- /gerado -->
 ### Regional
@@ -78,10 +78,10 @@ As colunas de ritmo abaixo são o tempo do rival mais lento possível, já com p
 | 2. Pista de Pouso | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 201 m | grátis | R$ 3.950 | experiente | 11,40 / 11,98 s |
 | 3. Revanche na 011 | [Reta 011](../pistas/reta_011.md) | 201 m | grátis | R$ 2.650 | experiente | 11,48 / 12,11 s |
 | 4. 402 no Escuro | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 402 m | grátis | R$ 5.950 | experiente | 16,87 / 17,71 s |
-| 5. Abertura em Interlagos | [Interlagos](../pistas/interlagos.md) | 201 m | R$ 650 | R$ 3.300 | experiente | 10,34 / 10,82 s |
-| 6. Rodada em Piracicaba | [ECPA Piracicaba](../pistas/ecpa_piracicaba.md) | 201 m | R$ 450 | R$ 2.200 | experiente | 10,44 / 10,68 s |
-| 7. Semifinal em Velopark | [Velopark](../pistas/velopark.md) | 201 m | R$ 900 | R$ 4.400 | experiente | 10,01 / 10,32 s |
-| 8. Final Regional em Interlagos | [Interlagos](../pistas/interlagos.md) | 402 m | R$ 650 | R$ 6.600 | competidor | 15,42 / 16,18 s |
+| 5. Abertura na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 201 m | R$ 650 | R$ 3.300 | experiente | 10,34 / 10,82 s |
+| 6. Rodada no Canavial | [Pista do Canavial](../pistas/canavial.md) | 201 m | R$ 450 | R$ 2.200 | experiente | 10,44 / 10,68 s |
+| 7. Semifinal no Tchê Park | [Tchê Park](../pistas/tche_park.md) | 201 m | R$ 900 | R$ 4.400 | experiente | 10,01 / 10,32 s |
+| 8. Final Regional na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 402 m | R$ 650 | R$ 6.600 | competidor | 15,42 / 16,18 s |
 
 <!-- /gerado -->
 ### Nacional
@@ -93,10 +93,10 @@ As colunas de ritmo abaixo são o tempo do rival mais lento possível, já com p
 | 2. Pista de Pouso | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 201 m | grátis | R$ 6.300 | experiente | 10,54 / 10,94 s |
 | 3. Revanche na 011 | [Reta 011](../pistas/reta_011.md) | 201 m | grátis | R$ 4.200 | competidor | 10,60 / 10,99 s |
 | 4. 402 no Escuro | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 402 m | grátis | R$ 9.450 | competidor | 15,20 / 15,75 s |
-| 5. Abertura em Curitiba | [Autódromo de Curitiba (AIC)](../pistas/curitiba_aic.md) | 201 m | R$ 1.200 | R$ 5.950 | competidor | 9,05 / 9,58 s |
-| 6. Rodada em Londrina | [Autódromo de Londrina](../pistas/londrina.md) | 201 m | R$ 700 | R$ 3.500 | competidor | 9,21 / 9,31 s |
-| 7. Semifinal em Velopark | [Velopark](../pistas/velopark.md) | 201 m | R$ 1.400 | R$ 7.000 | competidor | 8,62 / 8,94 s |
-| 8. Final Nacional em Velopark | [Velopark](../pistas/velopark.md) | 402 m | R$ 1.400 | R$ 14.000 | competidor | 13,10 / 14,06 s |
+| 5. Abertura no Gralha Azul | [Autódromo Gralha Azul](../pistas/gralha_azul.md) | 201 m | R$ 1.200 | R$ 5.950 | competidor | 9,05 / 9,58 s |
+| 6. Rodada no Pé-Vermelho | [Autódromo Pé-Vermelho](../pistas/pe_vermelho.md) | 201 m | R$ 700 | R$ 3.500 | competidor | 9,21 / 9,31 s |
+| 7. Semifinal no Tchê Park | [Tchê Park](../pistas/tche_park.md) | 201 m | R$ 1.400 | R$ 7.000 | competidor | 8,62 / 8,94 s |
+| 8. Final Nacional no Tchê Park | [Tchê Park](../pistas/tche_park.md) | 402 m | R$ 1.400 | R$ 14.000 | competidor | 13,10 / 14,06 s |
 
 <!-- /gerado -->
 ### Elite
@@ -108,10 +108,10 @@ As colunas de ritmo abaixo são o tempo do rival mais lento possível, já com p
 | 2. Pista de Pouso | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 201 m | grátis | R$ 10.800 | competidor | 9,16 / 9,28 s |
 | 3. Revanche na 011 | [Reta 011](../pistas/reta_011.md) | 201 m | grátis | R$ 7.200 | profissional | 9,24 / 9,33 s |
 | 4. 402 no Escuro | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 402 m | grátis | R$ 16.200 | profissional | 12,85 / 13,02 s |
-| 5. Abertura em Velopark | [Velopark](../pistas/velopark.md) | 201 m | R$ 2.400 | R$ 12.000 | profissional | 7,36 / 7,70 s |
-| 6. Rodada em Interlagos | [Interlagos](../pistas/interlagos.md) | 201 m | R$ 1.800 | R$ 9.000 | profissional | 7,32 / 7,53 s |
-| 7. Semifinal em Curitiba | [Autódromo de Curitiba (AIC)](../pistas/curitiba_aic.md) | 201 m | R$ 2.100 | R$ 10.200 | profissional | 7,00 / 7,39 s |
-| 8. Final Elite em Interlagos | [Interlagos](../pistas/interlagos.md) | 402 m | R$ 1.800 | R$ 18.000 | profissional | 10,67 / 11,17 s |
+| 5. Abertura no Tchê Park | [Tchê Park](../pistas/tche_park.md) | 201 m | R$ 2.400 | R$ 12.000 | profissional | 7,36 / 7,70 s |
+| 6. Rodada na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 201 m | R$ 1.800 | R$ 9.000 | profissional | 7,32 / 7,53 s |
+| 7. Semifinal no Gralha Azul | [Autódromo Gralha Azul](../pistas/gralha_azul.md) | 201 m | R$ 2.100 | R$ 10.200 | profissional | 7,00 / 7,39 s |
+| 8. Final Elite na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 402 m | R$ 1.800 | R$ 18.000 | profissional | 10,67 / 11,17 s |
 
 <!-- /gerado -->
 ### Lenda
@@ -123,10 +123,10 @@ As colunas de ritmo abaixo são o tempo do rival mais lento possível, já com p
 | 2. Pista de Pouso | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 201 m | grátis | R$ 18.000 | profissional | 7,76 / 7,64 s |
 | 3. Revanche na 011 | [Reta 011](../pistas/reta_011.md) | 201 m | grátis | R$ 12.000 | profissional | 8,01 / 7,86 s |
 | 4. 402 no Escuro | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 402 m | grátis | R$ 27.000 | lenda da reta | 11,01 / 10,93 s |
-| 5. Abertura em Piracicaba | [ECPA Piracicaba](../pistas/ecpa_piracicaba.md) | 201 m | R$ 2.000 | R$ 10.000 | lenda da reta | 6,63 / 6,51 s |
-| 6. Rodada em Velopark | [Velopark](../pistas/velopark.md) | 201 m | R$ 4.000 | R$ 20.000 | lenda da reta | 6,17 / 6,50 s |
-| 7. Semifinal em Interlagos | [Interlagos](../pistas/interlagos.md) | 201 m | R$ 3.000 | R$ 15.000 | lenda da reta | 6,27 / 6,38 s |
-| 8. Rei da Reta | [Autódromo de Curitiba (AIC)](../pistas/curitiba_aic.md) | 402 m | R$ 3.500 | R$ 34.000 | lenda da reta | 9,43 / 10,21 s |
+| 5. Abertura no Canavial | [Pista do Canavial](../pistas/canavial.md) | 201 m | R$ 2.000 | R$ 10.000 | lenda da reta | 6,63 / 6,51 s |
+| 6. Rodada no Tchê Park | [Tchê Park](../pistas/tche_park.md) | 201 m | R$ 4.000 | R$ 20.000 | lenda da reta | 6,17 / 6,50 s |
+| 7. Semifinal na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 201 m | R$ 3.000 | R$ 15.000 | lenda da reta | 6,27 / 6,38 s |
+| 8. Rei da Reta | [Autódromo Gralha Azul](../pistas/gralha_azul.md) | 402 m | R$ 3.500 | R$ 34.000 | lenda da reta | 9,43 / 10,21 s |
 
 <!-- /gerado -->
 

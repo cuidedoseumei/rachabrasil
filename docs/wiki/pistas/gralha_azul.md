@@ -1,19 +1,19 @@
 ---
-titulo: Autódromo de Curitiba (AIC)
+titulo: Autódromo Gralha Azul
 secao: pistas
 ordem: 11
 resumo: Tratado, alto. Aderência 0,96, 201 e 402 m.
 ---
 
-# Autódromo de Curitiba (AIC)
+# Autódromo Gralha Azul
 
 <!-- quadro: Dados da pista -->
 
-![Vista da pista Autódromo de Curitiba (AIC) no jogo](../img/pistas/curitiba_aic-aberto.webp)
+![Vista da pista Autódromo Gralha Azul no jogo](../img/pistas/gralha_azul-aberto.webp)
 
 | | |
 |---|---|
-| Local | Pinhais - PR |
+| Local | Serra paranaense - PR |
 | Piso | Tratado, alto |
 | Aderência | 0,96 |
 | Irregularidade | 8% |
@@ -26,17 +26,17 @@ resumo: Tratado, alto. Aderência 0,96, 201 e 402 m.
 
 <!-- /quadro -->
 
-Piso tratado e muito bom, só um pouco abaixo do Velopark. A diferença está no ar: a 900 m de altitude ele é mais rarefeito, e motor aspirado perde potência. O frio de 19 °C compensa um pouco. Recebe a última etapa da carreira, a Rei da Reta.
+Piso tratado e muito bom, só um pouco abaixo do Tchê Park. A diferença está no ar: a 900 m de altitude ele é mais rarefeito, e motor aspirado perde potência. O frio de 19 °C compensa um pouco. Recebe a última etapa da carreira, a Rei da Reta.
 
-![Largada em Autódromo de Curitiba (AIC), na arte do jogo](../img/pistas/curitiba_aic-largada.webp)
+![Largada: Autódromo Gralha Azul, na arte do jogo](../img/pistas/gralha_azul-largada.webp)
 
-![Autódromo de Curitiba (AIC) à noite, com os postes acesos](../img/pistas/curitiba_aic-noite.webp)
+![Autódromo Gralha Azul à noite, com os postes acesos](../img/pistas/gralha_azul-noite.webp)
 
 ## Como acertar o carro aqui
 
-- Carro aspirado perde alguns cavalos aqui: não estranhe se o tempo subir em relação ao Velopark.
+- Carro aspirado perde alguns cavalos aqui: não estranhe se o tempo subir em relação ao Tchê Park.
 - O turbo sofre menos com a altitude, porque a pressão extra repõe o ar.
-- A aderência aceita quase o mesmo acerto de largada do Velopark.
+- A aderência aceita quase o mesmo acerto de largada do Tchê Park.
 
 ## Tempos de referência
 
@@ -55,10 +55,10 @@ Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (tras
 
 | Nível | Etapa | Distância | Prêmio |
 |---|---|---|---|
-| 2, Amador | 7. Semifinal em Curitiba | 201 m | R$ 1.700 |
-| 2, Amador | 8. Final Amador em Curitiba | 402 m | R$ 3.400 |
-| 4, Nacional | 5. Abertura em Curitiba | 201 m | R$ 5.950 |
-| 5, Elite | 7. Semifinal em Curitiba | 201 m | R$ 10.200 |
+| 2, Amador | 7. Semifinal no Gralha Azul | 201 m | R$ 1.700 |
+| 2, Amador | 8. Final Amador no Gralha Azul | 402 m | R$ 3.400 |
+| 4, Nacional | 5. Abertura no Gralha Azul | 201 m | R$ 5.950 |
+| 5, Elite | 7. Semifinal no Gralha Azul | 201 m | R$ 10.200 |
 | 6, Lenda | 8. Rei da Reta | 402 m | R$ 34.000 |
 
 Veja também: [Comparação das pistas](comparacao-pistas.md) e [Categorias e regras](../carreira/categorias.md).

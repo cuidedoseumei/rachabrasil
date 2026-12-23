@@ -9,7 +9,7 @@ resumo: Os 61 carros do jogo, por nível, com ficha para cada um.
 
 O jogo tem **61 carros**, todos com nomes fictícios. Cada nível da carreira libera um grupo. Clique no nome para abrir a ficha.
 
-Os tempos são do carro original, no Velopark, com piloto ideal.
+Os tempos são do carro original, no Tchê Park, com piloto ideal.
 
 ## Nível 1: Estreante
 <!-- gerado:catalogo 1 -->

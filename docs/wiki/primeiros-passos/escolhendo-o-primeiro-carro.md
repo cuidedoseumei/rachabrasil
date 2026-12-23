@@ -11,7 +11,7 @@ Você começa a carreira com **R$ 14.000**. Todo o dinheiro que não vai no carr
 
 ## Os 10 carros mais rápidos que cabem no bolso
 
-Tempos no Velopark, com o carro original e com a preparação Mexido (comando, suspensão de rosca, Semi-Slick e embreagem melhor).
+Tempos no Tchê Park, com o carro original e com a preparação Mexido (comando, suspensão de rosca, Semi-Slick e embreagem melhor).
 
 <!-- gerado:iniciais 10 -->
 

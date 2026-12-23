@@ -30,7 +30,7 @@ A carreira começa na rua, na **Reta 011**. Lá, comprando só uma peça de cada
 
 O **Esportivo de Rua** é a melhor compra do começo: R$ 1.800 e 1,18 s a menos.
 
-No Velopark, que é colado, a ordem muda, porque o pneu original já segura melhor:
+No Tchê Park, que é colado, a ordem muda, porque o pneu original já segura melhor:
 
 <!-- gerado:compras chevettao_tubarao 10 -->
 
@@ -49,7 +49,7 @@ No Velopark, que é colado, a ordem muda, porque o pneu original já segura melh
 
 <!-- /gerado -->
 
-Os ganhos **não se somam**. Depois de trocar o pneu, por exemplo, o lastro deixa de ajudar no Velopark.
+Os ganhos **não se somam**. Depois de trocar o pneu, por exemplo, o lastro deixa de ajudar no Tchê Park.
 
 ## Passo a passo na Reta 011
 
@@ -68,7 +68,7 @@ Os ganhos **não se somam**. Depois de trocar o pneu, por exemplo, o lastro deix
 
 Com R$ 10.100 em peças, o carro desce de 13,94 para 12,53 s. Risco de quebra: zero o tempo todo.
 
-Repare no comando: na rua, com esse pneu, ele **não ajudou** na hora. A força a mais virou patinação. Nas pistas oficiais, as mesmas peças rendem em todos os passos: no Velopark o carro vai de 12,81 para 11,62 s nos 201 m e de 20,00 para 18,32 s nos 402 m.
+Repare no comando: na rua, com esse pneu, ele **não ajudou** na hora. A força a mais virou patinação. Nas pistas oficiais, as mesmas peças rendem em todos os passos: no Tchê Park o carro vai de 12,81 para 11,62 s nos 201 m e de 20,00 para 18,32 s nos 402 m.
 
 ## E se eu comprar logo o Semi-Slick?
 
@@ -95,7 +95,7 @@ O adversário nunca anda mais lento que o **ritmo** da etapa. Se o seu carro é 
 
 Nas pistas oficiais do Amador o ritmo cai para perto de 11,6 s, e o motor 1.4 não chega lá só com peça barata. Existem três saídas:
 
-1. **Turbo leve e bem acertado.** Com R$ 18.900 em peças e acerto, o Chevettão faz 10,75 s no Velopark. A receita está em [Do aspirado ao turbo](aspirado-ao-turbo.md).
+1. **Turbo leve e bem acertado.** Com R$ 18.900 em peças e acerto, o Chevettão faz 10,75 s no Tchê Park. A receita está em [Do aspirado ao turbo](aspirado-ao-turbo.md).
 2. **Trocar de carro.** O nível 2 tem carros que já saem de fábrica nesse ritmo. O [Vetorzão 16V](../carros/vetorzao_16v.md), de R$ 26.000, faz 10,61 s original. E a [Loja de usados](../carreira/usados.md) tem opções mais baratas.
 3. **Juntar dinheiro** repetindo etapas já vencidas, por 40% do prêmio.
 
@@ -108,7 +108,7 @@ Nas pistas oficiais do Amador o ritmo cai para perto de 11,6 s, e o motor 1.4 n�
 
 ## E se eu tiver um tração dianteira?
 
-A lógica é a mesma, mais radical. Num Golzera Quadrado, no Velopark, o pneu sozinho vale até 1,11 s:
+A lógica é a mesma, mais radical. Num Golzera Quadrado, no Tchê Park, o pneu sozinho vale até 1,11 s:
 
 <!-- gerado:compras golzera_quadrado_1_8 6 -->
 
@@ -123,6 +123,6 @@ A lógica é a mesma, mais radical. Num Golzera Quadrado, no Velopark, o pneu so
 
 <!-- /gerado -->
 
-E a suspensão de rosca, que quase não muda o Chevettão, tira 0,32 s dele no Velopark e 0,49 s na Reta 011.
+E a suspensão de rosca, que quase não muda o Chevettão, tira 0,32 s dele no Tchê Park e 0,49 s na Reta 011.
 
 Próximo passo: [Do aspirado ao turbo](aspirado-ao-turbo.md).

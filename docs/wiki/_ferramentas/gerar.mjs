@@ -62,7 +62,7 @@ const G={
  passos:(pista,id,k,cols='201')=>{const s=seqs.filter(s=>s.pista==pista&&s.s.carro==id)[+k].s.passos.filter(p=>p.r);if(seqs.filter(s=>s.pista==pista&&s.s.carro==id)[+k].s.passos.some(p=>p.erro))throw Error('estudo com peça recusada');return tab(['Compra','Preço','Gasto total','Potência','60 pés',...(cols.includes('201')?['201 m']:[]),...(cols.includes('402')?['402 m']:[]),'Risco'],s.map(p=>`| ${p.nome} | ${p.preco?R(p.preco):'–'} | ${R(p.total)} | ${f(p.r.cv)} cv | ${f(p.r.t60,2)} s |${cols.includes('201')?` ${f(p.r.t201,2)} s |`:''}${cols.includes('402')?` ${f(p.r.t402,2)} s |`:''} ${p.r.risco<.0005?'zero':f(p.r.risco*100,1)+'%'} |`))},
  preparos:id=>tab(['Preparação','Potência','60 pés','201 m','402 m'],fichas.find(x=>x.id==id).preparos.map(p=>`| ${p.nome} | ${f(p.r.cv)} cv | ${f(p.r.t60,2)} s | ${f(p.r.t201,2)} s a ${f(p.r.v201)} km/h | ${f(p.r.t402,2)} s a ${f(p.r.v402)} km/h |`)),
  kits:()=>[].concat(tab(['Kit','Selo','Peças','Preço de tabela'],kits.map(k=>`| **${k.nome}** | ${k.selo} | ${k.pecas.length} | ${R(k.pecas.reduce((a,p)=>a+p.preco,0))} |`)),'','O que vem em cada um:','',kits.map(k=>`- **${k.nome}:** ${k.pecas.map(p=>p.nome).join(', ')}.`)).join('\n'),
- pneus:id=>{const g=t=>pneus.find(p=>p.pista==t).carros.find(c=>c.carro==id).linhas,v=g('velopark'),q=g('reta_011'),n=[...new Set(v.map(l=>l.nome))];return tab(['Pneu','Preço','Largura','Velopark, 201 m','Reta 011, 201 m'],n.flatMap(x=>v.map((l,i)=>[l,q[i]]).filter(([l])=>l.nome==x).map(([a,b])=>`| ${x} | ${a.preco?R(a.preco):'de fábrica'} | ${a.mm?f(a.mm)+' mm':'original'} | ${f(a.r.t201,2)} s | ${f(b.r.t201,2)} s |`)))},
+ pneus:id=>{const g=t=>pneus.find(p=>p.pista==t).carros.find(c=>c.carro==id).linhas,v=g('tche_park'),q=g('reta_011'),n=[...new Set(v.map(l=>l.nome))];return tab(['Pneu','Preço','Largura','Tchê Park, 201 m','Reta 011, 201 m'],n.flatMap(x=>v.map((l,i)=>[l,q[i]]).filter(([l])=>l.nome==x).map(([a,b])=>`| ${x} | ${a.preco?R(a.preco):'de fábrica'} | ${a.mm?f(a.mm)+' mm':'original'} | ${f(a.r.t201,2)} s | ${f(b.r.t201,2)} s |`)))},
  catalogo:n=>tab(['Carro','Ano','Preço','Tração','Potência','Peso','201 m','402 m'],carros.filter(c=>c.tier==n).sort((a,b)=>a.price-b.price).map(c=>`| ${lk(c)} | ${c.year} | ${R(c.price)} | ${DR[c.drive]} | ${f(c.cv)} cv${c.turbo?' turbo':''} | ${f(c.kg)} kg | ${f(c.t201,2)} s | ${f(c.t402,2)} s |`)),
  rapidos:(d,n)=>tab(['Carro','Nível','Preço','Potência','201 m','402 m'],carros.filter(c=>c.drive==d).sort((a,b)=>a.t201-b.t201).slice(0,+n).map(c=>`| ${lk(c)} | ${c.tier} | ${R(c.price)} | ${f(c.cv)} cv | ${f(c.t201,2)} s | ${f(c.t402,2)} s |`)),
  iniciais:n=>tab(['Carro','Preço','Sobra dos R$ 14.000','Tração','Potência','201 m original','201 m mexido'],carros.filter(c=>c.tier==1&&c.price<=14000).sort((a,b)=>a.t201-b.t201).slice(0,+n).map(c=>`| ${lkf(c)} | ${R(c.price)} | ${R(14000-c.price)} | ${DR[c.drive]} | ${f(c.cv)} cv | ${f(c.t201,2)} s | ${f(fichas.find(x=>x.id==c.id).preparos[1].r.t201,2)} s |`)),
@@ -115,7 +115,7 @@ Original, ele faz os 201 m em **${f(c.t201,2)} s** a ${f(c.v201)} km/h e os 402 
 
 ## O que comprar primeiro
 
-Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark, com a largada acertada antes e depois. A ordem é pelo ganho por real gasto.
+Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tchê Park, com a largada acertada antes e depois. A ordem é pelo ganho por real gasto.
 
 ${tab(['Peça','Preço','Ganho nos 201 m'],comp.map(p=>`| ${p.nome} | ${R(p.preco)} | ${f(p.ganho,2)} s |`))}
 
@@ -125,7 +125,7 @@ ${DICA[c.drive]}
 
 ## Até onde ele vai
 
-São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark. O câmbio, o pneu e a turbina mudam junto com a potência.
+São as preparações prontas da Corrida Rápida, já com o acerto automático, no Tchê Park. O câmbio, o pneu e a turbina mudam junto com a potência.
 
 ${G.preparos(c.id)}
 
@@ -167,7 +167,7 @@ pistas.forEach((p,i)=>{
 
 ${TXT[p.id].texto}
 
-![Largada em ${p.nome}, na arte do jogo](../img/pistas/${p.id}-largada.webp)
+![Largada: ${p.nome}, na arte do jogo](../img/pistas/${p.id}-largada.webp)
 ${p.isNoPrep?'':`
 ![${p.nome} à noite, com os postes acesos](../img/pistas/${p.id}-noite.webp)
 `}

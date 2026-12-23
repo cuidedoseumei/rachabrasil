@@ -28,7 +28,7 @@ resumo: No Prep. Aderência 0,66, 201, 402 e 804 m.
 
 Pista de pouso de concreto sem tratamento, no interior de Goiás. Tem pouca aderência, mas é reta e comprida: é a única com prova de 804 m, a [Meia Milha](../carreira/eventos-especiais.md). Não cobra inscrição nas etapas, não tem categoria e não desclassifica por queimar a largada.
 
-![Largada em Aeroporto Abandonado, na arte do jogo](../img/pistas/aeroporto_abandonado-largada.webp)
+![Largada: Aeroporto Abandonado, na arte do jogo](../img/pistas/aeroporto_abandonado-largada.webp)
 
 ## Como acertar o carro aqui
 

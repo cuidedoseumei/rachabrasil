@@ -1,19 +1,19 @@
 ---
-titulo: Interlagos
+titulo: Autódromo da Garoa
 secao: pistas
 ordem: 12
 resumo: Tratado, alto. Aderência 0,90, 201 e 402 m.
 ---
 
-# Interlagos
+# Autódromo da Garoa
 
 <!-- quadro: Dados da pista -->
 
-![Vista da pista Interlagos no jogo](../img/pistas/interlagos-aberto.webp)
+![Vista da pista Autódromo da Garoa no jogo](../img/pistas/garoa-aberto.webp)
 
 | | |
 |---|---|
-| Local | São Paulo - SP |
+| Local | Capital - SP |
 | Piso | Tratado, alto |
 | Aderência | 0,90 |
 | Irregularidade | 12% |
@@ -28,15 +28,15 @@ resumo: Tratado, alto. Aderência 0,90, 201 e 402 m.
 
 Piso tratado e bom, com um pouco mais de irregularidade. Fica a 760 m de altitude, então o motor aspirado também perde um pouco de força. É a pista que mais aparece nas etapas oficiais.
 
-![Largada em Interlagos, na arte do jogo](../img/pistas/interlagos-largada.webp)
+![Largada: Autódromo da Garoa, na arte do jogo](../img/pistas/garoa-largada.webp)
 
-![Interlagos à noite, com os postes acesos](../img/pistas/interlagos-noite.webp)
+![Autódromo da Garoa à noite, com os postes acesos](../img/pistas/garoa-noite.webp)
 
 ## Como acertar o carro aqui
 
-- A aderência é 10% menor que a do Velopark: baixe um pouco o giro ou a pressão de largada.
+- A aderência é 10% menor que a do Tchê Park: baixe um pouco o giro ou a pressão de largada.
 - Suspensão de rosca já ajuda, porque o piso tem ondulação.
-- Área de freio longa, igual à do Velopark.
+- Área de freio longa, igual à do Tchê Park.
 
 ## Tempos de referência
 
@@ -55,12 +55,12 @@ Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (tras
 
 | Nível | Etapa | Distância | Prêmio |
 |---|---|---|---|
-| 1, Estreante | 7. Semifinal em Interlagos | 201 m | R$ 500 |
-| 2, Amador | 6. Rodada em Interlagos | 201 m | R$ 1.500 |
-| 3, Regional | 5. Abertura em Interlagos | 201 m | R$ 3.300 |
-| 3, Regional | 8. Final Regional em Interlagos | 402 m | R$ 6.600 |
-| 5, Elite | 6. Rodada em Interlagos | 201 m | R$ 9.000 |
-| 5, Elite | 8. Final Elite em Interlagos | 402 m | R$ 18.000 |
-| 6, Lenda | 7. Semifinal em Interlagos | 201 m | R$ 15.000 |
+| 1, Estreante | 7. Semifinal na Garoa | 201 m | R$ 500 |
+| 2, Amador | 6. Rodada na Garoa | 201 m | R$ 1.500 |
+| 3, Regional | 5. Abertura na Garoa | 201 m | R$ 3.300 |
+| 3, Regional | 8. Final Regional na Garoa | 402 m | R$ 6.600 |
+| 5, Elite | 6. Rodada na Garoa | 201 m | R$ 9.000 |
+| 5, Elite | 8. Final Elite na Garoa | 402 m | R$ 18.000 |
+| 6, Lenda | 7. Semifinal na Garoa | 201 m | R$ 15.000 |
 
 Veja também: [Comparação das pistas](comparacao-pistas.md) e [Categorias e regras](../carreira/categorias.md).

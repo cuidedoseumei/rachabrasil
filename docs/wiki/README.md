@@ -92,7 +92,7 @@ Guias, peças, carros e pistas do Racha Brasil, explicados para quem está come�
 ## Pistas
 
 - [Comparação das pistas](pistas/comparacao-pistas.md): As sete pistas lado a lado: piso, altitude, distâncias e tempos.
-- Fichas: [Aeroporto Abandonado](pistas/aeroporto_abandonado.md), [Autódromo de Curitiba (AIC)](pistas/curitiba_aic.md), [Autódromo de Londrina](pistas/londrina.md), [ECPA Piracicaba](pistas/ecpa_piracicaba.md), [Interlagos](pistas/interlagos.md), [Reta 011](pistas/reta_011.md), [Velopark](pistas/velopark.md)
+- Fichas: [Aeroporto Abandonado](pistas/aeroporto_abandonado.md), [Autódromo Gralha Azul](pistas/gralha_azul.md), [Autódromo Pé-Vermelho](pistas/pe_vermelho.md), [Autódromo da Garoa](pistas/garoa.md), [Pista do Canavial](pistas/canavial.md), [Reta 011](pistas/reta_011.md), [Tchê Park](pistas/tche_park.md)
 
 ## Glossário
 
@@ -121,3 +121,5 @@ As imagens das pistas vêm do `Tools/TrackStudio` (de dia, e com `RACHA_NOITE=1`
 Os números citados no meio do texto foram escritos à mão a partir desses dados. Quando o balanceamento mudar, confira também o texto.
 
 Os nomes dos carros vêm de `_ferramentas/nomes.json` (lista aprovada em `_ferramentas/nomes-aprovados.md`). O catálogo do jogo (`StarterCatalog.cs`) usa os mesmos nomes; os identificadores internos não mudaram.
+
+Os nomes das pistas vêm do jogo: a wiki já usa os nomes fictícios do branch `claude/elegant-carson-itvjmg` (Tchê Park, Gralha Azul, Garoa, Canavial e Pé-Vermelho). Só meça os dados de novo depois que esse branch estiver junto, senão os nomes antigos voltam. O nome do arquivo de cada pista na wiki está em `_ferramentas/pistas-arquivos.json`.

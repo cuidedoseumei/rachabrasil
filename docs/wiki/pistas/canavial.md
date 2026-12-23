@@ -1,19 +1,19 @@
 ---
-titulo: ECPA Piracicaba
+titulo: Pista do Canavial
 secao: pistas
 ordem: 13
 resumo: Tratado, médio. Aderência 0,84, 201 e 402 m.
 ---
 
-# ECPA Piracicaba
+# Pista do Canavial
 
 <!-- quadro: Dados da pista -->
 
-![Vista da pista ECPA Piracicaba no jogo](../img/pistas/ecpa_piracicaba-aberto.webp)
+![Vista da pista Pista do Canavial no jogo](../img/pistas/canavial-aberto.webp)
 
 | | |
 |---|---|
-| Local | Piracicaba - SP |
+| Local | Interior - SP |
 | Piso | Tratado, médio |
 | Aderência | 0,84 |
 | Irregularidade | 15% |
@@ -28,15 +28,15 @@ resumo: Tratado, médio. Aderência 0,84, 201 e 402 m.
 
 Pista tratada de nível médio, a primeira oficial da carreira. Tem menos aderência e mais ondulação que as grandes, e a área de freio mais curta entre as pistas oficiais.
 
-![Largada em ECPA Piracicaba, na arte do jogo](../img/pistas/ecpa_piracicaba-largada.webp)
+![Largada: Pista do Canavial, na arte do jogo](../img/pistas/canavial-largada.webp)
 
-![ECPA Piracicaba à noite, com os postes acesos](../img/pistas/ecpa_piracicaba-noite.webp)
+![Pista do Canavial à noite, com os postes acesos](../img/pistas/canavial-noite.webp)
 
 ## Como acertar o carro aqui
 
 - Pneu e suspensão rendem mais que potência aqui.
 - A área de freio nos 402 m é de só 420 m: carro rápido pode precisar de paraquedas antes dos 240 km/h.
-- Largada mais mansa que a do Velopark.
+- Largada mais mansa que a do Tchê Park.
 
 ## Tempos de referência
 
@@ -55,9 +55,9 @@ Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (tras
 
 | Nível | Etapa | Distância | Prêmio |
 |---|---|---|---|
-| 1, Estreante | 5. Abertura em Piracicaba | 201 m | R$ 350 |
-| 1, Estreante | 8. Final Estreante em Piracicaba | 402 m | R$ 650 |
-| 3, Regional | 6. Rodada em Piracicaba | 201 m | R$ 2.200 |
-| 6, Lenda | 5. Abertura em Piracicaba | 201 m | R$ 10.000 |
+| 1, Estreante | 5. Abertura no Canavial | 201 m | R$ 350 |
+| 1, Estreante | 8. Final Estreante no Canavial | 402 m | R$ 650 |
+| 3, Regional | 6. Rodada no Canavial | 201 m | R$ 2.200 |
+| 6, Lenda | 5. Abertura no Canavial | 201 m | R$ 10.000 |
 
 Veja também: [Comparação das pistas](comparacao-pistas.md) e [Categorias e regras](../carreira/categorias.md).

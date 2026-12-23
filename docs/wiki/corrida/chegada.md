@@ -22,11 +22,11 @@ Sem ele, a puxada é **invalidada**, mesmo que você chegue na frente. A oficina
 
 | Pista | 201 m | 402 m | 804 m |
 |---|---|---|---|
-| Velopark | 700 m | 600 m | – |
-| Curitiba | 650 m | 550 m | – |
-| Interlagos | 700 m | 600 m | – |
-| Piracicaba | 500 m | 420 m | – |
-| Londrina | 520 m | 450 m | – |
+| Tchê Park | 700 m | 600 m | – |
+| Gralha Azul | 650 m | 550 m | – |
+| Garoa | 700 m | 600 m | – |
+| Canavial | 500 m | 420 m | – |
+| Pé-Vermelho | 520 m | 450 m | – |
 | Reta 011 | 320 m | – | – |
 | Aeroporto Abandonado | 1.200 m | 1.000 m | 900 m |
 

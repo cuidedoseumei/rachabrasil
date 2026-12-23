@@ -7,7 +7,7 @@ resumo: Do burnout à papeleta, o que apertar em cada momento.
 
 # Primeira corrida, passo a passo
 
-Siga estes passos na Corrida Rápida, onde nada custa dinheiro. Escolha o Chevettão Tubarão original, 201 m, no Velopark, contra um Fusqueta original.
+Siga estes passos na Corrida Rápida, onde nada custa dinheiro. Escolha o Chevettão Tubarão original, 201 m, no Tchê Park, contra um Fusqueta original.
 
 ## 1. Aqueça o pneu
 

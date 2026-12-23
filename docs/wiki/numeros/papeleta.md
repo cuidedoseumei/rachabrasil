@@ -14,7 +14,7 @@ A **papeleta** é o papel que sai no fim da corrida, também chamado de *time sl
 | | |
 |---|---|
 | Carro | Chevettão original |
-| Pista | Velopark, 402 m |
+| Pista | Tchê Park, 402 m |
 | 60 pés | 2,917 s |
 | 201 m | 12,806 s |
 | Vel. 201 m | 89 km/h |
@@ -42,7 +42,7 @@ A linha dos 201 m só aparece em provas de 402 e 804 m. Você é sempre a **Pist
 
 ## Os 60 pés mandam
 
-Um décimo ganho nos 60 pés aparece inteiro no fim, e costuma crescer. Alguns valores de referência no Velopark, no Chevettão:
+Um décimo ganho nos 60 pés aparece inteiro no fim, e costuma crescer. Alguns valores de referência no Tchê Park, no Chevettão:
 
 | Preparação | 60 pés |
 |---|---|
