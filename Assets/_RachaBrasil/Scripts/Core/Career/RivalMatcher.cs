@@ -721,11 +721,16 @@ namespace RachaBrasil.Career
             return result;
         }
 
-        /// <summary>O nome curto do carro para o apelido do piloto ("Opalão 4100" → "Opalão").</summary>
+        /// <summary>Primeiras palavras que não dizem o carro sozinhas: o nome curto leva também a segunda.</summary>
+        private static readonly HashSet<string> TwoWordNames = new HashSet<string> { "Boi", "Dona", "Perua" };
+
+        /// <summary>O nome curto do carro para o apelido do piloto ("Opalão 4.1" → "Opalão", "Boi Bravo 1.8" → "Boi Bravo").</summary>
         public static string ShortCarName(CarData car)
         {
             string name = car.displayName;
             int space = name.IndexOf(' ');
+            if (space > 0 && TwoWordNames.Contains(name.Substring(0, space)))
+                space = name.IndexOf(' ', space + 1);
             return space > 0 ? name.Substring(0, space) : name;
         }
     }

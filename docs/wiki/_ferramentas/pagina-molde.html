@@ -1,0 +1,244 @@
+<title>Wiki do Racha Brasil</title>
+<meta name="claude:search" content="Wiki do jogo Racha Brasil para iniciantes: primeiros passos, fases da corrida, conceitos de preparação, oficina peça por peça, injeção programável, guias de evolução, carreira e economia, fichas dos 61 carros e das 7 pistas, glossário e perguntas frequentes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Barlow+Semi+Condensed:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:light;--tinta:#14161a;--fraco:#4c4f57;--linha:#d9dce1;--azul:#0b63b5;--verm:#c91f26;--lado:max(5vw,16px,env(safe-area-inset-left,0px));--ladoD:max(5vw,16px,env(safe-area-inset-right,0px));--cond:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--tinta);font:400 17px/1.55 "Barlow Semi Condensed","Arial Narrow",sans-serif}
+.in{max-width:1240px;margin:0 auto;padding-left:var(--lado);padding-right:var(--ladoD)}
+a{color:var(--azul);text-underline-offset:2px}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--cond);text-wrap:balance;margin:0}
+table{color:inherit}
+[hidden]{display:none!important}
+.topo{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--verm);color:#fff}
+.topo .in{display:flex;gap:18px;align-items:center;min-height:60px;padding-block:8px}
+.marca{color:#fff;text-decoration:none;display:flex;gap:12px;align-items:baseline;min-height:44px;line-height:44px;white-space:nowrap}
+.marca b{font:italic 800 26px/44px var(--cond)}
+.topo :focus-visible,.lona:focus-visible{outline-color:#14161a;outline-offset:-3px;box-shadow:0 0 0 3px #fff}
+.busca{position:relative;flex:1 1 200px;max-width:420px;margin-left:auto}
+.busca input{width:100%;height:44px;border:2px solid var(--tinta);background:#fff;color:var(--tinta);padding:0 12px;border-radius:0;font-size:17px}
+.busca input::placeholder{color:#5c6068;opacity:1}
+.busca input:focus-visible{outline:3px solid #ffd21f;outline-offset:0}
+.res{position:absolute;left:0;right:0;top:100%;z-index:30;background:#fff;color:var(--tinta);border:2px solid var(--tinta);border-top:0;max-height:min(70vh,520px);overflow:auto;overscroll-behavior:contain}
+.res a{display:block;padding:9px 12px;color:inherit;text-decoration:none;border-top:1px solid var(--linha)}
+.res a[aria-selected=true],.res a:hover{background:#eceef1}
+.res strong{display:block;font-size:18px;line-height:1.3}
+.res span{display:block;font-size:15px;line-height:1.4;color:var(--fraco)}
+.res mark{background:#ffd21f;color:inherit}
+.res p{margin:0;padding:12px}
+.menu{display:none;height:44px;padding:0 14px;background:#fff;color:var(--tinta);border:2px solid var(--tinta);font-weight:600;cursor:pointer}
+.capa-on .topo .busca{display:none}.capa-on .menu{margin-left:auto}
+.capa{background:#141a24 url(img/capa.webp) 50% 57%/auto 760px no-repeat;height:360px}
+.kerb{height:12px;background:repeating-linear-gradient(90deg,#c91f26 0 60px,#fff 60px 120px)}
+.chama{padding-block:30px 26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:8px 40px;align-items:end}
+.chama h1{font-weight:700;font-size:clamp(38px,5.4vw,60px);line-height:1}
+.chama p{margin:10px 0 0;font-size:19px;max-width:34em}
+.chama .busca{max-width:none;width:100%}
+.chama .busca input{height:52px;border-width:3px;font-size:18px}
+.lonas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;padding-bottom:36px}
+.lona{background:var(--c);color:var(--t);text-decoration:none;padding:16px 18px 18px;min-height:112px;display:block}
+.lona strong{display:block;font:700 27px/1.1 var(--cond);margin-bottom:5px}
+.lona:hover strong{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.lona span{display:block;line-height:1.4}
+.comece{padding-block:4px 48px}
+.comece h2{font-size:29px;border-bottom:2px solid var(--tinta);padding-bottom:4px}
+.comece ol{padding-left:24px;columns:2 320px;column-gap:40px;margin:14px 0 0}
+.comece li{margin:0 0 8px;break-inside:avoid;line-height:1.45}
+.faixa{background:var(--c);color:var(--t);padding-block:20px 22px}
+.faixa a{color:inherit;display:inline-block;font-weight:600;min-height:32px}
+.faixa h1{font-weight:700;font-size:clamp(34px,5vw,54px);line-height:1.02}
+.faixa p{margin:8px 0 0;font-size:19px;line-height:1.4;max-width:42em}
+.col{display:grid;grid-template-columns:216px minmax(0,1fr);gap:34px;padding-block:26px 56px;align-items:start}
+.idx{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;overscroll-behavior:contain;font-size:16px;line-height:1.3;padding:3px}
+.idx summary{cursor:pointer;font-weight:700;padding:8px 6px;list-style:none;display:flex;justify-content:space-between;gap:8px}
+.idx summary::-webkit-details-marker{display:none}
+.idx summary::after{content:"+";font-weight:400;font-size:20px;line-height:1}
+.idx details[open]>summary::after{content:"−"}
+.idx details{border-bottom:1px solid var(--linha)}
+.idx a{display:block;color:inherit;text-decoration:none;padding:6px 8px}
+.idx a:hover{text-decoration:underline}
+.idx a[aria-current]{background:#eceef1;font-weight:600}
+.idx nav>details>div{padding-bottom:8px}
+.idx .fechar{display:none}
+.corpo{display:flow-root}
+.corpo>p,.corpo>ul,.corpo>ol,.corpo>.dica{max-width:44em}
+.corpo p{margin:0 0 14px}
+.corpo h2{font-weight:700;font-size:30px;line-height:1.12;border-bottom:2px solid var(--tinta);padding-bottom:4px;margin:30px 0 14px}
+.corpo>:first-child{margin-top:0}
+.corpo h3{font-weight:700;font-size:23px;line-height:1.2;margin:24px 0 8px}
+.corpo ul,.corpo ol{margin:0 0 16px;padding-left:24px}.corpo li{margin-bottom:5px}
+.corpo img{max-width:100%;height:auto;display:block}
+.corpo figure{margin:18px 0 20px;display:flow-root}.corpo h2,.corpo h3,.corpo .dica{display:flow-root}.dica a{color:inherit}.efeito td:nth-child(2),.efeito th{white-space:nowrap}.efeito td:nth-child(3){min-width:172px}.efeito td:first-child{min-width:200px}
+.corpo figcaption{font-size:15px;color:var(--fraco);margin-top:6px}
+.corpo code{font:600 15px/1.4 ui-monospace,Menlo,Consolas,monospace;background:#eceef1;padding:1px 5px}
+.tab{overflow-x:auto;margin:0 0 20px}
+.tab table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.35;font-variant-numeric:tabular-nums}
+.tab th,.tab td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--linha)}
+.tab thead th{background:var(--tinta);color:#fff;font-weight:600;vertical-align:bottom;border:0}
+.tab .n{text-align:right;white-space:nowrap}
+.tab tbody th{font-weight:600}
+.largo td{min-width:92px}.largo td:first-child{min-width:190px}.largo td.n{min-width:0}
+.dica{background:#ffd21f;padding:13px 16px;margin:4px 0 20px}.corpo .dica p{margin:0}
+.quadro{float:right;width:300px;margin:0 0 20px 32px;border:2px solid var(--tinta);background:#fff}
+.corpo .quadro h2{font-weight:700;font-size:23px;line-height:1.1;background:var(--c);color:var(--t);border:0;margin:0;padding:9px 14px 10px}
+.quadro img{width:100%}
+.quadro img.px{background:#cfe3f7;padding:20px 14px 8px;image-rendering:pixelated}
+.quadro .tab{margin:0}.quadro table{font-size:15px}.quadro tr:last-child>*{border:0}.quadro th{white-space:nowrap}
+.nesta{border:1px solid var(--linha);padding:10px 14px 12px;margin:0 0 22px;display:table;max-width:100%}
+.nesta b{display:block}.nesta a{display:inline-block;padding:3px 0}.nesta ul{list-style:none;padding:0;margin:0}.nesta li{margin:0}
+.graf{border:1px solid var(--linha);padding:14px 14px 8px;position:relative}
+.graf h3{margin:0;font-size:21px}.graf>p{margin:2px 0 6px;font-size:15px;color:var(--fraco)}
+.graf svg{display:block;width:100%;touch-action:pan-y}
+.graf svg text{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}.leg i{display:inline-block;width:18px;height:4px;margin:0 7px 4px 0;vertical-align:middle}
+.leg i.p{width:11px;height:11px}
+.dic{position:absolute;pointer-events:none;background:var(--tinta);color:#fff;font-size:15px;line-height:1.35;padding:7px 10px;z-index:3;max-width:230px}
+.viz{display:flex;justify-content:space-between;gap:16px;border-top:2px solid var(--tinta);padding-top:12px;margin-top:34px;clear:both}
+.viz a{display:block;padding:6px 0;font-weight:600}.viz a:last-child{text-align:right;margin-left:auto}.viz span{display:block;font-weight:400;font-size:15px;color:var(--fraco)}
+.lista{list-style:none;padding:0!important;margin:0 0 20px;max-width:none!important}
+.lista li{border-bottom:1px solid var(--linha);margin:0!important}
+.lista a{display:block;padding:12px 0;text-decoration:none}.lista strong{display:block;font:700 23px/1.2 var(--cond);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.lista span{color:var(--tinta)}
+.filtros{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-bottom:16px}
+.filtros label{font-size:15px;font-weight:600}.filtros select{display:block;height:44px;border:2px solid var(--tinta);background:#fff;padding:0 10px;margin-top:3px;border-radius:0;font-weight:400;font-size:16px}
+.filtros output{margin-left:auto;font-size:15px;color:var(--fraco)}
+.garagem{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.garagem a{display:block;border:1px solid var(--linha);color:inherit;text-decoration:none}
+.garagem a:hover{border-color:var(--tinta)}
+.garagem .foto{background:#cfe3f7;height:104px;display:flex;align-items:flex-end;justify-content:center;padding:0 14px 8px}
+.garagem img{max-height:90px;object-fit:contain;image-rendering:pixelated}
+.garagem .pista{width:100%;height:150px;max-height:none;object-fit:cover;image-rendering:auto}
+.garagem div+div{padding:8px 12px 11px}.garagem strong{display:block;font:700 21px/1.15 var(--cond)}.garagem span{display:block;font-size:15px;line-height:1.4;color:var(--fraco)}
+.pe{border-top:12px solid var(--verm);padding-block:18px 34px;font-size:15px;color:var(--fraco)}
+.pe p{margin:0;max-width:50em}
+@media(min-width:1500px){.capa{background-size:auto 900px;height:420px}}
+@media(max-width:900px){
+ .col{display:block}
+ .menu{display:block}
+ .idx{display:none}
+ .idx.aberto{display:block;position:fixed;inset:0;z-index:40;max-height:none;background:#fff;padding:14px var(--ladoD) 40px var(--lado);font-size:18px}
+ .idx.aberto a{padding:10px 8px}.idx.aberto summary{padding:12px 6px}
+ .idx .fechar{display:block;margin-left:auto;height:44px;padding:0 16px;background:#fff;border:2px solid var(--tinta);font-weight:600}
+ .marca span{display:none}
+ .topo .in{gap:10px}
+ .chama{grid-template-columns:minmax(0,1fr)}.chama .busca{margin-top:14px}
+}
+@media(max-width:640px){
+ .capa{background-size:auto 520px;height:240px}
+ .quadro{float:none;width:auto;margin:0 0 20px}
+ .topo .in{flex-wrap:wrap}.topo .busca{order:3;flex-basis:100%;max-width:none}.menu{margin-left:auto}
+ html{scroll-padding-top:120px}
+ .capa-on .topo .busca{display:none}
+ .garagem{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.garagem .foto{height:84px;padding:0 8px 6px}.garagem.g1{grid-template-columns:minmax(0,1fr)}
+ .filtros label{flex:1 1 130px}.filtros select{width:100%}
+}
+@media print{.topo,.idx,.viz,.nesta{display:none!important}.col{display:block}}
+</style>
+<header class="topo"><div class="in"><a class="marca" href="#inicio"><b>RACHA BRASIL</b><span>Wiki do jogo</span></a>
+<div class="busca"><input type="search" aria-label="Buscar na wiki" placeholder="Buscar na wiki" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="res-topo"><div class="res" id="res-topo" role="listbox" hidden></div></div>
+<button class="menu" type="button" aria-expanded="false" aria-controls="indice">Índice</button></div></header>
+<main>
+<div id="inicio-v">
+<div class="capa" role="img" aria-label="Arrancada no jogo Racha Brasil"></div><div class="kerb"></div>
+<div class="in chama"><div><h1>Aprenda a andar mais rápido</h1><p>Guias, peças, carros e pistas do Racha Brasil, explicados para quem está começando.</p></div>
+<div class="busca"><input type="search" aria-label="Buscar na wiki" placeholder="Busque: turbina, burnout, Chevettão" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="res-capa"><div class="res" id="res-capa" role="listbox" hidden></div></div></div>
+<div class="in lonas"><!--LONAS--></div>
+<div class="in comece"><h2>Primeira vez aqui? Leia nesta ordem</h2><ol><li><a href="#como-e-uma-corrida">Como é uma corrida</a></li><li><a href="#escolhendo-o-primeiro-carro">Escolhendo o primeiro carro</a></li><li><a href="#primeira-corrida">Sua primeira corrida</a></li><li><a href="#evoluindo-o-primeiro-carro">Evoluindo o primeiro carro</a></li><li><a href="#papeleta">Lendo a papeleta</a></li><li><a href="#erros-comuns">Erros comuns de iniciante</a></li></ol></div>
+</div>
+<div id="artigo-v" hidden><div class="faixa"><div class="in" id="faixa"></div></div>
+<div class="in col"><aside class="idx" id="indice"></aside><article class="corpo" id="corpo" tabindex="-1"></article></div></div>
+</main>
+<footer class="pe"><div class="in"><p>Os números desta wiki saem do código do jogo. Tempos são de piloto ideal, salvo quando o texto diz outra coisa.</p></div></footer>
+<script>
+/*DADOS*/
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const porS=Object.fromEntries(A.map(a=>[a.s,a])),porD=Object.fromEntries(SEC.map(s=>[s[0],s]));
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const nf=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+/* índice */
+const idx=$('#indice');
+const fichas=d=>A.filter(a=>a.d==d);
+idx.innerHTML='<button class="fechar" type="button">Fechar</button><nav aria-label="Índice da wiki">'+SEC.map(s=>`<details data-d="${s[0]}"><summary>${s[1]}</summary><div><a href="#${s[0]}">Ver a seção</a>${fichas(s[0]).map(a=>`<a href="#${a.s}">${a.t}</a>`).join('')}</div></details>`).join('')+'</nav>';
+const bm=$('.menu');
+function menu(on){if(on)document.body.append(idx);else $('.col').prepend(idx);idx.classList.toggle('aberto',on);bm.setAttribute('aria-expanded',on);document.body.style.overflow=on?'hidden':'';if(on)$('.fechar',idx).focus()}
+bm.onclick=()=>menu(true);$('.fechar',idx).onclick=()=>{menu(false);bm.focus()};
+matchMedia('(min-width:901px)').addEventListener('change',()=>menu(false));
+idx.addEventListener('click',e=>{if(e.target.closest('a')&&idx.classList.contains('aberto'))menu(false)});
+/* rotas */
+function rota(){
+ let h=decodeURIComponent(location.hash.slice(1)),[p,sub]=h.split('--');
+ const a=porS[p],s=a?porD[a.d]:porD[p],ini=!s;
+ document.body.classList.toggle('capa-on',ini);$('#inicio-v').hidden=!ini;$('#artigo-v').hidden=ini;
+ fechaBuscas();
+ if(ini){document.title='Wiki do Racha Brasil';scrollTo(0,0);return}
+ const v=$('#artigo-v');v.style.setProperty('--c',s[2]);v.style.setProperty('--t',s[3]?'#14161a':'#fff');
+ document.title=(a?a.t:s[1])+' · Wiki do Racha Brasil';
+ $$('details',idx).forEach(d=>d.open=d.dataset.d==s[0]);
+ $$('a',idx).forEach(x=>{if(x.getAttribute('href')=='#'+p)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
+ $('#faixa').innerHTML=a?`<a href="#${s[0]}">${s[1]}</a><h1>${a.t}</h1><p>${esc(a.r)}</p>`:`<a href="#inicio">Início</a><h1>${s[1]}</h1><p>${s[4]}</p>`;
+ const c=$('#corpo');
+ if(a){const h2=a.sub.filter(x=>x[0]==(a.d=='glossario'?3:2));
+  c.innerHTML=(a.quadro?`<aside class="quadro">${a.quadro}</aside>`:'')+(h2.length>3&&a.d!='carros'&&a.d!='pistas'?`<nav class="nesta" aria-label="Nesta página"><b>Nesta página</b><ul${a.d=='glossario'?' style="display:flex;flex-wrap:wrap;gap:0 14px"':''}>${h2.map(x=>`<li><a href="#${a.s}--${x[1]}">${x[2]}</a></li>`).join('')}</ul></nav>`:'')+a.h+viz(a);
+  $$('.tab',c).forEach(t=>{if($$('tr:first-child>*',t).length>5)t.classList.add('largo');if(/Efeito$/.test($('tr',t).textContent))t.classList.add('efeito')});
+  $$('.graf',c).forEach(graf)}
+ else c.innerHTML=secao(s);
+ if(!a&&s[0]=='carros')garagem();
+ const at=$('a[aria-current]',idx);if(at&&!idx.classList.contains('aberto')&&idx.scrollHeight>idx.clientHeight)idx.scrollTop=at.offsetTop-idx.clientHeight/2;
+ const al=sub&&$(`[data-h="${CSS.escape(sub)}"]`,c);if(al)al.scrollIntoView();else scrollTo(0,0);
+}
+function viz(a){const i=A.indexOf(a),b=A[i-1],n=A[i+1];return `<nav class="viz" aria-label="Artigos vizinhos">${b?`<a href="#${b.s}"><span>Anterior</span>${b.t}</a>`:''}${n?`<a href="#${n.s}"><span>Próximo</span>${n.t}</a>`:''}</nav>`}
+function secao(s){
+ const l=A.filter(a=>a.d==s[0]),lst=x=>`<ul class="lista">${x.map(a=>`<li><a href="#${a.s}"><strong>${a.t}</strong><span>${esc(a.r)}</span></a></li>`).join('')}</ul>`;
+ if(s[0]=='carros')return lst(l.filter(a=>/^catalogo|^comparacao/.test(a.s)))+`<h2>Garagem</h2><div class="filtros"><label>Tração<select id="ft"><option value="">Todas</option><option>Dianteira</option><option>Traseira</option><option>Integral</option></select></label><label>Nível<select id="fn"><option value="">Todos</option>${NV.slice(1).map((n,i)=>`<option value="${i+1}">${i+1}. ${n}</option>`).join('')}</select></label><label>Ordem<select id="fo"><option value="2">Preço</option><option value="6">Tempo nos 201 m</option><option value="5">Potência</option><option value="1">Nome</option></select></label><output id="fq"></output></div><div class="garagem" id="gar"></div>`;
+ if(s[0]=='pistas')return lst(l.filter(a=>/^comparacao/.test(a.s)))+`<h2>Fichas</h2><div class="garagem g1">${l.filter(a=>!/^comparacao/.test(a.s)).map(a=>`<a href="#${a.s}"><div><img class="pista" src="img/pistas/${a.s}-aberto.webp" alt="" loading="lazy"></div><div><strong>${a.t}</strong><span>${esc(a.r)}</span></div></a>`).join('')}</div>`;
+ return lst(l)}
+function garagem(){const d=()=>{const t=$('#ft').value,n=$('#fn').value,o=+$('#fo').value;
+ const l=CARROS.filter(c=>(!t||c[4]==t)&&(!n||c[3]==n)).sort((a,b)=>o==1?a[1].localeCompare(b[1]):o==5?b[5]-a[5]:a[o]-b[o]);
+ $('#fq').textContent=l.length+(l.length==1?' carro':' carros');
+ $('#gar').innerHTML=l.map(c=>`<a href="#${c[0]}"><div class="foto"><img src="img/carros/${c[0]}.png" alt="" loading="lazy"></div><div><strong>${c[1]}</strong><span>R$ ${nf(c[2])}, nível ${c[3]}</span><span>${c[4]}, ${c[5]} cv, ${nf(c[6],2)} s</span></div></a>`).join('')||'<p>Nenhum carro com esse filtro.</p>'};
+ ['ft','fn','fo'].forEach(i=>$('#'+i).onchange=d);d()}
+/* busca */
+const semTag=h=>h.replace(/<br>/g,' ').replace(/<\/(p|li|td|th|h\d|tr)>/g,' ').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/\s+/g,' ');
+let B;const base=()=>B||(B=A.map(a=>{const x=semTag(a.h+' '+a.quadro);return {a,t:norm(a.t),r:norm(a.r),s:norm(a.sub.map(x=>x[2]).join(' ')),x,n:norm(x)}}));
+function procura(q){
+ const w=norm(q).split(/[^a-z0-9.,+°-]+/).filter(Boolean);if(!w.length)return[];
+ return base().map(b=>{let p=0;for(const k of w){let z=0;
+   if(b.t.startsWith(k))z+=60;else if(b.t.includes(' '+k))z+=45;else if(b.t.includes(k))z+=25;
+   if(b.r.includes(k))z+=12;if(b.s.includes(k))z+=14;
+   const n=b.n.split(k).length-1;z+=Math.min(n,8);if(!z)return null;p+=z}
+  if(b.a.d=='carros'&&!w.every(k=>b.t.includes(k)))p*=.4;return{b,p,k:w[0]}}).filter(Boolean).sort((x,y)=>y.p-x.p).slice(0,9)}
+function trecho({b,k}){const i=b.r.includes(k)?-1:b.n.indexOf(k);if(i<0||b.n.length!=b.x.length)return esc(b.a.r);const c=Math.max(0,b.x.lastIndexOf(' ',Math.max(0,i-40))+1);return (c?'… ':'')+esc(b.x.slice(c,i))+'<mark>'+esc(b.x.slice(i,i+k.length))+'</mark>'+esc(b.x.slice(i+k.length,i+80))+' …'}
+const fechaBuscas=()=>$$('.busca').forEach(b=>{$('.res',b).hidden=true;const i=$('input',b);i.setAttribute('aria-expanded','false');i.removeAttribute('aria-activedescendant')});
+$$('.busca').forEach((el,n)=>{const i=$('input',el),r=$('.res',el);let k=0;
+ const marca=()=>$$('a',r).forEach((a,j)=>{a.setAttribute('aria-selected',j==k);if(j==k){i.setAttribute('aria-activedescendant',a.id);a.scrollIntoView({block:'nearest'})}});
+ const d=()=>{const q=i.value.trim();if(q.length<2){r.hidden=true;i.setAttribute('aria-expanded','false');return}
+  const l=procura(q);k=0;r.innerHTML=l.length?l.map((x,j)=>`<a role="option" id="r${n}-${j}" tabindex="-1" href="#${x.b.a.s}"><strong>${x.b.a.t}</strong><span>${porD[x.b.a.d][1]}. ${trecho(x)}</span></a>`).join(''):'<p>Nada encontrado. Tente uma palavra só, como "pneu" ou "corte".</p>';r.hidden=false;i.setAttribute('aria-expanded','true');marca()};
+ i.oninput=d;i.onfocus=d;
+ i.onkeydown=e=>{const a=$$('a',r);if(e.key=='Escape'){fechaBuscas()}else if(r.hidden||!a.length)return;else if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();k=(k+(e.key=='ArrowDown'?1:-1)+a.length)%a.length;marca()}else if(e.key=='Enter'){e.preventDefault();a[k].click()}};
+ r.addEventListener('click',e=>{if(e.target.closest('a')){i.value='';i.blur();fechaBuscas()}});
+});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.busca'))fechaBuscas()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&idx.classList.contains('aberto'))menu(false)});
+/* gráficos */
+function graf(f){const s=G[f.dataset.g],pt=s.tipo=='pontos',rot=(p,q)=>pt?`<b>${p[2]}</b><br>R$ ${nf(p[0])}, ${nf(p[1],2)} s`:null;
+ f.innerHTML=`<h3>${s.titulo}</h3><p>${s.nota}</p>${s.series.length>1?`<div class="leg">${s.series.map((q,i)=>`<span><i class="${pt?'p':''}" style="background:${CORES[i]};${pt&&i==0?'border-radius:50%':pt&&i==2?'clip-path:polygon(50% 0,100% 100%,0 100%)':''}"></i>${q.nome}</span>`).join('')}</div>`:''}<svg role="img" aria-label="${esc(s.titulo)}"></svg><div class="dic" hidden></div>`;
+ const v=$('svg',f),d=$('.dic',f);let D,Wd,H;
+ const des=sel=>{Wd=v.clientWidth||600;H=pt?(Wd<480?340:430):(Wd<480?260:330);v.setAttribute('viewBox',`0 0 ${Wd} ${H}`);v.style.height=H+'px';D=desenha(s,Wd,H,CORES,sel);v.innerHTML=D.h};des();
+ f._d=()=>{d.hidden=true;des()};
+ const mover=e=>{const b=v.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let sel,tx;
+  if(pt){let m=1e9,q;s.series.forEach((r,i)=>r.p.forEach(p=>{const u=Math.hypot(D.X(p[0])-mx,D.Y(p[1])-my);if(u<m){m=u;q=[...p.slice(0,2),i,p]}}));if(m>40){sai();return null}sel={x:q[0],pts:[q]};tx=rot(q[3]);v.style.cursor='pointer';f._c=q[3][3]}
+  else{const xs=[...new Set(s.series.flatMap(r=>r.p.map(p=>p[0])))],x=xs.reduce((a,c)=>Math.abs(D.X(c)-mx)<Math.abs(D.X(a)-mx)?c:a);
+   const ps=s.series.map((r,i)=>{const p=r.p.find(p=>p[0]==x);return p&&[p[0],p[1],i]}).filter(Boolean);sel={x,pts:ps};
+   const dx=String(+x.toFixed(3)).split('.')[1]?.length||0,un=u=>u;
+   tx=`<b>${s.x.nome}: ${nf(x,Math.max(dx,s.x.d))}${un(s.x.un)}</b>`+ps.map(p=>`<br>${s.series.length>1?s.series[p[2]].nome:s.y.nome}: ${nf(p[1],s.y.dd??s.y.d)}${s.y.un}`).join('')}
+  des(sel);d.innerHTML=tx;d.hidden=false;const L=D.X(sel.x)+v.offsetLeft,w=d.offsetWidth;d.style.left=Math.max(6,L+14+w>f.clientWidth?L-w-14:L+14)+'px';d.style.top=v.offsetTop+(pt?Math.max(4,D.Y(sel.pts[0][1])-60):14)+'px'};
+ const sai=()=>{d.hidden=true;v.style.cursor='';f._c=null;des()};
+ v.onpointermove=mover;v.onpointerdown=mover;v.onpointerleave=e=>{if(e.pointerType=='mouse')sai()};
+ v.onclick=e=>{if(pt&&f._c&&matchMedia('(hover:hover)').matches)location.hash=f._c}}
+let larg=innerWidth;addEventListener('resize',()=>{if(innerWidth==larg)return;larg=innerWidth;$$('.graf').forEach(f=>f._d&&f._d())});
+addEventListener('hashchange',rota);rota();
+</script>
