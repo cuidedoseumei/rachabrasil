@@ -58,6 +58,7 @@ public static class Wiki{
     tempos=new[]{CarPrep.Original,CarPrep.Mexido,CarPrep.TurboForte}.SelectMany(p=>new[]{"chevettao_tubarao","golzera_quadrado_ap"}.Select(c=>{var b=BuildPresets.Create(db,db.GetAvailableCar(c),p,EventClass.Livre,t);var r=Run(b,t,RaceDistance.M201);var q=t.supports402?Run(b,t,RaceDistance.M402):null;return new{carro=c,prep=p.ToLabel(),t60=r.time60ft,t201=r.elapsedTime,v201=r.trapSpeedKmh,t402=q?.elapsedTime,v402=q?.trapSpeedKmh};})).ToArray()}).ToArray());
   Save("etapas.json",CareerEvents.Create(db).Select(e=>new{nivel=e.level,etapa=e.stage,nome=e.name,pista=e.trackId,dist=(int)e.distance,entrada=e.entryFee,premio=e.prize,piloto=CareerEvents.SkillLabel(e.rivalSkill),e.playerEdge,e.pace,rua=e.street,
     ritmo=new[]{DrivetrainType.FWD,DrivetrainType.RWD,DrivetrainType.AWD}.Select(w=>RivalMatcher.StageTime(db,w,db.GetTrack(e.trackId),e.distance,e.pace)).ToArray()}).ToArray());
+  if(a[0]=="rapido")return 0; // só catálogo, pistas e etapas: conferência em poucos segundos
   Save("primeira.json",new[]{"chevettao_tubarao","fusqueta_1600","golzera_quadrado_ap"}.Select(First).ToArray());
   velo=db.GetTrack("reta_011");Save("primeira_reta.json",new[]{"chevettao_tubarao","golzera_quadrado_ap"}.Select(First).ToArray());velo=db.GetTrack("velopark");
   Func<PartData,bool> semTurbo=p=>p.slot!=PartSlot.Turbina;
