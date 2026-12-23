@@ -637,7 +637,9 @@ de rua, 12,79 s com radial, 12,84 s com radial largo e 12,99 s com slick; Golzer
 
 Como na pista: o relógio só dispara quando o pneu sai do feixe de Stage (rollout de 30 cm). São
 registrados reação, 60 pés, 201 m, 402 m e velocidade final. Para decidir o vencedor usa-se o tempo
-desde o verde (`finishTimeFromLaunch`), que inclui a reação.
+desde o verde (`LaneResult.totalTime`) = reação + saída do feixe (`rolloutTime`) + tempo de pista. O
+painel de resultado e a papeleta mostram as três parcelas e o total, e em milésimos a soma fecha
+(`DisplayRolloutTime`); a diferença do veredito sai dos mesmos totais.
 
 ### 5.5 Quebra
 

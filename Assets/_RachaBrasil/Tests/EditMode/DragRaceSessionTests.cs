@@ -16,7 +16,7 @@ namespace RachaBrasil.Tests
     public class DragRaceSessionTests
     {
         /// <summary>Como o piloto de teste se comporta.</summary>
-        private sealed class TestDriver
+        internal sealed class TestDriver
         {
             /// <summary>Temperatura em que para o burnout. Negativo = meio da Zona Ideal; 0 = não faz burnout.</summary>
             public float burnoutTemp = -1f;
@@ -72,7 +72,7 @@ namespace RachaBrasil.Tests
             }
         }
 
-        private static RaceResult Drive(DragRaceSession session, TestDriver driver, int maxSteps = 120 * 240)
+        internal static RaceResult Drive(DragRaceSession session, TestDriver driver, int maxSteps = 120 * 240)
         {
             for (int i = 0; i < maxSteps && !session.IsFinished; i++)
                 session.Tick(driver.Command(session));
