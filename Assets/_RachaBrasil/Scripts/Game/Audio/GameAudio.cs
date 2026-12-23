@@ -665,6 +665,13 @@ namespace RachaBrasil.Game
 
         private void Update()
         {
+            long perf = PerfClock.Now();
+            UpdateFrame();
+            PerfClock.Add(PerfSection.Som, perf);
+        }
+
+        private void UpdateFrame()
+        {
             float deltaTime = Time.unscaledDeltaTime;
             DragRaceSession session = manager != null ? manager.Session : null;
             bool racing = scene == AudioScene.Race && session != null;

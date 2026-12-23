@@ -120,6 +120,8 @@ namespace RachaBrasil.Save
         public float musicVolume = 0.7f;
         /// <summary>O tutorial da primeira corrida já foi feito (ou pulado): não abre mais sozinho na carreira nova.</summary>
         public bool tutorialDone;
+        /// <summary>Quadro de desempenho no canto da tela (só existe nos builds de teste; F3 também liga).</summary>
+        public bool showPerf;
     }
 
     /// <summary>Últimas escolhas da Corrida Rápida, para a tela abrir como o jogador deixou.</summary>
