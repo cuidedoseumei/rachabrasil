@@ -55,6 +55,7 @@ rachabrasil/
 │  └─ Tests/EditMode/                  RachaBrasil.Tests.EditMode.asmdef
 ├─ Tools/
 │  ├─ BalanceSim/                      simulador de balanceamento no terminal
+│  ├─ RivalGarage/                     gera a garagem dos adversários (carros prontos por pista)
 │  ├─ CarStudio/                       desenha os carros em PNG para conferir contra as fotos
 │  └─ CoreTests/                       roda os testes EditMode com `dotnet test`
 └─ docs/                               ARQUITETURA.md e previa/ (capturas das telas)
@@ -1159,6 +1160,16 @@ O ritmo de cada nível sobe de uma preparação para a outra, e cada faixa tem a
 | 5 · Elite | 0,53 a 0,92 (mais que o turbo forte) | Turbo B (DTB/TTB) |
 | 6 · Lenda | 0,94 a 1,14 (bólido) | Turbo A (DTA/TTA) |
 
+Os carros dos adversários saem prontos da garagem dos adversários (`RivalGarage`, tabela gerada em
+`RivalGarageData.cs` por `Tools/RivalGarage`): para cada pista e distância da carreira, cada modelo em
+cada preparação e classe já montado (peças sob medida escolhidas) e acertado, com o tempo previsto. A
+procura só escolhe pelo tempo de pista, remonta o escolhido e confere a puxada dele com a física de agora
+(`RivalMatcher.Qualifies`): o tempo que vale é o conferido, não o da tabela. Da mesma tabela saem o carro
+do teto de cada modelo (`CarCeilingTime`) e os carros do meio de cada tração (o ritmo da etapa). Sem a
+pista na tabela, ou com `RivalGarage.Enabled` desligado, a procura monta e acerta os carros na hora, aos
+pedaços (`BuildPresets.StartCreate`), que é o caminho lento. Quando gerar a tabela de novo está em
+`Tools/RivalGarage/LEIAME.md`.
+
 A classe do nível é só referência: o jogador corre a pista tratada na categoria em que o carro dele se
 enquadra, e o adversário vem nessa mesma categoria. Carro sem categoria oficial (tração integral,
 aspirado com nitrometano) corre a pista tratada pela regra livre (`CareerManager.RunsOpenRules`, com
@@ -1276,6 +1287,9 @@ com radial largo o mesmo carro patina 89% da puxada e faz 7,22 s.
 - **Rebalancear:** altere `PhysicsConstants.cs` ou os assets, rode `dotnet test Tools/CoreTests` e
   `dotnet run --project Tools/BalanceSim -- scen` (física), `-- career` (economia e adversários), `-- etapas`
   (a progressão etapa a etapa) ou `-- categorias` (em que categoria cai cada preparação pronta em cada classe).
+  Depois de mexer bastante na física, nas peças ou nas preparações, confira a garagem dos adversários
+  (`dotnet run -c Release --project Tools/RivalGarage -- conferir`) e gere de novo se ela envelheceu
+  (`Tools/RivalGarage/LEIAME.md`).
 
 ### 14.1 Projeto de um carro (semelhança com o carro real)
 
