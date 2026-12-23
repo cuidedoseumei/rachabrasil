@@ -100,6 +100,8 @@ namespace RachaBrasil.Game
         public RaceHud Hud { get; private set; }
         /// <summary>Todo o som do jogo (sintetizado por código).</summary>
         public GameAudio Sound { get; private set; }
+        /// <summary>Medidor de desempenho (só nos builds de teste; nulo na versão de loja).</summary>
+        public PerfProbe Perf { get; private set; }
         public GameMusic Music { get; private set; }
         /// <summary>Animações de resposta: pulo da marcha, clarões, números contando.</summary>
         public GameFeel Feel { get; private set; }
@@ -162,6 +164,11 @@ namespace RachaBrasil.Game
             LoadGame();
             SetRaceComponentsActive(false);
             Backdrop = new MenuBackdrop();
+#if UNITY_EDITOR || RB_TEST_BUILD
+            Perf = gameObject.AddComponent<PerfProbe>();
+            Perf.Bind(this);
+            Perf.Visible = Data.settings.showPerf;
+#endif
 
             Push(new MainMenuScreen());
             FlushNavigation();
@@ -311,6 +318,13 @@ namespace RachaBrasil.Game
 
         private void Update()
         {
+            long perf = PerfClock.Now();
+            UpdateFrame();
+            PerfClock.Add(PerfSection.App, perf);
+        }
+
+        private void UpdateFrame()
+        {
             FlushNavigation();
             var paymentTicker = Payments as IPaymentTicker;
             if (paymentTicker != null) paymentTicker.Tick();
@@ -357,6 +371,13 @@ namespace RachaBrasil.Game
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint) return;
+            long perf = PerfClock.Now();
+            DrawFrame();
+            PerfClock.Add(PerfSection.Tela, perf);
+        }
+
+        private void DrawFrame()
+        {
             GUI.depth = -10; // por cima do painel da corrida
 
             Ui.Begin(Pointer);

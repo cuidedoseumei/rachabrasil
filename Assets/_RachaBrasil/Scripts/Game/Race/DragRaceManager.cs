@@ -166,6 +166,13 @@ namespace RachaBrasil.Game
 
         private void Update()
         {
+            long perf = PerfClock.Now();
+            StepFrame();
+            PerfClock.Add(PerfSection.Fisica, perf);
+        }
+
+        private void StepFrame()
+        {
             if (Session == null || Session.IsFinished || Paused) return;
 
             RaceInputFrame frame = input != null ? input.Frame : default(RaceInputFrame);

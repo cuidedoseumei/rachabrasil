@@ -415,7 +415,9 @@ namespace RachaBrasil.Game
             style.alignment = anchor;
             Color previous = GUI.color;
             GUI.color = color;
+            long perf = PerfClock.Now();
             GUI.Label(rect, text, style);
+            PerfClock.Add(PerfSection.Texto, perf);
             GUI.color = previous;
         }
 
@@ -476,7 +478,9 @@ namespace RachaBrasil.Game
             Color previousText = style.normal.textColor;
             GUI.color = Color.white;
             style.normal.textColor = color;
+            long perf = PerfClock.Now();
             GUI.Label(rect, text, style);
+            PerfClock.Add(PerfSection.Texto, perf);
             style.normal.textColor = previousText;
             GUI.color = previousColor;
             style.richText = rich;
@@ -490,7 +494,9 @@ namespace RachaBrasil.Game
             bool rich = style.richText;
             style.richText = true;
             content.text = text;
+            long perf = PerfClock.Now();
             float height = style.CalcHeight(content, width);
+            PerfClock.Add(PerfSection.Medir, perf);
             style.richText = rich;
             return height;
         }
@@ -501,7 +507,10 @@ namespace RachaBrasil.Game
             if (string.IsNullOrEmpty(text)) return 0f;
             GUIStyle style = StyleFor(size, bold, false);
             content.text = text;
-            return style.CalcHeight(content, width);
+            long perf = PerfClock.Now();
+            float height = style.CalcHeight(content, width);
+            PerfClock.Add(PerfSection.Medir, perf);
+            return height;
         }
 
         /// <summary>Largura do texto numa linha só.</summary>
@@ -510,7 +519,10 @@ namespace RachaBrasil.Game
             if (string.IsNullOrEmpty(text)) return 0f;
             GUIStyle style = StyleFor(size, bold, display);
             content.text = text;
-            return style.CalcSize(content).x;
+            long perf = PerfClock.Now();
+            float width = style.CalcSize(content).x;
+            PerfClock.Add(PerfSection.Medir, perf);
+            return width;
         }
 
         /// <summary>Escreve um parágrafo a partir de <paramref name="y"/> e avança o <paramref name="y"/>.</summary>
@@ -525,7 +537,9 @@ namespace RachaBrasil.Game
         public void Image(Rect rect, Texture texture)
         {
             if (texture == null) return;
+            long perf = PerfClock.Now();
             GUI.DrawTexture(rect, texture);
+            PerfClock.Add(PerfSection.Formas, perf);
         }
 
         public void Image(Rect rect, Texture texture, Color tint)
@@ -533,7 +547,9 @@ namespace RachaBrasil.Game
             if (texture == null) return;
             Color previous = GUI.color;
             GUI.color = tint;
+            long perf = PerfClock.Now();
             GUI.DrawTexture(rect, texture);
+            PerfClock.Add(PerfSection.Formas, perf);
             GUI.color = previous;
         }
 
@@ -545,7 +561,9 @@ namespace RachaBrasil.Game
             Rect source = sprite.textureRect;
             var uv = new Rect(source.x / texture.width, source.y / texture.height,
                 source.width / texture.width, source.height / texture.height);
+            long perf = PerfClock.Now();
             GUI.DrawTextureWithTexCoords(rect, texture, uv);
+            PerfClock.Add(PerfSection.Formas, perf);
         }
 
         /// <summary>Barra de progresso/condição: trilho escuro arredondado e enchimento em degradê.</summary>

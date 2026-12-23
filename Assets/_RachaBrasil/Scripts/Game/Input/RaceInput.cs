@@ -127,6 +127,12 @@ namespace RachaBrasil.Game
         /// <summary>Comandos do quadro atual. Atualizado antes de todos os outros scripts.</summary>
         public RaceInputFrame Frame { get; private set; }
 
+        /// <summary>
+        /// Piloto automático do roteiro de medição (<see cref="PerfProbe"/>): com ele, os comandos
+        /// vêm daqui em vez do teclado e do toque.
+        /// </summary>
+        public System.Func<RaceInputFrame> Autopilot;
+
         public bool TwoStepOn
         {
             get { return twoStepOn; }
@@ -166,6 +172,11 @@ namespace RachaBrasil.Game
         {
             ReadPointers();
             if (pointerCount > 0) pointerEverUsed = true;
+            if (Autopilot != null)
+            {
+                Frame = Autopilot();
+                return;
+            }
 
             var frame = new RaceInputFrame();
 

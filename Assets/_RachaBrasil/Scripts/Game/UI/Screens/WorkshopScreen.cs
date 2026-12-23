@@ -674,6 +674,13 @@ namespace RachaBrasil.Game
             Ui.LabelLine(new Rect(x, rect.y + 32f, width, 20f), status, 13, statusColor, TextAnchor.MiddleLeft, status != null && status.Length < 60);
         }
 
+        /// <summary>Abre uma aba e, se vier, um componente. É o roteiro de medição (PerfProbe) quem chama.</summary>
+        public void Show(int newTab, PartSlot? newSlot)
+        {
+            tab = Mathf.Clamp(newTab, 0, TabNames.Length - 1);
+            if (newSlot.HasValue) SelectSlot(newSlot.Value);
+        }
+
         private void SelectSlot(PartSlot newSlot)
         {
             kitsOpen = false;
