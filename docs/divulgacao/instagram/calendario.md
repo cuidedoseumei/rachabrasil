@@ -56,9 +56,27 @@ horário que o próprio Instagram mostrar como melhor em "Seu público".
 
 ## O que olhar no fim de cada semana
 
-- **Salvamentos** nas dicas e carrosséis: mostram se o conteúdo ensina.
-- **Comentários** nos X1 e carros da semana: mostram quais carros puxam conversa. O próximo carro da semana sai daí.
-- **Alcance de quem não segue** nos Reels: o formato que mais trouxer gente nova ganha a segunda vaga da semana.
+Tudo sai dos Insights do próprio Instagram. Anotar por peça, uma vez por semana, e comparar com a média do
+próprio perfil: perfil novo não tem outra régua confiável.
+
+| Medida | Conta | Para que serve |
+|---|---|---|
+| **Envios por alcance** | envios ÷ contas alcançadas | Pesa mais para chegar a quem ainda não segue. Por isso as legendas agora pedem "mande para quem..." |
+| **Tempo médio assistido** | tempo médio ÷ duração do Reel | Se cair logo no começo, trocar a primeira cena e o título, não o Reel inteiro. |
+| **Curtidas por alcance** | curtidas ÷ contas alcançadas | Pesa mais para quem já segue. Mostra se o carro ou o tema agradou. |
+| **Alcance de não seguidores** | % do alcance | O formato que mais trouxer gente nova ganha a segunda vaga da semana. |
+| **Salvamentos e comentários** | total por peça | Salvamento mostra dica que ensina. Comentário diz qual é o próximo carro da semana. |
+| **Seguidores ganhos** | por peça | É o que sobra para o dia do lançamento. |
+
+**Trocar as hashtags:** a partir da semana 3, nas peças que ficarem abaixo da média, editar a legenda e pôr as 5 da reserva.
+Trocar só isso, para saber o que mudou o resultado.
+
+## Na hora de postar
+
+- Hashtags na legenda, nunca no comentário.
+- Colar o texto alternativo em Configurações avançadas (um por quadro, nos carrosséis).
+- Subir o arquivo original, sem passar por outro aplicativo: marca-d'água e vídeo repostado perdem distribuição.
+- Nos Reels, se o aplicativo oferecer a escolha de assuntos, marcar carros e jogos.
 
 ## Se a build chegar no meio do caminho
 

@@ -32,7 +32,8 @@ node pagina.js $T/pecas                                          # página de re
 | `perfil.js` | Foto de perfil e capas de destaques |
 | `web/roteiros.js` | Direção dos 4 Reels e fundos dos stories |
 | `som.py` | Trilha dos Reels: motores no giro do simulador, música e turma |
-| `textos.js` | Legendas, hashtags, roteiros e calendário |
+| `textos.js` | Legendas, roteiros e calendário |
+| `busca.js` | Hashtags, reserva, texto alternativo e medidas. `node busca.js` confere quantidade e nomes proibidos |
 | `opcoes.js`, `linhas/` | As três linhas visuais mostradas para escolha |
 
 Para conferir um Reel sem renderizar tudo: `node cenas.js ... r2 4.4,12,18.9` grava só esses segundos em JPG.
