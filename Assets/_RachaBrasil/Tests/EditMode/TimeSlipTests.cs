@@ -28,8 +28,7 @@ namespace RachaBrasil.Tests
                 carName = "Carro " + (index + 1),
                 launched = true,
                 reactionTime = reaction,
-                rolloutTime = run.state != null ? run.state.rolloutTime : -1f,
-                totalTime = run.finished ? reaction + run.timeFromLaunch : -1f,
+                totalTime = run.finished ? reaction + run.elapsedTime : -1f,
                 finished = run.finished,
                 time60ft = run.time60ft,
                 time100 = run.time100,
@@ -86,7 +85,7 @@ namespace RachaBrasil.Tests
             };
 
             TimeSlip slip = TimeSlip.Build(setup, result, "17/12/2026 14:30", 7);
-            Assert.AreEqual(7, slip.rows.Count);
+            Assert.AreEqual(6, slip.rows.Count);
             Assert.AreEqual("0,123", Value(slip, "Reação"));
             Assert.AreEqual("0,200", Value(slip, "Reação", false));
             Assert.AreEqual(TimeSlip.Number(mine.time100, 3), Value(slip, "100 m"));
@@ -112,7 +111,7 @@ namespace RachaBrasil.Tests
             };
 
             TimeSlip slip = TimeSlip.Build(setup, result, null, 1);
-            Assert.AreEqual(9, slip.rows.Count);
+            Assert.AreEqual(8, slip.rows.Count);
             Assert.AreEqual(TimeSlip.Number(mine.speed201Kmh, 2), Value(slip, "km/h", true, 0));
             Assert.AreEqual(TimeSlip.Number(mine.trapSpeedKmh, 2), Value(slip, "km/h", true, 1));
             for (int i = 0; i < slip.rows.Count; i++) Assert.AreNotEqual("300 m", slip.rows[i].label);
@@ -131,7 +130,7 @@ namespace RachaBrasil.Tests
             var result = new RaceResult { lanes = new[] { Lane(0, "Você", mine, 0.1f) }, winnerLane = -1 };
 
             TimeSlip slip = TimeSlip.Build(setup, result, null, 3);
-            string[] labels = { "Reação", "Saída", "60 pés", "100 m", "201 m", "km/h", "402 m", "km/h", "804 m", "km/h", "Total" };
+            string[] labels = { "Reação", "60 pés", "100 m", "201 m", "km/h", "402 m", "km/h", "804 m", "km/h", "Total" };
             Assert.AreEqual(labels.Length, slip.rows.Count);
             for (int i = 0; i < labels.Length; i++) Assert.AreEqual(labels[i], slip.rows[i].label);
             Assert.AreEqual(TimeSlip.Number(mine.state.time402, 3), Value(slip, "402 m"));
@@ -161,7 +160,6 @@ namespace RachaBrasil.Tests
             Assert.AreEqual(TimeSlip.Missing, Value(slip, "km/h", true, 0));
             Assert.AreEqual(TimeSlip.Missing, Value(slip, "402 m"));
             Assert.AreEqual(TimeSlip.Missing, Value(slip, "km/h", true, 1));
-            Assert.AreNotEqual(TimeSlip.Missing, Value(slip, "Saída"));
             Assert.AreEqual(TimeSlip.Missing, Value(slip, "Total"));
             Assert.AreEqual("quebrou", slip.leftFoul);
             Assert.IsNull(slip.rightFoul);
@@ -186,8 +184,7 @@ namespace RachaBrasil.Tests
                 foreach (bool left in new[] { true, false })
                 {
                     if (Value(slip, "Total", left) == TimeSlip.Missing) continue;
-                    Assert.Greater(Read(slip, "Saída", left), 0m);
-                    Assert.AreEqual(Read(slip, "Total", left), Read(slip, "Reação", left) + Read(slip, "Saída", left) + Read(slip, "201 m", left));
+                    Assert.AreEqual(Read(slip, "Total", left), Read(slip, "Reação", left) + Read(slip, "201 m", left));
                 }
 
                 if (result.marginSec < 0.001f) continue;

@@ -372,8 +372,8 @@ entrou com os números 7 e 8.
 - Turbina de bucha é a de `turboShaft` 0 ou a original de fábrica (`isFactoryMatchedTurbo`); a roletada
   e a cerâmica vão para a Turbo B. O biturbo (`turboCount` 2) só na Turbo A.
 
-- **Gaiola por tempo** nas pistas oficiais: abaixo de 11,5 s nos 402 m (7,35 s nos 201 m) pede santo
-  antônio; abaixo de 10,0 s (6,4 s) gaiola de 6 pontos; abaixo de 8,5 s (5,5 s) gaiola completa. Quem
+- **Gaiola por tempo** nas pistas oficiais: abaixo de 11,75 s nos 402 m (7,6 s nos 201 m) pede santo
+  antônio; abaixo de 10,2 s (6,6 s) gaiola de 6 pontos; abaixo de 8,7 s (5,7 s) gaiola completa. Quem
   anda abaixo do tempo sem a gaiola do nível é desclassificado (`LaneFoul.SemGaiola`); o diagnóstico
   avisa antes e os rivais saem da oficina com a gaiola que o tempo deles pede (`BuildPresets.FitRequiredCage`).
 
@@ -635,11 +635,12 @@ de rua, 12,79 s com radial, 12,84 s com radial largo e 12,99 s com slick; Golzer
 
 ### 5.4 Cronometragem
 
-Como na pista: o relógio só dispara quando o pneu sai do feixe de Stage (rollout de 30 cm). São
-registrados reação, 60 pés, 201 m, 402 m e velocidade final. Para decidir o vencedor usa-se o tempo
-desde o verde (`LaneResult.totalTime`) = reação + saída do feixe (`rolloutTime`) + tempo de pista. O
-painel de resultado e a papeleta mostram as três parcelas e o total, e em milésimos a soma fecha
-(`DisplayRolloutTime`); a diferença do veredito sai dos mesmos totais.
+O relógio de cada pista dispara na largada, quando o carro sai da inércia. São registrados reação,
+60 pés, 201 m, 402 m e velocidade final, em milésimos. O vencedor sai do tempo desde o verde
+(`LaneResult.totalTime`) = reação + tempo de pista, e a diferença do veredito sai dos mesmos totais: os
+números do painel e da papeleta fecham na soma. Saves da versão 1 contavam só depois dos primeiros
+30 cm; `SaveSystem.Upgrade` converte os fantasmas e os recordes. Os tempos medidos citados neste
+documento antes dessa mudança são do relógio antigo (0,17 a 0,43 s menores).
 
 ### 5.5 Quebra
 
@@ -1228,7 +1229,7 @@ trocar uma linha em `GameApp.LoadGame`.
 2. O jogador escolhe um e corre: o `GhostRun` do desafio entra em `RaceSetup.opponentGhost` e a raia do
    adversário reproduz a telemetria gravada, com a mesma reação de largada do dono.
 3. `SubmitChallengeResult` informa o resultado e `UploadGhost` publica a puxada do jogador. O serviço
-   guarda a melhor de cada pista e distância ("do verde à chegada" = reação + rolagem + pista).
+   guarda a melhor de cada pista e distância ("do verde à chegada" = reação + pista).
 4. `FetchLeaderboard` devolve o ranking da pista.
 
 Um `GhostRun` tem o dono, a pista, a distância, a categoria, o carro (IDs das peças e acerto, para

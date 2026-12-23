@@ -1808,13 +1808,13 @@ namespace RachaBrasil.Data
 
             // ============================================================== GAIOLA
             p = Part("gaiola_sem", "Sem Gaiola", PartSlot.Gaiola, 0, 0, 0f,
-                "Monobloco de fábrica: com muita potência ele torce e perde tração. Nas pistas oficiais, abaixo de 11,5 s " +
-                "nos 402 m (7,35 s nos 201 m) a gaiola é obrigatória.");
+                "Monobloco de fábrica: com muita potência ele torce e perde tração. Nas pistas oficiais, abaixo de 11,75 s " +
+                "nos 402 m (7,6 s nos 201 m) a gaiola é obrigatória.");
             parts.Add(p);
             Cage(parts, "santo_antonio", "Santo Antônio de 4 Pontos", 1, 1800, 1, 0.35f, 14f, 6f,
-                "Arco atrás dos bancos: vale até 10,0 s nos 402 m (6,4 s nos 201 m) e endurece um pouco o monobloco.");
+                "Arco atrás dos bancos: vale até 10,2 s nos 402 m (6,6 s nos 201 m) e endurece um pouco o monobloco.");
             Cage(parts, "gaiola_6_pontos", "Gaiola de 6 Pontos", 2, 4200, 2, 0.7f, 28f, 10f,
-                "Arco principal, arco do para-brisa e barras de porta: vale até 8,5 s nos 402 m (5,5 s nos 201 m).");
+                "Arco principal, arco do para-brisa e barras de porta: vale até 8,7 s nos 402 m (5,7 s nos 201 m).");
             Cage(parts, "gaiola_completa_aco", "Gaiola Completa de Aço Carbono", 3, 6800, 3, 0.95f, 62f, 14f,
                 "Gaiola soldada em todo o carro: vale para qualquer tempo e deixa o monobloco rígido. Pesada.");
             Cage(parts, "gaiola_completa_cromo", "Gaiola Completa em Cromo-Molibdênio (Homologada)", 4, 9800, 3, 1f, 46f, 12f,

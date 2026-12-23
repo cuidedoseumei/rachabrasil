@@ -391,7 +391,7 @@ namespace RachaBrasil.Physics
     public sealed class RunState
     {
         // ---- dinâmica
-        /// <summary>Tempo desde que o piloto largou (s). O ET da pista desconta o rollout: ver <see cref="ElapsedTime"/>.</summary>
+        /// <summary>Tempo desde que o piloto largou (s): é o relógio da pista.</summary>
         public float time;
         /// <summary>Tempo alinhado antes de largar (s).</summary>
         public float stagedTime;
@@ -472,12 +472,8 @@ namespace RachaBrasil.Physics
         public FailureType gearboxFailure = FailureType.CambioQuebrado;
         public FailureType overRevFailure = FailureType.ValvulaFlutuou;
 
-        // ---- cronometragem (todos os tempos abaixo já são ET: contados a partir do rollout)
+        // ---- cronometragem (contada a partir da largada, quando o carro sai da inércia)
         public float targetDistanceM;
-        /// <summary>Instante (desde a largada) em que o carro saiu do feixe de Stage e o cronômetro disparou.</summary>
-        public float rolloutTime = -1f;
-        /// <summary>Tempo da largada do piloto até a chegada (ET + rollout). Somado à reação, decide quem ganhou.</summary>
-        public float finishTimeFromLaunch = -1f;
         public float time60ft = -1f;
         public float time100 = -1f;
         public float time201 = -1f;
@@ -485,6 +481,7 @@ namespace RachaBrasil.Physics
         public float time300 = -1f;
         public float time402 = -1f;
         public float speed402Ms;
+        /// <summary>Tempo de pista: da largada à chegada. Somado à reação, decide quem ganhou.</summary>
         public float finishTime = -1f;
         public float finishSpeedMs;
 
@@ -555,12 +552,6 @@ namespace RachaBrasil.Physics
         public float burnoutOverheatSec;
         public int shiftCount;
 
-        /// <summary>ET parcial para o painel: tempo desde que o cronômetro disparou.</summary>
-        public float ElapsedTime
-        {
-            get { return rolloutTime >= 0f ? time - rolloutTime : 0f; }
-        }
-
         public float SpeedKmh
         {
             get { return speedMs * PhysicsConstants.MsToKmh; }
@@ -581,7 +572,7 @@ namespace RachaBrasil.Physics
         public bool finished;
         public FailureType failure;
         public float failureDistanceM;
-        /// <summary>Tempo de pista (ET) na distância da prova, em segundos. -1 se DNF.</summary>
+        /// <summary>Tempo de pista (ET) na distância da prova, da largada à chegada, em segundos. -1 se DNF.</summary>
         public float elapsedTime = -1f;
         /// <summary>Velocidade na linha de chegada (km/h).</summary>
         public float trapSpeedKmh;
@@ -591,8 +582,6 @@ namespace RachaBrasil.Physics
         public float speed201Kmh;
         public float time300 = -1f;
         public float reactionTimeSec;
-        /// <summary>Tempo da largada do piloto até a chegada (ET + rollout). -1 se DNF.</summary>
-        public float timeFromLaunch = -1f;
         /// <summary>Giro de largada usado.</summary>
         public float launchRpm;
         /// <summary>Estado final com toda a telemetria (entrada do cálculo de desgaste).</summary>

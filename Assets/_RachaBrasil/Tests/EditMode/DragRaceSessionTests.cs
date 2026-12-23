@@ -178,7 +178,7 @@ namespace RachaBrasil.Tests
             Assert.AreEqual(1, result.lanes.Length);
             Assert.AreEqual(predicted.elapsedTime, result.Player.elapsedTime, 0.6f);
             Assert.AreEqual(predicted.trapSpeedKmh, result.Player.trapSpeedKmh, 6f);
-            Assert.AreEqual(result.Player.reactionTime + result.Player.run.timeFromLaunch, result.Player.totalTime, 0.0001f);
+            Assert.AreEqual(result.Player.reactionTime + result.Player.run.elapsedTime, result.Player.totalTime, 0.0011f);
         }
 
         // ------------------------------------------------------------ burnout
@@ -689,7 +689,7 @@ namespace RachaBrasil.Tests
             Assert.IsNotNull(log);
             Assert.IsFalse(log.simulated);
             Assert.AreEqual(result.Player.finished, log.finished);
-            Assert.AreEqual(result.Player.elapsedTime, log.elapsedTime, 0.0001f);
+            Assert.AreEqual(result.Player.elapsedTime, log.elapsedTime, 0.0006f); // o resultado é em milésimos
             Assert.AreEqual(result.Player.time60ft, log.time60ft, 0.0001f);
             Assert.Less(log.StartTime, 0f, "Grava o alinhamento");
             Assert.Greater(log.EndTime, log.elapsedTime, "Continua um pouco depois da chegada");

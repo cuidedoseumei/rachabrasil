@@ -101,8 +101,6 @@ namespace RachaBrasil.Save
         {
             if (data.version > SaveData.CurrentVersion) return null;
 
-            // if (data.version == 1) { ...converter...; data.version = 2; }
-
             if (data.career == null) data.career = new SavedCareer();
             if (data.shelvedCareers == null) data.shelvedCareers = new System.Collections.Generic.List<SavedCareer>();
             data.shelvedCareers.RemoveAll(c => c == null || !c.started);
@@ -113,8 +111,39 @@ namespace RachaBrasil.Save
             if (data.online == null) data.online = new SavedOnline();
             if (data.purchases == null) data.purchases = new System.Collections.Generic.List<Career.SavedPurchase>();
             data.purchases.RemoveAll(p => p == null || string.IsNullOrEmpty(p.transactionId));
+            if (data.version < 2) CountTimesFromLaunch(data);
             data.version = SaveData.CurrentVersion;
             return data;
+        }
+
+        /// <summary>
+        /// Quanto os recordes antigos ganham ao passar para o relógio que dispara na largada: os primeiros
+        /// 30 cm levam de 0,17 a 0,43 s conforme o carro, e o recorde não guardou o tempo exato.
+        /// </summary>
+        public const float OldRecordRolloutSec = 0.25f;
+
+        /// <summary>
+        /// Versão 1 → 2: os tempos salvos não contavam os primeiros 30 cm. O fantasma guarda quanto foi e é
+        /// convertido exato; o recorde recebe o valor típico, senão ninguém mais bateria o próprio tempo.
+        /// </summary>
+        private static void CountTimesFromLaunch(SaveData data)
+        {
+            foreach (Network.GhostRun ghost in data.ghosts)
+            {
+                if (ghost == null || ghost.trace == null) continue;
+                float added = ghost.trace.CountFromLaunch();
+                if (ghost.elapsedTime > 0f) ghost.elapsedTime += added; // o total já incluía essa parte
+            }
+
+            ShiftRecords(data.career);
+            foreach (SavedCareer career in data.shelvedCareers) ShiftRecords(career);
+        }
+
+        private static void ShiftRecords(SavedCareer career)
+        {
+            if (career.bestTimes == null) return;
+            foreach (Career.BestTime best in career.bestTimes)
+                if (best != null && best.elapsedTime > 0f) best.elapsedTime += OldRecordRolloutSec;
         }
 
         public bool Save(SaveData data)
