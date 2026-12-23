@@ -196,7 +196,7 @@ namespace RachaBrasil.Career
         }
 
         /// <summary>Ligado pelo <see cref="PresetJob"/> só durante a conta de um carro de acerto grosso.</summary>
-        internal static bool QuickTune;
+        [System.ThreadStatic] internal static bool QuickTune;
 
         /// <summary>Os pedaços de <see cref="Create"/>; cada valor é o quanto da conta já foi (0 a 1, aproximado).</summary>
         private static IEnumerator<float> CreateSteps(GameDatabase database, CarBuild build, CarData car, CarPrep prep,

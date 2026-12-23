@@ -430,7 +430,8 @@ namespace RachaBrasil.Game
                 " qualidade=" + QualitySettings.names[QualitySettings.GetQualityLevel()] + " vsync=" + QualitySettings.vSyncCount +
                 " msaa=" + QualitySettings.antiAliasing + " alvo=" + Application.targetFrameRate +
                 " gpu=\"" + SystemInfo.graphicsDeviceName + "\" api=" + SystemInfo.graphicsDeviceType +
-                " cpu=\"" + SystemInfo.processorType + "\" nucleos=" + SystemInfo.processorCount);
+                " cpu=\"" + SystemInfo.processorType + "\" nucleos=" + SystemInfo.processorCount +
+                " segundo_plano=" + (RachaBrasil.Work.BackgroundWork.Available ? "sim" : "nao"));
 
             GameDatabase database = app.Database;
             SavedQuickRaceSnapshot choice = SavedQuickRaceSnapshot.From(app);

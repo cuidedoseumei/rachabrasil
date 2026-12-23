@@ -8,6 +8,7 @@ using RachaBrasil.Network;
 using RachaBrasil.Physics;
 using RachaBrasil.Race;
 using RachaBrasil.Save;
+using RachaBrasil.Work;
 using UnityEngine;
 
 namespace RachaBrasil.Game
@@ -126,6 +127,14 @@ namespace RachaBrasil.Game
         private void Awake()
         {
             Application.targetFrameRate = 60;
+            // Contas pesadas (prévia de peça, carro do adversário) fora do quadro, onde há threads.
+            MainThread.Install();
+            BackgroundWork.OnError = Debug.LogException;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            BackgroundWork.Enable(0);
+#else
+            BackgroundWork.Enable(HasArg("-rbSemSegundoPlano") ? 0 : BackgroundWork.SuggestedWorkers);
+#endif
             // No celular a tela não apaga no meio da corrida (o jogador fica segundos sem tocar nela).
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Database = GameDatabase.LoadOrCreateDefault();
@@ -325,6 +334,7 @@ namespace RachaBrasil.Game
 
         private void UpdateFrame()
         {
+            MainThread.Pump();
             FlushNavigation();
             var paymentTicker = Payments as IPaymentTicker;
             if (paymentTicker != null) paymentTicker.Tick();
@@ -931,11 +941,18 @@ namespace RachaBrasil.Game
         private void OnApplicationQuit()
         {
             if (dirty && Data != null) SaveNow();
+            BackgroundWork.Shutdown();
         }
 
         private void OnDestroy()
         {
+            BackgroundWork.Shutdown();
             if (Ui != null) Ui.Dispose();
+        }
+
+        private static bool HasArg(string name)
+        {
+            return Array.IndexOf(Environment.GetCommandLineArgs(), name) >= 0;
         }
 
         // =====================================================================

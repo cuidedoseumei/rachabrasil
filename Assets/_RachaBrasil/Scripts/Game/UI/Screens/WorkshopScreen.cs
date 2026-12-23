@@ -4,6 +4,7 @@ using RachaBrasil.Data;
 using RachaBrasil.Garage;
 using RachaBrasil.Physics;
 using RachaBrasil.Tuning;
+using RachaBrasil.Work;
 using UnityEngine;
 
 namespace RachaBrasil.Game
@@ -96,9 +97,14 @@ namespace RachaBrasil.Game
         private PartInsightPanel insight;
         /// <summary>Largura escolhida no seletor de cada pneu do catálogo (mm); sem entrada = a largura padrão dele.</summary>
         private readonly Dictionary<PartData, float> tireWidthChoice = new Dictionary<PartData, float>();
-        private readonly Dictionary<PartData, BuildComparison> partPreviews = new Dictionary<PartData, BuildComparison>();
-        private BuildComparison removeTurboPreview;
-        private BuildComparison[] fuelPreviews;
+        // As prévias ("+35 cv · −0,412 s") custam caro num carro com largada regulável: cada uma acerta a
+        // largada inteira. Ficam em segundo plano (ou uma por quadro, onde não há threads) e a linha mostra
+        // "calculando..." até chegar. Valem enquanto o carro não mudar, mesmo trocando de componente.
+        private readonly Dictionary<PartData, Deferred<BuildComparison>> partPreviews =
+            new Dictionary<PartData, Deferred<BuildComparison>>();
+        private Deferred<BuildComparison> removeTurboPreview;
+        private Deferred<BuildComparison>[] fuelPreviews;
+        private int syncPreviewFrame = -1;
         private bool stale = true;
 
         /// <param name="profile">Perfil da carreira (a oficina cobra) ou nulo para o modo livre.</param>
@@ -150,9 +156,29 @@ namespace RachaBrasil.Game
             offers = null;
             kits = null;
             insight = null;
+            DropPreviews();
+        }
+
+        private void DropPreviews()
+        {
+            foreach (Deferred<BuildComparison> preview in partPreviews.Values) preview.Cancel();
             partPreviews.Clear();
+            if (removeTurboPreview != null) removeTurboPreview.Cancel();
             removeTurboPreview = null;
+            if (fuelPreviews != null)
+                for (int i = 0; i < fuelPreviews.Length; i++)
+                    if (fuelPreviews[i] != null) fuelPreviews[i].Cancel();
             fuelPreviews = null;
+        }
+
+        /// <summary>A prévia, se já ficou pronta; null enquanto calcula.</summary>
+        private BuildComparison Resolve(Deferred<BuildComparison> preview)
+        {
+            bool syncAllowed = Time.frameCount != syncPreviewFrame;
+            bool before = syncAllowed;
+            BuildComparison comparison = preview.Poll(ref syncAllowed);
+            if (before && !syncAllowed) syncPreviewFrame = Time.frameCount;
+            return comparison;
         }
 
         // =====================================================================
@@ -691,7 +717,6 @@ namespace RachaBrasil.Game
             infoPinned = null;
             offers = null;
             insight = null;
-            partPreviews.Clear();
             partsScroll = 0f;
         }
 
@@ -1412,7 +1437,9 @@ namespace RachaBrasil.Game
             {
                 BuildComparison preview = GetPreview(custom);
                 y = Mathf.Max(y + 4f, rect.yMax - 2f * line - 8f);
-                if (slot == PartSlot.Alivio)
+                if (preview == null)
+                    y += 21f;
+                else if (slot == PartSlot.Alivio)
                     SimStat(x, ref y, width, "Com o piloto", Whole(preview.after.spec.massKg) + " kg", Whole(preview.before.spec.massKg) + " kg");
                 else
                     SimStat(x, ref y, width, "Giro seguro", Whole(preview.after.spec.safeRpm) + " rpm", Whole(preview.before.spec.safeRpm) + " rpm");
@@ -1438,8 +1465,8 @@ namespace RachaBrasil.Game
 
         private void DrawRemoveTurbo(Rect rect)
         {
-            if (removeTurboPreview == null) removeTurboPreview = workshop.PreviewRemoveTurbo();
-            RowText(rect, "semturbo", UiTheme.Panel, UiTheme.Line, "Aspirado (sem turbina)", UiTheme.Text, DeltaText(removeTurboPreview),
+            if (removeTurboPreview == null) removeTurboPreview = new Deferred<BuildComparison>(workshop.PreviewRemoveTurboWork);
+            RowText(rect, "semturbo", UiTheme.Panel, UiTheme.Line, "Aspirado (sem turbina)", UiTheme.Text, DeltaText(Resolve(removeTurboPreview)),
                 UiTheme.Yellow, "Tira a turbina e volta o motor para aspirado. Abre as categorias DA/TA; a turbina fica guardada.",
                 12f + 190f);
 
@@ -1471,20 +1498,20 @@ namespace RachaBrasil.Game
 
         private BuildComparison GetPreview(PartData part)
         {
-            BuildComparison comparison;
-            if (!partPreviews.TryGetValue(part, out comparison))
+            Deferred<BuildComparison> preview;
+            if (!partPreviews.TryGetValue(part, out preview))
             {
-                comparison = workshop.Preview(part);
-                partPreviews[part] = comparison;
+                preview = new Deferred<BuildComparison>(() => workshop.PreviewWork(part));
+                partPreviews[part] = preview;
             }
 
-            return comparison;
+            return Resolve(preview);
         }
 
-        /// <summary>"+35 cv · +4,2 kgfm · −0,412 s · risco +2%"</summary>
+        /// <summary>"+35 cv · +4,2 kgfm · −0,412 s · risco +2%"; "calculando..." enquanto a prévia não chega.</summary>
         private static string DeltaText(BuildComparison comparison)
         {
-            if (comparison == null) return "";
+            if (comparison == null) return "calculando...";
             string text = Signed(comparison.PowerDeltaCv, 0, " cv") + " · " + Signed(comparison.TorqueDeltaKgfm, 1, " kgfm");
             bool before = comparison.before.predictedRun.finished;
             bool after = comparison.after.predictedRun.finished;
@@ -1840,7 +1867,7 @@ namespace RachaBrasil.Game
         private void DrawFuel(Rect rect)
         {
             int count = FuelDatabase.Count;
-            if (fuelPreviews == null) fuelPreviews = new BuildComparison[count];
+            if (fuelPreviews == null) fuelPreviews = new Deferred<BuildComparison>[count];
             const float rowHeight = 60f;
             const float actionWidth = 170f;
             const float priceWidth = 132f;
@@ -1868,8 +1895,13 @@ namespace RachaBrasil.Game
                 }
                 else if (usable)
                 {
-                    if (fuelPreviews[i] == null) fuelPreviews[i] = workshop.Preview(fuel.type);
-                    status = DeltaText(fuelPreviews[i]);
+                    if (fuelPreviews[i] == null)
+                    {
+                        FuelType type = fuel.type;
+                        fuelPreviews[i] = new Deferred<BuildComparison>(() => workshop.PreviewWork(type));
+                    }
+
+                    status = DeltaText(Resolve(fuelPreviews[i]));
                     statusColor = UiTheme.Yellow;
                 }
                 else

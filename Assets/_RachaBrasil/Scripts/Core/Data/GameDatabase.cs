@@ -117,25 +117,41 @@ namespace RachaBrasil.Data
             return GetTireSizeById(TireSizes.MakeId(basePart, widthMm));
         }
 
+        // As peças criadas na hora (pneu de outra largura, encomenda sob medida) ficam guardadas por ID.
+        // Uma conta em segundo plano também pode pedir uma: a consulta é protegida e a criação (um objeto
+        // do Unity) acontece sempre na thread principal.
+        private readonly object madeSync = new object();
+
         private PartData GetTireSizeById(string id)
         {
-            if (tireSizesById == null) tireSizesById = new Dictionary<string, PartData>();
             PartData part;
-            if (tireSizesById.TryGetValue(id, out part)) return part;
+            lock (madeSync)
+            {
+                if (tireSizesById == null) tireSizesById = new Dictionary<string, PartData>();
+                if (tireSizesById.TryGetValue(id, out part)) return part;
+            }
 
             string baseId;
             float width;
             if (!TireSizes.TryParseId(id, out baseId, out width)) return null;
             PartData basePart;
             if (!partsById.TryGetValue(baseId, out basePart)) return null;
-            part = TireSizes.Create(basePart, width);
-            if (part == null) return null;
+            return Work.MainThread.Run(() =>
+            {
+                lock (madeSync)
+                {
+                    PartData made;
+                    if (tireSizesById.TryGetValue(id, out made)) return made;
+                    made = TireSizes.Create(basePart, width);
+                    if (made == null) return null;
 
-            PartData existing;
-            if (tireSizesById.TryGetValue(part.id, out existing)) part = existing;
-            else tireSizesById[part.id] = part;
-            tireSizesById[id] = part;
-            return part;
+                    PartData existing;
+                    if (tireSizesById.TryGetValue(made.id, out existing)) made = existing;
+                    else tireSizesById[made.id] = made;
+                    tireSizesById[id] = made;
+                    return made;
+                }
+            });
         }
 
         /// <summary>A peça base da encomenda desta categoria no material (a última do catálogo); null se não tem.</summary>
@@ -156,9 +172,12 @@ namespace RachaBrasil.Data
         private PartData GetSpecialOrderById(string id)
         {
             EnsureIndex();
-            if (specialOrdersById == null) specialOrdersById = new Dictionary<string, PartData>();
             PartData part;
-            if (specialOrdersById.TryGetValue(id, out part)) return part;
+            lock (madeSync)
+            {
+                if (specialOrdersById == null) specialOrdersById = new Dictionary<string, PartData>();
+                if (specialOrdersById.TryGetValue(id, out part)) return part;
+            }
 
             string baseId;
             Dictionary<string, float> values;
@@ -167,17 +186,25 @@ namespace RachaBrasil.Data
             if (!SpecialOrders.TryParseId(id, out baseId, out values, out a, out b, out legacy)) return null;
             PartData basePart;
             if (!partsById.TryGetValue(baseId, out basePart)) return null;
-            part = legacy
-                ? SpecialOrders.CreateLegacy(basePart, a, b)
-                : SpecialOrders.Create(basePart, SpecialOrders.ValuesFrom(basePart.slot, values));
-            if (part == null) return null;
+            return Work.MainThread.Run(() =>
+            {
+                lock (madeSync)
+                {
+                    PartData made;
+                    if (specialOrdersById.TryGetValue(id, out made)) return made;
+                    made = legacy
+                        ? SpecialOrders.CreateLegacy(basePart, a, b)
+                        : SpecialOrders.Create(basePart, SpecialOrders.ValuesFrom(basePart.slot, values));
+                    if (made == null) return null;
 
-            // O ID normalizado (medidas encaixadas no passo) e o pedido apontam para a mesma peça.
-            PartData existing;
-            if (specialOrdersById.TryGetValue(part.id, out existing)) part = existing;
-            else specialOrdersById[part.id] = part;
-            specialOrdersById[id] = part;
-            return part;
+                    // O ID normalizado (medidas encaixadas no passo) e o pedido apontam para a mesma peça.
+                    PartData existing;
+                    if (specialOrdersById.TryGetValue(made.id, out existing)) made = existing;
+                    else specialOrdersById[made.id] = made;
+                    specialOrdersById[id] = made;
+                    return made;
+                }
+            });
         }
 
         public TrackData GetTrack(string id)
