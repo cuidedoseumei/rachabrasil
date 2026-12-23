@@ -232,10 +232,12 @@ namespace RachaBrasil.Game
 
             Ui.Label(new Rect(x0, y, w, 18f), "PREPARAÇÃO PRONTA (troca as peças e o acerto)", 11, UiTheme.Yellow);
             y += 22f;
-            float buttonWidth = (w - 12f) / 3f;
+            // No celular são quatro por fileira: com três, a última fileira caía fora do pedaço visível do painel.
+            int columns = large ? 4 : 3;
+            float buttonWidth = (w - 6f * (columns - 1)) / columns;
             for (int i = 0; i < Preps.Length; i++)
             {
-                var button = new Rect(x0 + (i % 3) * (buttonWidth + 6f), y + (i / 3) * 44f, buttonWidth, 38f);
+                var button = new Rect(x0 + (i % columns) * (buttonWidth + 6f), y + (i / columns) * 44f, buttonWidth, 38f);
                 if (Ui.Button(button, Preps[i].ToLabel().ToUpper(), ButtonKind.Normal, true, large ? 13 : 12))
                 {
                     BuildPresets.Apply(Database, build, Preps[i]);
@@ -255,7 +257,8 @@ namespace RachaBrasil.Game
 
             if (large)
             {
-                playerContent = y + 88f;
+                int rows = (Preps.Length + columns - 1) / columns;
+                playerContent = y + rows * 44f;
                 Ui.EndScroll();
             }
 
