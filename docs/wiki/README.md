@@ -122,4 +122,4 @@ Os números citados no meio do texto foram escritos à mão a partir desses dado
 
 Os nomes dos carros vêm de `_ferramentas/nomes.json` (lista aprovada em `_ferramentas/nomes-aprovados.md`). O catálogo do jogo (`StarterCatalog.cs`) usa os mesmos nomes; os identificadores internos não mudaram.
 
-Os nomes das pistas vêm do jogo: a wiki já usa os nomes fictícios do branch `claude/elegant-carson-itvjmg` (Tchê Park, Gralha Azul, Garoa, Canavial e Pé-Vermelho). Só meça os dados de novo depois que esse branch estiver junto, senão os nomes antigos voltam. O nome do arquivo de cada pista na wiki está em `_ferramentas/pistas-arquivos.json`.
+Os nomes das pistas vêm do jogo (`StarterCatalog.cs`), e os das etapas, de `CareerEvents.cs`. O nome do arquivo de cada pista na wiki está em `_ferramentas/pistas-arquivos.json`.
