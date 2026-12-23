@@ -708,6 +708,7 @@ namespace RachaBrasil.Race
                 launched = lane.launched,
                 reactionTime = lane.reactionTime,
                 redLight = lane.redLight,
+                rolloutTime = st.rolloutTime,
                 finished = lane.launched && run.finished,
                 time60ft = st.time60ft,
                 time100 = st.time100,
@@ -844,7 +845,10 @@ namespace RachaBrasil.Race
                     float playerClock = Lanes[0].finishClock;
                     float rivalClock = Lanes[1].finishClock;
                     winner = playerClock <= rivalClock ? 0 : 1;
-                    result.marginSec = Mathf.Abs(playerClock - rivalClock);
+                    // A diferença sai dos totais em milésimos, para bater com os números da tela. Chegada
+                    // decidida dentro do mesmo milésimo fica com a diferença crua (aparece 0,000 ou 0,001).
+                    float margin = (float)Math.Abs(Math.Round(player.totalTime, 3) - Math.Round(rival.totalTime, 3));
+                    result.marginSec = margin >= 0.0005f ? margin : Mathf.Abs(playerClock - rivalClock);
                     reason = "por " + FormatTime(result.marginSec) + " s";
                 }
             }

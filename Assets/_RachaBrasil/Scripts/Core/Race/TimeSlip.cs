@@ -85,6 +85,7 @@ namespace RachaBrasil.Race
             };
 
             slip.Add("Reação", Reaction(mine), theirs != null ? Reaction(theirs) : null, true);
+            slip.Add("Saída", Time(mine, mine.DisplayRolloutTime), theirs != null ? Time(theirs, theirs.DisplayRolloutTime) : null);
             slip.Add("60 pés", Time(mine, mine.time60ft), theirs != null ? Time(theirs, theirs.time60ft) : null);
             slip.Add("100 m", Time(mine, mine.time100), theirs != null ? Time(theirs, theirs.time100) : null);
             if (pastEighth)
@@ -102,6 +103,8 @@ namespace RachaBrasil.Race
             slip.Add(setup.distance.ToLabel(), Final(mine), theirs != null ? Final(theirs) : null, true);
             slip.Add("km/h", mine.finished ? Number(mine.trapSpeedKmh, 2) : Missing,
                 theirs != null ? (theirs.finished ? Number(theirs.trapSpeedKmh, 2) : Missing) : null, true);
+            // Reação + saída + tempo de pista: é a conta que decide a corrida e dá a diferença do veredito.
+            slip.Add("Total", Total(mine), theirs != null ? Total(theirs) : null, true);
 
             slip.leftFoul = Foul(mine);
             slip.rightFoul = theirs != null ? Foul(theirs) : null;
@@ -133,6 +136,11 @@ namespace RachaBrasil.Race
         private static string Final(LaneResult lane)
         {
             return lane.finished && lane.elapsedTime >= 0f ? Number(lane.elapsedTime, 3) : Missing;
+        }
+
+        private static string Total(LaneResult lane)
+        {
+            return lane.finished && lane.totalTime >= 0f ? Number(lane.totalTime, 3) : Missing;
         }
 
         private static string Foul(LaneResult lane)

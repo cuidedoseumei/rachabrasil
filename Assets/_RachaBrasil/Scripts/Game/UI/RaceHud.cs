@@ -1023,7 +1023,14 @@ namespace RachaBrasil.Game
             if (theirs != null) Text(new Rect(theirsX, y, 220f, 20f), theirs.carName, 13, new Color(0.8f, 0.8f, 0.8f), TextAnchor.MiddleLeft);
             y += 30f;
 
+            // Quanto mais parciais a pista tem, mais juntas ficam as linhas: o desgaste e a dica do pé
+            // continuam cabendo embaixo.
+            int rowCount = 7 + (session.Setup.distance != RaceDistance.M201 ? 1 : 0) + (session.Setup.distance == RaceDistance.M804 ? 1 : 0);
+            float keyRow = UiScale.Large ? 48f : 42f;
+            resultRowStep = Mathf.Min(UiScale.Large ? 35f : 30f, (panel.yMax - 40f - 26f - keyRow - y) / rowCount);
+
             Row("Reação", Reaction(mine), theirs != null ? Reaction(theirs) : null, labelX, mineX, theirsX, ref y);
+            Row("Saída do feixe (30 cm)", LapTime(mine.DisplayRolloutTime), theirs != null ? LapTime(theirs.DisplayRolloutTime) : null, labelX, mineX, theirsX, ref y);
             Row("60 pés", LapTime(mine.time60ft), theirs != null ? LapTime(theirs.time60ft) : null, labelX, mineX, theirsX, ref y);
             if (session.Setup.distance != RaceDistance.M201)
                 Row("Parcial 201 m", LapTime(mine.time201), theirs != null ? LapTime(theirs.time201) : null, labelX, mineX, theirsX, ref y);
@@ -1032,7 +1039,7 @@ namespace RachaBrasil.Game
             KeyRow("Tempo de pista (" + session.Setup.distance.ToLabel() + ")", LapTime(mine.elapsedTime, count),
                 theirs != null ? LapTime(theirs.elapsedTime, count) : null, labelX, mineX, theirsX, ref y);
             Row("Velocidade final", Speed(mine, count), theirs != null ? Speed(theirs, count) : null, labelX, mineX, theirsX, ref y);
-            Row("Do verde à chegada", LapTime(mine.totalTime), theirs != null ? LapTime(theirs.totalTime) : null, labelX, mineX, theirsX, ref y);
+            Row("Total (reação + saída + pista)", LapTime(mine.totalTime), theirs != null ? LapTime(theirs.totalTime) : null, labelX, mineX, theirsX, ref y);
             Row("Pneu na largada", TireNote(session.Player, mine), null, labelX, mineX, theirsX, ref y);
             Row("Situação", Status(mine), theirs != null ? Status(theirs) : null, labelX, mineX, theirsX, ref y);
 
@@ -1087,6 +1094,9 @@ namespace RachaBrasil.Game
             y += height + 2f;
         }
 
+        /// <summary>Altura de cada linha comum do painel de resultado (ver DrawResult).</summary>
+        private float resultRowStep = 30f;
+
         private void Row(string label, string mine, string theirs, float labelX, float mineX, float theirsX, ref float y)
         {
             // Na interface ampliada o painel tem a tela inteira de altura: as linhas respiram mais.
@@ -1095,7 +1105,7 @@ namespace RachaBrasil.Game
             Text(new Rect(labelX, y, mineX - labelX - 8f, 26f), label, large ? 16 : 15, UiTheme.TextDim, TextAnchor.MiddleLeft);
             Title(new Rect(mineX, y, 220f, 26f), mine, large ? 21 : 19, Color.white, TextAnchor.MiddleLeft);
             if (theirs != null) Title(new Rect(theirsX, y, 220f, 26f), theirs, large ? 21 : 19, Color.white, TextAnchor.MiddleLeft);
-            y += large ? 35f : 30f;
+            y += resultRowStep;
         }
 
         private static string Reaction(LaneResult lane)

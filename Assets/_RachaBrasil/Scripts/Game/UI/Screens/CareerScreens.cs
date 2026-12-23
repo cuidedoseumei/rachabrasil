@@ -823,13 +823,11 @@ namespace RachaBrasil.Game
             if (current != null)
             {
                 UiWidgets.DrawCar(Ui, new Rect(inner.x + 6f, y + 16f, 126f, 64f), current.build);
-                Ui.LabelLine(new Rect(inner.x + 142f, y + 21f, w - 148f, 24f), current.name, 17, UiTheme.Text);
-                Ui.LabelLine(new Rect(inner.x + 142f, y + 45f, w - 148f, 17f), current.car.NameWithYear + " · " + current.prep.ToLabel() + (current.worn ? " · cansado" : ""), 12,
+                Ui.LabelLine(new Rect(inner.x + 142f, y + 27f, w - 148f, 24f), current.name, 17, UiTheme.Text);
+                Ui.LabelLine(new Rect(inner.x + 142f, y + 53f, w - 148f, 17f), current.car.NameWithYear + " · " + current.prep.ToLabel() + (current.worn ? " · cansado" : ""), 12,
                     UiTheme.TextDim, TextAnchor.MiddleLeft, false);
-                Ui.LabelLine(new Rect(inner.x + 142f, y + 62f, w - 148f, 17f), "Piloto " + CareerEvents.SkillLabel(current.skill), 12,
+                Ui.LabelLine(new Rect(inner.x + 142f, y + 73f, w - 148f, 17f), "Piloto " + CareerEvents.SkillLabel(current.skill), 12,
                     UiTheme.Orange, TextAnchor.MiddleLeft, false);
-                Ui.LabelLine(new Rect(inner.x + 142f, y + 80f, w - 148f, 17f), PredictionLine(current), 12, UiTheme.TextDim,
-                    TextAnchor.MiddleLeft, false);
             }
             else
             {
@@ -906,21 +904,18 @@ namespace RachaBrasil.Game
             return rivalSearch != null ? Mathf.RoundToInt(Mathf.Clamp01(rivalSearch.Progress) * 100f) : 0;
         }
 
-        /// <summary>O ritmo da etapa e a folga do jogador, ou o aviso de que o carro dele não acompanha.</summary>
+        /// <summary>
+        /// A folga do jogador na etapa, ou o aviso de que o carro dele não acompanha o ritmo. Sem os tempos
+        /// previstos: quanto cada um anda se descobre na pista.
+        /// </summary>
         private static string PaceNote(CareerEvent careerEvent, CareerRival rival)
         {
             if (rival == null || rival.stageTime <= 0f)
-                return "Seu carro tem " + Num(careerEvent.playerEdge * 100f, 1) + "% de folga no tempo previsto nesta etapa.";
+                return "Seu carro tem " + Num(careerEvent.playerEdge * 100f, 1) + "% de folga nesta etapa.";
             if (rival.playerBelowPace)
-                return "Ritmo da etapa: " + Num(rival.stageTime, 2) + " s previstos. Seu carro não chega nele, então o adversário anda mais. Prepare o carro na oficina.";
-            return "Ritmo da etapa: " + Num(rival.stageTime, 2) + " s. Seu carro anda mais e tem " + Num(careerEvent.playerEdge * 100f, 1) +
+                return "Seu carro não acompanha o ritmo desta etapa: o adversário anda mais. Prepare o carro na oficina.";
+            return "Seu carro acompanha o ritmo da etapa e tem " + Num(careerEvent.playerEdge * 100f, 1) +
                    "% de folga: o resto é reação, largada e trocas. Correu de novo, vem outro carro.";
-        }
-
-        private static string PredictionLine(CareerRival rival)
-        {
-            if (rival.predictedTime <= 0f || rival.playerTime <= 0f) return "";
-            return "Previsto: você " + Num(rival.playerTime, 2) + " s · ele " + Num(rival.predictedTime, 2) + " s";
         }
 
         private void Enter(CareerEvent careerEvent)
