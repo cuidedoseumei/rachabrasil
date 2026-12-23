@@ -14,6 +14,7 @@
 //   RB_LARGURA, RB_ALTURA   tamanho da janela (padrão 1280x720)
 //   RB_LIMITE_SEG           tempo máximo de espera pelo fim do roteiro (padrão 600)
 //   RB_SEM_PERFIL=1         só as linhas do jogo, sem o perfilador
+//   RB_TOPO                 quantas funções listar por fase (padrão 18)
 //   RB_CHROMIUM             caminho de outro Chromium
 //
 // O resultado sai em <saída>/resultado.txt (e os perfis crus em <saída>/perfil-<fase>.cpuprofile).
@@ -23,7 +24,7 @@ const http = require('http');
 const path = require('path');
 
 const TAG = '[RBPERF]';
-const TOP = 28;
+const TOP = parseInt(process.env.RB_TOPO || '18', 10);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
