@@ -970,6 +970,31 @@ namespace RachaBrasil.Tests
             Assert.IsNull(SaveSystem.FromJson(json), "Save de versão mais nova não pode ser lido (e sobrescrito) por um jogo antigo");
         }
 
+        [Test]
+        public void Save_FromTheOldClock_CountsTimesFromTheLaunch()
+        {
+            var data = new SaveData { version = 1 };
+            data.career.bestTimes.Add(new BestTime { trackId = "velopark", distance = (int)RaceDistance.M201, elapsedTime = 9f });
+            data.ghosts.Add(new GhostRun
+            {
+                elapsedTime = 9f,
+                totalTime = 9.5f,
+                trace = new GhostTrace { rolloutTime = 0.3f, time60ft = 2f, finishTime = 9f }
+            });
+
+            SaveData loaded = SaveSystem.Upgrade(data);
+            Assert.AreEqual(9.25f, loaded.career.bestTimes[0].elapsedTime, 1e-4f);
+            Assert.AreEqual(9.3f, loaded.ghosts[0].elapsedTime, 1e-4f);
+            Assert.AreEqual(9.5f, loaded.ghosts[0].totalTime, 1e-4f, "O total já contava desde a largada");
+            Assert.AreEqual(2.3f, loaded.ghosts[0].trace.time60ft, 1e-4f);
+            Assert.AreEqual(9.3f, loaded.ghosts[0].trace.finishTime, 1e-4f);
+            Assert.AreEqual(-1f, loaded.ghosts[0].trace.time402, "Parcial que não existe continua sem tempo");
+
+            SaveData again = SaveSystem.Upgrade(loaded);
+            Assert.AreEqual(9.25f, again.career.bestTimes[0].elapsedTime, 1e-4f, "Só converte uma vez");
+            Assert.AreEqual(9.3f, again.ghosts[0].elapsedTime, 1e-4f);
+        }
+
         // =========================================================== multiplayer
 
         [Test]

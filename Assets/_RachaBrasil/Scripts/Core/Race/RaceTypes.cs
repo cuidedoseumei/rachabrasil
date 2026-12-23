@@ -1,4 +1,3 @@
-using System;
 using RachaBrasil.Data;
 using RachaBrasil.Garage;
 using RachaBrasil.Physics;
@@ -268,11 +267,6 @@ namespace RachaBrasil.Race
         /// <summary>Tempo de reação: do verde até soltar. Negativo = saiu antes do verde.</summary>
         public float reactionTime;
         public bool redLight;
-        /// <summary>
-        /// Da saída até o pneu deixar o feixe de Stage (30 cm), quando o relógio da pista dispara (s).
-        /// Fica fora da reação e do tempo de pista, mas conta no total. -1 se o carro não chegou lá.
-        /// </summary>
-        public float rolloutTime = -1f;
 
         /// <summary>Cruzou a linha sem quebrar.</summary>
         public bool finished;
@@ -288,21 +282,8 @@ namespace RachaBrasil.Race
         public float time402 = -1f;
         public float speed402Kmh;
         public float trapSpeedKmh;
-        /// <summary>Reação + saída do feixe + tempo de pista: é o que decide a corrida.</summary>
+        /// <summary>Reação + tempo de pista: é o que decide a corrida.</summary>
         public float totalTime = -1f;
-
-        /// <summary>
-        /// A saída do feixe para mostrar ao lado dos outros tempos: em milésimos, fecha exatamente a conta
-        /// reação + saída + pista = total com os números arredondados da tela.
-        /// </summary>
-        public float DisplayRolloutTime
-        {
-            get
-            {
-                if (!finished) return rolloutTime;
-                return (float)(Math.Round(totalTime, 3) - Math.Round(reactionTime, 3) - Math.Round(elapsedTime, 3));
-            }
-        }
 
         public FailureType failure;
         public float failureDistanceM;

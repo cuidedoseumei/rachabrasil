@@ -552,7 +552,7 @@ namespace RachaBrasil.Race
 
             if (st.finished && !crossed)
             {
-                lane.finishClock = lane.launchClock + st.finishTimeFromLaunch;
+                lane.finishClock = lane.launchClock + st.finishTime;
                 if (!st.broken)
                     lane.parachuteRequired = CarPhysicsCalculator.IsParachuteRequired(s, Setup.track, Setup.distance,
                         st.finishSpeedMs * PhysicsConstants.MsToKmh);
@@ -706,9 +706,8 @@ namespace RachaBrasil.Race
                 driverName = lane.driverName,
                 carName = lane.build.car.displayName,
                 launched = lane.launched,
-                reactionTime = lane.reactionTime,
+                reactionTime = Milliseconds(lane.reactionTime),
                 redLight = lane.redLight,
-                rolloutTime = st.rolloutTime,
                 finished = lane.launched && run.finished,
                 time60ft = st.time60ft,
                 time100 = st.time100,
@@ -732,9 +731,9 @@ namespace RachaBrasil.Race
 
             if (r.finished)
             {
-                r.elapsedTime = run.elapsedTime;
+                r.elapsedTime = Milliseconds(run.elapsedTime);
                 r.trapSpeedKmh = run.trapSpeedKmh;
-                r.totalTime = lane.reactionTime + run.timeFromLaunch;
+                r.totalTime = Milliseconds(r.reactionTime + r.elapsedTime);
             }
 
             if (lane.gaveUp) r.foul = LaneFoul.Desistiu;
@@ -756,6 +755,12 @@ namespace RachaBrasil.Race
             }
 
             return r;
+        }
+
+        /// <summary>A cronometragem é em milésimos: assim a soma dos tempos da tela fecha com o total.</summary>
+        private static float Milliseconds(float seconds)
+        {
+            return (float)Math.Round(seconds, 3);
         }
 
         /// <summary>A falta desclassifica nesta pista?</summary>
@@ -842,13 +847,12 @@ namespace RachaBrasil.Race
                 }
                 else
                 {
-                    float playerClock = Lanes[0].finishClock;
-                    float rivalClock = Lanes[1].finishClock;
-                    winner = playerClock <= rivalClock ? 0 : 1;
-                    // A diferença sai dos totais em milésimos, para bater com os números da tela. Chegada
-                    // decidida dentro do mesmo milésimo fica com a diferença crua (aparece 0,000 ou 0,001).
-                    float margin = (float)Math.Abs(Math.Round(player.totalTime, 3) - Math.Round(rival.totalTime, 3));
-                    result.marginSec = margin >= 0.0005f ? margin : Mathf.Abs(playerClock - rivalClock);
+                    // Quem decide são os totais em milésimos, os mesmos da tela; empatou neles, o relógio cru.
+                    result.marginSec = Milliseconds(Mathf.Abs(player.totalTime - rival.totalTime));
+                    bool playerFirst = result.marginSec > 0f
+                        ? player.totalTime < rival.totalTime
+                        : Lanes[0].finishClock <= Lanes[1].finishClock;
+                    winner = playerFirst ? 0 : 1;
                     reason = "por " + FormatTime(result.marginSec) + " s";
                 }
             }

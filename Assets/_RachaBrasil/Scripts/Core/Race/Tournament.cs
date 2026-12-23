@@ -367,8 +367,8 @@ namespace RachaBrasil.Race
             else if (!cleanA) winner = entries[match.a].seed <= entries[match.b].seed ? match.a : match.b;
             else
             {
-                float totalA = Math.Max(0f, match.reactionA) + runA.timeFromLaunch;
-                float totalB = Math.Max(0f, match.reactionB) + runB.timeFromLaunch;
+                float totalA = Math.Max(0f, match.reactionA) + runA.elapsedTime;
+                float totalB = Math.Max(0f, match.reactionB) + runB.elapsedTime;
                 winner = totalA <= totalB ? match.a : match.b;
             }
 
@@ -420,7 +420,6 @@ namespace RachaBrasil.Race
             {
                 float factor = 1f + AiTimeSpread * Signed();
                 run.elapsedTime *= factor;
-                run.timeFromLaunch *= factor;
             }
 
             return run;

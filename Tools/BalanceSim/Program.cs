@@ -78,7 +78,7 @@ namespace RachaBrasil.BalanceSim
             DriverProfile driver = DriverProfile.FromSkill(skill);
             RunResult run = CarPhysicsCalculator.SimulateRun(spec, distance, driver, RunOptions.Prediction());
             BreakdownReport risk = CarPhysicsCalculator.EstimateBreakdown(run.state);
-            float total = run.finished ? driver.reactionTimeSec + run.timeFromLaunch : -1f;
+            float total = run.finished ? driver.reactionTimeSec + run.elapsedTime : -1f;
             return total.ToString("F2") + "s (" + spec.dynoPeakPowerCv.ToString("F0") + "cv, quebra " + (risk.totalRisk * 100f).ToString("F0") + "%)";
         }
 
@@ -191,7 +191,7 @@ namespace RachaBrasil.BalanceSim
                             RunResult r = CarPhysicsCalculator.SimulateRun(spec, RaceDistance.M201,
                                 DriverProfile.Ideal(), RunOptions.Prediction());
                             RunState st = r.state;
-                            float spin = st.time > 0f ? st.spinTime / Math.Max(0.01f, r.timeFromLaunch) : 0f;
+                            float spin = st.time > 0f ? st.spinTime / Math.Max(0.01f, r.elapsedTime) : 0f;
                             line += string.Format(CultureInfo.InvariantCulture, " | {0,4:F0}psi 60ft {1:F2} ET {2:F2} {3,3:F0}km/h spin {4,3:F0}%",
                                 b.tune.tirePressurePsi, r.time60ft, r.elapsedTime, r.trapSpeedKmh, spin * 100f);
                         }
@@ -252,7 +252,7 @@ namespace RachaBrasil.BalanceSim
 
         private static float Spin(RunResult r)
         {
-            return r.state.spinTime / Math.Max(0.01f, r.timeFromLaunch);
+            return r.state.spinTime / Math.Max(0.01f, r.elapsedTime);
         }
 
         private static CarBuild Golzera(float boost, string tire)
