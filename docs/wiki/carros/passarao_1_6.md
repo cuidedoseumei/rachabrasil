@@ -2,7 +2,7 @@
 titulo: Passarão 1.6
 secao: carros
 ordem: 139
-resumo: 1976, tração dianteira, 80 cv, R$ 10.000. 201 m em 12,25 s.
+resumo: 1976, tração dianteira, 80 cv, R$ 10.000. 201 m em 12,19 s.
 ---
 
 # Passarão 1.6
@@ -18,6 +18,7 @@ resumo: 1976, tração dianteira, 80 cv, R$ 10.000. 201 m em 12,25 s.
 | Nível na carreira | 1, Estreante |
 | Motor | Bê-Esse 1.6 corpo duplo |
 | Cilindrada | 1.588 cm³, 4 cilindros |
+| Alimentação | carburador |
 | Potência | 80 cv |
 | Torque | 12,4 kgfm |
 | Corte de giro | 6.500 rpm |
@@ -33,40 +34,43 @@ resumo: 1976, tração dianteira, 80 cv, R$ 10.000. 201 m em 12,25 s.
 
 **Passarão 1.6** é um carro de 1976, da turma dos clássicos, com motor Bê-Esse 1.6 corpo duplo e tração dianteira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 10.000. Você começa com R$ 14.000: comprando este, sobram R$ 4.000 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,25 s** a 97 km/h e os 402 m em **18,77 s** a 122 km/h. É o 51º mais rápido dos 61 carros originais e o 18º entre os 28 do seu nível. São 11,3 kg para cada cavalo.
+Original, ele faz os 201 m em **12,19 s** a 98 km/h e os 402 m em **18,70 s** a 122 km/h. É o 51º mais rápido dos 61 carros originais e o 18º entre os 28 do seu nível. São 11,3 kg para cada cavalo.
+
+Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
 ## O que comprar primeiro
 
-Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark. A ordem é pelo ganho por real gasto.
+Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark, com a largada acertada antes e depois. A ordem é pelo ganho por real gasto.
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Radial Semi-Slick Fino | R$ 2.800 | 0,89 s |
-| Turbina Pequena .42 | R$ 3.800 | 1,11 s |
-| Comando 296° | R$ 3.800 | 1,04 s |
-| Bateria Realocada e Lastro de 50 kg | R$ 1.000 | 0,24 s |
+| Esportivo de Rua | R$ 1.800 | 0,85 s |
+| Bateria Realocada e Lastro de 50 kg | R$ 1.000 | 0,18 s |
+| Comando 296° | R$ 3.800 | 0,53 s |
+| Molas Esportivas Rebaixadas | R$ 1.800 | 0,21 s |
 
-> **Atenção:** os ganhos não se somam certinho. A turbina também pede embreagem, combustível e, mais tarde, injeção: veja [Do aspirado ao turbo](../guias/aspirado-ao-turbo.md).
+> **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
 A tração dianteira perde peso na frente quando arranca, bem no eixo que puxa. Por isso o pneu costuma vir antes do motor. Veja [Tração e pneus](../conceitos/tracao-e-pneus.md).
 
 ## Até onde ele vai
 
-São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark.
+São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark. O câmbio, o pneu e a turbina mudam junto com a potência.
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 79 cv | 3,07 s | 12,25 s a 97 km/h | 18,77 s a 122 km/h |
-| Mexido | 100 cv | 2,17 s | 10,63 s a 105 km/h | 16,76 s a 128 km/h |
-| Aspirado forte | 197 cv | 2,08 s | 8,91 s a 132 km/h | 13,82 s a 161 km/h |
-| Turbo de rua | 167 cv | 2,05 s | 9,01 s a 128 km/h | 14,10 s a 157 km/h |
-| Turbo forte | 294 cv | 1,94 s | 7,94 s a 153 km/h | 12,19 s a 189 km/h |
-| Bólido | 564 cv | 1,45 s | 6,01 s a 192 km/h | 9,35 s a 238 km/h |
+| Original | 79 cv | 3,07 s | 12,19 s a 98 km/h | 18,70 s a 122 km/h |
+| Mexido | 87 cv | 2,27 s | 11,05 s a 100 km/h | 17,42 s a 123 km/h |
+| Aspirado forte | 137 cv | 2,25 s | 9,79 s a 117 km/h | 15,24 s a 144 km/h |
+| Turbo de rua | 155 cv | 1,96 s | 9,16 s a 124 km/h | 14,42 s a 150 km/h |
+| Turbo forte | 273 cv | 1,93 s | 8,08 s a 149 km/h | 12,46 s a 183 km/h |
+| Turbo de pista | 407 cv | 1,78 s | 7,24 s a 165 km/h | 11,08 s a 210 km/h |
+| Bólido | 459 cv | 1,43 s | 6,32 s a 178 km/h | 9,93 s a 221 km/h |
 
-Só a preparação **Mexido** já tira 1,62 s dos 201 m.
+Só a preparação **Mexido** já tira 1,14 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Viajeira 1.6](viajeira_1_6.md) (12,26 s), [Praiana 1.8](praiana_1_8.md) (12,10 s), [Botinha 1.5](botinha_1_5.md) (12,04 s).
+Com a mesma tração e tempo próximo: [Viajeira 1.6](viajeira_1_6.md) (12,26 s), [Praiana 1.8](praiana_1_8.md) (12,06 s), [Boi Bravo 1.8](boi_bravo_1_8.md) (12,03 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

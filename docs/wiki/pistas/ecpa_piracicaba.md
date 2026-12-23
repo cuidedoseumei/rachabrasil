@@ -30,6 +30,8 @@ Pista tratada de nível médio, a primeira oficial da carreira. Tem menos aderê
 
 ![Largada em ECPA Piracicaba, na arte do jogo](../img/pistas/ecpa_piracicaba-largada.webp)
 
+![ECPA Piracicaba à noite, com os postes acesos](../img/pistas/ecpa_piracicaba-noite.webp)
+
 ## Como acertar o carro aqui
 
 - Pneu e suspensão rendem mais que potência aqui.
@@ -42,12 +44,12 @@ Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (tras
 
 | Carro | Preparação | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Chevettão | Original | 3,05 s | 13,26 s | 20,63 s |
-| Golzera | Original | 3,08 s | 12,05 s | 18,34 s |
-| Chevettão | Mexido | 2,44 s | 12,01 s | 18,96 s |
-| Golzera | Mexido | 2,30 s | 10,37 s | 16,19 s |
-| Chevettão | Turbo forte | 1,90 s | 8,36 s | 13,02 s |
-| Golzera | Turbo forte | 2,03 s | 7,97 s | 11,94 s |
+| Chevettão | Original | 3,04 s | 13,23 s | 20,61 s |
+| Golzera | Original | 3,11 s | 12,06 s | 18,36 s |
+| Chevettão | Mexido | 2,55 s | 12,44 s | 19,69 s |
+| Golzera | Mexido | 2,33 s | 10,72 s | 16,79 s |
+| Chevettão | Turbo forte | 1,89 s | 8,87 s | 13,92 s |
+| Golzera | Turbo forte | 2,01 s | 8,12 s | 12,41 s |
 
 ## Na carreira
 
@@ -55,7 +57,7 @@ Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (tras
 |---|---|---|---|
 | 1, Estreante | 5. Abertura em Piracicaba | 201 m | R$ 350 |
 | 1, Estreante | 8. Final Estreante em Piracicaba | 402 m | R$ 650 |
-| 3, Regional | 6. Rodada em Piracicaba | 201 m | R$ 2.000 |
-| 6, Lenda | 5. Abertura em Piracicaba | 201 m | R$ 30.000 |
+| 3, Regional | 6. Rodada em Piracicaba | 201 m | R$ 2.200 |
+| 6, Lenda | 5. Abertura em Piracicaba | 201 m | R$ 10.000 |
 
 Veja também: [Comparação das pistas](comparacao-pistas.md) e [Categorias e regras](../carreira/categorias.md).

@@ -30,6 +30,8 @@ O Velopark é a referência do jogo: o piso mais grudento, o mais liso e quase a
 
 ![Largada em Velopark, na arte do jogo](../img/pistas/velopark-largada.webp)
 
+![Velopark à noite, com os postes acesos](../img/pistas/velopark-noite.webp)
+
 ## Como acertar o carro aqui
 
 - É a pista para usar tudo: pressão alta, giro de largada alto e slick rendem mais do que em qualquer outra.
@@ -43,21 +45,21 @@ Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (tras
 
 | Carro | Preparação | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Chevettão | Original | 2,93 s | 12,82 s | 20,02 s |
-| Golzera | Original | 2,99 s | 11,74 s | 17,92 s |
-| Chevettão | Mexido | 2,37 s | 11,74 s | 18,53 s |
-| Golzera | Mexido | 2,18 s | 10,07 s | 15,78 s |
-| Chevettão | Turbo forte | 1,79 s | 8,15 s | 12,78 s |
-| Golzera | Turbo forte | 1,94 s | 7,69 s | 11,58 s |
+| Chevettão | Original | 2,92 s | 12,81 s | 20,00 s |
+| Golzera | Original | 3,01 s | 11,75 s | 17,92 s |
+| Chevettão | Mexido | 2,47 s | 12,14 s | 19,22 s |
+| Golzera | Mexido | 2,12 s | 10,32 s | 16,28 s |
+| Chevettão | Turbo forte | 1,79 s | 8,60 s | 13,60 s |
+| Golzera | Turbo forte | 1,92 s | 7,77 s | 11,87 s |
 
 ## Na carreira
 
 | Nível | Etapa | Distância | Prêmio |
 |---|---|---|---|
-| 3, Regional | 7. Semifinal em Velopark | 201 m | R$ 4.000 |
-| 4, Nacional | 7. Semifinal em Velopark | 201 m | R$ 10.650 |
-| 4, Nacional | 8. Final Nacional em Velopark | 402 m | R$ 21.350 |
-| 5, Elite | 5. Abertura em Velopark | 201 m | R$ 26.650 |
-| 6, Lenda | 6. Rodada em Velopark | 201 m | R$ 60.000 |
+| 3, Regional | 7. Semifinal em Velopark | 201 m | R$ 4.400 |
+| 4, Nacional | 7. Semifinal em Velopark | 201 m | R$ 7.000 |
+| 4, Nacional | 8. Final Nacional em Velopark | 402 m | R$ 14.000 |
+| 5, Elite | 5. Abertura em Velopark | 201 m | R$ 12.000 |
+| 6, Lenda | 6. Rodada em Velopark | 201 m | R$ 20.000 |
 
 Veja também: [Comparação das pistas](comparacao-pistas.md) e [Categorias e regras](../carreira/categorias.md).

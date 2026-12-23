@@ -16,11 +16,11 @@ O **giro seguro** é a soma de duas coisas:
 1. o corte de fábrica mais o bônus da peça mais fraca entre pistões, bielas e virabrequim;
 2. o bônus das molas de válvula.
 
-A bomba de óleo original também limita: 115% do corte de fábrica. Acima disso, use bomba externa.
+A bomba de óleo original também limita: 115% do corte de fábrica. Acima disso, use uma [lubrificação](../oficina/motor.md) com bomba externa.
 
 ![Tempo nos 201 m conforme o corte de giro](../img/graficos/corte.svg)
 
-No Chevettão aspirado forte, subir o corte de 6.000 para 7.500 rpm tira 0,53 s. Motor com comando bravo vive de giro.
+No Chevettão aspirado forte, subir o corte de 6.000 para 7.500 rpm tira 0,62 s. De 7.500 para 8.500 rpm são só mais 0,12 s, e aparece 0,6% de risco. Motor com comando bravo vive de giro, até a hora em que o miolo reclama.
 
 ## Shift light por marcha
 

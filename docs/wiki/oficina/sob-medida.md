@@ -34,8 +34,8 @@ A encomenda custa **1,4×** o preço da melhor peça de prateleira do mesmo tipo
 
 - **Mais taxa:** cada ponto rende 2,5% de torque e gasta 1,5° da folga contra detonação. Boa para aspirado no álcool. Turbo costuma ir melhor com taxa **menor**.
 - **Mais diâmetro ou mais curso:** aumentam a cilindrada, e com ela o torque.
-- **Mais duração e levante:** o motor respira mais no alto e menos embaixo.
-- **Válvula maior:** mais fluxo.
+- **Mais duração e levante:** o motor respira mais no alto e menos embaixo. Cada 10° dão 1,3% de fluxo, e cada milímetro de levante, 0,6%.
+- **Válvula maior:** 1,5% de fluxo por milímetro.
 
 ## A oficina confere a montagem
 

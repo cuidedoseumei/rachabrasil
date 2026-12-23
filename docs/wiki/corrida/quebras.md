@@ -21,14 +21,18 @@ Quando algo está para quebrar, aparece um **sintoma** na tela, com som. Ele vem
 | Virabrequim quebrado | Vibração no motor | Vibrando forte | Torque |
 | Bloco rachado | Motor esquentando demais | Água no óleo | Torque e pressão |
 | Bronzina fundida | Luz do óleo piscando | Sem pressão de óleo | Óleo fugindo na largada |
-| Junta queimada | Pressão vazando | Fumaça branca | Pressão do turbo |
-| Cabeçote trincado | Água sumindo do radiador | Fumaça branca | Pressão do turbo |
+| Junta queimada | Pressão vazando | Fumaça branca | Pressão do turbo ou do nitro |
+| Cabeçote trincado | Água sumindo do radiador | Fumaça branca | Pressão do turbo ou do nitro |
 | Válvula flutuou | Motor falhando no alto giro | Válvula flutuando | Giro acima do seguro |
 | Motor explodiu | Motor esquentando demais | Motor no limite | Metanol ou nitrometano |
 | Turbina estourou | Fumaça azul | Turbina chiando alto | Turbina gasta |
 | Câmbio quebrado | Câmbio rangendo | Câmbio estalando | Torque e tranco |
 | Semieixo quebrado | Estalo na transmissão | Semieixo estalando | Torque |
 | Cardã quebrado | Vibração no túnel | Batendo no assoalho | Torque |
+
+## Nitro também é pressão
+
+Para o miolo, o nitro aberto conta como pressão de turbo, mesmo num carro aspirado. Se passar do que o motor aguenta, a tela mostra **NITRO ACIMA DA PRESSÃO SEGURA DO MIOLO**. Feche a dose, atrase a entrada ou reforce o motor.
 
 ## O estrago se espalha
 
@@ -40,7 +44,9 @@ Com peça a zero o carro **não corre** até consertar. O conserto de 0 a 100% c
 
 ![Risco de quebra conforme a pressão do turbo](../img/graficos/risco.svg)
 
-O Golzera Quadrado turbo de rua anda sem risco até 1,6 bar. Com 1,8 bar o risco é de 0,5%. Com 2,0 bar pula para 4,9%, e com 2,4 bar passa de 21%. E o carro nem fica mais rápido: acima de 1,8 bar o tempo piora.
+O Golzera Quadrado turbo de rua anda sem risco até 2,2 bar. Com 2,4 bar o risco aparece: 2% por puxada. E nem compensa: acima de 2,0 bar os bicos não dão conta, a potência cai e o tempo piora.
+
+Já a detonação sobe de uma vez. No mesmo carro, adiantar o ponto de +6° para +8° leva o risco de zero para 14%. Veja [Ponto de ignição e detonação](../conceitos/ponto-e-detonacao.md).
 
 > **Regra prática:** até 1% de risco por puxada dá para correr tranquilo. Com 5%, a conta do conserto chega em umas 20 puxadas.
 

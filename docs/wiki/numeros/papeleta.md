@@ -15,10 +15,10 @@ A **papeleta** é o papel que sai no fim da corrida, também chamado de *time sl
 |---|---|
 | Carro | Chevettão original |
 | Pista | Velopark, 402 m |
-| 60 pés | 2,933 s |
-| 201 m | 12,819 s |
+| 60 pés | 2,917 s |
+| 201 m | 12,806 s |
 | Vel. 201 m | 89 km/h |
-| 402 m | 20,016 s |
+| 402 m | 20,005 s |
 | Vel. final | 111 km/h |
 
 <!-- /quadro -->
@@ -46,11 +46,11 @@ Um décimo ganho nos 60 pés aparece inteiro no fim, e costuma crescer. Alguns v
 
 | Preparação | 60 pés |
 |---|---|
-| Original | 2,93 s |
-| Mexido | 2,37 s |
+| Original | 2,92 s |
+| Mexido | 2,47 s |
 | Turbo forte | 1,79 s |
-| Bólido | 1,27 s |
+| Bólido | 1,41 s |
 
-> **Dica:** compare sempre a papeleta com a previsão da oficina. Se a previsão diz 11,74 s e você fez 12,30 s, o carro está bom e a pilotagem é que deve.
+> **Dica:** compare sempre a papeleta com a previsão da oficina. Se a previsão diz 11,75 s e você fez 12,30 s, o carro está bom e a pilotagem é que deve.
 
 Quer saber em que metro o tempo se perdeu? Abra o [datalogger](datalogger.md).

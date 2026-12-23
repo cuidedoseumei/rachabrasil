@@ -15,6 +15,7 @@ Os termos marcados com * são gírias comuns do meio que não aparecem como opç
 - **Anti-squat:** quanto a suspensão traseira resiste a afundar na largada.
 - **A/R:** medida da carcaça da turbina. Menor enche antes, maior sopra mais no alto.
 - **Aspirado:** motor sem turbo.
+- **Autoblocante:** diferencial que manda mais força para a roda que está agarrando.
 
 ### B
 - **Bar:** unidade de pressão. 1 bar é mais ou menos a pressão do ar ao nível do mar.
@@ -23,15 +24,19 @@ Os termos marcados com * são gírias comuns do meio que não aparecem como opç
 - **Billet:** peça usinada de um bloco maciço de metal. A mais forte da loja.
 - **Biturbo:** motor com duas turbinas.
 - **Blow-off:** válvula que solta a pressão na troca de marcha.
+- **Bobina:** peça que gera a faísca. Fraca, ela falha com muita pressão.
 - **Bólido:** a preparação mais forte do jogo.
+- **Bucha:** tipo de eixo de turbina, mais simples e barato que o roletado.
 - **Burnout:** queimar pneu para aquecer. Veja [Burnout](../corrida/burnout.md).
 
 ### C
 - **Calibragem:** pressão do pneu, em psi.
 - **Canhão*:** carro muito forte.
+- **Carburador:** peça que mistura ar e combustível sem eletrônica. Veja [Carburador ou injeção](../oficina/carburador.md).
 - **Cavalo (cv):** medida de potência.
 - **Chão*:** aderência. "Faltou chão" é quando o pneu não segurou.
 - **Comando:** eixo que abre as válvulas. "Bravo" quer dizer com muita duração.
+- **Conversão para injeção:** troca do carburador por bicos e central.
 - **Corte:** o giro máximo que a injeção permite.
 
 ### D
@@ -63,6 +68,7 @@ Os termos marcados com * são gírias comuns do meio que não aparecem como opç
 
 ### K
 - **kgfm:** medida de torque.
+- **Kit de estágio:** conjunto pronto de peças do mesmo selo. Veja [Selos e kits](../oficina/estagios.md).
 
 ### L
 - **Lag:** a demora do turbo para encher.
@@ -89,13 +95,13 @@ Os termos marcados com * são gírias comuns do meio que não aparecem como opç
 - **Ponto:** o momento da faísca. Adiantar é soltar antes.
 - **Preparador:** quem monta e acerta o carro.
 - **psi:** unidade usada na calibragem.
+- **Pulo do eixo:** o eixo que torce e solta na largada. Barras de tração seguram.
 - **Puxada:** uma corrida de ponta a ponta.
 
 ### Q
 - **Queimar:** sair antes do verde.
 
 ### R
-- **Radial semi-slick:** pneu de rua com borracha de pista. A melhor primeira compra.
 - **Reação:** o tempo entre o verde e a sua saída.
 - **Redline:** o começo da faixa vermelha do conta-giros.
 - **Roletado:** turbina com eixo sobre rolamentos, que gira mais livre.
@@ -103,15 +109,20 @@ Os termos marcados com * são gírias comuns do meio que não aparecem como opç
 
 ### S
 - **60 pés:** os primeiros 18 metros, onde se mede a largada.
+- **Selo:** a marca que diz para que tipo de carro a peça serve: Rua, Forte, Pista, Competição ou Pro.
+- **Semi-Slick:** pneu de rua com borracha de pista.
 - **Shift light:** a luz que manda trocar de marcha.
 - **Skinny:** pneu fino para a frente de carros de tração traseira.
 - **Slick:** pneu liso de competição.
+- **Spool:** eixo que trava as duas rodas juntas o tempo todo.
 - **Stage:** acender as luzes de alinhamento.
 
 ### T
 - **Tração:** o quanto da força chega ao chão.
 - **Transferência de peso:** o peso que vai para trás na aceleração.
+- **Treino livre:** correr sozinho na carreira, sem pagar e sem gastar peça.
 - **Trap speed:** velocidade na linha de chegada.
+- **Turbo A, B e C:** as três categorias de carro turbo. A C é a de entrada.
 - **2-step:** corte de giro para a largada. Veja [2-step](../conceitos/two-step.md).
 
 ### V

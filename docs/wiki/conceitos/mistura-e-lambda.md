@@ -35,6 +35,6 @@ O lado pobre é o perigoso. Faltou combustível, a temperatura sobe e o motor de
 
 ## Quando falta combustível de verdade
 
-Às vezes o mapa pede e os bicos não entregam. No jogo isso aparece como "Os bicos não dão conta". Foi o que aconteceu no Golzera com comando 272° e turbina .42: faltaram 16% de combustível em alta. Nenhum mapa resolve. O caminho é trocar [bicos e bomba](../oficina/alimentacao.md) ou baixar a pressão.
+Às vezes o mapa pede e os bicos não entregam. No jogo isso aparece como "Os bicos não dão conta". Acontece bastante em carro carburado: o Golzera com comando 272° e turbina .42 passa do que o carburador original entrega, e o risco de furar pistão vai a 7,4% por puxada. Nenhum mapa resolve. O caminho é aumentar o combustível, com [bicos e bomba](../oficina/alimentacao.md) depois da [conversão para injeção](../oficina/carburador.md), ou baixar a pressão.
 
 Quem ajusta a mistura é a injeção programável: veja [Mapas de injeção](../injecao/mapas-de-injecao.md).

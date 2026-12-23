@@ -44,9 +44,11 @@ Guias, peças, carros e pistas do Racha Brasil, explicados para quem está come�
 
 ## Oficina
 
+- [Selos e kits de estágio](oficina/estagios.md): Para que serve cada peça, do carro de rua ao Pro, e os kits que juntam tudo.
 - [Motor](oficina/motor.md): Pistões, bielas, virabrequim, bloco e o que os mantém vivos.
 - [Cabeçote](oficina/cabecote.md): Fluxo, comando, molas e junta: onde o aspirado ganha força.
 - [Alimentação](oficina/alimentacao.md): Injeção, bicos, bomba, ignição, nitro e água-metanol.
+- [Carburador ou injeção](oficina/carburador.md): Quais carros são carburados, até onde o carburador vai e quando converter.
 - [Admissão e escape](oficina/admissao-e-escape.md): Como o ar entra e como o gás sai.
 - [Turbo (peças)](oficina/pecas-do-turbo.md): Turbinas, wastegate, intercooler e blow-off.
 - [Transmissão](oficina/transmissao.md): Câmbio, embreagem, diferencial, cardã e os automáticos.
@@ -70,14 +72,14 @@ Guias, peças, carros e pistas do Racha Brasil, explicados para quem está come�
 - [Do aspirado ao turbo](guias/aspirado-ao-turbo.md): A ordem certa das peças, o que trava a potência e quando chamar o preparador.
 - [Acerto para 201 m e 402 m](guias/acerto-201-e-402.md): O que muda no carro quando a distância dobra.
 - [Correndo em pista No Prep](guias/no-prep.md): Rua e aeroporto: como andar onde o asfalto não ajuda.
-- [Erros comuns de iniciante](guias/erros-comuns.md): Doze tropeços e como sair de cada um.
+- [Erros comuns de iniciante](guias/erros-comuns.md): Dezessete tropeços e como sair de cada um.
 
 ## Carreira e economia
 
 - [Níveis e etapas](carreira/niveis.md): Os seis níveis, as 48 etapas e o que é preciso para subir.
 - [Dinheiro, prêmios e custos](carreira/dinheiro.md): De onde vem, para onde vai e o que fazer quando acaba.
 - [Loja de usados](carreira/usados.md): Carros mais baratos, com peças gastas e às vezes surpresas.
-- [Categorias e regras](carreira/categorias.md): DA, TA, DTR, TTR, DTS, TTS e livre: quem corre onde.
+- [Categorias e regras](carreira/categorias.md): Aspirada, Turbo C, Turbo B, Turbo A e livre: quem corre onde.
 - [Apocalipse e Meia Milha](carreira/eventos-especiais.md): Os dois eventos fora da carreira, com os maiores prêmios.
 - [Multiplayer](carreira/multiplayer.md): Corrida contra puxadas gravadas, ranking e o seu próprio fantasma.
 
@@ -105,13 +107,16 @@ Guias, peças, carros e pistas do Racha Brasil, explicados para quem está come�
 
 Os números vêm do código do jogo. As tabelas entre `<!-- gerado:... -->` e `<!-- /gerado -->`, as fichas e os gráficos são refeitos por ferramenta: não edite à mão.
 
-1. `cd docs/wiki/_ferramentas/Extrator && dotnet build -c Release`
-2. `dotnet run -c Release --no-build wiki ../dados`
-3. `dotnet run -c Release --no-build seq ../dados ../dados/sequencias.txt`
-4. `dotnet run -c Release --no-build fichas ../dados 0 1` e juntar o resultado em `dados/fichas.json`
-5. `node docs/wiki/_ferramentas/gerar.mjs`
-6. `python3 docs/wiki/_ferramentas/indice.py` refaz este índice e confere os links
-7. `node docs/wiki/_ferramentas/pagina.mjs <pasta>` monta a página navegável
+1. `cd docs/wiki/_ferramentas/Extrator && dotnet build -c Release`. O programa fica em `bin/Release/net8.0/Extrator.dll`; abaixo, `X` é ele e `D` é a pasta `docs/wiki/_ferramentas/dados`.
+2. `dotnet X wiki D` mede peças, pistas, etapas, kits, pneus e acertos.
+3. `dotnet X cars D/carros.json` e `dotnet X burnjson D/burnout.json`.
+4. `dotnet X seq D D/sequencias.txt` mede as sequências de compras dos guias. O roteiro está em `sequencias.txt`; a ordem dele é a que os artigos usam (`gerado:passos pista carro posição`).
+5. `dotnet X fichas D 0 1` mede cada carro. É a parte lenta: dá para dividir em `fichas D k n` (k de 0 a n−1) e juntar os `fichas-k.json` em `D/fichas.json`, na ordem dos carros.
+6. `node docs/wiki/_ferramentas/gerar.mjs` refaz tabelas, fichas e gráficos.
+7. `python3 docs/wiki/_ferramentas/indice.py` refaz este índice e confere os links.
+8. `node docs/wiki/_ferramentas/pagina.mjs <pasta>` monta a página navegável.
+
+As imagens das pistas vêm do `Tools/TrackStudio` (de dia, e com `RACHA_NOITE=1` para as `-noite`), e as dos carros, do `Tools/CarStudio`.
 
 Os números citados no meio do texto foram escritos à mão a partir desses dados. Quando o balanceamento mudar, confira também o texto.
 

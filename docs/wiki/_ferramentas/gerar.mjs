@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';import {join,dirname} from 'node:path';
 import {specs,desenha,CORES} from './graficos.mjs';import {le} from './nomes.mjs';
 const T=dirname(fileURLToPath(import.meta.url)),W=dirname(T),D=le;
 const f=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}),R=v=>'R$ '+f(v);
-const pecas=D('pecas'),grupos=D('grupos'),carros=D('carros'),fichas=D('fichas'),pistas=D('pistas'),etapas=D('etapas'),prim=D('primeira'),seqs=D('sequencias');
+const pecas=D('pecas'),grupos=D('grupos'),carros=D('carros'),fichas=D('fichas'),pistas=D('pistas'),etapas=D('etapas'),prim=D('primeira'),primR=D('primeira_reta'),kits=D('kits'),pneus=D('pneus'),seqs=D('sequencias');
 const DR={FWD:'Dianteira',RWD:'Traseira',AWD:'Integral'},NV=['','Estreante','Amador','Regional','Nacional','Elite','Lenda'];
 const pc=v=>(v>0?'+':'−')+f(Math.abs(v)*100,Math.abs(v*100)%1>.05?1:0)+'%',kg=v=>v?(v>0?'+':'−')+f(Math.abs(v),v%1?1:0)+' kg':'';
 const EF={
@@ -21,27 +21,27 @@ const EF={
  Modulo:p=>[p.hasTwoStep?'2-step':'sem 2-step',p.hasBoostControl&&'controle de pressão',p.isProgrammable&&'mapas de injeção e ignição',p.ecuTier==2&&'pressão por marcha, tempo e tração'],
  Bicos:p=>[p.injectorLbPerHour?`${p.injectorsPerCylinder>1?p.injectorsPerCylinder+'× ':''}${f(p.injectorLbPerHour)} lb/h por cilindro`:'vazão de fábrica'],
  Bomba:p=>[p.fuelPumpCapacityCv?'até '+f(p.fuelPumpCapacityCv)+' cv na gasolina':'vazão de fábrica'],
- Admissao:p=>[p.airflowMult?pc(p.airflowMult-1)+' de fluxo':'fluxo de fábrica',p.powerbandShiftRpm&&'potência '+f(p.powerbandShiftRpm)+' rpm mais alta'],
+ Admissao:p=>[p.airflowMult?pc(p.airflowMult-1)+' de fluxo':'fluxo de fábrica',p.powerbandShiftRpm&&'potência '+f(p.powerbandShiftRpm)+' rpm mais alta',p.fuelPumpCapacityCv&&'combustível para '+f(p.fuelPumpCapacityCv)+' cv na gasolina'],
+ ColetorEscape:p=>[p.airflowMult?pc(p.airflowMult-1)+' de fluxo':'fluxo de fábrica',p.spoolFlowMult&&'turbina enche '+f((1-p.spoolFlowMult)*100)+'% mais cedo',p.tier&&(p.spoolFlowMult?'só com turbina':'só no aspirado'),kg(p.weightDeltaKg)],
  Escape:p=>[p.airflowMult?pc(p.airflowMult-1)+' de fluxo':'fluxo de fábrica',p.spoolFlowMult&&'turbo enche '+f((1-p.spoolFlowMult)*100)+'% mais cedo',kg(p.weightDeltaKg)],
- Turbina:p=>p.isFactoryMatchedTurbo?['casada com o motor de fábrica']:['até '+f(p.turboMaxBoostBar,1)+' bar','até '+f(p.turboFlowCapacityCv)+' cv',kg(p.weightDeltaKg)],
- Wastegate:p=>p.wastegateExtraBoostBar?['+'+f(p.wastegateExtraBoostBar,1)+' bar','turbina enche '+f((1-p.spoolTimeMult)*100)+'% mais rápido']:['válvula de fábrica'],
+ Turbina:p=>p.isFactoryMatchedTurbo?['casada com o motor de fábrica']:['até '+f(p.turboMaxBoostBar,1)+' bar','até '+f(p.turboFlowCapacityCv)+' cv',p.turboShaft?'roletada':'de bucha',p.turboFlowCapacityCv/(p.turboCount||1)>=900&&'sem válvula interna',kg(p.weightDeltaKg)],
+ Wastegate:p=>p.wastegateExtraBoostBar?['+'+f(p.wastegateExtraBoostBar,1)+' bar','turbina enche '+f((1-p.spoolTimeMult)*100)+'% mais rápido',p.wastegateValveCv&&'para turbina de até '+f(p.wastegateValveCv)+' cv']:['válvula interna, só em turbina menor que 60 mm'],
  Intercooler:p=>p.intercoolerEfficiency?['resfria '+f(p.intercoolerEfficiency*100)+'%',kg(p.weightDeltaKg)]:['sem ganho'],
  Cambio:p=>[f(p.gearboxCapacityMult??1,1)+'× o torque',p.shiftTimeSec&&'troca em '+f(p.shiftTimeSec,2)+' s',p.allowsCustomRatios&&'relações livres',p.isAutomatic&&p.automaticGearRatios.length+' marchas',p.weightDeltaKg&&kg(p.weightDeltaKg)],
  Conversor:p=>['estol '+f(p.converterStallRpm||2400)+' rpm'],
  Embreagem:p=>['segura '+f(p.clutchCapacityX??1.5,1)+'× o torque de fábrica',p.clutchSlipper?'regulável':''],
- Diferencial:p=>[f(p.gearboxCapacityMult??1,1)+'× o torque do câmbio',kg(p.weightDeltaKg)],
+ Diferencial:p=>[f(p.gearboxCapacityMult??1,1)+'× o torque do câmbio',p.diffBiasRatio?(p.diffBiasRatio>=100?'as duas rodas sempre juntas':p.diffBiasRatio>=6?'trava as duas rodas sob carga':'manda até '+f(p.diffBiasRatio,1)+'× para a roda que agarra'):'aberto',kg(p.weightDeltaKg)],
  Cardan:p=>[f(p.gearboxCapacityMult??1,1)+'× o torque do câmbio',p.rotatingInertiaMult&&(p.rotatingInertiaMult>1?'mais pesado de girar':'mais leve de girar')],
  Suspensao:p=>['segura '+f((p.weightTransferControl??0)*100)+'% da transferência de peso','copia '+f((p.bumpCompliance??.5)*100)+'% do piso',p.hasWheelieBar&&'barra anti-empinada'],
- Amortecedores:p=>[p.tractionControlBonus&&'+'+f(p.tractionControlBonus*100)+' pontos de controle',p.adjustableDampers&&'regulável no acerto'],
- BarrasTracao:p=>[p.tractionControlBonus&&'+'+f(p.tractionControlBonus*100)+' pontos de controle',p.adjustableAntiSquat&&'anti-squat regulável'],
+ Amortecedores:p=>[p.tractionControlBonus&&'+'+f(p.tractionControlBonus*100)+' pontos de controle',p.damperLaunchControl&&'assenta '+f(p.damperLaunchControl*100)+'% do pulo da largada',p.adjustableDampers&&'regulável no acerto'],
+ BarrasTracao:p=>[p.tractionControlBonus&&'+'+f(p.tractionControlBonus*100)+' pontos de controle',p.launchHopControl&&'segura '+f(p.launchHopControl*100)+'% do pulo do eixo',p.adjustableAntiSquat&&'anti-squat regulável'],
  Rodas:p=>[kg(p.weightDeltaKg),p.rotatingInertiaMult&&'giro '+f((1-p.rotatingInertiaMult)*100)+'% mais leve',p.beadlock&&'segura o pneu no aro'],
  Pneus:p=>[p.usesCarStockCompound?'aderência do pneu do carro':'aderência '+f(p.baseMu,2),'ideal '+f(p.optimalPressurePsi??26)+' psi','zona '+f((p.optimalTempMin??.15)*100)+' a '+f((p.optimalTempMax??.45)*100)+'%'],
  PneusDianteiros:p=>[p.frontRollingMult&&'rola com '+f((1-p.frontRollingMult)*100)+'% menos arrasto',kg(p.weightDeltaKg)],
  Paraquedas:p=>['abre sozinho na chegada',kg(p.weightDeltaKg)],
  Volante:p=>[p.flywheelInertiaMult&&f((1-p.flywheelInertiaMult)*100)+'% menos inércia',kg(p.weightDeltaKg)],
  Polias:p=>[p.accessoryPowerMult&&pc(p.accessoryPowerMult-1)+' de potência',kg(p.weightDeltaKg)],
- Carter:p=>['segura o óleo até '+f(Math.min(p.oilControlG??1.1,9),1)+' g'],
- BombaOleo:p=>[p.oilPumpStages?p.oilPumpStages+(p.oilPumpStages>1?' estágios':' estágio'):'até 115% do giro de fábrica'],
+ Carter:p=>[p.drySump?'óleo nunca falta':'segura o óleo até '+f(Math.min(p.oilControlG??1.1,9),1)+' g',p.oilPumpStages?'bomba de '+p.oilPumpStages+(p.oilPumpStages>1?' estágios':' estágio'):'bomba até 115% do giro de fábrica',kg(p.weightDeltaKg)],
  Ignicao:p=>[p.ignitionMaxLoadBar?'faísca até '+f(p.ignitionMaxLoadBar,1)+' bar':'faísca até 1,0 bar',p.ignitionKnockReliefDeg&&f(p.ignitionKnockReliefDeg,1)+'° a menos de detonação'],
  Nitro:p=>p.nitroShotCv?['+'+f(p.nitroShotCv)+' cv','recarga '+R(p.nitroRefillBRL)+' por puxada',kg(p.weightDeltaKg)]:['nenhum kit'],
  AguaMetanol:p=>p.waterMethCooling?['esfria '+f(p.waterMethCooling*100)+'%','alivia '+f(p.waterMethKnockRelief*100)+'% da detonação',kg(p.weightDeltaKg)]:['nenhuma'],
@@ -51,16 +51,18 @@ const EF={
  Lastro:p=>[p.weightDeltaKg?kg(p.weightDeltaKg)+' sobre a tração':'nada a mais'],
 };
 const nomeSlot={};grupos.forEach(g=>g.slots.forEach(s=>nomeSlot[s.slot]=s.nome));
-const linhaPeca=p=>`| **${p.displayName}**<br>${p.description} | ${p.basePriceBRL?R(p.basePriceBRL):'de fábrica'} | ${EF[p.slot](p).filter(Boolean).join('<br>')||'sem ganho'} |`;
+const linhaPeca=p=>`| **${p.displayName}**<br>${p.description} | ${p.basePriceBRL?R(p.basePriceBRL):'de fábrica'} | ${p.selo=='Original'?'–':p.selo} | ${EF[p.slot](p).filter(Boolean).join('<br>')||'sem ganho'} |`;
 const tab=(c,l)=>`| ${c.join(' | ')} |\n|${c.map(()=>'---|').join('')}\n${l.join('\n')}`;
 const lk=c=>`[${c.name}](${c.id}.md)`,lkf=c=>`[${c.name}](../carros/${c.id}.md)`;
 const PN={};pistas.forEach(p=>PN[p.id]=p.nome);
 const G={
- pecas:(...s)=>s.map(x=>(s.length>1?`### ${nomeSlot[x]}\n\n`:'')+tab(['Peça','Preço base','Efeito'],pecas.filter(p=>p.slot==x).map(linhaPeca))).join('\n\n'),
+ pecas:(...s)=>s.map(x=>(s.length>1?`### ${nomeSlot[x]}\n\n`:'')+tab(['Peça','Preço base','Selo','Efeito'],pecas.filter(p=>p.slot==x).map(linhaPeca))).join('\n\n'),
  etapas:n=>tab(['Etapa','Pista','Distância','Inscrição','Prêmio','Adversário','Ritmo (dianteira / traseira)'],etapas.filter(e=>e.nivel==n).map(e=>`| ${e.etapa}. ${e.nome} | [${PN[e.pista]}](../pistas/${e.pista}.md) | ${e.dist?402:201} m | ${e.entrada?R(e.entrada):'grátis'} | ${R(e.premio)} | ${e.piloto} | ${f(e.ritmo[0],2)} / ${f(e.ritmo[1],2)} s |`)),
- compras:(id,n,nitro)=>{const c=prim.find(c=>c.carro==id),b=c.original;return tab(['Peça','Preço','201 m','Ganho','Ganho por R$ 1.000'],c.pecas.filter(p=>p.r&&p.r.risco<=.0101&&(nitro||p.slot!='Nitro')).map(p=>({...p,g:b.t201-p.r.t201})).sort((a,z)=>z.g/z.preco-a.g/a.preco).slice(0,+n).map(p=>`| ${p.nome} | ${R(p.preco)} | ${f(p.r.t201,2)} s | ${f(p.g,2)} s | ${f(1e3*p.g/p.preco,2)} s |`))},
- passos:(pista,id,k,cols='201')=>{const s=seqs.filter(s=>s.pista==pista&&s.s.carro==id)[+k].s.passos.filter(p=>p.r);return tab(['Compra','Preço','Gasto total','Potência','60 pés',...(cols.includes('201')?['201 m']:[]),...(cols.includes('402')?['402 m']:[]),'Risco'],s.map(p=>`| ${p.nome} | ${p.preco?R(p.preco):'–'} | ${R(p.total)} | ${f(p.r.cv)} cv | ${f(p.r.t60,2)} s |${cols.includes('201')?` ${f(p.r.t201,2)} s |`:''}${cols.includes('402')?` ${f(p.r.t402,2)} s |`:''} ${p.r.risco<.0005?'zero':f(p.r.risco*100,1)+'%'} |`))},
+ compras:(id,n,pista,nitro)=>{const c=(pista=='reta'?primR:prim).find(c=>c.carro==id),b=c.original;return tab(['Peça','Preço','201 m','Ganho','Ganho por R$ 1.000'],c.pecas.filter(p=>p.r&&p.r.risco<=.0101&&(nitro||p.slot!='Nitro')).map(p=>({...p,g:b.t201-p.r.t201})).sort((a,z)=>z.g/z.preco-a.g/a.preco).slice(0,+n).map(p=>`| ${p.nome} | ${R(p.preco)} | ${f(p.r.t201,2)} s | ${f(p.g,2)} s | ${f(1e3*p.g/p.preco,2)} s |`))},
+ passos:(pista,id,k,cols='201')=>{const s=seqs.filter(s=>s.pista==pista&&s.s.carro==id)[+k].s.passos.filter(p=>p.r);if(seqs.filter(s=>s.pista==pista&&s.s.carro==id)[+k].s.passos.some(p=>p.erro))throw Error('estudo com peça recusada');return tab(['Compra','Preço','Gasto total','Potência','60 pés',...(cols.includes('201')?['201 m']:[]),...(cols.includes('402')?['402 m']:[]),'Risco'],s.map(p=>`| ${p.nome} | ${p.preco?R(p.preco):'–'} | ${R(p.total)} | ${f(p.r.cv)} cv | ${f(p.r.t60,2)} s |${cols.includes('201')?` ${f(p.r.t201,2)} s |`:''}${cols.includes('402')?` ${f(p.r.t402,2)} s |`:''} ${p.r.risco<.0005?'zero':f(p.r.risco*100,1)+'%'} |`))},
  preparos:id=>tab(['Preparação','Potência','60 pés','201 m','402 m'],fichas.find(x=>x.id==id).preparos.map(p=>`| ${p.nome} | ${f(p.r.cv)} cv | ${f(p.r.t60,2)} s | ${f(p.r.t201,2)} s a ${f(p.r.v201)} km/h | ${f(p.r.t402,2)} s a ${f(p.r.v402)} km/h |`)),
+ kits:()=>tab(['Kit','Selo','Peças','Preço de tabela'],kits.map(k=>`| **${k.nome}** | ${k.selo} | ${k.pecas.map(p=>p.nome).join(', ')} | ${R(k.pecas.reduce((a,p)=>a+p.preco,0))} |`)),
+ pneus:id=>{const g=t=>pneus.find(p=>p.pista==t).carros.find(c=>c.carro==id).linhas,v=g('velopark'),q=g('reta_011'),n=[...new Set(v.map(l=>l.nome))];return tab(['Pneu','Preço','Largura','Velopark, 201 m','Reta 011, 201 m'],n.flatMap(x=>v.map((l,i)=>[l,q[i]]).filter(([l])=>l.nome==x).map(([a,b])=>`| ${x} | ${a.preco?R(a.preco):'de fábrica'} | ${a.mm?f(a.mm)+' mm':'original'} | ${f(a.r.t201,2)} s | ${f(b.r.t201,2)} s |`)))},
  catalogo:n=>tab(['Carro','Ano','Preço','Tração','Potência','Peso','201 m','402 m'],carros.filter(c=>c.tier==n).sort((a,b)=>a.price-b.price).map(c=>`| ${lk(c)} | ${c.year} | ${R(c.price)} | ${DR[c.drive]} | ${f(c.cv)} cv${c.turbo?' turbo':''} | ${f(c.kg)} kg | ${f(c.t201,2)} s | ${f(c.t402,2)} s |`)),
  rapidos:(d,n)=>tab(['Carro','Nível','Preço','Potência','201 m','402 m'],carros.filter(c=>c.drive==d).sort((a,b)=>a.t201-b.t201).slice(0,+n).map(c=>`| ${lk(c)} | ${c.tier} | ${R(c.price)} | ${f(c.cv)} cv | ${f(c.t201,2)} s | ${f(c.t402,2)} s |`)),
  iniciais:n=>tab(['Carro','Preço','Sobra dos R$ 14.000','Tração','Potência','201 m original','201 m mexido'],carros.filter(c=>c.tier==1&&c.price<=14000).sort((a,b)=>a.t201-b.t201).slice(0,+n).map(c=>`| ${lkf(c)} | ${R(c.price)} | ${R(14000-c.price)} | ${DR[c.drive]} | ${f(c.cv)} cv | ${f(c.t201,2)} s | ${f(fichas.find(x=>x.id==c.id).preparos[1].r.t201,2)} s |`)),
@@ -73,7 +75,7 @@ const cab=(t,s,o,r)=>`---\ntitulo: ${t}\nsecao: ${s}\nordem: ${o}\nresumo: ${r}\
 const era={Classicos50a70:'clássico',Anos80e90:'anos 80 e 90',Anos2000Atuais:'anos 2000 em diante'};
 mkdirSync(join(W,'carros'),{recursive:true});mkdirSync(join(W,'pistas'),{recursive:true});mkdirSync(join(W,'img/graficos'),{recursive:true});
 const ordT=[...carros].sort((a,b)=>a.t201-b.t201).map(c=>c.id);
-const DICA={FWD:'A tração dianteira perde peso na frente quando arranca, bem no eixo que puxa. Por isso o pneu costuma vir antes do motor. Veja [Tração e pneus](../conceitos/tracao-e-pneus.md).',RWD:'A tração traseira ganha peso no eixo de trás quando arranca. Peso bem colocado e pneu radial ajudam muito na saída. Veja [Suspensão e transferência de peso](../conceitos/suspensao.md).',AWD:'A tração integral larga com as quatro rodas, mas não tem categoria oficial: nas pistas tratadas da carreira ela corre pela regra livre. Veja [Categorias e regras](../carreira/categorias.md).'};
+const DICA={FWD:'A tração dianteira perde peso na frente quando arranca, bem no eixo que puxa. Por isso o pneu costuma vir antes do motor. Veja [Tração e pneus](../conceitos/tracao-e-pneus.md).',RWD:'A tração traseira ganha peso no eixo de trás quando arranca. Peso bem colocado e pneu melhor ajudam muito na saída. Veja [Suspensão e transferência de peso](../conceitos/suspensao.md).',AWD:'A tração integral larga com as quatro rodas, mas não tem categoria oficial: nas pistas tratadas da carreira ela corre pela regra livre. Veja [Categorias e regras](../carreira/categorias.md).'};
 carros.forEach((c,i)=>{
  const F=fichas.find(x=>x.id==c.id),pares=carros.filter(x=>x.tier==c.tier),pos=pares.sort((a,b)=>a.t201-b.t201).findIndex(x=>x.id==c.id)+1;
  const cv=c.cv,kgcv=c.kg/cv,vis=new Set(),comp=F.compras.filter(p=>!vis.has(p.slot)&&vis.add(p.slot)).slice(0,4);
@@ -93,6 +95,7 @@ carros.forEach((c,i)=>{
 | Nível na carreira | ${c.tier}, ${NV[c.tier]} |
 | Motor | ${c.engine} |
 | Cilindrada | ${f(c.cc)} cm³, ${c.cyl} cilindros |
+| Alimentação | ${c.carb?'carburador':'injeção de fábrica'} |
 | Potência | ${f(cv)} cv${c.turbo?', turbo de fábrica':''} |
 | Torque | ${f(c.kgfm,1)} kgfm |
 ${c.turbo?`| Pressão de fábrica | ${f(c.bar,2)} bar |\n`:''}| Corte de giro | ${f(c.red)} rpm |
@@ -108,11 +111,11 @@ ${c.turbo?`| Pressão de fábrica | ${f(c.bar,2)} bar |\n`:''}| Corte de giro | 
 
 **${c.name}** é um carro de ${c.year}, da turma ${c.era=='Classicos50a70'?'dos clássicos':c.era=='Anos80e90'?'dos anos 80 e 90':'dos anos 2000 em diante'}, com motor ${c.engine} e tração ${DR[c.drive].toLowerCase()}. Na carreira ele aparece na loja no [nível ${c.tier}, ${NV[c.tier]}](../carreira/niveis.md)${c.tier==1?', ou seja, desde o começo':''}, por ${R(c.price)}. ${c.tier==1?(c.price<=14000?`Você começa com R$ 14.000: comprando este, ${c.price==14000?'não sobra nada para peças':'sobram '+R(14000-c.price)+' para peças e inscrições'}.`:`Com os R$ 14.000 do começo ele ainda não cabe no bolso.`):`Cada peça custa ${c.mult==1?'o preço de tabela':f(c.mult,1)+'× o preço de tabela'}.`}
 
-Original, ele faz os 201 m em **${f(c.t201,2)} s** a ${f(c.v201)} km/h e os 402 m em **${f(c.t402,2)} s** a ${f(c.v402)} km/h. É o ${ordT.indexOf(c.id)+1}º mais rápido dos 61 carros originais e ${pares.length==1?'o único':`o ${pos}º entre os ${pares.length}`} do seu nível. São ${f(kgcv,1)} kg para cada cavalo.${c.turbo?` O turbo já vem de fábrica: dá para subir até 0,6 bar acima da pressão original sem trocar a turbina, se o motor aguentar.`:''}
+Original, ele faz os 201 m em **${f(c.t201,2)} s** a ${f(c.v201)} km/h e os 402 m em **${f(c.t402,2)} s** a ${f(c.v402)} km/h. É o ${ordT.indexOf(c.id)+1}º mais rápido dos 61 carros originais e ${pares.length==1?'o único':`o ${pos}º entre os ${pares.length}`} do seu nível. São ${f(kgcv,1)} kg para cada cavalo.${c.turbo?` O turbo já vem de fábrica: dá para subir até 0,6 bar acima da pressão original sem trocar a turbina, se o motor aguentar.`:''}${c.carb?`\n\nEle sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).`:''}
 
 ## O que comprar primeiro
 
-Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark. A ordem é pelo ganho por real gasto.
+Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark, com a largada acertada antes e depois. A ordem é pelo ganho por real gasto.
 
 ${tab(['Peça','Preço','Ganho nos 201 m'],comp.map(p=>`| ${p.nome} | ${R(p.preco)} | ${f(p.ganho,2)} s |`))}
 
@@ -122,7 +125,7 @@ ${DICA[c.drive]}
 
 ## Até onde ele vai
 
-São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark.
+São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark. O câmbio, o pneu e a turbina mudam junto com a potência.
 
 ${G.preparos(c.id)}
 
@@ -165,7 +168,9 @@ pistas.forEach((p,i)=>{
 ${TXT[p.id].texto}
 
 ![Largada em ${p.nome}, na arte do jogo](../img/pistas/${p.id}-largada.webp)
-
+${p.isNoPrep?'':`
+![${p.nome} à noite, com os postes acesos](../img/pistas/${p.id}-noite.webp)
+`}
 ## Como acertar o carro aqui
 
 ${TXT[p.id].acerto.map(x=>'- '+x).join('\n')}

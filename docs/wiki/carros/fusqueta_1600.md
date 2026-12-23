@@ -2,7 +2,7 @@
 titulo: Fusqueta 1600
 secao: carros
 ordem: 100
-resumo: 1974, tração traseira, 54 cv, R$ 6.500. 201 m em 12,45 s.
+resumo: 1974, tração traseira, 54 cv, R$ 6.500. 201 m em 12,43 s.
 ---
 
 # Fusqueta 1600
@@ -18,6 +18,7 @@ resumo: 1974, tração traseira, 54 cv, R$ 6.500. 201 m em 12,45 s.
 | Nível na carreira | 1, Estreante |
 | Motor | Boxer 1600 a ar |
 | Cilindrada | 1.584 cm³, 4 cilindros |
+| Alimentação | carburador |
 | Potência | 54 cv |
 | Torque | 10,8 kgfm |
 | Corte de giro | 4.800 rpm |
@@ -33,40 +34,43 @@ resumo: 1974, tração traseira, 54 cv, R$ 6.500. 201 m em 12,45 s.
 
 **Fusqueta 1600** é um carro de 1974, da turma dos clássicos, com motor Boxer 1600 a ar e tração traseira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 6.500. Você começa com R$ 14.000: comprando este, sobram R$ 7.500 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,45 s** a 89 km/h e os 402 m em **19,74 s** a 106 km/h. É o 54º mais rápido dos 61 carros originais e o 21º entre os 28 do seu nível. São 14,4 kg para cada cavalo.
+Original, ele faz os 201 m em **12,43 s** a 89 km/h e os 402 m em **19,72 s** a 107 km/h. É o 54º mais rápido dos 61 carros originais e o 21º entre os 28 do seu nível. São 14,4 kg para cada cavalo.
+
+Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
 ## O que comprar primeiro
 
-Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark. A ordem é pelo ganho por real gasto.
+Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark, com a largada acertada antes e depois. A ordem é pelo ganho por real gasto.
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Comando 260° | R$ 1.200 | 0,29 s |
-| Turbina Pequena .42 | R$ 3.800 | 0,77 s |
-| Polias Aliviadas sem Ar e sem Direção Hidráulica | R$ 1.500 | 0,20 s |
-| Escape Aberto | R$ 1.800 | 0,23 s |
+| Escape Aberto | R$ 600 | 0,13 s |
+| Comando 260° | R$ 1.200 | 0,17 s |
+| Polias Aliviadas sem Ar e sem Direção Hidráulica | R$ 1.500 | 0,18 s |
+| Filtro Esportivo e Duto Frio | R$ 400 | 0,04 s |
 
-> **Atenção:** os ganhos não se somam certinho. A turbina também pede embreagem, combustível e, mais tarde, injeção: veja [Do aspirado ao turbo](../guias/aspirado-ao-turbo.md).
+> **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
-A tração traseira ganha peso no eixo de trás quando arranca. Peso bem colocado e pneu radial ajudam muito na saída. Veja [Suspensão e transferência de peso](../conceitos/suspensao.md).
+A tração traseira ganha peso no eixo de trás quando arranca. Peso bem colocado e pneu melhor ajudam muito na saída. Veja [Suspensão e transferência de peso](../conceitos/suspensao.md).
 
 ## Até onde ele vai
 
-São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark.
+São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark. O câmbio, o pneu e a turbina mudam junto com a potência.
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 53 cv | 2,51 s | 12,45 s a 89 km/h | 19,74 s a 106 km/h |
-| Mexido | 71 cv | 2,35 s | 11,79 s a 94 km/h | 18,72 s a 112 km/h |
-| Aspirado forte | 152 cv | 1,81 s | 9,04 s a 123 km/h | 14,32 s a 147 km/h |
-| Turbo de rua | 112 cv | 1,93 s | 9,60 s a 112 km/h | 15,34 s a 139 km/h |
-| Turbo forte | 196 cv | 1,70 s | 8,10 s a 138 km/h | 12,87 s a 167 km/h |
-| Bólido | 434 cv | 1,24 s | 6,03 s a 180 km/h | 9,63 s a 219 km/h |
+| Original | 53 cv | 2,50 s | 12,43 s a 89 km/h | 19,72 s a 107 km/h |
+| Mexido | 61 cv | 2,43 s | 12,19 s a 91 km/h | 19,34 s a 108 km/h |
+| Aspirado forte | 105 cv | 2,01 s | 10,06 s a 109 km/h | 15,95 s a 135 km/h |
+| Turbo de rua | 105 cv | 1,97 s | 9,83 s a 112 km/h | 15,73 s a 135 km/h |
+| Turbo forte | 164 cv | 1,74 s | 8,57 s a 130 km/h | 13,64 s a 156 km/h |
+| Turbo de pista | 307 cv | 1,51 s | 7,12 s a 154 km/h | 11,29 s a 191 km/h |
+| Bólido | 300 cv | 1,42 s | 6,93 s a 158 km/h | 11,08 s a 190 km/h |
 
-Só a preparação **Mexido** já tira 0,66 s dos 201 m.
+Só a preparação **Mexido** já tira 0,24 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Brasileirinha 1600](brasileirinha_1600.md) (12,46 s), [Chevettinho 1.6](chevettinho_1_6.md) (12,28 s), [Espetão 1700](espetao_1700.md) (12,12 s).
+Com a mesma tração e tempo próximo: [Brasileirinha 1600](brasileirinha_1600.md) (12,46 s), [Chevettinho 1.6](chevettinho_1_6.md) (12,26 s), [Opalão 4.1](opalao_4_1.md) (12,13 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

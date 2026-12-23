@@ -35,6 +35,6 @@ O módulo compara a roda com o carro. Quando a roda patina mais que o alvo, ele 
 | Corte máximo | até 90% | 50% |
 | Pressão tirada | até 1,5 bar | 0 |
 
-O pneu rende o máximo com até 10% de patinação. Um alvo entre 8 e 12% é um bom começo.
+O pneu rende o máximo patinando 10% (rua), 12% (Semi-Slick e Drag Radial) ou 15% (slick). Use esse número como alvo.
 
 > **Dica:** controle de tração é remendo. Se ele trabalha a puxada inteira, o carro está pedindo mais pneu ou menos pressão de largada.

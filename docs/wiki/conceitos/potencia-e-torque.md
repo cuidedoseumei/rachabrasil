@@ -13,7 +13,7 @@ No jogo, a conta é a mesma da vida real:
 
 **potência (cv) = torque (kgfm) × giro (rpm) ÷ 716,2**
 
-Exemplo com o Chevettão: a 5.400 rpm ele faz 62 cv. Isso dá 8,2 kgfm. O torque máximo, 9,8 kgfm, vem antes, a 3.200 rpm. Como o giro é baixo, ali a potência é de só 44 cv.
+Exemplo com o Chevettão: a 5.500 rpm ele faz 61 cv. Isso dá 8,0 kgfm. O torque máximo, 9,7 kgfm, vem antes, a 3.250 rpm. Como o giro é baixo, ali a potência é de só 44 cv.
 
 ## Na pista
 
@@ -27,7 +27,9 @@ Exemplo com o Chevettão: a 5.400 rpm ele faz 62 cv. Isso dá 8,2 kgfm. O torque
 
 ![Torque do Golzera Quadrado com três comandos](../img/graficos/comando.svg)
 
-O segundo jeito tem um preço: o motor fica mais fraco embaixo. O comando de 296° dá 130 cv ao Golzera, contra 95 do original, mas pede giro alto e molas de válvula para aguentar.
+O segundo jeito tem um preço: o motor fica mais fraco embaixo. O comando de 296° sozinho leva o Golzera de 95 para 110 cv, mas pede giro alto e molas de válvula. E ele só rende tudo se o resto do motor respirar: com um cabeçote de válvulas maiores, o mesmo comando chega a 125 cv.
+
+Existe um teto. Motor aspirado bom de fábrica já respira perto do limite, então ganha menos com cada peça do que um motor simples. O turbo não tem esse teto.
 
 ## Só importa a potência na faixa de uso
 

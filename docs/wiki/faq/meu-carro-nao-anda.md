@@ -38,7 +38,9 @@ Ache o sintoma e siga a ordem. Comece sempre pela solução mais barata.
 |---|---|---|
 | Injeção programável | Mapa padrão fraco | [Acertar](../injecao/mapas-de-injecao.md) |
 | Turbina grande | Não enche | Turbina menor |
-| Pneu largo | Carro fraco demais para ele | Voltar para o radial fino |
+| Pneu largo ou slick | Carro fraco demais para ele | Largura menor, ou Semi-Slick |
+| Embreagem de cerâmica | Gruda de uma vez e patina | Voltar para a original até ter mais potência |
+| 2-step sem controle de pressão | Turbina cheia demais na saída | Módulo com controle de pressão |
 | Lastro | O pneu já segurava | Tirar |
 | Álcool | Mistura pobre | Bicos, bomba e acerto |
 | Alívio em tração traseira | Traseira leve | Pneu melhor |
@@ -48,8 +50,10 @@ Ache o sintoma e siga a ordem. Comece sempre pela solução mais barata.
 1. Olhe a **chance de quebra** e a **peça mais fraca** na oficina.
 2. Procure detonação no [datalogger](../numeros/datalogger.md). Se houver, atrase o ponto ou baixe a pressão.
 3. Trocou peça depois do acerto? O mapa está velho.
-4. Peça abaixo de 35% de vida quebra antes. Conserte.
-5. Câmbio quebrando: menos giro na largada, ou câmbio forjado.
+4. Turbina de 60 mm ou mais? Confira se ela tem [wastegate externa](../oficina/pecas-do-turbo.md) do tamanho certo.
+5. Carro carburado com turbo? Veja se o [carburador](../oficina/carburador.md) dá conta.
+6. Peça abaixo de 35% de vida quebra antes. Conserte.
+7. Câmbio quebrando: menos giro na largada, ou câmbio forjado.
 
 Lista completa em [Quebras](../corrida/quebras.md).
 

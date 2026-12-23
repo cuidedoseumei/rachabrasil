@@ -18,6 +18,7 @@ resumo: 1995, tração dianteira, 150 cv, R$ 30.000. 201 m em 11,11 s.
 | Nível na carreira | 2, Amador |
 | Motor | Família Dois 2.0 16V |
 | Cilindrada | 1.998 cm³, 4 cilindros |
+| Alimentação | injeção de fábrica |
 | Potência | 150 cv |
 | Torque | 20,0 kgfm |
 | Corte de giro | 6.800 rpm |
@@ -37,36 +38,37 @@ Original, ele faz os 201 m em **11,11 s** a 113 km/h e os 402 m em **16,67 s** a
 
 ## O que comprar primeiro
 
-Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark. A ordem é pelo ganho por real gasto.
+Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark, com a largada acertada antes e depois. A ordem é pelo ganho por real gasto.
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Bateria Realocada e Lastro de 25 kg | R$ 960 | 0,73 s |
-| Radial Semi-Slick Fino | R$ 3.360 | 1,30 s |
+| Bateria Realocada e Lastro de 50 kg | R$ 1.200 | 0,64 s |
+| Esportivo de Rua | R$ 2.160 | 0,91 s |
 | Molas Esportivas Rebaixadas | R$ 2.160 | 0,80 s |
-| Turbina Pequena .42 | R$ 4.560 | 1,01 s |
+| Comando 284° | R$ 3.120 | 0,84 s |
 
-> **Atenção:** os ganhos não se somam certinho. A turbina também pede embreagem, combustível e, mais tarde, injeção: veja [Do aspirado ao turbo](../guias/aspirado-ao-turbo.md).
+> **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
 A tração dianteira perde peso na frente quando arranca, bem no eixo que puxa. Por isso o pneu costuma vir antes do motor. Veja [Tração e pneus](../conceitos/tracao-e-pneus.md).
 
 ## Até onde ele vai
 
-São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark.
+São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark. O câmbio, o pneu e a turbina mudam junto com a potência.
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 148 cv | 2,88 s | 11,11 s a 113 km/h | 16,67 s a 142 km/h |
-| Mexido | 188 cv | 2,12 s | 9,40 s a 122 km/h | 14,63 s a 152 km/h |
-| Aspirado forte | 366 cv | 2,15 s | 8,29 s a 150 km/h | 12,54 s a 189 km/h |
-| Turbo de rua | 312 cv | 1,90 s | 7,96 s a 146 km/h | 12,28 s a 187 km/h |
-| Turbo forte | 489 cv | 1,90 s | 7,49 s a 169 km/h | 11,30 s a 213 km/h |
-| Bólido | 985 cv | 1,46 s | 5,61 s a 218 km/h | 8,54 s a 272 km/h |
+| Original | 148 cv | 2,90 s | 11,11 s a 113 km/h | 16,67 s a 142 km/h |
+| Mexido | 163 cv | 2,06 s | 9,63 s a 117 km/h | 15,04 s a 146 km/h |
+| Aspirado forte | 202 cv | 2,11 s | 9,03 s a 127 km/h | 14,01 s a 162 km/h |
+| Turbo de rua | 289 cv | 1,90 s | 8,09 s a 146 km/h | 12,53 s a 182 km/h |
+| Turbo forte | 494 cv | 1,90 s | 7,47 s a 171 km/h | 11,25 s a 214 km/h |
+| Turbo de pista | 642 cv | 1,72 s | 6,84 s a 182 km/h | 10,30 s a 231 km/h |
+| Bólido | 863 cv | 1,37 s | 5,59 s a 211 km/h | 8,62 s a 262 km/h |
 
-Só a preparação **Mexido** já tira 1,70 s dos 201 m.
+Só a preparação **Mexido** já tira 1,48 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Astralzinho 16V](astralzinho_16v.md) (11,09 s), [Focão II 2.0 16V](focao_ii_2_0_16v.md) (11,02 s), [Golzera Bola 16V](golzera_bola_16v.md) (11,19 s).
+Com a mesma tração e tempo próximo: [Astralzinho 16V](astralzinho_16v.md) (11,10 s), [Golzera Bola 16V](golzera_bola_16v.md) (11,16 s), [Focão II 2.0 16V](focao_ii_2_0_16v.md) (11,02 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

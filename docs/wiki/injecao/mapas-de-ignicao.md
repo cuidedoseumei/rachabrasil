@@ -15,7 +15,7 @@ O mapa de ignição diz quando a vela dispara. São três ajustes que se somam.
 | Compensação por pressão, 6 pontos | −15 a +5° | Atrasar só quando o turbo sopra |
 | Ajuste rápido | −10 a +10° | Mexer no mapa inteiro de uma vez |
 
-O mapa padrão nasce atrasado. Por isso, os primeiros graus que você adianta rendem bastante.
+O mapa padrão nasce atrasado. Por isso, os primeiros graus que você adianta são os que mais rendem.
 
 ## Passo a passo
 
@@ -27,8 +27,8 @@ O mapa padrão nasce atrasado. Por isso, os primeiros graus que você adianta re
 
 ## Margem de segurança
 
-O acerto automático do jogo para 1,5° antes da detonação. Use a mesma folga. No Golzera Quadrado turbo de rua, o último grau antes do pico não deu potência nenhuma e levou o risco de zero para 6,3%.
+O acerto automático do jogo para 1,5° antes da detonação. Use a mesma folga. No Golzera Quadrado turbo de rua, passar de +6° para +7° não deu potência nenhuma e levou o risco de zero para 4,1%. Mais um grau, 14%.
 
-> **Dica:** combustível melhor não dá só potência. O álcool dá 5° a mais de folga que a gasolina, e é nesses graus que mora boa parte do ganho.
+> **Dica:** combustível melhor não dá só potência. O álcool dá 5° a mais de folga que a gasolina. Isso vale mais de 1 bar de pressão antes de detonar, e é daí que vem a potência.
 
 Teoria em [Ponto de ignição e detonação](../conceitos/ponto-e-detonacao.md).

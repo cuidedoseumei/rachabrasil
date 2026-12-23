@@ -2,7 +2,7 @@
 titulo: Curupira 16V
 secao: carros
 ordem: 123
-resumo: 1995, tração dianteira, 108 cv, R$ 15.000. 201 m em 11,55 s.
+resumo: 1995, tração dianteira, 108 cv, R$ 15.000. 201 m em 11,41 s.
 ---
 
 # Curupira 16V
@@ -18,6 +18,7 @@ resumo: 1995, tração dianteira, 108 cv, R$ 15.000. 201 m em 11,55 s.
 | Nível na carreira | 2, Amador |
 | Motor | Família Um 1.6 16V |
 | Cilindrada | 1.598 cm³, 4 cilindros |
+| Alimentação | injeção de fábrica |
 | Potência | 108 cv |
 | Torque | 14,8 kgfm |
 | Corte de giro | 6.800 rpm |
@@ -33,18 +34,18 @@ resumo: 1995, tração dianteira, 108 cv, R$ 15.000. 201 m em 11,55 s.
 
 **Curupira 16V** é um carro de 1995, da turma dos anos 80 e 90, com motor Família Um 1.6 16V e tração dianteira. Na carreira ele aparece na loja no [nível 2, Amador](../carreira/niveis.md), por R$ 15.000. Cada peça custa o preço de tabela.
 
-Original, ele faz os 201 m em **11,55 s** a 104 km/h e os 402 m em **17,61 s** a 133 km/h. É o 34º mais rápido dos 61 carros originais e o 13º entre os 15 do seu nível. São 9,3 kg para cada cavalo.
+Original, ele faz os 201 m em **11,41 s** a 104 km/h e os 402 m em **17,46 s** a 133 km/h. É o 29º mais rápido dos 61 carros originais e o 12º entre os 15 do seu nível. São 9,3 kg para cada cavalo.
 
 ## O que comprar primeiro
 
-Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark. A ordem é pelo ganho por real gasto.
+Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark, com a largada acertada antes e depois. A ordem é pelo ganho por real gasto.
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Bateria Realocada e Lastro de 25 kg | R$ 800 | 0,34 s |
-| Barras de Tração | R$ 1.200 | 0,46 s |
-| Radial Semi-Slick Fino | R$ 2.800 | 0,92 s |
-| Intercooler Ar-Ar Frontal | R$ 1.800 | 0,47 s |
+| Esportivo de Rua | R$ 1.800 | 0,54 s |
+| Barras de Tração | R$ 1.200 | 0,32 s |
+| Bateria Realocada e Lastro de 25 kg | R$ 800 | 0,20 s |
+| Molas Esportivas Rebaixadas | R$ 1.800 | 0,29 s |
 
 > **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
@@ -52,21 +53,22 @@ A tração dianteira perde peso na frente quando arranca, bem no eixo que puxa. 
 
 ## Até onde ele vai
 
-São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark.
+São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark. O câmbio, o pneu e a turbina mudam junto com a potência.
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 107 cv | 2,92 s | 11,55 s a 104 km/h | 17,61 s a 133 km/h |
-| Mexido | 135 cv | 2,07 s | 10,04 s a 111 km/h | 15,74 s a 139 km/h |
-| Aspirado forte | 264 cv | 2,01 s | 8,48 s a 139 km/h | 13,06 s a 174 km/h |
-| Turbo de rua | 225 cv | 1,92 s | 8,46 s a 138 km/h | 13,16 s a 171 km/h |
-| Turbo forte | 403 cv | 1,92 s | 7,63 s a 165 km/h | 11,57 s a 206 km/h |
-| Bólido | 758 cv | 1,44 s | 5,72 s a 208 km/h | 8,82 s a 257 km/h |
+| Original | 107 cv | 2,86 s | 11,41 s a 104 km/h | 17,46 s a 133 km/h |
+| Mexido | 118 cv | 2,15 s | 10,38 s a 107 km/h | 16,30 s a 136 km/h |
+| Aspirado forte | 151 cv | 1,99 s | 9,41 s a 118 km/h | 14,80 s a 149 km/h |
+| Turbo de rua | 209 cv | 1,92 s | 8,64 s a 134 km/h | 13,46 s a 166 km/h |
+| Turbo forte | 365 cv | 1,89 s | 7,74 s a 159 km/h | 11,79 s a 198 km/h |
+| Turbo de pista | 464 cv | 1,74 s | 7,08 s a 169 km/h | 10,82 s a 212 km/h |
+| Bólido | 633 cv | 1,39 s | 5,92 s a 195 km/h | 9,21 s a 241 km/h |
 
-Só a preparação **Mexido** já tira 1,51 s dos 201 m.
+Só a preparação **Mexido** já tira 1,03 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Golzera 1.8 Flex](golzera_1_8_flex.md) (11,57 s), [Monjão 2.0](monjao_2_0.md) (11,52 s), [Tico-Tico 1.5](tico_tico_1_5.md) (11,49 s).
+Com a mesma tração e tempo próximo: [Muriçoca Turbo](muricoca_turbo.md) (11,39 s), [Calango 2.0](calango_2_0.md) (11,47 s), [Praiana 16V](praiana_16v.md) (11,35 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

@@ -28,11 +28,11 @@ O tempo de pista começa quando o carro anda os primeiros 30 centímetros. Na ar
 
 ## O giro de largada
 
-Se o giro está baixo, o motor cai e o carro sai devagar. Se está alto, o pneu patina. O ponto certo depende de pneu, pista e potência.
+Se o giro está baixo, o motor cai e o carro sai devagar. Se está alto demais, o pneu patina. O ponto certo depende de pneu, pista e potência.
 
 ![Tempo nos 60 pés conforme o giro do two-step](../img/graficos/twostep.svg)
 
-No Chevettão turbo forte, largar a 4.000 rpm dá 1,79 s nos 60 pés. A 4.500 rpm o pneu solta e o tempo sobe para 1,94 s. Uma diferença pequena no giro custou 0,15 s.
+No Chevettão turbo forte, largar a 3.000 rpm dá 2,38 s nos 60 pés: a turbina ainda não encheu. A 4.000 rpm são 1,88 s, e a partir de 4.500 rpm, 1,79 s. Daí para cima o giro não ajuda mais nos 60 pés, e perto de 7.000 rpm o tempo dos 201 m já piora um pouco.
 
 > **Dica:** na oficina, o botão **ACERTAR A LARGADA SOZINHO** procura o melhor giro e a melhor pressão para a pista de referência. Aperte de novo sempre que trocar pneu, potência ou pista.
 

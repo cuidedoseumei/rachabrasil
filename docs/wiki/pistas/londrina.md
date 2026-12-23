@@ -30,6 +30,8 @@ A pista oficial com menos aderência e mais ondulação. É parecida com Piracic
 
 ![Largada em Autódromo de Londrina, na arte do jogo](../img/pistas/londrina-largada.webp)
 
+![Autódromo de Londrina à noite, com os postes acesos](../img/pistas/londrina-noite.webp)
+
 ## Como acertar o carro aqui
 
 - Trate como um meio-termo entre pista tratada e No Prep.
@@ -42,19 +44,19 @@ Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (tras
 
 | Carro | Preparação | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Chevettão | Original | 3,06 s | 13,27 s | 20,66 s |
-| Golzera | Original | 3,10 s | 12,08 s | 18,38 s |
-| Chevettão | Mexido | 2,44 s | 12,02 s | 18,98 s |
-| Golzera | Mexido | 2,31 s | 10,40 s | 16,22 s |
-| Chevettão | Turbo forte | 1,92 s | 8,38 s | 13,04 s |
-| Golzera | Turbo forte | 2,07 s | 8,04 s | 12,04 s |
+| Chevettão | Original | 3,03 s | 13,22 s | 20,60 s |
+| Golzera | Original | 3,12 s | 12,06 s | 18,36 s |
+| Chevettão | Mexido | 2,55 s | 12,44 s | 19,69 s |
+| Golzera | Mexido | 2,36 s | 10,77 s | 16,85 s |
+| Chevettão | Turbo forte | 1,91 s | 8,91 s | 13,97 s |
+| Golzera | Turbo forte | 2,02 s | 8,20 s | 12,53 s |
 
 ## Na carreira
 
 | Nível | Etapa | Distância | Prêmio |
 |---|---|---|---|
 | 1, Estreante | 6. Rodada em Londrina | 201 m | R$ 350 |
-| 2, Amador | 5. Abertura em Londrina | 201 m | R$ 800 |
-| 4, Nacional | 6. Rodada em Londrina | 201 m | R$ 5.350 |
+| 2, Amador | 5. Abertura em Londrina | 201 m | R$ 1.000 |
+| 4, Nacional | 6. Rodada em Londrina | 201 m | R$ 3.500 |
 
 Veja também: [Comparação das pistas](comparacao-pistas.md) e [Categorias e regras](../carreira/categorias.md).

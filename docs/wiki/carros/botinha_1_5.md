@@ -2,7 +2,7 @@
 titulo: Botinha 1.5
 secao: carros
 ordem: 107
-resumo: 1990, tração dianteira, 85 cv, R$ 12.000. 201 m em 12,04 s.
+resumo: 1990, tração dianteira, 85 cv, R$ 12.000. 201 m em 11,99 s.
 ---
 
 # Botinha 1.5
@@ -18,6 +18,7 @@ resumo: 1990, tração dianteira, 85 cv, R$ 12.000. 201 m em 12,04 s.
 | Nível na carreira | 1, Estreante |
 | Motor | Sevelzinho 1.5 |
 | Cilindrada | 1.497 cm³, 4 cilindros |
+| Alimentação | carburador |
 | Potência | 85 cv |
 | Torque | 12,9 kgfm |
 | Corte de giro | 6.300 rpm |
@@ -33,17 +34,19 @@ resumo: 1990, tração dianteira, 85 cv, R$ 12.000. 201 m em 12,04 s.
 
 **Botinha 1.5** é um carro de 1990, da turma dos anos 80 e 90, com motor Sevelzinho 1.5 e tração dianteira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 12.000. Você começa com R$ 14.000: comprando este, sobram R$ 2.000 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,04 s** a 102 km/h e os 402 m em **18,33 s** a 126 km/h. É o 48º mais rápido dos 61 carros originais e o 15º entre os 28 do seu nível. São 9,8 kg para cada cavalo.
+Original, ele faz os 201 m em **11,99 s** a 103 km/h e os 402 m em **18,28 s** a 126 km/h. É o 46º mais rápido dos 61 carros originais e o 14º entre os 28 do seu nível. São 9,8 kg para cada cavalo.
+
+Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
 ## O que comprar primeiro
 
-Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark. A ordem é pelo ganho por real gasto.
+Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Velopark, com a largada acertada antes e depois. A ordem é pelo ganho por real gasto.
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Radial Semi-Slick Fino | R$ 2.800 | 1,06 s |
-| Turbina Pequena .42 | R$ 3.800 | 0,65 s |
-| Comando 272° | R$ 1.800 | 0,30 s |
+| Esportivo de Rua | R$ 1.800 | 0,62 s |
+| Turbina .42 (35 mm) | R$ 2.800 | 0,45 s |
+| Escape Aberto | R$ 600 | 0,07 s |
 | Alívio Estágio 1 (Interior) | R$ 1.500 | 0,15 s |
 
 > **Atenção:** os ganhos não se somam certinho. A turbina também pede embreagem, combustível e, mais tarde, injeção: veja [Do aspirado ao turbo](../guias/aspirado-ao-turbo.md).
@@ -52,21 +55,22 @@ A tração dianteira perde peso na frente quando arranca, bem no eixo que puxa. 
 
 ## Até onde ele vai
 
-São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark.
+São as preparações prontas da Corrida Rápida, já com o acerto automático, no Velopark. O câmbio, o pneu e a turbina mudam junto com a potência.
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 84 cv | 3,03 s | 12,04 s a 102 km/h | 18,33 s a 126 km/h |
-| Mexido | 108 cv | 2,27 s | 10,42 s a 110 km/h | 16,36 s a 134 km/h |
-| Aspirado forte | 220 cv | 2,05 s | 8,57 s a 141 km/h | 13,22 s a 172 km/h |
-| Turbo de rua | 179 cv | 2,08 s | 8,85 s a 131 km/h | 13,71 s a 162 km/h |
-| Turbo forte | 323 cv | 1,98 s | 7,90 s a 155 km/h | 11,96 s a 195 km/h |
-| Bólido | 701 cv | 1,39 s | 5,62 s a 211 km/h | 8,68 s a 260 km/h |
+| Original | 84 cv | 3,02 s | 11,99 s a 103 km/h | 18,28 s a 126 km/h |
+| Mexido | 93 cv | 2,33 s | 10,78 s a 106 km/h | 16,93 s a 129 km/h |
+| Aspirado forte | 149 cv | 2,18 s | 9,44 s a 123 km/h | 14,64 s a 152 km/h |
+| Turbo de rua | 165 cv | 2,03 s | 9,06 s a 125 km/h | 14,12 s a 159 km/h |
+| Turbo forte | 298 cv | 1,96 s | 7,95 s a 151 km/h | 12,11 s a 194 km/h |
+| Turbo de pista | 401 cv | 1,79 s | 7,19 s a 169 km/h | 10,95 s a 211 km/h |
+| Bólido | 474 cv | 1,41 s | 6,15 s a 185 km/h | 9,64 s a 228 km/h |
 
-Só a preparação **Mexido** já tira 1,62 s dos 201 m.
+Só a preparação **Mexido** já tira 1,20 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Boi Bravo 1.8](boi_bravo_1_8.md) (12,03 s), [Praiana 1.8](praiana_1_8.md) (12,10 s), [Santarrão 2000](santarrao_2000.md) (11,96 s).
+Com a mesma tração e tempo próximo: [Boi Bravo 1.8](boi_bravo_1_8.md) (12,03 s), [Praiana 1.8](praiana_1_8.md) (12,06 s), [Santarrão 2000](santarrao_2000.md) (11,90 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

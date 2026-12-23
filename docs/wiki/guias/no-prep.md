@@ -19,44 +19,46 @@ resumo: Rua e aeroporto: como andar onde o asfalto não ajuda.
 | Categorias e vistoria | Sim | Não |
 | Inscrição | Paga | De graça |
 
-O mesmo Golzera original faz 11,74 s no Velopark e 12,57 s na Reta 011.
+O mesmo Golzera original faz 11,75 s no Velopark e 12,54 s na Reta 011.
 
 ## Pneu primeiro
 
-Do pneu de rua para o radial fino, o Golzera ganha 1,09 s na Reta 011. Do radial fino para o slick, mais 0,43 s. Slick no No Prep funciona, mas rende menos do que em pista colada, e o desgaste de pneu sobe 30%.
+No Golzera original, na Reta 011: o Esportivo de Rua tira 0,48 s, o Semi-Slick, 0,76 s, e o Slick de Arrancada, 1,50 s. Slick no No Prep funciona, mas gasta rápido: o desgaste de pneu sobe 30% nessas pistas.
+
+No Chevettão, que é fraco e de tração traseira, o Esportivo já resolve: tira 1,18 s, e o Semi-Slick não ganha mais nada sozinho.
 
 ## Suspensão conta mais aqui
 
 Golzera Quadrado na Reta 011, somando peças:
 
-<!-- gerado:passos reta_011 golzera_quadrado_1_8 2 -->
+<!-- gerado:passos reta_011 golzera_quadrado_1_8 0 -->
 
 | Compra | Preço | Gasto total | Potência | 60 pés | 201 m | Risco |
 |---|---|---|---|---|---|---|
-| Original | – | R$ 0 | 88 cv | 3,31 s | 12,57 s | zero |
-| Radial Semi-Slick Fino | R$ 2.800 | R$ 2.800 | 88 cv | 2,72 s | 11,48 s | zero |
-| Molas Esportivas Rebaixadas | R$ 1.800 | R$ 4.600 | 88 cv | 2,56 s | 11,32 s | zero |
-| Suspensão de Rosca | R$ 4.200 | R$ 8.800 | 88 cv | 2,40 s | 11,04 s | zero |
-| Amortecedores Esportivos Pressurizados | R$ 1.400 | R$ 10.200 | 88 cv | 2,34 s | 10,97 s | zero |
-| Barras de Tração | R$ 1.200 | R$ 11.400 | 88 cv | 2,31 s | 10,95 s | zero |
-| Rosca de Arrancada (Molas e Coxins) | R$ 7.800 | R$ 19.200 | 88 cv | 2,27 s | 10,91 s | zero |
+| Original | – | R$ 0 | 88 cv | 3,36 s | 12,54 s | zero |
+| Semi-Slick | R$ 3.800 | R$ 3.800 | 88 cv | 2,93 s | 11,78 s | zero |
+| Suspensão de Rosca | R$ 4.200 | R$ 8.000 | 88 cv | 2,47 s | 11,15 s | zero |
+| Amortecedores Esportivos Pressurizados | R$ 1.400 | R$ 9.400 | 88 cv | 2,36 s | 11,01 s | zero |
+| Comando 272° | R$ 1.800 | R$ 11.200 | 97 cv | 2,48 s | 11,02 s | zero |
+| Barras de Tração | R$ 1.200 | R$ 12.400 | 97 cv | 2,44 s | 10,98 s | zero |
+| Rosca de Arrancada (Molas e Coxins) | R$ 7.800 | R$ 20.200 | 97 cv | 2,30 s | 10,72 s | zero |
 
 <!-- /gerado -->
 
-No Chevettão, de tração traseira, o ganho da suspensão é bem menor (de 11,97 para 11,82 s), e as barras de tração não ajudam em nada com tão pouco motor. **Dianteira gasta em suspensão. Traseira gasta em pneu e motor.**
+No Chevettão, a mesma suspensão não deu ganho nenhum: falta motor para o pneu precisar dela. Já num Opalão 4.1, que tem força, a rosca tirou 0,61 s. **Quem patina, gasta em suspensão. Quem não patina, gasta em motor.**
 
 A oficina avisa quando a suspensão ainda é a original.
 
 ## Acerto para No Prep
 
-- **Calibragem:** 10% mais baixa que a ideal da pista tratada. O radial vai de 16 para uns 14 psi.
+- **Calibragem:** 10% mais baixa que a ideal da pista tratada. O Semi-Slick vai de 16 para uns 14 psi.
 - **Burnout:** pegue a Zona Ideal com cuidado. A pista não perdoa pneu frio.
 - **Largada:** menos giro e menos pressão. Suba a força aos poucos.
-- **Anti-squat:** baixo. No Opalão, 50% foi 0,30 s mais rápido que 150%.
+- **Anti-squat:** baixo. No Opalão, 50% foi 0,35 s mais rápido que 150%.
 - **Câmbio:** uma primeira mais longa ajuda a não patinar.
 
 ## A lanterna
 
 Em vez do pinheirinho, alguém acende uma lanterna. O tempo é sorteado entre 1 e 3,5 segundos. Não dá para prever: **olhe e reaja**. Os rivais também demoram pelo menos 0,20 s.
 
-> **Dica:** por não ter vistoria, o No Prep é o lugar para carro sem gaiola, com nitro ou abaixo do peso.
+> **Dica:** por não ter vistoria, o No Prep é o lugar para carro sem gaiola, com nitro, abaixo do peso ou de tração integral. E o [Treino livre](../primeiros-passos/modos-de-jogo.md) deixa testar tudo isso antes, de graça.

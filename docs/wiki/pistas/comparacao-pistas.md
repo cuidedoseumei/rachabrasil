@@ -38,17 +38,17 @@ São **sete pistas**. Cinco oficiais, com piso tratado, e duas No Prep.
 
 | Pista | Chevettão original | Chevettão turbo forte | Golzera original | Golzera turbo forte |
 |---|---|---|---|---|
-| [Velopark](velopark.md) | 12,82 s | 8,15 s | 11,74 s | 7,69 s |
-| [Autódromo de Curitiba (AIC)](curitiba_aic.md) | 12,98 s | 8,23 s | 11,94 s | 7,76 s |
-| [Interlagos](interlagos.md) | 13,13 s | 8,29 s | 12,00 s | 7,87 s |
-| [ECPA Piracicaba](ecpa_piracicaba.md) | 13,26 s | 8,36 s | 12,05 s | 7,97 s |
-| [Autódromo de Londrina](londrina.md) | 13,27 s | 8,38 s | 12,08 s | 8,04 s |
-| [Reta 011](reta_011.md) | 14,08 s | 8,78 s | 12,57 s | 8,62 s |
-| [Aeroporto Abandonado](aeroporto_abandonado.md) | 13,41 s | 8,67 s | 12,44 s | 8,46 s |
+| [Velopark](velopark.md) | 12,81 s | 8,60 s | 11,75 s | 7,77 s |
+| [Autódromo de Curitiba (AIC)](curitiba_aic.md) | 13,01 s | 8,71 s | 11,95 s | 7,84 s |
+| [Interlagos](interlagos.md) | 13,15 s | 8,79 s | 12,01 s | 8,06 s |
+| [ECPA Piracicaba](ecpa_piracicaba.md) | 13,23 s | 8,87 s | 12,06 s | 8,12 s |
+| [Autódromo de Londrina](londrina.md) | 13,22 s | 8,91 s | 12,06 s | 8,20 s |
+| [Reta 011](reta_011.md) | 13,94 s | 9,21 s | 12,54 s | 8,65 s |
+| [Aeroporto Abandonado](aeroporto_abandonado.md) | 13,66 s | 9,21 s | 12,43 s | 8,49 s |
 
 <!-- /gerado -->
 
-O Chevettão original varia 1,26 s entre a melhor e a pior. O turbo forte sofre menos no relógio, mas é quem mais precisa de acerto diferente.
+O Chevettão original varia 1,13 s entre a melhor e a pior. O turbo forte sofre menos no relógio, mas é quem mais precisa de acerto diferente.
 
 ## Qual pista escolher
 
@@ -57,4 +57,5 @@ O Chevettão original varia 1,26 s entre a melhor e a pior. O turbo forte sofre 
 | Bater recorde | [Velopark](velopark.md) |
 | Dinheiro sem inscrição | [Reta 011](reta_011.md) |
 | 804 m | [Aeroporto Abandonado](aeroporto_abandonado.md), a única |
-| Treinar 402 m barato | [Piracicaba](ecpa_piracicaba.md) |
+| Correr 402 m com inscrição barata | [Piracicaba](ecpa_piracicaba.md) |
+| Treinar sem pagar nada | Qualquer uma, no [Treino livre](../primeiros-passos/modos-de-jogo.md) |

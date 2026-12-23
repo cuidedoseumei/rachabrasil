@@ -11,24 +11,28 @@ O **preparador** faz o acerto completo por você. Precisa de injeção programá
 
 ## O que ele acerta
 
-- Pressão do turbo, mapa de injeção e mapa de ignição (pelo menos 99% do ideal).
+- Pressão do turbo, mapa de injeção e mapa de ignição (96 ou 98% do ideal, conforme o preparador).
 - Corte de giro, luz de troca, 2-step e largada.
 - Com a FT-600: pressão por marcha, compensações por tempo e controle de tração.
 
 Ele acerta para **uma pista e uma distância**, as que estão escolhidas como referência na oficina.
 
-## Com ou sem garantia
+## Novato ou experiente
 
-| Serviço | Risco de quebra que ele aceita |
-|---|---|
-| Com garantia | Até 1% por puxada |
-| Sem garantia | Até 5% por puxada |
+| Preparador | O motor rende | Preço |
+|---|---|---|
+| Novato | 96% do potencial do carro | O da conta abaixo |
+| Experiente | 98% do potencial | 50% a mais |
 
-Sem garantia o carro anda um pouco mais. Se quebrar, a conta é sua.
+Os dois trabalham com o mesmo limite de segurança: **no máximo 1%** de chance de quebrar o motor ou o câmbio por puxada. O risco próprio do metanol e do nitrometano e o desgaste das peças ficam fora dessa conta.
+
+Como tira mais do motor, o experiente pode chegar à mesma força com **menos pressão** e menos risco. No Golzera com turbina .50, os dois chegaram a 194 cv: o novato com 1,35 bar e 0,98% de risco, o experiente com 1,30 bar e 0,55%. A diferença no relógio foi de 0,06 s.
+
+> **Dica:** no meio do caminho, use o novato. Deixe o experiente para o acerto final, quando o carro não vai mais mudar.
 
 ## Quanto custa
 
-R$ 1.000, mais R$ 12 por cavalo acima de 100, vezes a dificuldade do serviço. O preço fica entre R$ 1.000 e R$ 20.000.
+R$ 1.000, mais R$ 12 por cavalo acima de 100, vezes a dificuldade do serviço. O preço do novato fica entre R$ 1.000 e R$ 20.000. O experiente cobra uma vez e meia.
 
 | Dificuldade | Multiplica por |
 |---|---|
@@ -39,13 +43,16 @@ R$ 1.000, mais R$ 12 por cavalo acima de 100, vezes a dificuldade do serviço. O
 | FT-600 | 1,10 |
 | Cada peça sob medida | 1,05 |
 
-Exemplo: turbo na FT-300, saindo com 198 cv. São R$ 1.000 + R$ 1.176, vezes 1,25: **R$ 2.700**.
+Exemplo: turbo na FT-300, saindo com 194 cv. São R$ 1.000 + R$ 1.128, vezes 1,25: **R$ 2.700** com o novato e **R$ 4.050** com o experiente.
 
 ## Ele deve ser o último
 
-O mapa vale para o carro **como está montado**. Se você trocar peça, combustível, pressão ou corte, precisa pagar de novo. Pior: o mapa velho pode quebrar o motor.
+O mapa vale para o carro **como está montado**. Se você trocar peça, combustível, pressão ou corte, precisa pagar de novo para aproveitar.
 
-Um caso medido: um Golzera Quadrado foi acertado pelo preparador e depois ganhou bobinas de ignição novas. A faísca, que falhava na pressão alta, passou a funcionar. A potência pulou de 199 para 343 cv, com o câmbio ainda original, e o risco foi de 2,3% para **45%** por puxada.
+Dois casos medidos no Golzera Quadrado turbo:
+
+- Depois do mapa, ele ganhou bobinas de ignição novas. A potência subiu de 173 para 193 cv, mas o tempo **não mudou**, e o risco foi de 0,79 para 0,89%. A largada e a pressão ainda eram as do motor antigo.
+- Com o mapa feito, ele recebeu o câmbio forjado. Ganhou 0,15 s das trocas mais rápidas. Só quando o preparador voltou, a pressão foi de 1,35 para 2,25 bar e vieram mais 0,32 s.
 
 > **Regra:** primeiro todas as peças, depois o preparador.
 

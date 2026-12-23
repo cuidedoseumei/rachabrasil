@@ -15,25 +15,25 @@ A turbina precisa de gás para girar. Em giro baixo ela sopra pouco. Esse atraso
 
 ![Quando cada turbina enche num motor 1.8](../img/graficos/turbinas.svg)
 
-No mesmo motor 1.8, a turbina .42 já dá 1,5 bar a 2.500 rpm. A .50 chega lá pelos 3.300 rpm. A .70 só enche perto de 4.800 rpm.
+No mesmo motor 1.8, a turbina .42 já dá 1,5 bar a 2.250 rpm. A .50 chega lá pelos 3.750 rpm. A .70 só enche perto de 5.250 rpm.
 
 ## Turbina maior não é sempre melhor
 
-Os três casos acima fazem quase o mesmo tempo nos 201 m, com 1,5 bar:
+Os três casos acima, com o mesmo 1,5 bar:
 
 | Turbina | 201 m | 402 m |
 |---|---|---|
-| Pequena .42 | 7,82 s | 11,89 s |
-| Média .50 | 7,74 s | 11,68 s |
-| Grande .70 | 7,73 s | 11,69 s |
+| Pequena .42 | 7,83 s | 12,01 s |
+| Média .50 | 7,84 s | 12,02 s |
+| Grande .70 roletada | 8,04 s | 12,25 s |
 
-A diferença é a **vazão máxima**: a .42 sopra até uns 300 cv, a .50 até 560 cv e a .70 até 1.150 cv. Compre pela potência que você quer ter, não pelo tamanho. Num Chevettão original, a .70 sozinha deixa o carro mais lento.
+Com a mesma pressão, a pequena ganha: ela enche antes. A diferença é a **vazão máxima**: a .42 sopra até uns 300 cv, a .50 até 560 cv e a .70 até 1.150 cv. Compre pela potência que você quer ter, não pelo tamanho. Num Chevettão original, qualquer turbina de 60 mm para cima deixa o carro mais lento.
 
 ## Mais pressão, mais tempo ganho... até certo ponto
 
 ![Tempo nos 201 m conforme a pressão do turbo](../img/graficos/pressao.svg)
 
-No Golzera Quadrado turbo de rua, cada degrau de pressão ajuda até 1,8 bar. Depois o tempo piora, porque a mistura e a ignição já não acompanham, e o [risco de quebra](../corrida/quebras.md) dispara.
+No Golzera Quadrado turbo de rua, cada degrau de pressão ajuda até 2,0 bar. Depois os bicos não dão conta: a potência cai de 226 para 218 cv, o tempo piora e, a 2,4 bar, o [risco de quebra](../corrida/quebras.md) aparece.
 
 ## O que limita a pressão
 
@@ -41,5 +41,6 @@ No Golzera Quadrado turbo de rua, cada degrau de pressão ajuda até 1,8 bar. De
 2. **O combustível:** bicos e bomba precisam alimentar o ar a mais.
 3. **A detonação:** quanto mais pressão, menos ponto o motor aceita. Veja [Ponto de ignição](ponto-e-detonacao.md).
 4. **A mola da válvula:** sem controle eletrônico, a pressão fica presa na mola, em 0,5 bar. Com controle, você escolhe.
+5. **A wastegate:** turbina de 60 mm para cima não tem válvula interna. Sem [wastegate externa](../oficina/pecas-do-turbo.md) a pressão sobe sozinha, e a injeção não consegue baixar.
 
 > **Dica:** carro turbo de fábrica aceita até 0,6 bar acima da pressão original com a mesma turbina. É o ganho mais barato que existe nesses carros, desde que o motor aguente.

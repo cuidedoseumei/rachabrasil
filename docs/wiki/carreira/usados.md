@@ -7,7 +7,7 @@ resumo: Carros mais baratos, com peças gastas e às vezes surpresas.
 
 # Loja de usados
 
-A **loja de usados** tem sempre **6 carros**. Três deles são do **nível acima** do seu: é o único jeito de ter esses carros antes da hora.
+A **loja de usados** tem sempre **12 carros**. Cinco deles são do **nível acima** do seu: é o único jeito de ter esses carros antes da hora.
 
 O lote muda a cada 3 corridas ou quando você sobe de nível.
 
@@ -15,11 +15,14 @@ O lote muda a cada 3 corridas ou quando você sobe de nível.
 
 | Item | O que saber |
 |---|---|
-| Vida das peças | Vem de 20% para cima. O conserto é por sua conta |
-| Peça quebrada | 1 em cada 5 carros tem uma: câmbio, embreagem, junta, bomba ou diferencial |
-| Preparação do antigo dono | Pode vir com peças montadas. Cada uma tem 35% de chance de ser vendida à parte |
+| Peças com problema | Todo usado tem 2 ou 3, com vida a partir de 20%. O anúncio lista em "Problema em:" |
+| O resto do carro | Vem com 85% a 100% de vida |
+| Peça quebrada | 1 em cada 5 carros tem uma |
+| Preparação do antigo dono | Pode vir com peças montadas. Cada uma tem 35% de chance de já ter sido vendida |
 | Tempo | Um usado anda pelo menos 0,15 s mais lento que o mesmo carro novo |
-| Risco | A chance de quebra de um usado inteiro não passa de 6% por puxada |
+| Risco | Por puxada, não passa de 2% |
+
+Consertar os problemas custa no máximo **30%** do preço do carro. O anúncio já mostra quanto fica com o conserto e como ele anda depois.
 
 ## A conta que importa
 
@@ -36,4 +39,4 @@ O primeiro carro do nível acima costuma caber no seu bolso, deixando R$ 1.500 d
 
 Não. A revenda nunca paga mais do que o carro custou.
 
-> **Dica:** antes da primeira corrida com um usado, conserte embreagem e câmbio. São as peças que mais castigam na largada.
+> **Dica:** some sempre o conserto dos problemas ao preço antes de comparar. E conserte antes da primeira corrida.

@@ -14,10 +14,10 @@ resumo: Dois caminhos para a potência, com custo e risco de cada um.
 | Resposta | Imediata | Depende da turbina encher |
 | Onde ganha potência | Giro alto | Pressão |
 | Risco | Baixo | Sobe com a pressão |
-| Peças de apoio | Poucas | Bicos, bomba, embreagem, injeção, miolo |
+| Peças de apoio | Poucas | Bicos, bomba, embreagem, injeção, miolo (e conversão, em carro carburado) |
 | Teto | Limitado pelo tamanho do motor | Muito mais alto |
 | Altitude | Perde força | Sente menos |
-| Categoria | DA ou TA | DTR, TTR, DTS ou TTS |
+| Categoria | DA ou TA | Turbo C, Turbo B ou Turbo A |
 
 ## No mesmo carro
 
@@ -27,16 +27,17 @@ Chevettão Tubarão, preparações prontas, no Velopark:
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 61 cv | 2,93 s | 12,82 s a 89 km/h | 20,02 s a 111 km/h |
-| Mexido | 79 cv | 2,37 s | 11,74 s a 93 km/h | 18,53 s a 118 km/h |
-| Aspirado forte | 161 cv | 1,95 s | 9,21 s a 120 km/h | 14,49 s a 150 km/h |
-| Turbo de rua | 129 cv | 1,92 s | 9,51 s a 117 km/h | 15,10 s a 141 km/h |
-| Turbo forte | 229 cv | 1,79 s | 8,15 s a 141 km/h | 12,78 s a 172 km/h |
-| Bólido | 449 cv | 1,27 s | 6,12 s a 178 km/h | 9,76 s a 218 km/h |
+| Original | 61 cv | 2,92 s | 12,81 s a 89 km/h | 20,00 s a 111 km/h |
+| Mexido | 68 cv | 2,47 s | 12,14 s a 90 km/h | 19,22 s a 113 km/h |
+| Aspirado forte | 112 cv | 2,10 s | 10,22 s a 107 km/h | 16,20 s a 134 km/h |
+| Turbo de rua | 120 cv | 1,95 s | 9,74 s a 113 km/h | 15,47 s a 138 km/h |
+| Turbo forte | 180 cv | 1,79 s | 8,60 s a 130 km/h | 13,60 s a 157 km/h |
+| Turbo de pista | 329 cv | 1,52 s | 7,11 s a 159 km/h | 11,21 s a 194 km/h |
+| Bólido | 354 cv | 1,41 s | 6,72 s a 164 km/h | 10,68 s a 200 km/h |
 
 <!-- /gerado -->
 
-O **Aspirado forte** anda mais que o **Turbo de rua** neste carro. O motor 1.4 é pequeno e a pressão baixa rende pouco. Já o **Turbo forte** abre mais de 1 s de vantagem.
+O **Turbo de rua** já anda 0,48 s na frente do **Aspirado forte**, e o **Turbo forte** abre mais 1,1 s. Repare no custo escondido: as preparações turbo trazem junto pistões, bielas, câmbio e injeção.
 
 ## E num motor maior?
 
@@ -46,21 +47,24 @@ Golzera Quadrado, motor 1.8:
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 95 cv | 2,99 s | 11,74 s a 104 km/h | 17,92 s a 128 km/h |
-| Mexido | 123 cv | 2,18 s | 10,07 s a 113 km/h | 15,78 s a 138 km/h |
-| Aspirado forte | 245 cv | 2,01 s | 8,37 s a 142 km/h | 12,89 s a 175 km/h |
-| Turbo de rua | 203 cv | 1,95 s | 8,59 s a 133 km/h | 13,39 s a 165 km/h |
-| Turbo forte | 413 cv | 1,94 s | 7,69 s a 163 km/h | 11,58 s a 206 km/h |
-| Bólido | 810 cv | 1,40 s | 5,61 s a 215 km/h | 8,61 s a 265 km/h |
+| Original | 95 cv | 3,01 s | 11,75 s a 104 km/h | 17,92 s a 128 km/h |
+| Mexido | 105 cv | 2,12 s | 10,32 s a 108 km/h | 16,28 s a 132 km/h |
+| Aspirado forte | 171 cv | 2,22 s | 9,30 s a 126 km/h | 14,36 s a 158 km/h |
+| Turbo de rua | 186 cv | 1,97 s | 8,83 s a 129 km/h | 13,78 s a 159 km/h |
+| Turbo forte | 336 cv | 1,92 s | 7,77 s a 158 km/h | 11,87 s a 196 km/h |
+| Turbo de pista | 460 cv | 1,75 s | 7,10 s a 172 km/h | 10,82 s a 215 km/h |
+| Bólido | 625 cv | 1,41 s | 5,88 s a 198 km/h | 9,14 s a 244 km/h |
 
 <!-- /gerado -->
 
-A história se repete, com bem mais potência em todas as colunas.
+A história se repete, com bem mais potência em todas as linhas. Aqui o turbo forte chega a 336 cv, quase o dobro do aspirado forte.
 
 ## Então, o que fazer?
 
-1. No começo, com pouco dinheiro: **aspirado leve** (comando, escape, pneu). Barato e sem risco.
-2. Quando o prêmio começar a pagar R$ 2.000 ou mais por etapa: escolha um lado.
-3. Para chegar na Elite e na Lenda: **turbo**. O Aspirado forte do Chevettão para nos 9,21 s, e a Elite já pede tempos abaixo disso.
+1. No começo, com pouco dinheiro: **pneu e aspirado leve** (comando, polias, cabeçote). Barato e sem risco.
+2. No Regional, com prêmios de R$ 2.200 ou mais por etapa, escolha um lado. As etapas oficiais até ali são de carro **aspirado**: um aspirado forte dá conta.
+3. Do Nacional em diante: **turbo**. O ritmo das etapas oficiais passa a ser o de um Turbo C, depois Turbo B na Elite e Turbo A na Lenda.
+
+Dá para fazer um turbo simples mais cedo? Dá. Uma turbina pequena com 0,5 bar custa R$ 2.800 e tira 0,35 s do Golzera original, sem risco. O que custa caro é passar disso.
 
 O passo a passo está em [Do aspirado ao turbo](../guias/aspirado-ao-turbo.md).

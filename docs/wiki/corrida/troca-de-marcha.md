@@ -35,4 +35,4 @@ Em 402 m um carro de quatro marchas troca três vezes. Do câmbio original para 
 
 Nas Opções dá para ligar a troca automática: o jogo sobe as marchas no ponto certo. Também existem [câmbios automáticos de verdade](../oficina/transmissao.md) na loja, com conversor de torque, só para tração traseira.
 
-> **Dica:** a troca também mexe com o turbo. Sem uma boa [blow-off](../oficina/pecas-do-turbo.md), a turbina perde quase toda a rotação a cada marcha.
+> **Dica:** a troca também mexe com o turbo. Sem uma boa [blow-off](../oficina/pecas-do-turbo.md), a turbina perde quase toda a rotação a cada marcha. O nitro também fecha na troca e reabre em seguida.

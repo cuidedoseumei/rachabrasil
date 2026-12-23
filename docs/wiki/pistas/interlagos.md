@@ -30,6 +30,8 @@ Piso tratado e bom, com um pouco mais de irregularidade. Fica a 760 m de altitud
 
 ![Largada em Interlagos, na arte do jogo](../img/pistas/interlagos-largada.webp)
 
+![Interlagos à noite, com os postes acesos](../img/pistas/interlagos-noite.webp)
+
 ## Como acertar o carro aqui
 
 - A aderência é 10% menor que a do Velopark: baixe um pouco o giro ou a pressão de largada.
@@ -42,23 +44,23 @@ Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (tras
 
 | Carro | Preparação | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Chevettão | Original | 3,03 s | 13,13 s | 20,52 s |
-| Golzera | Original | 3,04 s | 12,00 s | 18,32 s |
-| Chevettão | Mexido | 2,46 s | 12,08 s | 19,08 s |
-| Golzera | Mexido | 2,24 s | 10,34 s | 16,19 s |
-| Chevettão | Turbo forte | 1,85 s | 8,29 s | 12,94 s |
-| Golzera | Turbo forte | 2,00 s | 7,87 s | 11,81 s |
+| Chevettão | Original | 3,06 s | 13,15 s | 20,54 s |
+| Golzera | Original | 3,07 s | 12,01 s | 18,33 s |
+| Chevettão | Mexido | 2,56 s | 12,50 s | 19,79 s |
+| Golzera | Mexido | 2,15 s | 10,59 s | 16,69 s |
+| Chevettão | Turbo forte | 1,84 s | 8,79 s | 13,84 s |
+| Golzera | Turbo forte | 1,97 s | 8,06 s | 12,35 s |
 
 ## Na carreira
 
 | Nível | Etapa | Distância | Prêmio |
 |---|---|---|---|
 | 1, Estreante | 7. Semifinal em Interlagos | 201 m | R$ 500 |
-| 2, Amador | 6. Rodada em Interlagos | 201 m | R$ 1.200 |
-| 3, Regional | 5. Abertura em Interlagos | 201 m | R$ 3.000 |
-| 3, Regional | 8. Final Regional em Interlagos | 402 m | R$ 6.000 |
-| 5, Elite | 6. Rodada em Interlagos | 201 m | R$ 20.000 |
-| 5, Elite | 8. Final Elite em Interlagos | 402 m | R$ 40.000 |
-| 6, Lenda | 7. Semifinal em Interlagos | 201 m | R$ 45.000 |
+| 2, Amador | 6. Rodada em Interlagos | 201 m | R$ 1.500 |
+| 3, Regional | 5. Abertura em Interlagos | 201 m | R$ 3.300 |
+| 3, Regional | 8. Final Regional em Interlagos | 402 m | R$ 6.600 |
+| 5, Elite | 6. Rodada em Interlagos | 201 m | R$ 9.000 |
+| 5, Elite | 8. Final Elite em Interlagos | 402 m | R$ 18.000 |
+| 6, Lenda | 7. Semifinal em Interlagos | 201 m | R$ 15.000 |
 
 Veja também: [Comparação das pistas](comparacao-pistas.md) e [Categorias e regras](../carreira/categorias.md).

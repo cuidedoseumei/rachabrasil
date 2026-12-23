@@ -16,12 +16,13 @@ Desgaste de base por puxada, sem abuso:
 | Peça | Por puxada |
 |---|---|
 | Pneu de rua | 0,2% |
-| Radial fino ou largo | 0,75% |
-| Drag radial | 1,1% |
-| Slick estreito | 1,75% |
-| Slick de arrancada | 2% |
+| Esportivo de Rua | 0,4% |
+| Semi-Slick | 0,75% |
+| Drag Radial | 1,1% |
+| Slick de Arrancada | 2% |
+| Slick Pro de Parede Mole | 2,5% |
 | Turbina .42 | 0,4% |
-| Bielas em I | 0,3% |
+| Bielas Forjadas | 0,3% |
 
 ## O que faz gastar mais
 
@@ -42,10 +43,10 @@ A conta é simples:
 
 **conserto = metade do valor da peça × o que falta para 100%**
 
-Um radial fino de R$ 2.800 com 60% de vida custa R$ 560. As peças originais também têm valor, calculado sobre o preço do carro: a turbina vale 7%, o câmbio 6% e os pistões 5%.
+Um Semi-Slick de R$ 3.800 com 60% de vida custa R$ 760. As peças originais também têm valor, calculado sobre o preço do carro: a turbina vale 7%, o câmbio 6% e os pistões 5%.
 
 > **Dica:** conserte o que está abaixo de 50% antes de uma final. Uma biela que quebra leva junto pistões, cabeçote, bloco e turbina.
 
 ## Sem dinheiro para consertar?
 
-Existem duas saídas. O **bico** paga R$ 400, para quem está com menos de R$ 800. O **socorro** devolve a peça quebrada com 36% de vida, só para quem não consegue pagar. Veja [Dinheiro](../carreira/dinheiro.md).
+Existem duas saídas. E lembre que o [Treino livre](../primeiros-passos/modos-de-jogo.md) não gasta peça nenhuma. O **bico** paga R$ 400, para quem está com menos de R$ 800. O **socorro** devolve a peça quebrada com 36% de vida, só para quem não consegue pagar. Veja [Dinheiro](../carreira/dinheiro.md).

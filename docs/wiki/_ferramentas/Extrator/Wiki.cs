@@ -11,38 +11,47 @@ public static class Wiki{
   return new{cv=d.peakPowerCv,cvRpm=d.peakPowerRpm,kgfm=d.peakTorqueKgfm,kgfmRpm=d.peakTorqueRpm,bar=d.peakBoostBar,cheia=d.fullBoostRpm,kg=b.WeightKg,t60=r.time60ft,t201=r.elapsedTime,v201=r.trapSpeedKmh,t402=r4?.elapsedTime,v402=r4?.trapSpeedKmh,risco=e.breakdown.totalRisk,falha=e.breakdown.mostLikelyFailure.ToLabel()};}
  static CarBuild Stock(string id){return CarBuild.CreateStock(db.GetAvailableCar(id),db);}
  static TuningManager Shop(CarBuild b){return new TuningManager(db,b,null,velo,RaceDistance.M201);}
- // Uma peça sozinha no carro original, como na oficina: monta e a largada nova já sai acertada.
- static object First(string id){var car=db.GetAvailableCar(id);var baseB=Stock(id);float t0=Run(baseB,velo,RaceDistance.M201).elapsedTime;
+ // A largada acertada para a pista, como a prévia da loja faz dos dois lados da comparação.
+ static CarBuild L(CarBuild b){BuildPresets.TuneLaunch(b,velo,RaceDistance.M201);return b;}
+ // Uma peça sozinha no carro original, medida como na prévia da loja: largada acertada antes e depois.
+ static object First(string id){var car=db.GetAvailableCar(id);var baseB=L(Stock(id));
   var rows=new List<(PartData p,float dt,string s)>();var ps=db.parts.Where(p=>p.basePriceBRL>0).ToList();var res=new object[ps.Count];
   Parallel.For(0,ps.Count,i=>{var b=Stock(id);var m=Shop(b);string why;if(!m.BuyOrInstall(ps[i],out why)){res[i]=new{ps[i].id,nome=ps[i].displayName,slot=ps[i].slot.ToString(),nao=why};return;}
-   res[i]=new{ps[i].id,nome=ps[i].displayName,slot=ps[i].slot.ToString(),preco=ps[i].GetPrice(car),r=Sum(b)};});
+   res[i]=new{ps[i].id,nome=ps[i].displayName,slot=ps[i].slot.ToString(),preco=ps[i].GetPrice(car),r=Sum(L(b))};});
   return new{carro=id,original=Sum(baseB),pecas=res};}
  // Caminho de compra: a cada passo, a peça com mais ganho por real (só peças; pneu/peça de baixo risco), sem passar de 1% de quebra.
- static object Path_(string id,int budget,Func<PartData,bool> ok){var car=db.GetAvailableCar(id);var b=Stock(id);var steps=new List<object>();int spent=0;float t=Run(b,velo,RaceDistance.M201).elapsedTime;
+ static object Path_(string id,int budget,Func<PartData,bool> ok){var car=db.GetAvailableCar(id);var b=L(Stock(id));var steps=new List<object>();int spent=0;float t=Run(b,velo,RaceDistance.M201).elapsedTime;
   for(int k=0;k<14;k++){var ps=db.parts.Where(p=>p.basePriceBRL>0&&ok(p)&&b.GetPart(p.slot)!=p&&spent+p.GetPrice(car)<=budget).ToList();var sc=new (float g,float t,CarBuild b)[ps.Count];
-   Parallel.For(0,ps.Count,i=>{var c=b.Clone();var m=Shop(c);string w;if(!m.BuyOrInstall(ps[i],out w)){sc[i]=(-1,0,null);return;}var e=CarPhysicsCalculator.Evaluate(c,velo,RaceDistance.M201);if(e.breakdown.totalRisk>.01f){sc[i]=(-1,0,null);return;}float n=e.predictedRun.elapsedTime;sc[i]=((t-n)/ps[i].GetPrice(car)*1000f,n,c);});
+   Parallel.For(0,ps.Count,i=>{var c=b.Clone();var m=Shop(c);string w;if(!m.BuyOrInstall(ps[i],out w)){sc[i]=(-1,0,null);return;}L(c);var e=CarPhysicsCalculator.Evaluate(c,velo,RaceDistance.M201);if(e.breakdown.totalRisk>.01f){sc[i]=(-1,0,null);return;}float n=e.predictedRun.elapsedTime;sc[i]=((t-n)/ps[i].GetPrice(car)*1000f,n,c);});
    int best=-1;for(int i=0;i<ps.Count;i++)if(sc[i].b!=null&&t-sc[i].t>0.02f&&(best<0||sc[i].g>sc[best].g))best=i;if(best<0)break;
    b=sc[best].b;int pr=ps[best].GetPrice(car);spent+=pr;steps.Add(new{ps[best].id,nome=ps[best].displayName,slot=ps[best].slot.ToString(),preco=pr,total=spent,ganho=t-sc[best].t,r=Sum(b)});t=sc[best].t;}
   return new{carro=id,passos=steps};}
- // Sequência fixa de compras, na ordem dada. "@prep" = acerto do preparador com garantia; "@alcool" = troca o combustível.
- static object Seq(string id,params string[] ids){var car=db.GetAvailableCar(id);var b=Stock(id);var m=Shop(b);var l=new List<object>();int total=0;l.Add(new{nome="Original",preco=0,total,r=Sum(b)});
-  foreach(var x in ids){string w="";string nome;int pr=0;if(x=="@alcool"){m.SetFuel(FuelType.Etanol,out w);nome="Álcool no tanque";}
-   else if(x=="@prep"){var j=m.StartPreparer(PreparerWarranty.ComGarantia);if(j==null){l.Add(new{nome=x,erro="sem preparador"});continue;}j.RunToEnd();pr=j.CareerPrice;m.HirePreparer(j,out w);nome="Acerto do preparador";}
-   else{var p=db.GetPart(x);if(!m.BuyOrInstall(p,out w)){l.Add(new{nome=x,erro=w});continue;}pr=p.GetPrice(car);nome=p.displayName;}
-   total+=pr;l.Add(new{nome,preco=pr,total,r=Sum(b),pressao=b.tune.boostBar,doisStep=b.tune.twoStepRpm,avisos=CarPhysicsCalculator.Evaluate(b,velo,RaceDistance.M201).warnings.Select(z=>z.severity+": "+z.message).ToArray()});}
+ // Sequência fixa, na ordem dada, sempre com a largada acertada depois de cada passo. Marcadores:
+ // @prep / @prep+ = preparador novato / experiente; @alcool, @metanol = combustível; @zero = volta ao original;
+ // @kit:N = preparação pronta N (CarPrep); @bar:x @ponto:x @giro:x @dif:x @squat:x = só mexe nesse ajuste (sem acertar a largada).
+ static object Seq(string id,params string[] ids){var car=db.GetAvailableCar(id);var b=L(Stock(id));var m=Shop(b);var l=new List<object>();int total=0;l.Add(new{nome="Original",preco=0,total,r=Sum(b)});
+  foreach(var x in ids){string w="";string nome;int pr=0;float v=0;bool acerta=true;if(x.StartsWith("@")&&x.Contains(':'))v=float.Parse(x.Split(':')[1]);
+   if(x=="@alcool"||x=="@metanol"){if(!m.SetFuel(x=="@alcool"?FuelType.Etanol:FuelType.Metanol,out w)){l.Add(new{nome=x,erro=w});continue;}nome=x=="@alcool"?"Álcool no tanque":"Metanol no tanque";}
+   else if(x=="@zero"){b=L(Stock(id));m=Shop(b);total=0;nome="Original";}
+   else if(x.StartsWith("@kit:")){b=BuildPresets.Create(db,car,(CarPrep)(int)v,EventClass.Livre,velo);m=Shop(b);total=0;nome=((CarPrep)(int)v).ToLabel();acerta=false;}
+   else if(x.StartsWith("@")&&x.Contains(':')){acerta=false;nome=x;var t=b.tune;if(x.StartsWith("@bar"))t.boostBar=v;else if(x.StartsWith("@ponto"))t.ignitionTimingDeg=v;else if(x.StartsWith("@giro"))t.twoStepRpm=v;else if(x.StartsWith("@dif"))t.finalDrive=v;else if(x.StartsWith("@squat"))t.antiSquatPct=v;else if(x.StartsWith("@psi"))t.tirePressurePsi=v;TuningRules.ClampTune(b);}
+   else if(x.StartsWith("@prep")){var j=m.StartPreparer(x=="@prep"?PreparerLevel.Novato:PreparerLevel.Experiente);if(j==null){l.Add(new{nome=x,erro="sem preparador"});continue;}j.RunToEnd();pr=j.CareerPrice;m.HirePreparer(j,out w);acerta=false;nome=x=="@prep"?"Preparador novato":"Preparador experiente";}
+   else{var p=db.GetPart(x);if(p==null){l.Add(new{nome=x,erro="peça não existe"});continue;}if(!m.BuyOrInstall(p,out w)){l.Add(new{nome=x,erro=w});continue;}pr=p.GetPrice(car);nome=p.displayName;}
+   if(acerta)L(b);total+=pr;l.Add(new{id=x,nome,preco=pr,total,r=Sum(b),pressao=b.tune.boostBar,ponto=b.tune.ignitionTimingDeg,doisStep=b.tune.twoStepRpm,categoria=CategoryRules.Classify(b).ToString(),avisos=CarPhysicsCalculator.Evaluate(b,velo,RaceDistance.M201).warnings.Select(z=>z.severity+": "+z.message).ToArray()});}
   return new{carro=id,passos=l};}
  // Dados de cada ficha de carro: as preparações prontas e as compras baratas medidas uma a uma.
  // Uso: dotnet run -c Release fichas <pasta> <parte> <partes>  (dá para rodar as partes ao mesmo tempo)
  public static int Fichas(string[] a,GameDatabase d){db=d;dir=a[1];velo=db.GetTrack("velopark");int k=int.Parse(a[2]),n=int.Parse(a[3]);var l=new List<object>();
   var ps=db.parts.Where(p=>p.basePriceBRL>0&&p.basePriceBRL<=5000&&p.slot!=PartSlot.Nitro).ToList();
-  for(int i=k;i<db.cars.Count;i+=n){var c=db.cars[i];var b0=CarBuild.CreateStock(c,db);float t0=Run(b0,velo,RaceDistance.M201).elapsedTime;var g=new List<(float q,object o)>();
-   foreach(var p in ps){var b=CarBuild.CreateStock(c,db);string w;if(!Shop(b).BuyOrInstall(p,out w))continue;var e=CarPhysicsCalculator.Evaluate(b,velo,RaceDistance.M201);float dt=t0-e.predictedRun.elapsedTime;if(dt<0.03f||e.breakdown.totalRisk>.01f)continue;int pr=p.GetPrice(c);g.Add((dt/pr,new{p.id,nome=p.displayName,slot=p.slot.ToString(),preco=pr,ganho=dt,risco=e.breakdown.totalRisk}));}
+  for(int i=k;i<db.cars.Count;i+=n){var c=db.cars[i];var b0=L(CarBuild.CreateStock(c,db));float t0=Run(b0,velo,RaceDistance.M201).elapsedTime;var g=new List<(float q,object o)>();
+   foreach(var p in ps){var b=CarBuild.CreateStock(c,db);string w;if(!Shop(b).BuyOrInstall(p,out w))continue;L(b);var e=CarPhysicsCalculator.Evaluate(b,velo,RaceDistance.M201);float dt=t0-e.predictedRun.elapsedTime;if(dt<0.03f||e.breakdown.totalRisk>.01f)continue;int pr=p.GetPrice(c);g.Add((dt/pr,new{p.id,nome=p.displayName,slot=p.slot.ToString(),preco=pr,ganho=dt,risco=e.breakdown.totalRisk}));}
    l.Add(new{c.id,compras=g.OrderByDescending(x=>x.q).Take(12).Select(x=>x.o).ToArray(),preparos=((CarPrep[])Enum.GetValues(typeof(CarPrep))).Select(p=>{var b=BuildPresets.Create(db,c,p,EventClass.Livre,velo);return new{nome=p.ToLabel(),r=Sum(b)};}).ToArray()});}
   Save("fichas-"+k+".json",l);return 0;}
  public static int Main_(string[] a,GameDatabase d){db=d;dir=a[1];Directory.CreateDirectory(dir);velo=db.GetTrack("velopark");
   // peças: todos os campos diferentes do padrão
   var def=UnityEngine.ScriptableObject.CreateInstance<PartData>();var fs=typeof(PartData).GetFields(BindingFlags.Public|BindingFlags.Instance).Where(f=>f.FieldType.IsPrimitive||f.FieldType==typeof(string)||f.FieldType.IsEnum||f.FieldType==typeof(float[])).ToArray();
-  Save("pecas.json",db.parts.Select(p=>fs.Where(f=>f.Name=="id"||f.Name=="slot"||f.Name=="basePriceBRL"||!Equals(f.GetValue(p),f.GetValue(def))).ToDictionary(f=>f.Name,f=>f.FieldType.IsEnum?(object)f.GetValue(p).ToString():f.GetValue(p))).ToArray());
+  Save("pecas.json",db.parts.Select(p=>fs.Where(f=>f.Name=="id"||f.Name=="slot"||f.Name=="basePriceBRL"||!Equals(f.GetValue(p),f.GetValue(def))).Select(f=>(k:f.Name,v:f.FieldType.IsEnum?(object)f.GetValue(p).ToString():f.GetValue(p))).Append((k:"selo",v:(object)PartStages.Of(p).ToLabel())).Append((k:"precisa",v:(object)PartStages.Needs(p))).ToDictionary(z=>z.k,z=>z.v)).ToArray());
+  Save("kits.json",StageKits.All.Select(k=>new{k.id,nome=k.name,selo=k.stage.ToLabel(),texto=k.description,pecas=k.items.Select(i=>i.partIds.Select(db.GetPart).First(q=>q!=null)).Select(q=>new{q.id,nome=q.displayName,preco=q.basePriceBRL}).ToArray()}).ToArray());
   Save("grupos.json",Enumerable.Range(0,GameEnumExtensions.PartGroupCount).Select(g=>new{grupo=((PartGroup)g).ToLabel(),slots=((PartGroup)g).Slots().Select(s=>new{slot=s.ToString(),nome=s.ToLabel()}).ToArray()}).ToArray());
   var chev=Stock("chevettao_tubarao");var mex=BuildPresets.Create(db,chev.car,CarPrep.Mexido,EventClass.Livre,velo);
   Save("pistas.json",db.tracks.Select(t=>new{t.id,nome=t.displayName,local=t.location,t.supports201,t.supports402,t.supports804,freio201=t.shutdownLength201M,freio402=t.shutdownLength402M,freio804=t.shutdownLength804M,prep=t.prepLevel.ToString(),t.gripCoefficient,t.bumpiness,t.altitudeM,t.ambientTempC,t.isNoPrep,t.enforcesCategories,t.redLightDisqualifies,t.parachuteRequiredSpeedKmh,t.entryFeeBRL,t.basePrizeBRL,t.careerTier,
@@ -50,8 +59,12 @@ public static class Wiki{
   Save("etapas.json",CareerEvents.Create(db).Select(e=>new{nivel=e.level,etapa=e.stage,nome=e.name,pista=e.trackId,dist=(int)e.distance,entrada=e.entryFee,premio=e.prize,piloto=CareerEvents.SkillLabel(e.rivalSkill),e.playerEdge,e.pace,rua=e.street,
     ritmo=new[]{DrivetrainType.FWD,DrivetrainType.RWD,DrivetrainType.AWD}.Select(w=>RivalMatcher.StageTime(db,w,db.GetTrack(e.trackId),e.distance,e.pace)).ToArray()}).ToArray());
   Save("primeira.json",new[]{"chevettao_tubarao","fusqueta_1600","golzera_quadrado_ap"}.Select(First).ToArray());
+  velo=db.GetTrack("reta_011");Save("primeira_reta.json",new[]{"chevettao_tubarao","golzera_quadrado_ap"}.Select(First).ToArray());velo=db.GetTrack("velopark");
   Func<PartData,bool> semTurbo=p=>p.slot!=PartSlot.Turbina;
   Save("caminho.json",new[]{Path_("chevettao_tubarao",25000,semTurbo),Path_("fusqueta_1600",25000,semTurbo),Path_("golzera_quadrado_ap",25000,semTurbo)});
+  velo=db.GetTrack("reta_011");Save("caminho_reta.json",new[]{Path_("chevettao_tubarao",25000,semTurbo),Path_("golzera_quadrado_ap",25000,semTurbo)});velo=db.GetTrack("velopark");
+  // pneus: cada um na menor e na maior medida, no carro original
+  Save("pneus.json",new[]{"velopark","reta_011"}.Select(tk=>{velo=db.GetTrack(tk);var o=new{pista=tk,carros=new[]{"chevettao_tubarao","golzera_quadrado_ap"}.Select(id=>new{carro=id,linhas=db.GetParts(PartSlot.Pneus).SelectMany(q=>{var ws=TireSizes.Allows(q)?TireSizes.WidthsFor(db.GetAvailableCar(id),q):new List<float>{0};return new[]{ws[0],ws[ws.Count-1]}.Distinct().Select(mm=>{var b=Stock(id);b.Install(mm>0?TireSizes.Create(q,mm):q);L(b);return new{q.id,nome=q.displayName,mm,preco=q.GetPrice(b.car),r=Sum(b,velo)};});}).ToArray()}).ToArray()};velo=db.GetTrack("velopark");return o;}).ToArray());
   // estudos de acerto no Chevettão
   var st=new Dictionary<string,object>();
   Func<string,CarPrep,string,float[],Action<CarBuild,float>,object> sweep=(c,p,n,xs,set)=>xs.Select(x=>{var b=BuildPresets.Create(db,db.GetAvailableCar(c),p,EventClass.Livre,velo);set(b,x);return new{x,r=Sum(b)};}).ToArray();
