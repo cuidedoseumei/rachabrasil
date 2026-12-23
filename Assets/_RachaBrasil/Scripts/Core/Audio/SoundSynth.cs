@@ -21,7 +21,7 @@ namespace RachaBrasil.Audio
         /// <summary>Luz vermelha: queimou a largada.</summary>
         TreeRed = 9,
         Shift = 10,
-        /// <summary>Válvula de alívio do turbo ao tirar o pé na troca.</summary>
+        /// <summary>Blow-off soltando a pressão ao tirar o pé (tamanho médio; o jogo usa <see cref="SoundSynth.CreateBlowOff"/>).</summary>
         BlowOff = 11,
         /// <summary>Pneu mordendo o asfalto na largada.</summary>
         Launch = 12,
@@ -82,6 +82,7 @@ namespace RachaBrasil.Audio
         Wind = 3,
         /// <summary>Estouros do corte de giro e do two-step.</summary>
         LimiterPops = 4,
+        /// <summary>Apito da roda da turbina, gerado a <see cref="SoundSynth.TurboWhistleBaseHz"/> (o tom segue o eixo).</summary>
         TurboWhistle = 5,
         /// <summary>Plateia conversando na arquibancada.</summary>
         CrowdMurmur = 6,
@@ -106,7 +107,9 @@ namespace RachaBrasil.Audio
         /// <summary>Pedaços soltos batendo dentro do motor ou da caixa enquanto o carro rola.</summary>
         BrokenRattle = 15,
         /// <summary>Nitro aberto: o sopro do óxido entrando pela admissão, por baixo do motor.</summary>
-        NitroFlow = 16
+        NitroFlow = 16,
+        /// <summary>Sopro do ar passando pelo compressor da turbina (o volume segue a vazão).</summary>
+        TurboWhoosh = 17
     }
 
     /// <summary>
@@ -264,11 +267,7 @@ namespace RachaBrasil.Audio
                     break;
 
                 case Sfx.BlowOff:
-                    // "Psssh" do turbo: chiado que desce de tom e termina tremendo.
-                    data = Buffer(0.380f);
-                    AddNoise(data, 0f, 0.340f, 0.9f, 9f, Filter.BandPass, 3400f, 1100f, 1.1f, ref rng);
-                    Tremolo(data, 0.110f, 0.340f, 34f, 0.6f);
-                    break;
+                    return CreateBlowOff(TurboLiftSizes[1]);
 
                 case Sfx.Launch:
                     // Pneu mordendo o asfalto: cantada curta e o baque do tranco.
@@ -492,27 +491,10 @@ namespace RachaBrasil.Audio
                 }
 
                 case SoundLoop.TurboWhistle:
-                {
-                    // Apito de turbina: faixa estreita de ruído e um seno com um leve vibrato.
-                    const float seconds = 1.5f;
-                    float[] raw = White(seconds + 0.3f, ref rng);
-                    Sweep(raw, Filter.BandPass, 2700f, 2700f, 26f);
-                    Normalize(raw, 0.6f);
-                    data = MakeLoop(raw, Samples(seconds));
-                    int n = data.Length;
-                    double phase = 0.0;
-                    for (int i = 0; i < n; i++)
-                    {
-                        double t = (double)i / n;
-                        // 2700 Hz * 1,5 s = 4050 ciclos inteiros; o vibrato também fecha no laço.
-                        double hz = 2700.0 + 20.0 * Math.Sin(TwoPi * 6.0 * t);
-                        phase += TwoPi * hz / SampleRate;
-                        data[i] += (float)(Math.Sin(phase) * 0.35);
-                    }
+                    return CreateTurboWhistleLoop(ref rng);
 
-                    Normalize(data, 0.7f);
-                    return data;
-                }
+                case SoundLoop.TurboWhoosh:
+                    return CreateTurboWhooshLoop(ref rng);
 
                 case SoundLoop.CrowdMurmur:
                 {

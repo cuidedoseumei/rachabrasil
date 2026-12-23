@@ -191,7 +191,7 @@ namespace RachaBrasil.Tests
         {
             for (float rpm = 700f; rpm <= 9500f; rpm += 50f)
             {
-                EngineMix mix = EngineSoundModel.Evaluate(rpm, 900f, 9000f, 1f, false, false, false, 0f, false);
+                EngineMix mix = EngineSoundModel.Evaluate(rpm, 900f, 9000f, 1f, false, false, false);
                 float power = mix.lowVolume * mix.lowVolume + mix.midVolume * mix.midVolume + mix.highVolume * mix.highVolume;
                 Assert.AreEqual(1f, power, 0.001f, "a " + rpm + " rpm");
 
@@ -205,20 +205,20 @@ namespace RachaBrasil.Tests
         [Test]
         public void AfinacaoAcompanhaOGiro()
         {
-            EngineMix atBand = EngineSoundModel.Evaluate(EngineSoundModel.MidRpm, 900f, 7000f, 1f, false, false, false, 0f, false);
+            EngineMix atBand = EngineSoundModel.Evaluate(EngineSoundModel.MidRpm, 900f, 7000f, 1f, false, false, false);
             Assert.AreEqual(1f, atBand.midPitch, 0.0001f);
             Assert.AreEqual(1f, atBand.midVolume, 0.0001f);
 
-            EngineMix higher = EngineSoundModel.Evaluate(EngineSoundModel.MidRpm * 1.2f, 900f, 7000f, 1f, false, false, false, 0f, false);
+            EngineMix higher = EngineSoundModel.Evaluate(EngineSoundModel.MidRpm * 1.2f, 900f, 7000f, 1f, false, false, false);
             Assert.AreEqual(1.2f, higher.midPitch, 0.0001f);
         }
 
         [Test]
         public void MaisPeEMaisGiroDaoMaisVolume()
         {
-            EngineMix idle = EngineSoundModel.Evaluate(900f, 900f, 7000f, 0f, false, false, false, 0f, false);
-            EngineMix cruising = EngineSoundModel.Evaluate(4000f, 900f, 7000f, 0f, false, false, false, 0f, false);
-            EngineMix flatOut = EngineSoundModel.Evaluate(4000f, 900f, 7000f, 1f, false, false, false, 0f, false);
+            EngineMix idle = EngineSoundModel.Evaluate(900f, 900f, 7000f, 0f, false, false, false);
+            EngineMix cruising = EngineSoundModel.Evaluate(4000f, 900f, 7000f, 0f, false, false, false);
+            EngineMix flatOut = EngineSoundModel.Evaluate(4000f, 900f, 7000f, 1f, false, false, false);
             Assert.Greater(idle.volume, 0.1f, "marcha lenta tem de ser ouvida");
             Assert.Greater(cruising.volume, idle.volume);
             Assert.Greater(flatOut.volume, cruising.volume);
@@ -229,33 +229,17 @@ namespace RachaBrasil.Tests
         [Test]
         public void CorteETwoStepEstouramEMotorQuebradoCala()
         {
-            EngineMix normal = EngineSoundModel.Evaluate(6800f, 900f, 7000f, 1f, false, false, false, 0f, false);
-            EngineMix limiter = EngineSoundModel.Evaluate(7000f, 900f, 7000f, 1f, true, false, false, 0f, false);
-            EngineMix twoStep = EngineSoundModel.Evaluate(4500f, 900f, 7000f, 1f, false, true, false, 0f, false);
+            EngineMix normal = EngineSoundModel.Evaluate(6800f, 900f, 7000f, 1f, false, false, false);
+            EngineMix limiter = EngineSoundModel.Evaluate(7000f, 900f, 7000f, 1f, true, false, false);
+            EngineMix twoStep = EngineSoundModel.Evaluate(4500f, 900f, 7000f, 1f, false, true, false);
             Assert.AreEqual(0f, normal.popsVolume);
             Assert.Greater(limiter.popsVolume, 0f);
             Assert.Greater(twoStep.popsVolume, limiter.popsVolume);
 
-            EngineMix broken = EngineSoundModel.Evaluate(6000f, 900f, 7000f, 1f, true, true, true, 1.5f, true);
+            EngineMix broken = EngineSoundModel.Evaluate(6000f, 900f, 7000f, 1f, true, true, true);
             Assert.AreEqual(0f, broken.volume);
             Assert.AreEqual(0f, broken.popsVolume);
-            Assert.AreEqual(0f, broken.turboVolume);
             Assert.AreEqual(0f, broken.lowVolume + broken.midVolume + broken.highVolume);
-        }
-
-        [Test]
-        public void TurboSoApitaComPressao()
-        {
-            EngineMix aspirated = EngineSoundModel.Evaluate(5000f, 900f, 7000f, 1f, false, false, false, 1.2f, false);
-            EngineMix offBoost = EngineSoundModel.Evaluate(5000f, 900f, 7000f, 1f, false, false, true, 0f, false);
-            EngineMix lowBoost = EngineSoundModel.Evaluate(5000f, 900f, 7000f, 1f, false, false, true, 0.5f, false);
-            EngineMix highBoost = EngineSoundModel.Evaluate(5000f, 900f, 7000f, 1f, false, false, true, 1.8f, false);
-            Assert.AreEqual(0f, aspirated.turboVolume);
-            Assert.AreEqual(0f, offBoost.turboVolume);
-            Assert.Greater(lowBoost.turboVolume, 0f);
-            Assert.Greater(highBoost.turboVolume, lowBoost.turboVolume);
-            Assert.Greater(highBoost.turboPitch, lowBoost.turboPitch);
-            Assert.LessOrEqual(highBoost.turboVolume, 1f);
         }
 
         [Test]
