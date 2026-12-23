@@ -63,9 +63,17 @@ namespace RachaBrasil.Tests
             }
         }
 
+        [TearDown]
+        public void BackToNormal()
+        {
+            RivalGarage.Enabled = true;
+        }
+
         [Test]
         public void SteppedSearch_FindsTheSameRivalAsMatch()
         {
+            // Sem a garagem dos adversários: o caminho que monta e acerta o carro na hora, aos pedaços.
+            RivalGarage.Enabled = false;
             var career = new CareerManager(Db, CareerManager.CreateNewProfile("Teste"));
             CarData car = Db.GetCar("golzera_quadrado_ap");
             foreach (int level in new[] { 1, 3 })

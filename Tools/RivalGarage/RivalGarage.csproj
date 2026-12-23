@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Gera a garagem dos adversários da carreira (Assets/_RachaBrasil/Scripts/Core/Career/RivalGarageData.cs):
+    os carros prontos de cada modelo, preparação e classe em cada pista, com o tempo previsto de cada um.
+    Compila o núcleo do jogo fora do Unity, como o BalanceSim.
+    Uso, na raiz do repositório:
+      dotnet run -c Release (projeto Tools/RivalGarage)             gera a tabela (uns 15 a 30 min, um processo por núcleo)
+      dotnet run -c Release (projeto Tools/RivalGarage) conferir    mede quanto a tabela envelheceu (segundos)
+    A linha de comando exata está em Tools/RivalGarage/LEIAME.md.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RootNamespace>RachaBrasil.RivalGarageTool</RootNamespace>
+    <AssemblyName>RivalGarage</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/_RachaBrasil/Scripts/Core/**/*.cs" LinkBase="Core" />
+    <Compile Include="../BalanceSim/UnityStubs.cs" Link="UnityStubs.cs" />
+  </ItemGroup>
+</Project>
