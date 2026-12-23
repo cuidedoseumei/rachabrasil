@@ -160,6 +160,8 @@ namespace RachaBrasil.Tests
         public void Workshop_Methanol_NeedsProgrammableInjection()
         {
             PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 50000);
+            // Carburado de fábrica: a injeção programável pede a conversão antes.
+            profile.ActiveCar.Install(Db.GetPart(InductionRules.ConversionId));
             TuningManager workshop = Workshop(profile);
 
             string reason;
@@ -198,6 +200,8 @@ namespace RachaBrasil.Tests
         public void Workshop_Tune_IsLimitedByTheParts()
         {
             PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 100000);
+            // Carburado de fábrica: a injeção programável pede a conversão antes.
+            profile.ActiveCar.Install(Db.GetPart(InductionRules.ConversionId));
             TuningManager workshop = Workshop(profile);
             CarBuild car = profile.ActiveCar;
 
@@ -310,12 +314,25 @@ namespace RachaBrasil.Tests
         [Test]
         public void PrizesAreAThirdOfTheOldTiers()
         {
-            // Velopark (prêmio base 2000) no nível 4 pagava 2000 × 16; agora paga um terço.
-            Assert.AreEqual(16f / 3f, CareerEvents.MoneyFactor(4), 1e-4f);
+            // Velopark (prêmio base 2000) no nível 4 pagava 2000 × 16; caiu para um terço e, depois, para
+            // 3,5× (Nacional, Elite e Lenda pagam menos desde 2026-12-19).
+            Assert.AreEqual(3.5f, CareerEvents.MoneyFactor(4), 1e-4f);
             var career = new CareerManager(Db, CareerManager.CreateNewProfile("Teste"));
             CareerEvent velopark = career.GetStage(4, 7);
             Assert.AreEqual("velopark", velopark.trackId);
-            Assert.AreEqual(10650, velopark.prize, 50);
+            Assert.AreEqual(7000, velopark.prize, 50);
+        }
+
+        [Test]
+        public void UpperLevelsPayLessThanBefore()
+        {
+            // O corte de 2026-12-19: Nacional, Elite e Lenda pagam menos que os 16/3, 40/3 e 30 de antes,
+            // e o dinheiro continua crescendo de um nível para o outro.
+            Assert.Less(CareerEvents.MoneyFactor(4), 16f / 3f * 0.7f);
+            Assert.Less(CareerEvents.MoneyFactor(5), 40f / 3f * 0.5f);
+            Assert.Less(CareerEvents.MoneyFactor(6), 30f * 0.4f);
+            for (int level = 2; level <= CareerEvents.MaxLevel; level++)
+                Assert.Greater(CareerEvents.MoneyFactor(level), CareerEvents.MoneyFactor(level - 1), "nível " + level);
         }
 
         [Test]
@@ -458,6 +475,13 @@ namespace RachaBrasil.Tests
 
             Assert.Less(CareerEvents.Pace(1, 1), -0.2f, "o começo do Estreante fica abaixo do carro original");
             Assert.GreaterOrEqual(CareerEvents.Pace(6, 8), 0.85f, "a última etapa pede quase um bólido");
+            // Cada nível pede um degrau de preparação a mais (pedido de 2026-12-19): o ritmo sobe pelo menos
+            // 0,12 dentro de cada nível a partir do Amador, o Regional fecha no aspirado forte e o Nacional,
+            // no turbo forte (ritmos do Chevettão medidos com o ganho realista das peças: 0,18 e 0,50).
+            for (int level = 2; level <= CareerEvents.MaxLevel; level++)
+                Assert.GreaterOrEqual(CareerEvents.Pace(level, 8) - CareerEvents.Pace(level, 1), 0.12f, "nível " + level);
+            Assert.GreaterOrEqual(CareerEvents.Pace(3, 8), 0.18f, "o Regional fecha no aspirado forte");
+            Assert.GreaterOrEqual(CareerEvents.Pace(4, 8), 0.45f, "o Nacional fecha no turbo forte");
         }
 
         [Test]
@@ -553,6 +577,24 @@ namespace RachaBrasil.Tests
                 Assert.Less(rival.build.GetCondition(PartSlot.Pistoes), 1f);
                 TrackData track = Db.GetTrack(careerEvent.trackId);
                 Assert.Less(CarPhysicsCalculator.Evaluate(rival.build, track, careerEvent.distance).breakdown.totalRisk, RivalMatcher.MaxRivalRisk);
+            }
+        }
+
+        [Test]
+        public void ThePace_NeverAsksMoreThanThePlayersOwnCarCanDo()
+        {
+            // O Chevettão no bólido não acompanhava a Lenda 4 em diante: todo carro tem de terminar a carreira.
+            CarData car = Db.GetCar("chevettao_tubarao");
+            foreach (CareerEvent careerEvent in CareerEvents.Create(Db))
+            {
+                if (careerEvent.level != CareerEvents.MaxLevel) continue;
+                TrackData track = Db.GetTrack(careerEvent.trackId);
+                float ceiling = RivalMatcher.CarCeilingTime(Db, car, track, careerEvent.distance);
+                float stage = RivalMatcher.StageTime(Db, car, track, careerEvent.distance, careerEvent.pace);
+                Assert.Greater(ceiling, 0f, careerEvent.id);
+                Assert.GreaterOrEqual(stage, ceiling * (1f + RivalMatcher.CeilingMargin) - 0.001f, careerEvent.id);
+                // O carro forte segue no ritmo da tração.
+                Assert.GreaterOrEqual(stage, RivalMatcher.StageTime(Db, car.Drivetrain, track, careerEvent.distance, careerEvent.pace) - 0.001f);
             }
         }
 
@@ -665,6 +707,8 @@ namespace RachaBrasil.Tests
             PlayerProfile profile = ProfileWith("golzera_quadrado_ap", 80000);
             TuningManager workshop = Workshop(profile);
             string reason;
+            // Carburado de fábrica: a conversão para injeção antes da programável.
+            workshop.BuyOrInstall(Db.GetPart(InductionRules.ConversionId), out reason);
             workshop.BuyOrInstall(Db.GetPart("modulo_ft300"), out reason);
             workshop.BuyOrInstall(Db.GetPart("turbina_media"), out reason);
             workshop.BuyOrInstall(Db.GetPart("cambio_forjado"), out reason);
@@ -815,10 +859,102 @@ namespace RachaBrasil.Tests
 
                 Assert.IsNotNull(recovered, "Deveria ler a cópia de segurança");
                 Assert.IsTrue(system.LoadedFromBackup);
-                Assert.AreEqual(80000 - 4300 - 7500 - 8000, recovered.career.money, "A cópia é o save anterior");
+                Assert.AreEqual(80000 - 3800 - 4300 - 4200 - 8000, recovered.career.money, "A cópia é o save anterior (conversão, FT-300, turbina e câmbio)");
 
                 system.Delete();
                 Assert.IsFalse(system.Exists);
+            }
+            finally
+            {
+                if (Directory.Exists(directory)) Directory.Delete(directory, true);
+            }
+        }
+
+        private static string TempSaveDirectory()
+        {
+            return Path.Combine(Path.GetTempPath(), "racha_brasil_teste_" + System.Guid.NewGuid().ToString("N"));
+        }
+
+        [Test]
+        public void SaveFile_IsSealed_AndAnEditedFileIsRefused()
+        {
+            string directory = TempSaveDirectory();
+            try
+            {
+                var system = new SaveSystem(directory);
+                var data = new SaveData { career = SaveMapper.ToSaved(BusyProfile()) };
+                data.career.money = 4321;
+                Assert.IsTrue(system.Save(data), system.LastError);
+
+                string text = File.ReadAllText(system.FilePath);
+                Assert.IsTrue(SaveSeal.IsSealed(text));
+                StringAssert.DoesNotContain("money", text, "o arquivo não pode mostrar o dinheiro");
+                StringAssert.DoesNotContain("4321", text);
+                Assert.AreEqual(4321, system.Load().career.money);
+
+                // Um caractere trocado no meio: a assinatura não confere mais.
+                int middle = SaveSeal.Header.Length + (text.Length - SaveSeal.Header.Length) / 2;
+                char swapped = text[middle] == 'A' ? 'B' : 'A';
+                File.WriteAllText(system.FilePath, text.Substring(0, middle) + swapped + text.Substring(middle + 1));
+                File.Delete(system.BackupPath);
+                Assert.IsNull(system.Load());
+
+                // Save em texto aberto escrito à mão: o jogo de loja não lê.
+                File.WriteAllText(system.FilePath, "{\"version\":1,\"career\":{\"started\":true,\"money\":99999999}}");
+                Assert.IsNull(system.Load());
+                // O arquivo que não abriu fica guardado: o jogo vai gravar por cima do principal.
+                StringAssert.Contains("99999999", File.ReadAllText(system.UnreadablePath));
+            }
+            finally
+            {
+                if (Directory.Exists(directory)) Directory.Delete(directory, true);
+            }
+        }
+
+        [Test]
+        public void SaveFile_OfAnotherAccount_IsRefused_AndKeepsItsOwnerWithoutTheStore()
+        {
+            string directory = TempSaveDirectory();
+            try
+            {
+                var mine = new SaveSystem(directory) { Owner = "steam:111" };
+                var data = new SaveData { career = SaveMapper.ToSaved(BusyProfile()) };
+                Assert.IsTrue(mine.Save(data), mine.LastError);
+                Assert.IsNotNull(mine.Load());
+
+                var other = new SaveSystem(directory) { Owner = "steam:222" };
+                Assert.IsNull(other.Load());
+                Assert.IsTrue(other.RefusedForeignSave);
+
+                // Jogo aberto fora do Steam: o save abre, mas continua sendo da conta 111 ao regravar.
+                var offline = new SaveSystem(directory);
+                SaveData loaded = offline.Load();
+                Assert.IsNotNull(loaded);
+                Assert.IsTrue(offline.Save(loaded), offline.LastError);
+                Assert.IsNull(new SaveSystem(directory) { Owner = "steam:222" }.Load());
+                Assert.IsNotNull(new SaveSystem(directory) { Owner = "steam:111" }.Load());
+            }
+            finally
+            {
+                if (Directory.Exists(directory)) Directory.Delete(directory, true);
+            }
+        }
+
+        [Test]
+        public void TestBuildSave_DoesNotOpenInTheStoreGame_AndOnlyTestBuildsReadPlainSaves()
+        {
+            string directory = TempSaveDirectory();
+            try
+            {
+                var test = new SaveSystem(directory) { TestBuild = true };
+                Assert.IsTrue(test.Save(new SaveData { career = SaveMapper.ToSaved(BusyProfile()) }), test.LastError);
+                Assert.IsNotNull(test.Load());
+                Assert.IsNull(new SaveSystem(directory).Load(), "save de build de teste não vale no jogo de loja");
+
+                // Save antigo, de antes do lacre: o build de teste ainda lê.
+                File.Delete(test.BackupPath);
+                File.WriteAllText(test.FilePath, "{\"version\":1,\"career\":{\"started\":true,\"money\":50}}");
+                Assert.AreEqual(50, test.Load().career.money);
             }
             finally
             {

@@ -58,6 +58,8 @@ namespace RachaBrasil.Race
         public bool gaveUp;
         /// <summary>Já avisou, no alinhamento, que a pressão passou da segura do miolo.</summary>
         public bool launchBoostWarned;
+        /// <summary>O aviso do nitro acima da pressão segura já saiu nesta puxada.</summary>
+        public bool nitroOverSafeWarned;
 
         // ---- IA
         internal float aiBurnoutTarget;
@@ -94,6 +96,19 @@ namespace RachaBrasil.Race
             get { return state != null ? state.boostBar : 0f; }
         }
 
+        /// <summary>
+        /// A dose do nitro, somada à pressão-alvo da turbina, passa da pressão segura do miolo: ao abrir, o
+        /// nitro põe a junta em risco como pressão de turbo a mais.
+        /// </summary>
+        public bool NitroOverSafe
+        {
+            get
+            {
+                return spec != null && spec.nitroCv > 0f &&
+                       Physics.CarPhysicsCalculator.TargetLoadBar(spec) > spec.safeBoostBar + RaceConstants.BoostOverSafeMarginBar;
+            }
+        }
+
         /// <summary>A pressão da turbina agora está acima da segura do miolo (risco de queimar a junta).</summary>
         public bool BoostOverSafe
         {
@@ -102,6 +117,30 @@ namespace RachaBrasil.Race
                 return spec != null && spec.hasTurbo && state != null &&
                        state.boostBar > spec.safeBoostBar + RaceConstants.BoostOverSafeMarginBar;
             }
+        }
+
+        /// <summary>O carro tem kit de nitro com dose aberta no acerto (vale para o painel e para a arte).</summary>
+        public bool HasNitro
+        {
+            get { return spec != null && spec.nitroCv > 0f; }
+        }
+
+        /// <summary>O nitro está aberto neste passo (a potência dele só entra enquanto isto for verdade).</summary>
+        public bool NitroOpen
+        {
+            get { return state != null && state.nitroCv > 0f; }
+        }
+
+        /// <summary>Cavalos que o nitro está dando agora (zero com ele fechado).</summary>
+        public float NitroCv
+        {
+            get { return state != null ? state.nitroCv : 0f; }
+        }
+
+        /// <summary>Kit montado e ainda fechado: antes da largada ou esperando o atraso e o giro mínimo.</summary>
+        public bool NitroArmed
+        {
+            get { return HasNitro && !NitroOpen && (state == null || (!state.broken && !state.finished)); }
         }
 
         public int Gear

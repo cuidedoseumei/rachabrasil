@@ -97,15 +97,15 @@ namespace RachaBrasil.Data
         public const float BlockExtraStrokeGain = 0.04f;
 
         // ---- cabeçote: por mm de válvula
-        public const float ValveAirflowPerMm = 0.02f;
+        public const float ValveAirflowPerMm = 0.015f;
         public const float ValveBandRpmPerMm = 150f;
         public const float ValveLowEndPerMm = 0.008f;
 
         // ---- comando: por grau de duração (a inclinação do catálogo) e por mm de levante
-        public const float CamAirflowPerDeg = 0.0025f;
+        public const float CamAirflowPerDeg = 0.0013f;
         public const float CamBandRpmPerDeg = 42f;
         public const float CamLowEndPerDeg = 0.006f;
-        public const float CamAirflowPerLiftMm = 0.012f;
+        public const float CamAirflowPerLiftMm = 0.006f;
 
         // ---- turbina: os dois rotores, as duas carcaças e o eixo
         //   compressor (lado frio): o rotor diz quanto ar ela sopra e até que pressão; a carcaça fria
@@ -137,7 +137,10 @@ namespace RachaBrasil.Data
         /// <summary>A carcaça fria precisa de A/R mínimo para o rotor: 0,40 no de 44 mm, +0,005 por mm.</summary>
         public const float TurboMinColdArAt44 = 0.40f;
         public const float TurboMinColdArPerMm = 0.005f;
-        public const float TurboMaxBoostCapBar = 5f;
+        public const float TurboMaxBoostCapBar = 6.5f;
+        /// <summary>Pressão máxima pelo rotor do compressor: base + por mm (78 mm = 5,2 bar, a .82 do catálogo).</summary>
+        public const float TurboBoostBaseBar = 0.6f;
+        public const float TurboBoostBarPerWheelMm = 0.059f;
 
         /// <summary>O eixo da turbina.</summary>
         public const int ShaftBucha = 0, ShaftRoletado = 1, ShaftCeramico = 2;
@@ -563,7 +566,8 @@ namespace RachaBrasil.Data
                                       (1f + TurboArSpoolPerUnit * (hot - TurboReferenceAr)) *
                                       (1f + TurboColdArSpoolPerUnit * (cold - TurboReferenceColdAr)) *
                                       Mathf.Pow(turbine / matched, TurboTurbineSpoolExponent);
-            part.turboMaxBoostBar = Mathf.Clamp(1.2f + 0.036f * wheel + ShaftBoostBar[shaft], 2f, TurboMaxBoostCapBar);
+            part.turboMaxBoostBar = Mathf.Clamp(TurboBoostBaseBar + TurboBoostBarPerWheelMm * wheel + ShaftBoostBar[shaft], 2f,
+                TurboMaxBoostCapBar);
             part.turboSpoolTimeSec = (0.25f + 0.0029f * (wheel + turbine / TurboMatchedTurbineOfCompressor)) * ShaftSpoolMult[shaft];
             part.baseWearPerRun = basePart.baseWearPerRun * ShaftWearMult[shaft];
             // Kit de cada turbina (turbina, coletor, downpipe, tubos): cresce com o rotor, ~22 kg num 70 mm.

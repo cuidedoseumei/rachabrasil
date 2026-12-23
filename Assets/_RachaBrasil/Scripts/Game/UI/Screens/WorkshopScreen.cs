@@ -11,8 +11,9 @@ namespace RachaBrasil.Game
     /// <summary>
     /// A oficina. Quatro abas sobre o mesmo carro:
     ///
-    ///   PEÇAS ........ Nível 1 (hardware): 22 componentes em 7 grupos (motor, cabeçote, alimentação,
-    ///                  admissão e escape, turbo, transmissão, chassi)
+    ///   PEÇAS ........ Nível 1 (hardware): os componentes em 10 grupos (motor, cabeçote, lubrificação,
+    ///                  alimentação, admissão e escape, turbo, nitro, transmissão, suspensão e pneus,
+    ///                  carroceria), com o selo de estágio de cada peça, o filtro por selo e os kits de estágio
     ///   ACERTO ....... Nível 2 (tune): pressão, corte, two-step, ponto, calibragem, relações
     ///                  e a entrada da injeção programável (<see cref="EcuScreen"/>: os mapas)
     ///   COMBUSTÍVEL .. gasolina, etanol, metanol, nitrometano
@@ -38,12 +39,14 @@ namespace RachaBrasil.Game
             {
                 case PartGroup.Motor: return UiIcon.Piston;
                 case PartGroup.Cabecote: return UiIcon.Head;
+                case PartGroup.Lubrificacao: return UiIcon.OilCan;
                 case PartGroup.Alimentacao: return UiIcon.Drop;
                 case PartGroup.AdmissaoEscape: return UiIcon.Pipe;
                 case PartGroup.Turbo: return UiIcon.Turbo;
+                case PartGroup.Nitro: return UiIcon.Bottle;
                 case PartGroup.Transmissao: return UiIcon.Cog;
-                case PartGroup.Carroceria: return UiIcon.Car;
-                default: return UiIcon.Tire;
+                case PartGroup.Chassi: return UiIcon.Tire;
+                default: return UiIcon.Car;
             }
         }
 
@@ -79,6 +82,14 @@ namespace RachaBrasil.Game
 
         /// <summary>A encomenda sob medida da categoria está aberta (em vez da vitrine)?</summary>
         private bool specialOpen;
+        /// <summary>Os kits de estágio estão abertos (em vez da vitrine)?</summary>
+        private bool kitsOpen;
+        /// <summary>Selo que a vitrine e os kits mostram (Original = todos).</summary>
+        private PartStage stageFilter = PartStage.Original;
+        /// <summary>O kit aberto na lista de kits (null = nenhum).</summary>
+        private string kitExpanded;
+        private float kitsScroll;
+        private List<KitStatus> kits;
         private bool specialBillet;
         private float[] specialValues;
         /// <summary>O painel técnico da categoria aberta (refeito quando o carro muda).</summary>
@@ -137,6 +148,7 @@ namespace RachaBrasil.Game
             if (!stale) return;
             stale = false;
             offers = null;
+            kits = null;
             insight = null;
             partPreviews.Clear();
             removeTurboPreview = null;
@@ -459,7 +471,7 @@ namespace RachaBrasil.Game
             for (int i = 0; i < groupCount; i++)
             {
                 var chipGroup = (PartGroup)i;
-                // Ícone em cima e nome embaixo: sete grupos lado a lado não têm largura para os dois na mesma linha.
+                // Ícone em cima e nome embaixo: dez grupos lado a lado não têm largura para os dois na mesma linha.
                 var chip = new Rect(rect.x + i * (groupWidth + gap), rect.y, groupWidth, groupHeight);
                 bool current = chipGroup == group;
                 if (Ui.Button(chip, "", current ? ButtonKind.Selected : ButtonKind.Normal))
@@ -486,8 +498,18 @@ namespace RachaBrasil.Game
 
             if (offers == null) offers = workshop.GetOffers(slot);
 
-            float top = slotY + chipHeight + 10f;
+            // ---- filtro por selo de estágio e o botão dos kits
+            float filterY = slotY + chipHeight + gap;
+            DrawStageFilter(new Rect(rect.x, filterY, rect.width, StageFilterHeight));
+
+            float top = filterY + StageFilterHeight + 10f;
             var view = new Rect(rect.x, top, rect.width, rect.yMax - top);
+            if (kitsOpen)
+            {
+                DrawKits(view);
+                return;
+            }
+
             if (specialOpen)
             {
                 DrawSpecialOrder(view);
@@ -504,8 +526,12 @@ namespace RachaBrasil.Game
                              (slot == PartSlot.Paraquedas && build.HasParachute);
             bool canOrder = workshop.AllowsSpecialOrder(slot);
             int rows = (removable ? 1 : 0) + (canOrder ? 1 : 0);
+            int shownOffers = 0;
             for (int i = 0; i < offers.Count; i++)
-                if (!offers[i].part.IsSizedTire) rows++;
+                if (!offers[i].part.IsSizedTire && PassesStageFilter(offers[i])) shownOffers++;
+            // Com o filtro de selo, a vitrine pode ficar vazia: sobra uma linha para dizer isso.
+            bool filteredOut = stageFilter != PartStage.Original && shownOffers == 0;
+            rows += shownOffers + (filteredOut ? 1 : 0);
 
             if (insight == null) insight = PartInsight.For(build, workshop.Summary, slot);
             float width = view.width - 12f;
@@ -526,7 +552,7 @@ namespace RachaBrasil.Game
                 // Pneu de arrancada: a linha do pneu do catálogo mostra a largura escolhida no seletor
                 // (começa pela montada). Os pneus em outra largura não ganham linha própria.
                 PartOffer offer = offers[i];
-                if (offer.part.IsSizedTire) continue;
+                if (offer.part.IsSizedTire || !PassesStageFilter(offer)) continue;
                 PartData widthBase = offer.allowsTireWidth ? offer.part : null;
                 PartData mounted = build.GetPart(PartSlot.Pneus);
                 float chosenWidth = 0f;
@@ -549,7 +575,15 @@ namespace RachaBrasil.Game
             }
 
             // A encomenda sob medida é sempre a última opção da categoria.
-            if (canOrder && offers != null) DrawSpecialOrderRow(new Rect(0f, y, width, rowHeight));
+            if (canOrder && offers != null)
+            {
+                DrawSpecialOrderRow(new Rect(0f, y, width, rowHeight));
+                y += rowHeight + 8f;
+            }
+
+            if (filteredOut && offers != null)
+                Ui.Label(new Rect(12f, y, width - 24f, 30f), "Nenhuma peça " + stageFilter.ToLabel() + " neste componente.", 14,
+                    UiTheme.TextDim, TextAnchor.MiddleLeft, false);
             Ui.EndScroll();
             DrawInfoPopup(view, rect);
         }
@@ -642,6 +676,7 @@ namespace RachaBrasil.Game
 
         private void SelectSlot(PartSlot newSlot)
         {
+            kitsOpen = false;
             if (newSlot == slot && newSlot.Group() == group) return;
             group = newSlot.Group();
             slot = newSlot;
@@ -673,13 +708,256 @@ namespace RachaBrasil.Game
             {
                 case PartGroup.Motor: return "MOTOR";
                 case PartGroup.Cabecote: return "CABEÇOTE";
+                case PartGroup.Lubrificacao: return "ÓLEO/ACESS.";
                 case PartGroup.Alimentacao: return "ALIMENTAÇÃO";
                 case PartGroup.AdmissaoEscape: return "ADM./ESCAPE";
                 case PartGroup.Turbo: return "TURBO";
+                case PartGroup.Nitro: return "NITRO";
                 case PartGroup.Transmissao: return "TRANSMISSÃO";
-                case PartGroup.Carroceria: return "CARROCERIA";
-                default: return "CHASSI";
+                case PartGroup.Chassi: return "SUSPENSÃO";
+                default: return "CARROCERIA";
             }
+        }
+
+        // ------------------------------------------------------------ selo de estágio e kits
+
+        private const float StageFilterHeight = 32f;
+        private const float StageBadgeWidth = 96f;
+
+        /// <summary>Cor de cada selo: do verde (Rua) ao vermelho (Pro).</summary>
+        private static Color StageColor(PartStage stage)
+        {
+            switch (stage)
+            {
+                case PartStage.Rua: return UiTheme.Green;
+                case PartStage.Forte: return UiTheme.Blue;
+                case PartStage.Pista: return UiTheme.Yellow;
+                case PartStage.Competicao: return UiTheme.Orange;
+                case PartStage.Pro: return UiTheme.Red;
+                default: return UiTheme.TextDim;
+            }
+        }
+
+        private void DrawStageBadge(Rect rect, PartStage stage)
+        {
+            Color color = StageColor(stage);
+            Ui.Box(rect, UiTheme.WithAlpha(color, 0.16f));
+            Ui.Outline(rect, color, 1f);
+            Ui.LabelLine(new Rect(rect.x + 4f, rect.y, rect.width - 8f, rect.height), stage.ToLabel().ToUpperInvariant(), 11, color,
+                TextAnchor.MiddleCenter);
+        }
+
+        /// <summary>A peça aparece com o filtro de selo escolhido? A montada aparece sempre.</summary>
+        private bool PassesStageFilter(PartOffer offer)
+        {
+            return stageFilter == PartStage.Original || offer.installed || offer.part.Stage == stageFilter;
+        }
+
+        /// <summary>"TODOS · RUA · FORTE · PISTA · COMPETIÇÃO · PRO" e, à direita, o botão dos kits.</summary>
+        private void DrawStageFilter(Rect rect)
+        {
+            const float gap = 6f;
+            float kitsWidth = Mathf.Min(200f, rect.width * 0.25f);
+            float chipsWidth = rect.width - kitsWidth - gap;
+            int count = PartStages.Shop.Length + 1;
+            float chipWidth = (chipsWidth - gap * (count - 1)) / count;
+            for (int i = 0; i < count; i++)
+            {
+                PartStage stage = i == 0 ? PartStage.Original : PartStages.Shop[i - 1];
+                var chip = new Rect(rect.x + i * (chipWidth + gap), rect.y, chipWidth, rect.height);
+                string label = i == 0 ? "TODOS" : stage.ToLabel().ToUpperInvariant();
+                if (stage == PartStage.Competicao && chip.width < 104f) label = "COMPET.";
+                if (Ui.Button(chip, label, stage == stageFilter ? ButtonKind.Selected : ButtonKind.Quiet, true, chip.width < 90f ? 10 : 12))
+                {
+                    stageFilter = stage;
+                    partsScroll = 0f;
+                    kitsScroll = 0f;
+                    infoPinned = null;
+                }
+
+                if (i > 0) Ui.Box(new Rect(chip.x + 8f, chip.yMax - 5f, chip.width - 16f, 2f), StageColor(stage));
+            }
+
+            var kitsRect = new Rect(rect.xMax - kitsWidth, rect.y, kitsWidth, rect.height);
+            if (Ui.Button(kitsRect, kitsOpen ? "VOLTAR ÀS PEÇAS" : "KITS DE ESTÁGIO", kitsOpen ? ButtonKind.Selected : ButtonKind.Normal, true,
+                    kitsWidth < 170f ? 11 : 12, UiIcon.Wrench))
+            {
+                kitsOpen = !kitsOpen;
+                specialOpen = false;
+                infoPinned = null;
+                kitsScroll = 0f;
+            }
+        }
+
+        private const float KitHeadHeight = 64f;
+        private const float KitItemHeight = 36f;
+        private const float KitBuyHeight = 58f;
+
+        private bool KitShown(KitStatus kit)
+        {
+            return stageFilter == PartStage.Original || kit.kit.stage == stageFilter;
+        }
+
+        private float KitDescriptionHeight(KitStatus kit, float width)
+        {
+            return Ui.TextHeight(kit.kit.description, 13, width - 32f, false) + 12f;
+        }
+
+        /// <summary>
+        /// Os kits de estágio: cada um mostra quanto do conjunto o carro já tem e quanto custa o que falta;
+        /// aberto, mostra item a item, com compra peça por peça ou tudo de uma vez. A regra é do TuningManager.
+        /// </summary>
+        private void DrawKits(Rect view)
+        {
+            if (kits == null) kits = workshop.GetKits();
+            float width = view.width - 12f;
+            const string intro = "O conjunto que anda junto: o que o carro já tem, o que falta e quanto custa. " +
+                                 "Compre peça por peça ou tudo de uma vez.";
+            float introHeight = Ui.TextHeight(intro, 13, width, false) + 10f;
+
+            float content = introHeight + 40f; // a linha de "nenhum kit", se for o caso
+            for (int i = 0; i < kits.Count; i++)
+            {
+                if (!KitShown(kits[i])) continue;
+                content += KitHeadHeight + 8f;
+                if (kitExpanded == kits[i].kit.id)
+                    content += KitDescriptionHeight(kits[i], width) + kits[i].items.Count * KitItemHeight + KitBuyHeight + 8f;
+            }
+
+            Ui.BeginScroll(view, ref kitsScroll, content);
+            float y = 0f;
+            Ui.Label(new Rect(0f, y, width, introHeight), intro, 13, UiTheme.TextDim, TextAnchor.UpperLeft, false);
+            y += introHeight;
+            bool any = false;
+            for (int i = 0; i < kits.Count && kits != null; i++)
+            {
+                KitStatus kit = kits[i];
+                if (!KitShown(kit)) continue;
+                any = true;
+                bool open = kitExpanded == kit.kit.id;
+                var head = new Rect(0f, y, width, KitHeadHeight);
+                Ui.Box(head, open ? UiTheme.PanelLight : UiTheme.Panel);
+                Ui.Box(new Rect(head.x, head.y, 5f, head.height), kit.Complete ? UiTheme.Green : StageColor(kit.kit.stage));
+                DrawStageBadge(new Rect(head.x + 16f, head.y + (head.height - 24f) * 0.5f, StageBadgeWidth, 24f), kit.kit.stage);
+                const float buttonWidth = 150f;
+                float tx = head.x + 16f + StageBadgeWidth + 14f;
+                float tw = head.xMax - tx - buttonWidth - 24f;
+                Ui.LabelLine(new Rect(tx, head.y + 8f, tw, 24f), kit.kit.name, 16, UiTheme.Text);
+                string summary = kit.Complete
+                    ? "Completo: o carro tem as " + kit.applicableCount + " peças"
+                    : "Tem " + kit.haveCount + " de " + kit.applicableCount + " · faltam " + kit.missingCount +
+                      (kit.missingPrice > 0 ? " · " + Money(kit.missingPrice) : (workshop.IsSandbox ? "" : " (guardadas)"));
+                Ui.LabelLine(new Rect(tx, head.y + 34f, tw, 20f), summary, 13, kit.Complete ? UiTheme.Green : UiTheme.TextDim);
+                if (Ui.Button(new Rect(head.xMax - 12f - buttonWidth, head.y + 11f, buttonWidth, 42f), open ? "FECHAR" : "VER PEÇAS",
+                        open ? ButtonKind.Selected : ButtonKind.Quiet, true, 13))
+                    kitExpanded = open ? null : kit.kit.id;
+                y += KitHeadHeight;
+                if (!open)
+                {
+                    y += 8f;
+                    continue;
+                }
+
+                float descHeight = KitDescriptionHeight(kit, width);
+                Ui.Box(new Rect(0f, y, width, descHeight + kit.items.Count * KitItemHeight + KitBuyHeight), UiTheme.PanelDark);
+                Ui.Label(new Rect(16f, y + 6f, width - 32f, descHeight - 6f), kit.kit.description, 13, UiTheme.TextDim, TextAnchor.UpperLeft, false);
+                y += descHeight;
+                for (int j = 0; j < kit.items.Count; j++)
+                {
+                    DrawKitItem(new Rect(0f, y, width, KitItemHeight), kit.items[j]);
+                    y += KitItemHeight;
+                    if (kits == null) break; // uma compra refez a lista
+                }
+
+                if (kits == null) break;
+                DrawKitBuyAll(new Rect(0f, y, width, KitBuyHeight), kit);
+                y += KitBuyHeight + 8f;
+            }
+
+            if (!any)
+                Ui.Label(new Rect(12f, y, width - 24f, 30f), "Nenhum kit " + stageFilter.ToLabel() + ".", 14, UiTheme.TextDim,
+                    TextAnchor.MiddleLeft, false);
+            Ui.EndScroll();
+        }
+
+        /// <summary>Uma linha do kit: componente, peça, situação e o botão de comprar só ela.</summary>
+        private void DrawKitItem(Rect rect, KitItemStatus item)
+        {
+            const float actionWidth = 120f;
+            float x = rect.x + 16f;
+            float inner = rect.width - 32f - actionWidth - 8f;
+            float slotWidth = inner * 0.24f, nameWidth = inner * 0.40f, stateWidth = inner - slotWidth - nameWidth;
+            Ui.Box(new Rect(x, rect.yMax - 1f, rect.width - 32f, 1f), UiTheme.Line);
+            Ui.LabelLine(new Rect(x, rect.y, slotWidth - 8f, rect.height), item.slot.ToLabel(), 12, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+            bool dim = item.state == KitItemState.NotForThisCar;
+            Ui.LabelLine(new Rect(x + slotWidth, rect.y, nameWidth - 8f, rect.height), item.part.DisplayNameFor(build.car), 13,
+                dim ? UiTheme.TextFaint : UiTheme.Text);
+
+            string state;
+            Color color;
+            switch (item.state)
+            {
+                case KitItemState.Installed:
+                    state = "No carro";
+                    color = UiTheme.Green;
+                    break;
+                case KitItemState.Better:
+                    state = "Já tem: " + item.installed.DisplayNameFor(build.car);
+                    color = UiTheme.Green;
+                    break;
+                case KitItemState.Stored:
+                    state = item.blockedReason ?? "Guardada: montar é de graça";
+                    color = item.blockedReason != null ? UiTheme.Orange : UiTheme.Blue;
+                    break;
+                case KitItemState.NotForThisCar:
+                    state = "Não serve neste carro";
+                    color = UiTheme.TextFaint;
+                    break;
+                default:
+                    state = item.blockedReason ?? (item.price > 0 ? Money(item.price) : (workshop.IsSandbox ? "Livre" : "Original"));
+                    color = item.blockedReason != null ? UiTheme.Orange : (item.price <= workshop.Money ? UiTheme.Yellow : UiTheme.Red);
+                    break;
+            }
+
+            Ui.LabelLine(new Rect(x + slotWidth + nameWidth, rect.y, stateWidth - 8f, rect.height), state, 12, color, TextAnchor.MiddleLeft, false);
+            if (!item.Pending) return;
+            bool can = item.blockedReason == null && item.price <= workshop.Money;
+            if (Ui.Button(new Rect(rect.xMax - 16f - actionWidth, rect.y + 4f, actionWidth, rect.height - 8f),
+                    item.state == KitItemState.Stored || item.price <= 0 ? "MONTAR" : "COMPRAR", ButtonKind.Quiet, can, 12))
+                Install(item.part);
+        }
+
+        /// <summary>O botão de comprar e montar tudo o que falta do kit (ou o motivo de não dar).</summary>
+        private void DrawKitBuyAll(Rect rect, KitStatus kit)
+        {
+            float x = rect.x + 16f;
+            if (kit.Complete)
+            {
+                Ui.Label(new Rect(x, rect.y, rect.width - 32f, rect.height), "O carro já tem o kit inteiro.", 14, UiTheme.Green);
+                return;
+            }
+
+            const float buttonWidth = 300f;
+            var button = new Rect(rect.xMax - 16f - buttonWidth, rect.y + 8f, buttonWidth, rect.height - 16f);
+            string label = kit.missingPrice > 0 ? "COMPRAR O QUE FALTA · " + Money(kit.missingPrice) : "MONTAR O QUE FALTA";
+            if (!kit.canBuyAll)
+                Ui.Label(new Rect(x, rect.y, button.x - x - 12f, rect.height), kit.buyAllBlockedReason, 13, UiTheme.Orange, TextAnchor.MiddleLeft, false);
+            if (Ui.Button(button, label, ButtonKind.Primary, kit.canBuyAll, 14))
+            {
+                StageKit chosen = kit.kit;
+                int price = kit.missingPrice;
+                App.Confirm("Kit " + chosen.name + "?",
+                    "Monta as " + kit.missingCount + " peças que faltam" + (price > 0 ? " por " + Money(price) : "") +
+                    ". As peças que saem ficam guardadas para este carro.", price > 0 ? "COMPRAR" : "MONTAR",
+                    () => BuyKit(chosen));
+            }
+        }
+
+        private void BuyKit(StageKit kit)
+        {
+            string reason;
+            if (workshop.BuyKit(kit, out reason)) App.Toast("Kit " + kit.name + " montado.", UiTheme.Green);
+            else App.Toast(reason, UiTheme.Red);
         }
 
         /// <param name="widthBase">Pneu do catálogo cuja largura o seletor desta linha escolhe (null = sem seletor).</param>
@@ -689,21 +967,35 @@ namespace RachaBrasil.Game
             const float actionWidth = 150f;
             const float priceWidth = 132f;
             float tireWidth = widthBase != null ? 150f : 0f;
-            float rightWidth = 12f + actionWidth + 8f + (offer.installed ? 0f : priceWidth) + (widthBase != null ? tireWidth + 8f : 0f);
+            PartStage stage = part.Stage;
+            float badgeWidth = stage != PartStage.Original ? StageBadgeWidth + 8f : 0f;
+            float rightWidth = 12f + actionWidth + 8f + (offer.installed ? 0f : priceWidth) + (widthBase != null ? tireWidth + 8f : 0f) +
+                               badgeWidth;
 
             string name = part.DisplayNameFor(build.car) + (part.isBillet ? "  · BILLET" : "");
             string description = part.IsSpecialOrder ? SpecialOrders.Summary(part, build.car) : part.description;
+            ShopNote note = workshop.GetShopNote(part);
+            string needs = PartStages.Needs(part);
+            if (stage != PartStage.Original) description += "\n\nEstágio: " + stage.ToLabel() + ".";
+            if (note != null) description += (stage != PartStage.Original ? " " : "\n\n") + "Neste carro: " + note.text + ".";
+            if (needs != null) description += "\n\nPrecisa de: " + needs;
             string status;
             Color statusColor;
             if (offer.installed)
             {
-                status = "Montada · condição " + Mathf.RoundToInt(build.GetCondition(part.slot) * 100f) + "%";
-                statusColor = UiTheme.Green;
+                status = "Montada · condição " + Mathf.RoundToInt(build.GetCondition(part.slot) * 100f) + "%" +
+                         (note != null ? " · " + note.text : "");
+                statusColor = note != null && note.shortfall ? UiTheme.Orange : UiTheme.Green;
             }
             else if (offer.canInstall)
             {
                 status = DeltaText(GetPreview(part));
                 statusColor = UiTheme.Yellow;
+                if (note != null)
+                {
+                    status += " · " + note.text;
+                    if (note.shortfall) statusColor = UiTheme.Orange;
+                }
             }
             else
             {
@@ -715,12 +1007,17 @@ namespace RachaBrasil.Game
                 offer.installed ? UiTheme.Green : (offer.stored ? UiTheme.Blue : UiTheme.Line), name,
                 offer.canInstall || offer.installed ? UiTheme.Text : UiTheme.TextFaint, status, statusColor, description, rightWidth);
 
-            // ---- lado direito: largura do pneu, preço e ação
+            // ---- lado direito: selo, largura do pneu, preço e ação
             float buttonY = rect.y + (rect.height - 42f) * 0.5f;
             float actionX = rect.xMax - 12f - actionWidth;
             float cursor = actionX - 8f;
             if (!offer.installed) cursor -= priceWidth;
             if (widthBase != null) DrawTireWidth(new Rect(cursor - (offer.installed ? 0f : 8f) - tireWidth, rect.y + 22f, tireWidth, 32f), widthBase, part);
+            if (stage != PartStage.Original)
+            {
+                float badgeX = cursor - (offer.installed ? 0f : 8f) - (widthBase != null ? tireWidth + 8f : 0f) - StageBadgeWidth;
+                DrawStageBadge(new Rect(badgeX, rect.y + (rect.height - 24f) * 0.5f, StageBadgeWidth, 24f), stage);
+            }
             if (offer.installed)
             {
                 Ui.Icon(new Rect(actionX + 8f, buttonY + 10f, 22f, 22f), UiIcon.Check, UiTheme.Green);
@@ -935,7 +1232,7 @@ namespace RachaBrasil.Game
                 }
 
                 y += 42f;
-                Ui.Label(new Rect(x, y, leftWidth, 18f), "Billet: só nas categorias Slick e no No Prep.", 11,
+                Ui.Label(new Rect(x, y, leftWidth, 18f), "Billet: só na Turbo A e no No Prep.", 11,
                     specialBillet ? UiTheme.Orange : UiTheme.TextFaint, TextAnchor.MiddleLeft, false);
                 y += 24f;
             }
@@ -1619,6 +1916,8 @@ namespace RachaBrasil.Game
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
             {
                 var partSlot = (PartSlot)i;
+                // O lugar antigo da bomba de óleo não aparece: ela vem na lubrificação.
+                if (partSlot == PartSlot.BombaOleo) continue;
                 PartData part = build.GetPart(partSlot);
                 var row = new Rect(0f, y, width, rowHeight);
                 y += rowHeight + 6f;

@@ -21,9 +21,16 @@ namespace RachaBrasil.Career
         public int price;
         /// <summary>Revisão completa do carro (todas as peças a 100%).</summary>
         public int repairCost;
+        /// <summary>
+        /// As poucas peças com problema (a quebrada entra aqui também). O resto do carro vem em bom estado,
+        /// só com o uso normal.
+        /// </summary>
+        public readonly List<PartSlot> problemSlots = new List<PartSlot>();
+        /// <summary>Conserto só das peças com problema: o que deixa o carro pronto para disputar.</summary>
+        public int problemRepairCost;
         /// <summary>Tempo previsto na pista de referência como está (com a peça quebrada consertada).</summary>
         public float predictedTime;
-        /// <summary>Tempo previsto com tudo consertado: o que o carro rende depois da revisão.</summary>
+        /// <summary>Tempo previsto com as peças com problema consertadas: o que o carro rende depois do conserto.</summary>
         public float repairedTime;
         public float riskPerRun;
         /// <summary>Peça quebrada: o carro não anda até consertá-la. Só vale com <see cref="hasBrokenPart"/>.</summary>
@@ -52,17 +59,18 @@ namespace RachaBrasil.Career
 
     /// <summary>
     /// Loja de usados da carreira. Vende carros de até um degrau acima, sem a trava de degrau da
-    /// concessionária, mas cansados: cada um vem com o que o dono anterior montou e com o desgaste
-    /// sorteado para andar na faixa de tempo dos carros novos do degrau. Consertando, o carro chega ao
-    /// que ele rende de verdade; depois, com mais dinheiro, se prepara na oficina como qualquer outro.
+    /// concessionária, mas cansados: cada um vem com o que o dono anterior montou e com problema em
+    /// poucas peças (2 ou 3), gastas para andar na faixa de tempo dos carros novos do degrau; o resto
+    /// vem em bom estado. O conserto dessas peças cabe no dinheiro que sobra da compra e leva o carro
+    /// ao que ele rende de verdade; depois, com mais dinheiro, se prepara na oficina como qualquer outro.
     /// A leva troca a cada <see cref="RacesPerRefresh"/> corridas e sai sempre igual para a mesma
     /// carreira, leva e degrau (não precisa ir para o save, só as vendidas).
     /// </summary>
     public static class UsedCarLot
     {
-        public const int ListingsPerBatch = 6;
+        public const int ListingsPerBatch = 12;
         /// <summary>Destes, quantos são de carros do degrau de cima (os que a concessionária ainda não vende).</summary>
-        public const int UpperTierListings = 3;
+        public const int UpperTierListings = 5;
         public const int RacesPerRefresh = 3;
         /// <summary>
         /// A loja vende pelo mesmo valor que paga num usado (<see cref="EconomyRules.CarResale"/>, que já desconta
@@ -79,7 +87,17 @@ namespace RachaBrasil.Career
         /// <summary>Quanto o usado pode ficar mais rápido que o tempo sorteado na faixa dos novos.</summary>
         public const float FitToleranceSec = 0.25f;
         /// <summary>Risco de quebra por puxada máximo de um usado à venda: gasto, mas não uma bomba-relógio.</summary>
-        public const float MaxRiskPerRun = 0.06f;
+        public const float MaxRiskPerRun = 0.02f;
+        /// <summary>Peças com problema num usado (a quebrada conta): o resto vem só com o uso normal.</summary>
+        public const int MinProblemParts = 2;
+        public const int MaxProblemParts = 3;
+        /// <summary>Estado das peças sem problema: uso normal, nada que precise de conserto para correr.</summary>
+        public const float HealthyMinCondition = 0.85f;
+        /// <summary>
+        /// O conserto das peças com problema custa no máximo isto do preço do carro, para caber no que sobra
+        /// de quem comprou o carro com folga.
+        /// </summary>
+        public const float MaxProblemRepairShare = 0.30f;
         /// <summary>Chance de cada peça do dono anterior já ter sido vendida antes do carro (volta a original).</summary>
         public const float ModSoldChance = 0.35f;
         /// <summary>Chance de o carro vir parado, com uma peça quebrada.</summary>
@@ -103,7 +121,7 @@ namespace RachaBrasil.Career
         private static readonly PartSlot[] RemovableMods =
         {
             PartSlot.Pneus, PartSlot.Suspensao, PartSlot.Amortecedores, PartSlot.Comando, PartSlot.Admissao,
-            PartSlot.Escape, PartSlot.Carter
+            PartSlot.ColetorEscape, PartSlot.Escape, PartSlot.Carter
         };
 
         private enum WearStory
@@ -164,9 +182,12 @@ namespace RachaBrasil.Career
                     // Carro do degrau de cima que não cabe na faixa (bom demais até gasto): a vaga vai para um de baixo.
                     int upperAttempts = i == 0 ? MaxAttempts - 2 : MaxAttempts / 2;
                     List<CarData> pool = i < UpperTierListings && attempt < upperAttempts ? upper : lower;
-                    CarData car = PickCar(pool, used, random);
+                    // Até dois do mesmo modelo: com o degrau de cima de um modelo só, a vaga vai para um de baixo.
+                    CarData car = PickCar(pool, used, random) ?? PickCar(lower, used, random) ?? PickCar(upper, used, random);
+                    if (car == null) break;
                     listing = TryCreateListing(database, car, tier, i, random, track, distance, stock.newFastest, stock.newSlowest);
-                    if (listing != null && i == 0 && listing.price > opportunityBudget) listing = null;
+                    // A oportunidade cabe no bolso já com o conserto do que tem problema.
+                    if (listing != null && i == 0 && listing.price + listing.problemRepairCost > opportunityBudget) listing = null;
                 }
 
                 if (listing == null) continue;
@@ -179,9 +200,10 @@ namespace RachaBrasil.Career
             return stock;
         }
 
-        /// <summary>Um carro do grupo, no máximo dois do mesmo modelo numa leva.</summary>
+        /// <summary>Um carro do grupo, no máximo dois do mesmo modelo numa leva; null se o grupo já deu os dele.</summary>
         private static CarData PickCar(List<CarData> pool, Dictionary<string, int> used, System.Random random)
         {
+            if (pool.Count == 0) return null;
             int start = random.Next(pool.Count);
             for (int k = 0; k < pool.Count; k++)
             {
@@ -191,7 +213,7 @@ namespace RachaBrasil.Career
                 if (count < 2) return car;
             }
 
-            return pool[start];
+            return null;
         }
 
         /// <summary>Faixa de tempo dos carros novos (originais) do degrau, ou do degrau mais alto abaixo dele que tenha carro.</summary>
@@ -251,18 +273,27 @@ namespace RachaBrasil.Career
             // O mapa do dono anterior não vale para o motor gasto: a injeção programável volta ao mapa padrão.
             CarPhysicsCalculator.GenerateDefaultEcuMap(build);
 
-            // Peso de cada peça no desgaste, conforme a história do carro.
+            // A história do carro diz onde estão os problemas: só 2 ou 3 peças (a quebrada conta). O resto
+            // vem com o uso normal, sem precisar de conserto para correr.
             var story = (WearStory)random.Next(4);
-            var weights = new float[GameEnumExtensions.PartSlotCount];
-            for (int i = 0; i < weights.Length; i++)
-            {
-                var slot = (PartSlot)i;
-                bool focus = InStory(story, slot);
-                weights[i] = focus ? Range(random, 0.80f, 1.00f) : Range(random, 0.15f, 0.60f);
-            }
-
             bool broken = random.NextDouble() < BrokenChance;
             PartSlot brokenSlot = BreakableSlots[random.Next(BreakableSlots.Length)];
+            if (!Repairable(build, brokenSlot)) broken = false;
+            int problemCount = MinProblemParts + random.Next(MaxProblemParts - MinProblemParts + 1);
+            List<PartSlot> problems = PickProblems(build, story, broken ? problemCount - 1 : problemCount, random,
+                broken ? brokenSlot : (PartSlot?)null);
+            if (problems.Count == 0) return null;
+
+            var weights = new float[GameEnumExtensions.PartSlotCount];
+            var healthy = new float[GameEnumExtensions.PartSlotCount];
+            for (int i = 0; i < weights.Length; i++)
+            {
+                // A quebrada não entra na calibragem: o tempo e o risco do anúncio valem com ela consertada.
+                bool worn = problems.Contains((PartSlot)i) && !(broken && (PartSlot)i == brokenSlot);
+                weights[i] = worn ? Range(random, 0.80f, 1.00f) : 0f;
+                healthy[i] = Mathf.Round(Range(random, HealthyMinCondition, 1f) * 100f) / 100f;
+            }
+
             float bandPick = (float)random.NextDouble();
             float extraLoss = Range(random, 0f, 0.30f);
             string seller = Sellers[random.Next(Sellers.Length)];
@@ -275,7 +306,9 @@ namespace RachaBrasil.Career
             float predicted;
             while (true)
             {
-                repairedTime = PredictTime(build, track, distance);
+                ApplyHealthy(build, healthy, problems);
+                CarBuild fixedProbe = build.Clone();
+                repairedTime = PredictTime(fixedProbe, track, distance);
                 if (repairedTime <= 0f) return null;
                 target = bandSlowest > 0f ? Mathf.Lerp(bandFastest, bandSlowest, bandPick) : repairedTime;
                 if (target < repairedTime + MinLossSec) target = repairedTime + MinLossSec + extraLoss;
@@ -285,7 +318,10 @@ namespace RachaBrasil.Career
                 CarBuild probe = build.Clone();
                 ApplyWear(probe, slotWeights, severity);
                 predicted = PredictTime(probe, track, distance);
-                if (predicted > 0f && predicted >= target - FitToleranceSec) break;
+                if (predicted <= 0f) return null;
+                // As peças com problema quase não pesam no tempo (câmbio, diferencial): fica para outra história.
+                if (predicted < repairedTime + MinLossSec * 0.5f) return null;
+                if (predicted >= target - FitToleranceSec) break;
                 if (mods.Count == 0) return null;
 
                 int pick = mods.IndexOf(PartSlot.Pneus);
@@ -296,7 +332,6 @@ namespace RachaBrasil.Career
             }
 
             ApplyWear(build, WeightsFor(build, weights), severity);
-            if (build.GetInstalled(brokenSlot) == null || build.GetInstalled(brokenSlot).part.GetReferenceValue(car) <= 0) broken = false;
 
             var listing = new UsedCarListing
             {
@@ -308,26 +343,27 @@ namespace RachaBrasil.Career
                 repairedTime = repairedTime
             };
 
-            if (broken)
-            {
-                // O tempo e o risco do anúncio valem com a peça quebrada já consertada (nova).
-                build.SetCondition(brokenSlot, 1f);
-                listing.predictedTime = PredictTime(build, track, distance);
-            }
-
             listing.riskPerRun = RiskPerRun(build, track, distance);
+            for (int i = 0; i < problems.Count; i++)
+                if (build.GetCondition(problems[i]) < 0.999f) listing.problemSlots.Add(problems[i]);
             if (broken)
             {
                 build.SetCondition(brokenSlot, 0f);
                 listing.hasBrokenPart = true;
                 listing.brokenSlot = brokenSlot;
                 listing.brokenRepairCost = build.GetRepairCost(brokenSlot);
+                listing.problemSlots.Insert(0, brokenSlot);
             }
+
+            if (listing.problemSlots.Count == 0) return null;
+            for (int i = 0; i < listing.problemSlots.Count; i++)
+                listing.problemRepairCost += build.GetRepairCost(listing.problemSlots[i]);
 
             listing.conditionNote = Note(story, listing);
             listing.repairCost = build.GetTotalRepairCost();
             // Arredonda para cima: revender na hora nunca dá lucro.
             listing.price = Mathf.Max(100, Mathf.CeilToInt(EconomyRules.CarResale(build) * DealerMargin / 100f) * 100);
+            if (listing.problemRepairCost > listing.price * MaxProblemRepairShare) return null;
             return listing;
         }
 
@@ -417,15 +453,61 @@ namespace RachaBrasil.Career
             }
         }
 
-        private static bool InStory(WearStory story, PartSlot slot)
+        /// <summary>Onde costuma estar o problema em cada história: o primeiro de cada lista sempre entra.</summary>
+        private static PartSlot[] StorySlots(WearStory story)
         {
-            PartGroup group = slot.Group();
             switch (story)
             {
-                case WearStory.Motor: return group == PartGroup.Motor || group == PartGroup.Cabecote;
-                case WearStory.Transmissao: return group == PartGroup.Transmissao;
-                case WearStory.Chassi: return group == PartGroup.Chassi;
-                default: return true;
+                case WearStory.Motor: return new[] { PartSlot.Pistoes, PartSlot.Cabecote, PartSlot.Bicos, PartSlot.Molas };
+                case WearStory.Transmissao: return new[] { PartSlot.Embreagem, PartSlot.Cambio, PartSlot.Diferencial };
+                case WearStory.Chassi: return new[] { PartSlot.Pneus, PartSlot.Suspensao, PartSlot.Amortecedores };
+                default: return new[] { PartSlot.Pneus, PartSlot.Embreagem, PartSlot.Cabecote, PartSlot.Pistoes };
+            }
+        }
+
+        /// <summary>
+        /// As peças com problema: a principal da história e mais umas sorteadas dela, até <paramref name="count"/>.
+        /// A quebrada (se tem) já é uma das peças com problema e não se repete aqui.
+        /// </summary>
+        private static List<PartSlot> PickProblems(CarBuild build, WearStory story, int count, System.Random random, PartSlot? broken)
+        {
+            var result = new List<PartSlot>();
+            PartSlot[] slots = StorySlots(story);
+            var rest = new List<PartSlot>();
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (!Repairable(build, slots[i]) || (broken.HasValue && slots[i] == broken.Value)) continue;
+                if (result.Count == 0) result.Add(slots[i]);
+                else rest.Add(slots[i]);
+            }
+
+            while (result.Count < count && rest.Count > 0)
+            {
+                int pick = random.Next(rest.Count);
+                result.Add(rest[pick]);
+                rest.RemoveAt(pick);
+            }
+
+            if (broken.HasValue) result.Add(broken.Value);
+            return result;
+        }
+
+        /// <summary>A peça gasta e tem conserto com preço (o grupo do turbo só conta em carro turbo).</summary>
+        private static bool Repairable(CarBuild build, PartSlot slot)
+        {
+            if (!build.HasTurbo && slot.Group() == PartGroup.Turbo) return false;
+            InstalledPart installed = build.GetInstalled(slot);
+            return installed != null && installed.part.GetReferenceValue(build.car) > 0;
+        }
+
+        /// <summary>O uso normal nas peças sem problema (o grupo do turbo de um aspirado fica inteiro).</summary>
+        private static void ApplyHealthy(CarBuild build, float[] healthy, List<PartSlot> problems)
+        {
+            for (int i = 0; i < healthy.Length; i++)
+            {
+                var slot = (PartSlot)i;
+                if (problems.Contains(slot)) continue;
+                build.SetCondition(slot, Repairable(build, slot) ? healthy[i] : 1f);
             }
         }
 
@@ -443,6 +525,19 @@ namespace RachaBrasil.Career
             if (listing.hasBrokenPart)
                 note = "Parado: " + BrokenLabel(listing.brokenSlot) + ". " + note;
             return note;
+        }
+
+        /// <summary>As peças com problema, por extenso: "pistões, cabeçote e embreagem".</summary>
+        public static string ProblemList(UsedCarListing listing)
+        {
+            var text = new System.Text.StringBuilder();
+            for (int i = 0; i < listing.problemSlots.Count; i++)
+            {
+                if (i > 0) text.Append(i == listing.problemSlots.Count - 1 ? " e " : ", ");
+                text.Append(listing.problemSlots[i].ToLabel().ToLowerInvariant());
+            }
+
+            return text.ToString();
         }
 
         public static string BrokenLabel(PartSlot slot)
@@ -468,6 +563,7 @@ namespace RachaBrasil.Career
                 case CarPrep.AspiradoForte: return "Aspirado forte: cabeçote, injeção programável e álcool";
                 case CarPrep.TurboDeRua: return "Turbo de rua: turbina, miolo forjado e injeção programável";
                 case CarPrep.TurboForte: return "Turbo forte: cabeçote, miolo forjado e turbina";
+                case CarPrep.TurboDePista: return "Turbo de pista: miolo de competição, turbina grande e drag radial";
                 default: return prep.ToLabel();
             }
         }

@@ -59,7 +59,7 @@ namespace RachaBrasil.Data
         [Tooltip("Pista sem tratamento / clandestina.")]
         public bool isNoPrep;
 
-        [Tooltip("Exige que o carro se enquadre em uma categoria oficial (DA, TA, DTR, TTR, DTS, TTS).")]
+        [Tooltip("Exige que o carro se enquadre em uma categoria oficial (DA, TA, DTC, TTC, DTB, TTB, DTA, TTA).")]
         public bool enforcesCategories = true;
 
         [Tooltip("Queimar a largada (luz vermelha) desclassifica. Em No Prep vale o acordo da puxada.")]

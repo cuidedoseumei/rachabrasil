@@ -52,15 +52,84 @@ namespace RachaBrasil.Physics
         }
 
         /// <summary>
-        /// Ganho de torque de um motor sobrealimentado em relação ao aspirado, na gasolina e ao
-        /// nível do mar: (pressão absoluta / 1 atm)^0,88 × perda por contrapressão.
-        /// Usado pelo catálogo para derivar o motor base dos carros turbo de fábrica.
+        /// Ganho de torque de um motor sobrealimentado em relação ao aspirado, na gasolina, ao nível do mar
+        /// e com o arrefecimento original (<see cref="BoostAirFactor"/>). Usado pelo catálogo para derivar o
+        /// motor base dos carros turbo de fábrica.
         /// </summary>
         public static float FactoryBoostTorqueFactor(float boostBar)
         {
-            float pr = (PhysicsConstants.SeaLevelPressureBar + boostBar) / PhysicsConstants.SeaLevelPressureBar;
-            float exponent = FuelDatabase.Get(FuelType.GasolinaPremium).chargeCoolingExponent;
-            return Mathf.Pow(pr, exponent) * PhysicsConstants.TurboBackpressureMult;
+            float heatKept = 1f - FuelDatabase.Get(FuelType.GasolinaPremium).chargeCoolingShare;
+            return BoostAirFactor(PhysicsConstants.SeaLevelPressureBar, boostBar, heatKept, true);
+        }
+
+        /// <summary>
+        /// Ar que entra no cilindro em relação ao motor aspirado ao nível do mar, para uma pressão de turbo.
+        ///
+        ///   razão de pressão no coletor  RP = (P_atm + P_turbo) / 1,013
+        ///   o compressor esquenta o ar:  T2/T1 = 1 + (RPc^0,2857 − 1) / rendimento,  RPc = (P_atm + P_turbo) / P_atm
+        ///   intercooler, água-metanol e a evaporação do combustível tiram parte desse calor (<paramref name="heatKept"/>)
+        ///   massa de ar ∝ RP / √(T_coletor / T1)   (ar quente é menos denso, mas enche um pouco melhor)
+        ///   × contrapressão de escape, que cresce com a pressão
+        ///
+        /// Com intercooler bom o ganho encosta na razão de pressão; sem ele, cada bar rende menos que o anterior.
+        /// </summary>
+        public static float BoostAirFactor(float ambientBar, float boostBar, float heatKept, bool hasTurbo)
+        {
+            boostBar = hasTurbo ? Mathf.Max(0f, boostBar) : 0f;
+            float pressureRatio = (ambientBar + boostBar) / PhysicsConstants.SeaLevelPressureBar;
+            if (!hasTurbo) return pressureRatio;
+
+            float compressorRatio = (ambientBar + boostBar) / Mathf.Max(0.1f, ambientBar);
+            float heat = (Mathf.Pow(compressorRatio, PhysicsConstants.AirCompressionExponent) - 1f) /
+                         PhysicsConstants.CompressorEfficiency;
+            float tempRatio = 1f + heat * Mathf.Clamp01(heatKept);
+            float backpressure = 1f - PhysicsConstants.TurboBackpressureBaseLoss -
+                                 PhysicsConstants.TurboBackpressureLossPerBar * boostBar;
+            return pressureRatio / Mathf.Sqrt(tempRatio) * Mathf.Max(0.5f, backpressure);
+        }
+
+        /// <summary>O mesmo para o carro montado (sem a temperatura do dia, que entra à parte).</summary>
+        public static float BoostAirFactor(VehicleSpec s, float boostBar)
+        {
+            return BoostAirFactor(s.ambientPressureBar, boostBar, s.chargeHeatKept, s.hasTurbo);
+        }
+
+        /// <summary>
+        /// Quanto da faixa do comando (rpm) o motor aproveita: até onde cabeçote, admissão e escape respiram
+        /// (<see cref="PhysicsConstants.CamBandSupportBaseRpm"/> de folga de fábrica mais
+        /// <see cref="PhysicsConstants.CamBandSupportRpmPerFlow"/> por 100% de fluxo a mais), e só uma parte do resto.
+        /// </summary>
+        public static float CamBandShift(float camShiftRpm, float supportFlowMult)
+        {
+            if (camShiftRpm <= 0f) return camShiftRpm;
+            float support = PhysicsConstants.CamBandSupportBaseRpm +
+                            PhysicsConstants.CamBandSupportRpmPerFlow * Mathf.Max(0f, supportFlowMult - 1f);
+            if (camShiftRpm <= support) return camShiftRpm;
+            return support + PhysicsConstants.CamBandUnsupportedShare * (camShiftRpm - support);
+        }
+
+        /// <summary>
+        /// Enchimento do aspirado com as peças de respiro: o fluxo das peças (<paramref name="partsAirflow"/>,
+        /// multiplicado) rende inteiro no começo e achata conforme o motor chega perto do teto de pressão média
+        /// efetiva: ganho = folga × tanh((fluxo − 1) / folga), folga = teto / PME de fábrica − 1. Um motor
+        /// que já sai de fábrica enchendo bem (Vetequi) ganha menos com as mesmas peças que um Opalão.
+        /// </summary>
+        public static float BreathingTorqueMult(EngineSpec engine, float partsAirflow)
+        {
+            if (partsAirflow <= 1f) return Mathf.Max(0.1f, partsAirflow);
+            float headroom = BreathingHeadroom(engine);
+            return 1f + headroom * (float)System.Math.Tanh((partsAirflow - 1f) / headroom);
+        }
+
+        /// <summary>Folga do motor de fábrica até o teto de enchimento do aspirado (0,3 = cabe +30% de torque).</summary>
+        public static float BreathingHeadroom(EngineSpec engine)
+        {
+            float ceilingBar = engine.valvesPerCylinder >= 4
+                ? PhysicsConstants.NaBmepCeilingFourValveBar
+                : PhysicsConstants.NaBmepCeilingTwoValveBar;
+            float stockBar = engine.naPeakTorqueKgfm / Mathf.Max(0.1f, engine.DisplacementLiters) /
+                             PhysicsConstants.KgfmPerLiterPerBmepBar;
+            return Mathf.Max(PhysicsConstants.NaMinHeadroom, ceilingBar / Mathf.Max(1f, stockBar) - 1f);
         }
 
         /// <summary>Velocidade (m/s) em uma marcha e giro, sem patinação.</summary>
@@ -118,18 +187,34 @@ namespace RachaBrasil.Physics
             // Acima do torque máximo:  T(rpm) = Tmax × (1 − b·x^n),  x = (rpm − rpmT)/(rpmP − rpmT)
             //   b = 1 − Tp/Tmax                         (garante a potência nominal em rpmP)
             //   n = (1 − b)·(rpmP − rpmT)/(b·rpmP)      (garante que o pico de potência cai em rpmP)
-            // Cabeçote, comando, admissão e escape: os fluxos se multiplicam e as faixas se somam.
+            // Cabeçote, comando, admissão e escape: os fluxos se multiplicam (até o teto de enchimento do
+            // aspirado, BreathingTorqueMult) e as faixas se somam.
             float airflow = 1f;
             float bandShift = 0f;
             float lowEndLoss = 0f;
+            // O comando só sobe a faixa de potência até onde o resto respira (cabeçote, admissão e escape):
+            // comando bravo em cabeçote original rende como um manso e ainda perde em baixa.
+            float camShift = 0f;
+            float supportFlow = 1f;
             for (int i = 0; i < BreathingSlots.Length; i++)
             {
                 PartData breathing = build.GetPart(BreathingSlots[i]);
-                if (breathing == null) continue;
+                if (breathing == null || !InductionRules.ManifoldWorks(breathing, turbo != null)) continue;
                 airflow *= breathing.airflowMult;
-                bandShift += breathing.powerbandShiftRpm;
                 lowEndLoss += breathing.lowEndTorqueLoss;
+                if (BreathingSlots[i] == PartSlot.Comando)
+                {
+                    camShift = breathing.powerbandShiftRpm;
+                    continue;
+                }
+
+                bandShift += breathing.powerbandShiftRpm;
+                supportFlow *= breathing.airflowMult;
             }
+
+            s.camBandShiftAskedRpm = camShift;
+            s.camBandShiftRpm = CamBandShift(camShift, supportFlow);
+            bandShift += s.camBandShiftRpm;
             float torqueAtPowerPeak = TorqueKgfm(engine.naPeakPowerCv, engine.naPeakPowerRpm);
             float plateauRatio = Mathf.Clamp(torqueAtPowerPeak / engine.naPeakTorqueKgfm, 0.50f, 0.98f);
 
@@ -144,10 +229,15 @@ namespace RachaBrasil.Physics
             s.displacementL = engine.DisplacementLiters * displacementMult;
             s.idleRpm = engine.idleRpm;
             s.stockPeakTorqueRpm = engine.naPeakTorqueRpm;
+            s.partsAirflowMult = airflow;
+            airflow = BreathingTorqueMult(engine, airflow);
             s.airflowMult = airflow;
             s.peakTorqueKgfmNa = engine.naPeakTorqueKgfm * airflow * displacementMult * compressionMult;
             s.peakTorqueRpm = engine.naPeakTorqueRpm + bandShift * 0.7f;
             s.peakPowerRpm = Mathf.Max(engine.naPeakPowerRpm + bandShift, s.peakTorqueRpm + 500f);
+            s.strokeM = assembly.strokeMm * 0.001f;
+            s.stockStrokeM = assembly.stockStrokeMm * 0.001f;
+            s.bandStretch = s.peakPowerRpm / Mathf.Max(1f, engine.naPeakPowerRpm);
             s.curveFalloff = 1f - plateauRatio;
             s.curveExponent = Mathf.Clamp(
                 plateauRatio * (s.peakPowerRpm - s.peakTorqueRpm) / (s.curveFalloff * s.peakPowerRpm), 1.2f, 6f);
@@ -179,8 +269,8 @@ namespace RachaBrasil.Physics
             s.timingDeg = timing;
             s.timingPowerMult = TimingMult(timing);
             s.fuelPowerMult = fuel.powerMultiplier;
-            s.chargeCoolingExponent = fuel.chargeCoolingExponent;
-            s.fuelFlowFactor = fuel.flowFactor;
+            s.chargeHeatKept = 1f - Mathf.Clamp01(fuel.chargeCoolingShare);
+            s.fuelFlowFactor = FuelFlowFactor(build.fuel);
             s.fuelBaseHazard = fuel.baseFailureHazardPerSec;
             s.fuelWearMult = fuel.wearMultiplier;
             // Índice de detonação (graus). > 0 = detonando. Cresce com ponto, taxa do motor e pressão.
@@ -219,18 +309,22 @@ namespace RachaBrasil.Physics
                 s.spoolTimeSec *= 1f + PhysicsConstants.WornTurboSpoolPenalty * turboMissing;
                 s.turboWornK = PhysicsConstants.TurboWornK * turboMissing * turboMissing * turboMissing;
 
-                // Escape mais livre: a turbina enche com menos fluxo.
+                // Escape mais livre: a turbina enche com menos fluxo (coletor da turbina e escapamento).
                 PartData exhaust = build.GetPart(PartSlot.Escape);
                 if (exhaust != null && exhaust.spoolFlowMult > 0f) s.spoolFullFlow *= exhaust.spoolFlowMult;
+                PartData manifold = build.GetPart(PartSlot.ColetorEscape);
+                if (InductionRules.IsTurboManifold(manifold) && manifold.spoolFlowMult > 0f) s.spoolFullFlow *= manifold.spoolFlowMult;
 
-                // Wastegate externa: a válvula não abre antes da hora, a turbina enche mais rápido.
+                // Wastegate externa: a válvula não abre antes da hora, a turbina enche mais rápido. Válvula pequena
+                // para a turbina não alivia o escape todo e a pressão sobe acima do mapa.
                 PartData wastegate = build.GetPart(PartSlot.Wastegate);
                 if (wastegate != null && wastegate.spoolTimeMult > 0f) s.spoolTimeSec *= wastegate.spoolTimeMult;
+                s.wastegateCreepBar = WastegateCreepBar(build);
 
                 // Intercooler: ar comprimido mais frio rende mais por bar e detona menos.
                 PartData intercooler = build.GetPart(PartSlot.Intercooler);
                 float coolerEfficiency = intercooler != null ? Mathf.Clamp01(intercooler.intercoolerEfficiency) : 0f;
-                s.chargeCoolingExponent += (1f - s.chargeCoolingExponent) * coolerEfficiency * PhysicsConstants.IntercoolerDensityShare;
+                s.chargeHeatKept *= 1f - coolerEfficiency;
                 s.knockPerBarMult = 1f - PhysicsConstants.IntercoolerKnockRelief * coolerEfficiency;
 
                 // Água-metanol: esfria o ar e segura a detonação com pressão (rende menos no álcool, que já é frio).
@@ -239,8 +333,7 @@ namespace RachaBrasil.Physics
                 {
                     float scale = WaterMethFuelScale(build.fuel);
                     s.knockPerBarMult *= 1f - Mathf.Clamp01(waterMeth.waterMethKnockRelief) * scale;
-                    s.chargeCoolingExponent += (1f - s.chargeCoolingExponent) * Mathf.Clamp01(waterMeth.waterMethCooling) *
-                                               scale * PhysicsConstants.IntercoolerDensityShare;
+                    s.chargeHeatKept *= 1f - Mathf.Clamp01(waterMeth.waterMethCooling) * scale;
                 }
 
                 // Blow-off: quanto da rotação da turbina sobra numa troca com o pé tirado.
@@ -389,7 +482,7 @@ namespace RachaBrasil.Physics
 
         /// <summary>Componentes que mexem no fluxo de ar (fluxos se multiplicam, faixas se somam).</summary>
         private static readonly PartSlot[] BreathingSlots =
-            { PartSlot.Cabecote, PartSlot.Comando, PartSlot.Admissao, PartSlot.Escape };
+            { PartSlot.Cabecote, PartSlot.Comando, PartSlot.Admissao, PartSlot.ColetorEscape, PartSlot.Escape };
 
         /// <summary>Parte de baixo do motor. Em empate, cede o primeiro da lista (a biela, como na vida real).</summary>
         private static readonly PartSlot[] BottomEndSlots =
@@ -587,27 +680,129 @@ namespace RachaBrasil.Physics
         }
 
         /// <summary>
-        /// Combustível que o sistema entrega, em cv na gasolina (peças novas): o MENOR entre bicos e bomba.
-        /// Peça original = potência nominal × margem de fábrica.
+        /// Combustível que o sistema entrega, em cv na gasolina neste motor (peças novas): o MENOR entre bicos e
+        /// bomba. Peça original = potência nominal × margem de fábrica.
         /// </summary>
         public static float FuelFlowCapacityCv(CarBuild build)
         {
             return Mathf.Min(InjectorFlowCv(build), FuelPumpCapacityCv(build));
         }
 
+        /// <summary>
+        /// Vazão dos bicos em cv na gasolina neste motor. O bico é medido no aspirado (consumo 0,5); com turbo o
+        /// motor gasta 0,6 por cv e o mesmo bico alimenta 1/1,2 disso (manual da FuelTech).
+        /// </summary>
         public static float InjectorFlowCv(CarBuild build)
         {
-            PartData injectors = build.GetPart(PartSlot.Bicos);
+            // Carro carburado sem conversão: quem dá o combustível é o carburador (o de fábrica = o original).
+            PartData carburetor = InductionRules.ActiveCarburetor(build.car, build.GetPart(PartSlot.Admissao));
+            if (carburetor != null && carburetor.fuelPumpCapacityCv > 0f) return carburetor.fuelPumpCapacityCv;
+            PartData injectors = carburetor != null ? null : build.GetPart(PartSlot.Bicos);
             float flow = injectors != null ? injectors.InjectorFlowCv(build.car.engine) : 0f;
-            return flow > 0f ? flow : build.car.engine.nominalPowerCv * PhysicsConstants.StockFuelFlowMargin;
+            return flow > 0f ? flow * FuelConsumptionFactor(build) : StockFuelFlowCv(build);
         }
 
+        /// <summary>Potência (cv na gasolina, neste motor) que a bomba alimenta, com o mesmo consumo dos bicos.</summary>
         public static float FuelPumpCapacityCv(CarBuild build)
         {
             PartData pump = build.GetPart(PartSlot.Bomba);
             return pump != null && pump.fuelPumpCapacityCv > 0f
-                ? pump.fuelPumpCapacityCv
-                : build.car.engine.nominalPowerCv * PhysicsConstants.StockFuelFlowMargin;
+                ? pump.fuelPumpCapacityCv * FuelConsumptionFactor(build)
+                : StockFuelFlowCv(build);
+        }
+
+        /// <summary>
+        /// cv que a mesma vazão alimenta neste motor em relação ao aspirado: 1 sem turbo; 0,5 ÷ 0,6 com turbo.
+        /// </summary>
+        public static float FuelConsumptionFactor(CarBuild build)
+        {
+            return build.HasTurbo ? PhysicsConstants.NaBsfc / PhysicsConstants.TurboBsfc : 1f;
+        }
+
+        /// <summary>
+        /// Bico e bomba originais: a potência nominal × a margem de fábrica. Motor aspirado que ganhou turbo gasta mais
+        /// por cv e a mesma vazão rende menos; no turbo de fábrica eles já vêm do tamanho do turbo.
+        /// </summary>
+        private static float StockFuelFlowCv(CarBuild build)
+        {
+            float stock = build.car.engine.nominalPowerCv * PhysicsConstants.StockFuelFlowMargin;
+            return build.car.engine.factoryTurbo ? stock : stock * FuelConsumptionFactor(build);
+        }
+
+        /// <summary>
+        /// Vazão de combustível por cv em relação à gasolina (manual da FuelTech): etanol 1,4×, metanol 2,1×. O
+        /// nitrometano, que queima com pouco ar, ~4,5×.
+        /// </summary>
+        public static float FuelFlowFactor(FuelType fuel)
+        {
+            switch (fuel)
+            {
+                case FuelType.Etanol: return PhysicsConstants.EthanolFlowFactor;
+                case FuelType.Metanol: return PhysicsConstants.MethanolFlowFactor;
+                case FuelType.Nitrometano: return PhysicsConstants.NitromethaneFlowFactor;
+                default: return 1f;
+            }
+        }
+
+        // =====================================================================
+        //  WASTEGATE
+        // =====================================================================
+
+        /// <summary>
+        /// Vazão de turbina (cv, por turbina) que a válvula de alívio desvia por inteiro. A interna existe só em
+        /// turbina abaixo de 60 mm (<see cref="PhysicsConstants.InternalWastegateMaxTurboCv"/>) e alivia
+        /// <see cref="PhysicsConstants.InternalWastegateFlowShare"/> da vazão dela; a turbina de fábrica vem casada com
+        /// a válvula. A externa alivia a vazão da peça. 0 = turbina sem válvula nenhuma.
+        /// </summary>
+        public static float WastegateValveCv(CarBuild build)
+        {
+            PartData turbo = build.GetPart(PartSlot.Turbina);
+            if (turbo == null) return 0f;
+            float perTurbo = TurboFlowPerTurbineCv(turbo);
+            if (turbo.isFactoryMatchedTurbo) return float.MaxValue;
+            PartData wastegate = build.GetPart(PartSlot.Wastegate);
+            if (wastegate != null && wastegate.wastegateValveCv > 0f) return wastegate.wastegateValveCv;
+            return HasInternalWastegate(turbo) ? perTurbo * PhysicsConstants.InternalWastegateFlowShare : 0f;
+        }
+
+        /// <summary>Turbina abaixo de 60 mm (vazão por turbina abaixo de 900 cv): tem a válvula interna na carcaça.</summary>
+        public static bool HasInternalWastegate(PartData turbo)
+        {
+            if (turbo == null) return false;
+            return turbo.isFactoryMatchedTurbo || TurboFlowPerTurbineCv(turbo) < PhysicsConstants.InternalWastegateMaxTurboCv;
+        }
+
+        private static float TurboFlowPerTurbineCv(PartData turbo)
+        {
+            return turbo.turboFlowCapacityCv / Mathf.Max(1, turbo.turboCount);
+        }
+
+        /// <summary>
+        /// Pressão (bar) que a turbina faz com a válvula toda aberta ("boost creep"): a fração da vazão da turbina
+        /// que a válvula não alivia × a pressão máxima da turbina. Turbina grande sem wastegate externa vai sozinha à
+        /// pressão máxima; válvula de 38 mm numa turbina de 1100 cv não segura pressão baixa.
+        /// </summary>
+        public static float WastegateCreepBar(CarBuild build)
+        {
+            PartData turbo = build.GetPart(PartSlot.Turbina);
+            if (turbo == null || turbo.isFactoryMatchedTurbo) return 0f;
+            float perTurbo = TurboFlowPerTurbineCv(turbo);
+            if (perTurbo <= 0f) return 0f;
+            float unrelieved = Mathf.Clamp01(1f - WastegateValveCv(build) / perTurbo);
+            return unrelieved * turbo.turboMaxBoostBar;
+        }
+
+        /// <summary>
+        /// Pressão em regime da turbina com a válvula toda aberta, neste giro (0 se ela segura qualquer pressão). Só
+        /// aparece com a turbina cheia: abaixo disso a válvula fica fechada de qualquer jeito. Sobe com o escape que
+        /// passa da vazão de pressão cheia até <see cref="PhysicsConstants.WastegateCreepFullFlowMult"/> × ela.
+        /// </summary>
+        public static float CreepBoostBar(VehicleSpec s, float rpm, float throttle, float flowBonus = 1f)
+        {
+            if (!s.hasTurbo || s.wastegateCreepBar <= 0f) return 0f;
+            float flow = s.displacementL * rpm * s.airflowMult * flowBonus;
+            float x = Mathf.InverseLerp(s.spoolFullFlow, s.spoolFullFlow * PhysicsConstants.WastegateCreepFullFlowMult, flow);
+            return s.wastegateCreepBar * Smooth01(x) * Mathf.Clamp01(throttle);
         }
 
         // =====================================================================
@@ -636,12 +831,13 @@ namespace RachaBrasil.Physics
         /// Torque efetivo no virabrequim (kgfm) para um giro, pressão de turbo e posição de acelerador.
         ///
         ///   T = T_aspirado(rpm)
-        ///       × densidade do ar:  PR = (P_atm + P_turbo)/1,013 ;  PR ≤ 1 → PR ;  PR > 1 → PR^expoente_do_combustível
+        ///       × ar no cilindro (<see cref="BoostAirFactor"/>): razão de pressão ÷ √(aquecimento do ar
+        ///         comprimido) × contrapressão de escape
         ///       × √(293 K / T_ar)
-        ///       × 0,94 se houver turbina (contrapressão de escape)
         ///       limitado pela vazão do compressor   (turbina pequena "afoga" motor grande)
         ///       limitado pela vazão dos bicos        (mistura pobre: perde torque e detona)
         ///       × combustível × ponto × saúde do motor × acelerador
+        ///       − atrito a mais por girar acima do motor de fábrica (<see cref="ExtraFrictionKgfm"/>)
         /// </summary>
         /// <param name="leanSeverity">0 = mistura correta; 1 = sem combustível nenhum.</param>
         /// <param name="extraTimingDeg">Graus somados ao ponto (ponto por tempo depois da largada).</param>
@@ -651,11 +847,7 @@ namespace RachaBrasil.Physics
             leanSeverity = 0f;
             float torque = NaturalTorqueKgfm(s, rpm);
 
-            float manifoldBar = s.ambientPressureBar + (s.hasTurbo ? Mathf.Max(0f, boostBar) : 0f);
-            float pressureRatio = manifoldBar / PhysicsConstants.SeaLevelPressureBar;
-            float airFactor = pressureRatio <= 1f ? pressureRatio : Mathf.Pow(pressureRatio, s.chargeCoolingExponent);
-            torque *= airFactor * s.intakeTempFactor;
-            if (s.hasTurbo) torque *= PhysicsConstants.TurboBackpressureMult;
+            torque *= BoostAirFactor(s, boostBar) * s.intakeTempFactor;
 
             // Potência "de ar" (cv equivalentes na gasolina): base dos limites de vazão.
             float airPowerCv = PowerCv(torque, rpm);
@@ -673,6 +865,18 @@ namespace RachaBrasil.Physics
                 float delivered = s.fuelFlowCapCv / fuelDemandCv;
                 leanSeverity = 1f - delivered;
                 torque *= delivered;
+            }
+
+            // Pressão acima do mapa (a válvula não segurou): a injeção mede o combustível pela pressão do mapa, o ar a
+            // mais entra sem combustível. Não rende nada e a mistura empobrece (detona).
+            if (s.hasTurbo && boostBar > s.targetBoostBar + 0.01f)
+            {
+                float mapped = BoostAirFactor(s, s.targetBoostBar) / BoostAirFactor(s, boostBar);
+                if (mapped < 1f)
+                {
+                    torque *= mapped;
+                    leanSeverity = Mathf.Max(leanSeverity, 1f - mapped);
+                }
             }
 
             // Bico gasto pulveriza mal e um cilindro sempre trabalha pobre: perde um pouco de torque
@@ -701,7 +905,23 @@ namespace RachaBrasil.Physics
             float t = Mathf.Clamp01(throttle);
             float engineBrake = PhysicsConstants.EngineBrakeFraction * s.peakTorqueKgfmNa *
                                 (rpm / Mathf.Max(s.revLimitRpm, 1f)) * (1f - t);
-            return torque * t - engineBrake;
+            return torque * t - engineBrake - ExtraFrictionKgfm(s, rpm);
+        }
+
+        /// <summary>
+        /// Atrito a mais (kgfm) por o pistão andar mais rápido que no motor de fábrica no mesmo ponto da curva:
+        /// comando e coletor que levam a potência para giro mais alto, ou virabrequim de curso maior. Pressão
+        /// média de atrito de Chen-Flynn (linear e quadrática na velocidade média do pistão), só a diferença.
+        /// </summary>
+        public static float ExtraFrictionKgfm(VehicleSpec s, float rpm)
+        {
+            if (s.strokeM <= 0f || s.stockStrokeM <= 0f) return 0f;
+            float speed = 2f * s.strokeM * rpm / 60f;
+            float stockSpeed = 2f * s.stockStrokeM * rpm / Mathf.Max(1f, s.bandStretch) / 60f;
+            if (speed <= stockSpeed) return 0f;
+            float bar = PhysicsConstants.FrictionBarPerMs * (speed - stockSpeed) +
+                        PhysicsConstants.FrictionBarPerMs2 * (speed * speed - stockSpeed * stockSpeed);
+            return bar * s.displacementL * PhysicsConstants.KgfmPerLiterPerBmepBar;
         }
 
         /// <summary>Índice de detonação em graus (&gt; 0 = detonando) para uma pressão e mistura.</summary>
@@ -748,7 +968,8 @@ namespace RachaBrasil.Physics
             if (!s.hasTurbo) return 0f;
             float flow = s.displacementL * rpm * s.airflowMult * flowBonus;
             float x = Mathf.InverseLerp(s.spoolStartFlow, s.spoolFullFlow, flow);
-            return s.targetBoostBar * Smooth01(x) * Mathf.Clamp01(throttle);
+            // A válvula pequena não segura o mapa: acima dele vale a pressão que a turbina faz com ela aberta.
+            return Mathf.Max(s.targetBoostBar * Smooth01(x) * Mathf.Clamp01(throttle), CreepBoostBar(s, rpm, throttle, flowBonus));
         }
 
         /// <summary>
@@ -784,7 +1005,9 @@ namespace RachaBrasil.Physics
             float capBar = float.MaxValue)
         {
             if (!s.hasTurbo) return 0f;
-            float target = Mathf.Min(SteadyBoostBar(s, rpm, throttle, flowBonus), capBar);
+            // A injeção só baixa a pressão abrindo a válvula: abaixo do que a turbina faz com ela toda aberta não desce.
+            float target = Mathf.Max(Mathf.Min(SteadyBoostBar(s, rpm, throttle, flowBonus), capBar),
+                CreepBoostBar(s, rpm, throttle, flowBonus));
             float tau;
             if (target > currentBoostBar)
             {
@@ -855,7 +1078,62 @@ namespace RachaBrasil.Physics
             }
 
             result.peakWheelPowerCv = result.peakPowerCv * s.drivetrainEfficiency;
+            ComputeDynoNitro(s, result);
             return result;
+        }
+
+        /// <summary>
+        /// Segunda passada com o nitro aberto na dose do acerto, com a mesma conta da corrida: a partir do giro
+        /// mínimo do kit, o nitro ajuda a turbina a encher, soma o torque dele (o kit seco limitado pelos bicos)
+        /// e a faísca precisa acender a carga a mais. Abaixo do giro mínimo fica igual à curva sem nitro.
+        /// </summary>
+        private static void ComputeDynoNitro(VehicleSpec s, DynoResult result)
+        {
+            if (s.nitroCv <= 0f) return;
+            int count = result.rpm.Length;
+            result.nitroShotCv = s.nitroCv;
+            result.nitroMinRpm = s.nitroMinRpm;
+            result.nitroTorqueKgfm = new float[count];
+            result.nitroPowerCv = new float[count];
+            result.nitroWheelPowerCv = new float[count];
+            result.nitroBoostBar = new float[count];
+            result.nitroLean = new float[count];
+
+            float flowBonus = 1f + PhysicsConstants.NitroSpoolBonus * s.nitroCv / Mathf.Max(1f, s.naReferencePowerCv);
+            for (int i = 0; i < count; i++)
+            {
+                float rpm = result.rpm[i];
+                float torque = result.torqueKgfm[i];
+                float boost = result.boostBar[i];
+                float lean = 0f;
+                if (rpm >= s.nitroMinRpm)
+                {
+                    boost = SteadyBoostBar(s, rpm, 1f, flowBonus);
+                    torque = EngineTorqueKgfm(s, rpm, boost, 1f, out lean);
+                    torque = ApplyNitro(s, rpm, boost, torque, s.nitroCv, ref lean);
+                }
+
+                float power = PowerCv(torque, rpm);
+                result.nitroTorqueKgfm[i] = torque;
+                result.nitroPowerCv[i] = power;
+                result.nitroWheelPowerCv[i] = power * s.drivetrainEfficiency;
+                result.nitroBoostBar[i] = boost;
+                result.nitroLean[i] = lean;
+
+                if (power > result.peakNitroPowerCv)
+                {
+                    result.peakNitroPowerCv = power;
+                    result.peakNitroPowerRpm = rpm;
+                }
+
+                if (torque > result.peakNitroTorqueKgfm)
+                {
+                    result.peakNitroTorqueKgfm = torque;
+                    result.peakNitroTorqueRpm = rpm;
+                }
+            }
+
+            result.peakNitroWheelPowerCv = result.peakNitroPowerCv * s.drivetrainEfficiency;
         }
 
         /// <summary>Calcula o pico real de potência do conjunto (com turbo em regime) e guarda no spec.</summary>

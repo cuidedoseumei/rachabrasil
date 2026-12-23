@@ -133,7 +133,7 @@ namespace RachaBrasil.Game
                     UiWidgets.SeverityColor(worst.severity), TextAnchor.UpperLeft, false);
 
             Ui.Label(new Rect(wearRect.x, wearRect.y, wearRect.width, 22f), "ESTADO DAS PEÇAS", 12, UiTheme.Yellow);
-            // Sete grupos de peças: as linhas encolhem se o painel for baixo, para a linha da revisão caber.
+            // Dez grupos de peças: as linhas encolhem se o painel for baixo, para a linha da revisão caber.
             float rowHeight = Mathf.Clamp((wearRect.height - 26f - 26f) / GameEnumExtensions.PartGroupCount, 16f, 27f);
             float used = UiWidgets.ConditionBars(Ui, new Rect(wearRect.x, wearRect.y + 26f, wearRect.width, rowHeight * GameEnumExtensions.PartGroupCount), build, rowHeight);
             int repair = build.GetTotalRepairCost();
@@ -163,19 +163,23 @@ namespace RachaBrasil.Game
                 App.Push(new EventsScreen());
             y += height + 8f + gap;
 
+            // Treino livre logo abaixo de CORRER: puxada solo, de graça, na pista e distância que quiser.
+            if (WideButton(new Rect(rect.x, y, rect.width, height + 8f), "TREINO LIVRE", "Sozinho, de graça, na pista que quiser",
+                    UiIcon.Stopwatch, hasCar))
+                App.Push(new PracticeScreen());
+            y += height + 8f + gap;
+
             if (Ui.Button(new Rect(rect.x, y, rect.width, height - 8f), "EVENTOS ESPECIAIS", ButtonKind.Normal, hasCar, 16, icon: UiIcon.Trophy))
                 App.Push(new SpecialEventsScreen());
             y += height - 8f + gap;
 
-            if (Ui.Button(new Rect(rect.x, y, rect.width, height), "OFICINA", ButtonKind.Normal, hasCar, icon: UiIcon.Wrench))
+            float halfWidth = (rect.width - gap) * 0.5f;
+            if (Ui.Button(new Rect(rect.x, y, halfWidth, height), "OFICINA", ButtonKind.Normal, hasCar, 16, icon: UiIcon.Wrench))
                 App.Push(new WorkshopScreen(build, Profile, "OFICINA"));
-            y += height + gap;
-
-            if (Ui.Button(new Rect(rect.x, y, rect.width, height), "DINAMÔMETRO", ButtonKind.Normal, hasCar, icon: UiIcon.Gauge))
+            if (Ui.Button(new Rect(rect.x + halfWidth + gap, y, halfWidth, height), "DINAMÔMETRO", ButtonKind.Normal, hasCar, 16, icon: UiIcon.Gauge))
                 App.Push(new DynoScreen(build, referenceTrack, "Carreira"));
             y += height + gap;
 
-            float halfWidth = (rect.width - gap) * 0.5f;
             if (Ui.Button(new Rect(rect.x, y, halfWidth, height), "MEUS CARROS (" + Profile.garage.Count + ")", ButtonKind.Normal,
                     Profile.garage.Count > 0, 15, icon: UiIcon.Garage))
                 App.Push(new GarageScreen());
@@ -249,6 +253,21 @@ namespace RachaBrasil.Game
             UiWidgets.Stat(Ui, new Rect(px, py, pw, 22f), "Quebras", stats.breakdowns.ToString(), UiTheme.Text, 14);
         }
 
+        /// <summary>Botão largo com ícone, título e uma linha de explicação (como os do menu principal).</summary>
+        private bool WideButton(Rect rect, string title, string subtitle, UiIcon icon, bool enabled)
+        {
+            bool clicked = Ui.Button(rect, "", ButtonKind.Normal, enabled);
+            float iconSize = Mathf.Min(34f, rect.height - 22f);
+            float mid = rect.y + (rect.height - 3f) * 0.5f;
+            float textX = rect.x + 16f + iconSize + 14f;
+            float textWidth = rect.xMax - textX - 10f;
+            Ui.Icon(new Rect(rect.x + 16f, mid - iconSize * 0.5f, iconSize, iconSize), icon, enabled ? UiTheme.Yellow : UiTheme.TextFaint);
+            Ui.Label(new Rect(textX, mid - 26f, textWidth, 28f), title, 22, enabled ? UiTheme.Text : UiTheme.TextFaint);
+            Ui.Label(new Rect(textX, mid + 2f, textWidth, 20f), subtitle, 13, enabled ? UiTheme.TextDim : UiTheme.TextFaint,
+                TextAnchor.MiddleLeft, false);
+            return clicked;
+        }
+
         private void AcceptHelp()
         {
             if (Career.AskHelp(Profile.ActiveCar))
@@ -262,11 +281,14 @@ namespace RachaBrasil.Game
 
     /// <summary>
     /// Concessionária: os carros novos do catálogo, liberados conforme o nível da carreira, e a loja de
-    /// usados, com carros de até um nível acima, gastos, que andam como os novos do nível.
+    /// usados, com carros de até um nível acima, gastos, que andam como os novos do nível. A aba
+    /// DINHEIRO vende dinheiro do jogo por dinheiro de verdade (<see cref="MoneyStore"/>).
     /// </summary>
     public sealed class DealershipScreen : GameScreen
     {
-        private static readonly string[] TabNames = { "NOVOS", "USADOS" };
+        private static readonly string[] TabNames = { "NOVOS", "USADOS", "DINHEIRO" };
+        private static readonly UiIcon[] TabIcons = { UiIcon.Car, UiIcon.Wrench, UiIcon.Cash };
+        private const int MoneyTab = 2;
 
         private readonly List<CarData> cars = new List<CarData>();
         private UsedCarLotStock usedLot;
@@ -291,10 +313,12 @@ namespace RachaBrasil.Game
             if (tab == 1 && usedLot == null) usedLot = Career.GetUsedLot();
             App.Header("CONCESSIONÁRIA", tab == 0
                 ? "Os carros saem originais de fábrica — a preparação é com você"
-                : "Usados de até um nível acima: gastos, andam como os novos do nível — o conserto é com você", true);
+                : tab == 1
+                    ? "Usados de até um nível acima: gastos, andam como os novos do nível — o conserto é com você"
+                    : "O jogo é de graça: quem quiser adiantar a carreira compra dinheiro do jogo aqui", true);
             Rect area = ContentArea;
 
-            int chosen = Ui.Tabs(new Rect(area.x, area.y, Mathf.Min(area.width, 420f), 40f), TabNames, tab);
+            int chosen = Ui.Tabs(new Rect(area.x, area.y, Mathf.Min(area.width, 640f), 40f), TabNames, tab, 6f, TabIcons);
             if (chosen != tab)
             {
                 tab = chosen;
@@ -303,7 +327,70 @@ namespace RachaBrasil.Game
 
             var list = new Rect(area.x, area.y + 50f, area.width, area.height - 50f);
             if (tab == 0) DrawNewCars(list);
-            else DrawUsedCars(list);
+            else if (tab == 1) DrawUsedCars(list);
+            else DrawMoneyPacks(list);
+        }
+
+        // ---------------------------------------------------------------- dinheiro
+
+        private void DrawMoneyPacks(Rect area)
+        {
+            IPaymentProvider payments = App.Payments;
+            IReadOnlyList<MoneyPack> packs = MoneyStore.Packs;
+
+            Ui.Label(new Rect(area.x, area.y, area.width, 22f),
+                "O dinheiro entra na hora na carreira de " + Profile.playerName + " e serve para carro, peça, conserto e inscrição.",
+                13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+
+            string note = payments.Notice ?? "Pagamento cobrado pela loja do aparelho.";
+            Ui.Label(new Rect(area.x, area.yMax - 24f, area.width, 22f), note, 13,
+                payments.IsTest ? UiTheme.Orange : UiTheme.TextDim, TextAnchor.MiddleCenter, false);
+
+            // Uma linha por pacote, como as linhas de carro das outras abas: dinheiro à esquerda, preço à direita.
+            const float gap = 8f;
+            var list = new Rect(area.x, area.y + 30f, area.width, area.height - 30f - 30f);
+            float rowHeight = Mathf.Clamp((list.height - (packs.Count - 1) * gap) / packs.Count, 56f, 92f);
+            float rowWidth = Mathf.Min(list.width, 1100f);
+            for (int i = 0; i < packs.Count; i++)
+                DrawMoneyPack(new Rect(list.x, list.y + i * (rowHeight + gap), rowWidth, rowHeight), packs[i], payments);
+        }
+
+        private void DrawMoneyPack(Rect rect, MoneyPack pack, IPaymentProvider payments)
+        {
+            Ui.Panel(rect);
+            bool tall = rect.height >= 76f;
+            float iconSize = tall ? 44f : 34f;
+            Ui.Icon(new Rect(rect.x + 16f, rect.center.y - iconSize * 0.5f, iconSize, iconSize), UiIcon.Cash, UiTheme.Green);
+
+            float buttonWidth = Mathf.Min(170f, rect.width * 0.34f);
+            float buttonHeight = Mathf.Min(rect.height - 16f, 52f);
+            var button = new Rect(rect.xMax - buttonWidth - 14f, rect.center.y - buttonHeight * 0.5f, buttonWidth, buttonHeight);
+
+            float x = rect.x + 16f + iconSize + 16f;
+            float width = button.x - x - 10f;
+            float textTop = rect.center.y - (tall ? 28f : 23f);
+            Ui.Label(new Rect(x, textTop, width, tall ? 34f : 28f), Money(pack.money), tall ? 28 : 22, UiTheme.Green);
+            Ui.Label(new Rect(x, textTop + (tall ? 34f : 28f), width, 18f), pack.name.ToUpperInvariant() + " · dinheiro do jogo", 12,
+                UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+
+            string price = payments.PriceLabel(pack);
+            if (Ui.Button(button, price, ButtonKind.Primary, payments.Available, tall ? 20 : 17))
+            {
+                MoneyPack chosen = pack;
+                App.Confirm("Comprar " + Money(pack.money) + " do jogo?",
+                    "Custa " + price + " em dinheiro de verdade. O dinheiro do jogo entra na carreira de " +
+                    Profile.playerName + " e não volta a ser real." +
+                    (payments.IsTest ? " Neste build de teste nada é cobrado." : ""),
+                    "COMPRAR", () => BuyMoney(chosen));
+            }
+        }
+
+        private void BuyMoney(MoneyPack pack)
+        {
+            App.BuyMoneyPack(pack, (ok, error) =>
+            {
+                App.Toast(error, ok ? UiTheme.Text : UiTheme.Red, 4f);
+            });
         }
 
         // ------------------------------------------------------------------ novos
@@ -405,7 +492,7 @@ namespace RachaBrasil.Game
                 return;
             }
 
-            const float rowHeight = 172f;
+            const float rowHeight = 184f;
             const float gap = 8f;
             int columns = area.width >= 1230f ? 2 : 1;
             float columnWidth = (area.width - 12f - (columns - 1) * gap) / columns;
@@ -444,23 +531,24 @@ namespace RachaBrasil.Game
             Ui.Label(new Rect(x, rect.y + 48f, width, 18f), listing.conditionNote, 12,
                 listing.hasBrokenPart ? UiTheme.Red : UiTheme.Orange, TextAnchor.MiddleLeft, false);
 
+            Ui.Label(new Rect(x, rect.y + 66f, width, 18f), "Problema em: " + UsedCarLot.ProblemList(listing), 12,
+                UiTheme.Orange, TextAnchor.MiddleLeft, false);
+
             // Uma linha por número: em tela larga a coluna do cartão fica estreita para dois lado a lado.
-            float sy = rect.y + 68f;
+            float sy = rect.y + 88f;
             const float line = 19f;
             float statWidth = Mathf.Min(width, 360f);
             UiWidgets.Stat(Ui, new Rect(x, sy, statWidth, line), listing.hasBrokenPart ? "Tempo (sem a quebra)" : "Tempo como está",
                 Num(listing.predictedTime, 2) + " s", UiTheme.Text, 13);
             sy += line;
-            UiWidgets.Stat(Ui, new Rect(x, sy, statWidth, line), "Consertado", Num(listing.repairedTime, 2) + " s", UiTheme.Green, 13);
+            UiWidgets.Stat(Ui, new Rect(x, sy, statWidth, line), "Consertando os problemas", Num(listing.repairedTime, 2) + " s",
+                UiTheme.Green, 13);
             sy += line;
             UiWidgets.Stat(Ui, new Rect(x, sy, statWidth, line), "Risco por puxada", UiWidgets.Percent(listing.riskPerRun),
                 UiWidgets.RiskColor(listing.riskPerRun), 13);
             sy += line;
-            UiWidgets.Stat(Ui, new Rect(x, sy, statWidth, line), "Revisão completa", Money(listing.repairCost), UiTheme.Text, 13);
-            sy += line + 2f;
-            if (listing.hasBrokenPart)
-                Ui.Label(new Rect(x, sy, width, 18f), "Não anda até consertar: " + UsedCarLot.BrokenLabel(listing.brokenSlot) + " sai por " +
-                                                      Money(listing.brokenRepairCost) + ".", 12, UiTheme.Red, TextAnchor.MiddleLeft, false);
+            UiWidgets.Stat(Ui, new Rect(x, sy, statWidth, line), "Conserto dos problemas", Money(listing.problemRepairCost),
+                UiTheme.Text, 13);
 
             var side = new Rect(rect.xMax - 160f, rect.y + 10f, 150f, rect.height - 20f);
             Ui.Label(new Rect(side.x, side.y, side.width, 28f), Money(listing.price), 19, UiTheme.Green, TextAnchor.MiddleRight);
@@ -468,6 +556,9 @@ namespace RachaBrasil.Game
                 TextAnchor.MiddleRight, false);
             Ui.Label(new Rect(side.x, side.y + 44f, side.width, 18f), "Nível " + car.careerTier, 12, UiTheme.TextFaint,
                 TextAnchor.MiddleRight, false);
+            int total = listing.price + listing.problemRepairCost;
+            Ui.Label(new Rect(side.x - 40f, side.y + 66f, side.width + 40f, 18f), "Pronto para correr: " + Money(total), 12,
+                Profile.money >= total ? UiTheme.Green : UiTheme.Orange, TextAnchor.MiddleRight, false);
 
             if (Ui.Button(new Rect(side.x, side.yMax - 42f, side.width, 42f), "COMPRAR", ButtonKind.Primary, canBuy, 15, icon: UiIcon.Cash))
             {
@@ -475,8 +566,11 @@ namespace RachaBrasil.Game
                 App.Confirm("Comprar " + car.displayName + " usado?",
                     "Custa " + Money(listing.price) + " e vem como está" +
                     (listing.hasBrokenPart ? ", parado (" + UsedCarLot.BrokenLabel(listing.brokenSlot) + ")" : "") +
-                    ". A revisão completa na oficina sai por " + Money(listing.repairCost) + ". Vai sobrar " +
-                    Money(Profile.money - listing.price) + ".", "COMPRAR", () => BuyUsed(chosen));
+                    ". Problema em " + UsedCarLot.ProblemList(listing) + ": o conserto sai por " +
+                    Money(listing.problemRepairCost) + " (a revisão completa, por " + Money(listing.repairCost) + "). Vai sobrar " +
+                    Money(Profile.money - listing.price) +
+                    (Profile.money - listing.price >= listing.problemRepairCost ? ", dá para consertar." : ", não dá para o conserto ainda."),
+                    "COMPRAR", () => BuyUsed(chosen));
             }
             else if (!canBuy && reason != null)
             {
@@ -597,18 +691,38 @@ namespace RachaBrasil.Game
         private CareerEvent selected;
         private float scroll;
 
-        // O adversário dá algumas contas de física: feito uma vez por etapa/carro, um quadro depois de pedir
-        // (para a tela mostrar "procurando" em vez de travar).
+        // O adversário dá muitas contas de física (monta e acerta vários carros): feito uma vez por etapa/carro,
+        // aos pedaços, uns milissegundos por quadro, com a tela mostrando "procurando" e o quanto já foi.
         private CareerRival rival;
         private CareerEvent rivalFor;
         private string rivalCarKey;
-        private bool rivalRequested;
+        private RivalSearch rivalSearch;
+        private CareerEvent searchFor;
+        private string searchCarKey;
+
+        /// <summary>Tempo da procura do adversário por quadro (s): o resto do quadro fica para a tela.</summary>
+        private const float RivalSliceSec = 0.012f;
+
+        public override void Update(float deltaTime)
+        {
+            if (rivalSearch == null) return;
+            float until = Time.realtimeSinceStartup + RivalSliceSec;
+            bool more;
+            do more = rivalSearch.Step();
+            while (more && Time.realtimeSinceStartup < until);
+            if (more) return;
+            rival = rivalSearch.Rival;
+            rivalFor = searchFor;
+            rivalCarKey = searchCarKey;
+            rivalSearch = null;
+        }
 
         public override void OnShow()
         {
             if (level == 0) level = Career.CurrentLevel;
             if (selected == null || selected.level != level) SelectDefault();
             rivalFor = null; // a oficina pode ter mexido no carro
+            rivalSearch = null;
         }
 
         private void SelectDefault()
@@ -721,7 +835,8 @@ namespace RachaBrasil.Game
             {
                 Ui.Label(new Rect(inner.x + 142f, y + 24f, w - 148f, 60f),
                     build == null ? "Compre um carro para ver contra quem vai correr."
-                    : rivalFor == careerEvent ? "Nenhum adversário para este carro." : "Procurando um carro à altura do seu...", 13,
+                    : rivalFor == careerEvent ? "Nenhum adversário para este carro."
+                    : "Procurando um carro à altura do seu... " + SearchPercent() + "%", 13,
                     UiTheme.TextDim, TextAnchor.UpperLeft, false);
             }
 
@@ -742,8 +857,11 @@ namespace RachaBrasil.Game
                     : CareerManager.RunsOpenRules(careerEvent, build) ? "Sem categoria oficial — regra livre"
                     : CareerManager.ResolveCategory(careerEvent, build).ToLabel();
                 UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 22f), "Sua categoria", category, UiTheme.Blue, 13);
-                y += 26f;
+                y += 22f;
             }
+
+            UiWidgets.Stat(Ui, new Rect(inner.x, y, w, 22f), "Ritmo do nível", careerEvent.levelClass.ToLabel(), UiTheme.TextDim, 13);
+            y += 26f;
 
             Ui.Label(new Rect(inner.x, y, w, 40f), PaceNote(careerEvent, current), 12,
                 current != null && current.playerBelowPace ? UiTheme.Orange : UiTheme.TextFaint, TextAnchor.UpperLeft, false);
@@ -770,17 +888,22 @@ namespace RachaBrasil.Game
             string carKey = build.instanceId + "|" + build.car.id;
             if (rivalFor == careerEvent && rivalCarKey == carKey) return rival;
 
-            if (!rivalRequested)
-            {
-                rivalRequested = true; // este quadro mostra "procurando"; a conta vem no próximo
-                return null;
-            }
+            // Este quadro mostra "procurando"; a conta anda no Update, aos pedaços.
+            if (rivalSearch != null && searchFor == careerEvent && searchCarKey == carKey) return null;
+            rivalSearch = Career.StartRivalSearch(careerEvent, build);
+            searchFor = careerEvent;
+            searchCarKey = carKey;
+            if (rivalSearch != null) return null;
 
-            rivalRequested = false;
-            rival = Career.GetRival(careerEvent, build);
+            rival = null; // sem pista ou sem carro: não há o que procurar
             rivalFor = careerEvent;
             rivalCarKey = carKey;
-            return rival;
+            return null;
+        }
+
+        private int SearchPercent()
+        {
+            return rivalSearch != null ? Mathf.RoundToInt(Mathf.Clamp01(rivalSearch.Progress) * 100f) : 0;
         }
 
         /// <summary>O ritmo da etapa e a folga do jogador, ou o aviso de que o carro dele não acompanha.</summary>
@@ -894,7 +1017,8 @@ namespace RachaBrasil.Game
             }
             if (outcome.unlockedLevel > 0)
                 Notice(inner, ref y, "NÍVEL " + outcome.unlockedLevel + " LIBERADO — " + CareerEvents.LevelName(outcome.unlockedLevel) +
-                                     ": adversários mais experientes e carros novos na concessionária.", UiTheme.Yellow);
+                                     ": adversários mais experientes e carros novos na concessionária. O ritmo do nível é o da " +
+                                     CareerEvents.LevelClass(outcome.unlockedLevel).ToLabel() + ".", UiTheme.Yellow);
             if (outcome.careerCompleted)
                 Notice(inner, ref y, "Você é o Rei da Reta. A carreira está completa!", UiTheme.Yellow);
             if (!outcome.won && Career.CanDoOddJob)
@@ -911,7 +1035,7 @@ namespace RachaBrasil.Game
             if (failureText != null) noticesHeight += Ui.TextHeight(failureText, 14, inner.width - 16f) + 18f;
             if (repairText != null) noticesHeight += Ui.TextHeight(repairText, 14, inner.width - 16f) + 18f;
             int groups = GameEnumExtensions.PartGroupCount;
-            float rowHeight = Mathf.Clamp((inner.height - buttonHeight - 16f - noticesHeight) / groups, 26f, 46f);
+            float rowHeight = Mathf.Clamp((inner.height - buttonHeight - 16f - noticesHeight) / groups, 22f, 46f);
             int labelSize = rowHeight >= 34f ? 16 : 14;
             // Um grupo por linha (motor, cabeçote...), mostrando o componente mais gasto dele.
             for (int i = 0; i < groups; i++)
@@ -919,7 +1043,7 @@ namespace RachaBrasil.Game
                 var partGroup = (PartGroup)i;
                 float before = UiWidgets.GroupCondition(partGroup, s => outcome.conditionBefore[(int)s]);
                 float after = UiWidgets.GroupCondition(partGroup, s => outcome.conditionAfter[(int)s]);
-                Ui.Label(new Rect(inner.x, y, inner.width * 0.34f, rowHeight), partGroup.ToLabel(), labelSize, UiTheme.TextDim,
+                Ui.Label(new Rect(inner.x, y, inner.width * 0.34f, rowHeight), partGroup.ShortLabel(), labelSize, UiTheme.TextDim,
                     TextAnchor.MiddleLeft, false);
                 float barHeight = rowHeight >= 34f ? 14f : 10f;
                 var bar = new Rect(inner.x + inner.width * 0.34f, y + (rowHeight - barHeight) * 0.5f, inner.width * 0.36f, barHeight);

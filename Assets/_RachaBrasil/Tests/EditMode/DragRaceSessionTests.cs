@@ -93,7 +93,7 @@ namespace RachaBrasil.Tests
                 "injecao_programavel_pro", "turbina_grande_roletada", "cambio_engate_rapido", "suspensao_drag", "pneu_slick",
                 "embreagem_multidisco", "ignicao_capacitiva", "carter_seco", "bomba_oleo_externa_3", "gaiola_completa_cromo");
             build.fuel = FuelType.Metanol;
-            build.tune.boostBar = 2.5f;
+            build.tune.boostBar = 3.6f;
             build.tune.revLimitRpm = 7500f;
             build.tune.twoStepRpm = 4500f;
             TuningRules.ClampTune(build);
@@ -460,6 +460,35 @@ namespace RachaBrasil.Tests
             Assert.Greater(brokeIgnoring, 10, "A 2,2 bar com miolo original a maioria quebra");
             Assert.Greater(warned, brokeIgnoring / 2);
             Assert.Less(brokeLifting, brokeIgnoring / 3, "Tirar o pé no aviso tem que salvar a maior parte dos motores");
+        }
+
+        [Test]
+        public void NitroAboveSafePressure_WarnsWhileStaging()
+        {
+            // Motor aspirado original com 250 cv de nitro: a dose vale mais "bar" do que o miolo aguenta.
+            CarBuild big = TestGarage.Build("golzera_quadrado_ap", "cambio_forjado", "embreagem_ceramica", "nitro_placa_250");
+            big.tune.nitroShotPct = 100f;
+            var risky = new DragRaceSession(Setup("velopark", RaceDistance.M201, big, TestGarage.Build("voyageira_gl")));
+            var events = new List<RaceEvent>();
+            risky.EventRaised += events.Add;
+            Drive(risky, new TestDriver());
+            Assert.IsTrue(risky.Player.NitroOverSafe);
+            int warning = events.FindIndex(e => e.type == RaceEventType.NitroOverSafe);
+            int launched = events.FindIndex(e => e.type == RaceEventType.Launched && e.lane == 0);
+            Assert.GreaterOrEqual(warning, 0, "Nitro acima da pressão segura tem que avisar no alinhamento");
+            Assert.Less(warning, launched, "O aviso vem antes da largada");
+            Assert.AreEqual(1, events.FindAll(e => e.type == RaceEventType.NitroOverSafe).Count, "Avisa uma vez só");
+            Assert.Greater(events[warning].value, (int)(risky.Player.spec.safeBoostBar * 100f));
+
+            // Dose pequena cabe na pressão segura: nada de aviso.
+            CarBuild small = TestGarage.Build("golzera_quadrado_ap", "cambio_forjado", "embreagem_ceramica", "nitro_seco_75");
+            small.tune.nitroShotPct = 50f;
+            var safe = new DragRaceSession(Setup("velopark", RaceDistance.M201, small, TestGarage.Build("voyageira_gl")));
+            var safeEvents = new List<RaceEvent>();
+            safe.EventRaised += safeEvents.Add;
+            Drive(safe, new TestDriver());
+            Assert.IsFalse(safe.Player.NitroOverSafe);
+            Assert.IsFalse(safeEvents.Exists(e => e.type == RaceEventType.NitroOverSafe));
         }
 
         [Test]

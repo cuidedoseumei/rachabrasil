@@ -42,9 +42,23 @@ namespace RachaBrasil.Physics
         public float curveFalloff;
         public float curveExponent;
         public float lowEndDeficit;
+        /// <summary>Enchimento do motor sobre o de fábrica: o fluxo das peças já com o teto do aspirado.</summary>
         public float airflowMult;
+        /// <summary>Faixa que o comando pede (rpm) e a que o motor aproveita com o cabeçote, a admissão e o escape montados.</summary>
+        public float camBandShiftAskedRpm;
+        public float camBandShiftRpm;
+        /// <summary>Fluxo das peças de respiro multiplicado, antes do teto (o que a bancada de fluxo mede).</summary>
+        public float partsAirflowMult;
         public float fuelPowerMult;
-        public float chargeCoolingExponent;
+        /// <summary>
+        /// Fração do calor da compressão do turbo que chega ao cilindro: 1 sem nada; o intercooler, a
+        /// água-metanol e a evaporação do combustível tiram cada um a sua parte.
+        /// </summary>
+        public float chargeHeatKept = 1f;
+        /// <summary>Curso do pistão (m), o de fábrica e o montado, e o quanto a faixa de giro foi esticada.</summary>
+        public float strokeM;
+        public float stockStrokeM;
+        public float bandStretch = 1f;
         public float timingPowerMult;
         public float engineHealthMult;
         public float engineInertia;
@@ -63,6 +77,12 @@ namespace RachaBrasil.Physics
         public float spoolFullFlow;
         public float spoolStartFlow;
         public float spoolTimeSec;
+        /// <summary>
+        /// Pressão (bar) que a turbina faz com a válvula de alívio toda aberta, já cheia: a válvula pequena para a
+        /// turbina não desvia o escape todo e a pressão sobe acima do mapa ("boost creep"). 0 = a válvula segura
+        /// qualquer pressão. A injeção não consegue baixar a pressão abaixo disto, nem na largada.
+        /// </summary>
+        public float wastegateCreepBar;
         /// <summary>A injeção limita a pressão na largada em <see cref="launchBoostBar"/>: alinhado (two-step) e, na 1ª
         /// marcha, subindo até a do mapa em <see cref="launchBoostRampSec"/>.</summary>
         public bool hasLaunchBoost;
@@ -161,7 +181,10 @@ namespace RachaBrasil.Physics
         public float tireWidthMm;
         /// <summary>Atrito de pico com pneu na temperatura ideal (pista, largura, calibragem e desgaste inclusos).</summary>
         public float muPeak;
+        /// <summary>Perda de atrito com o pneu patinando de vez (cinético = pico × (1 − perda)).</summary>
         public float spinLoss;
+        /// <summary>Escorregamento do pico de atrito: o radial e o slick torcem e crescem mais antes de soltar.</summary>
+        public float tireOptimalSlip;
         /// <summary>
         /// Resistência ao rolamento (fração do peso). Cresce com pneu mais largo que o original e
         /// com calibragem mais baixa: aderência sobrando custa velocidade em carro fraco.
@@ -179,6 +202,26 @@ namespace RachaBrasil.Physics
         public float transferUse;
         public float frontLiftLimit;
         public float awdTractionEfficiency;
+        /// <summary>
+        /// Diferencial: razão de bias (torque da roda que agarra ÷ o da que patina). 1 = aberto; 100 = spool.
+        /// </summary>
+        public float diffBiasRatio = 1f;
+        /// <summary>Diferença de peso entre as rodas de tração (fração do peso de cada roda): pista, piso e acerto.</summary>
+        public float diffImbalance;
+        /// <summary>
+        /// Eixo rígido de tração traseira: o torque do cardã torce o eixo e alivia uma roda. Peso tirado de uma roda por
+        /// newton de força na roda × relação do diferencial (fração já descontada a parte que o chassi absorve).
+        /// </summary>
+        public float diffTorqueReaction;
+        /// <summary>Pulo do eixo na largada (wheel hop) no instante da saída, com pneu que agarra por inteiro: fração do peso de uma roda que alivia.</summary>
+        public float launchHop;
+        /// <summary>O mesmo pulo no carro de rua (sem barras, amortecedor original, suspensão nova): a referência do atrito dos pneus.</summary>
+        public float launchHopReference;
+        /// <summary>
+        /// Tração dianteira: constante de tempo (s) com que a transferência de peso sai do eixo de tração depois da
+        /// largada (o amortecedor de arrancada segura a frente). 0 = na hora, como no carro de rua.
+        /// </summary>
+        public float transferTauSec;
         public bool hasWheelieBar;
         /// <summary>Paraquedas instalado: abre sozinho depois da chegada.</summary>
         public bool hasParachute;
@@ -484,6 +527,8 @@ namespace RachaBrasil.Physics
 
         // ---- telemetria (desgaste e diagnóstico)
         public float maxBoostBar;
+        /// <summary>Maior pressão no cilindro da puxada (bar): turbina mais o nitro aberto em "bar equivalentes".</summary>
+        public float maxLoadBar;
         public float peakTorqueKgfm;
         public float peakPowerCv;
         public float peakEngineStress;
@@ -579,6 +624,44 @@ namespace RachaBrasil.Physics
         public float peakBoostBar;
         /// <summary>Giro em que a turbina atinge 90% da pressão alvo (0 = aspirado, -1 = nunca enche).</summary>
         public float fullBoostRpm;
+
+        // ------------------------------------------------------------- nitro aberto
+        // Segunda passada, com o nitro na dose do acerto e a mesma conta da corrida. Abaixo do giro mínimo
+        // do kit o nitro não abre e os valores são os da curva sem nitro. Nulos sem kit de nitro.
+        // A curva sem nitro continua a principal (picos acima): a potência só muda com o nitro acionado.
+
+        /// <summary>Dose de nitro do acerto (cv); 0 = sem kit.</summary>
+        public float nitroShotCv;
+        /// <summary>Giro a partir do qual o kit abre.</summary>
+        public float nitroMinRpm;
+        /// <summary>Torque no motor com o nitro aberto (kgfm).</summary>
+        public float[] nitroTorqueKgfm;
+        /// <summary>Potência no motor com o nitro aberto (cv).</summary>
+        public float[] nitroPowerCv;
+        /// <summary>Potência na roda com o nitro aberto (cv).</summary>
+        public float[] nitroWheelPowerCv;
+        /// <summary>Pressão da turbina com o nitro aberto (o nitro ajuda a encher).</summary>
+        public float[] nitroBoostBar;
+        /// <summary>Mistura pobre com o nitro aberto (0 = certa; kit seco com bico pequeno empobrece).</summary>
+        public float[] nitroLean;
+
+        public float peakNitroPowerCv;
+        public float peakNitroPowerRpm;
+        public float peakNitroTorqueKgfm;
+        public float peakNitroTorqueRpm;
+        public float peakNitroWheelPowerCv;
+
+        /// <summary>Tem a curva com o nitro aberto.</summary>
+        public bool HasNitro
+        {
+            get { return nitroShotCv > 0f && nitroPowerCv != null; }
+        }
+
+        /// <summary>O nitro está aberto nesse giro.</summary>
+        public bool NitroOpenAt(float rpm)
+        {
+            return HasNitro && rpm >= nitroMinRpm;
+        }
     }
 
     /// <summary>Probabilidades de quebra em uma puxada (0..1).</summary>
@@ -659,7 +742,9 @@ namespace RachaBrasil.Physics
         /// <summary>Muita potência por peso sem gaiola: o monobloco torce e perde tração.</summary>
         MonoblocoTorcendo = 31,
         /// <summary>Anti-squat do four-link longe do ideal da pista.</summary>
-        AntiSquatErrado = 32
+        AntiSquatErrado = 32,
+        /// <summary>Wastegate pequena para a turbina (ou turbina grande sem wastegate externa): a pressão sobe acima do pedido.</summary>
+        WastegatePequena = 33
     }
 
     /// <summary>Um aviso do diagnóstico, pronto para a UI da oficina.</summary>

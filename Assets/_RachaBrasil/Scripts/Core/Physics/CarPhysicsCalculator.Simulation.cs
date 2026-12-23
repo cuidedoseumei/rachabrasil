@@ -231,7 +231,7 @@ namespace RachaBrasil.Physics
 
             float mu = s.muPeak * TireTempGripFactor(s, st.tireTemp01);
             bool liftLimited;
-            float tractionLimit = TractionLimitN(s, mu, out liftLimited);
+            float tractionLimit = TractionLimitN(s, mu, out liftLimited, st.time);
 
             // Se o pneu segurar tudo, carro e roda aceleram juntos; isso exige do contato pneu-solo
             // a força "contactForce". Se ela passa do limite de aderência, o pneu se solta.
@@ -241,11 +241,13 @@ namespace RachaBrasil.Physics
 
             float accel;
             float newWheelSpeed;
+            float slipContactForceN = 0f;
             if (spinning)
             {
                 // Patinando: atrito cinético < estático, e piora quanto maior o escorregamento.
                 float slipRatio = (st.wheelSpeedMs - speed) / (speed + PhysicsConstants.SlipReferenceSpeedMs);
                 float tractionForce = tractionLimit * SpinGripFactor(s, slipRatio);
+                slipContactForceN = tractionForce;
                 accel = (tractionForce - resistance) / carMass;
 
                 // O que sobra de força acelera a roda e o motor: o giro dispara rumo ao corte.
@@ -284,8 +286,10 @@ namespace RachaBrasil.Physics
             if (newWheelSpeed < newSpeed) newWheelSpeed = newSpeed; // pneu voltou a tracionar
             st.wheelSpeedMs = newWheelSpeed;
             st.slip = (newWheelSpeed - newSpeed) / (newSpeed + PhysicsConstants.SlipReferenceSpeedMs);
-            st.wheelSpinning = st.slip > 0.10f;
-            st.tireTemp01 = UpdateRunningTireTemp(s, st.tireTemp01, st.wheelSpinning ? st.slip : 0f, dt);
+            st.wheelSpinning = st.slip > OptimalSlip(s) + PhysicsConstants.SpinCountMargin;
+            // O que o pneu esfrega no chão vira calor: força no contato × velocidade de escorregamento.
+            float slipPowerKw = slipContactForceN * Mathf.Max(0f, newWheelSpeed - newSpeed) / 1000f;
+            st.tireTemp01 = UpdateRunningTireTemp(s, st.tireTemp01, slipPowerKw, dt);
 
             float newDistance = st.distanceM + (speed + newSpeed) * 0.5f * dt;
             float newTime = st.time + dt;
@@ -369,15 +373,21 @@ namespace RachaBrasil.Physics
         }
 
         /// <summary>
-        /// Fração do atrito máximo com o pneu escorregando: até <see cref="PhysicsConstants.TireOptimalSlip"/>
-        /// ele dá tudo; daí até <see cref="PhysicsConstants.SlipSaturation"/> cai até o cinético
-        /// (1 − perda por patinação do pneu).
+        /// Fração do atrito máximo com o pneu escorregando (curva de pneu): até o escorregamento do pico
+        /// (<see cref="OptimalSlip"/>) ele dá tudo; passando, cai em exponencial até o cinético, 1 − perda por
+        /// patinação. A queda é rápida: o pneu que solta de vez dá o atrito cinético, não o de pico.
         /// </summary>
         public static float SpinGripFactor(VehicleSpec s, float slipRatio)
         {
-            float over = (slipRatio - PhysicsConstants.TireOptimalSlip) /
-                         (PhysicsConstants.SlipSaturation - PhysicsConstants.TireOptimalSlip);
-            return 1f - s.spinLoss * Mathf.Clamp01(over);
+            float over = slipRatio - OptimalSlip(s);
+            if (over <= 0f) return 1f;
+            return 1f - s.spinLoss * (1f - Mathf.Exp(-over / PhysicsConstants.SlipFalloff));
+        }
+
+        /// <summary>Escorregamento do pico de atrito do pneu do carro.</summary>
+        public static float OptimalSlip(VehicleSpec s)
+        {
+            return s.tireOptimalSlip > 0f ? s.tireOptimalSlip : PhysicsConstants.TireOptimalSlip;
         }
 
         private static void StepStaged(VehicleSpec s, RunState st, DriverInput input, float throttle, float dt)
@@ -625,7 +635,8 @@ namespace RachaBrasil.Physics
         /// Procura o giro de largada que dá o menor tempo nos primeiros 60 m (largada + recuperação):
         /// baixo demais o motor "morre" (e a turbina não enche); alto demais só patina.
         /// </summary>
-        public static float FindBestLaunchRpm(VehicleSpec s, DriverProfile driver, float tireTemp01 = -1f)
+        /// <param name="stepRpm">De quanto em quanto giro a procura testa (250 rpm no acerto completo).</param>
+        public static float FindBestLaunchRpm(VehicleSpec s, DriverProfile driver, float tireTemp01 = -1f, float stepRpm = 250f)
         {
             if (driver == null) driver = DriverProfile.Ideal();
 
@@ -638,7 +649,7 @@ namespace RachaBrasil.Physics
             RunOptions options = RunOptions.Prediction();
             options.tireTemp01 = tireTemp01;
 
-            for (float rpm = min; rpm <= max; rpm += 250f)
+            for (float rpm = min; rpm <= max; rpm += stepRpm)
             {
                 if (s.hasTwoStep) s.twoStepRpm = rpm;
                 RunState st = CreateRunState(s, RaceDistance.M201, options);
@@ -681,14 +692,20 @@ namespace RachaBrasil.Physics
         /// Igual, e também escolhe a rampa da pressão de largada: rápida em pista boa, lenta (ou
         /// segurando a 1ª inteira) em pista lisa, onde encher a turbina cedo só faz patinar.
         /// </summary>
+        /// <param name="quick">
+        /// Procura grossa, umas quatro vezes mais barata (para o carro do adversário, que depois é levado ao tempo
+        /// da etapa): metade dos degraus de pressão e de giro, as outras rampas só em volta da melhor pressão e o
+        /// refino do giro só em volta do achado. Pode ficar alguns centésimos atrás da procura completa.
+        /// </param>
         public static float FindBestLaunchBoost(VehicleSpec s, DriverProfile driver, RaceDistance distance, float tireTemp01,
-            out float bestRpm, out float bestRampSec)
+            out float bestRpm, out float bestRampSec, bool quick = false)
         {
             if (driver == null) driver = DriverProfile.Ideal();
             bestRampSec = s.launchBoostRampSec;
+            float rpmStep = quick ? 500f : 250f;
             if (!s.hasTurbo || !s.hasLaunchBoost || !s.hasTwoStep)
             {
-                bestRpm = FindBestLaunchRpm(s, driver, tireTemp01);
+                bestRpm = FindBestLaunchRpm(s, driver, tireTemp01, rpmStep);
                 return s.launchBoostBar;
             }
 
@@ -699,12 +716,15 @@ namespace RachaBrasil.Physics
             float top = s.targetBoostBar;
             float low = TuningRules.LaunchBoostMinBar;
             // Passo de 0,1 bar (mais largo em pressão muito alta), até quase a turbina vazia.
-            float step = Mathf.Max(0.1f, Mathf.Round((top - low) / 20f / 0.05f) * 0.05f);
+            float step = quick
+                ? Mathf.Max(0.2f, Mathf.Round((top - low) / 8f / 0.05f) * 0.05f)
+                : Mathf.Max(0.1f, Mathf.Round((top - low) / 20f / 0.05f) * 0.05f);
             int count = Mathf.CeilToInt((top - low) / step - 0.001f);
             var boosts = new float[count + 1];
             var rpms = new float[count + 1];
             float bestBoost = top;
             float bestTime = float.MaxValue;
+            int bestIndex = 0;
             bestRpm = tunedRpm;
             bestRampSec = TuningRules.LaunchBoostRampDefaultSec;
 
@@ -715,22 +735,27 @@ namespace RachaBrasil.Physics
                 // i = 0: pressão cheia; i = count: a mínima.
                 float boost = i == 0 ? top : i == count ? low : Mathf.Round((top - i * step) / 0.05f) * 0.05f;
                 boosts[i] = s.launchBoostBar = Mathf.Clamp(boost, low, top);
-                rpms[i] = FindBestLaunchRpm(s, driver, tireTemp01);
+                rpms[i] = FindBestLaunchRpm(s, driver, tireTemp01, rpmStep);
                 float time = SafeLaunchRunTime(s, driver, distance, tireTemp01, rpms[i]);
                 if (time < bestTime - 0.002f)
                 {
                     bestTime = time;
                     bestBoost = boosts[i];
                     bestRpm = rpms[i];
+                    bestIndex = i;
                 }
             }
+
+            // Na procura grossa as outras rampas só entram na melhor pressão e nas duas vizinhas.
+            int rampFrom = quick ? Mathf.Max(1, bestIndex - 1) : 1;
+            int rampTo = quick ? Mathf.Min(count, bestIndex + 1) : count;
 
             // 2) As outras rampas, com o giro já achado para cada pressão (com pressão cheia a rampa
             //    não faz nada, então começa da segunda).
             for (int r = 0; r < LaunchRampCandidatesSec.Length; r++)
             {
                 s.launchBoostRampSec = LaunchRampCandidatesSec[r];
-                for (int i = 1; i <= count; i++)
+                for (int i = rampFrom; i <= rampTo; i++)
                 {
                     s.launchBoostBar = boosts[i];
                     float time = SafeLaunchRunTime(s, driver, distance, tireTemp01, rpms[i]);
@@ -748,7 +773,16 @@ namespace RachaBrasil.Physics
             s.launchBoostBar = bestBoost;
             s.launchBoostRampSec = bestRampSec;
             float minRpm = Mathf.Max(s.idleRpm + 600f, 1500f);
-            for (float rpm = minRpm; rpm <= s.revLimitRpm - 200f; rpm += 250f)
+            float maxRpm = s.revLimitRpm - 200f;
+            if (quick)
+            {
+                // Só em volta do giro achado (a procura grossa andou de 500 em 500).
+                float around = bestRpm;
+                minRpm = Mathf.Max(minRpm, around - 250f);
+                maxRpm = Mathf.Min(maxRpm, around + 250f);
+            }
+
+            for (float rpm = minRpm; rpm <= maxRpm; rpm += 250f)
             {
                 float time = SafeLaunchRunTime(s, driver, distance, tireTemp01, rpm);
                 if (time < bestTime - 0.001f)

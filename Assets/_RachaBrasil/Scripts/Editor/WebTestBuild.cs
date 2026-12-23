@@ -53,7 +53,8 @@ namespace RachaBrasil.EditorTools
                     locationPathName = output,
                     target = BuildTarget.WebGL,
                     targetGroup = BuildTargetGroup.WebGL,
-                    options = BuildOptions.None
+                    options = BuildOptions.None,
+                    extraScriptingDefines = TestBuildSupport.TestDefines
                 };
 
                 BuildSummary summary = BuildPipeline.BuildPlayer(options).summary;

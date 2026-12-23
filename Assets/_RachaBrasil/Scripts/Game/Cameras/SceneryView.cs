@@ -148,7 +148,7 @@ namespace RachaBrasil.Game
 
             plan = TrackScenery.Build(track, context);
             string key = plan.themeId + "|" + context.raceDistanceM + "|" + context.shutdownEndM + "|" + context.roadStartM +
-                         "|" + context.roadEndM;
+                         "|" + context.roadEndM + "|" + plan.night;
             // Texturas criadas em jogo podem ser descarregadas (troca de cena): aí desenha de novo.
             if (assets == null || assets.key != key || assets.sky == null || assets.water == null)
             {

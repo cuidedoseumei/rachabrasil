@@ -43,6 +43,14 @@ namespace RachaBrasil.Game
         [Range(0f, 1f)] public float opponentEngineVolume = 0.55f;
         [Range(0f, 1f)] public float limiterPopsVolume = 0.55f;
         [Range(0f, 1f)] public float turboVolume = 0.28f;
+        [Tooltip("Sopro do nitro entrando pela admissão, por baixo do motor (ver NitroSoundModel).")]
+        [Range(0f, 1f)] public float nitroFlowVolume = 0.30f;
+        [Tooltip("Estalo dos solenoides ao abrir e fechar o nitro.")]
+        [Range(0f, 1f)] public float nitroSolenoidVolume = 0.55f;
+        [Tooltip("Purga do nitro no alinhamento (a nuvem branca).")]
+        [Range(0f, 1f)] public float nitroPurgeVolume = 0.65f;
+        [Tooltip("Rapidez com que o sopro do nitro entra e corta (por segundo): alto = seco, sem estalo.")]
+        public float nitroCutPerSec = 25f;
         [Tooltip("Rapidez com que o timbre passa de pé fora para pé embaixo (por segundo).")]
         public float loadFollowPerSec = 14f;
 
@@ -103,6 +111,9 @@ namespace RachaBrasil.Game
             public AudioSource pops;
             public AudioSource turbo;
             public AudioSource tire;
+            /// <summary>Sopro do nitro aberto (os dois carros: o nitro do adversário também se ouve).</summary>
+            public AudioSource nitro;
+            public float nitroLevel;
             public int cylinders;
             /// <summary>Carro com laços gerados (ou null: som sintetizado pelos cilindros).</summary>
             public string carId;
@@ -155,6 +166,10 @@ namespace RachaBrasil.Game
         private float gaspAt = -1f;
         private int warmIndex;
 
+        // Nitro de cada pista: aberto no quadro anterior (para o estalo ao abrir e fechar) e a purga.
+        private readonly bool[] nitroOpen = new bool[2];
+        private readonly bool[] nitroPurged = new bool[2];
+
         private GameObject host;
         private AudioSource menuAmbience;
         private AudioSource trackAmbience;
@@ -188,6 +203,10 @@ namespace RachaBrasil.Game
         private float dynoIdleRpm;
         private float dynoRevLimitRpm;
         private bool dynoHasTurbo;
+        private float dynoNitroCv;
+        private float dynoNaReferenceCv = 100f;
+        private float dynoNitro01;
+        private bool dynoNitroOpen;
 
         // =====================================================================
         //  MONTAGEM
@@ -412,6 +431,12 @@ namespace RachaBrasil.Game
             stingAt = -1f;
             gaspAt = -1f;
             for (int i = 0; i < wrecks.Length; i++) ResetWreck(wrecks[i]);
+            for (int i = 0; i < nitroOpen.Length; i++)
+            {
+                nitroOpen[i] = false;
+                nitroPurged[i] = false;
+            }
+
             dynoActive = false;
             dynoLevel = 0f;
             for (int i = 0; i < voices.Length; i++)
@@ -595,6 +620,9 @@ namespace RachaBrasil.Game
                 float ahead = lane.TrackPositionM - player.TrackPositionM;
                 float gain = i == 0 ? 1f : opponentEngineVolume * EngineSoundModel.DistanceGain(ahead);
                 UpdateVoice(voices[i], lane, gain * raceLevel * SfxGain, i == 0 ? 0f : OpponentPan(ahead), deltaTime);
+                if (!paused)
+                    UpdateNitro(i, lane, (i == 0 ? 1f : opponentEventVolume * EngineSoundModel.DistanceGain(ahead)) * raceLevel,
+                        i == 0 ? 0f : OpponentPan(ahead), deltaTime);
                 float wreckGain = i == 0 ? 1f : Mathf.Min(1f, 1.6f * opponentEngineVolume * EngineSoundModel.DistanceGain(ahead));
                 UpdateWreck(wrecks[i], lane, wreckGain * raceLevel * SfxGain, i == 0 ? 0f : OpponentPan(ahead),
                     paused ? 0f : deltaTime);
@@ -804,6 +832,9 @@ namespace RachaBrasil.Game
             dynoIdleRpm = spec.idleRpm;
             dynoRevLimitRpm = spec.revLimitRpm;
             dynoHasTurbo = spec.hasTurbo;
+            dynoNitroCv = spec.nitroCv;
+            dynoNaReferenceCv = spec.naReferencePowerCv;
+            dynoNitroOpen = false;
             SetDyno(spec.idleRpm, 0f, 0f, false);
         }
 
@@ -814,12 +845,14 @@ namespace RachaBrasil.Game
         }
 
         /// <summary>O estado do motor no rolo neste quadro.</summary>
-        public void SetDyno(float rpm, float throttle, float boostBar, bool onLimiter)
+        /// <param name="nitro01">Nitro aberto: 0 = fechado, 1 = a dose cheia do acerto do carro.</param>
+        public void SetDyno(float rpm, float throttle, float boostBar, bool onLimiter, float nitro01 = 0f)
         {
             dynoRpm = rpm;
             dynoThrottle = throttle;
             dynoBoostBar = boostBar;
             dynoOnLimiter = onLimiter;
+            dynoNitro01 = Mathf.Clamp01(nitro01);
         }
 
         /// <summary>Desliga o motor do dinamômetro (some num instante, sem estalo).</summary>
@@ -846,9 +879,14 @@ namespace RachaBrasil.Game
 
             dynoSounding = true;
             clipBudget = 1;
+            float nitroCv = dynoNitro01 * dynoNitroCv;
             EngineMix mix = EngineSoundModel.Evaluate(dynoRpm, dynoIdleRpm, dynoRevLimitRpm, dynoThrottle, dynoOnLimiter, false,
-                dynoHasTurbo, dynoBoostBar, false);
+                dynoHasTurbo, dynoBoostBar, false, nitroCv, dynoNaReferenceCv);
             ApplyVoice(voice, mix, 0f, dynoLevel * SfxGain, 0f, deltaTime);
+
+            bool open = nitroCv > 0f && dynoActive;
+            if (open != dynoNitroOpen) Play(open ? Sfx.NitroOn : Sfx.NitroOff, nitroSolenoidVolume * dynoLevel);
+            dynoNitroOpen = open;
         }
 
         // =====================================================================
@@ -868,6 +906,7 @@ namespace RachaBrasil.Game
 
             voice.pops = NewSource(true);
             voice.tire = NewSource(true);
+            voice.nitro = NewSource(true);
             return voice;
         }
 
@@ -882,6 +921,8 @@ namespace RachaBrasil.Game
 
             voice.pops.Stop();
             voice.tire.Stop();
+            voice.nitro.Stop();
+            voice.nitroLevel = 0f;
             if (voice.turbo != null) voice.turbo.Stop();
         }
 
@@ -903,7 +944,7 @@ namespace RachaBrasil.Game
             float throttle = burnout ? lane.burnoutThrottle : state.throttle;
             EngineMix mix = EngineSoundModel.Evaluate(lane.Rpm, lane.spec.idleRpm, lane.spec.revLimitRpm, throttle,
                 !burnout && state.onLimiter, !burnout && state.twoStepActive, lane.spec.hasTurbo, lane.BoostBar,
-                !burnout && state.broken);
+                !burnout && state.broken, burnout ? 0f : state.nitroCv, lane.spec.naReferencePowerCv);
             ApplyVoice(voice, mix, lane.Smoke, gain, pan, deltaTime);
         }
 
@@ -961,6 +1002,30 @@ namespace RachaBrasil.Game
 
             if (voice.turbo != null)
                 SetLoop(voice.turbo, SoundLoop.TurboWhistle, mix.turboVolume * turboVolume * gain, mix.turboPitch);
+
+            // Nitro: entra e corta em poucos milissegundos (seco, mas sem estalo).
+            voice.nitroLevel = Mathf.MoveTowards(voice.nitroLevel, mix.nitroVolume, nitroCutPerSec * deltaTime);
+            SetLoop(voice.nitro, SoundLoop.NitroFlow, voice.nitroLevel * nitroFlowVolume * gain, 1f);
+            voice.nitro.panStereo = pan;
+        }
+
+        /// <summary>
+        /// Os momentos do nitro de uma pista: a purga no alinhamento (<see cref="NitroSoundModel.PurgeDue"/>)
+        /// e o estalo dos solenoides quando ele abre e fecha na puxada.
+        /// </summary>
+        private void UpdateNitro(int index, RaceLane lane, float gain, float pan, float deltaTime)
+        {
+            bool hasNitro = lane.spec != null && lane.spec.nitroCv > 0f;
+            if (lane.stage == LaneStage.Burnout) nitroPurged[index] = false;
+            if (NitroSoundModel.PurgeDue(hasNitro, lane.stage, lane.launched, nitroPurged[index]))
+            {
+                nitroPurged[index] = true;
+                Play(Sfx.NitroPurge, nitroPurgeVolume * gain, pan);
+            }
+
+            bool open = lane.state != null && lane.state.nitroCv > 0f && lane.stage != LaneStage.Burnout;
+            if (open != nitroOpen[index]) Play(open ? Sfx.NitroOn : Sfx.NitroOff, nitroSolenoidVolume * gain, pan);
+            nitroOpen[index] = open;
         }
 
         /// <summary>

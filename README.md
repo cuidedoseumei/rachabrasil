@@ -69,7 +69,7 @@ inicial em memória.
 
 | Modo | O que é |
 |------|---------|
-| **Carreira** | Na primeira vez, antes de escolher o apelido, abre o **tutorial**: uma corrida guiada (Fusqueta contra um novato no Velopark, 201 m, sem gastar nada) que para em cada fase para explicar burnout, alinhamento, largada no verde e troca de marcha, com as teclas e os símbolos da etapa acesos. Pode ser pulado a qualquer momento e revisto em **Opções › VER O TUTORIAL**. Começa com R$ 14.000: compre um nacional antigo, corra, ganhe prêmio, conserte o que gastou e suba seis degraus até os importados. Tudo custa e tudo gasta. Em **EVENTOS ESPECIAIS** ficam o Apocalipse e a Meia Milha, com inscrição e prêmio que acompanham o degrau (não liberam degrau, valem dinheiro). |
+| **Carreira** | Na primeira vez, antes de escolher o apelido, abre o **tutorial**: uma corrida guiada (Fusqueta contra um novato no Velopark, 201 m, sem gastar nada) que para em cada fase para explicar burnout, alinhamento, largada no verde e troca de marcha, com as teclas e os símbolos da etapa acesos. Pode ser pulado a qualquer momento e revisto em **Opções › VER O TUTORIAL**. Começa com R$ 14.000: compre um nacional antigo, corra, ganhe prêmio, conserte o que gastou e suba seis degraus até os importados. Tudo custa e tudo gasta. Em **EVENTOS ESPECIAIS** ficam o Apocalipse e a Meia Milha, com inscrição e prêmio que acompanham o degrau (não liberam degrau, valem dinheiro). No **TREINO LIVRE** o carro da garagem corre sozinho na pista e na distância que você escolher (201, 402 ou 804 m no Aeroporto), sem inscrição, sem combustível e sem desgaste: é para testar o acerto antes de pagar uma etapa. |
 | **Corrida Rápida** | Qualquer carro, pista, distância e adversário, com seis preparações prontas ou a oficina livre. Nada custa, nada gasta. O botão **APOCALIPSE** abre o torneio: mata-mata de 16 pilotos em pista tratada, com todo tipo de tração, tomada de tempo, chave pela classificação (1º × 16º...) e baterias até o campeão. Do começo ao fim não há conserto nem troca de peças, só acerto. O botão **MEIA MILHA** abre o evento de velocidade: 804 m no Aeroporto Abandonado, sem mata-mata, três passadas sozinho valendo a maior velocidade na chegada, com classificação por tração (dianteira, traseira e 4x4) e geral. Para só treinar a meia milha, escolha o Aeroporto Abandonado e aperte o botão da distância até **804 m** (vale também na pista de referência da oficina e no dinamômetro). |
 | **Dinamômetro** | Oficina livre + curva de potência (cv) e torque (kgfm). Dá para fixar uma curva e comparar depois de mexer no carro. |
 | **Multiplayer** | Desafios contra fantasmas e ranking, rodando num serviço local de exemplo atrás de `INetworkRaceService`. O tempo real tem o contrato pronto e responde "sem conexão". |
@@ -89,6 +89,7 @@ O que conferir no editor:
   (às vezes parado, com uma peça quebrada). A primeira vaga é sempre um carro de cima que cabe no
   dinheiro inicial. Na oficina, o conserto devolve o tempo "consertado" do anúncio; depois, a preparação
   é a mesma de qualquer carro. A loja troca os carros a cada 3 corridas (`Core/Career/UsedCarLot.cs`).
+- Concessionária › DINHEIRO: loja de dinheiro do jogo por dinheiro de verdade (R$ 10,00 = R$ 100.000 do jogo, até R$ 100,00 = R$ 1.000.000; `MoneyStore`). Quem cobra entra por `IPaymentProvider`: nos builds de teste a compra é de mentira e não cobra; no Android de loja cobra o Google Play (`GooglePlayPaymentProvider`, Unity IAP 5: só compila com o pacote `com.unity.purchasing` instalado, que ainda não está no `manifest.json`; os produtos consumíveis `dinheiro_100k`, `dinheiro_250k`, `dinheiro_500k` e `dinheiro_1m` precisam existir no Play Console); no computador cobra o Steam (`SteamPaymentProvider`, Steam Inventory Service: só compila com o Steamworks.NET instalado, também fora do `manifest.json`; os itens consumíveis 1001 a 1004 precisam existir no Steamworks com preço); nos outros builds a aba mostra os pacotes sem vender. Cada compra fica gravada no save (`SaveData.purchases`) e o mesmo pagamento nunca rende duas vezes.
 - Oficina: cada peça mostra a diferença de cv, kgfm, tempo e risco **antes** da compra; montar turbina
   grande em motor 1.0 ou subir a pressão com miolo original faz aparecerem os avisos e o risco.
 - Dinamômetro: "Fixar como referência", trocar uma peça e ver as duas curvas.
@@ -206,6 +207,24 @@ Regras para as versões não se misturarem:
   scripts de build. Mac entra do mesmo jeito: mais um script de build, sem mexer no jogo.
 - Gere os builds de todas as plataformas do mesmo commit, e confira o carimbo no menu.
 - O save é de cada aparelho (pasta de dados do jogo); PC e celular não compartilham progresso.
+
+### Builds de loja (Steam e Google Play)
+
+`Assets/_RachaBrasil/Scripts/Editor/StoreBuild.cs`, menus **Racha Brasil › Build de Loja Windows (Steam)** e
+**Build de Loja Android (Google Play)**. Só estes vão para as lojas; build de teste nunca.
+
+- Não levam o símbolo `RB_TEST_BUILD` (que os scripts de build de teste põem): sem ele a compra de mentira
+  não existe no jogo e o save é lacrado com a chave de loja (save de build de teste não abre no jogo de loja).
+- IL2CPP também no Windows (módulo "Windows Build Support (IL2CPP)", gerado num Windows): o código fica
+  bem mais difícil de ler e alterar do que no Mono.
+- A versão é a de Player › Version; o script recusa versão vazia ou começando com "teste".
+- Android sai em `.aab`. Antes: preencher `StoreBuild.AndroidPackageName`, colar a chave de licenciamento do
+  Play Console em `GooglePlayPaymentProvider.LicenseKey` (sem ela a loja de dinheiro não abre) e pôr a chave de
+  lançamento nas variáveis de ambiente `RB_KEYSTORE`, `RB_KEYSTORE_PASS`, `RB_KEY_ALIAS` e `RB_KEY_PASS`
+  (a chave e as senhas ficam fora do Git).
+- Segurança do dinheiro (save lacrado em `SaveSeal`, recibo do Google em `GooglePlayReceipt`, saldo embaralhado
+  na memória em `PlayerProfile.money`): barra edição de arquivo, apps de fraude e editor de memória comuns.
+  Sem servidor não barra quem desmonta o jogo nem quem restaura uma cópia antiga do próprio save.
 
 ### Android
 

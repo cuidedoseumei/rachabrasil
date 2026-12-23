@@ -69,6 +69,7 @@ namespace RachaBrasil.EditorTools
             try
             {
                 PlayerSettings.productName = TestBuildSupport.ProductName;
+                AppIconSetup.Apply();
                 PlayerSettings.SetApplicationIdentifier(android, PackageName);
                 PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
                 PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
@@ -95,7 +96,8 @@ namespace RachaBrasil.EditorTools
                     locationPathName = Path.Combine(output, ApkName),
                     target = BuildTarget.Android,
                     targetGroup = BuildTargetGroup.Android,
-                    options = BuildOptions.None
+                    options = BuildOptions.None,
+                    extraScriptingDefines = TestBuildSupport.TestDefines
                 };
 
                 BuildSummary summary = BuildPipeline.BuildPlayer(options).summary;

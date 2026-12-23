@@ -12,7 +12,7 @@ namespace RachaBrasil.Physics
 
         /// <summary>
         /// O preparador acerta os mapas de injeção e ignição por rotação para as peças montadas: em cada
-        /// giro do eixo o motor rende pelo menos <see cref="EcuMap.PreparerMapPerformance"/> do mapa
+        /// giro do eixo o motor rende pelo menos <see cref="EcuMap.PreparerPerformance"/> do mapa
         /// acertado, e entre os mapas que rendem isso ele fica com o que deixa mais folga até a detonação
         /// (um pouco mais rico e mais atrasado que o limite). Zera as compensações por pressão, que o mapa
         /// já cobre; 2-step, compensações por tempo, pressão por marcha, shift light, corte e pressão
@@ -30,13 +30,15 @@ namespace RachaBrasil.Physics
             // Dinamômetro (nível do mar, 20 °C), como o mapa padrão.
             VehicleSpec s = BuildSpec(build, null);
             if (!s.ecuActive) return false;
+            // Novato ou experiente: a marca fica no próprio mapa (PreparerTuner põe antes de acertar).
+            float performance = EcuMap.PreparerPerformance(ecu.preparerExperienced);
 
             for (int i = 0; i < EcuMap.RpmPoints; i++)
             {
                 float rpm = s.ecuRpmAxis[i];
                 float boost = SteadyBoostBar(s, rpm, 1f);
                 float fuel, ignition;
-                PreparerMapPoint(s, rpm, boost, out fuel, out ignition);
+                PreparerMapPoint(s, rpm, boost, performance, out fuel, out ignition);
                 float baseFuel = ecu.HasBaseMap ? ecu.baseFuelByRpmPct[i] : 0f;
                 float baseIgnition = ecu.HasBaseMap ? ecu.baseIgnitionByRpmDeg[i] : 0f;
                 ecu.fuelByRpmPct[i] = Mathf.Clamp(fuel - baseFuel, EcuMap.FuelPctMin, EcuMap.FuelPctMax);
@@ -82,11 +84,11 @@ namespace RachaBrasil.Physics
         }
 
         /// <summary>Um ponto do mapa do preparador (valores absolutos, sem o mapa base).</summary>
-        private static void PreparerMapPoint(VehicleSpec s, float rpm, float boostBar, out float fuelPct, out float ignitionDeg)
+        private static void PreparerMapPoint(VehicleSpec s, float rpm, float boostBar, float performance, out float fuelPct, out float ignitionDeg)
         {
             float bestFuel, bestIgnition;
             float best = BestEcuTorqueKgfm(s, rpm, boostBar, out bestFuel, out bestIgnition);
-            float target = best * EcuMap.PreparerMapPerformance;
+            float target = best * performance;
 
             float[] savedFuel = s.ecuFuelByRpmPct;
             float[] savedIgnition = s.ecuIgnitionByRpmDeg;

@@ -77,6 +77,31 @@ namespace RachaBrasil.Game
             return c;
         }
 
+        /// <summary>
+        /// Feixe de luz descendo da lâmpada até o chão (o ar da noite pega a luz). Estreito em cima e
+        /// largo embaixo; some antes do chão. Pivô em cima, no meio.
+        /// </summary>
+        public static PixelCanvas DrawLightCone(int topWidthPx, int bottomWidthPx, int heightPx, Color32 color, float strength)
+        {
+            var c = new PixelCanvas(bottomWidthPx, heightPx);
+            for (int y = 0; y < heightPx; y++)
+            {
+                float t = 1f - (y + 0.5f) / heightPx; // 0 em cima (lâmpada), 1 embaixo
+                float half = (topWidthPx + (bottomWidthPx - topWidthPx) * t) * 0.5f;
+                float fade = (1f - t * 0.85f);
+                for (int x = 0; x < bottomWidthPx; x++)
+                {
+                    float d = Mathf.Abs(x + 0.5f - bottomWidthPx * 0.5f) / half;
+                    if (d >= 1f) continue;
+                    float a = fade * (1f - d * d) * strength;
+                    a = Mathf.Floor(a * 8f) / 8f;
+                    c.Pixels[y * bottomWidthPx + x] = new Color32(color.r, color.g, color.b, (byte)Mathf.Clamp(a * 255f, 0f, 255f));
+                }
+            }
+
+            return c;
+        }
+
         // ================================================================ postes
 
         /// <summary>Poste de iluminação de autódromo (refletores no alto). Pivô embaixo no meio.</summary>
@@ -855,10 +880,10 @@ namespace RachaBrasil.Game
         }
 
         /// <summary>Torre de iluminação com gerador (de aluguel). Pivô embaixo no meio.</summary>
-        public static PixelCanvas DrawLightTower(Color32 paint, Color32 lamp)
+        public static PixelCanvas DrawLightTower(Color32 paint, Color32 lamp, float heightM = 7.4f)
         {
             int w = SceneryArt.Px(2.4f);
-            int h = SceneryArt.Px(7.4f);
+            int h = SceneryArt.Px(heightM);
             var c = new PixelCanvas(w, h);
             int cx = w / 2;
             // Carreta do gerador.

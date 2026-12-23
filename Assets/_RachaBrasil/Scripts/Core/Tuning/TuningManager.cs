@@ -27,8 +27,8 @@ namespace RachaBrasil.Tuning
     /// <summary>Orçamento do acerto do preparador: preço, o porquê do preço e o carro antes e depois.</summary>
     public sealed class PreparerQuote
     {
-        /// <summary>Com ou sem garantia (até 1% ou até 5% de quebra por puxada).</summary>
-        public PreparerWarranty warranty;
+        /// <summary>Preparador novato (mapa com 96%) ou experiente (98%, 50% mais caro).</summary>
+        public PreparerLevel level;
         /// <summary>Preço (0 no modo livre).</summary>
         public int price;
         /// <summary>Preço na carreira (mostrado também no modo livre, para referência).</summary>
@@ -57,14 +57,14 @@ namespace RachaBrasil.Tuning
         /// <summary>O orçamento de quando o preparador começou.</summary>
         public readonly PreparerQuote quote;
 
-        /// <summary>Com ou sem garantia.</summary>
-        public PreparerWarranty Warranty
+        /// <summary>Novato ou experiente.</summary>
+        public PreparerLevel Level
         {
-            get { return quote.warranty; }
+            get { return quote.level; }
         }
 
         /// <summary>
-        /// Chance de quebrar motor ou câmbio por puxada com o acerto dele (só no fim): o que a garantia
+        /// Chance de quebrar motor ou câmbio por puxada com o acerto dele (só no fim): o que o preparador
         /// limita. Sem o risco próprio do combustível e sem o desgaste das peças.
         /// </summary>
         public float TuneRisk { get; private set; }
@@ -99,7 +99,7 @@ namespace RachaBrasil.Tuning
             this.quote = quote;
             this.changeAt = changeAt;
             work = build.Clone();
-            steps = PreparerTuner.Steps(work, track, distance, quote.warranty).GetEnumerator();
+            steps = PreparerTuner.Steps(work, track, distance, quote.level).GetEnumerator();
             Stage = PreparerTuner.StageMap;
         }
 
@@ -118,7 +118,8 @@ namespace RachaBrasil.Tuning
             TuneRisk = TuneSafety.TuneRisk(Comparison.after.predictedRun.state);
             Changes = PreparerTuner.Describe(owner.Build, work);
             CareerPrice = Mathf.Min(quote.careerPrice,
-                EconomyRules.PreparerTunePrice(Comparison.after.dyno.peakPowerCv, quote.complexityFactor));
+                EconomyRules.PreparerTunePrice(Comparison.after.dyno.peakPowerCv, quote.complexityFactor,
+                    quote.level == PreparerLevel.Experiente));
             Price = quote.price > 0 ? CareerPrice : 0;
             Stage = PreparerTuner.StageDone;
             Progress = 1f;
@@ -187,11 +188,13 @@ namespace RachaBrasil.Tuning
     /// Com um <see cref="PlayerProfile"/> a oficina cobra, guarda a peça desmontada e exige dinheiro
     /// (Carreira). Sem perfil é o modo livre da Corrida Rápida e do Dinamômetro: tudo de graça.
     /// </summary>
-    public sealed class TuningManager
+    public sealed partial class TuningManager
     {
         private readonly GameDatabase database;
         private readonly PlayerProfile profile;
         private PerformanceSummary cached;
+        /// <summary>O carro de agora com a largada acertada para a pista de referência (base das prévias).</summary>
+        private PerformanceSummary launchTunedBefore;
         private bool issuesMerged;
         private List<BuildWarning> autoTuneIssues = new List<BuildWarning>();
         private int changeCount;
@@ -320,6 +323,7 @@ namespace RachaBrasil.Tuning
         private void Invalidate()
         {
             cached = null;
+            launchTunedBefore = null;
             changeCount++;
             Action handler = Changed;
             if (handler != null) handler();
@@ -355,6 +359,8 @@ namespace RachaBrasil.Tuning
             var parts = new List<PartData>();
             for (int i = 0; i < catalog.Count; i++)
             {
+                // Carburadores e conversão para injeção: só no carro carburado de fábrica.
+                if (!InductionRules.OfferedFor(catalog[i], Build.car)) continue;
                 parts.Add(catalog[i]);
                 for (int j = 0; j < specials.Count; j++)
                     if (specials[j].IsSizedTire && specials[j].BasePart == catalog[i]) parts.Add(specials[j]);
@@ -436,7 +442,27 @@ namespace RachaBrasil.Tuning
             copy.Install(part);
             CarPhysicsCalculator.RefreshDefaultEcuMap(copy, injectionInstalled);
             TuneLaunchIfNew(copy, hadTwoStep, hadLaunchBoost, hadSlipper);
-            return new BuildComparison { before = Summary, after = Evaluate(copy) };
+            return Compare(copy);
+        }
+
+        /// <summary>
+        /// Compara o carro de agora com a cópia modificada. Com pista de referência, os dois lados são medidos
+        /// com a largada acertada para ela (giro, pressão de largada, embreagem, calibragem): com a largada da
+        /// peça antiga, a peça que dá mais força só patinaria e pareceria mais lenta. Ponto, pressão e mapa
+        /// ficam como o jogador deixou.
+        /// </summary>
+        private BuildComparison Compare(CarBuild copy)
+        {
+            if (referenceTrack == null) return new BuildComparison { before = Summary, after = Evaluate(copy) };
+            if (launchTunedBefore == null)
+            {
+                CarBuild now = Build.Clone();
+                BuildPresets.TuneLaunch(now, referenceTrack, referenceDistance);
+                launchTunedBefore = Evaluate(now);
+            }
+
+            BuildPresets.TuneLaunch(copy, referenceTrack, referenceDistance);
+            return new BuildComparison { before = launchTunedBefore, after = Evaluate(copy) };
         }
 
         // ------------------------------------------------------------ montagem
@@ -454,9 +480,15 @@ namespace RachaBrasil.Tuning
         /// </summary>
         public bool CanFit(PartData part, out string reason)
         {
-            if (!Build.CanInstall(part, out reason)) return false;
-            if (part == Build.GetPart(part.slot)) return true;
-            List<AssemblyIssue> added = EngineAssembly.With(Build, part).NewProblems(EngineAssembly.Of(Build));
+            return Fits(Build, part, out reason);
+        }
+
+        /// <summary><see cref="CanFit"/> num carro qualquer (a cópia em que o kit é simulado).</summary>
+        private static bool Fits(CarBuild build, PartData part, out string reason)
+        {
+            if (!build.CanInstall(part, out reason)) return false;
+            if (part == build.GetPart(part.slot)) return true;
+            List<AssemblyIssue> added = EngineAssembly.With(build, part).NewProblems(EngineAssembly.Of(build));
             if (added.Count == 0) return true;
             reason = added[0].text;
             return false;
@@ -518,7 +550,7 @@ namespace RachaBrasil.Tuning
             CarBuild copy = Build.Clone();
             copy.RemoveTurbo();
             CarPhysicsCalculator.RefreshDefaultEcuMap(copy, false);
-            return new BuildComparison { before = Summary, after = Evaluate(copy) };
+            return Compare(copy);
         }
 
         /// <summary>"E se eu trocar o combustível?"</summary>
@@ -527,7 +559,7 @@ namespace RachaBrasil.Tuning
             CarBuild copy = Build.Clone();
             copy.fuel = fuel;
             CarPhysicsCalculator.RefreshDefaultEcuMap(copy, false);
-            return new BuildComparison { before = Summary, after = Evaluate(copy) };
+            return Compare(copy);
         }
 
         /// <summary>
@@ -912,39 +944,39 @@ namespace RachaBrasil.Tuning
         private readonly PreparerQuote[] preparerQuotes = new PreparerQuote[2];
         private readonly int[] preparerQuoteAt = { -1, -1 };
 
-        /// <summary>Orçamento do acerto com garantia (ver <see cref="GetPreparerQuote"/>).</summary>
+        /// <summary>Orçamento do preparador novato (ver <see cref="GetPreparerQuote"/>).</summary>
         public PreparerQuote PreparerQuote
         {
-            get { return GetPreparerQuote(PreparerWarranty.ComGarantia); }
+            get { return GetPreparerQuote(PreparerLevel.Novato); }
         }
 
         /// <summary>
-        /// Orçamento do preparador para o carro como está, com ou sem garantia (null sem injeção
+        /// Orçamento do preparador para o carro como está, novato ou experiente (null sem injeção
         /// programável). Recalculado só quando o carro muda.
         /// </summary>
-        public PreparerQuote GetPreparerQuote(PreparerWarranty warranty)
+        public PreparerQuote GetPreparerQuote(PreparerLevel level)
         {
             if (!Limits.HasEcu) return null;
-            int i = (int)warranty;
+            int i = (int)level;
             if (preparerQuotes[i] == null || preparerQuoteAt[i] != changeCount)
             {
-                preparerQuotes[i] = MakePreparerQuote(warranty);
+                preparerQuotes[i] = MakePreparerQuote(level);
                 preparerQuoteAt[i] = changeCount;
             }
 
             return preparerQuotes[i];
         }
 
-        /// <summary>A opção (com ou sem garantia) do mapa do preparador que está no carro.</summary>
-        public PreparerWarranty CurrentPreparerWarranty
+        /// <summary>O preparador (novato ou experiente) do mapa do preparador que está no carro.</summary>
+        public PreparerLevel CurrentPreparerLevel
         {
-            get { return PreparerTuner.WarrantyOf(Build); }
+            get { return PreparerTuner.LevelOf(Build); }
         }
 
         /// <summary>O carro já está com o acerto do preparador desta opção, feito para ele como está?</summary>
-        public bool HasCurrentPreparerMapFor(PreparerWarranty warranty)
+        public bool HasCurrentPreparerMapFor(PreparerLevel level)
         {
-            return HasCurrentPreparerMap && CurrentPreparerWarranty == warranty;
+            return HasCurrentPreparerMap && CurrentPreparerLevel == level;
         }
 
         /// <summary>O mapa no carro é do preparador e foi feito para o carro como está.</summary>
@@ -963,16 +995,16 @@ namespace RachaBrasil.Tuning
         /// Chama o preparador: ele acerta uma cópia do carro aos pedaços (<see cref="PreparerJob.Step"/>)
         /// e só no fim o jogador vê o resultado e decide se paga. Null se não houver o que fazer.
         /// </summary>
-        public PreparerJob StartPreparer(PreparerWarranty warranty = PreparerWarranty.ComGarantia)
+        public PreparerJob StartPreparer(PreparerLevel level = PreparerLevel.Novato)
         {
-            PreparerQuote quote = GetPreparerQuote(warranty);
-            if (quote == null || HasCurrentPreparerMapFor(warranty)) return null;
+            PreparerQuote quote = GetPreparerQuote(level);
+            if (quote == null || HasCurrentPreparerMapFor(level)) return null;
             return new PreparerJob(this, Build, quote, changeCount, referenceTrack, referenceDistance);
         }
 
         /// <summary>
         /// Paga o preparador e passa para o carro o acerto que ele fez (<see cref="PreparerTuner"/>):
-        /// mapa com 99%, pressão, corte, largada, 2-step, shift light e, com o módulo completo, pressão por
+        /// mapa com 96% ou 98%, pressão, corte, largada, 2-step, shift light e, com o módulo completo, pressão por
         /// marcha e compensações por tempo.
         /// </summary>
         public bool HirePreparer(PreparerJob job, out string reason)
@@ -996,9 +1028,9 @@ namespace RachaBrasil.Tuning
                 return false;
             }
 
-            if (HasCurrentPreparerMapFor(job.Warranty))
+            if (HasCurrentPreparerMapFor(job.Level))
             {
-                reason = "O acerto do preparador " + PreparerTuner.Label(job.Warranty) + " já está feito para este carro.";
+                reason = "O acerto do preparador " + PreparerTuner.Label(job.Level) + " já está feito para este carro.";
                 return false;
             }
 
@@ -1006,20 +1038,20 @@ namespace RachaBrasil.Tuning
             Build.tune = job.Result.Clone();
             ApplyTune();
             // Os avisos de margem conferem o limite da opção que o jogador escolheu.
-            using (TuneSafety.UseRiskLimit(PreparerTuner.MaxRiskFor(job.Warranty), true))
+            using (TuneSafety.UseRiskLimit(PreparerTuner.MaxRisk, true))
                 ReviewAutoTune();
             return true;
         }
 
         /// <summary>Chama o preparador e paga o acerto de uma vez (sem mostrar o resultado antes).</summary>
-        public bool HirePreparer(out string reason, PreparerWarranty warranty = PreparerWarranty.ComGarantia)
+        public bool HirePreparer(out string reason, PreparerLevel level = PreparerLevel.Novato)
         {
-            PreparerJob job = StartPreparer(warranty);
+            PreparerJob job = StartPreparer(level);
             if (job == null)
             {
                 reason = PreparerQuote == null
                     ? "Precisa de injeção programável."
-                    : "O acerto do preparador " + PreparerTuner.Label(warranty) + " já está feito para este carro.";
+                    : "O acerto do preparador " + PreparerTuner.Label(level) + " já está feito para este carro.";
                 return false;
             }
 
@@ -1031,13 +1063,13 @@ namespace RachaBrasil.Tuning
         /// Orçamento rápido: a potência que entra no preço é a do mapa do preparador na maior pressão
         /// com margem de segurança (<see cref="PreparerTuner.SafeBoost"/>), sem o acerto inteiro.
         /// </summary>
-        private PreparerQuote MakePreparerQuote(PreparerWarranty warranty)
+        private PreparerQuote MakePreparerQuote(PreparerLevel level)
         {
             CarBuild copy = Build.Clone();
-            PreparerTuner.SafeBoost(copy, referenceTrack, referenceDistance, warranty);
+            PreparerTuner.SafeBoost(copy, referenceTrack, referenceDistance, level);
             var quote = new PreparerQuote
             {
-                warranty = warranty,
+                level = level,
                 tunedPowerCv = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(copy, referenceTrack)).peakPowerCv
             };
 
@@ -1080,7 +1112,8 @@ namespace RachaBrasil.Tuning
                 quote.complexity.Add(special == 1 ? "1 peça sob medida" : special + " peças sob medida");
             }
 
-            quote.careerPrice = EconomyRules.PreparerTunePrice(quote.tunedPowerCv, quote.complexityFactor);
+            quote.careerPrice = EconomyRules.PreparerTunePrice(quote.tunedPowerCv, quote.complexityFactor,
+                level == PreparerLevel.Experiente);
             quote.price = IsSandbox ? 0 : quote.careerPrice;
             return quote;
         }

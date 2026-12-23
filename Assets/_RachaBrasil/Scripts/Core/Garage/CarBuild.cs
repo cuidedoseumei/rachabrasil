@@ -194,7 +194,7 @@ namespace RachaBrasil.Garage
             }
         }
 
-        /// <summary>Tem alguma peça billet montada? (Só vale nas categorias Slick e no No Prep.)</summary>
+        /// <summary>Tem alguma peça billet montada? (Só vale na Turbo A e no No Prep.)</summary>
         public bool HasBilletPart
         {
             get
@@ -235,6 +235,27 @@ namespace RachaBrasil.Garage
             }
 
             if (part.slot == PartSlot.Pneus && !TireSizes.Fits(part, car, out reason)) return false;
+
+            // Carburador × injeção (InductionRules).
+            if (!InductionRules.OfferedFor(part, car))
+            {
+                reason = "Este carro saiu de fábrica com injeção: carburador não.";
+                return false;
+            }
+
+            if (car.carbureted && InductionRules.NeedsInjection(part) &&
+                !InductionRules.IsInjected(car, GetPart(PartSlot.Admissao)))
+            {
+                reason = "Carro carburado: monte antes a Conversão para Injeção (em Coletor e borboleta).";
+                return false;
+            }
+
+            if (car.carbureted && part.slot == PartSlot.Admissao && !InductionRules.IsInjectionIntake(part) &&
+                (InductionRules.NeedsInjection(GetPart(PartSlot.Bicos)) || InductionRules.NeedsInjection(GetPart(PartSlot.Modulo))))
+            {
+                reason = "Para voltar ao carburador, tire antes os bicos e a injeção programável.";
+                return false;
+            }
 
             DrivetrainType drivetrain = car.Drivetrain;
             if (part.slot == PartSlot.Cambio && part.isAutomatic && drivetrain != DrivetrainType.RWD)

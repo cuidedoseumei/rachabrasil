@@ -38,6 +38,7 @@ namespace RachaBrasil.Game
             public SpriteRenderer frontWheel;
             public SpriteRenderer chute;
             public SpriteRenderer flame;
+            public SpriteRenderer nitroFlame;
         }
 
         private readonly SceneryView scenery = new SceneryView();
@@ -108,7 +109,9 @@ namespace RachaBrasil.Game
                 raceDistanceM = distance,
                 shutdownEndM = shutdownEnd,
                 roadStartM = -60f,
-                roadEndM = shutdownEnd + 80f
+                roadEndM = shutdownEnd + 80f,
+                // Pista oficial segue o relógio de quem joga: à noite, com os refletores acesos.
+                officialNight = LocalClock.IsNightNow
             };
 
             // ---- cenário da pista (céu, fundo, arquibancada, chão, placas, gente)
@@ -204,6 +207,12 @@ namespace RachaBrasil.Game
             car.flame.transform.localPosition = new Vector3(-art.lengthM * 0.5f - art.rearAxle.x + 0.05f, 0.30f - art.rearAxle.y, 0f);
             car.flame.enabled = false;
 
+            Sprite nitroSprite = PlaceholderArt.Cached("nitro_flame", PlaceholderArt.DrawNitroFlame, PlaceholderArt.SidePpu,
+                new Vector2(1f, 0.5f));
+            car.nitroFlame = SceneKit.Sprite(car.pivot, "Chama do nitro", nitroSprite, order + 2);
+            car.nitroFlame.transform.localPosition = car.flame.transform.localPosition;
+            car.nitroFlame.enabled = false;
+
             Sprite chuteSprite = PlaceholderArt.Cached("chute_side", PlaceholderArt.DrawChuteSide, PlaceholderArt.SidePpu,
                 new Vector2(1f, 0.5f));
             car.chute = SceneKit.Sprite(car.root, "Paraquedas", chuteSprite, order + 1);
@@ -238,9 +247,14 @@ namespace RachaBrasil.Game
 
         private void ApplyCar(SideCar car, LaneVisual visual)
         {
+            // À noite o carro clareia quando passa embaixo de um poste ou refletor.
+            Color light = scenery.Plan != null ? scenery.Plan.CarLightAt(visual.CenterM) : carTint;
+            car.rearWheel.color = light;
+            car.frontWheel.color = light;
+            car.chute.color = light;
             // Lataria chamuscada pelo fogo.
             float scorch = 1f - 0.5f * visual.char01;
-            car.body.color = new Color(carTint.r * scorch, carTint.g * scorch, carTint.b * scorch, carTint.a);
+            car.body.color = new Color(light.r * scorch, light.g * scorch, light.b * scorch, light.a);
 
             CarSideArt art = visual.sideArt;
             float jitter = visual.shake01 > 0.02f ? Random.Range(-0.012f, 0.012f) * visual.shake01 : 0f;
@@ -263,6 +277,16 @@ namespace RachaBrasil.Game
             {
                 float size = 0.6f + visual.flame01 * 0.9f;
                 car.flame.transform.localScale = new Vector3(size, 0.7f + visual.flame01 * 0.5f, 1f);
+            }
+
+            // Nitro aberto: chama azul curta, tremendo.
+            bool nitro = visual.nitro01 > 0.1f;
+            car.nitroFlame.enabled = nitro;
+            if (nitro)
+            {
+                float flicker = Mathf.PerlinNoise(Time.time * 26f, visual.lateralM * 3.7f);
+                car.nitroFlame.transform.localScale = new Vector3(
+                    visual.nitro01 * (1.15f + flicker * 0.5f), 1.05f + flicker * 0.4f, 1f);
             }
 
             bool chute = visual.chuteOpen01 > 0.02f;
@@ -372,10 +396,11 @@ namespace RachaBrasil.Game
                 renderer.sortingOrder = (particle.lane == 0 ? OrderNearLane : OrderFarLane) + 8;
                 renderer.transform.localPosition = new Vector3(particle.along, LaneY(particle.lateral) + particle.height, 0f);
                 renderer.transform.localScale = new Vector3(particle.size, particle.size, 1f);
-                float shade = 0.92f - 0.25f * (particle.age / particle.life);
-                Color tint = SmokeSystem.Tint(particle);
-                // À noite a fumaça pega a cor da luz do lugar, como o resto.
-                renderer.color = new Color(shade * tint.r * carTint.r, shade * tint.g * carTint.g, shade * tint.b * carTint.b,
+                float shade = Mathf.Lerp(0.92f - 0.25f * (particle.age / particle.life), 1f, particle.bright);
+                Color tint = Color.Lerp(SmokeSystem.Tint(particle), particle.tint, particle.bright);
+                // À noite a fumaça pega a cor da luz do lugar, como o resto (o vapor da purga, bem menos).
+                Color light = Color.Lerp(carTint, Color.white, particle.bright);
+                renderer.color = new Color(shade * tint.r * light.r, shade * tint.g * light.g, shade * tint.b * light.b,
                     SmokeSystem.Alpha(particle));
             }
         }

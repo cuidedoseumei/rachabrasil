@@ -103,6 +103,18 @@ namespace RachaBrasil.Game
         public float temper = 1f;
     }
 
+    /// <summary>Uma luz da pista à noite (poste, refletor): ilumina o carro que passa embaixo.</summary>
+    public sealed class SceneryLight
+    {
+        /// <summary>Onde a luz cai na pista (m).</summary>
+        public float along;
+        public Color32 color;
+        /// <summary>Até onde, para cada lado, ela ainda ilumina o carro (m).</summary>
+        public float reachM;
+        /// <summary>Quanto ela clareia o carro bem embaixo (0 a 1).</summary>
+        public float strength;
+    }
+
     /// <summary>Tudo o que a câmera lateral desenha de uma pista, sem depender do Unity.</summary>
     public sealed class SceneryPlan
     {
@@ -114,6 +126,9 @@ namespace RachaBrasil.Game
         public Color32 light = new Color32(255, 255, 255, 255);
         /// <summary>Cor da tela do celular (acende à noite).</summary>
         public Color32 screenLight = new Color32(170, 220, 255, 255);
+
+        /// <summary>Luzes da pista à noite (vazio de dia).</summary>
+        public readonly List<SceneryLight> lights = new List<SceneryLight>();
 
         public readonly List<SceneryStrip> strips = new List<SceneryStrip>();
         public readonly List<SceneryProp> props = new List<SceneryProp>();
@@ -130,6 +145,31 @@ namespace RachaBrasil.Game
         public bool hasScoreboard;
         public float scoreboardAlong;
         public float scoreboardY;
+
+        /// <summary>
+        /// A cor que tinge o carro na posição <paramref name="along"/>: a luz do lugar e, à noite, a dos
+        /// postes e refletores perto dele (branco de dia).
+        /// </summary>
+        public Color CarLightAt(float along)
+        {
+            if (!night) return new Color(1f, 1f, 1f, 1f);
+            // A luz do lugar, um pouco mais clara (o carro tem lataria que reflete).
+            float r = 0.25f + 0.75f * light.r / 255f;
+            float g = 0.25f + 0.75f * light.g / 255f;
+            float b = 0.25f + 0.75f * light.b / 255f;
+            for (int i = 0; i < lights.Count; i++)
+            {
+                SceneryLight l = lights[i];
+                float d = Mathf.Abs(along - l.along) / l.reachM;
+                if (d >= 1f) continue;
+                float k = (1f - d * d) * l.strength;
+                r += l.color.r / 255f * k;
+                g += l.color.g / 255f * k;
+                b += l.color.b / 255f * k;
+            }
+
+            return new Color(Mathf.Min(1f, r), Mathf.Min(1f, g), Mathf.Min(1f, b), 1f);
+        }
 
         public SceneryStrip Strip(string key, Func<PixelCanvas> draw, float parallax, float y, int order, float pivotY = 0f)
         {

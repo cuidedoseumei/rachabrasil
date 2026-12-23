@@ -40,6 +40,12 @@ namespace RachaBrasil.Career
         public string rivalNickname;
         /// <summary>Etapa de rua (pista No Prep): sem categoria, entra qualquer carro inteiro.</summary>
         public bool street;
+        /// <summary>
+        /// A classe que o ritmo do nível pede (<see cref="CareerEvents.LevelClass"/>): aspirados até o Regional,
+        /// Turbo C no Nacional, Turbo B na Elite e Turbo A na Lenda. Só referência para o jogador: na pista
+        /// tratada o adversário corre na categoria do carro dele.
+        /// </summary>
+        public EventClass levelClass;
 
         /// <summary>A última etapa do nível: vencer fecha o nível.</summary>
         public bool IsFinal
@@ -68,9 +74,13 @@ namespace RachaBrasil.Career
 
         /// <summary>
         /// Multiplicador de prêmio e inscrição de cada nível sobre os valores base da pista. Um terço do
-        /// que era nos degraus antigos (pedido do usuário: menos dinheiro em jogo).
+        /// que era nos degraus antigos (pedido do usuário: menos dinheiro em jogo); Nacional, Elite e Lenda
+        /// cortados de novo (2026-12-19): o que a etapa paga cobre a peça seguinte, não o carro inteiro.
+        /// Amador 0,8 → 1,0 e Regional 2,0 → 2,2 (opção C, frente 4): o carro carburado paga a Conversão para
+        /// Injeção (R$ 3.800) do aspirado forte para cima, e o semi-slick custa R$ 3.800; isso devolve os uns
+        /// R$ 3 mil que ele perdeu no meio da carreira. Elite e Lenda ficam: o Turbo de Pista já barateou ali.
         /// </summary>
-        private static readonly float[] LevelMoney = { 1f / 3f, 0.8f, 2f, 16f / 3f, 40f / 3f, 30f };
+        private static readonly float[] LevelMoney = { 1f / 3f, 1f, 2.2f, 3.5f, 6f, 10f };
 
         /// <summary>Faixa de habilidade dos adversários de cada nível: a primeira etapa e a última.</summary>
         // Folga do jogador (fração do tempo previsto) na primeira e na última etapa de cada nível.
@@ -78,13 +88,18 @@ namespace RachaBrasil.Career
         private static readonly float[] EdgeLast = { 0.060f, 0.045f, 0.030f, 0.020f, 0.010f, 0.000f };
 
         // Ritmo (0 = original típico da tração, 1 = bólido típico; escala de tempo logarítmica) na primeira
-        // e na última etapa de cada nível. Os degraus seguem o que o dinheiro da carreira compra para um
-        // carro barato: o Chevettão acertado fica em uns -0,14 original, 0,04 mexido (R$ 11 mil em peças),
-        // 0,17 aspirado forte (R$ 42 mil), 0,52 turbo forte (R$ 80 mil) e 0,9 bólido (R$ 160 mil).
-        // Original ganha o começo do Estreante; o mexido leva até o fim do Amador; o aspirado forte, até o
-        // meio do Nacional; o turbo forte, até o fim da Elite; a Lenda pede bólido.
-        private static readonly float[] PaceFirst = { -0.30f, -0.10f, 0.02f, 0.12f, 0.24f, 0.56f };
-        private static readonly float[] PaceLast = { -0.10f, 0.02f, 0.12f, 0.24f, 0.56f, 0.90f };
+        // e na última etapa de cada nível. Os degraus seguem as preparações de um carro barato acertado
+        // (Chevettão, média das pistas: Tools/BalanceSim "etapas"), medidas com o ganho das peças igual ao de
+        // motores reais e o pneu que perde tempo patinando: original -0,24, mexido -0,13 (R$ 11 mil em peças),
+        // aspirado forte 0,20 (R$ 41 mil), turbo de rua 0,30, turbo forte 0,53 (R$ 80 mil), bólido 1,04 (R$ 163 mil).
+        // O pneu novo segura mais quem tem potência: do Regional para cima a tabela subiu com os degraus; e o
+        // pneu que só esquenta com a força que patina deixa o original andar um pouco mais: o Estreante começa
+        // em -0,38 para o adversário da primeira etapa continuar mais lento que um carro original.
+        // Cada nível pede um degrau a mais: o original ganha o começo do Estreante; o mexido, o começo do
+        // Amador; o aspirado forte fecha o Regional; o turbo forte fecha o Nacional; a Elite pede mais que o
+        // turbo forte e a Lenda, bólido.
+        private static readonly float[] PaceFirst = { -0.38f, -0.12f, 0.06f, 0.22f, 0.53f, 0.94f };
+        private static readonly float[] PaceLast = { -0.15f, 0.05f, 0.20f, 0.50f, 0.92f, 1.14f };
 
         private static readonly float[] SkillFirst = { 0.25f, 0.38f, 0.50f, 0.62f, 0.74f, 0.85f };
         private static readonly float[] SkillLast = { 0.40f, 0.53f, 0.65f, 0.77f, 0.88f, 0.97f };
@@ -125,6 +140,25 @@ namespace RachaBrasil.Career
         public static string LevelName(int level)
         {
             return LevelNames[ClampLevel(level) - 1];
+        }
+
+        /// <summary>
+        /// A classe que o ritmo de cada nível pede, na ordem da arrancada brasileira: o ritmo do Estreante ao
+        /// Regional sai dos aspirados (original, mexido, aspirado forte); o do Nacional, do turbo de rua ao
+        /// turbo forte, é o da Turbo C (pneu até 215 mm, câmbio em H, turbina de bucha); a Elite pede mais
+        /// que o turbo forte, a Turbo B (drag radial, turbina roletada, engate rápido); a Lenda, o bólido da
+        /// Turbo A.
+        /// </summary>
+        private static readonly EventClass[] LevelClasses =
+        {
+            EventClass.Aspirado, EventClass.Aspirado, EventClass.Aspirado,
+            EventClass.TurboC, EventClass.TurboB, EventClass.TurboA
+        };
+
+        /// <summary>A classe que o ritmo do nível pede (veja <see cref="LevelClasses"/>).</summary>
+        public static EventClass LevelClass(int level)
+        {
+            return LevelClasses[ClampLevel(level) - 1];
         }
 
         /// <summary>Quanto o carro do adversário é mais lento que o do jogador, em fração do tempo previsto.</summary>
@@ -207,6 +241,7 @@ namespace RachaBrasil.Career
                 rivalSkill = RivalSkill(level, stage),
                 playerEdge = PlayerEdge(level, stage),
                 pace = Pace(level, stage),
+                levelClass = LevelClass(level),
                 rivalNickname = Nicknames[(level * 7 + stage * 11) % Nicknames.Length]
             };
             Describe(careerEvent, track);

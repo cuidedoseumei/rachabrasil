@@ -37,6 +37,8 @@ namespace RachaBrasil.Tests
         {
             GameDatabase db = TestGarage.Database;
             CarBuild build = CarBuild.CreateStock(car, db);
+            // Carro carburado: a conversão para injeção antes do módulo, dos bicos e da admissão de topo.
+            if (car.carbureted) build.Install(db.GetPart(InductionRules.ConversionId));
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
             {
                 var slot = (PartSlot)i;

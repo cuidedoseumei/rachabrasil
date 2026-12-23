@@ -16,6 +16,9 @@ namespace RachaBrasil.Career
         public int breakdowns;
         public int moneyEarned;
         public int moneySpent;
+
+        /// <summary>Dinheiro do jogo comprado na loja (não conta como ganho de corrida).</summary>
+        public int moneyBought;
         /// <summary>Melhor reação válida (s). Negativo = ainda não tem.</summary>
         public float bestReaction = -1f;
     }
@@ -58,7 +61,37 @@ namespace RachaBrasil.Career
     public sealed class PlayerProfile
     {
         public string playerName = "Piloto";
-        public int money;
+        /// <summary>
+        /// O dinheiro da carreira. Na memória ele nunca fica como o número que aparece na tela: fica
+        /// em duas cópias embaralhadas com chaves sorteadas, que mudam a cada alteração. Quem procura
+        /// o saldo com um editor de memória (Cheat Engine, GameGuardian) não acha o valor, e mexer em
+        /// uma cópia só não adianta: se as duas discordam, vale a menor. Barra o curioso, não quem
+        /// desmonta o jogo.
+        /// </summary>
+        public int money
+        {
+            get
+            {
+                int first = moneyA ^ keyA;
+                int second = moneyB ^ keyB;
+                return first <= second ? first : second;
+            }
+            set
+            {
+                lock (keySource)
+                {
+                    keyA = keySource.Next(int.MinValue, int.MaxValue);
+                    keyB = keySource.Next(int.MinValue, int.MaxValue);
+                }
+
+                moneyA = value ^ keyA;
+                moneyB = value ^ keyB;
+            }
+        }
+
+        private static readonly System.Random keySource = new System.Random();
+        private int moneyA, moneyB, keyA, keyB;
+
         public readonly List<CarBuild> garage = new List<CarBuild>();
         public string activeCarInstanceId;
         public readonly List<StoredPart> storedParts = new List<StoredPart>();
@@ -73,6 +106,9 @@ namespace RachaBrasil.Career
         public int usedLotBatch;
         /// <summary>Vagas da leva atual da loja de usados já vendidas ao jogador.</summary>
         public readonly List<int> usedLotSold = new List<int>();
+        /// <summary>Treino livre: a última pista e distância escolhidas (vazio = a pista da próxima etapa).</summary>
+        public string practiceTrackId;
+        public int practiceDistance;
 
         /// <summary>Carro selecionado para correr (o primeiro da garagem se a seleção se perdeu).</summary>
         public CarBuild ActiveCar

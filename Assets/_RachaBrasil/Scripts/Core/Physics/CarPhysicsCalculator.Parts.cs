@@ -99,8 +99,18 @@ namespace RachaBrasil.Physics
         /// <summary>Estágios de retorno da bomba de óleo externa (os estágios menos o de pressão).</summary>
         public static int ScavengeStages(CarBuild build)
         {
+            return Mathf.Max(0, OilPumpStages(build) - 1);
+        }
+
+        /// <summary>
+        /// Estágios da bomba de óleo (0 = a interna original). A bomba vem na peça de lubrificação; o lugar
+        /// antigo da bomba de óleo ainda conta, para carro montado antes de os dois virarem um componente.
+        /// </summary>
+        public static int OilPumpStages(CarBuild build)
+        {
+            PartData sump = build.GetPart(PartSlot.Carter);
             PartData pump = build.GetPart(PartSlot.BombaOleo);
-            return pump != null ? Mathf.Max(0, pump.oilPumpStages - 1) : 0;
+            return Mathf.Max(sump != null ? sump.oilPumpStages : 0, pump != null ? pump.oilPumpStages : 0);
         }
 
         /// <summary>
@@ -160,6 +170,21 @@ namespace RachaBrasil.Physics
         public static float NitroLoadBar(VehicleSpec s, float nitroCv)
         {
             return nitroCv / Mathf.Max(1f, s.naReferencePowerCv);
+        }
+
+        /// <summary>
+        /// Pressão no cilindro (bar): a da turbina mais o nitro aberto em "bar equivalentes". É ela que se
+        /// compara com a pressão segura do miolo (<see cref="VehicleSpec.safeBoostBar"/>).
+        /// </summary>
+        public static float CylinderLoadBar(VehicleSpec s, float boostBar, float nitroCv)
+        {
+            return (s.hasTurbo ? Mathf.Max(0f, boostBar) : 0f) + NitroLoadBar(s, Mathf.Max(0f, nitroCv));
+        }
+
+        /// <summary>Pressão no cilindro do acerto (bar): pressão-alvo da turbina mais a dose do nitro.</summary>
+        public static float TargetLoadBar(VehicleSpec s)
+        {
+            return CylinderLoadBar(s, s.targetBoostBar, s.nitroCv);
         }
 
         /// <summary>

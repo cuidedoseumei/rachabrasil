@@ -40,7 +40,7 @@ namespace RachaBrasil.Tests
                 Assert.IsNotNull(stock, slot.ToString());
                 Assert.AreEqual(0, stock.tier, slot.ToString());
                 Assert.AreSame(stock, build.GetPart(slot), slot + ": carro novo já vem com a original");
-                Assert.Greater(Db.GetParts(slot).Count, 2, slot + ": tem opções para escolher");
+                if (slot != PartSlot.BombaOleo) Assert.Greater(Db.GetParts(slot).Count, 2, slot + ": tem opções para escolher");
             }
 
             // A original não mexe em nada: o carro de fábrica continua igual.
@@ -51,9 +51,9 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void TheWorkshop_ShowsTheBodyworkGroup_WithReliefCageAndBallast()
+        public void TheWorkshop_ShowsTheBodyworkGroup_WithReliefBallastCageAndParachute()
         {
-            CollectionAssert.AreEquivalent(new[] { PartSlot.Alivio, PartSlot.Gaiola, PartSlot.Lastro },
+            CollectionAssert.AreEquivalent(new[] { PartSlot.Alivio, PartSlot.Gaiola, PartSlot.Lastro, PartSlot.Paraquedas },
                 PartGroup.Carroceria.Slots());
             foreach (PartSlot slot in NewSlots)
                 Assert.IsFalse(string.IsNullOrEmpty(slot.ToLabel()), slot.ToString());
@@ -73,11 +73,9 @@ namespace RachaBrasil.Tests
             Assert.Greater(starved.breakdown.oilRisk, 0.005f);
             Assert.IsTrue(TestGarage.HasWarning(starved, BuildWarningType.FaltaDeOleo));
 
+            // O cárter seco já vem com a bomba de estágios que ele precisa.
             TestGarage.InstallAll(stock, "carter_seco");
-            VehicleSpec noPump = CarPhysicsCalculator.BuildSpec(stock, track);
-            Assert.IsTrue(noPump.drySumpNoScavenge, "Cárter seco sem bomba de estágios não funciona");
-
-            TestGarage.InstallAll(stock, "bomba_oleo_externa_3");
+            Assert.IsFalse(CarPhysicsCalculator.BuildSpec(stock, track).drySumpNoScavenge);
             PerformanceSummary dry = CarPhysicsCalculator.Evaluate(stock, track, RaceDistance.M402);
             Assert.AreEqual(0f, dry.breakdown.oilRisk, 1e-4f);
             Assert.IsFalse(TestGarage.HasWarning(dry, BuildWarningType.FaltaDeOleo));
@@ -101,7 +99,53 @@ namespace RachaBrasil.Tests
             VehicleSpec five = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark);
             Assert.Greater(five.dynoPeakPowerCv, onePower);
             Assert.Less(five.bottomEndWearMult, 1f);
-            Assert.AreEqual(5, Db.GetParts(PartSlot.BombaOleo).FindAll(p => p.oilPumpStages > 0).Count, "De 1 a 5 estágios");
+            Assert.AreEqual(4, Db.GetParts(PartSlot.Carter).FindAll(p => p.oilPumpStages > 0).Count, "Alto volume, 2, 3 e 5 estágios");
+            Assert.AreEqual(0, Db.GetParts(PartSlot.BombaOleo).FindAll(p => p.basePriceBRL > 0).Count, "A bomba vem na lubrificação");
+        }
+
+        [Test]
+        public void OldSave_WithSumpAndOilPump_KeepsTheBestOfBoth_AndRefundsRevisedParts()
+        {
+            CarData golzera = Db.GetCar("golzera_quadrado_ap");
+            var saved = new SavedCareer { started = true, money = 1000 };
+            var car = new SavedCar { carId = golzera.id, instanceId = "c1" };
+            car.parts.Add(new SavedPart { partId = "carter_defletor", condition = 1f });
+            car.parts.Add(new SavedPart { partId = "bomba_oleo_externa_3", condition = 1f });
+            car.parts.Add(new SavedPart { partId = "embreagem_ceramica", condition = 1f });
+            saved.cars.Add(car);
+            saved.activeCarInstanceId = "c1";
+
+            PlayerProfile profile = SaveMapper.ToProfile(saved, Db);
+            CarBuild build = profile.FindCar("c1");
+            Assert.AreEqual("carter_seco", build.GetPart(PartSlot.Carter).id, "Fica o melhor dos dois");
+            Assert.AreEqual(3, CarPhysicsCalculator.OilPumpStages(build));
+            // Cárter 900 + bomba 4.400 viram um conjunto de 8.500 (nada a devolver); a cerâmica baixou de 2.800 para 1.400.
+            int ceramic = Db.GetPart("embreagem_ceramica").GetPrice(golzera);
+            int expected = Mathf.RoundToInt(2800 * golzera.partsCostMultiplier / 10f) * 10 - ceramic;
+            Assert.Greater(expected, 0);
+            Assert.AreEqual(1000 + expected, profile.money);
+
+            // Salvo de novo, já está na lista nova: não devolve duas vezes.
+            PlayerProfile again = SaveMapper.ToProfile(SaveMapper.ToSaved(profile), Db);
+            Assert.AreEqual(profile.money, again.money);
+        }
+
+        [Test]
+        public void WildCam_OnlyLiftsThePowerBand_AsFarAsTheHeadBreathes()
+        {
+            CarBuild alone = TestGarage.Build("golzera_quadrado_ap", "comando_310_roletado", "molas_titanio");
+            VehicleSpec stockHead = CarPhysicsCalculator.BuildSpec(alone, TestGarage.Velopark);
+            Assert.Less(stockHead.camBandShiftRpm, stockHead.camBandShiftAskedRpm * 0.5f, "Cabeçote original segura o comando bravo");
+
+            CarBuild supported = TestGarage.Build("golzera_quadrado_ap", "comando_310_roletado", "molas_titanio",
+                "cabecote_cnc", "admissao_itb", "escape_dimensionado_3");
+            VehicleSpec raceHead = CarPhysicsCalculator.BuildSpec(supported, TestGarage.Velopark);
+            Assert.AreEqual(raceHead.camBandShiftAskedRpm, raceHead.camBandShiftRpm, 0.5f, "Com o conjunto todo, a faixa sobe inteira");
+
+            // Comando manso cabe no cabeçote de fábrica.
+            CarBuild mild = TestGarage.Build("golzera_quadrado_ap", "comando_260");
+            VehicleSpec mildSpec = CarPhysicsCalculator.BuildSpec(mild, TestGarage.Velopark);
+            Assert.AreEqual(mildSpec.camBandShiftAskedRpm, mildSpec.camBandShiftRpm, 0.5f);
         }
 
         // --------------------------------------------------------------- ignição
@@ -125,7 +169,7 @@ namespace RachaBrasil.Tests
         // ----------------------------------------------------------------- nitro
 
         [Test]
-        public void Nitro_AddsPower_OnlyInSlickCategories_AndCostsARefillPerRun()
+        public void Nitro_AddsPower_OnlyInTurboA_AndCostsARefillPerRun()
         {
             // Embreagem e câmbio que aguentam o torque do nitro.
             CarBuild build = TestGarage.Build("opalao_4100", "pneu_slick", "embreagem_ceramica", "cambio_forjado");
@@ -135,7 +179,7 @@ namespace RachaBrasil.Tests
 
             TestGarage.InstallAll(build, "nitro_molhado_150");
             Assert.IsTrue(build.HasNitro);
-            // Aspirado com nitro não cabe em categoria oficial; turbo com nitro só nas Slick.
+            // Aspirado com nitro não cabe em categoria oficial; turbo com nitro só na Turbo A.
             Assert.AreEqual(RaceCategory.Livre, CategoryRules.Classify(build));
             Assert.IsFalse(CategoryRules.IsEligible(build, RaceCategory.TA, out string reason));
             StringAssert.Contains("Nitro", reason);
@@ -152,9 +196,9 @@ namespace RachaBrasil.Tests
 
             CarBuild turbo = TestGarage.GolzeraTurbo(1.0f, true, "pneu_slick");
             TestGarage.InstallAll(turbo, "nitro_seco_75");
-            Assert.AreEqual(RaceCategory.DTS, CategoryRules.Classify(turbo));
-            Assert.IsTrue(CategoryRules.IsEligible(turbo, RaceCategory.DTS, out _));
-            Assert.IsFalse(CategoryRules.AllowsNitro(RaceCategory.DTR));
+            Assert.AreEqual(RaceCategory.DTA, CategoryRules.Classify(turbo));
+            Assert.IsTrue(CategoryRules.IsEligible(turbo, RaceCategory.DTA, out _));
+            Assert.IsFalse(CategoryRules.AllowsNitro(RaceCategory.DTB));
         }
 
         [Test]
@@ -167,6 +211,90 @@ namespace RachaBrasil.Tests
             early.tune.nitroDelaySec = 0f;
             early.tune.nitroShotPct = 100f;
             Assert.LessOrEqual(tuned.elapsedTime, TestGarage.Run(early, TestGarage.Velopark, RaceDistance.M402).elapsedTime + 0.001f);
+        }
+
+        [Test]
+        public void Dyno_WithoutNitroKit_HasNoNitroCurve()
+        {
+            CarBuild build = TestGarage.Build("opalao_4100");
+            DynoResult dyno = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark), 100f);
+            Assert.IsFalse(dyno.HasNitro);
+            Assert.IsNull(dyno.nitroPowerCv);
+            Assert.AreEqual(0f, dyno.nitroShotCv);
+        }
+
+        [Test]
+        public void Dyno_WithNitro_RisesOnlyFromTheKitMinimumRpm_AndKeepsTheMainCurve()
+        {
+            CarBuild build = TestGarage.Build("opalao_4100", "pneu_slick", "embreagem_ceramica", "cambio_forjado", "ignicao_capacitiva");
+            DynoResult plain = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark), 100f);
+            TestGarage.InstallAll(build, "nitro_molhado_150");
+            build.tune.nitroShotPct = 100f;
+            VehicleSpec spec = CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark);
+            DynoResult dyno = CarPhysicsCalculator.ComputeDyno(spec, 100f);
+
+            Assert.IsTrue(dyno.HasNitro);
+            Assert.AreEqual(spec.nitroCv, dyno.nitroShotCv, 0.01f);
+            Assert.AreEqual(spec.nitroMinRpm, dyno.nitroMinRpm, 0.01f);
+            // A curva principal não muda: a potência só muda com o nitro acionado.
+            Assert.AreEqual(plain.peakPowerCv, dyno.peakPowerCv, 0.5f);
+            Assert.AreEqual(dyno.peakPowerCv, spec.dynoPeakPowerCv, 2f);
+
+            for (int i = 0; i < dyno.rpm.Length; i++)
+            {
+                if (dyno.rpm[i] < dyno.nitroMinRpm)
+                {
+                    Assert.AreEqual(dyno.powerCv[i], dyno.nitroPowerCv[i], 0.001f, "abaixo do giro mínimo o nitro não abre");
+                    Assert.IsFalse(dyno.NitroOpenAt(dyno.rpm[i]));
+                }
+                else
+                {
+                    Assert.IsTrue(dyno.NitroOpenAt(dyno.rpm[i]));
+                    // Kit molhado com faísca boa: o nitro soma a dose inteira (o torque dela no giro).
+                    Assert.AreEqual(dyno.powerCv[i] + dyno.nitroShotCv, dyno.nitroPowerCv[i], 3f, "a " + dyno.rpm[i] + " rpm");
+                    Assert.AreEqual(dyno.nitroPowerCv[i] * spec.drivetrainEfficiency, dyno.nitroWheelPowerCv[i], 0.01f);
+                }
+            }
+
+            Assert.Greater(dyno.peakNitroPowerCv, dyno.peakPowerCv + 0.9f * dyno.nitroShotCv);
+            Assert.GreaterOrEqual(dyno.peakNitroPowerRpm, dyno.nitroMinRpm);
+
+            // Metade da abertura, metade do ganho.
+            build.tune.nitroShotPct = 50f;
+            DynoResult half = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(build, TestGarage.Velopark), 100f);
+            Assert.AreEqual(0.5f * dyno.nitroShotCv, half.nitroShotCv, 0.01f);
+            Assert.Less(half.peakNitroPowerCv, dyno.peakNitroPowerCv - 0.4f * dyno.nitroShotCv);
+
+            // Ignição original: a faísca não acende a carga a mais e o nitro rende menos (igual na corrida).
+            CarBuild weakSpark = TestGarage.Build("opalao_4100", "pneu_slick", "embreagem_ceramica", "cambio_forjado");
+            TestGarage.InstallAll(weakSpark, "nitro_molhado_150");
+            weakSpark.tune.nitroShotPct = 100f;
+            DynoResult misfire = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(weakSpark, TestGarage.Velopark), 100f);
+            Assert.Less(misfire.peakNitroPowerCv - misfire.peakPowerCv, dyno.peakNitroPowerCv - dyno.peakPowerCv - 3f);
+        }
+
+        [Test]
+        public void Dyno_DryNitroWithSmallInjectors_GainsLessThanWetAtTheSameDose()
+        {
+            CarBuild wet = TestGarage.Build("golzera_quadrado_ap", "pneu_slick");
+            TestGarage.InstallAll(wet, "nitro_molhado_150");
+            wet.tune.nitroShotPct = 50f;
+            CarBuild dry = TestGarage.Build("golzera_quadrado_ap", "pneu_slick");
+            TestGarage.InstallAll(dry, "nitro_seco_75");
+            dry.tune.nitroShotPct = 100f;
+
+            VehicleSpec wetSpec = CarPhysicsCalculator.BuildSpec(wet, TestGarage.Velopark);
+            VehicleSpec drySpec = CarPhysicsCalculator.BuildSpec(dry, TestGarage.Velopark);
+            Assert.AreEqual(wetSpec.nitroCv, drySpec.nitroCv, 0.01f, "mesma dose nos dois kits");
+            DynoResult wetDyno = CarPhysicsCalculator.ComputeDyno(wetSpec, 100f);
+            DynoResult dryDyno = CarPhysicsCalculator.ComputeDyno(drySpec, 100f);
+
+            float wetGain = wetDyno.peakNitroPowerCv - wetDyno.peakPowerCv;
+            float dryGain = dryDyno.peakNitroPowerCv - dryDyno.peakPowerCv;
+            Assert.Less(dryGain, wetGain - 5f, "os bicos originais não dão o combustível do nitro seco");
+            float maxLean = 0f;
+            foreach (float lean in dryDyno.nitroLean) maxLean = Mathf.Max(maxLean, lean);
+            Assert.Greater(maxLean, 0f, "o kit seco empobrece a mistura");
         }
 
         // ------------------------------------------------------------ automático
@@ -296,7 +424,7 @@ namespace RachaBrasil.Tests
 
             // O rival rápido sai da oficina com a gaiola que o tempo dele pede.
             TrackData track = TestGarage.Track("curitiba_aic");
-            CarBuild bolido = BuildPresets.Create(Db, Db.GetCar("opalao_4100"), CarPrep.Bolido, EventClass.Livre, track,
+            CarBuild bolido = TestGarage.Preset(Db.GetCar("opalao_4100"), CarPrep.Bolido, EventClass.Livre, track,
                 RaceDistance.M402);
             RunResult run = CarPhysicsCalculator.Evaluate(bolido, track, RaceDistance.M402).predictedRun;
             Assert.GreaterOrEqual(bolido.CageLevel, CategoryRules.RequiredCageLevel(run.elapsedTime, RaceDistance.M402));
@@ -324,7 +452,7 @@ namespace RachaBrasil.Tests
             Assert.GreaterOrEqual(build.WeightKg, CategoryRules.MinWeightKg(build, RaceCategory.TA));
             Assert.IsTrue(CategoryRules.IsEligible(build, RaceCategory.TA, out _));
             Assert.AreEqual(0f, CategoryRules.MinWeightKg(build, RaceCategory.Livre));
-            Assert.AreEqual(0.80f, CategoryRules.MinWeightFraction(RaceCategory.TTS), 1e-4f);
+            Assert.AreEqual(0.80f, CategoryRules.MinWeightFraction(RaceCategory.TTA), 1e-4f);
         }
 
         [Test]
