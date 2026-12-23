@@ -107,6 +107,10 @@ namespace RachaBrasil.Career
         /// <summary>Faltou conta neste pedaço: o resultado dele não vale e nada dele é guardado.</summary>
         private static bool starved;
         private static bool presetStepUsed;
+        /// <summary>
+        /// Até quando este pedaço faz contas rápidas. Só começa a contar na primeira delas (0 = ainda não começou):
+        /// num aparelho lento, a simulação do carro do jogador já gastaria o tempo todo e a procura nunca andaria.
+        /// </summary>
         private static long roughDeadline;
 
         /// <summary>Tempo de contas rápidas (carros sem acerto) por pedaço da procura.</summary>
@@ -125,8 +129,7 @@ namespace RachaBrasil.Career
                 stepping = search;
                 starved = false;
                 presetStepUsed = false;
-                roughDeadline = System.Diagnostics.Stopwatch.GetTimestamp() +
-                                (long)(RoughSliceSec * System.Diagnostics.Stopwatch.Frequency);
+                roughDeadline = 0L;
                 CareerRival rival;
                 try
                 {
@@ -630,10 +633,15 @@ namespace RachaBrasil.Career
             string key = car.id + "|" + (int)prep + "|" + (int)eventClass + "|" + track.id + "|" + (int)distance + "|" + (int)category;
             float cached;
             if (RoughCache.TryGetValue(key, out cached)) return cached;
-            if (stepping != null && (starved || System.Diagnostics.Stopwatch.GetTimestamp() > roughDeadline))
+            if (stepping != null)
             {
-                starved = true;
-                return -1f;
+                long now = System.Diagnostics.Stopwatch.GetTimestamp();
+                if (roughDeadline == 0L) roughDeadline = now + (long)(RoughSliceSec * System.Diagnostics.Stopwatch.Frequency);
+                if (starved || now > roughDeadline)
+                {
+                    starved = true;
+                    return -1f;
+                }
             }
 
             CarBuild build = CarBuild.CreateStock(car, database);
