@@ -99,15 +99,15 @@ jogo; até lá, não simule telas.
 
 ## O que muda em relação ao jogo
 
-Só na divulgação, sem alterar o jogo, a ferramenta troca estes textos do cenário:
+Os textos do cenário são os do jogo. Em 23/12/2026 o dono trocou também lá os que traziam nome real:
 
-- a faixa "FUSCA É VIDA" vira "FUSQUETA É VIDA";
-- a testeira "AIC PINHAIS" vira "RACHA BRASIL";
-- os telefones das placas "Guincho Já" e "Turbão Peças" saem;
-- na placa "Açaí do Pistão", "leite Ninho", que é marca real, vira "leite em pó".
+- a faixa "FUSCA É VIDA" virou "FUSQUETA É VIDA";
+- a testeira "AIC PINHAIS" virou "RACHA BRASIL";
+- os telefones das placas "Guincho Já" e "Turbão Peças" saíram;
+- na placa "Açaí do Pistão", "leite Ninho", que é marca real, virou "leite em pó".
 
-Carros marcados como `evitar` ou `revisar` também não aparecem estacionados no posto nem nas pistas
-noturnas. As saídas do `TrackStudio` ainda trazem os textos originais: para divulgação, use as daqui.
+A única diferença é quem aparece ao fundo: carros marcados como `evitar` ou `revisar` não ficam
+estacionados no posto nem nas pistas noturnas da divulgação.
 
 ## Como regenerar
 

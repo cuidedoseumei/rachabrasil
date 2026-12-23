@@ -54,7 +54,7 @@ namespace RachaBrasil.Game
 
         private static readonly string[] Banners =
         {
-            "ACELERA!", "PÉ NO FUNDO", "É NÓIS NA RETA", "VAI QUE É TUA", "RONCA, MOTOR!", "FUSCA É VIDA",
+            "ACELERA!", "PÉ NO FUNDO", "É NÓIS NA RETA", "VAI QUE É TUA", "RONCA, MOTOR!", "FUSQUETA É VIDA",
             "SAUDADE DO CARBURADOR", "402 DE EMOÇÃO", "TURBINADO!"
         };
 
@@ -149,7 +149,7 @@ namespace RachaBrasil.Game
                 seatAlt = new Color32(40, 90, 170, 255),
                 roofColor = new Color32(196, 200, 206, 255),
                 fascia = new Color32(30, 70, 140, 255),
-                fasciaText = "AIC PINHAIS",
+                fasciaText = "RACHA BRASIL",
                 aisleEveryM = 5.33f,
                 banners = new[] { Banners[4], Banners[1] }
             };
