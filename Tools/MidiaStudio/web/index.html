@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>MidiaStudio</title><canvas id="t"></canvas>
+<script src="motor.js"></script><script src="estilos.js"></script>
+<script>
+const T = document.getElementById('t'); let G, SIM, EST;
+function abre(W, H) { T.width = W; T.height = H; G = T.getContext('2d'); G.imageSmoothingEnabled = false; }
+async function dados(tipo, q) { const b = await new Promise(r => T.toBlob(r, tipo, q)); const a = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s); }
+async function compo(o) {
+  if (o.ponto) { await carrega({ cenas: [o.cena] }); abre(o.W, o.H); limpo(G, o.W, o.H, o); return dados('image/png'); }
+  EST = ESTILOS[o.estilo]; await carrega({ carros: [o.car, o.rival].filter(Boolean), cenas: o.cena ? [o.cena] : EST.cenas }); abre(o.W, o.H); EST.compo(G, o.W, o.H, o);
+  return o.arquivo.endsWith('.jpg') ? dados('image/jpeg', .9) : dados('image/png');
+}
+async function prepara(o) {
+  EST = ESTILOS[o.estilo]; const r = o.roteiro || 'largada', cena = o.cena || (r === 'posto' ? 'posto_noite' : 'velopark'), carros = r === 'desfile' ? o.carros : r === 'posto' ? new Passeio().vagas.map(v => v[1]) : [o.car, o.rival];
+  await carrega({ carros, cenas: [...EST.cenas, cena] }); abre(o.W, o.H);
+  SIM = r === 'desfile' ? new Desfile(o.carros, cena) : r === 'posto' ? new Passeio(cena) : new Corrida(o.car, o.rival, cena); return SIM.total;
+}
+/** Anda a simulação sem desenhar (modo de prova). */
+function pula(n, dt) { for (let i = 0; i < n; i++) SIM.anda(dt); }
+async function quadro(dt) { SIM.anda(dt); G.clearRect(0, 0, T.width, T.height); EST.quadro(G, T.width, T.height, SIM); return dados('image/jpeg', .96); }
+</script>

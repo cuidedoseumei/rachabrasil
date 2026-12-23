@@ -112,7 +112,7 @@ namespace RachaBrasil.Game
 
         private static readonly string[] Banners =
         {
-            "ACELERA!", "PÉ NO FUNDO", "É NÓIS NA RETA", "VAI QUE É TUA", "RONCA, MOTOR!", "FUSCA É VIDA",
+            "ACELERA!", "PÉ NO FUNDO", "É NÓIS NA RETA", "VAI QUE É TUA", "RONCA, MOTOR!", "FUSQUETA É VIDA",
             "SAUDADE DO CARBURADOR", "402 DE EMOÇÃO", "TURBINADO!"
         };
 

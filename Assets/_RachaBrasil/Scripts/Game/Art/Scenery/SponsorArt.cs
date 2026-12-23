@@ -58,7 +58,7 @@ namespace RachaBrasil.Game
         /// <summary>Na mesma ordem de <see cref="TrackScenery.Sponsors"/>.</summary>
         public static readonly Sponsor[] Sponsors =
         {
-            new Sponsor { name = "TURBÃO PEÇAS", line2 = "AUTO PEÇAS - TEL 41 3333-0402", icon = Icon.Turbo, face = Face.Larga, layout = 0,
+            new Sponsor { name = "TURBÃO PEÇAS", line2 = "AUTO PEÇAS", icon = Icon.Turbo, face = Face.Larga, layout = 0,
                 format = Format.Chapa, background = C(250, 204, 30), ink = C(26, 26, 32), accent = C(206, 32, 38) },
             new Sponsor { name = "PNEUS RODÃO", line2 = "NOVOS E REMOLD", icon = Icon.Pneu, face = Face.Condensada, layout = 1,
                 format = Format.Lona, background = C(26, 26, 32), ink = C(250, 214, 40), accent = C(240, 120, 30) },
@@ -74,9 +74,9 @@ namespace RachaBrasil.Game
                 format = Format.Chapa, neon = true, background = C(36, 38, 46), ink = C(250, 250, 244), accent = C(130, 220, 60) },
             new Sponsor { name = "RACHA BRASIL", line2 = "402 METROS DE EMOÇÃO", icon = Icon.Xadrez, face = Face.Italica, layout = 2,
                 format = Format.Lona, background = C(24, 130, 70), ink = C(250, 214, 40), accent = C(30, 60, 150) },
-            new Sponsor { name = "GUINCHO JÁ", line2 = "24 HORAS - TEL 41 3333-0911", icon = Icon.Gancho, face = Face.Bloco, layout = 0,
+            new Sponsor { name = "GUINCHO JÁ", line2 = "24 HORAS", icon = Icon.Gancho, face = Face.Bloco, layout = 0,
                 format = Format.Pintura, background = C(250, 140, 20), ink = C(26, 26, 32), accent = C(250, 250, 244) },
-            new Sponsor { name = "AÇAÍ DO PISTÃO", line2 = "COM GRANOLA E LEITE NINHO", icon = Icon.Tigela, face = Face.Pincel, layout = 0,
+            new Sponsor { name = "AÇAÍ DO PISTÃO", line2 = "COM GRANOLA E LEITE EM PÓ", icon = Icon.Tigela, face = Face.Pincel, layout = 0,
                 format = Format.Pintura, neon = true, background = C(90, 30, 110), ink = C(250, 250, 240), accent = C(120, 200, 60) },
             new Sponsor { name = "BORRACHARIA 24H", line2 = "ABERTO DIA E NOITE", icon = Icon.Relogio, face = Face.Pincel, layout = 1,
                 format = Format.Chapa, background = C(230, 226, 214), ink = C(200, 30, 36), accent = C(26, 26, 32) },
