@@ -15,7 +15,7 @@ namespace RachaBrasil.Data
 
         public string displayName = "Pista Nova";
 
-        [Tooltip("Cidade e UF, ex.: 'Nova Santa Rita - RS'.")]
+        [Tooltip("Cidade e UF, ex.: 'Campanha gaúcha - RS'.")]
         public string location = "";
 
         [TextArea(2, 4)]
@@ -41,7 +41,7 @@ namespace RachaBrasil.Data
         public TrackPrepLevel prepLevel = TrackPrepLevel.Alto;
 
         [Range(0.4f, 1f)]
-        [Tooltip("Aderência da pista. 1,00 = VHT perfeito (Velopark); ~0,62 = asfalto sem tratamento.")]
+        [Tooltip("Aderência da pista. 1,00 = VHT perfeito (Tchê Park); ~0,62 = asfalto sem tratamento.")]
         public float gripCoefficient = 0.9f;
 
         [Range(0f, 1f)]
