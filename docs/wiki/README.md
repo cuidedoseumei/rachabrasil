@@ -115,6 +115,7 @@ A cada mudança do jogo no `main`, a wiki precisa acompanhar. `_ferramentas/em-d
 Os números vêm do código do jogo. As tabelas entre `<!-- gerado:... -->` e `<!-- /gerado -->`, as fichas e os gráficos são refeitos por ferramenta: não edite à mão.
 
 1. `cd docs/wiki/_ferramentas/Extrator && dotnet build -c Release`. O programa fica em `bin/Release/net8.0/Extrator.dll`; abaixo, `X` é ele e `D` é a pasta `docs/wiki/_ferramentas/dados`.
+   Para só conferir se algo mudou, `dotnet X rapido <pasta>` mede peças, kits, pistas e etapas em segundos, para comparar com `D`.
 2. `dotnet X wiki D` mede peças, pistas, etapas, kits, pneus e acertos.
 3. `dotnet X cars D/carros.json` e `dotnet X burnjson D/burnout.json`.
 4. `dotnet X seq D D/sequencias.txt` mede as sequências de compras dos guias. O roteiro está em `sequencias.txt`; a ordem dele é a que os artigos usam (`gerado:passos pista carro posição`).

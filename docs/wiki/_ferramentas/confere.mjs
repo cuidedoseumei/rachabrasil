@@ -15,6 +15,7 @@ const REGRAS=[
  [/Core\/Data\//,DADOS+'carros, pistas, oficina, guias'],
  [/Core\/(Audio|Save)/,'quase nunca afeta a wiki: conferir por alto'],
  [/Core\/(Physics|Tuning|Race|Garage)/,DADOS+'corrida, numeros, conceitos, injecao, guias'],
+ [/Core\/Career\/RivalGarage/,'tabela de adversários prontos: só conferir o ritmo das etapas (extrator, modo rapido)'],
  [/Core\/Career\/MoneyStore/,'carreira/dinheiro, faq'],
  [/Core\/Career\/UsedCar/,'carreira/usados'],
  [/Core\/Career\/(SpecialEvent|Tournament)/,'carreira/eventos-especiais'],
