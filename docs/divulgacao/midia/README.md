@@ -49,7 +49,17 @@ o id. Exemplo: `mavericao_v8.png` é o Malvadão V8.
   (espaço livre para colocar um carro) e `geral` (só na horizontal). Há carros estacionados ao fundo,
   todos `livre`.
 
-Esses ids são internos, e alguns lembram autódromos reais. Não os escreva nas peças.
+Esses ids são internos, e alguns lembram autódromos reais. Não os escreva nas peças: use os nomes do jogo.
+
+| Id | Nome no jogo |
+|---|---|
+| `velopark` | Tchê Park |
+| `curitiba_aic` | Autódromo Gralha Azul |
+| `interlagos` | Autódromo da Garoa |
+| `ecpa_piracicaba` | Pista do Canavial |
+| `londrina` | Autódromo Pé-Vermelho |
+| `reta_011` | Reta 011 |
+| `aeroporto_abandonado` | Aeroporto Abandonado |
 
 ### Composições
 
@@ -79,7 +89,7 @@ jogo; até lá, não simule telas.
 Os textos do cenário são os do jogo. Em 23/12/2026 o dono trocou também lá os que traziam nome real:
 
 - a faixa "FUSCA É VIDA" virou "FUSQUETA É VIDA";
-- a testeira "AIC PINHAIS" virou "RACHA BRASIL";
+- a testeira "AIC PINHAIS" virou "GRALHA AZUL", o nome novo da pista (pull request 11);
 - os telefones das placas "Guincho Já" e "Turbão Peças" saíram;
 - na placa "Açaí do Pistão", "leite Ninho", que é marca real, virou "leite em pó".
 

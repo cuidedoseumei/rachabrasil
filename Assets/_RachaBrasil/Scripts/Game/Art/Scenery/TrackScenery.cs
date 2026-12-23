@@ -209,7 +209,7 @@ namespace RachaBrasil.Game
                 seatAlt = new Color32(40, 90, 170, 255),
                 roofColor = new Color32(196, 200, 206, 255),
                 fascia = new Color32(30, 70, 140, 255),
-                fasciaText = "RACHA BRASIL",
+                fasciaText = "GRALHA AZUL",
                 aisleEveryM = 5.33f,
                 banners = new[] { Banners[4], Banners[1] }
             };

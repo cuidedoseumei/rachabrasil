@@ -331,16 +331,16 @@ e as regras de categoria dependem deles.
 
 | Pista | Aderência | Irregularidade | Altitude | Distâncias | Categoria | Queimar a largada |
 |-------|-----------|----------------|----------|------------|-----------|-------------------|
-| Velopark (Nova Santa Rita - RS) | 1,00 | 0,04 | 30 m | 201 e 402 | obrigatória | desclassifica |
-| Autódromo de Curitiba (AIC) (Pinhais - PR) | 0,96 | 0,08 | 900 m | 201 e 402 | obrigatória | desclassifica |
-| Interlagos (São Paulo - SP) | 0,90 | 0,12 | 760 m | 201 e 402 | obrigatória | desclassifica |
-| ECPA Piracicaba (Piracicaba - SP) | 0,84 | 0,15 | 540 m | 201 e 402 | obrigatória | desclassifica |
-| Autódromo de Londrina (Londrina - PR) | 0,82 | 0,16 | 580 m | 201 e 402 | obrigatória | desclassifica |
+| Tchê Park (Campanha gaúcha - RS) | 1,00 | 0,04 | 30 m | 201 e 402 | obrigatória | desclassifica |
+| Autódromo Gralha Azul (Serra paranaense - PR) | 0,96 | 0,08 | 900 m | 201 e 402 | obrigatória | desclassifica |
+| Autódromo da Garoa (Capital - SP) | 0,90 | 0,12 | 760 m | 201 e 402 | obrigatória | desclassifica |
+| Pista do Canavial (Interior - SP) | 0,84 | 0,15 | 540 m | 201 e 402 | obrigatória | desclassifica |
+| Autódromo Pé-Vermelho (Norte do Paraná - PR) | 0,82 | 0,16 | 580 m | 201 e 402 | obrigatória | desclassifica |
 | Reta 011 (Zona Leste - SP) | 0,62 | 0,45 | 760 m | 201 | livre | vale o acordo |
 | Aeroporto Abandonado (Interior - GO) | 0,66 | 0,35 | 800 m | 201 e 402 | livre | vale o acordo |
 
 Nas pistas No Prep a categoria é livre e queimar a largada não desclassifica: "vale o acordo da puxada".
-A Reta 011 só tem 201 m e área de escape curta. A altitude de Curitiba tira cerca de 9% de um motor
+A Reta 011 só tem 201 m e área de escape curta. A altitude do Gralha Azul tira cerca de 9% de um motor
 aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em todas.
 
 ### 4.5 Categorias (`CategoryRules`)
@@ -495,7 +495,7 @@ até 0,24 s, e baixar a pressão de largada não resolvia, porque deixava o carr
 `FindBestLaunchBoost` procura, da pressão cheia até 0,05 bar (passo de 0,1 bar), a pressão e o giro
 do two-step de cada uma com a rampa padrão; depois testa as outras rampas (0,5, 1, 2,5, 4 s e a 1ª
 inteira) e refina o giro com a puxada inteira, não só os 60 m. Só baixa a pressão ou muda a rampa se
-ganhar tempo. Leva ~0,1 s no .NET. Medido nos 201 m do Velopark (presets da Corrida Rápida e dois
+ganhar tempo. Leva ~0,1 s no .NET. Medido nos 201 m do Tchê Park (presets da Corrida Rápida e dois
 Golzera montados), tempo da largada à chegada:
 
 | Carro | Two-step padrão (65% do corte, pressão cheia) | Sem two-step | Largada acertada |
@@ -565,7 +565,7 @@ avisa com `EmbreagemSemAcerto` e, quando qualquer embreagem patina fora da larga
 | Cerâmica + Platô Reforçado | 2,6× | 1,25 / 3,0 (gruda seco) | 1,5 | 500 kJ | R$ 2.800 |
 | Multidisco Deslizante | 2,5× × base + 6× × (contrapeso/60 g) × (giro/corte)² | sem pedal | pela capacidade | 300 kJ | R$ 9.500 |
 
-Medido com a largada acertada (Velopark 201 m, presets):
+Medido com a largada acertada (Tchê Park 201 m, presets):
 
 - **Turbo de rua de tração traseira:** a cerâmica ganha ou empata com a deslizante acertada (Opalão 8,51 ×
   8,52 s; Chevettão 10,27 × 10,40 s). Com a deslizante no ajuste de fábrica, ela perde (8,62 e 10,69 s).
@@ -627,7 +627,7 @@ O outro lado da aderência: pneu mais largo que o original e calibragem baixa au
 rolamento (`RollingWidthExponent`, `RollingPressureExponent`), e roda larga pesa mais
 (`WheelInertiaWidthExponent`). Carro forte troca isso por tração; carro fraco, que não patina nem com
 pneu de rua, só perde velocidade — e para ele um pneu um pouco mais cheio que o ideal rola mais solto.
-Medido nos 201 m do Velopark (`dotnet run -- grip` no BalanceSim): Fusqueta original 12,72 s com pneu
+Medido nos 201 m do Tchê Park (`dotnet run -- grip` no BalanceSim): Fusqueta original 12,72 s com pneu
 de rua, 12,79 s com radial, 12,84 s com radial largo e 12,99 s com slick; Golzera turbo de 1,8 bar
 11,39 s com pneu de rua (patinando 85% da puxada), 8,93 s com radial largo e 8,29 s com slick.
 
@@ -754,7 +754,7 @@ Referência (Golzera AP turbo, etanol, 201 m):
 | Gasolina com pressão e ponto | detonação | 44% de risco de furar pistão (1,4 bar, +4°) |
 | Metanol com injeção original | faltam bicos | de 95 para 74 cv, mistura pobre |
 | Potência demais em pneu de rua | patina nas 3 primeiras marchas | 60 pés 0,7 s piores que com slick |
-| Slick em pista sem tratamento | slick depende 100% do tratamento | 60 pés de 1,59 s (Velopark) para 1,96 s (Reta 011) |
+| Slick em pista sem tratamento | slick depende 100% do tratamento | 60 pés de 1,59 s (Tchê Park) para 1,96 s (Reta 011) |
 | Câmbio longo demais nos 201 m | não chega na faixa de potência | 0,5 s mais lento; aviso "Câmbio longo" |
 | Turbo forte em câmbio original | torque e tranco de largada | aguenta turbo leve (0,3% a 1,0 bar); 13% a 1,6 bar e 24% a 1,8 bar com slick |
 | Corte de giro acima do seguro | flutuação de válvula | risco cresce com o quadrado do excesso |
@@ -817,7 +817,7 @@ pressão, de 0 até a pressão máxima da turbina. Os valores entre pontos são 
   (0–90%, padrão 50%). Sem atraso, vai direto ao corte. No turbo pode **tirar pressão** (0–1,5 bar)
   enquanto atua (`TractionBoostCap`). Fica parado na troca de marcha e antes do **tempo de início**
   (0–2 s depois da largada). Vem desligado. Ganha pouco na pista para a qual o carro foi acertado e
-  muito numa pista mais lisa (Golzera turbo forte acertado no Velopark, na Reta 011: 9,85 → 9,29 s).
+  muito numa pista mais lisa (Golzera turbo forte acertado no Tchê Park, na Reta 011: 9,85 → 9,29 s).
 - **Shift light por marcha**: giro de troca escolhido (0 = automático, o ponto ideal calculado). O
   piloto automático e a luz do conta-giros passam a usar esse giro.
 
@@ -1255,7 +1255,7 @@ depois da largada. Os originais de mais potência patinam no pneu de rua.
 | Porschão Nove-Onze Turbo | 1,69 | 10,52 | 215 |
 | Godzilla GT-Erre | 1,76 | 11,46 | 201 |
 
-Bólido de exemplo (Velopark): Opalão traseira slick a metanol, 2,5 bar — 5,29 s nos 201 m a 219 km/h;
+Bólido de exemplo (Tchê Park): Opalão traseira slick a metanol, 2,5 bar — 5,29 s nos 201 m a 219 km/h;
 com radial largo o mesmo carro patina 89% da puxada e faz 7,22 s.
 
 ## 14. Como adicionar conteúdo
