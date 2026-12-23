@@ -2175,23 +2175,23 @@ namespace RachaBrasil.Data
         {
             var tracks = new List<TrackData>();
 
-            tracks.Add(Track("velopark", "Velopark", "Nova Santa Rita - RS",
+            tracks.Add(Track("velopark", "Tchê Park", "Campanha gaúcha - RS",
                 "A casa da arrancada brasileira. Pista colada de ponta a ponta e ar denso do nível do mar: aqui saem os recordes.",
                 TrackPrepLevel.VHT, 1.00f, 0.04f, 30f, 24f, true, true, 700f, 600f, false, 400, 2000, 2));
 
-            tracks.Add(Track("curitiba_aic", "Autódromo de Curitiba (AIC)", "Pinhais - PR",
+            tracks.Add(Track("curitiba_aic", "Autódromo Gralha Azul", "Serra paranaense - PR",
                 "Pista muito bem tratada, mas a 900 m de altitude: os aspirados sentem a falta de ar.",
                 TrackPrepLevel.Alto, 0.96f, 0.08f, 900f, 19f, true, true, 650f, 550f, false, 350, 1700, 2));
 
-            tracks.Add(Track("interlagos", "Interlagos", "São Paulo - SP",
-                "A reta mais famosa do país vira pista de arrancada. Tratamento bom, asfalto de autódromo.",
+            tracks.Add(Track("interlagos", "Autódromo da Garoa", "Capital - SP",
+                "A reta da capital vira pista de arrancada. Tratamento bom, asfalto de autódromo.",
                 TrackPrepLevel.Alto, 0.90f, 0.12f, 760f, 22f, true, true, 700f, 600f, false, 300, 1500, 2));
 
-            tracks.Add(Track("ecpa_piracicaba", "ECPA Piracicaba", "Piracicaba - SP",
+            tracks.Add(Track("ecpa_piracicaba", "Pista do Canavial", "Interior - SP",
                 "Pista do interior com cola só na largada. Calor forte e aderência média.",
                 TrackPrepLevel.Medio, 0.84f, 0.15f, 540f, 28f, true, true, 500f, 420f, false, 200, 1000, 1));
 
-            tracks.Add(Track("londrina", "Autódromo de Londrina", "Londrina - PR",
+            tracks.Add(Track("londrina", "Autódromo Pé-Vermelho", "Norte do Paraná - PR",
                 "Reta de autódromo com pouco tratamento: quem não acerta calibragem e largada fica patinando.",
                 TrackPrepLevel.Medio, 0.82f, 0.16f, 580f, 27f, true, true, 520f, 450f, false, 200, 1000, 1));
 

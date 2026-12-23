@@ -473,9 +473,9 @@ namespace RachaBrasil.Game
 
         private void DrawUsedCars(Rect area)
         {
-            string trackLine = usedLot.track != null ? usedLot.track.displayName + " " + usedLot.distance.ToLabel() : "";
+            string trackLine = usedLot.track != null ? " " + CareerEvents.PlaceOf(usedLot.track) + " " + usedLot.distance.ToLabel() : "";
             string band = usedLot.newSlowest > 0f
-                ? "Novos do nível " + usedLot.tier + " em " + trackLine + ": " + Num(usedLot.newFastest, 2) + " a " +
+                ? "Novos do nível " + usedLot.tier + trackLine + ": " + Num(usedLot.newFastest, 2) + " a " +
                   Num(usedLot.newSlowest, 2) + " s."
                 : "";
             int races = Career.UsedLotRacesUntilRefresh;
