@@ -76,7 +76,7 @@ namespace RachaBrasil.BalanceSim
             VehicleSpec s = CarPhysicsCalculator.BuildSpec(b, track);
             RunResult run = CarPhysicsCalculator.SimulateRun(s, distance, DriverProfile.Ideal(), RunOptions.Prediction());
             BreakdownReport risk = CarPhysicsCalculator.EstimateBreakdown(run.state);
-            return (run.finished ? run.timeFromLaunch : -1f).ToString("F2") + "s 60ft " + run.time60ft.ToString("F2") + " " +
+            return (run.finished ? run.elapsedTime : -1f).ToString("F2") + "s 60ft " + run.time60ft.ToString("F2") + " " +
                    run.trapSpeedKmh.ToString("F0") + "km/h pico " + run.state.peakAccelG.ToString("F2") + "g óleo " +
                    (risk.oilRisk * 100f).ToString("F1") + "% risco " + (risk.totalRisk * 100f).ToString("F1") + "% (" +
                    risk.mostLikelyFailure + ") " + s.massKg.ToString("F0") + "kg flex " + (s.chassisFlexLoss * 100f).ToString("F1") +

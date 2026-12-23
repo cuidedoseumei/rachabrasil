@@ -129,6 +129,10 @@ namespace RachaBrasil.Career
         /// <summary>Faltou conta neste pedaço: o resultado dele não vale e nada dele é guardado.</summary>
         private static bool starved;
         private static bool presetStepUsed;
+        /// <summary>
+        /// Até quando este pedaço faz contas rápidas. Num aparelho lento a simulação do carro do jogador já
+        /// gastaria o tempo todo: por isso <see cref="OverBudget"/> só corta depois de uma conta nova.
+        /// </summary>
         private static long roughDeadline;
 
         /// <summary>Tempo de contas rápidas (carros sem acerto, carros da garagem conferidos) por pedaço da procura.</summary>

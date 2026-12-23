@@ -245,8 +245,8 @@ namespace RachaBrasil.Game
 
         private static readonly string[] Nicknames =
         {
-            "Piloto", "Zé da Turbina", "Tonho do AP", "Mari Pé de Chumbo", "Bia do Burnout",
-            "Carlão Opaleiro", "Duda Dois Tempos", "Juca Bala"
+            "Piloto", "Zé da Turbina", "Tonho do APzão", "Mari Pé de Chumbo", "Bia do Burnout",
+            "Carlão do Opalão", "Duda Dois Tempos", "Juca Bala"
         };
 
         private int nickname;

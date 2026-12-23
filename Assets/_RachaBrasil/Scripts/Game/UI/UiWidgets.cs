@@ -208,7 +208,7 @@ namespace RachaBrasil.Game
             string prep;
             switch (track.prepLevel)
             {
-                case TrackPrepLevel.VHT: prep = "pista com VHT"; break;
+                case TrackPrepLevel.VHT: prep = "pista com cola"; break;
                 case TrackPrepLevel.Alto: prep = "pista bem preparada"; break;
                 case TrackPrepLevel.Medio: prep = "pista de preparo médio"; break;
                 default: prep = "asfalto sem preparo"; break;

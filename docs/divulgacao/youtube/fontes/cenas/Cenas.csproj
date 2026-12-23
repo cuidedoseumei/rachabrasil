@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Cenários de pista e do posto para as peças do YouTube, sem carros, desenhados com o mesmo código do jogo.
+    Reaproveita Tools/TrackStudio sem alterá-lo. Uso: dotnet run, com a pasta de saída como argumento
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <StartupObject>RachaBrasil.TrackStudio.CenasMain</StartupObject>
+    <Repo>$(MSBuildProjectDirectory)/../../../../..</Repo>
+    <NoWarn>CS7022</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Repo)/Assets/_RachaBrasil/Scripts/Core/**/*.cs" LinkBase="Core" />
+    <Compile Include="$(Repo)/Assets/_RachaBrasil/Scripts/Game/Art/**/*.cs" LinkBase="Art" />
+    <Compile Include="$(Repo)/Tools/TrackStudio/*.cs" LinkBase="TrackStudio" />
+    <Compile Include="$(Repo)/Tools/BalanceSim/UnityStubs.cs" Link="UnityStubs.cs" />
+    <Compile Include="$(Repo)/Tools/CarStudio/ArtStubs.cs" Link="ArtStubs.cs" />
+    <Compile Include="$(Repo)/Assets/_RachaBrasil/Scripts/Game/Cameras/TrackLayout.cs" Link="TrackLayout.cs" />
+  </ItemGroup>
+</Project>

@@ -148,7 +148,8 @@ namespace RachaBrasil.Save
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentVersion = 1;
+        /// <summary>2: o relógio da pista passou a disparar na largada (antes, 30 cm depois).</summary>
+        public const int CurrentVersion = 2;
 
         public int version = CurrentVersion;
         public string savedAtUtc;

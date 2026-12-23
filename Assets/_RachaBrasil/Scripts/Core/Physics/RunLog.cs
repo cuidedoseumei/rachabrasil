@@ -118,7 +118,7 @@ namespace RachaBrasil.Physics
         public bool finished;
         public bool broken;
         public FailureType failure;
-        /// <summary>ET da pista (a partir do rollout). -1 se não completou.</summary>
+        /// <summary>Tempo de pista (a partir da largada). -1 se não completou.</summary>
         public float elapsedTime = -1f;
         public float time60ft = -1f;
         public float time201 = -1f;
@@ -358,7 +358,7 @@ namespace RachaBrasil.Physics
                 {
                     hadFinish = true;
                     finishTime = time;
-                    if (!st.broken) AddEvent(RunLogEventType.Finish, time, st.finishTimeFromLaunch, st.rpm);
+                    if (!st.broken) AddEvent(RunLogEventType.Finish, time, st.finishTime, st.rpm);
                 }
             }
 
