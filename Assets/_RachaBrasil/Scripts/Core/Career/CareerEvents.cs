@@ -251,7 +251,7 @@ namespace RachaBrasil.Career
         private static void Describe(CareerEvent careerEvent, TrackData track)
         {
             int level = careerEvent.level;
-            string place = ShortTrackName(track);
+            string place = PlaceOf(track);
             switch (careerEvent.stage)
             {
                 case 1:
@@ -271,27 +271,27 @@ namespace RachaBrasil.Career
                     careerEvent.description = "402 metros na pista de pouso. Fecha a parte de rua do nível.";
                     break;
                 case 5:
-                    careerEvent.name = "Abertura em " + place;
+                    careerEvent.name = "Abertura " + place;
                     careerEvent.description = "Pista tratada, categoria do seu carro e pinheirinho de verdade: queimou, perdeu.";
                     break;
                 case 6:
-                    careerEvent.name = "Rodada em " + place;
+                    careerEvent.name = "Rodada " + place;
                     careerEvent.description = "Mesma categoria do seu carro do outro lado. A largada decide.";
                     break;
                 case 7:
-                    careerEvent.name = "Semifinal em " + place;
+                    careerEvent.name = "Semifinal " + place;
                     careerEvent.description = "Quem passa daqui corre a final do nível.";
                     break;
                 default:
                     if (level == MaxLevel)
                     {
                         careerEvent.name = "Rei da Reta";
-                        careerEvent.description = "A última puxada da carreira: 402 metros em " + place +
+                        careerEvent.description = "A última puxada da carreira: 402 metros " + place +
                                                   " contra o melhor piloto do país.";
                     }
                     else
                     {
-                        careerEvent.name = "Final " + LevelName(level) + " em " + place;
+                        careerEvent.name = "Final " + LevelName(level) + " " + place;
                         careerEvent.description = "402 metros. Vencer fecha o nível e libera o próximo.";
                     }
 
@@ -299,14 +299,17 @@ namespace RachaBrasil.Career
             }
         }
 
-        public static string ShortTrackName(TrackData track)
+        /// <summary>O nome curto da pista já com a preposição ("no Gralha Azul", "na Garoa").</summary>
+        public static string PlaceOf(TrackData track)
         {
             switch (track.id)
             {
-                case "curitiba_aic": return "Curitiba";
-                case "ecpa_piracicaba": return "Piracicaba";
-                case "londrina": return "Londrina";
-                default: return track.displayName;
+                case "velopark": return "no Tchê Park";
+                case "curitiba_aic": return "no Gralha Azul";
+                case "interlagos": return "na Garoa";
+                case "ecpa_piracicaba": return "no Canavial";
+                case "londrina": return "no Pé-Vermelho";
+                default: return "em " + track.displayName;
             }
         }
 
