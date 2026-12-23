@@ -52,7 +52,11 @@ namespace RachaBrasil.Physics
             float knock = KnockIndexDeg(s, rpm, st.boostBar, lean, st.ecuTimeTimingDeg) + s.nitroKnockDegPerCv * st.nitroCv;
             float knockHazard = KnockHazard(knock) * throttle;
 
-            float overBoost = s.hasTurbo ? st.boostBar / s.safeBoostBar - 1f : 0f;
+            // Pressão no cilindro: a da turbina mais o nitro aberto em "bar equivalentes". O nitro é carga a
+            // mais entrando pela admissão, então junta, pistões, bloco e cabeçote sofrem como com o turbo,
+            // mesmo no motor aspirado.
+            float loadBar = CylinderLoadBar(s, st.boostBar, st.nitroCv);
+            float overBoost = loadBar > 0f ? loadBar / Mathf.Max(s.safeBoostBar, 0.1f) - 1f : 0f;
             float boostHazard = overBoost > 0f ? PhysicsConstants.OverBoostK * overBoost * overBoost : 0f;
 
             float fuelHazard = s.fuelBaseHazard * throttle;
@@ -114,6 +118,7 @@ namespace RachaBrasil.Physics
             if (power > st.peakPowerCv) st.peakPowerCv = power;
             if (rpm > st.maxRpm) st.maxRpm = rpm;
             if (st.boostBar > st.maxBoostBar) st.maxBoostBar = st.boostBar;
+            if (loadBar > st.maxLoadBar) st.maxLoadBar = loadBar;
             if (st.onLimiter) st.limiterTime += dt;
             if (throttle > 0.5f && knock > st.maxKnockDeg) st.maxKnockDeg = knock;
             if (knock > 0f && throttle > 0.5f)
@@ -342,7 +347,7 @@ namespace RachaBrasil.Physics
             Wear(wear, baseWear, PartSlot.Cabecote, topEndFactor);
             Wear(wear, baseWear, PartSlot.Comando, topEndFactor);
             Wear(wear, baseWear, PartSlot.Molas, topEndFactor);
-            float boostRatio = s.hasTurbo ? st.maxBoostBar / Mathf.Max(s.safeBoostBar, 0.1f) : 0f;
+            float boostRatio = st.maxLoadBar / Mathf.Max(s.safeBoostBar, 0.1f);
             Wear(wear, baseWear, PartSlot.Junta, sqrtFuel * (1f + 3f * Mathf.Max(0f, boostRatio - 0.7f)));
 
             if (s.hasTurbo)
@@ -362,6 +367,7 @@ namespace RachaBrasil.Physics
             Wear(wear, baseWear, PartSlot.Bicos, corrosion);
             Wear(wear, baseWear, PartSlot.Bomba, corrosion);
             Wear(wear, baseWear, PartSlot.Admissao, 1f);
+            Wear(wear, baseWear, PartSlot.ColetorEscape, sqrtFuel);
             Wear(wear, baseWear, PartSlot.Escape, sqrtFuel);
 
             // ---- transmissão

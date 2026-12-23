@@ -43,7 +43,7 @@ namespace RachaBrasil.Tests
             for (int i = 0; i < GameEnumExtensions.PartSlotCount; i++)
             {
                 var slot = (PartSlot)i;
-                if (slot == PartSlot.Paraquedas) continue;
+                if (slot == PartSlot.Paraquedas || slot == PartSlot.BombaOleo) continue;
                 Assert.GreaterOrEqual(Db.GetParts(slot).Count, 3, slot.ToString());
             }
 
@@ -71,7 +71,7 @@ namespace RachaBrasil.Tests
             Assert.AreEqual("Comando 272°", Db.GetPart("comando_272").DisplayNameFor(golzera));
             Assert.AreEqual("Bicos 60 lb", Db.GetPart("bicos_60").DisplayNameFor(chevette));
             Assert.AreEqual("Comando Original", Db.GetPart("comando_original").DisplayNameFor(golzera));
-            Assert.AreEqual("Turbina .48", Db.GetPart("turbina_048").DisplayNameFor(golzera));
+            Assert.AreEqual("Turbina .48 (41 mm)", Db.GetPart("turbina_048").DisplayNameFor(golzera));
         }
 
         [Test]
@@ -85,7 +85,7 @@ namespace RachaBrasil.Tests
             Assert.AreEqual(CarPhysicsCalculator.EngineTorqueCapacityMult(stock, out weakest),
                 CarPhysicsCalculator.EngineTorqueCapacityMult(pistons, out weakest), 1e-4f);
             Assert.AreEqual(PartSlot.Bielas, weakest, "Com pistão forjado, a biela original é quem cede");
-            Assert.AreEqual(1.8f, CarPhysicsCalculator.EngineTorqueCapacityMult(both, out weakest), 1e-4f);
+            Assert.AreEqual(2.0f, CarPhysicsCalculator.EngineTorqueCapacityMult(both, out weakest), 1e-4f);
         }
 
         [Test]
@@ -144,17 +144,17 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void Billet_OnlyRunsInSlickClassesAndNoPrep()
+        public void Billet_OnlyRunsInTurboAAndNoPrep()
         {
             CarBuild turbo = TestGarage.GolzeraTurbo(1.5f, true);
-            Assert.AreEqual(RaceCategory.DTR, CategoryRules.Classify(turbo));
+            Assert.AreEqual(RaceCategory.DTB, CategoryRules.Classify(turbo));
 
             TestGarage.InstallAll(turbo, "bielas_billet");
             string reason;
-            Assert.AreEqual(RaceCategory.DTS, CategoryRules.Classify(turbo));
-            Assert.IsFalse(CategoryRules.IsEligible(turbo, RaceCategory.DTR, out reason));
+            Assert.AreEqual(RaceCategory.DTA, CategoryRules.Classify(turbo));
+            Assert.IsFalse(CategoryRules.IsEligible(turbo, RaceCategory.DTB, out reason));
             StringAssert.Contains("billet", reason);
-            Assert.IsTrue(CategoryRules.IsEligible(turbo, RaceCategory.DTS, out reason), reason);
+            Assert.IsTrue(CategoryRules.IsEligible(turbo, RaceCategory.DTA, out reason), reason);
 
             CarBuild aspirated = TestGarage.Build("golzera_quadrado_ap", "cabecote_billet");
             Assert.AreEqual(RaceCategory.Livre, CategoryRules.Classify(aspirated));
@@ -211,11 +211,12 @@ namespace RachaBrasil.Tests
             Assert.AreEqual("turbina_media", build.GetPart(PartSlot.Turbina).id, "O número antigo do slot é ignorado");
             Assert.AreEqual("diferencial_reforcado", build.GetPart(PartSlot.Diferencial).id);
 
-            // Mesmos números de antes: miolo forjado = 1,8× o torque, 2,4× a pressão; injeção = ~520 cv.
+            // Mesmos números de antes: miolo forjado = 2× o torque, 2,4× a pressão. A injeção (bicos de 80 lb): 512 cv
+            // na gasolina no aspirado e, com a turbina, 512 × 0,5/0,6 = 427 (manual da FuelTech: turbo consome 0,6).
             PartSlot weakest;
-            Assert.AreEqual(1.8f * PhysicsConstantsWorn(0.8f), CarPhysicsCalculator.EngineTorqueCapacityMult(build, out weakest), 1e-4f);
+            Assert.AreEqual(2.0f * PhysicsConstantsWorn(0.8f), CarPhysicsCalculator.EngineTorqueCapacityMult(build, out weakest), 1e-4f);
             Assert.AreEqual(2.4f, CarPhysicsCalculator.BoostToleranceMult(build, out weakest), 1e-4f);
-            Assert.AreEqual(520f, CarPhysicsCalculator.FuelFlowCapacityCv(build), 5f);
+            Assert.AreEqual(427f, CarPhysicsCalculator.FuelFlowCapacityCv(build), 5f);
             Assert.AreEqual(4.5f * PhysicsConstantsWorn(1f), CarPhysicsCalculator.GearboxCapacityMult(build, out weakest), 1e-4f);
 
             // E volta do save com os IDs novos.

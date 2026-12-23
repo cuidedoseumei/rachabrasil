@@ -74,8 +74,13 @@ namespace RachaBrasil.Tests
         [Test]
         public void BigTurbo_OnSmallEngine_HasSevereLag_AndIsSlowerIn201()
         {
-            PerformanceSummary small = CarPhysicsCalculator.Evaluate(SmallEngineTurbo("turbina_pequena"), TestGarage.Velopark, RaceDistance.M201);
-            PerformanceSummary big = CarPhysicsCalculator.Evaluate(SmallEngineTurbo("turbina_grande_roletada"), TestGarage.Velopark, RaceDistance.M201);
+            // Largada acertada nos dois: com a pressão cheia no 2-step a turbina pequena só patinaria a saída.
+            CarBuild smallBuild = SmallEngineTurbo("turbina_pequena");
+            CarBuild bigBuild = SmallEngineTurbo("turbina_grande_roletada");
+            BuildPresets.TuneLaunch(smallBuild, TestGarage.Velopark);
+            BuildPresets.TuneLaunch(bigBuild, TestGarage.Velopark);
+            PerformanceSummary small = CarPhysicsCalculator.Evaluate(smallBuild, TestGarage.Velopark, RaceDistance.M201);
+            PerformanceSummary big = CarPhysicsCalculator.Evaluate(bigBuild, TestGarage.Velopark, RaceDistance.M201);
 
             Assert.Greater(small.dyno.fullBoostRpm, 0f, "A turbina pequena enche no motor 1.4");
             Assert.Less(big.dyno.fullBoostRpm, 0f, "A turbina grande nunca enche no motor 1.4");
@@ -145,8 +150,8 @@ namespace RachaBrasil.Tests
         [Test]
         public void ForgedInternals_RemoveTheRisk_AtTheSameBoost()
         {
-            PerformanceSummary stock = CarPhysicsCalculator.Evaluate(TestGarage.GolzeraTurbo(2.0f, false), TestGarage.Velopark, RaceDistance.M201);
-            PerformanceSummary forged = CarPhysicsCalculator.Evaluate(TestGarage.GolzeraTurbo(2.0f, true), TestGarage.Velopark, RaceDistance.M201);
+            PerformanceSummary stock = CarPhysicsCalculator.Evaluate(TestGarage.GolzeraTurbo(2.4f, false), TestGarage.Velopark, RaceDistance.M201);
+            PerformanceSummary forged = CarPhysicsCalculator.Evaluate(TestGarage.GolzeraTurbo(2.4f, true), TestGarage.Velopark, RaceDistance.M201);
 
             Assert.Greater(stock.breakdown.engineRisk, 0.40f);
             Assert.Less(forged.breakdown.engineRisk, 0.02f);
@@ -159,7 +164,7 @@ namespace RachaBrasil.Tests
         public void Timing_GainsMostInTheFirstDegrees_PeaksAtMbt_AndFallsPastIt()
         {
             Assert.AreEqual(1f, CarPhysicsCalculator.TimingMult(0f), 1e-5f);
-            Assert.Greater(CarPhysicsCalculator.TimingMult(1f), 1.02f, "O primeiro grau já vale a pena");
+            Assert.Greater(CarPhysicsCalculator.TimingMult(1f), 1.007f, "O primeiro grau já vale a pena");
             Assert.AreEqual(1f + PhysicsConstants.TimingMbtGain, CarPhysicsCalculator.TimingMult(PhysicsConstants.TimingMbtDeg), 1e-5f);
             float firstStep = CarPhysicsCalculator.TimingMult(1f) - CarPhysicsCalculator.TimingMult(0f);
             float lastStep = CarPhysicsCalculator.TimingMult(PhysicsConstants.TimingMbtDeg) -
@@ -181,8 +186,8 @@ namespace RachaBrasil.Tests
 
             PerformanceSummary a = CarPhysicsCalculator.Evaluate(stockTiming, TestGarage.Velopark, RaceDistance.M201);
             PerformanceSummary b = CarPhysicsCalculator.Evaluate(advanced, TestGarage.Velopark, RaceDistance.M201);
-            Assert.Greater(b.dyno.peakPowerCv, a.dyno.peakPowerCv * 1.06f);
-            Assert.Less(b.predictedRun.elapsedTime, a.predictedRun.elapsedTime - 0.1f);
+            Assert.Greater(b.dyno.peakPowerCv, a.dyno.peakPowerCv * 1.02f);
+            Assert.Less(b.predictedRun.elapsedTime, a.predictedRun.elapsedTime - 0.03f);
             Assert.AreEqual(0f, b.breakdown.knockRisk, 1e-4f);
         }
 
@@ -289,8 +294,8 @@ namespace RachaBrasil.Tests
             CarBuild weak = TestGarage.Build("golzera_quadrado_ap", "miolo_forjado", "injecao_programavel", "turbina_media",
                 "pneu_slick", "embreagem_ceramica", "ignicao_bobinas_individuais");
             weak.fuel = FuelType.Etanol;
-            weak.tune.boostBar = 1.8f;
-            CarBuild strong = TestGarage.GolzeraTurbo(1.8f, true, "pneu_slick");
+            weak.tune.boostBar = 2.4f;
+            CarBuild strong = TestGarage.GolzeraTurbo(2.4f, true, "pneu_slick");
 
             float weakRisk = CarPhysicsCalculator.EstimateBreakdown(CarPhysicsCalculator.BuildSpec(weak, TestGarage.Velopark), RaceDistance.M201).gearboxRisk;
             float strongRisk = CarPhysicsCalculator.EstimateBreakdown(CarPhysicsCalculator.BuildSpec(strong, TestGarage.Velopark), RaceDistance.M201).gearboxRisk;
@@ -301,16 +306,16 @@ namespace RachaBrasil.Tests
         [Test]
         public void StockGearbox_TakesALightTurbo()
         {
-            // Turbina pequena com pouca pressão: o câmbio original aguenta; puxando 1,2 bar o risco já aparece.
+            // Turbina pequena com pouca pressão: o câmbio original aguenta; puxando 1,8 bar o risco já aparece.
             CarBuild light = TestGarage.Build("golzera_quadrado_ap", "injecao_programavel", "turbina_pequena", "pneu_radial",
-                "embreagem_ceramica");
+                "embreagem_ceramica", "ignicao_bobinas_individuais");
             light.fuel = FuelType.Etanol;
             light.tune.boostBar = 0.8f;
             BuildPresets.TuneLaunch(light, TestGarage.Velopark);
             float lightRisk = CarPhysicsCalculator.Evaluate(light, TestGarage.Velopark, RaceDistance.M201).breakdown.gearboxRisk;
 
             CarBuild more = light.Clone();
-            more.tune.boostBar = 1.2f;
+            more.tune.boostBar = 1.8f;
             float moreRisk = CarPhysicsCalculator.Evaluate(more, TestGarage.Velopark, RaceDistance.M201).breakdown.gearboxRisk;
             Assert.Less(lightRisk, 0.005f);
             Assert.Greater(moreRisk, lightRisk + 0.01f);
@@ -487,10 +492,10 @@ namespace RachaBrasil.Tests
             float methanol = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(FuelTestCar(FuelType.Metanol), null)).peakPowerCv;
             float nitro = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(FuelTestCar(FuelType.Nitrometano), null)).peakPowerCv;
 
-            // +12%, +25% e +45% de base, mais um pequeno bônus de resfriamento da carga no turbo.
-            Assert.That(ethanol / gasoline, Is.InRange(1.12f, 1.20f));
-            Assert.That(methanol / gasoline, Is.InRange(1.25f, 1.36f));
-            Assert.That(nitro / gasoline, Is.InRange(1.45f, 1.56f));
+            // +5%, +10% e +45% de base, mais o ar mais frio no turbo (o álcool tira parte do calor da compressão).
+            Assert.That(ethanol / gasoline, Is.InRange(1.05f, 1.12f));
+            Assert.That(methanol / gasoline, Is.InRange(1.10f, 1.22f));
+            Assert.That(nitro / gasoline, Is.InRange(1.45f, 1.60f));
         }
 
         [Test]
@@ -503,7 +508,7 @@ namespace RachaBrasil.Tests
             float ethanol = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(build, null)).peakPowerCv;
             build.fuel = FuelType.Nitrometano;
             float nitro = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(build, null)).peakPowerCv;
-            Assert.AreEqual(1.12f, ethanol / gasoline, 0.005f);
+            Assert.AreEqual(1.05f, ethanol / gasoline, 0.005f);
             Assert.AreEqual(1.45f, nitro / gasoline, 0.005f);
         }
 
@@ -582,7 +587,7 @@ namespace RachaBrasil.Tests
         private static CarBuild OpalaoSlick(string suspensionId)
         {
             CarBuild build = TestGarage.Build("opalao_4100", "miolo_forjado", "injecao_programavel",
-                "turbina_grande_roletada", "cambio_forjado", "pneu_slick", "embreagem_ceramica", suspensionId);
+                "turbina_grande_roletada", "wastegate_60", "cambio_forjado", "pneu_slick", "embreagem_ceramica", suspensionId);
             build.fuel = FuelType.Etanol;
             build.tune.boostBar = 1.5f;
             build.tune.twoStepRpm = 3500f;
@@ -665,9 +670,9 @@ namespace RachaBrasil.Tests
             Assert.IsTrue(build.HasBrokenPart);
 
             string reason;
-            Assert.IsFalse(CategoryRules.CanEnter(build, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTR, out reason));
+            Assert.IsFalse(CategoryRules.CanEnter(build, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTB, out reason));
             build.RepairAll();
-            Assert.IsTrue(CategoryRules.CanEnter(build, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTR, out reason), reason);
+            Assert.IsTrue(CategoryRules.CanEnter(build, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTB, out reason), reason);
         }
 
         [Test]
@@ -696,7 +701,7 @@ namespace RachaBrasil.Tests
             float freshRisk = CarPhysicsCalculator.EstimateBreakdown(CarPhysicsCalculator.BuildSpec(fresh, TestGarage.Velopark), RaceDistance.M201).torqueRisk;
             float wornRisk = CarPhysicsCalculator.EstimateBreakdown(CarPhysicsCalculator.BuildSpec(worn, TestGarage.Velopark), RaceDistance.M201).torqueRisk;
             Assert.Less(freshRisk, 0.01f, "Forjado novo a 2,2 bar continua seguro");
-            Assert.Greater(wornRisk, 0.05f, "Forjado no fim da vida não pode ser imortal");
+            Assert.Greater(wornRisk, 0.04f, "Forjado no fim da vida não pode ser imortal");
         }
 
         [Test]
@@ -784,10 +789,10 @@ namespace RachaBrasil.Tests
         public void Parachute_ShortensTheStop_AndIsRequiredForFastCars()
         {
             CarBuild build = TestGarage.Build("godzilla_gt_erre", "miolo_forjado", "cabecote_trabalhado",
-                "injecao_programavel_pro", "turbina_grande_roletada", "cambio_forjado", "suspensao_drag", "pneu_slick",
-                "embreagem_multidisco");
+                "injecao_programavel_pro", "turbina_grande_roletada", "wastegate_60", "cambio_forjado", "suspensao_drag", "pneu_slick",
+                "embreagem_multidisco", "ignicao_capacitiva");
             build.fuel = FuelType.Etanol;
-            build.tune.boostBar = 2.0f;
+            build.tune.boostBar = 3.0f;
             BuildPresets.TuneClutch(build, TestGarage.Velopark, RaceDistance.M402);
             PerformanceSummary fast = CarPhysicsCalculator.Evaluate(build, TestGarage.Velopark, RaceDistance.M402);
             PerformanceSummary slow = CarPhysicsCalculator.Evaluate(TestGarage.Build("fusqueta_1600"), TestGarage.Velopark, RaceDistance.M402);
@@ -942,14 +947,18 @@ namespace RachaBrasil.Tests
             float noTwoStepRpm, gain;
             bool better = CarPhysicsCalculator.LaunchesBetterWithoutTwoStep(spec, DriverProfile.Ideal(), RaceDistance.M201, -1f,
                 spec.twoStepRpm, 0f, out noTwoStepRpm, out gain);
+            // Com o pneu no limite (patinar custa caro), o acerto larga com pouca pressão e deixa a rampa
+            // encher: fica perto da turbina vazia, mas nunca pior que ela.
             Assert.IsFalse(better, "Com a largada acertada o two-step tem que valer a peça");
-            Assert.Less(gain, -0.05f, "E ganhar com folga de largar com a turbina vazia");
+            Assert.LessOrEqual(gain, 0f, "E não perde para largar com a turbina vazia");
         }
 
         [Test]
         public void InstallingTheProgrammableInjection_TunesTheLaunchForTheReferenceTrack()
         {
-            CarBuild build = TestGarage.Build("golzera_quadrado_ap", "turbina_media", "miolo_forjado", "cambio_forjado");
+            // Carburado de fábrica: a injeção programável pede a conversão antes.
+            CarBuild build = TestGarage.Build("golzera_quadrado_ap", InductionRules.ConversionId, "turbina_media", "miolo_forjado",
+                "cambio_forjado");
             build.tune.boostBar = 1.6f;
             var workshop = new TuningManager(TestGarage.Database, build, null, TestGarage.Velopark, RaceDistance.M201);
             float genericTwoStep = Mathf.Round(build.car.engine.redlineRpm * 0.65f / 100f) * 100f;

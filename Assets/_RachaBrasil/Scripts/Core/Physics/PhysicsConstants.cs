@@ -13,6 +13,14 @@ namespace RachaBrasil.Physics
         /// <summary>CV = torque (kgfm) × rpm / 716,2.</summary>
         public const float CvFactor = 716.2f;
         public const float MsToKmh = 3.6f;
+
+        // ------------------------------------------------ comando e respiração do motor
+        /// <summary>Faixa (rpm) que o comando pode subir com cabeçote, admissão e escape de fábrica.</summary>
+        public const float CamBandSupportBaseRpm = 400f;
+        /// <summary>Faixa a mais (rpm) por 100% de fluxo a mais em cabeçote, admissão e escape (+7% de fluxo = +630 rpm).</summary>
+        public const float CamBandSupportRpmPerFlow = 9000f;
+        /// <summary>Parte da faixa do comando que o motor ainda aproveita além do que o resto respira.</summary>
+        public const float CamBandUnsupportedShare = 0.15f;
         public const float SixtyFeetM = 18.288f;
         /// <summary>Parciais da papeleta entre os 60 pés e a chegada (as pistas daqui marcam em metros).</summary>
         public const float Distance100M = 100f;
@@ -51,8 +59,41 @@ namespace RachaBrasil.Physics
         public const float LimiterTorqueFactor = 0.15f;
         /// <summary>Freio-motor com o pé fora, como fração do torque máximo (no giro de corte).</summary>
         public const float EngineBrakeFraction = 0.10f;
-        /// <summary>Perda por contrapressão de escape em motor com turbina instalada.</summary>
-        public const float TurboBackpressureMult = 0.94f;
+        /// <summary>
+        /// Perda por contrapressão de escape em motor com turbina instalada: a base (a turbina no caminho do
+        /// escape) mais um tanto por bar de pressão, porque a turbina precisa de mais pressão no escape para
+        /// soprar mais (bombeamento e gás queimado que sobra no cilindro). Com 1 bar dá ~6%, com 6 bar ~12%.
+        /// </summary>
+        public const float TurboBackpressureBaseLoss = 0.05f;
+        public const float TurboBackpressureLossPerBar = 0.012f;
+        /// <summary>
+        /// Rendimento do compressor: o ar sai dele mais quente que na compressão ideal,
+        /// T2 = T1 × (1 + (RP^0,2857 − 1) / rendimento). Mapas de turbina ficam entre 0,65 e 0,78.
+        /// </summary>
+        public const float CompressorEfficiency = 0.72f;
+        /// <summary>Expoente da compressão ideal do ar, (γ − 1)/γ com γ = 1,4.</summary>
+        public const float AirCompressionExponent = 0.2857f;
+
+        /// <summary>
+        /// Teto de enchimento do motor aspirado: pressão média efetiva (bar) no torque máximo, na gasolina e
+        /// com o ponto de fábrica, de que um motor de duas e de quatro válvulas por cilindro se aproxima com
+        /// cabeçote, comando, admissão e escape. Carro de rua fica entre 9 e 13 bar; aspirado de corrida, 15 a 16.
+        /// </summary>
+        public const float NaBmepCeilingTwoValveBar = 14f;
+        public const float NaBmepCeilingFourValveBar = 15f;
+        /// <summary>Folga mínima até o teto (motor de fábrica que já nasce perto dele ainda ganha um pouco).</summary>
+        public const float NaMinHeadroom = 0.06f;
+        /// <summary>1 bar de pressão média efetiva = este torque (kgfm) por litro, num quatro tempos.</summary>
+        public const float KgfmPerLiterPerBmepBar = 0.81146f;
+
+        /// <summary>
+        /// Atrito que cresce com a velocidade média do pistão (Chen-Flynn): bar de pressão média de atrito
+        /// = linear × v + quadrático × v², v em m/s. Só o que passa do motor de fábrica no mesmo ponto da
+        /// curva entra na conta (a ficha técnica já traz o atrito original): levar a potência para giro mais
+        /// alto, ou aumentar o curso, custa torque.
+        /// </summary>
+        public const float FrictionBarPerMs = 0.09f;
+        public const float FrictionBarPerMs2 = 0.0009f;
         /// <summary>Velocidade com que o motor sobe de giro sem carga (rpm/s).</summary>
         public const float FreeRevRateRpmPerSec = 7000f;
 
@@ -63,15 +104,15 @@ namespace RachaBrasil.Physics
         /// ganho = TimingMbtGain × (1 − (1 − avanço/MBT)²). Passando do MBT o torque cai.
         /// </summary>
         public const float TimingMbtDeg = 8f;
-        /// <summary>Torque a mais no MBT em relação ao mapa padrão (+1° ≈ +2,3%, +4° ≈ +7,5%).</summary>
-        public const float TimingMbtGain = 0.10f;
+        /// <summary>
+        /// Torque a mais no MBT em relação ao mapa padrão (+1° ≈ +0,8%, +4° ≈ +2,6%): mapa de fábrica já
+        /// trabalha a poucos graus do ponto ideal.
+        /// </summary>
+        public const float TimingMbtGain = 0.035f;
         /// <summary>Perda por grau atrasado (e por grau adiantado além do MBT).</summary>
         public const float TimingLossPerDeg = 0.012f;
         /// <summary>Cada bar de turbo consome estes graus da margem de detonação do combustível.</summary>
         public const float KnockDegPerBar = 4f;
-
-        /// <summary>Intercooler perfeito: quanto da perda por aquecimento do ar comprimido ele recupera (expoente → 1).</summary>
-        public const float IntercoolerDensityShare = 0.5f;
 
         /// <summary>Intercooler perfeito: fração da detonação por bar que ele tira.</summary>
         public const float IntercoolerKnockRelief = 0.35f;
@@ -112,6 +153,32 @@ namespace RachaBrasil.Physics
         /// <summary>Folga de vazão do sistema de combustível original sobre a potência nominal.</summary>
         public const float StockFuelFlowMargin = 1.35f;
 
+        // ---- wastegate
+        /// <summary>
+        /// Turbina com vazão por turbina a partir disto (rotor de 60 mm, 0,25 cv/mm²) não tem válvula interna: a
+        /// carcaça de turbina grande é feita para wastegate externa.
+        /// </summary>
+        public const float InternalWastegateMaxTurboCv = 900f;
+        /// <summary>
+        /// A válvula interna (furo na carcaça, aberto por uma haste) alivia esta fração da vazão da própria turbina: a
+        /// carcaça pequena é feita para ela.
+        /// </summary>
+        public const float InternalWastegateFlowShare = 1.0f;
+        /// <summary>
+        /// A pressão da válvula aberta (boost creep) começa quando o escape passa da vazão de pressão cheia e chega
+        /// toda a esta vazão × a de pressão cheia (giro alto, ou o two-step com a turbina cheia).
+        /// </summary>
+        public const float WastegateCreepFullFlowMult = 1.3f;
+
+        // ---- consumo (manual da FuelTech)
+        /// <summary>Consumo específico (lb/cv·h): aspirado 0,5; turbo 0,6 (mistura mais rica para segurar a detonação).</summary>
+        public const float NaBsfc = 0.5f;
+        public const float TurboBsfc = 0.6f;
+        /// <summary>Vazão de combustível por cv em relação à gasolina: etanol 1,4×, metanol 2,1×, nitrometano ~4,5×.</summary>
+        public const float EthanolFlowFactor = 1.4f;
+        public const float MethanolFlowFactor = 2.1f;
+        public const float NitromethaneFlowFactor = 4.5f;
+
         // --------------------------------------------------------------- transmissão
         public const float DrivetrainEfficiencyFwd = 0.90f;
         public const float DrivetrainEfficiencyRwd = 0.88f;
@@ -139,7 +206,7 @@ namespace RachaBrasil.Physics
         /// Pressão segura mínima (bar) de um motor com as quatro peças do topo (junta com o-ring, pistões
         /// Pro, bloco e cabeçote billet), seja qual for o motor original.
         /// </summary>
-        public const float TopEngineBoostFloorBar = 4.0f;
+        public const float TopEngineBoostFloorBar = 5.5f;
 
         /// <summary>
         /// Torque das peças do topo pela cilindrada: atOneLiter × litros^isto. Abaixo de 1, motor pequeno aguenta
@@ -187,25 +254,81 @@ namespace RachaBrasil.Physics
         /// <summary>Inércia da roda × (largura / largura original)^expoente: roda e pneu largos pesam mais.</summary>
         public const float WheelInertiaWidthExponent = 1.0f;
         /// <summary>
-        /// Patinando na corrida o pneu esquenta (taxa do burnout × este fator × escorregamento);
-        /// passando da zona ideal ele perde aderência e patina mais: o carro "fica queimando pneu".
+        /// Patinando na corrida o pneu esquenta com a potência que vira calor no contato: força de tração ×
+        /// velocidade de escorregamento (kW). Sobe por segundo: taxa do burnout × isto × kW ÷ (largura/205), pois
+        /// pneu largo tem mais borracha para esquentar. Patinada leve (~20 kW) mal mexe; pneu fritando a
+        /// 150–250 kW passa da zona ideal em menos de um segundo, perde aderência e patina mais.
         /// </summary>
-        public const float SpinHeatFactor = 0.6f;
+        public const float SpinHeatPerKw = 0.012f;
         /// <summary>Resfriamento do pneu rodando (fração da temperatura por segundo).</summary>
         public const float RunningTireCoolRate = 0.04f;
         /// <summary>
-        /// Escorregamento em que o pneu dá o máximo de atrito: até aqui ele patina um pouco sem perder
-        /// força (a "patinada boa" da largada); passando disso o atrito cai até o cinético.
+        /// Escorregamento em que o pneu de rua dá o máximo de atrito (10%; o radial 12%, o slick 15%, que
+        /// torcem e crescem antes de soltar). Até aqui ele patina um pouco sem perder força (a "patinada boa"
+        /// da largada); passando disso o atrito cai até o cinético.
         /// </summary>
         public const float TireOptimalSlip = 0.10f;
-        /// <summary>Escorregamento em que a perda por patinação satura (atrito cinético pleno).</summary>
-        public const float SlipSaturation = 0.50f;
+        public const float RadialOptimalSlip = 0.12f;
+        public const float SlickOptimalSlip = 0.15f;
+        /// <summary>
+        /// Queda do atrito depois do pico (curva de pneu): perda × (1 − e^(−(s − s_pico)/isto)). Com 0,25, a 50%
+        /// de escorregamento já se perdeu 80% do que se perde, e girando o dobro do chão, 97%.
+        /// </summary>
+        public const float SlipFalloff = 0.25f;
+        /// <summary>Para o contador de patinação e o aviso: escorregamento acima do pico mais isto.</summary>
+        public const float SpinCountMargin = 0.05f;
         /// <summary>Velocidade de referência do escorregamento (evita divisão por zero parado).</summary>
         public const float SlipReferenceSpeedMs = 3f;
         /// <summary>A frente levanta quando a transferência de peso chega nesta fração do peso dianteiro.</summary>
         public const float FrontLiftTransferFraction = 0.75f;
         /// <summary>RWD sem wheelie bar só usa esta fração do peso total antes de empinar.</summary>
         public const float FrontLiftLimitNoWheelieBar = 0.94f;
+
+        // ---- diferencial
+        /// <summary>
+        /// Diferença de peso entre as rodas de tração numa pista boa (fração do peso de cada roda): a faixa da pista,
+        /// o piloto de um lado, o acerto. Pista irregular soma <see cref="DiffBumpImbalance"/> × irregularidade.
+        /// O diferencial aberto dá às duas rodas o torque da que tem menos chão.
+        /// </summary>
+        public const float DiffBaseImbalance = 0.03f;
+        public const float DiffBumpImbalance = 0.15f;
+        /// <summary>Bitola traseira típica (m): braço com que o torque do cardã alivia uma roda do eixo rígido.</summary>
+        public const float DriveAxleTrackM = 1.45f;
+        /// <summary>
+        /// Fração da reação do torque do cardã que chega aos pneus como diferença de peso (o resto o chassi e as
+        /// molas absorvem). É o que faz a roda direita do eixo rígido patinar primeiro na largada.
+        /// </summary>
+        public const float DiffTorqueReactionShare = 0.25f;
+        /// <summary>Spool: acima disto a razão de bias conta como travado.</summary>
+        public const float SpoolBiasRatio = 100f;
+
+        // ---- largada: pulo do eixo e transferência de peso
+        /// <summary>
+        /// Pulo do eixo (wheel hop) sem barras, com o pneu que mais agarra: fração do peso de uma roda que alivia
+        /// no instante da largada. Some em <see cref="LaunchHopTauSec"/>. Cresce com a aderência do pneu (o pneu
+        /// de rua solta antes de o eixo pular).
+        /// </summary>
+        public const float LaunchHopRwd = 0.35f;
+        public const float LaunchHopFwd = 0.25f;
+        public const float LaunchHopTauSec = 0.6f;
+        /// <summary>Aderência do pneu (atrito de pico) em que o eixo começa a pular e em que pula por inteiro.</summary>
+        public const float LaunchHopMuStart = 0.9f;
+        public const float LaunchHopMuFull = 2.0f;
+        /// <summary>Parte do pulo que tira chão das duas rodas (todo ele alivia uma roda, o que pesa no diferencial aberto).</summary>
+        public const float LaunchHopGripShare = 0.35f;
+        /// <summary>Amortecedor que segura o eixo: tira esta fração do pulo com controle 1.</summary>
+        public const float LaunchHopDamperShare = 0.5f;
+        /// <summary>
+        /// O atrito do slick foi medido no carro de arrancada: a referência do pulo dele já tem barras de tração e
+        /// amortecedores de arrancada (o controle destas peças). Slick sem barras pula mais que a referência.
+        /// </summary>
+        public const float SlickReferenceHopControl = 0.6f;
+        public const float SlickReferenceDamperControl = 0.6f;
+        /// <summary>
+        /// Tração dianteira: com o amortecedor de arrancada no máximo (extensão dura na frente), o peso sai do eixo de
+        /// tração com esta constante de tempo (s) depois da largada, em vez de na hora.
+        /// </summary>
+        public const float TransferTauFwdDrag = 0.06f;
 
         // ----------------------------------------------------- frenagem / paraquedas
         /// <summary>Cx × área do paraquedas aberto (m²).</summary>

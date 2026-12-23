@@ -73,6 +73,11 @@ namespace RachaBrasil.Save
     {
         /// <summary>Falso = ainda não começou uma carreira.</summary>
         public bool started;
+        /// <summary>
+        /// Versão da lista de peças com que a carreira foi salva (<see cref="StarterCatalog.CatalogVersion"/>);
+        /// 0 nos saves de antes de ela existir. Mais antiga que a atual = reembolso das peças revistas ao abrir.
+        /// </summary>
+        public int catalogVersion;
         /// <summary>Quando esta carreira foi gravada pela última vez (ISO 8601, UTC); vazio em save antigo.</summary>
         public string lastPlayedUtc;
         public string playerName = "Piloto";
@@ -88,6 +93,9 @@ namespace RachaBrasil.Save
         /// <summary>Loja de usados: leva atual e as vagas dela já compradas.</summary>
         public int usedLotBatch;
         public List<int> usedLotSold = new List<int>();
+        /// <summary>Treino livre: a última pista e distância escolhidas.</summary>
+        public string practiceTrackId;
+        public int practiceDistance;
     }
 
     /// <summary>Opções do jogador.</summary>
@@ -158,5 +166,8 @@ namespace RachaBrasil.Save
         /// <summary>Fantasmas do próprio jogador: o melhor tempo de cada pista e distância.</summary>
         public List<GhostRun> ghosts = new List<GhostRun>();
         public SavedOnline online = new SavedOnline();
+
+        /// <summary>Compras da loja de dinheiro: valem para o save todo, não para uma carreira só.</summary>
+        public List<SavedPurchase> purchases = new List<SavedPurchase>();
     }
 }

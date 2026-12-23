@@ -257,8 +257,7 @@ namespace RachaBrasil.Garage
         /// </summary>
         public static float OilPumpMaxRpm(CarBuild build)
         {
-            PartData pump = build.GetPart(PartSlot.BombaOleo);
-            if (pump != null && pump.oilPumpStages > 0) return 99999f;
+            if (RachaBrasil.Physics.CarPhysicsCalculator.OilPumpStages(build) > 0) return 99999f;
             return Mathf.Round(build.car.engine.redlineRpm * StockOilPumpRpmFactor / 50f) * 50f;
         }
 

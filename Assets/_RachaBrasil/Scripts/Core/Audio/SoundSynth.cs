@@ -60,7 +60,15 @@ namespace RachaBrasil.Audio
         /// <summary>Plateia fazendo "ôôô" quando um carro quebra.</summary>
         CrowdGasp = 30,
         /// <summary>O fogo pegando no cofre: "fuuum".</summary>
-        FireWhoosh = 31
+        FireWhoosh = 31,
+
+        // ---- Nitro (óxido nitroso): ver NitroSoundModel
+        /// <summary>Purga no alinhamento: estalo do solenoide e o jato de óxido (a nuvem branca).</summary>
+        NitroPurge = 32,
+        /// <summary>Nitro abrindo na puxada: estalo dos solenoides e o gás entrando de golpe.</summary>
+        NitroOn = 33,
+        /// <summary>Nitro fechando: o solenoide estala e o sopro corta seco.</summary>
+        NitroOff = 34
     }
 
     /// <summary>Os sons contínuos. Todos emendam o fim no começo sem estalo.</summary>
@@ -96,7 +104,9 @@ namespace RachaBrasil.Audio
         /// <summary>Vapor escapando do radiador e do bloco.</summary>
         SteamHiss = 14,
         /// <summary>Pedaços soltos batendo dentro do motor ou da caixa enquanto o carro rola.</summary>
-        BrokenRattle = 15
+        BrokenRattle = 15,
+        /// <summary>Nitro aberto: o sopro do óxido entrando pela admissão, por baixo do motor.</summary>
+        NitroFlow = 16
     }
 
     /// <summary>
@@ -327,6 +337,12 @@ namespace RachaBrasil.Audio
                     AddTone(data, 0f, 0.230f, 392f, 392f, 0.5f, 7f, Wave.Triangle);
                     AddTone(data, 0.200f, 0.230f, 311.13f, 311.13f, 0.5f, 7f, Wave.Triangle);
                     AddTone(data, 0.400f, 0.520f, 261.63f, 247f, 0.55f, 4f, Wave.Triangle);
+                    break;
+
+                case Sfx.NitroPurge:
+                case Sfx.NitroOn:
+                case Sfx.NitroOff:
+                    data = CreateNitro(id, ref rng);
                     break;
 
                 default:
@@ -560,6 +576,9 @@ namespace RachaBrasil.Audio
                     Normalize(data, 0.7f);
                     return data;
                 }
+
+                case SoundLoop.NitroFlow:
+                    return CreateNitroFlowLoop(ref rng);
 
                 default:
                     return CreateBreakdownLoop(id, ref rng) ?? new float[Samples(0.1f)];

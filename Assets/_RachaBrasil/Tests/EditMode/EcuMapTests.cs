@@ -110,6 +110,8 @@ namespace RachaBrasil.Tests
             foreach (string carId in new[] { "fusqueta_1600", "golzera_quadrado_ap", "opalao_4100" })
             {
                 CarBuild build = TestGarage.Build(carId);
+                // Os três são carburados de fábrica: a programável vem com a conversão para injeção.
+                if (build.car.carbureted) build.Install(TestGarage.Database.GetPart(InductionRules.ConversionId));
                 string reason;
                 Assert.IsTrue(Workshop(build).BuyOrInstall(TestGarage.Database.GetPart("modulo_ft300"), out reason), reason);
 
@@ -161,7 +163,8 @@ namespace RachaBrasil.Tests
         [Test]
         public void DefaultMap_FollowsNewParts_ButThePlayersMapStays()
         {
-            CarBuild build = TestGarage.Build("golzera_quadrado_ap");
+            // Carburado de fábrica: a injeção programável pede a conversão antes.
+            CarBuild build = TestGarage.Build("golzera_quadrado_ap", InductionRules.ConversionId);
             TuningManager workshop = Workshop(build);
             string reason;
             Assert.IsTrue(workshop.BuyOrInstall(TestGarage.Database.GetPart("modulo_ft300"), out reason), reason);

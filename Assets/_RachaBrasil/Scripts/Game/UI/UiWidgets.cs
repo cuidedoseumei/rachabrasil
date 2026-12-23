@@ -153,7 +153,7 @@ namespace RachaBrasil.Game
         }
 
         /// <summary>
-        /// Barras de condição dos 7 grupos de peças, uma por linha: cada grupo mostra o componente
+        /// Barras de condição dos grupos de peças (dez), uma por linha: cada grupo mostra o componente
         /// mais gasto dele (o que vai quebrar primeiro). Devolve a altura usada.
         /// </summary>
         public static float ConditionBars(Ui ui, Rect rect, CarBuild build, float rowHeight = 22f)
@@ -163,7 +163,7 @@ namespace RachaBrasil.Game
             {
                 var group = (PartGroup)i;
                 float condition = GroupCondition(build, group);
-                ui.Label(new Rect(rect.x, y, rect.width * 0.46f, rowHeight), group.ToLabel(), rowHeight >= 21f ? 15 : 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
+                ui.Label(new Rect(rect.x, y, rect.width * 0.46f, rowHeight), group.ShortLabel(), rowHeight >= 21f ? 15 : 13, UiTheme.TextDim, TextAnchor.MiddleLeft, false);
                 var bar = new Rect(rect.x + rect.width * 0.46f, y + rowHeight * 0.5f - 5f, rect.width * 0.38f, 10f);
                 ui.Bar(bar, condition, UiTheme.Health(condition));
                 if (condition <= 0f)

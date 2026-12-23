@@ -107,6 +107,22 @@ namespace RachaBrasil.Physics
                         F0(choke * 100f) + "% da potência."));
                 }
 
+                // Válvula de alívio pequena para a turbina (ou nenhuma): a pressão não desce do que ela faz aberta.
+                if (s.wastegateCreepBar > 0.15f && s.wastegateCreepBar > 0.5f * s.targetBoostBar)
+                {
+                    PartData valve = build.GetPart(PartSlot.Wastegate);
+                    bool noValve = !HasInternalWastegate(turbo) && (valve == null || valve.wastegateValveCv <= 0f);
+                    warnings.Add(new BuildWarning(BuildWarningType.WastegatePequena,
+                        s.wastegateCreepBar > s.targetBoostBar ? WarningSeverity.Critico : WarningSeverity.Atencao,
+                        (noValve
+                            ? "Turbina de 60 mm para cima não tem válvula interna: sem wastegate externa ela vai sozinha a "
+                            : "A wastegate é pequena para a turbina: com ela toda aberta a pressão ainda sobe a ") +
+                        F2(s.wastegateCreepBar) + " bar. A injeção não baixa disso, nem na largada" +
+                        (s.wastegateCreepBar > s.targetBoostBar
+                            ? ", e o que passa do mapa (" + F2(s.targetBoostBar) + " bar) entra sem combustível e detona."
+                            : ".")));
+                }
+
                 if (turbo != null && !turbo.isFactoryMatchedTurbo && (injection == null || !injection.hasBoostControl))
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.TurbinaSemInjecao, WarningSeverity.Atencao,
@@ -119,11 +135,29 @@ namespace RachaBrasil.Physics
                 {
                     warnings.Add(new BuildWarning(BuildWarningType.PressaoAcimaDoMotor,
                         risk.overBoostRisk > 0.10f ? WarningSeverity.Critico : WarningSeverity.Atencao,
-                        "Pressão de " + F2(s.targetBoostBar) + " bar acima do que o motor aguenta (" +
-                        F2(s.safeBoostBar) + " bar). O elo mais fraco é: " + weakestBoost.ToLabel().ToLowerInvariant() +
+                        "Pressão de " + F2(s.targetBoostBar) + " bar" +
+                        (s.nitroCv > 0f ? " (mais " + F2(NitroLoadBar(s, s.nitroCv)) + " bar do nitro aberto)" : "") +
+                        " acima do que o motor aguenta (" + F2(s.safeBoostBar) + " bar). O elo mais fraco é: " + weakestBoost.ToLabel().ToLowerInvariant() +
                         ". Chance de " + s.boostFailure.ToLabel().ToLowerInvariant() + ": " + Pct(risk.overBoostRisk) +
                         " por puxada."));
                 }
+            }
+
+            // Nitro é pressão positiva entrando pela admissão: a dose soma com a pressão da turbina (ou vale
+            // sozinha no aspirado) contra o que junta, pistões, bloco e cabeçote aguentam.
+            if (s.nitroCv > 0f && risk.overBoostRisk >= 0.005f && TargetLoadBar(s) > s.safeBoostBar &&
+                !(s.hasTurbo && s.targetBoostBar > s.safeBoostBar))
+            {
+                float nitroBar = NitroLoadBar(s, s.nitroCv);
+                warnings.Add(new BuildWarning(BuildWarningType.PressaoAcimaDoMotor,
+                    risk.overBoostRisk > 0.10f ? WarningSeverity.Critico : WarningSeverity.Atencao,
+                    "O nitro de " + F0(s.nitroCv) + " cv enche o cilindro como " + F2(nitroBar) + " bar de turbo" +
+                    (s.hasTurbo ? ", por cima dos " + F2(s.targetBoostBar) + " bar da turbina" : "") + ": são " +
+                    F2(TargetLoadBar(s)) + " bar para um motor que aguenta " + F2(s.safeBoostBar) +
+                    " bar. O elo mais fraco é: " + weakestBoost.ToLabel().ToLowerInvariant() + ". Chance de " +
+                    s.boostFailure.ToLabel().ToLowerInvariant() + ": " + Pct(risk.overBoostRisk) +
+                    " por puxada. Feche a abertura do nitro" + (s.hasTurbo ? ", baixe a pressão" : "") +
+                    " ou reforce o miolo."));
             }
 
             // ------------------------------------------------------ MIOLO / QUEBRA
@@ -202,7 +236,8 @@ namespace RachaBrasil.Physics
                 warnings.Add(new BuildWarning(BuildWarningType.BicosInsuficientes,
                     lean > 0.15f ? WarningSeverity.Critico : WarningSeverity.Atencao,
                     "Os bicos não dão conta: falta " + F0(lean * 100f) + "% de combustível em alta. " +
-                    fuel.displayName + " consome " + F1(fuel.flowFactor) + "× o volume da gasolina — " +
+                    fuel.displayName + " consome " + F1(s.fuelFlowFactor) + "× o volume da gasolina" +
+                    (s.hasTurbo ? " e o turbo gasta 20% a mais por cv" : "") + " — " +
                     (InjectorFlowCv(build) <= FuelPumpCapacityCv(build)
                         ? "o limite são os bicos."
                         : "o limite é a bomba.")));
@@ -453,10 +488,7 @@ namespace RachaBrasil.Physics
             for (float rpm = s.peakTorqueRpm; rpm <= s.revLimitRpm; rpm += 250f)
             {
                 float boost = SteadyBoostBar(s, rpm, 1f);
-                float pressureRatio = (s.ambientPressureBar + boost) / PhysicsConstants.SeaLevelPressureBar;
-                float airFactor = pressureRatio <= 1f ? pressureRatio : Mathf.Pow(pressureRatio, s.chargeCoolingExponent);
-                float airPowerCv = PowerCv(NaturalTorqueKgfm(s, rpm) * airFactor * s.intakeTempFactor *
-                                           PhysicsConstants.TurboBackpressureMult, rpm);
+                float airPowerCv = PowerCv(NaturalTorqueKgfm(s, rpm) * BoostAirFactor(s, boost) * s.intakeTempFactor, rpm);
                 if (airPowerCv > s.turboFlowCapCv)
                     worst = Mathf.Max(worst, 1f - s.turboFlowCapCv / airPowerCv);
             }

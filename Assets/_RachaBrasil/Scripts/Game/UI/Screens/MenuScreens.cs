@@ -292,7 +292,7 @@ namespace RachaBrasil.Game
             y += 6f;
             Ui.Paragraph(inner.x, ref y, inner.width,
                 "Aqui tudo gasta: cada puxada desgasta as peças, e peça errada quebra. Motor quebrado só volta a correr " +
-                "depois do conserto. Nas pistas oficiais vale a categoria (DA, TA, DTR, TTR, DTS, TTS); na rua é livre.", 16,
+                "depois do conserto. Nas pistas oficiais vale a categoria (aspirada DA/TA, Turbo C DTC/TTC, Turbo B DTB/TTB ou Turbo A DTA/TTA); na rua é livre.", 16,
                 UiTheme.TextDim);
 
             if (Profile != null)
@@ -469,8 +469,16 @@ namespace RachaBrasil.Game
         {
             App.Confirm("Apagar a carreira de " + row.name + "?",
                 "Dinheiro, garagem e progresso dessa carreira serão apagados. As outras carreiras, o modo livre e as opções ficam. " +
-                "Não dá para desfazer.",
+                BoughtMoneyWarning(App.BoughtMoneyIn(row.index)) + "Não dá para desfazer.",
                 "APAGAR CARREIRA", () => Delete(row), ButtonKind.Danger);
+        }
+
+        /// <summary>Aviso para a confirmação de apagar: o dinheiro comprado com dinheiro de verdade vai junto.</summary>
+        public static string BoughtMoneyWarning(int boughtMoney)
+        {
+            return boughtMoney > 0
+                ? "ATENÇÃO: " + RachaBrasil.Career.EconomyRules.Money(boughtMoney) + " do jogo foram comprados com dinheiro de verdade e vão junto, sem reembolso. "
+                : "";
         }
 
         private void Delete(Row row)
@@ -571,7 +579,8 @@ namespace RachaBrasil.Game
             if (Ui.Button(new Rect(w - 220f, y + 13f, 210f, 44f), "APAGAR SAVE", ButtonKind.Danger, icon: UiIcon.Trash))
             {
                 App.Confirm("Apagar o save?",
-                    "Todas as carreiras, garagens, carros do modo livre, fantasmas e opções serão apagados. Não dá para desfazer.",
+                    "Todas as carreiras, garagens, carros do modo livre, fantasmas e opções serão apagados. " +
+                    CareersScreen.BoughtMoneyWarning(App.BoughtMoneyInAllCareers()) + "Não dá para desfazer.",
                     "APAGAR TUDO", Wipe, ButtonKind.Danger);
             }
 

@@ -1,0 +1,307 @@
+{
+ "fusqueta_1600": {
+  "antigo": "Fusqueta 1600",
+  "nome": "Fusqueta 1600",
+  "arquivo": "fusqueta_1600"
+ },
+ "chevettao_tubarao": {
+  "antigo": "Chevettão Tubarão",
+  "nome": "Chevettão Tubarão",
+  "arquivo": "chevettao_tubarao"
+ },
+ "opalao_4100": {
+  "antigo": "Opalão 4100",
+  "nome": "Opalão 4.1",
+  "arquivo": "opalao_4_1"
+ },
+ "mavericao_v8": {
+  "antigo": "Mavericão V8",
+  "nome": "Malvadão V8",
+  "arquivo": "malvadao_v8"
+ },
+ "dodjao_charger": {
+  "antigo": "Dodjão Charger",
+  "nome": "Coronel V8",
+  "arquivo": "coronel_v8"
+ },
+ "golzera_quadrado_ap": {
+  "antigo": "Golzera Quadrado AP",
+  "nome": "Golzera Quadrado 1.8",
+  "arquivo": "golzera_quadrado_1_8"
+ },
+ "voyageira_gl": {
+  "antigo": "Voyageira GL",
+  "nome": "Viajeira 1.6",
+  "arquivo": "viajeira_1_6"
+ },
+ "uninho_bota": {
+  "antigo": "Uninho Bota",
+  "nome": "Botinha 1.5",
+  "arquivo": "botinha_1_5"
+ },
+ "kadettao_gsi": {
+  "antigo": "Kadettão GSi",
+  "nome": "Calango 2.0",
+  "arquivo": "calango_2_0"
+ },
+ "civiczao_vti": {
+  "antigo": "Civiczão VTi",
+  "nome": "Marimbondo 1.6",
+  "arquivo": "marimbondo_1_6"
+ },
+ "golzera_g4": {
+  "antigo": "Golzera G4",
+  "nome": "Golzera 1.8 Flex",
+  "arquivo": "golzera_1_8_flex"
+ },
+ "lancerao_evo": {
+  "antigo": "Lancerão Evo",
+  "nome": "Lobo-Guará Turbo",
+  "arquivo": "lobo_guara_turbo"
+ },
+ "beeme_m_tres": {
+  "antigo": "Bêeme M-Três",
+  "nome": "Surucucu Biturbo",
+  "arquivo": "surucucu_biturbo"
+ },
+ "audizao_rs_tres": {
+  "antigo": "Audizão RS-Três",
+  "nome": "Caninana Turbo",
+  "arquivo": "caninana_turbo"
+ },
+ "porschao_nove_onze_turbo": {
+  "antigo": "Porschão Nove-Onze Turbo",
+  "nome": "Barão Biturbo",
+  "arquivo": "barao_biturbo"
+ },
+ "godzilla_gt_erre": {
+  "antigo": "Godzilla GT-Erre",
+  "nome": "Boitatá Biturbo",
+  "arquivo": "boitata_biturbo"
+ },
+ "brasilinha_1600": {
+  "antigo": "Brasilinha 1600",
+  "nome": "Brasileirinha 1600",
+  "arquivo": "brasileirinha_1600"
+ },
+ "cento_quarentinha_rallye": {
+  "antigo": "Cento e Quarentinha Rallye",
+  "nome": "Quarentona 1.3",
+  "arquivo": "quarentona_1_3"
+ },
+ "chevettinho_sr": {
+  "antigo": "Chevettinho S/R",
+  "nome": "Chevettinho 1.6",
+  "arquivo": "chevettinho_1_6"
+ },
+ "audizao_rs_dois": {
+  "antigo": "Audizão RS-Dois",
+  "nome": "Perua Braba",
+  "arquivo": "perua_braba"
+ },
+ "temprao_turbo": {
+  "antigo": "Temprão Turbo",
+  "nome": "Pimenta Turbo",
+  "arquivo": "pimenta_turbo"
+ },
+ "calibrao_16v": {
+  "antigo": "Calibrão 16V",
+  "nome": "Calibrado 16V",
+  "arquivo": "calibrado_16v"
+ },
+ "astrao_gsi": {
+  "antigo": "Astrão GSi",
+  "nome": "Astralzão 16V",
+  "arquivo": "astralzao_16v"
+ },
+ "corsinha_gsi": {
+  "antigo": "Corsinha GSi",
+  "nome": "Curupira 16V",
+  "arquivo": "curupira_16v"
+ },
+ "omegao_cd": {
+  "antigo": "Omegão CD 4.1",
+  "nome": "Magnata 4.1",
+  "arquivo": "magnata_4_1"
+ },
+ "golzera_bola_gti": {
+  "antigo": "Golzera Bola GTI 16V",
+  "nome": "Golzera Bola 16V",
+  "arquivo": "golzera_bola_16v"
+ },
+ "golfao_gti": {
+  "antigo": "Golfão GTI",
+  "nome": "Tacada Turbo",
+  "arquivo": "tacada_turbo"
+ },
+ "mareao_turbo": {
+  "antigo": "Mareão Turbo",
+  "nome": "Ressaca Turbo",
+  "arquivo": "ressaca_turbo"
+ },
+ "civiczao_si": {
+  "antigo": "Civiczão Si",
+  "nome": "Marimbondo 2.0",
+  "arquivo": "marimbondo_2_0"
+ },
+ "corollao_xei": {
+  "antigo": "Corollão XEi",
+  "nome": "Doutor 1.8",
+  "arquivo": "doutor_1_8"
+ },
+ "focao_glx": {
+  "antigo": "Focão 2.0 16V",
+  "nome": "Focão 2.0 16V",
+  "arquivo": "focao_2_0_16v"
+ },
+ "focao_dois": {
+  "antigo": "Focão II 2.0 16V",
+  "nome": "Focão II 2.0 16V",
+  "arquivo": "focao_ii_2_0_16v"
+ },
+ "dusterzao_4x4": {
+  "antigo": "Dusterzão 4x4",
+  "nome": "Poeirão 4x4",
+  "arquivo": "poeirao_4x4"
+ },
+ "etiozinho": {
+  "antigo": "Etiozinho 1.5",
+  "nome": "Tico-Tico 1.5",
+  "arquivo": "tico_tico_1_5"
+ },
+ "upzinho_tsi": {
+  "antigo": "Upzinho TSI",
+  "nome": "Muriçoca Turbo",
+  "arquivo": "muricoca_turbo"
+ },
+ "virtusao_tsi": {
+  "antigo": "Virtusão TSI",
+  "nome": "Virtuoso Turbo",
+  "arquivo": "virtuoso_turbo"
+ },
+ "karmanguinha_tc": {
+  "antigo": "Karmanguinha TC",
+  "nome": "Carminha 1600",
+  "arquivo": "carminha_1600"
+ },
+ "espezao_dois": {
+  "antigo": "Espezão Dois",
+  "nome": "Espetão 1700",
+  "arquivo": "espetao_1700"
+ },
+ "corcelao_gt": {
+  "antigo": "Corcelão GT",
+  "nome": "Alazão 1.4",
+  "arquivo": "alazao_1_4"
+ },
+ "passatao_ts": {
+  "antigo": "Passatão TS",
+  "nome": "Passarão 1.6",
+  "arquivo": "passarao_1_6"
+ },
+ "landauzao_v8": {
+  "antigo": "Landauzão V8",
+  "nome": "Excelência V8",
+  "arquivo": "excelencia_v8"
+ },
+ "puminha_gte": {
+  "antigo": "Puminha GTE",
+  "nome": "Jaguatirica 1600",
+  "arquivo": "jaguatirica_1600"
+ },
+ "pumao_gtb": {
+  "antigo": "Pumão GTB",
+  "nome": "Suçuarana 4.1",
+  "arquivo": "sucuarana_4_1"
+ },
+ "santa_matildona": {
+  "antigo": "Santa Matildona 4.1",
+  "nome": "Dona Encrenca 4.1",
+  "arquivo": "dona_encrenca_4_1"
+ },
+ "corcelao_dois_gt": {
+  "antigo": "Corcelão II GT",
+  "nome": "Alazão 1.6",
+  "arquivo": "alazao_1_6"
+ },
+ "ogginho_css": {
+  "antigo": "Ogginho CSS",
+  "nome": "Ogrinho 1.4",
+  "arquivo": "ogrinho_1_4"
+ },
+ "passatao_gts": {
+  "antigo": "Passatão GTS Pointer",
+  "nome": "Passarão 1.8",
+  "arquivo": "passarao_1_8"
+ },
+ "escortao_xr3": {
+  "antigo": "Escortão XR3",
+  "nome": "Cortezão 1.6",
+  "arquivo": "cortezao_1_6"
+ },
+ "miurao_saga": {
+  "antigo": "Miurão Saga",
+  "nome": "Boi Bravo 1.8",
+  "arquivo": "boi_bravo_1_8"
+ },
+ "monzao_sr": {
+  "antigo": "Monzão S/R",
+  "nome": "Monjão 2.0",
+  "arquivo": "monjao_2_0"
+ },
+ "santanao_2000": {
+  "antigo": "Santanão GLS 2000",
+  "nome": "Santarrão 2000",
+  "arquivo": "santarrao_2000"
+ },
+ "opalao_diplomata": {
+  "antigo": "Opalão Diplomata SE 4.1",
+  "nome": "Opalão Luxo 4.1",
+  "arquivo": "opalao_luxo_4_1"
+ },
+ "paratizona_gls": {
+  "antigo": "Paratizona GLS 1.8",
+  "nome": "Praiana 1.8",
+  "arquivo": "praiana_1_8"
+ },
+ "monzao_classic": {
+  "antigo": "Monzão Classic SE",
+  "nome": "Monjão Luxo",
+  "arquivo": "monjao_luxo"
+ },
+ "veronao_glx": {
+  "antigo": "Veronão 2.0i GLX",
+  "nome": "Seresteiro 2.0",
+  "arquivo": "seresteiro_2_0"
+ },
+ "uninho_turbo": {
+  "antigo": "Uninho Turbo",
+  "nome": "Botinha Turbo",
+  "arquivo": "botinha_turbo"
+ },
+ "vectrao_gsi": {
+  "antigo": "Vectrão GSi",
+  "nome": "Vetorzão 16V",
+  "arquivo": "vetorzao_16v"
+ },
+ "pointerzao_gti": {
+  "antigo": "Pointerzão GTI",
+  "nome": "Ventania 2.0",
+  "arquivo": "ventania_2_0"
+ },
+ "paliozinho_16v": {
+  "antigo": "Paliozinho 16V",
+  "nome": "Vaga-Lume 16V",
+  "arquivo": "vaga_lume_16v"
+ },
+ "paratizona_gti": {
+  "antigo": "Paratizona GTI 16V",
+  "nome": "Praiana 16V",
+  "arquivo": "praiana_16v"
+ },
+ "astrinha_gsi": {
+  "antigo": "Astrinha GSi",
+  "nome": "Astralzinho 16V",
+  "arquivo": "astralzinho_16v"
+ }
+}

@@ -39,17 +39,20 @@ namespace RachaBrasil.Career
         public const float PreparerNitromethaneFactor = 1.40f;
         public const float PreparerAdvancedEcuFactor = 1.10f;
         public const float PreparerSpecialPartFactor = 1.05f;
+        /// <summary>O preparador experiente (mapa com 98%) cobra 50% a mais que o novato (96%).</summary>
+        public const float PreparerExperienteFactor = 1.5f;
 
         /// <summary>
         /// Preço do acerto do preparador: R$ 1.000 mais <see cref="PreparerPricePerCv"/> por cv acima de 100,
         /// vezes a complexidade, arredondado a R$ 100, entre <see cref="PreparerMinPrice"/> e
-        /// <see cref="PreparerMaxPrice"/>.
+        /// <see cref="PreparerMaxPrice"/>. O experiente cobra <see cref="PreparerExperienteFactor"/> vezes isso.
         /// </summary>
-        public static int PreparerTunePrice(float tunedPowerCv, float complexity)
+        public static int PreparerTunePrice(float tunedPowerCv, float complexity, bool experienced = false)
         {
             float price = (PreparerMinPrice + PreparerPricePerCv * Mathf.Max(0f, tunedPowerCv - 100f)) * Mathf.Max(1f, complexity);
             int rounded = Mathf.RoundToInt(price / 100f) * 100;
-            return Mathf.Clamp(rounded, PreparerMinPrice, PreparerMaxPrice);
+            int novato = Mathf.Clamp(rounded, PreparerMinPrice, PreparerMaxPrice);
+            return experienced ? Mathf.RoundToInt(novato * PreparerExperienteFactor) : novato;
         }
 
         /// <summary>Bico na oficina do Seu Zé: só aparece quando o dinheiro está abaixo do limite.</summary>

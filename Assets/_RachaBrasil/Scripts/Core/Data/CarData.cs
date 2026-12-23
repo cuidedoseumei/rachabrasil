@@ -20,6 +20,9 @@ namespace RachaBrasil.Data
 
         public int cylinders = 4;
 
+        [Tooltip("Válvulas por cilindro (2 ou 4): o cabeçote multiválvulas enche mais no limite.")]
+        public int valvesPerCylinder = 2;
+
         [Header("Geometria interna (0 = estimada pela cilindrada)")]
         [Tooltip("Diâmetro do cilindro (mm). 0 = motor 'quadrado' estimado pela cilindrada.")]
         public float boreMm;
@@ -193,6 +196,9 @@ namespace RachaBrasil.Data
         public Sprite wheelSprite;
 
         [Header("Ficha técnica")]
+        [Tooltip("Saiu de fábrica carburado. A admissão dele é o carburador (corpo duplo, trio de 40, quadrijet); " +
+                 "bicos e injeção programável só depois da Conversão para Injeção (ver InductionRules).")]
+        public bool carbureted;
         public EngineSpec engine = new EngineSpec();
         public GearboxSpec gearbox = new GearboxSpec();
         public ChassisSpec chassis = new ChassisSpec();

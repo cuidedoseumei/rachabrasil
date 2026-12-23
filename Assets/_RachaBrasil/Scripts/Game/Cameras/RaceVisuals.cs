@@ -30,6 +30,10 @@ namespace RachaBrasil.Game
         public float chuteOpen01;
         /// <summary>Fogo no escapamento (two-step e trocas de marcha de carro turbo), 0..1.</summary>
         public float flame01;
+        /// <summary>Nitro aberto agora, 0..1: a chama azul curta no escape.</summary>
+        public float nitro01;
+        /// <summary>Segundos que ainda faltam da purga da garrafa (jatos brancos no capô, no alinhamento).</summary>
+        public float purgeSec;
         /// <summary>Tremedeira do motor acelerando parado, 0..1.</summary>
         public float shake01;
         /// <summary>Motor atrás (Fusca): o fogo e a fumaça saem da tampa traseira.</summary>
@@ -42,6 +46,9 @@ namespace RachaBrasil.Game
         internal float lastPositionM;
         internal float smokeDebt;
         internal float exhaustDebt;
+        internal float purgeDebt;
+        /// <summary>A purga desta puxada já foi feita (é uma só, ao chegar no alinhamento).</summary>
+        internal bool purged;
 
         // ---- quebra (ver CameraManager.UpdateWreck)
         internal bool wrecked;
@@ -108,6 +115,8 @@ namespace RachaBrasil.Game
             public Color tint;
             /// <summary>Opacidade máxima (fumaça de fogo é mais densa).</summary>
             public float density;
+            /// <summary>Vapor claro (purga do nitro), 0..1: não escurece com a luz da noite nem acinzenta.</summary>
+            public float bright;
         }
 
         public const int Capacity = 240;
@@ -142,7 +151,7 @@ namespace RachaBrasil.Game
 
         /// <summary>Fumaça com cor e com saída escolhida (escapamento, cofre do motor).</summary>
         public void Emit(int lane, float along, float lateral, float height, float velocityAlong, float velocityHeight,
-            float life, float size, float growth, Color tint, float density)
+            float life, float size, float growth, Color tint, float density, float bright = 0f)
         {
             cursor = (cursor + 1) % Capacity;
             particles[cursor] = new Particle
@@ -158,7 +167,8 @@ namespace RachaBrasil.Game
                 size = size,
                 growth = growth,
                 tint = tint,
-                density = density
+                density = density,
+                bright = bright
             };
         }
 
@@ -354,9 +364,10 @@ namespace RachaBrasil.Game
             return renderer;
         }
 
+        /// <summary>Racha de rua é sempre de madrugada; a pista oficial segue o relógio de quem joga.</summary>
         public static bool IsNight(TrackData track)
         {
-            return track != null && track.isNoPrep;
+            return track != null && (track.isNoPrep || LocalClock.IsNightNow);
         }
     }
 }

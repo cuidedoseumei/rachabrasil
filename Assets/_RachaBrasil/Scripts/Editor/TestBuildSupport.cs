@@ -29,6 +29,12 @@ namespace RachaBrasil.EditorTools
             return output;
         }
 
+        /// <summary>
+        /// Símbolo de compilação que só os builds de teste levam. É ele que põe no jogo a compra de
+        /// mentira e a chave de teste do save; o build de loja não pode levar.
+        /// </summary>
+        public static readonly string[] TestDefines = { "RB_TEST_BUILD" };
+
         /// <summary>Carimbo do build, igual em todas as plataformas: "teste-2026.12.16-0ce3fc4".</summary>
         public static string VersionStamp()
         {

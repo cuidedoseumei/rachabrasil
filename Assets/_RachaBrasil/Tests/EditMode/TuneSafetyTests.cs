@@ -36,7 +36,7 @@ namespace RachaBrasil.Tests
             foreach (string carId in SampleCars)
             foreach (CarPrep prep in new[] { CarPrep.Mexido, CarPrep.AspiradoForte, CarPrep.TurboDeRua, CarPrep.TurboForte, CarPrep.Bolido })
             {
-                CarBuild build = BuildPresets.Create(Db, Db.GetCar(carId), prep, EventClass.Livre, TestGarage.Velopark);
+                CarBuild build = TestGarage.Preset(Db.GetCar(carId), prep, EventClass.Livre, TestGarage.Velopark);
                 PerformanceSummary summary = CarPhysicsCalculator.Evaluate(build, TestGarage.Velopark, RaceDistance.M201);
                 RunState st = summary.predictedRun.state;
                 string name = carId + " " + prep + ": ";
@@ -60,11 +60,14 @@ namespace RachaBrasil.Tests
         public void QuickRacePrep_LowersTheBoostUntilTheEngineHasMargin()
         {
             // O Fusqueta no Turbo Forte do pacote (1,7 bar) passava de 10% de quebra por puxada; com as forjadas
-            // valendo meio a meio sobre um motor típico (o miolo do Fusca é fraco), fica perto de 5%.
+            // valendo meio a meio sobre um motor típico (o miolo do Fusca é fraco) e o torque por bar de um
+            // motor real, fica perto de 1%: ainda o dobro da margem do acerto.
             CarBuild build = CarBuild.CreateStock(Db.GetCar("fusqueta_1600"), Db);
             BuildPresets.Apply(Db, build, CarPrep.TurboForte);
+            // Toda a pressão que a turbina do pacote dá: bem acima do que o miolo do Fusca segura.
+            build.tune.boostBar = TuningRules.GetLimits(build).boostMax;
             float packageBoost = build.tune.boostBar;
-            Assert.Greater(TuneSafety.EngineRisk(Predict(build)), 0.03f, "Sem o acerto com margem o pacote quebra");
+            Assert.Greater(TuneSafety.EngineRisk(Predict(build)), TuneSafety.MaxRiskPerRun * 1.5f, "Sem o acerto com margem o pacote quebra");
 
             List<BuildWarning> issues = BuildPresets.TuneForTrack(build, TestGarage.Velopark);
             Assert.IsEmpty(issues, string.Join("\n", issues.Select(i => i.message)));

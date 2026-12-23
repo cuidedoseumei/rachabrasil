@@ -73,6 +73,11 @@ namespace RachaBrasil.Game
         private float safeRight;
         private string toast;
         private float toastUntil;
+        /// <summary>Cor do nitro no painel: um ciano mais claro que o do turbo.</summary>
+        private static readonly Color NitroColor = new Color(0.44f, 0.84f, 1f);
+        /// <summary>O aviso "NITRO!" já piscou nesta puxada (o nitro fecha e reabre a cada troca de marcha).</summary>
+        private bool nitroFlashed;
+        private float nitroFlashUntil;
         private Color toastColor = Color.white;
         private DragRaceManager boundManager;
         private float launchHintRpm;
@@ -155,6 +160,12 @@ namespace RachaBrasil.Game
                     if (mine)
                         Toast("PRESSÃO ACIMA DA SEGURA DO MIOLO (" + Seconds(session.Player.spec.safeBoostBar, 2) + " bar)",
                             new Color(1f, 0.6f, 0.15f), 3f);
+                    break;
+                case RaceEventType.NitroOverSafe:
+                    // O nitro conta como pressão: a dose (mais a turbina) passa do que o miolo aguenta.
+                    if (mine)
+                        Toast("NITRO ACIMA DA PRESSÃO SEGURA DO MIOLO (" + Seconds(raceEvent.value / 100f, 2) + " de " +
+                              Seconds(session.Player.spec.safeBoostBar, 2) + " bar)", new Color(1f, 0.6f, 0.15f), 3f);
                     break;
                 case RaceEventType.LiftedToSave:
                     if (mine) Toast("Tirou o pé: carro salvo, puxada perdida", Color.white, 2.5f);
@@ -475,7 +486,11 @@ namespace RachaBrasil.Game
             var left = new Rect(cx - centerHalf - 10f - SidePanelWidth, VirtualHeight - 112f, SidePanelWidth, 92f);
             var right = new Rect(cx + centerHalf + 10f, left.y, SidePanelWidth, left.height);
             bool hintShown = launchHintRpm > 0f && player.stage != LaneStage.Burnout;
-            bool rightUsed = spec.hasTurbo || spec.hasTwoStep || player.launched || hintShown;
+            bool nitro = player.HasNitro;
+            // Turbo e nitro juntos: os dois blocos sobem um pouco e a linha de baixo é dividida
+            // (2-step ou dica antes da largada, tempo depois).
+            bool stacked = nitro && spec.hasTurbo;
+            bool rightUsed = spec.hasTurbo || nitro || spec.hasTwoStep || player.launched || hintShown;
             float dashTop = tach != null ? VirtualHeight - DialRadius * 2f - 16f : left.y - 48f;
             DashboardRect = new Rect(left.x - 6f, dashTop, right.xMax - left.x + 12f, VirtualHeight - 14f - dashTop);
             UiSkin.Glass(left, 16f);
@@ -513,24 +528,57 @@ namespace RachaBrasil.Game
                 // Acima da pressão segura do miolo a junta corre risco: número e barra em laranja.
                 bool overSafe = player.BoostOverSafe;
                 Color boostColor = overSafe ? UiTheme.Orange : UiTheme.Blue;
-                Text(new Rect(x, right.y + 6f, w, 22f), launchCap ? "TURBO · LARG." : "TURBO", 11, UiTheme.TextDim, TextAnchor.MiddleLeft);
-                Title(new Rect(x, right.y + 4f, w, 24f), Seconds(Mathf.Max(0f, player.BoostBar), 2) + " bar", 19, boostColor, TextAnchor.MiddleRight);
+                float ty = right.y + (stacked ? -1f : 4f);
+                float barH = stacked ? 6f : 8f;
+                Text(new Rect(x, ty + 2f, w, 22f), launchCap ? "TURBO · LARG." : "TURBO", 11, UiTheme.TextDim, TextAnchor.MiddleLeft);
+                Title(new Rect(x, ty, w, 24f), Seconds(Mathf.Max(0f, player.BoostBar), 2) + " bar", 19, boostColor, TextAnchor.MiddleRight);
                 float maxBoost = Mathf.Max(0.3f, spec.targetBoostBar);
-                var bar = new Rect(x, right.y + 30f, w, 8f);
-                UiSkin.Fill(bar, new Color(1f, 1f, 1f, 0.10f), 4f);
+                var bar = new Rect(x, ty + (stacked ? 24f : 26f), w, barH);
+                UiSkin.Fill(bar, new Color(1f, 1f, 1f, 0.10f), barH * 0.5f);
                 float filled = w * Mathf.Clamp01(player.BoostBar / maxBoost);
-                if (filled > 1f) UiSkin.Fill(new Rect(x, bar.y, Mathf.Max(8f, filled), 8f), boostColor, 4f);
+                if (filled > 1f) UiSkin.Fill(new Rect(x, bar.y, Mathf.Max(8f, filled), barH), boostColor, barH * 0.5f);
                 // Marca da pressão segura do miolo.
                 if (spec.safeBoostBar < maxBoost)
-                    UiSkin.Flat(new Rect(x + w * spec.safeBoostBar / maxBoost - 1f, right.y + 26f, 2f, 16f), new Color(1f, 0.35f, 0.25f));
+                    UiSkin.Flat(new Rect(x + w * spec.safeBoostBar / maxBoost - 1f, bar.y - (stacked ? 3f : 4f), 2f, barH + (stacked ? 6f : 8f)), new Color(1f, 0.35f, 0.25f));
             }
 
-            if (spec.hasTwoStep)
+            if (nitro)
+            {
+                // Bloco do nitro, igual ao do turbo: ARMADO antes de abrir, os cavalos enquanto aberto.
+                // A barra acende inteira com ele aberto (o jogo não tem tamanho de garrafa para esvaziar).
+                bool open = player.NitroOpen;
+                float ny = right.y + (stacked ? 30f : 4f);
+                float barH = stacked ? 6f : 8f;
+                Text(new Rect(x, ny + 2f, w, 22f), "NITRO", 11, UiTheme.TextDim, TextAnchor.MiddleLeft);
+                Title(new Rect(x, ny, w, 24f),
+                    open ? "+" + Mathf.RoundToInt(player.NitroCv) + " cv" : (player.NitroArmed ? "ARMADO" : "FECHADO"),
+                    19, open ? NitroColor : UiTheme.TextDim, TextAnchor.MiddleRight);
+                var bar = new Rect(x, ny + (stacked ? 24f : 26f), w, barH);
+                UiSkin.Fill(bar, new Color(1f, 1f, 1f, 0.10f), barH * 0.5f);
+                if (open)
+                {
+                    float pulse = 0.78f + 0.22f * Mathf.Sin(Time.unscaledTime * 18f);
+                    UiSkin.Fill(bar, UiTheme.WithAlpha(NitroColor, pulse), barH * 0.5f);
+                }
+
+                if (!player.launched) nitroFlashed = false;
+                if (open && !nitroFlashed)
+                {
+                    nitroFlashed = true;
+                    nitroFlashUntil = Time.unscaledTime + 1.1f;
+                }
+            }
+
+            // Com turbo e nitro, a linha do 2-step desce e some depois da largada (dá lugar ao tempo).
+            float twoStepY = stacked ? 64f : 42f;
+            bool twoStepLine = spec.hasTwoStep && !(stacked && (player.launched || hintShown));
+
+            if (twoStepLine)
             {
                 bool on = input == null || input.TwoStepOn;
                 bool active = player.state != null && player.state.twoStepActive;
                 bool keyboard = input == null || !input.TouchUiVisible;
-                Text(new Rect(x, right.y + 42f, w, 20f), (keyboard ? "[T] " : "") + "2-step " + Mathf.RoundToInt(spec.twoStepRpm) +
+                Text(new Rect(x, right.y + twoStepY, w, 20f), (keyboard ? "[T] " : "") + "2-step " + Mathf.RoundToInt(spec.twoStepRpm) +
                     " · " + (on ? "LIGADO" : "desligado"), 12,
                     active ? UiTheme.Orange : (on ? Color.white : UiTheme.TextFaint), TextAnchor.MiddleLeft);
             }
@@ -551,6 +599,15 @@ namespace RachaBrasil.Game
 
             if (shiftLight && session.Phase == RacePhase.Running && !session.Setup.autoShift && blink)
                 Title(new Rect(right.x - 20f, right.y - (tach != null ? 52f : 96f), right.width + 40f, 46f), "TROCA!", 38, UiTheme.Blue, TextAnchor.MiddleCenter);
+            // Aviso curto na hora em que o nitro abre, em cima do conta-giros.
+            float flashLeft = nitroFlashUntil - Time.unscaledTime;
+            if (flashLeft > 0f && session.Phase == RacePhase.Running)
+            {
+                float fade = Mathf.Clamp01(flashLeft / 0.35f);
+                Title(new Rect(cx - 220f, dashTop - 56f, 440f, 50f), "NITRO!", 42,
+                    UiTheme.WithAlpha(Color.Lerp(NitroColor, Color.white, fade), fade), TextAnchor.MiddleCenter);
+            }
+
             if (player.state != null && player.state.wheelSpinning && session.Phase == RacePhase.Running)
                 Title(new Rect(cx - 250f, 100f, 500f, 26f), "PATINANDO!", 21, UiTheme.Yellow, TextAnchor.MiddleCenter);
         }

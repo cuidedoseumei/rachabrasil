@@ -20,22 +20,23 @@ namespace RachaBrasil.Career
     }
 
     /// <summary>
-    /// As duas opções do acerto do preparador: com garantia ele acerta com no máximo 1% de chance de
-    /// quebra por puxada; sem garantia ele puxa mais o carro, até 5%.
+    /// Os dois preparadores: o novato deixa os mapas com 96% do que o motor entrega acertado; o
+    /// experiente chega a 98% e cobra 50% a mais. Os dois acertam com no máximo 1% de chance de quebra
+    /// por puxada.
     /// </summary>
-    public enum PreparerWarranty
+    public enum PreparerLevel
     {
-        ComGarantia = 0,
-        SemGarantia = 1
+        Novato = 0,
+        Experiente = 1
     }
 
     /// <summary>
     /// O acerto completo do preparador: com as peças montadas, ele procura o menor tempo na pista de
     /// referência mexendo em tudo que o carro deixa mexer, sempre dentro da margem de segurança de
     /// <see cref="TuneSafety"/>: chance de quebrar motor ou câmbio por puxada até o limite da opção
-    /// (<see cref="MaxRiskFor"/>: 1% com garantia, 5% sem garantia) e calor da embreagem deslizante:
+    /// (<see cref="MaxRisk"/>, 1%) e calor da embreagem deslizante:
     ///   · pressão do turbo (com controle eletrônico de pressão), com o mapa refeito para cada pressão;
-    ///   · mapas de injeção e ignição por rotação com 99% do acertado (<see cref="CarPhysicsCalculator.GeneratePreparerEcuMap"/>);
+    ///   · mapas de injeção e ignição por rotação com 96% (novato) ou 98% (experiente) do acertado (<see cref="CarPhysicsCalculator.GeneratePreparerEcuMap"/>);
     ///   · corte de giro;
     ///   · largada: giro do two-step, pressão de largada, rampa e embreagem deslizante;
     ///   · 2-step: atraso e enriquecimento, sem gastar a turbina mais que o 2-step de fábrica;
@@ -49,31 +50,28 @@ namespace RachaBrasil.Career
         /// <summary>Ganho mínimo (s) para o preparador deixar um ajuste fora do automático.</summary>
         public const float MinGainSec = 0.002f;
 
-        /// <summary>Chance de quebra por puxada que o acerto com garantia aceita, no máximo.</summary>
-        public const float WarrantyMaxRisk = 0.01f;
-
-        /// <summary>Chance de quebra por puxada que o acerto sem garantia aceita, no máximo.</summary>
-        public const float NoWarrantyMaxRisk = 0.05f;
-
         /// <summary>
-        /// Chance de quebrar motor ou câmbio por puxada que a opção aceita (sem o risco próprio do
-        /// combustível e sem o desgaste das peças, que o acerto não muda).
+        /// Chance de quebrar motor ou câmbio por puxada que o preparador aceita, no máximo (sem o risco
+        /// próprio do combustível e sem o desgaste das peças, que o acerto não muda).
         /// </summary>
-        public static float MaxRiskFor(PreparerWarranty warranty)
+        public const float MaxRisk = 0.01f;
+
+        /// <summary>Nome do preparador para o jogador ("novato" / "experiente").</summary>
+        public static string Label(PreparerLevel level)
         {
-            return warranty == PreparerWarranty.SemGarantia ? NoWarrantyMaxRisk : WarrantyMaxRisk;
+            return level == PreparerLevel.Experiente ? "experiente" : "novato";
         }
 
-        /// <summary>Nome da opção para o jogador ("com garantia" / "sem garantia").</summary>
-        public static string Label(PreparerWarranty warranty)
+        /// <summary>Quanto do mapa acertado o preparador entrega (0,96 ou 0,98).</summary>
+        public static float PerformanceFor(PreparerLevel level)
         {
-            return warranty == PreparerWarranty.SemGarantia ? "sem garantia" : "com garantia";
+            return EcuMap.PreparerPerformance(level == PreparerLevel.Experiente);
         }
 
         /// <summary>A opção do acerto do preparador que está no carro (vale só se o mapa for do preparador).</summary>
-        public static PreparerWarranty WarrantyOf(CarBuild build)
+        public static PreparerLevel LevelOf(CarBuild build)
         {
-            return build.tune.ecu != null && build.tune.ecu.preparerNoWarranty ? PreparerWarranty.SemGarantia : PreparerWarranty.ComGarantia;
+            return build.tune.ecu != null && build.tune.ecu.preparerExperienced ? PreparerLevel.Experiente : PreparerLevel.Novato;
         }
 
         private static readonly float[] TimeRetardDeg = { 2f, 4f, 6f, 9f, 12f, 16f, 20f, 25f };
@@ -85,10 +83,10 @@ namespace RachaBrasil.Career
         /// falso sem injeção programável.
         /// </summary>
         public static bool Tune(CarBuild build, TrackData track, RaceDistance distance = RaceDistance.M201,
-            PreparerWarranty warranty = PreparerWarranty.ComGarantia)
+            PreparerLevel level = PreparerLevel.Novato)
         {
             if (!TuningRules.GetLimits(build).HasEcu) return false;
-            foreach (PreparerStep unused in Steps(build, track, distance, warranty)) { }
+            foreach (PreparerStep unused in Steps(build, track, distance, level)) { }
             return true;
         }
 
@@ -98,12 +96,20 @@ namespace RachaBrasil.Career
         /// (leia build.tune de novo depois).
         /// </summary>
         public static IEnumerable<PreparerStep> Steps(CarBuild build, TrackData track, RaceDistance distance = RaceDistance.M201,
-            PreparerWarranty warranty = PreparerWarranty.ComGarantia)
+            PreparerLevel level = PreparerLevel.Novato)
         {
             // O limite da opção vale só enquanto o preparador trabalha: entre um passo e outro o jogo
             // pode acertar outros carros (rivais) com a margem padrão.
-            float limit = MaxRiskFor(warranty);
-            using (IEnumerator<PreparerStep> work = StepsWithin(build, track, distance, warranty).GetEnumerator())
+            // Os dois níveis ficam no mesmo limite de quebra: um acerto só, sem refino.
+            foreach (PreparerStep step in Limited(StepsWithin(build, track, distance, level, false), MaxRisk, 0f, 1f, false))
+                yield return step;
+        }
+
+        /// <summary>Passos com o limite de risco valendo só enquanto cada um roda, com o progresso na faixa dada.</summary>
+        private static IEnumerable<PreparerStep> Limited(IEnumerable<PreparerStep> steps, float limit, float from, float span,
+            bool skipDone)
+        {
+            using (IEnumerator<PreparerStep> work = steps.GetEnumerator())
             {
                 while (true)
                 {
@@ -114,46 +120,46 @@ namespace RachaBrasil.Career
                         step = work.Current;
                     }
 
-                    yield return step;
+                    if (skipDone && step.stage == StageDone) continue;
+                    yield return new PreparerStep(step.stage, from + span * step.progress);
                 }
             }
         }
 
+        /// <param name="refine">Parte do acerto que já está no carro e só troca o que ganhar tempo.</param>
         private static IEnumerable<PreparerStep> StepsWithin(CarBuild build, TrackData track, RaceDistance distance,
-            PreparerWarranty warranty)
+            PreparerLevel level, bool refine)
         {
             TuningRules.ClampTune(build);
             TuneLimits limits = TuningRules.GetLimits(build);
             if (!limits.HasEcu) yield break;
+            // O mapa sai com o rendimento do preparador escolhido (a marca segue o acerto nas cópias).
+            build.tune.ecu.preparerExperienced = level == PreparerLevel.Experiente;
             yield return new PreparerStep(StageMap, 0f);
             if (track == null)
             {
                 CarPhysicsCalculator.GeneratePreparerEcuMap(build);
-                build.tune.ecu.preparerNoWarranty = warranty == PreparerWarranty.SemGarantia;
+                build.tune.ecu.preparerExperienced = level == PreparerLevel.Experiente;
                 yield break;
             }
 
             if (!track.Supports(distance)) distance = track.supports201 ? RaceDistance.M201 : RaceDistance.M402;
             var trial = new Trial(build, track, distance);
+            TuneSetup start = refine ? build.tune.Clone() : null;
+            float startTime = refine ? trial.Score() : float.MaxValue;
 
             // O que sobrou de um acerto antigo sai: o preparador começa do automático.
-            EcuMap ecu = build.tune.ecu;
-            ecu.timeTimingEnabled = false;
-            ecu.timeRpmEnabled = false;
-            for (int i = 0; i < ecu.timingByTimeDeg.Length; i++) ecu.timingByTimeDeg[i] = 0f;
-            for (int i = 0; i < ecu.boostByGearBar.Length; i++) ecu.boostByGearBar[i] = 0f;
-            for (int i = 0; i < ecu.shiftRpm.Length; i++) ecu.shiftRpm[i] = 0f;
-            ecu.ResetTraction();
+            if (!refine) ResetPreparerWork(build);
             TuningRules.ClampTune(build);
 
             // 1) Pressão (refaz o mapa e a largada para cada uma) e, sem ela, só o mapa e a largada.
             if (build.HasTurbo && limits.canEditBoost)
             {
                 int count = 0;
-                foreach (string stage in TuneBoost(trial, limits))
+                foreach (string stage in TuneBoost(trial, limits, refine))
                     yield return new PreparerStep(stage, Mathf.Min(0.33f, 0.04f + 0.06f * count++));
             }
-            else
+            else if (!refine)
             {
                 CarPhysicsCalculator.GeneratePreparerEcuMap(build);
                 yield return new PreparerStep(StageLaunch, 0.1f);
@@ -190,11 +196,26 @@ namespace RachaBrasil.Career
                 Launch(trial);
             }
 
+            // Puxar mais que não ganhou tempo volta para o acerto de partida.
+            if (refine && trial.Score() > startTime - MinGainSec) trial.Restore(start);
+
             // (a busca da pressão pode ter trocado o acerto inteiro: build.tune, não o do começo)
             TuningRules.ClampTune(build);
             build.tune.ecu.preparerSignature = CarPhysicsCalculator.PreparerSignature(build);
-            build.tune.ecu.preparerNoWarranty = warranty == PreparerWarranty.SemGarantia;
+            build.tune.ecu.preparerExperienced = level == PreparerLevel.Experiente;
             yield return new PreparerStep(StageDone, 1f);
+        }
+
+        /// <summary>O que sobrou de um acerto antigo sai: o preparador começa do automático.</summary>
+        private static void ResetPreparerWork(CarBuild build)
+        {
+            EcuMap ecu = build.tune.ecu;
+            ecu.timeTimingEnabled = false;
+            ecu.timeRpmEnabled = false;
+            for (int i = 0; i < ecu.timingByTimeDeg.Length; i++) ecu.timingByTimeDeg[i] = 0f;
+            for (int i = 0; i < ecu.boostByGearBar.Length; i++) ecu.boostByGearBar[i] = 0f;
+            for (int i = 0; i < ecu.shiftRpm.Length; i++) ecu.shiftRpm[i] = 0f;
+            ecu.ResetTraction();
         }
 
         public const string StageDone = "pronto";
@@ -327,34 +348,64 @@ namespace RachaBrasil.Career
         /// A maior pressão dentro da margem de segurança (risco de quebrar o motor, com o mapa do
         /// preparador para ela) e, se for mais rápido, um pouco menos (carro que patina).
         /// </summary>
-        private static IEnumerable<string> TuneBoost(Trial trial, TuneLimits limits)
+        private static IEnumerable<string> TuneBoost(Trial trial, TuneLimits limits, bool refine)
         {
-            TuneSetup tune = trial.build.tune;
             yield return StageBoost;
+            // No refino parte do acerto que já está no carro: ele é o tempo a bater.
+            TuneSetup current = refine ? trial.build.tune.Clone() : null;
+            float currentTime = refine ? trial.Score() : float.MaxValue;
+            float currentBoost = trial.build.tune.boostBar;
             float safeMax = SafeBoost(trial, limits);
             float step = Mathf.Max(0.1f, Mathf.Round((safeMax - limits.boostMin) / 8f / BoostGrid) * BoostGrid);
 
-            // Da maior para baixo, até piorar.
-            TuneSetup best = null;
-            float bestTime = float.MaxValue;
+            // Da maior para baixo, até piorar duas vezes seguidas: pressão a mais que vira patinação
+            // perde tempo, e um ponto ruim isolado (largada que casou mal) não encerra a busca.
+            TuneSetup best = current;
+            float bestTime = currentTime;
+            float bestBoost = refine ? currentBoost : safeMax;
             int worse = 0;
-            for (float boost = safeMax; boost >= limits.boostMin - 0.001f && worse < 1; boost -= step)
+            float floor = refine ? Mathf.Max(limits.boostMin, currentBoost + BoostGrid) : limits.boostMin;
+            for (float boost = safeMax; boost >= floor - 0.001f && (refine || worse < 2); boost -= step)
             {
                 yield return StageBoost;
-                tune.boostBar = Mathf.Round(boost / BoostGrid) * BoostGrid;
-                TuningRules.ClampTune(trial.build);
-                CarPhysicsCalculator.GeneratePreparerEcuMap(trial.build);
-                float time = Launch(trial);
+                float time = TryBoost(trial, boost);
                 if (time < bestTime - MinGainSec)
                 {
                     bestTime = time;
-                    best = tune.Clone();
+                    best = trial.build.tune.Clone();
+                    bestBoost = trial.build.tune.boostBar;
                     worse = 0;
                 }
                 else worse++;
             }
 
+            // Afina meio passo para cada lado do melhor (sem passar da pressão segura).
+            float half = Mathf.Round(step * 0.5f / BoostGrid) * BoostGrid;
+            if (best != null && half >= BoostGrid - 0.001f)
+            {
+                float center = bestBoost;
+                foreach (float boost in new[] { center + half, center - half })
+                {
+                    if (boost > safeMax + 0.001f || boost < limits.boostMin - 0.001f) continue;
+                    yield return StageBoost;
+                    float time = TryBoost(trial, boost);
+                    if (time < bestTime - MinGainSec)
+                    {
+                        bestTime = time;
+                        best = trial.build.tune.Clone();
+                    }
+                }
+            }
+
             if (best != null) trial.Restore(best);
+        }
+
+        private static float TryBoost(Trial trial, float boost)
+        {
+            trial.build.tune.boostBar = Mathf.Round(boost / BoostGrid) * BoostGrid;
+            TuningRules.ClampTune(trial.build);
+            CarPhysicsCalculator.GeneratePreparerEcuMap(trial.build);
+            return Launch(trial);
         }
 
         private const float BoostGrid = 0.05f;
@@ -362,12 +413,14 @@ namespace RachaBrasil.Career
         /// <summary>
         /// A maior pressão (grade de 0,05 bar) com o mapa do preparador dentro da margem de segurança: o
         /// risco de quebrar o motor (detonação, torque, giro) até o limite da opção
-        /// (<see cref="MaxRiskFor"/>) por puxada. Deixa o carro nela, com o mapa feito.
+        /// (<see cref="MaxRisk"/>) por puxada. Deixa o carro nela, com o mapa feito.
         /// </summary>
         public static float SafeBoost(CarBuild build, TrackData track, RaceDistance distance = RaceDistance.M201,
-            PreparerWarranty warranty = PreparerWarranty.ComGarantia)
+            PreparerLevel level = PreparerLevel.Novato)
         {
-            using (TuneSafety.UseRiskLimit(MaxRiskFor(warranty), true))
+            TuningRules.ClampTune(build);
+            if (build.tune.ecu != null) build.tune.ecu.preparerExperienced = level == PreparerLevel.Experiente;
+            using (TuneSafety.UseRiskLimit(MaxRisk, true))
                 return SafeBoostWithin(build, track, distance);
         }
 
@@ -418,7 +471,7 @@ namespace RachaBrasil.Career
         private static float Launch(Trial trial)
         {
             TuneLimits limits = TuningRules.GetLimits(trial.build);
-            if (limits.hasTwoStep || limits.canEditClutch) BuildPresets.TuneLaunch(trial.build, trial.track, trial.distance);
+            if (limits.hasTwoStep || limits.canEditClutch || limits.canEditNitro) BuildPresets.TuneLaunch(trial.build, trial.track, trial.distance);
             trial.MarkLaunched();
             return trial.Score();
         }
@@ -693,7 +746,7 @@ namespace RachaBrasil.Career
             TuneSetup a = before.tune, b = after.tune;
             EcuMap ea = a.ecu, eb = b.ecu;
             TuneLimits limits = TuningRules.GetLimits(after);
-            lines.Add("Mapas de injeção e ignição com 99% do motor e folga até a detonação.");
+            lines.Add("Mapas de injeção e ignição com " + Mathf.RoundToInt(EcuMap.PreparerPerformance(eb != null && eb.preparerExperienced) * 100f) + "% do motor e folga até a detonação.");
 
             if (after.HasTurbo && limits.canEditBoost && Mathf.Abs(a.boostBar - b.boostBar) > 0.001f)
                 lines.Add("Pressão do turbo: de " + Bar(a.boostBar) + " para " + Bar(b.boostBar) + " bar.");

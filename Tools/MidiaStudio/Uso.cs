@@ -11,13 +11,12 @@ namespace RachaBrasil.MidiaStudio
     {
         private static readonly Dictionary<string, string> Evitar = new Dictionary<string, string>
         {
-            { "miurao_saga", "o nome traz o modelo real Saga" },
-            { "lancerao_evo", "remete a esportivo estrangeiro (Evo)" },
-            { "beeme_m_tres", "remete a marca estrangeira de luxo" },
-            { "audizao_rs_dois", "remete a marca estrangeira de luxo" },
-            { "audizao_rs_tres", "remete a marca estrangeira de luxo" },
-            { "porschao_nove_onze_turbo", "remete a marca estrangeira de luxo" },
-            { "godzilla_gt_erre", "remete a esportivo estrangeiro e a personagem registrado" }
+            { "lancerao_evo", "o desenho remete a esportivo estrangeiro" },
+            { "beeme_m_tres", "o desenho remete a marca estrangeira de luxo" },
+            { "audizao_rs_dois", "o desenho remete a marca estrangeira de luxo" },
+            { "audizao_rs_tres", "o desenho remete a marca estrangeira de luxo" },
+            { "porschao_nove_onze_turbo", "o desenho remete a marca estrangeira de luxo" },
+            { "godzilla_gt_erre", "o desenho remete a esportivo estrangeiro" }
         };
 
         /// <summary>

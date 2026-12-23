@@ -29,12 +29,41 @@ namespace RachaBrasil.Game
 
         private static readonly CarPrep[] Preps =
         {
-            CarPrep.Original, CarPrep.Mexido, CarPrep.AspiradoForte, CarPrep.TurboDeRua, CarPrep.TurboForte, CarPrep.Bolido
+            CarPrep.Original, CarPrep.Mexido, CarPrep.AspiradoForte, CarPrep.TurboDeRua, CarPrep.TurboForte, CarPrep.TurboDePista,
+            CarPrep.Bolido
         };
 
         private PerformanceSummary summary;
         private string blockedReason;
         private bool stale = true;
+
+        // O carro do adversário leva um bom tempo de conta (encomendas e acerto de pista): montado aos pedaços,
+        // uns milissegundos por quadro, e guardado por carro + preparação + classe + pista. Mexer na pintura, no
+        // piloto ou no carro do jogador (na mesma classe) não monta de novo, e largar usa o que já está pronto.
+        private readonly Dictionary<string, CarBuild> opponents = new Dictionary<string, CarBuild>();
+        private PresetJob opponentJob;
+        private string opponentJobKey;
+        private bool opponentPending;
+
+        /// <summary>Tempo da montagem do adversário por quadro (s): o resto do quadro fica para a tela.</summary>
+        private const float OpponentSliceSec = 0.012f;
+
+        private string OpponentKey(SavedQuickRace choice, TrackData track, CarBuild player)
+        {
+            return choice.opponentCarId + "|" + choice.opponentPrep + "|" + (int)ClassFor(track, player) + "|" + track.id;
+        }
+
+        public override void Update(float deltaTime)
+        {
+            if (opponentJob == null) return;
+            float until = Time.realtimeSinceStartup + OpponentSliceSec;
+            bool more;
+            do more = opponentJob.Step();
+            while (more && Time.realtimeSinceStartup < until);
+            if (more) return;
+            opponents[opponentJobKey] = opponentJob.Build;
+            opponentJob = null;
+        }
 
         private SavedQuickRace Choice
         {
@@ -62,9 +91,7 @@ namespace RachaBrasil.Game
         public static EventClass ClassFor(TrackData track, CarBuild player)
         {
             if (track == null || !track.enforcesCategories || !CategoryRules.HasOfficialCategory(player)) return EventClass.Livre;
-            RaceCategory category = CategoryRules.Classify(player);
-            if (!CategoryRules.IsTurboCategory(category)) return EventClass.Aspirado;
-            return CategoryRules.AllowsSlick(category) ? EventClass.TurboSlick : EventClass.TurboRadial;
+            return RivalMatcher.ClassFor(CategoryRules.Classify(player));
         }
 
         private RaceSetup BuildSetup()
@@ -78,8 +105,17 @@ namespace RachaBrasil.Game
             CarBuild opponent = null;
             if (!choice.solo)
             {
-                CarData opponentCar = Database.GetCar(choice.opponentCarId);
-                opponent = BuildPresets.Create(Database, opponentCar, Preps[choice.opponentPrep], ClassFor(track, player), track);
+                string key = OpponentKey(choice, track, player);
+                CarBuild ready;
+                if (!opponents.TryGetValue(key, out ready))
+                {
+                    // Só acontece se a corrida pedir o carro antes de a tela terminar de montar: aí vai de uma vez.
+                    CarData opponentCar = Database.GetCar(choice.opponentCarId);
+                    ready = BuildPresets.Create(Database, opponentCar, Preps[choice.opponentPrep], ClassFor(track, player), track);
+                    opponents[key] = ready;
+                }
+
+                opponent = ready.Clone(); // o guardado não muda com a corrida
             }
 
             RaceSetup setup = RaceSetup.Create(track, distance, player, opponent, DriverProfile.FromSkill(choice.opponentSkill), App.NextSeed());
@@ -92,15 +128,39 @@ namespace RachaBrasil.Game
 
         private void Refresh()
         {
-            if (!stale) return;
-            stale = false;
             SavedQuickRace choice = Choice;
             TrackData track = Database.GetTrack(choice.trackId);
-            if (!track.Supports((RaceDistance)choice.distance)) choice.distance = track.supports201 ? 0 : 1;
-
             CarBuild player = App.GetSandboxCar(choice.carId);
-            summary = CarPhysicsCalculator.Evaluate(player, track, (RaceDistance)choice.distance, CategoryRules.Classify(player));
+            if (stale)
+            {
+                stale = false;
+                if (!track.Supports((RaceDistance)choice.distance)) choice.distance = track.supports201 ? 0 : 1;
+                summary = CarPhysicsCalculator.Evaluate(player, track, (RaceDistance)choice.distance, CategoryRules.Classify(player));
+                opponentPending = true;
+            }
 
+            if (!opponentPending) return;
+            if (!choice.solo)
+            {
+                string key = OpponentKey(choice, track, player);
+                if (!opponents.ContainsKey(key))
+                {
+                    // Monta aos pedaços (no Update); até ficar pronto não dá para largar.
+                    if (opponentJob == null || opponentJobKey != key)
+                    {
+                        opponentJob = BuildPresets.StartCreate(Database, Database.GetCar(choice.opponentCarId),
+                            Preps[choice.opponentPrep], ClassFor(track, player), track);
+                        opponentJobKey = key;
+                    }
+
+                    blockedReason = "Montando o carro do adversário... " +
+                                    Mathf.RoundToInt(Mathf.Clamp01(opponentJob.Progress) * 100f) + "%";
+                    return;
+                }
+            }
+
+            opponentPending = false;
+            opponentJob = null;
             RaceSetup setup = BuildSetup();
             if (!setup.Validate(out blockedReason)) return;
             blockedReason = null;
@@ -295,7 +355,7 @@ namespace RachaBrasil.Game
             var mile = new Rect(go.xMax - cupWidth, go.y, cupWidth, go.height);
             var cup = new Rect(mile.x - cupWidth - 8f, go.y, cupWidth, go.height);
             go.width -= (cupWidth + 8f) * 2f;
-            if (Ui.Button(go, blockedReason == null ? "LARGAR" : "NÃO PODE", ButtonKind.Primary, blockedReason == null, 22,
+            if (Ui.Button(go, blockedReason == null ? "LARGAR" : opponentPending ? "AGUARDE" : "NÃO PODE", ButtonKind.Primary, blockedReason == null, 22,
                     blockedReason == null ? UiIcon.Flag : UiIcon.None))
                 Go();
             if (Ui.Button(cup, Tournament.Name.ToUpper(), ButtonKind.Normal, true, 15, UiIcon.Trophy)) StartTournament();
@@ -421,7 +481,8 @@ namespace RachaBrasil.Game
             Career,
             Challenge,
             Tournament,
-            Tutorial
+            Tutorial,
+            Practice
         }
 
         private Kind kind;
@@ -461,6 +522,12 @@ namespace RachaBrasil.Game
         public static RaceScreen ForQuickRace(Func<RaceSetup> setupFactory)
         {
             return new RaceScreen { kind = Kind.Quick, setupFactory = setupFactory };
+        }
+
+        /// <summary>Treino livre da carreira: puxada solo com o carro da garagem, sem custo nem desgaste.</summary>
+        public static RaceScreen ForPractice(Func<RaceSetup> setupFactory)
+        {
+            return new RaceScreen { kind = Kind.Practice, setupFactory = setupFactory };
         }
 
         /// <summary>Corrida da carreira já inscrita (inscrição e combustível pagos).</summary>
@@ -614,6 +681,7 @@ namespace RachaBrasil.Game
                     break;
 
                 case Kind.Tutorial:
+                case Kind.Practice:
                     break;
 
                 case Kind.Challenge:
@@ -894,7 +962,7 @@ namespace RachaBrasil.Game
             {
                 if (Ui.Button(new Rect(x, y, primaryWidth, 56f), "DE NOVO", ButtonKind.Primary, true, 20, UiIcon.Repeat)) StartRace();
                 x += primaryWidth + gap;
-                if (Ui.Button(new Rect(x, y, secondWidth, 56f), kind == Kind.Challenge ? "VOLTAR AOS DESAFIOS" : "TROCAR CARRO OU PISTA",
+                if (Ui.Button(new Rect(x, y, secondWidth, 56f), kind == Kind.Challenge ? "VOLTAR AOS DESAFIOS" : (kind == Kind.Practice ? "TROCAR PISTA" : "TROCAR CARRO OU PISTA"),
                         ButtonKind.Normal, true, 15))
                     Leave();
                 x += secondWidth + gap;
@@ -926,7 +994,7 @@ namespace RachaBrasil.Game
                 y -= 72f;
                 if (Ui.Button(new Rect(x, y, w, 72f), "DE NOVO", ButtonKind.Primary, true, 22, UiIcon.Repeat)) StartRace();
                 y -= 66f;
-                if (Ui.Button(new Rect(x, y, w, 58f), kind == Kind.Challenge ? "DESAFIOS" : "CARRO OU PISTA", ButtonKind.Normal, true, 17,
+                if (Ui.Button(new Rect(x, y, w, 58f), kind == Kind.Challenge ? "DESAFIOS" : (kind == Kind.Practice ? "TROCAR PISTA" : "CARRO OU PISTA"), ButtonKind.Normal, true, 17,
                         kind == Kind.Challenge ? UiIcon.People : UiIcon.Swap))
                     Leave();
             }

@@ -33,7 +33,7 @@ rachabrasil/
 │  │  │  ├─ Tuning/                    TuningManager (oficina: compra, instalação, acerto, conserto)
 │  │  │  ├─ Career/                    PlayerProfile, CareerManager, CareerEvents, EconomyRules, BuildPresets
 │  │  │  ├─ Save/                      SaveData, SaveMapper, SaveSystem (JSON por IDs)
-│  │  │  ├─ Audio/                     SoundSynth (síntese dos sons), EngineSoundModel (mistura do motor), CrowdSoundModel (plateia), RecordedEngineSound (laços gerados por carro)
+│  │  │  ├─ Audio/                     SoundSynth (síntese dos sons), EngineSoundModel (mistura do motor), CrowdSoundModel (plateia), NitroSoundModel (nitro), RecordedEngineSound (laços gerados por carro)
 │  │  │  └─ Network/                   INetworkRaceService, GhostRun, OfflineRaceService (serviço local de exemplo)
 │  │  ├─ Game/                         RachaBrasil.Game.asmdef → Core (+ Input System, se instalado)
 │  │  │  ├─ App/                       GameApp (raiz do jogo e pilha de telas), GameScreen
@@ -76,9 +76,9 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 | `PartData.cs` | ScriptableObject de peça. Uma classe para os 7 slots (Miolo, Cabeçote, Turbina, Injeção, Câmbio, Suspensão, Pneus); cada slot usa o seu bloco de campos. Preço por carro e custo de reparo. O nome é o mesmo em qualquer carro ("Bicos 60 lb", "Comando 272°"), sem o motor. |
 | `TrackData.cs` | ScriptableObject de pista: aderência, tratamento, irregularidade, altitude, temperatura, distâncias, área de escape, se exige categoria, se queimar largada desclassifica, velocidade que obriga paraquedas, inscrição e prêmio. |
 | `FuelType.cs` | Enum + tabela fixa `FuelDatabase` dos 4 combustíveis. |
-| `CategoryRules.cs` | Regras de DA/TA/DTR/TTR/DTS/TTS/Livre: classificar e validar inscrição. |
+| `CategoryRules.cs` | Regras das categorias por nível (seção 4.5): aspirada (DA/TA), Turbo C (DTC/TTC), Turbo B (DTB/TTB), Turbo A (DTA/TTA) e Livre. `Classify` devolve a mais restrita em que o carro cabe; `PartsFit`, `IsEligible` e `CanEnter` validam a inscrição e dizem o motivo em pt-BR. |
 | `GameDatabase.cs` | Registro central (listas + busca por ID). O save guarda só IDs. As variações se refazem pelo ID: pneu na largura escolhida (`pneu_slick~w:255`) e peça sob medida (`virabrequim_billet~so:stroke=6`; o formato antigo `comando_272~so:6:0` ainda abre). |
-| `SpecialOrders.cs` | Special order: uma por componente (pistões, bielas, virabrequim, bloco, cabeçote, comando, turbina, bicos e o alívio de peso), a última opção da lista. O alívio sob medida é painel por painel (interior 5%, capô 2%, vidros 2,5%, portas 3%, teto 1,5%, para-lamas 1,5%, porta-malas 1% do peso de fábrica; todos = o estágio 3) e custa os painéis escolhidos + 40%. O jogador escolhe o material (forjado em toda categoria; billet onde o catálogo tem billet, que só vale nas categorias Slick e no No Prep), configura as medidas e paga a peça anterior (a melhor do catálogo naquele material) + 40%; sai na hora. A turbina é feita do zero: uma ou duas, rotor do compressor e carcaça fria (A/R), rotor da turbina e carcaça quente (A/R), e eixo (bucha, roletado ou cerâmico). A vazão é a do lado que segura menos (compressor ou lado quente); a montagem recusa rotor de turbina fora de 0,78–1,10× o do compressor e carcaça fria apertada demais para o rotor (surge), e avisa eixo de bucha com rotor de 70 mm ou mais. O eixo muda pressão máxima (−0,3 / 0 / +0,3 bar), resposta e desgaste. Encomendas antigas abrem com o rotor da turbina casado com o do compressor. |
+| `SpecialOrders.cs` | Special order: uma por componente (pistões, bielas, virabrequim, bloco, cabeçote, comando, turbina, bicos e o alívio de peso), a última opção da lista. O alívio sob medida é painel por painel (interior 5%, capô 2%, vidros 2,5%, portas 3%, teto 1,5%, para-lamas 1,5%, porta-malas 1% do peso de fábrica; todos = o estágio 3) e custa os painéis escolhidos + 40%. O jogador escolhe o material (forjado em toda categoria; billet onde o catálogo tem billet, que só vale na Turbo A e no No Prep), configura as medidas e paga a peça anterior (a melhor do catálogo naquele material) + 40%; sai na hora. A turbina é feita do zero: uma ou duas, rotor do compressor e carcaça fria (A/R), rotor da turbina e carcaça quente (A/R), e eixo (bucha, roletado ou cerâmico). A vazão é a do lado que segura menos (compressor ou lado quente); a montagem recusa rotor de turbina fora de 0,78–1,10× o do compressor e carcaça fria apertada demais para o rotor (surge), e avisa eixo de bucha com rotor de 70 mm ou mais. O eixo muda pressão máxima (−0,3 / 0 / +0,3 bar), resposta e desgaste. Encomendas antigas abrem com o rotor da turbina casado com o do compressor. |
 | `StarterCatalog.cs` | Catálogo inicial em código: 17 carros, 27 peças, 7 pistas. Só os carros de `CarsWithEngineSound` (com som de motor próprio) ficam liberados; os outros ficam bloqueados (`CarData.locked`): fora das listas e trocados nos adversários pelo liberado mais parecido. |
 
 ### 3.2 Garagem — `Scripts/Core/Garage` (namespace `RachaBrasil.Garage`)
@@ -101,7 +101,7 @@ mais de `Tools/CarStudio/ArtStubs.cs`.
 | `CarPhysicsCalculator.Simulation.cs` | `CreateRunState` + `Step` (um passo da puxada, usado em tempo real), piloto automático, `SimulateRun` (puxada inteira: IA, previsão, fantasma). |
 | `CarPhysicsCalculator.Reliability.cs` | Risco de quebra por causa, sorteio determinístico, `EstimateBreakdown`, `ComputeWear`. |
 | `CarPhysicsCalculator.Ecu.cs` | Os mapas da injeção programável (seção 5.8): mistura (lambda), ponto total, compensações por tempo, corte progressivo, controle de tração ativo (`UpdateTractionControl`), calor do 2-step, `ReadEcu` (a leitura que a tela dos mapas mostra). |
-| `CarPhysicsCalculator.Preparer.cs` | O mapa do preparador (seção 5.10): `GeneratePreparerEcuMap` (99% do mapa acertado, com mais folga até a detonação), `PreparerSignature` e `HasCurrentPreparerMap`/`HasOutdatedPreparerMap`. O acerto completo do preparador fica em `Career/PreparerTuner.cs`. |
+| `CarPhysicsCalculator.Preparer.cs` | O mapa do preparador (seção 5.10): `GeneratePreparerEcuMap` (96% do mapa acertado com o preparador novato, 98% com o experiente, com mais folga até a detonação), `PreparerSignature` e `HasCurrentPreparerMap`/`HasOutdatedPreparerMap`. O acerto completo do preparador fica em `Career/PreparerTuner.cs`. |
 | `CarPhysicsCalculator.Datalog.cs` | O datalogger (seção 5.9): `ReadLogSample` (os canais de um instante da puxada) e `SimulateRunLog` (puxada simulada já gravada). |
 | `RunLog.cs` | `RunLog` (a gravação: amostras, marcas, resultado), `RunLogger` (grava durante a puxada, 50 vezes por segundo), `RunLogAnalysis` (as leituras em pt-BR: pobre, rico, detonação, bicos, patinou, corte, empinou) e `RunLogBook` (as últimas 6 gravações de cada carro, só enquanto o jogo está aberto). |
 | `CarPhysicsCalculator.Diagnostics.cs` | `Diagnose` (avisos da oficina em pt-BR) e `Evaluate` (resumo completo para a UI). |
@@ -160,9 +160,9 @@ As regras da corrida, sem cena e sem MonoBehaviour (seção 6).
 |---------|------------------|
 | `PlayerProfile.cs` | O estado da carreira: dinheiro, garagem (`CarBuild`), carro ativo, peças guardadas, progresso por evento, recordes e estatísticas. |
 | `EconomyRules.cs` | Todos os números de dinheiro em um lugar: dinheiro inicial, revenda de carro e peça, prêmio de revanche, bico, conserto fiado e o "acordo da puxada". |
-| `CareerEvents.cs` | Os 24 eventos em 6 degraus (seção 11) e os nomes dos degraus. |
-| `BuildPresets.cs` | Monta carros preparados de exemplo (`CarPrep`: original, mexido, aspirado forte, turbo de rua, turbo forte, bólido) respeitando a classe do evento (`EventClass`). É de onde saem os adversários, os pilotos da casa do multiplayer e as preparações prontas da Corrida Rápida. Os adversários (`Create` com pista) ainda encomendam peças sob medida como um preparador (`OrderSpecialParts`, sempre forjadas): para cada componente do plano da preparação (aspirado: comando, válvulas, pistões de taxa alta; turbo: pistões de taxa baixa, turbina sob medida, bicos; bólido: também o kit stroker, virabrequim de curso longo com pistões de pino mais alto) testam as opções que fecham a montagem na pista e ficam com a de menor tempo + 1,5 s × risco de quebra, desde que o risco não suba mais de 1 ponto percentual no total. As preparações prontas do jogador (`Apply`) continuam só com peças de prateleira. `TuneForTrack` é o acerto automático completo de carro pronto (rival e Corrida Rápida): largada, ponto (a 1,5° da detonação) e `LimitBoost`, que baixa a pressão do pacote até o risco do motor caber na margem de 0,5%; devolve o que não deu para acertar com margem. A embreagem comum do pacote sobe (original → reforçada → cerâmica) até segurar 1,4× o torque do motor. |
-| `PreparerTuner.cs` | O acerto completo do preparador (seção 5.10): pressão, mapa de 99%, corte, largada, 2-step, shift light, pressão por marcha, compensações por tempo e controle de tração para o menor tempo na pista dentro da margem de `TuneSafety`; `Steps` aos pedaços, `SafeBoost` para o orçamento e `Describe` com o que mudou. |
+| `CareerEvents.cs` | As 48 etapas: 6 níveis × 8 etapas (1 a 4 na rua, 5 a 8 em pista tratada), com o ritmo, a folga, o piloto e o dinheiro de cada nível, e a classe que o ritmo do nível pede (`LevelClass`: aspirados até o Regional, Turbo C no Nacional, Turbo B na Elite, Turbo A na Lenda). Seção 11.2. |
+| `BuildPresets.cs` | Monta carros preparados de exemplo (`CarPrep`: original, mexido, aspirado forte, turbo de rua, turbo forte, bólido) respeitando a classe do evento (`EventClass`: Livre, Aspirado, Turbo C, Turbo B, Turbo A). `FitClass` troca só o que a regra da classe proíbe: na Turbo C pneu até 215 mm sem drag radial, câmbio em H (dentes retos) e turbina de bucha; na Turbo B drag radial até 275 mm no lugar do slick ou do pneu mais largo (e no lugar do semi-slick, se o carro ainda cabe na C) e engate rápido no lugar do sequencial. É de onde saem os adversários, os pilotos da casa do multiplayer e as preparações prontas da Corrida Rápida. Os adversários (`Create` com pista) ainda encomendam peças sob medida como um preparador (`OrderSpecialParts`, sempre forjadas): para cada componente do plano da preparação (aspirado: comando, válvulas, pistões de taxa alta; turbo: pistões de taxa baixa, turbina sob medida, bicos; bólido: também o kit stroker, virabrequim de curso longo com pistões de pino mais alto) testam as opções que fecham a montagem na pista e ficam com a de menor tempo + 1,5 s × risco de quebra, desde que o risco não suba mais de 1 ponto percentual no total e, numa classe oficial, que a encomenda não tire o carro da categoria (na Turbo C a turbina sob medida sai de bucha). As preparações prontas do jogador (`Apply`) continuam só com peças de prateleira. `TuneForTrack` é o acerto automático completo de carro pronto (rival e Corrida Rápida): largada, ponto (a 1,5° da detonação) e `LimitBoost`, que baixa a pressão do pacote até o risco do motor caber na margem de 0,5%; devolve o que não deu para acertar com margem. A embreagem comum do pacote sobe (original → reforçada → cerâmica) até segurar 1,4× o torque do motor. |
+| `PreparerTuner.cs` | O acerto completo do preparador (seção 5.10): pressão, mapa de 96% (novato) ou 98% (experiente, 50% mais caro), corte, largada, 2-step, shift light, pressão por marcha, compensações por tempo e controle de tração para o menor tempo na pista dentro da margem de `TuneSafety`; `Steps` aos pedaços, `SafeBoost` para o orçamento e `Describe` com o que mudou. |
 | `CareerManager.cs` | As regras: `EnterEvent` (confere degrau, dinheiro, peças inteiras e categoria; cobra inscrição, combustível e aposta; devolve a `CareerRace` com o `RaceSetup`), `CompleteRace` (prêmio, aposta, desgaste, quebra, recorde, degrau novo; devolve o `RaceOutcome` que a tela mostra), compra e venda de carro, bico e conserto fiado. |
 
 ### 3.7 Save — `Scripts/Core/Save` (namespace `RachaBrasil.Save`)
@@ -222,14 +222,16 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `Scripts/Editor/RaceSceneBuilder.cs` | Menu **Racha Brasil > Criar Cena do Jogo** (cria `Jogo.unity` com o `GameApp` e a coloca como primeira cena do build) e **Criar Cena de Corrida (Demo)** (a cena da Etapa 2). |
 | `Tests/EditMode/CarPhysicsCalculatorTests.cs` | 65 testes do motor de física: uma garantia de design por teste. |
 | `Tests/EditMode/DataRulesTests.cs` | 11 testes de catálogo, categorias, acerto, preços. |
+| `Tests/EditMode/CategoryLevelTests.cs` | 14 testes das categorias por nível: números antigos mantidos, a regra da Turbo C (pneu, câmbio, turbina de bucha), da Turbo B (sem sequencial, uma turbina) e da Turbo A, a classificação na mais restrita, as preparações dos rivais em cada classe e o adversário da carreira na mesma Turbo C. |
 | `Tests/EditMode/DragRaceSessionTests.cs` | Testes da corrida: fases, pinheirinho, queimada, No Prep, acelerador/freio/paraquedas automáticos, desistência, sintomas de quebra e tirar o pé, desgaste, determinismo. |
 | `Tests/EditMode/CareerAndSaveTests.cs` | 28 testes da Etapa 3: oficina (8), carreira (10), save (7), fantasma e multiplayer (3). |
 | `Tests/EditMode/BreakdownEffectsTests.cs` | Roteiro das quebras: cada uma com som próprio e sinal na pista, som e câmera sorteando o mesmo fogo, fogo e poça no tempo certo, sintomas afinados pelo giro ou pela roda. |
+| `Tests/EditMode/NitroSoundModelTests.cs` | Nitro fechado não muda o motor; aberto, o motor fica mais alto e sopra, mais com dose maior; purga uma vez só, rolando para a linha ou no pré-estágio. |
 | `Tests/EditMode/CrowdSoundModelTests.cs` | A plateia se cala ao alinhar no pinheirinho, grita no verde e na chegada, sobe rápido e desce devagar. |
 | `Tests/EditMode/SoundSynthTests.cs` | 12 testes do som: duração, pico e volume de cada efeito, laços sem estalo na emenda, motor com número inteiro de ciclos, faixa de frequência audível em alto-falante pequeno, mistura do motor. |
 | `Tests/EditMode/RecordedEngineSoundTests.cs` | Laços de motor gerados por carro: escolha entre som original e esportivo, leitura do WAV, e cada arquivo de `Resources/Audio/Motores` presente, no giro certo e sem estalo na emenda. |
 | `Tests/EditMode/EcuMapTests.cs` | 17 testes dos mapas da injeção: mapa padrão não muda nada, injeção original ignora os mapas, mistura pobre/rica, ponto por rotação e por pressão, calor do 2-step, compensações por tempo, pressão por marcha, shift light, save. |
-| `Tests/EditMode/PreparerTests.cs` | 18 testes do preparador: 99% do acertado em cada giro sem detonar, mais folga que o mapa no limite, mais rápido que o mapa padrão, o mapa sozinho não mexe no resto, o acerto completo desfaz um acerto ruim em pressão, corte, 2-step, shift light e ponto por tempo e fica dentro da margem, nunca mais lento que mapa + largada, módulo básico sem compensações por tempo nem controle de tração, enriquecimento do 2-step, o trabalho aos pedaços numa cópia (recusado se o carro mudou), bólidos mais rápidos e dentro da margem, preço de R$ 1.000 a R$ 20.000, cobrança na carreira, grátis no modo livre, mapa desatualizado quando o carro muda, save. |
+| `Tests/EditMode/PreparerTests.cs` | 18 testes do preparador: 96% (novato) ou 98% (experiente) do acertado em cada giro sem detonar, mais folga que o mapa no limite, mais rápido que o mapa padrão, o mapa sozinho não mexe no resto, o acerto completo desfaz um acerto ruim em pressão, corte, 2-step, shift light e ponto por tempo e fica dentro da margem, nunca mais lento que mapa + largada, módulo básico sem compensações por tempo nem controle de tração, enriquecimento do 2-step, o trabalho aos pedaços numa cópia (recusado se o carro mudou), bólidos mais rápidos e dentro da margem, preço de R$ 1.000 a R$ 20.000, cobrança na carreira, grátis no modo livre, mapa desatualizado quando o carro muda, save. |
 | `Tests/EditMode/TractionControlTests.cs` | 7 testes do controle de tração: atrasa primeiro e depois corta, devolve mais rápido do que tira, congela na troca, tira pressão; espera a patinação mínima e o tempo de início; na pista lisa segura a patinação e ganha tempo (com a faixa e o atraso no datalogger); módulo básico ou desligado não muda nada; save antigo e limites; save e cópia; o preparador liga onde ganha tempo e descreve. |
 | `Tests/EditMode/DataloggerTests.cs` | 13 testes do datalogger: gravar não muda a puxada, 50 amostras por segundo desde o 2-step, marcas, canais iguais à leitura da injeção, atraso do 2-step, mapa pobre, carro original, livro de gravações e as leituras. |
 | `Tests/EditMode/TestGarage.cs` | Atalhos para montar carros nos testes. |
@@ -244,12 +246,12 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | Chevettão Tubarão | 1974 | traseira | 1.4 Carburado | 62 | 9,8 | 870 | 8.000 | 1 |
 | Opalão 4100 | 1975 | traseira | Seis-em-linha 4100 | 135 | 28,5 | 1180 | 38.000 | 3 |
 | Mavericão V8 | 1974 | traseira | V8 302 | 142 | 32,0 | 1390 | 85.000 | 3 |
-| Dodjão V8 | 1975 | traseira | V8 318 | 165 | 36,0 | 1560 | 110.000 | 3 |
+| Dodjão Charger | 1975 | traseira | V8 318 | 165 | 36,0 | 1560 | 110.000 | 3 |
 | Golzera Quadrado AP | 1989 | dianteira | APzão 1.8 | 96 | 15,2 | 900 | 16.000 | 2 |
-| Viajeira GL | 1987 | dianteira | APzão 1.6 | 80 | 12,5 | 920 | 11.000 | 1 |
+| Voyageira GL | 1987 | dianteira | APzão 1.6 | 80 | 12,5 | 920 | 11.000 | 1 |
 | Uninho Bota | 1990 | dianteira | Sevelzinho 1.5 | 85 | 12,9 | 830 | 12.000 | 1 |
-| Cadetão GSi | 1992 | dianteira | Família Dois 2.0 | 121 | 17,6 | 1040 | 24.000 | 2 |
-| Civizão VTi | 1994 | dianteira | Vetequi 1.6 16V | 160 | 15,3 | 1070 | 55.000 | 3 |
+| Kadettão GSi | 1992 | dianteira | Família Dois 2.0 | 121 | 17,6 | 1040 | 24.000 | 2 |
+| Civiczão VTi | 1994 | dianteira | Vetequi 1.6 16V | 160 | 15,3 | 1070 | 55.000 | 3 |
 | Golzera G4 | 2006 | dianteira | APzão 1.8 Flex | 103 | 15,5 | 950 | 22.000 | 2 |
 | Lancerão Evo | 2006 | integral | Quatro-G 2.0 Turbo (turbo) | 286 | 40,0 | 1400 | 260.000 | 4 |
 | Bêeme M-Três | 2022 | traseira | Seis-em-linha 3.0 Biturbo (turbo) | 510 | 66,3 | 1730 | 620.000 | 5 |
@@ -289,7 +291,7 @@ Cada lugar novo tem uma peça original (nível 0) que não muda nada: save antig
 | Motor | Cárter | original (1,1 g) · com defletor (1,6 g) · de arrancada (2,4 g) · seco (4,5 g) | Até quantos g o óleo fica no pescador. Acima disso a bronzina fica seca: λ = 0,6 × (g / limite − 1)² por segundo (quebra `BronzinaFundida`). Cárter seco precisa de bomba com estágio de retorno. |
 | Motor | Bomba de óleo | original · externa de 1 a 5 estágios | A original segura até 1,15× o corte de fábrica (o giro seguro passa a ser o menor entre cabeçote/miolo e bomba). A externa tira o limite; cada estágio de retorno (até 4) faz vácuo no cárter: +0,3% de potência (+0,8% no cárter seco) e −4% de desgaste do miolo. |
 | Alimentação | Ignição | original · velas e cabos (1,8 bar) · bobinas individuais (3,5 bar) · capacitiva (9 bar) | A original acende 1,0 bar de carga (turbo de fábrica: a pressão de fábrica + 0,5). Acima disso falha: perde 30% do torque por bar a mais, até 60%. O nitro conta como carga (cv do nitro / cv do motor aspirado). |
-| Alimentação | Nitro | sem · seco 75 cv · molhado 150 · placa 250 · fogger 400 | cv a mais depois do atraso do acerto, acima do giro mínimo do kit e com o pé no fundo; o seco usa os bicos (pode empobrecer). Detona (0,03°/cv/L; 30% disso com injeção programável), ajuda a turbina a encher. Recarga por puxada = preço do kit × abertura. Só nas categorias Slick e Livre. |
+| Alimentação | Nitro | sem · seco 75 cv · molhado 150 · placa 250 · fogger 400 | cv a mais depois do atraso do acerto, acima do giro mínimo do kit e com o pé no fundo; o seco usa os bicos (pode empobrecer). Detona (0,03°/cv/L; 30% disso com injeção programável), ajuda a turbina a encher. Recarga por puxada = preço do kit × abertura. Só na Turbo A e na Livre. |
 | Alimentação | Água-metanol | sem · simples · progressivo · competição | Menos detonação e ar mais frio; rende menos no etanol (50%), metanol (25%) e nitrometano (15%). |
 | Turbo | Blow-off | sem · simples · dupla · eletrônica | Quanto a turbina fica cheia nas trocas sem engate rápido (sem: 15%; turbo de fábrica 35%; até 85%); sem ela o compressor engasga e gasta. |
 | Transmissão | Câmbio automático | Pauerglaide (2 marchas) · Turbo-Hidra 400 (3) · Pauerglaide de competição | Só tração traseira. Não tem embreagem: o conversor de torque acopla. Traz relações próprias (o diferencial de partida é recalculado). |
@@ -316,12 +318,13 @@ leva os mapas (`EcuMap`, seção 5.8).
 | Combustível | Potência | Margem contra detonação | Volume de combustível | Desgaste | Risco próprio por puxada | Exige |
 |-------------|----------|-------------------------|-----------------------|----------|--------------------------|-------|
 | Gasolina Premium | base | 4° | 1,0× | 1,0× | 0 | — |
-| Etanol | +12% | 9° | 1,45× | 1,25× | 0 | — |
-| Metanol | +25% | 14° | 2,2× | 2,2× | ≈ 0,5% | injeção programável e bicos de alta vazão |
+| Etanol | +5% | 9° | 1,45× | 1,25× | 0 | — |
+| Metanol | +10% | 14° | 2,2× | 2,2× | ≈ 0,5% | injeção programável e bicos de alta vazão |
 | Nitrometano | +45% | 7° | 4,5× | 7,0× | ≈ 7% | injeção programável e bicos de altíssima vazão |
 
-Em motor turbo o álcool ainda rende um pouco mais que o percentual base, porque resfria a carga
-(expoente de pressão maior). Combustível é tabela fixa em código (`FuelDatabase`), não asset: são só 4
+O percentual é o que o combustível rende a mais com o mesmo ar. Em motor turbo o álcool ainda tira parte
+do calor da compressão (gasolina 10%, etanol 30%, nitrometano 40%, metanol 50%), e a margem contra
+detonação é o que deixa usar mais pressão, ponto e taxa. Combustível é tabela fixa em código (`FuelDatabase`), não asset: são só 4
 e as regras de categoria dependem deles.
 
 ### 4.4 Pistas (7)
@@ -342,28 +345,45 @@ aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em toda
 
 ### 4.5 Categorias (`CategoryRules`)
 
-| Categoria | Tração | Motor | Pneu | Nitrometano, nitro e billet | Peso mínimo (sem piloto) |
-|-----------|--------|-------|------|-----------------------------|--------------------------|
-| DA — Dianteira Aspirado | dianteira | aspirado | qualquer | não | 90% do de fábrica |
-| TA — Traseira Aspirado | traseira | aspirado | qualquer | não | 90% |
-| DTR — Dianteira Turbo Radial | dianteira | turbo | rua ou radial | não | 88% |
-| TTR — Traseira Turbo Radial | traseira | turbo | rua ou radial | não | 88% |
-| DTS — Dianteira Turbo Slick | dianteira | turbo | qualquer | sim | 80% |
-| TTS — Traseira Turbo Slick | traseira | turbo | qualquer | sim | 80% |
-| Livre | — | — | — | sim | livre |
+Por nível, como na arrancada brasileira: aspirada, Turbo C (entrada), Turbo B (intermediária) e Turbo A
+(ponta). A Turbo B é a antiga Turbo Radial (DTR/TTR) e a Turbo A, a antiga Turbo Slick (DTS/TTS), com os
+mesmos números no `RaceCategory` (2 a 5): fantasmas e recordes gravados abrem no nível certo. A Turbo C
+entrou com os números 7 e 8.
+
+| Categoria | Tração | Motor | Pneu | Câmbio | Turbina | Nitrometano, nitro e billet | Peso mínimo (sem piloto) |
+|-----------|--------|-------|------|--------|---------|-----------------------------|--------------------------|
+| DA — Dianteira Aspirada | dianteira | aspirado | qualquer | qualquer | — | não | 90% do de fábrica |
+| TA — Traseira Aspirada | traseira | aspirado | qualquer | qualquer | — | não | 90% |
+| DTC — Dianteira Turbo C | dianteira | turbo | rua ou semi-slick, até 215 mm (drag radial não) | em H (sem engate rápido, sequencial ou automático) | uma, de bucha (a de fábrica vale) | não | 88% |
+| TTC — Traseira Turbo C | traseira | turbo | rua ou semi-slick, até 215 mm (drag radial não) | em H | uma, de bucha | não | 88% |
+| DTB — Dianteira Turbo B | dianteira | turbo | rua, semi-slick ou drag radial, até 275 mm (slick não) | sem sequencial | uma | não | 88% |
+| TTB — Traseira Turbo B | traseira | turbo | rua, semi-slick ou drag radial, até 275 mm (slick não) | sem sequencial | uma | não | 88% |
+| DTA — Dianteira Turbo A | dianteira | turbo | qualquer | qualquer | qualquer (biturbo) | sim | 80% |
+| TTA — Traseira Turbo A | traseira | turbo | qualquer | qualquer | qualquer (biturbo) | sim | 80% |
+| Livre | — | — | — | — | — | sim | livre |
+
+- O drag radial é o pneu marcado com `PartData.dragRadial` (só o `pneu_drag_radial`, em qualquer
+  largura). A largura é a escolhida na compra (`TireSizes.WidthMm`); carro com pneu original mais largo
+  que 215 mm não tem Turbo C, e mais largo que 275 mm (o Bêeme M-Três, 285 mm) não tem Turbo B.
+- Câmbio em H é o original ou um manual sem `powerShift`; sequencial é o `cambio_sequencial`, o
+  `cambio_pro_mod` ou qualquer manual com "Sequencial" no nome (`IsSequentialGearbox`).
+- Turbina de bucha é a de `turboShaft` 0 ou a original de fábrica (`isFactoryMatchedTurbo`); a roletada
+  e a cerâmica vão para a Turbo B. O biturbo (`turboCount` 2) só na Turbo A.
 
 - **Gaiola por tempo** nas pistas oficiais: abaixo de 11,5 s nos 402 m (7,35 s nos 201 m) pede santo
   antônio; abaixo de 10,0 s (6,4 s) gaiola de 6 pontos; abaixo de 8,5 s (5,5 s) gaiola completa. Quem
   anda abaixo do tempo sem a gaiola do nível é desclassificado (`LaneFoul.SemGaiola`); o diagnóstico
   avisa antes e os rivais saem da oficina com a gaiola que o tempo deles pede (`BuildPresets.FitRequiredCage`).
 
-- Pistas oficiais (`enforcesCategories`) só aceitam as 6 categorias e o carro precisa se enquadrar;
+- Pistas oficiais (`enforcesCategories`) só aceitam as 8 categorias e o carro precisa se enquadrar;
   `CanEnter` devolve o motivo em pt-BR quando recusa. Pistas No Prep aceitam qualquer coisa.
-- `Classify` devolve a categoria natural do carro (a UI usa para sugerir a inscrição).
+- `Classify` devolve a categoria mais restrita em que o carro cabe do jeito que está montado (no turbo,
+  a Turbo C, depois a B, depois a A); a UI usa para sugerir a inscrição. Quem cabe num nível pode correr
+  nos de cima. O peso não entra: abaixo do mínimo o carro continua na categoria e precisa de lastro.
 - **Tração integral não tem categoria oficial**: Lancerão Evo, Audizão RS-Três, Porschão Nove-Onze
   Turbo e Godzilla GT-Erre só correm nas pistas No Prep (categoria Livre). `Classify` devolve `Livre`
-  para eles e `CanEnter` recusa qualquer pista oficial explicando o motivo (menos num evento especial
-  da carreira, que usa a regra da No Prep em pista oficial; seção 11.2).
+  para eles e `CanEnter` recusa qualquer pista oficial explicando o motivo. Na etapa de pista tratada da
+  carreira e nos eventos especiais, o carro sem categoria corre pela regra livre (seção 11.2).
 - Carro com peça quebrada (durabilidade 0) não pode se inscrever em lugar nenhum.
 
 ### 4.6 Durabilidade
@@ -432,11 +452,12 @@ Correções multiplicadas sobre a curva:
 
 | Fator | Fórmula |
 |-------|---------|
-| Cabeçote/comando | × fluxo, e a curva inteira desloca para cima em rpm |
+| Cabeçote/comando/admissão/escape | os fluxos das peças se multiplicam, mas o torque só sobe até o teto de enchimento do aspirado: ganho = folga × tanh((fluxo − 1) / folga), folga = teto ÷ PME de fábrica − 1, teto de 14 bar de pressão média efetiva (2 válvulas por cilindro) ou 15 bar (4 válvulas). A curva inteira desloca para cima em rpm; o comando ganha mais pelo giro que pelo enchimento |
+| Atrito pelo giro | levar a potência para giro mais alto (ou aumentar o curso) custa o atrito a mais da velocidade do pistão: 0,09·v + 0,0009·v² bar (Chen-Flynn), só a diferença para o motor de fábrica |
 | Atmosfera | pressão pela altitude (atmosfera padrão) × √(293 K / temperatura) |
-| Combustível | × 1,00 / 1,12 / 1,25 / 1,45 |
-| Turbo | × (pressão absoluta / pressão ambiente)^expoente do combustível × 0,94 (contrapressão) |
-| Ponto | até +10% no MBT (+8° sobre o mapa padrão), numa curva 1 + 0,10·(1 − (1 − avanço/8)²): +1° ≈ +2,3%, +4° ≈ +7,5%; passar do MBT ou atrasar perde 1,2% por grau |
+| Combustível | × 1,00 / 1,05 / 1,10 / 1,45 |
+| Turbo | × razão de pressão ÷ √(aquecimento do ar): o compressor (rendimento 0,72) esquenta o ar, T2/T1 = 1 + (RP^0,2857 − 1)/0,72, e intercooler, água-metanol e combustível tiram cada um a sua parte desse calor; × contrapressão de escape (5% + 1,2% por bar) |
+| Ponto | até +3,5% no MBT (+8° sobre o mapa padrão), numa curva 1 + 0,035·(1 − (1 − avanço/8)²): +1° ≈ +0,8%, +4° ≈ +2,6%; passar do MBT ou atrasar perde 1,2% por grau |
 | Vazão da turbina | se o motor pede mais ar que a turbina entrega, o torque é cortado ("afogou") |
 | Vazão dos bicos | se falta combustível: mistura pobre → perde torque **e** detona |
 | Desgaste | motor gasto rende menos |
@@ -482,9 +503,9 @@ Golzera montados), tempo da largada à chegada:
 | Dodjão turbo forte | 7,84 s | 7,63 s | 7,42 s (3.750 rpm, 0,60 bar) |
 | Mavericão turbo forte | 7,85 s | 7,66 s | 7,43 s (3.500 rpm, 0,60 bar) |
 | Opalão turbo forte | 7,88 s | 7,71 s | 7,51 s (3.000 rpm, 0,30 bar) |
-| Civizão turbo forte | 8,48 s | 8,26 s | 8,06 s (8.000 rpm, 0,05 bar) |
+| Civiczão turbo forte | 8,48 s | 8,26 s | 8,06 s (8.000 rpm, 0,05 bar) |
 | Golzera turbo forte | 8,80 s | 8,56 s | 8,46 s (2.000 rpm, 0,10 bar) |
-| Cadetão turbo forte | 8,65 s | 8,41 s | 8,33 s (2.250 rpm, 0,05 bar) |
+| Kadettão turbo forte | 8,65 s | 8,41 s | 8,33 s (2.250 rpm, 0,05 bar) |
 | Fusqueta turbo de rua | 11,12 s | 11,25 s | 10,84 s (5.000 rpm, cheia) |
 | Chevettão turbo de rua | 11,07 s | 11,25 s | 10,81 s (6.250 rpm, cheia) |
 | Uninho turbo de rua | 9,69 s | 9,50 s | 9,54 s (3.250 rpm, 0,05 bar) |
@@ -828,10 +849,13 @@ Serviço pago da oficina para quem tem injeção programável e não quer acerta
 
 - **O mapa.** Em cada giro do eixo, o preparador parte do mapa acertado (`BestEcuTorqueKgfm`) e
   procura, entre as misturas um pouco mais ricas e os pontos um pouco mais atrasados, o que rende pelo
-  menos 99% (`EcuMap.PreparerMapPerformance`) com a maior folga até a detonação. Grava isso nos mapas
+  menos 96% com o novato ou 98% com o experiente (`EcuMap.PreparerPerformance`) com a maior folga até a detonação. Grava isso nos mapas
   de injeção e ignição por rotação, como diferença sobre o mapa padrão (que continua por baixo), e
-  zera as compensações por pressão. O mapa de 99% fica a ~0,5–1° da detonação (não dá os 1,5° do
-  ponto automático sem perder mais de 1%); o que segura a detonação é o risco de quebra da puxada.
+  zera as compensações por pressão. O que segura a detonação é o risco de quebra da puxada.
+- **Novato ou experiente** (`PreparerLevel`, marca em `EcuMap.preparerExperienced`): o jogador
+  escolhe o preparador. O novato entrega 96% do potencial; o experiente, 98%, e cobra 50% a mais
+  (`EconomyRules.PreparerExperienteFactor`). Os dois acertam com no máximo 1% de chance de quebrar
+  motor ou câmbio por puxada (`PreparerTuner.MaxRisk`). Não existe mais a opção "sem garantia".
 - **O acerto completo** (`Career/PreparerTuner.cs`): o preparador procura o menor tempo na pista de
   referência (`SafeLaunchRunTime` com o risco do motor, a multa de `TuneSafety`) mexendo em tudo
   que as peças deixam, e o que não ganha pelo menos 0,002 s fica no automático:
@@ -1114,27 +1138,33 @@ pelo motor de física (seções 4.6 e 5.5). Carro com peça quebrada não se ins
 igual (paga 1,0×), pedir luz (você larga 5 m na frente e a aposta paga 0,5×) ou dar luz (o adversário
 larga 5 m na frente e paga 1,8×). Queimar a largada na No Prep não desclassifica: vale quem chega.
 
-### 11.2 Degraus e eventos (`CareerEvents`)
+### 11.2 Níveis e etapas (`CareerEvents`)
 
-Seis degraus, quatro eventos cada: três provas e um desafio. O desafio abre com duas provas vencidas no
-degrau, e vencê-lo libera o degrau seguinte, com pistas, adversários e carros novos na concessionária.
+Seis níveis de oito etapas, corridas em ordem: as etapas 1 a 4 na rua (No Prep, sem categoria: entra
+qualquer carro inteiro, inclusive tração integral) e as 5 a 8 em pista tratada, na categoria do carro do
+jogador. A 4 e a 8 são de 402 m, e vencer a 8 fecha o nível. O adversário não é fixo: `RivalMatcher`
+monta outro carro da mesma tração (e, na pista tratada, da mesma categoria) com a preparação de
+`BuildPresets` na classe da categoria (`RivalMatcher.ClassFor`), um pouco mais lento que o do jogador,
+mas nunca abaixo do ritmo da etapa.
 
-| Degrau | Classe das provas oficiais | Pistas |
-|--------|----------------------------|--------|
-| 1 · Rua | Aspirados (DA/TA) | Reta 011, ECPA Piracicaba, Londrina |
-| 2 · Aspirados Mexidos | Aspirados (DA/TA) | Reta 011, Interlagos, Curitiba, Velopark |
-| 3 · Turbo de Rua | Turbo Radial (DTR/TTR) | Aeroporto, ECPA Piracicaba, Interlagos, Velopark |
-| 4 · Turbo Forte | Turbo Radial e Turbo Slick | Reta 011, Curitiba, Londrina, Aeroporto |
-| 5 · Bólidos | Turbo Slick (DTS/TTS) | Aeroporto, Velopark, Interlagos, Curitiba |
-| 6 · Lendas | Turbo Slick e livre | Reta 011, Aeroporto, Velopark, Curitiba (final) |
+O ritmo de cada nível sobe de uma preparação para a outra, e cada faixa tem a sua categoria
+(`CareerEvents.LevelClass`, que a tela da etapa mostra como "Ritmo do nível"):
 
-As provas de No Prep (Reta 011 e Aeroporto Abandonado) são sempre de classe livre: entra qualquer carro
-inteiro, inclusive tração integral. A final da carreira (Rei da Reta, 402 m) é um **evento especial**
-(`CareerEvent.openRules`): corre em Curitiba, pista colada, mas com a regra da No Prep, sem categoria e
-sem aposta. Na pista colada a tração 4x4 do rival deixa de decidir sozinha, e quem preparou bem o carro
-chega lá com qualquer tração. Usa o mesmo caminho do torneio Apocalipse: `CategoryRules.CanEnterOpen` na
-inscrição e `RaceSetup.openClass`/`classLabel` na corrida. O adversário de cada evento é montado por `BuildPresets` na classe
-do evento, e a tela mostra em que casa de tempo ele anda.
+| Nível | Ritmo (0 = original típico, 1 = bólido típico) | Classe que o ritmo pede |
+|-------|-----------------------------------------------|-------------------------|
+| 1 · Estreante | −0,38 a −0,15 (original) | Aspirados (DA/TA) |
+| 2 · Amador | −0,12 a 0,05 (mexido) | Aspirados (DA/TA) |
+| 3 · Regional | 0,06 a 0,20 (aspirado forte) | Aspirados (DA/TA) |
+| 4 · Nacional | 0,22 a 0,50 (turbo de rua a turbo forte) | Turbo C (DTC/TTC) |
+| 5 · Elite | 0,53 a 0,92 (mais que o turbo forte) | Turbo B (DTB/TTB) |
+| 6 · Lenda | 0,94 a 1,14 (bólido) | Turbo A (DTA/TTA) |
+
+A classe do nível é só referência: o jogador corre a pista tratada na categoria em que o carro dele se
+enquadra, e o adversário vem nessa mesma categoria. Carro sem categoria oficial (tração integral,
+aspirado com nitrometano) corre a pista tratada pela regra livre (`CareerManager.RunsOpenRules`, com
+`RaceSetup.openClass`), o mesmo caminho do torneio Apocalipse e da meia milha (`CategoryRules.CanEnterOpen`).
+O `Tools/BalanceSim` mostra a progressão com `-- etapas` e, com `-- categorias ritmo`, o ritmo das
+preparações turbo montadas em cada classe.
 
 ### 11.3 Fluxo de uma corrida da carreira
 
@@ -1212,12 +1242,12 @@ depois da largada. Os originais de mais potência patinam no pneu de rua.
 | Chevettão Tubarão | 3,00 | 20,12 | 111 |
 | Opalão 4100 | 3,16 | 18,11 | 132 |
 | Mavericão V8 | 3,07 | 18,17 | 131 |
-| Dodjão V8 | 3,06 | 17,99 | 133 |
+| Dodjão Charger | 3,06 | 17,99 | 133 |
 | Golzera Quadrado AP | 3,03 | 17,99 | 128 |
-| Viajeira GL | 3,08 | 18,96 | 121 |
+| Voyageira GL | 3,08 | 18,96 | 121 |
 | Uninho Bota | 3,07 | 18,38 | 126 |
-| Cadetão GSi | 2,98 | 17,46 | 136 |
-| Civizão VTi | 2,70 | 16,18 | 144 |
+| Kadettão GSi | 2,98 | 17,46 | 136 |
+| Civiczão VTi | 2,70 | 16,18 | 144 |
 | Golzera G4 | 2,96 | 17,76 | 130 |
 | Lancerão Evo | 1,88 | 13,30 | 168 |
 | Bêeme M-Três | 2,39 | 12,90 | 194 |
@@ -1238,13 +1268,14 @@ com radial largo o mesmo carro patina 89% da puxada e faz 7,22 s.
 - **Arte de um carro:** crie o projeto do carro (seção 14.1). Quem preferir desenhar à mão preenche
   `sideSprite` e `wheelSprite` no `CarData`. Sem nenhum dos dois o jogo desenha a
   silhueta genérica de `bodyStyle` com a cor de `paintColor`.
-- **Evento da carreira:** uma linha em `CareerEvents.cs` (degrau, pista, distância, classe, prêmio).
+- **Etapa da carreira:** as tabelas de `CareerEvents.cs` (pistas tratadas, ritmo, folga, piloto, dinheiro e classe de cada nível).
 - **Tela nova:** herde de `GameScreen` (seção 8.2).
 - **Campo novo no save:** acrescente o campo público em `SaveData.cs` com um valor padrão; saves
   antigos abrem com o padrão. Mudança que quebra o formato pede um passo em `SaveSystem.Upgrade`.
 - **Servidor de multiplayer:** implemente `INetworkRaceService` e troque a criação em `GameApp.LoadGame`.
 - **Rebalancear:** altere `PhysicsConstants.cs` ou os assets, rode `dotnet test Tools/CoreTests` e
-  `dotnet run --project Tools/BalanceSim -- scen` (física) ou `-- career` (economia e adversários).
+  `dotnet run --project Tools/BalanceSim -- scen` (física), `-- career` (economia e adversários), `-- etapas`
+  (a progressão etapa a etapa) ou `-- categorias` (em que categoria cai cada preparação pronta em cada classe).
 
 ### 14.1 Projeto de um carro (semelhança com o carro real)
 
@@ -1348,6 +1379,15 @@ chiado.
   quase muda nas amarelas, explode no verde, grita na chegada e volta a conversar com o resultado na
   tela. Sobe rápido e desce devagar. Segue o controle de som ambiente. Os dois laços são gerados nos
   menus, um por quadro, para a largada não engasgar.
+- **Nitro** (`NitroSoundModel`, sons em `SoundSynth.Nitro.cs`): carro com kit purga uma vez por
+  puxada ao chegar ao alinhamento (`Sfx.NitroPurge`, `PurgeDue`: Pre-Stage ou Stage, ainda sem largar;
+  rearma no burnout), com a mesma regra e a mesma duração do esguicho desenhado (jato de 0,22 s, "psst" curto e seco). Na puxada,
+  quando `RunState.nitroCv` abre, estalam os solenoides (`Sfx.NitroOn`); enquanto aberto, o motor sobe
+  de volume (até +2,3 dB) com timbre de pé embaixo e o sopro do gás (`SoundLoop.NitroFlow`) fica por
+  baixo dele; ao fechar (troca sem engate rápido, tirar o pé, chegada) o sopro corta em ~40 ms e estala
+  `Sfx.NitroOff`. A dose conta em relação ao motor aspirado (`naReferencePowerCv`). Vale para os dois
+  carros e para o dinamômetro (`SetDyno(..., nitro01)`). Os sons foram montados pela física (jato de gás
+  por bico pequeno, êmbolo do solenoide), sem gravação real para comparar.
 - **Quebras**: o som do instante é o do tipo de quebra, a plateia reage 0,3 s depois e cada carro tem
   quatro fontes a mais (sintoma, fogo, vapor, peças soltas) guiadas por `BreakdownEffects` (seção 5.5).
   Os sons das quebras são gerados nos menus, um por quadro, depois dos da plateia.
@@ -1378,7 +1418,7 @@ sintetizados: sem compressão, o laço fecha sem falha também no WebGL).
 - O laço tem um número inteiro de ciclos do motor, e a rotação em que foi gerado sai do tamanho dele
   (`RecordedEngineSound.LoopRpm`); por isso o `EngineSoundModel` mistura e afina igual ao sintetizado.
 - Carro sem laços (ou com arquivo faltando) continua com o som sintetizado.
-- Hoje têm laços gerados o Fusqueta 1600, o Chevettão Tubarão, o Opalão 4100, o Mavericão V8, o Dodjão V8, o Golzera Quadrado AP, o Uninho Bota, o Cadetão GSi, o Civizão VTi (com o comando de alta do VTEC no laço de 7000 rpm) e o Lancerão Evo (escape abafado pela turbina; o assobio dela e a válvula de alívio continuam sintetizados à parte).
+- Hoje têm laços gerados o Fusqueta 1600, o Chevettão Tubarão, o Opalão 4100, o Mavericão V8, o Dodjão Charger, o Golzera Quadrado AP, o Uninho Bota, o Kadettão GSi, o Civiczão VTi (com o comando de alta do VTEC no laço de 7000 rpm) e o Lancerão Evo (escape abafado pela turbina; o assobio dela e a válvula de alívio continuam sintetizados à parte).
 
 ### 16.3 Sensação (`GameFeel`)
 

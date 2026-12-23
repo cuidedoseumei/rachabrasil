@@ -148,7 +148,7 @@ const C = {
     g.save(); g.translate(W / 2, cy); g.rotate(-.1); g.fillStyle = cor === 'ouro' ? ouro(g, -esp / 2, esp) : COR.ciano; g.fillRect(-W * 1.2 * e, -esp / 2, W * 2.4 * e, esp); g.fillStyle = cor === 'ouro' ? COR.ciano : COR.dourado; g.fillRect(-W * 1.2, esp / 2 + H * .012, W * 2.4 * e, H * .011); g.restore();
     riscos(g, W, H, 300 + t * W * 1.4, 22, 5, .8);
     // nome gigante
-    const partes = caixaAlta(k).split(' '), n = { cento_quarentinha_rallye: 3, santa_matildona: 2 }[k.id] || 1, primeira = partes.slice(0, n).join(' '), resto = partes.slice(n).join(' ');
+    const partes = caixaAlta(k).split(' '), n = { santa_matildona: 2, miurao_saga: 2 }[k.id] || 1, primeira = partes.slice(0, n).join(' '), resto = partes.slice(n).join(' ');
     const w = W * (f === 'h' ? .62 : .92), y1 = f === 'v' ? H * .4 : f === 'q' ? H * .385 : H * .46; const des = (1 - sai(e)) * W * .5 * -d;
     const x0 = f === 'h' ? W * .045 : W * .04;
     const r = letra(g, primeira, x0 + des, y1, Math.min(W * .5, (y1 - H * .035) / 1.24), { larg: w, cor: COR.texto, contorno: W * .012 });

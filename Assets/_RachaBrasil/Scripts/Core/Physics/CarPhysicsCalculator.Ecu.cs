@@ -371,10 +371,7 @@ namespace RachaBrasil.Physics
         {
             if (s.fuelFlowCapCv <= 0f) return 0f;
             float airTorque = NaturalTorqueKgfm(s, rpm);
-            float manifoldBar = s.ambientPressureBar + (s.hasTurbo ? Mathf.Max(0f, boostBar) : 0f);
-            float pressureRatio = manifoldBar / PhysicsConstants.SeaLevelPressureBar;
-            airTorque *= (pressureRatio <= 1f ? pressureRatio : Mathf.Pow(pressureRatio, s.chargeCoolingExponent)) * s.intakeTempFactor;
-            if (s.hasTurbo) airTorque *= PhysicsConstants.TurboBackpressureMult;
+            airTorque *= BoostAirFactor(s, boostBar) * s.intakeTempFactor;
             float airPowerCv = PowerCv(airTorque, rpm);
             if (s.hasTurbo) airPowerCv = Mathf.Min(airPowerCv, s.turboFlowCapCv);
             float demand = airPowerCv * s.fuelFlowFactor * (1f + fuelPct * 0.01f) * Mathf.Clamp01(throttle);

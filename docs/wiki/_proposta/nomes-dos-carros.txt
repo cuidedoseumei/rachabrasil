@@ -1,0 +1,61 @@
+dodjao_charger|Durão V8|Coronel V8|B|1|"Charger" é nome real
+escortao_xr3|Cortezão 1.6|Harpia 1.6|A|1|Contém o nome real inteiro e a versão XR3
+civiczao_vti|Civilzão 1.6|Marimbondo 1.6|B|1|Contém o nome real inteiro e a versão VTi
+civiczao_si|Civilzão 2.0|Marimbondo 2.0|B|1|Contém o nome real inteiro e a versão Si
+kadettao_gsi|Cadetão 2.0|Calango 2.0|B|1|Contém o nome real inteiro e a versão GSi
+lancerao_evo|Lanceirão Turbo|Lobo-Guará Turbo|B|1|Contém o nome real inteiro e a versão Evo
+golfao_gti|Tacada Turbo|Gato do Mato Turbo|A|1|Contém o nome real inteiro e a versão GTI
+audizao_rs_dois|Audazão 2.2 Turbo|Perua Braba|B|1|Contém o nome real da marca e lê-se como a versão real
+audizao_rs_tres|Audazão 2.5 Turbo|Caninana Turbo|B|1|Contém o nome real da marca e lê-se como a versão real
+beeme_m_tres|Bávaro 3.0 Biturbo|Surucucu Biturbo|B|1|Lê-se como a marca e o modelo reais
+porschao_nove_onze_turbo|Boxerzão Biturbo|Barão Biturbo|B|1|Lê-se como a marca e o modelo reais
+godzilla_gt_erre|Lagartão Biturbo|Boitatá Biturbo|B|1|Personagem de cinema e lê-se como o modelo real
+pointerzao_gti|Ponteirão 2.0|Ventania 2.0|B|1|Contém o nome real inteiro e a versão GTI
+passatao_gts|Passarão 1.8|Bem-te-vi 1.8|A|1|"Pointer" e GTS são nomes reais
+dusterzao_4x4|Poeirão 4x4|Tatu 4x4|A|1|Contém o nome real inteiro
+virtusao_tsi|Virtuoso Turbo|Gralha Turbo|A|1|Contém o nome real inteiro e o motor TSI
+upzinho_tsi|Pingado Turbo|Muriçoca Turbo|B|1|Contém o nome real inteiro e o motor TSI
+etiozinho|Etiquetinha 1.5|Tico-Tico 1.5|B|1|Quase igual ao nome real
+corcelao_gt|Corcovão 1.4|Alazão 1.4|B|1|Contém o nome real inteiro
+corcelao_dois_gt|Corcovão 1.6|Alazão 1.6|B|1|Contém o nome real inteiro
+landauzao_v8|Landolão V8|Excelência V8|B|1|Contém o nome real inteiro
+paliozinho_16v|Palhocinha 16V|Vaga-Lume 16V|B|1|Contém o nome real inteiro
+mareao_turbo|Marezão Turbo|Ressaca Turbo|B|1|Quase igual ao nome real
+voyageira_gl|Viajeira 1.6|Mascate 1.6|A|1|Contém o nome real inteiro e a versão GL
+miurao_saga|Mirante 1.8|Boi Bravo 1.8|B|1|Quase igual ao nome real, e "Saga" é versão real
+santa_matildona|Dona Matilda 4.1|Dona Encrenca 4.1|B|1|Quase igual ao nome real
+opalao_diplomata|Opalão Luxo 4.1|Desembargador 4.1|A|1|"Diplomata" é versão real
+corollao_xei|Coroão 1.8|Doutor 1.8|B|2|Quase igual ao nome real, com a versão XEi
+passatao_ts|Passarão 1.6|Bem-te-vi 1.6|A|2|Lembra o nome real, com a versão TS
+omegao_cd|Homenzão 4.1|Magnata 4.1|B|2|Lembra o nome real, com a versão CD
+vectrao_gsi|Vetorzão 16V|Flecha 16V|A|2|Lembra o nome real, com a versão GSi
+calibrao_16v|Calibrado 16V|Navalha 16V|A|2|Quase igual ao nome real
+astrao_gsi|Astralzão 16V|Foguete 16V|A|2|Quase igual ao nome real, com a versão GSi
+astrinha_gsi|Astralzinho 16V|Foguetinho 16V|A|2|Quase igual ao nome real, com a versão GSi
+corsinha_gsi|Corridinha 16V|Curupira 16V|B|2|Quase igual ao nome real, com a versão GSi
+monzao_sr|Monjão 2.0|Comendador 2.0|A|2|Quase igual ao nome real, com a versão S/R
+monzao_classic|Monjão Luxo|Comendador Luxo|A|2|Quase igual ao nome real, com a versão Classic
+santanao_2000|Santarrão 2000|Padroeiro 2000|A|2|Quase igual ao nome real, com a versão GLS 2000
+paratizona_gls|Praiana 1.8|Gaivota 1.8|A|2|Contém o nome real inteiro e a versão GLS
+paratizona_gti|Praiana 16V|Gaivota 16V|A|2|Contém o nome real inteiro e a versão GTI
+veronao_glx|Varandão 2.0|Seresteiro 2.0|B|2|Lembra o nome real, com a versão GLX
+temprao_turbo|Temperão Turbo|Pimenta Turbo|B|2|Quase igual ao nome real
+mavericao_v8|Malvadão V8|Cangaceiro V8|A|2|Quase igual ao nome real
+brasilinha_1600|Brasileirinha 1600|Tucaninha 1600|A|2|Diminutivo do nome real
+cento_quarentinha_rallye|Quarentona 1.3|Grilo 1.3|A|2|Remete ao número do modelo real, com a versão Rallye
+uninho_bota|Botinha 1.5|Formiga 1.5|A|2|Diminutivo do nome real
+uninho_turbo|Botinha Turbo|Formiga Turbo|A|2|Diminutivo do nome real
+espezao_dois|Espetão 1700|Enguia 1700|A|2|Lê-se como o modelo real
+puminha_gte|Pluminha 1600|Jaguatirica 1600|B|2|Diminutivo do nome real, com a versão GTE
+pumao_gtb|Plumão 4.1|Suçuarana 4.1|B|2|Lembra o nome real, com a versão GTB
+karmanguinha_tc|Carminha 1600|Sereia 1600|A|2|Lembra o nome real, com a versão TC
+ogginho_css|Ogrinho 1.4|Vira-Lata 1.4|A|2|Lembra o nome real, com a versão CSS
+focao_glx|Focão 2.0|Leão-Marinho 2.0|M|2|Lembra o nome real, mas já é um bicho
+focao_dois|Focão II 2.0|Leão-Marinho II 2.0|M|2|Lembra o nome real, mas já é um bicho
+chevettinho_sr|Chevettinho 1.6|Barbatana 1.6|A|3|Só a versão S/R é real
+opalao_4100|Opalão 4.1|Catedral 4.1|A|3|"4100" era usado no carro real
+golzera_quadrado_ap|Golzera Quadrado 1.8|Artilheiro Quadrado 1.8|A|3|"AP" é nome real de motor
+golzera_g4|Golzera 1.8 Flex|Artilheiro 1.8 Flex|A|3|"G4" é apelido da geração real
+golzera_bola_gti|Golzera Bola 16V|Artilheiro Bola 16V|A|3|Só a versão GTI é real
+fusqueta_1600|Fuzuê 1600|Bolota 1600|M|3|Nome que você já usa como referência
+chevettao_tubarao|Chevettão 1.4|Barbatana 1.4|M|3|Nome que você já usa como referência

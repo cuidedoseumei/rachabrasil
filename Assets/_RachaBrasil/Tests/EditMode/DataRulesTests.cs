@@ -99,7 +99,8 @@ namespace RachaBrasil.Tests
                 var slot = (PartSlot)i;
                 if (slot == PartSlot.Paraquedas) continue;
                 Assert.IsNotNull(db.GetStockPart(slot, turbo), "Original de " + slot);
-                Assert.GreaterOrEqual(db.GetParts(slot).Count, 3, "Opções de " + slot);
+                // A bomba de óleo passou para a lubrificação: o lugar antigo só tem a original.
+                if (slot != PartSlot.BombaOleo) Assert.GreaterOrEqual(db.GetParts(slot).Count, 3, "Opções de " + slot);
             }
 
             Assert.IsNull(db.GetStockPart(PartSlot.Turbina, aspirated));
@@ -113,10 +114,12 @@ namespace RachaBrasil.Tests
         {
             Assert.AreEqual(RaceCategory.DA, CategoryRules.Classify(TestGarage.Build("golzera_quadrado_ap")));
             Assert.AreEqual(RaceCategory.TA, CategoryRules.Classify(TestGarage.Build("opalao_4100")));
-            Assert.AreEqual(RaceCategory.DTR, CategoryRules.Classify(TestGarage.GolzeraTurbo(1f, true, "pneu_radial_largo")));
-            Assert.AreEqual(RaceCategory.DTS, CategoryRules.Classify(TestGarage.GolzeraTurbo(1f, true, "pneu_slick")));
-            Assert.AreEqual(RaceCategory.TTR, CategoryRules.Classify(TestGarage.Build("beeme_m_tres")));
-            Assert.AreEqual(RaceCategory.TTS, CategoryRules.Classify(TestGarage.Build("beeme_m_tres", "pneu_slick")));
+            Assert.AreEqual(RaceCategory.DTB, CategoryRules.Classify(TestGarage.GolzeraTurbo(1f, true, "pneu_radial_largo")));
+            Assert.AreEqual(RaceCategory.DTA, CategoryRules.Classify(TestGarage.GolzeraTurbo(1f, true, "pneu_slick")));
+            // O pneu original do Bêeme (285 mm) passa do limite da Turbo B (275 mm).
+            Assert.AreEqual(RaceCategory.TTA, CategoryRules.Classify(TestGarage.Build("beeme_m_tres")));
+            Assert.AreEqual(RaceCategory.TTB, CategoryRules.Classify(TestGarage.Build("opalao_4100", "turbina_media", "pneu_drag_radial")));
+            Assert.AreEqual(RaceCategory.TTA, CategoryRules.Classify(TestGarage.Build("beeme_m_tres", "pneu_slick")));
         }
 
         [Test]
@@ -125,16 +128,16 @@ namespace RachaBrasil.Tests
             CarBuild slickCar = TestGarage.GolzeraTurbo(1f, true, "pneu_slick");
             string reason;
 
-            Assert.IsFalse(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTR, out reason));
+            Assert.IsFalse(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTB, out reason));
             Assert.IsNotNull(reason);
-            Assert.IsTrue(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTS, out reason));
-            Assert.IsFalse(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.TTS, out reason));
+            Assert.IsTrue(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DTA, out reason));
+            Assert.IsFalse(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.TTA, out reason));
             Assert.IsFalse(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.DA, out reason));
             Assert.IsFalse(CategoryRules.CanEnter(slickCar, TestGarage.Velopark, RaceDistance.M201, RaceCategory.Livre, out reason));
 
             TrackData reta = TestGarage.Track("reta_011");
             Assert.IsTrue(CategoryRules.CanEnter(slickCar, reta, RaceDistance.M201, RaceCategory.Livre, out reason));
-            Assert.IsTrue(CategoryRules.CanEnter(TestGarage.Build("opalao_4100"), reta, RaceDistance.M201, RaceCategory.DTR, out reason));
+            Assert.IsTrue(CategoryRules.CanEnter(TestGarage.Build("opalao_4100"), reta, RaceDistance.M201, RaceCategory.DTB, out reason));
             Assert.IsFalse(CategoryRules.CanEnter(slickCar, reta, RaceDistance.M402, RaceCategory.Livre, out reason),
                 "A Reta 011 só tem 201 m");
             Assert.IsFalse(reta.redLightDisqualifies);
@@ -142,14 +145,14 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void Categories_NitroOnlyInSlickClasses()
+        public void Categories_NitroOnlyInTurboA()
         {
             CarBuild radialCar = TestGarage.GolzeraTurbo(1f, true, "pneu_radial_largo");
             radialCar.fuel = FuelType.Nitrometano;
             string reason;
-            Assert.IsFalse(CategoryRules.IsEligible(radialCar, RaceCategory.DTR, out reason));
-            Assert.IsTrue(CategoryRules.IsEligible(radialCar, RaceCategory.DTS, out reason));
-            Assert.AreEqual(RaceCategory.DTS, CategoryRules.Classify(radialCar));
+            Assert.IsFalse(CategoryRules.IsEligible(radialCar, RaceCategory.DTB, out reason));
+            Assert.IsTrue(CategoryRules.IsEligible(radialCar, RaceCategory.DTA, out reason));
+            Assert.AreEqual(RaceCategory.DTA, CategoryRules.Classify(radialCar));
         }
 
         [Test]
@@ -200,7 +203,7 @@ namespace RachaBrasil.Tests
             Assert.IsTrue(limits.canEditTiming);
             Assert.IsTrue(limits.canEditRatios);
             Assert.IsTrue(limits.hasTwoStep);
-            Assert.AreEqual(2.4f, limits.boostMax, 0.001f);
+            Assert.AreEqual(3.0f, limits.boostMax, 0.001f);
             Assert.AreEqual(stock.car.engine.redlineRpm + 1600f, limits.safeRpm, 0.1f);
 
             prepared.tune.boostBar = 9f;
@@ -261,8 +264,8 @@ namespace RachaBrasil.Tests
         public void Fuels_TableFollowsTheDesign()
         {
             Assert.AreEqual(1.00f, FuelDatabase.Get(FuelType.GasolinaPremium).powerMultiplier, 0.0001f);
-            Assert.AreEqual(1.12f, FuelDatabase.Get(FuelType.Etanol).powerMultiplier, 0.0001f);
-            Assert.AreEqual(1.25f, FuelDatabase.Get(FuelType.Metanol).powerMultiplier, 0.0001f);
+            Assert.AreEqual(1.05f, FuelDatabase.Get(FuelType.Etanol).powerMultiplier, 0.0001f);
+            Assert.AreEqual(1.10f, FuelDatabase.Get(FuelType.Metanol).powerMultiplier, 0.0001f);
             Assert.AreEqual(1.45f, FuelDatabase.Get(FuelType.Nitrometano).powerMultiplier, 0.0001f);
 
             float previousWear = 0f;
