@@ -194,7 +194,7 @@ namespace RachaBrasil.Tuning
         private readonly PlayerProfile profile;
         private PerformanceSummary cached;
         /// <summary>O carro de agora com a largada acertada para a pista de referência (base das prévias).</summary>
-        private PerformanceSummary launchTunedBefore;
+        private LaunchTunedBefore launchTunedBefore;
         private bool issuesMerged;
         private List<BuildWarning> autoTuneIssues = new List<BuildWarning>();
         private int changeCount;
@@ -317,7 +317,12 @@ namespace RachaBrasil.Tuning
 
         internal PerformanceSummary Evaluate(CarBuild build)
         {
-            return CarPhysicsCalculator.Evaluate(build, referenceTrack, referenceDistance, CategoryRules.Classify(build));
+            return Evaluate(build, referenceTrack, referenceDistance);
+        }
+
+        private static PerformanceSummary Evaluate(CarBuild build, TrackData track, RaceDistance distance)
+        {
+            return CarPhysicsCalculator.Evaluate(build, track, distance, CategoryRules.Classify(build));
         }
 
         private void Invalidate()
@@ -435,34 +440,91 @@ namespace RachaBrasil.Tuning
         /// <summary>"E se eu montar esta peça?" — não altera o carro.</summary>
         public BuildComparison Preview(PartData part)
         {
-            CarBuild copy = Build.Clone();
-            bool injectionInstalled = IsNewProgrammableInjection(copy, part);
-            bool hadTwoStep = TuningRules.HasTwoStep(copy), hadLaunchBoost = TuningRules.CanEditLaunchBoost(copy);
-            bool hadSlipper = TuningRules.GetLimits(copy).canEditClutch;
-            copy.Install(part);
-            CarPhysicsCalculator.RefreshDefaultEcuMap(copy, injectionInstalled);
-            TuneLaunchIfNew(copy, hadTwoStep, hadLaunchBoost, hadSlipper);
-            return Compare(copy);
+            return PreviewWork(part)();
         }
 
         /// <summary>
-        /// Compara o carro de agora com a cópia modificada. Com pista de referência, os dois lados são medidos
-        /// com a largada acertada para ela (giro, pressão de largada, embreagem, calibragem): com a largada da
-        /// peça antiga, a peça que dá mais força só patinaria e pareceria mais lenta. Ponto, pressão e mapa
-        /// ficam como o jogador deixou.
+        /// A conta de <see cref="Preview(PartData)"/> para rodar depois, inclusive em segundo plano: tudo de que
+        /// ela precisa (cópia do carro, pista) é separado aqui, na hora do pedido. Custa caro num carro com
+        /// largada regulável (cada prévia acerta a largada inteira), por isso a tela não a faz no desenho.
+        /// Cada conta devolvida serve para uma chamada só.
         /// </summary>
-        private BuildComparison Compare(CarBuild copy)
+        public Func<BuildComparison> PreviewWork(PartData part)
         {
-            if (referenceTrack == null) return new BuildComparison { before = Summary, after = Evaluate(copy) };
-            if (launchTunedBefore == null)
+            CarBuild copy = Build.Clone();
+            TrackData track = referenceTrack;
+            RaceDistance distance = referenceDistance;
+            Func<CarBuild, BuildComparison> compare = CompareWork();
+            return () =>
             {
-                CarBuild now = Build.Clone();
-                BuildPresets.TuneLaunch(now, referenceTrack, referenceDistance);
-                launchTunedBefore = Evaluate(now);
+                bool injectionInstalled = IsNewProgrammableInjection(copy, part);
+                bool hadTwoStep = TuningRules.HasTwoStep(copy), hadLaunchBoost = TuningRules.CanEditLaunchBoost(copy);
+                bool hadSlipper = TuningRules.GetLimits(copy).canEditClutch;
+                copy.Install(part);
+                CarPhysicsCalculator.RefreshDefaultEcuMap(copy, injectionInstalled);
+                TuneLaunchIfNew(copy, hadTwoStep, hadLaunchBoost, hadSlipper, track, distance);
+                return compare(copy);
+            };
+        }
+
+        /// <summary>
+        /// O "antes" das prévias: o carro de agora com a largada acertada para a pista. Calculado uma vez
+        /// por estado do carro, por quem pedir primeiro (as outras contas esperam o resultado).
+        /// </summary>
+        private sealed class LaunchTunedBefore
+        {
+            private readonly CarBuild now;
+            private readonly TrackData track;
+            private readonly RaceDistance distance;
+            private PerformanceSummary summary;
+
+            public LaunchTunedBefore(CarBuild now, TrackData track, RaceDistance distance)
+            {
+                this.now = now;
+                this.track = track;
+                this.distance = distance;
             }
 
-            BuildPresets.TuneLaunch(copy, referenceTrack, referenceDistance);
-            return new BuildComparison { before = launchTunedBefore, after = Evaluate(copy) };
+            public PerformanceSummary Get()
+            {
+                lock (this)
+                {
+                    if (summary == null)
+                    {
+                        BuildPresets.TuneLaunch(now, track, distance);
+                        summary = Evaluate(now, track, distance);
+                    }
+
+                    return summary;
+                }
+            }
+        }
+
+        /// <summary>
+        /// A comparação do carro de agora com uma cópia modificada, para rodar depois (ver
+        /// <see cref="PreviewWork(PartData)"/>). Com pista de referência, os dois lados são medidos com a largada
+        /// acertada para ela (giro, pressão de largada, embreagem, calibragem): com a largada da peça antiga, a
+        /// peça que dá mais força só patinaria e pareceria mais lenta. Ponto, pressão e mapa ficam como o
+        /// jogador deixou.
+        /// </summary>
+        private Func<CarBuild, BuildComparison> CompareWork()
+        {
+            TrackData track = referenceTrack;
+            RaceDistance distance = referenceDistance;
+            if (track == null)
+            {
+                PerformanceSummary summary = Summary;
+                return copy => new BuildComparison { before = summary, after = Evaluate(copy, null, distance) };
+            }
+
+            if (launchTunedBefore == null) launchTunedBefore = new LaunchTunedBefore(Build.Clone(), track, distance);
+            LaunchTunedBefore before = launchTunedBefore;
+            return copy =>
+            {
+                PerformanceSummary tunedBefore = before.Get();
+                BuildPresets.TuneLaunch(copy, track, distance);
+                return new BuildComparison { before = tunedBefore, after = Evaluate(copy, track, distance) };
+            };
         }
 
         // ------------------------------------------------------------ montagem
@@ -547,19 +609,39 @@ namespace RachaBrasil.Tuning
         /// <summary>"E se eu tirar a turbina?"</summary>
         public BuildComparison PreviewRemoveTurbo()
         {
+            return PreviewRemoveTurboWork()();
+        }
+
+        /// <summary><see cref="PreviewRemoveTurbo"/> para rodar depois (ver <see cref="PreviewWork(PartData)"/>).</summary>
+        public Func<BuildComparison> PreviewRemoveTurboWork()
+        {
             CarBuild copy = Build.Clone();
-            copy.RemoveTurbo();
-            CarPhysicsCalculator.RefreshDefaultEcuMap(copy, false);
-            return Compare(copy);
+            Func<CarBuild, BuildComparison> compare = CompareWork();
+            return () =>
+            {
+                copy.RemoveTurbo();
+                CarPhysicsCalculator.RefreshDefaultEcuMap(copy, false);
+                return compare(copy);
+            };
         }
 
         /// <summary>"E se eu trocar o combustível?"</summary>
         public BuildComparison Preview(FuelType fuel)
         {
+            return PreviewWork(fuel)();
+        }
+
+        /// <summary><see cref="Preview(FuelType)"/> para rodar depois (ver <see cref="PreviewWork(PartData)"/>).</summary>
+        public Func<BuildComparison> PreviewWork(FuelType fuel)
+        {
             CarBuild copy = Build.Clone();
-            copy.fuel = fuel;
-            CarPhysicsCalculator.RefreshDefaultEcuMap(copy, false);
-            return Compare(copy);
+            Func<CarBuild, BuildComparison> compare = CompareWork();
+            return () =>
+            {
+                copy.fuel = fuel;
+                CarPhysicsCalculator.RefreshDefaultEcuMap(copy, false);
+                return compare(copy);
+            };
         }
 
         /// <summary>
@@ -615,11 +697,17 @@ namespace RachaBrasil.Tuning
         /// </summary>
         private bool TuneLaunchIfNew(CarBuild build, bool hadTwoStep, bool hadLaunchBoost, bool hadSlipper)
         {
+            return TuneLaunchIfNew(build, hadTwoStep, hadLaunchBoost, hadSlipper, referenceTrack, referenceDistance);
+        }
+
+        private static bool TuneLaunchIfNew(CarBuild build, bool hadTwoStep, bool hadLaunchBoost, bool hadSlipper,
+            TrackData track, RaceDistance distance)
+        {
             bool newTwoStep = !hadTwoStep && TuningRules.HasTwoStep(build);
             bool newLaunchBoost = !hadLaunchBoost && TuningRules.CanEditLaunchBoost(build);
             bool newSlipper = !hadSlipper && TuningRules.GetLimits(build).canEditClutch;
-            if (!(newTwoStep || newLaunchBoost || newSlipper) || referenceTrack == null) return false;
-            BuildPresets.TuneLaunch(build, referenceTrack, referenceDistance);
+            if (!(newTwoStep || newLaunchBoost || newSlipper) || track == null) return false;
+            BuildPresets.TuneLaunch(build, track, distance);
             return true;
         }
 
