@@ -795,11 +795,17 @@ namespace RachaBrasil.Game
                 Ui.LabelLine(new Rect(x, rect.y + 50f, width, rect.height - 54f), unlocked ? careerEvent.description : lockReason, 12,
                     unlocked ? UiTheme.TextFaint : UiTheme.Orange, TextAnchor.UpperLeft, false);
 
+            // Prêmio, inscrição e situação: na linha encolhida (62 de altura) as três sobem e ficam mais juntas,
+            // senão a última passa da borda de baixo.
             float sx = rect.xMax - 186f;
-            Ui.Label(new Rect(sx, rect.y + 6f, 172f, 24f), Money(Career.GetPrize(careerEvent)), 18, unlocked ? UiTheme.Green : UiTheme.TextFaint,
+            bool tight = rect.height < 72f;
+            float prizeY = rect.y + (tight ? 2f : 6f);
+            float feeY = rect.y + (tight ? 24f : 30f);
+            float stateY = rect.y + (tight ? 40f : 48f);
+            Ui.Label(new Rect(sx, prizeY, 172f, 24f), Money(Career.GetPrize(careerEvent)), 18, unlocked ? UiTheme.Green : UiTheme.TextFaint,
                 TextAnchor.MiddleRight);
-            Ui.Label(new Rect(sx, rect.y + 30f, 172f, 18f), "Inscrição " + Money(careerEvent.entryFee), 12, UiTheme.TextDim, TextAnchor.MiddleRight, false);
-            Ui.Label(new Rect(sx, rect.y + 48f, 172f, 18f), wins > 0 ? "Vencida " + wins + "x" : (unlocked ? "A vencer" : "Fechada"), 12,
+            Ui.Label(new Rect(sx, feeY, 172f, 18f), "Inscrição " + Money(careerEvent.entryFee), 12, UiTheme.TextDim, TextAnchor.MiddleRight, false);
+            Ui.Label(new Rect(sx, stateY, 172f, 18f), wins > 0 ? "Vencida " + wins + "x" : (unlocked ? "A vencer" : "Fechada"), 12,
                 wins > 0 ? UiTheme.Green : UiTheme.TextFaint, TextAnchor.MiddleRight);
 
             if (Ui.Clicked(rect) && careerEvent != selected) selected = careerEvent;
