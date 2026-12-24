@@ -235,6 +235,34 @@ namespace RachaBrasil.Tests
                 "a conta usa a cópia do carro separada no pedido, não o carro que a tela mexeu depois");
         }
 
+        [Test]
+        public void TheAutoLaunchTune_InBackground_MatchesTheDirectOne()
+        {
+            TuningManager direct = TurboWorkshop();
+            TuningManager background = TurboWorkshop();
+            foreach (TuningManager workshop in new[] { direct, background })
+            {
+                // Tira do ponto, para a conta ter o que acertar.
+                workshop.Build.tune.twoStepRpm = Math.Max(2000f, workshop.Build.tune.twoStepRpm - 900f);
+            }
+
+            BuildPresets.TuneLaunch(direct.Build, TestGarage.Velopark, RaceDistance.M201);
+
+            Func<TuneSetup> work = background.AutoTuneLaunchWork();
+            Assert.IsNotNull(work, "o carro de teste tem two-step");
+            float before = background.Build.tune.twoStepRpm;
+            BackgroundJob<TuneSetup> job = BackgroundWork.Run<TuneSetup>(self => work());
+            TuneSetup tuned = Wait(job);
+            Assert.AreEqual(before, background.Build.tune.twoStepRpm, "a conta mexe numa cópia; o carro só muda ao aplicar");
+            Assert.IsTrue(background.ApplyAutoTuneLaunch(tuned));
+
+            Assert.AreEqual(direct.Build.tune.twoStepRpm, background.Build.tune.twoStepRpm);
+            Assert.AreEqual(direct.Build.tune.launchBoostBar, background.Build.tune.launchBoostBar);
+            Assert.AreEqual(direct.Build.tune.clutchBasePct, background.Build.tune.clutchBasePct);
+            Assert.AreEqual(direct.Build.tune.clutchCounterweightG, background.Build.tune.clutchCounterweightG);
+            Assert.AreEqual(direct.Build.tune.boostBar, background.Build.tune.boostBar);
+        }
+
         // ------------------------------------------------------------------ carro do adversário
 
         [Test]

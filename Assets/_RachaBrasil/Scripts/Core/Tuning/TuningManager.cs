@@ -986,9 +986,35 @@ namespace RachaBrasil.Tuning
         /// </summary>
         public bool AutoTuneLaunch()
         {
+            Func<TuneSetup> work = AutoTuneLaunchWork();
+            return work != null && ApplyAutoTuneLaunch(work());
+        }
+
+        /// <summary>
+        /// A parte demorada de <see cref="AutoTuneLaunch"/> (centenas de largadas simuladas), separada para
+        /// rodar fora do quadro: a conta é feita numa cópia do carro e devolve o acerto pronto, que
+        /// <see cref="ApplyAutoTuneLaunch"/> põe no carro. Null se o carro não tem o que acertar
+        /// (sem two-step e sem embreagem regulável).
+        /// </summary>
+        public Func<TuneSetup> AutoTuneLaunchWork()
+        {
+            if (!TuningRules.HasTwoStep(Build) && !Limits.canEditClutch) return null;
+            CarBuild copy = Build.Clone();
+            TrackData track = referenceTrack;
+            RaceDistance distance = referenceDistance;
+            return () =>
+            {
+                BuildPresets.TuneLaunch(copy, track, distance);
+                return copy.tune;
+            };
+        }
+
+        /// <summary>Põe no carro o acerto calculado por <see cref="AutoTuneLaunchWork"/> e revisa o resultado.</summary>
+        public bool ApplyAutoTuneLaunch(TuneSetup tuned)
+        {
+            if (tuned == null) return false;
+            Build.tune = tuned;
             bool twoStep = TuningRules.HasTwoStep(Build);
-            if (!twoStep && !Limits.canEditClutch) return false;
-            BuildPresets.TuneLaunch(Build, referenceTrack, referenceDistance);
             Invalidate();
             ReviewAutoTune();
             LaunchWithoutTwoStepIsBetter = false;
