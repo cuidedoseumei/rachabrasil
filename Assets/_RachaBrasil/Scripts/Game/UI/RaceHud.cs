@@ -585,7 +585,7 @@ namespace RachaBrasil.Game
 
             if (player.launched && player.state != null)
             {
-                float elapsed = player.state.finished ? player.state.finishTime : player.state.ElapsedTime;
+                float elapsed = player.state.finished ? player.state.finishTime : player.state.time;
                 Text(new Rect(x, right.y + 64f, w, 22f), "TEMPO", 11, UiTheme.TextDim, TextAnchor.MiddleLeft);
                 Title(new Rect(x, right.y + 62f, w, 24f), Seconds(Mathf.Max(0f, elapsed), 3) + " s", 19, Color.white, TextAnchor.MiddleRight);
             }
@@ -1032,7 +1032,7 @@ namespace RachaBrasil.Game
             KeyRow("Tempo de pista (" + session.Setup.distance.ToLabel() + ")", LapTime(mine.elapsedTime, count),
                 theirs != null ? LapTime(theirs.elapsedTime, count) : null, labelX, mineX, theirsX, ref y);
             Row("Velocidade final", Speed(mine, count), theirs != null ? Speed(theirs, count) : null, labelX, mineX, theirsX, ref y);
-            Row("Do verde à chegada", LapTime(mine.totalTime), theirs != null ? LapTime(theirs.totalTime) : null, labelX, mineX, theirsX, ref y);
+            Row("Total (reação + pista)", LapTime(mine.totalTime), theirs != null ? LapTime(theirs.totalTime) : null, labelX, mineX, theirsX, ref y);
             Row("Pneu na largada", TireNote(session.Player, mine), null, labelX, mineX, theirsX, ref y);
             Row("Situação", Status(mine), theirs != null ? Status(theirs) : null, labelX, mineX, theirsX, ref y);
 

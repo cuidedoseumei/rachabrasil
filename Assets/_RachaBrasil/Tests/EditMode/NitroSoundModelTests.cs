@@ -8,13 +8,13 @@ namespace RachaBrasil.Tests
     {
         private static EngineMix Pull(float nitroCv, float naReferenceCv)
         {
-            return EngineSoundModel.Evaluate(5000f, 900f, 6400f, 1f, false, false, false, 0f, false, nitroCv, naReferenceCv);
+            return EngineSoundModel.Evaluate(5000f, 900f, 6400f, 1f, false, false, false, nitroCv, naReferenceCv);
         }
 
         [Test]
         public void NitroFechadoNaoMudaOSomDoMotor()
         {
-            EngineMix plain = EngineSoundModel.Evaluate(5000f, 900f, 6400f, 1f, false, false, false, 0f, false);
+            EngineMix plain = EngineSoundModel.Evaluate(5000f, 900f, 6400f, 1f, false, false, false);
             EngineMix closed = Pull(0f, 96f);
 
             Assert.AreEqual(plain.volume, closed.volume, 1e-6f);
@@ -40,7 +40,7 @@ namespace RachaBrasil.Tests
         [Test]
         public void MotorQuebradoNaoTemNitro()
         {
-            EngineMix broken = EngineSoundModel.Evaluate(5000f, 900f, 6400f, 1f, false, false, false, 0f, true, 150f, 96f);
+            EngineMix broken = EngineSoundModel.Evaluate(5000f, 900f, 6400f, 1f, false, false, true, 150f, 96f);
             Assert.AreEqual(0f, broken.volume);
             Assert.AreEqual(0f, broken.nitroVolume);
         }

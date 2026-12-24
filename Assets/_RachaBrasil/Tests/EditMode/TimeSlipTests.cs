@@ -28,6 +28,7 @@ namespace RachaBrasil.Tests
                 carName = "Carro " + (index + 1),
                 launched = true,
                 reactionTime = reaction,
+                totalTime = run.finished ? reaction + run.elapsedTime : -1f,
                 finished = run.finished,
                 time60ft = run.time60ft,
                 time100 = run.time100,
@@ -84,7 +85,7 @@ namespace RachaBrasil.Tests
             };
 
             TimeSlip slip = TimeSlip.Build(setup, result, "17/12/2026 14:30", 7);
-            Assert.AreEqual(5, slip.rows.Count);
+            Assert.AreEqual(6, slip.rows.Count);
             Assert.AreEqual("0,123", Value(slip, "Reação"));
             Assert.AreEqual("0,200", Value(slip, "Reação", false));
             Assert.AreEqual(TimeSlip.Number(mine.time100, 3), Value(slip, "100 m"));
@@ -110,7 +111,7 @@ namespace RachaBrasil.Tests
             };
 
             TimeSlip slip = TimeSlip.Build(setup, result, null, 1);
-            Assert.AreEqual(7, slip.rows.Count);
+            Assert.AreEqual(8, slip.rows.Count);
             Assert.AreEqual(TimeSlip.Number(mine.speed201Kmh, 2), Value(slip, "km/h", true, 0));
             Assert.AreEqual(TimeSlip.Number(mine.trapSpeedKmh, 2), Value(slip, "km/h", true, 1));
             for (int i = 0; i < slip.rows.Count; i++) Assert.AreNotEqual("300 m", slip.rows[i].label);
@@ -129,7 +130,7 @@ namespace RachaBrasil.Tests
             var result = new RaceResult { lanes = new[] { Lane(0, "Você", mine, 0.1f) }, winnerLane = -1 };
 
             TimeSlip slip = TimeSlip.Build(setup, result, null, 3);
-            string[] labels = { "Reação", "60 pés", "100 m", "201 m", "km/h", "402 m", "km/h", "804 m", "km/h" };
+            string[] labels = { "Reação", "60 pés", "100 m", "201 m", "km/h", "402 m", "km/h", "804 m", "km/h", "Total" };
             Assert.AreEqual(labels.Length, slip.rows.Count);
             for (int i = 0; i < labels.Length; i++) Assert.AreEqual(labels[i], slip.rows[i].label);
             Assert.AreEqual(TimeSlip.Number(mine.state.time402, 3), Value(slip, "402 m"));
@@ -147,6 +148,7 @@ namespace RachaBrasil.Tests
             LaneResult broken = Lane(0, "Você", mine, 0.1f);
             broken.finished = false;
             broken.elapsedTime = -1f;
+            broken.totalTime = -1f;
             broken.time201 = -1f;
             broken.time300 = -1f;
             broken.foul = LaneFoul.Quebrou;
@@ -158,9 +160,38 @@ namespace RachaBrasil.Tests
             Assert.AreEqual(TimeSlip.Missing, Value(slip, "km/h", true, 0));
             Assert.AreEqual(TimeSlip.Missing, Value(slip, "402 m"));
             Assert.AreEqual(TimeSlip.Missing, Value(slip, "km/h", true, 1));
+            Assert.AreEqual(TimeSlip.Missing, Value(slip, "Total"));
             Assert.AreEqual("quebrou", slip.leftFoul);
             Assert.IsNull(slip.rightFoul);
             Assert.AreEqual("VENCEDOR: PISTA 2", slip.verdict);
+        }
+
+        private static decimal Read(TimeSlip slip, string label, bool left)
+        {
+            return decimal.Parse(Value(slip, label, left).Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Quem soma na mão os números impressos tem de chegar no total e na diferença do veredito.</summary>
+        [Test]
+        public void PrintedTimes_AddUpToTheTotalAndToTheMargin()
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                RaceSetup setup = RaceSetup.Create(TestGarage.Velopark, RaceDistance.M201, TestGarage.Build("opalao_4100"),
+                    TestGarage.Build("chevettao_tubarao"), DriverProfile.FromSkill(0.6f), seed);
+                RaceResult result = DragRaceSessionTests.Drive(new DragRaceSession(setup), new DragRaceSessionTests.TestDriver());
+                TimeSlip slip = TimeSlip.Build(setup, result, null, seed);
+                foreach (bool left in new[] { true, false })
+                {
+                    if (Value(slip, "Total", left) == TimeSlip.Missing) continue;
+                    Assert.AreEqual(Read(slip, "Total", left), Read(slip, "Reação", left) + Read(slip, "201 m", left));
+                }
+
+                if (result.marginSec < 0.001f) continue;
+                decimal margin = System.Math.Abs(Read(slip, "Total", true) - Read(slip, "Total", false));
+                StringAssert.EndsWith("por " + margin.ToString("F3", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " s", slip.verdict);
+                StringAssert.Contains(TimeSlip.Number((float)margin, 3), result.headline);
+            }
         }
 
         [Test]

@@ -252,15 +252,16 @@ namespace RachaBrasil.Data
         /// <summary>
         /// Gaiola exigida nas pistas oficiais para quem anda abaixo destes tempos (s) na distância:
         /// santo antônio (nível 1), gaiola de 6 pontos (2) e gaiola completa (3).
+        /// No relógio que dispara na largada: 11,5 / 10,0 / 8,5 s do relógio com 30 cm de rolagem, mais essa rolagem.
         /// </summary>
         public static float CageEtLimitSec(int level, RaceDistance distance)
         {
             bool quarter = distance == RaceDistance.M402;
             switch (level)
             {
-                case 1: return quarter ? 11.5f : 7.35f;
-                case 2: return quarter ? 10.0f : 6.4f;
-                case 3: return quarter ? 8.5f : 5.5f;
+                case 1: return quarter ? 11.75f : 7.6f;
+                case 2: return quarter ? 10.2f : 6.6f;
+                case 3: return quarter ? 8.7f : 5.7f;
                 default: return 0f;
             }
         }

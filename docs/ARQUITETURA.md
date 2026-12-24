@@ -33,7 +33,7 @@ rachabrasil/
 │  │  │  ├─ Tuning/                    TuningManager (oficina: compra, instalação, acerto, conserto)
 │  │  │  ├─ Career/                    PlayerProfile, CareerManager, CareerEvents, EconomyRules, BuildPresets
 │  │  │  ├─ Save/                      SaveData, SaveMapper, SaveSystem (JSON por IDs)
-│  │  │  ├─ Audio/                     SoundSynth (síntese dos sons), EngineSoundModel (mistura do motor), CrowdSoundModel (plateia), NitroSoundModel (nitro), RecordedEngineSound (laços gerados por carro)
+│  │  │  ├─ Audio/                     SoundSynth (síntese dos sons), EngineSoundModel (mistura do motor), CrowdSoundModel (plateia), NitroSoundModel (nitro), TurboSoundModel (turbina), RecordedEngineSound (laços gerados por carro)
 │  │  │  └─ Network/                   INetworkRaceService, GhostRun, OfflineRaceService (serviço local de exemplo)
 │  │  ├─ Game/                         RachaBrasil.Game.asmdef → Core (+ Input System, se instalado)
 │  │  │  ├─ App/                       GameApp (raiz do jogo e pilha de telas), GameScreen
@@ -228,6 +228,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `Tests/EditMode/CareerAndSaveTests.cs` | 28 testes da Etapa 3: oficina (8), carreira (10), save (7), fantasma e multiplayer (3). |
 | `Tests/EditMode/BreakdownEffectsTests.cs` | Roteiro das quebras: cada uma com som próprio e sinal na pista, som e câmera sorteando o mesmo fogo, fogo e poça no tempo certo, sintomas afinados pelo giro ou pela roda. |
 | `Tests/EditMode/NitroSoundModelTests.cs` | Nitro fechado não muda o motor; aberto, o motor fica mais alto e sopra, mais com dose maior; purga uma vez só, rolando para a linha ou no pré-estágio. |
+| `Tests/EditMode/TurboSoundModelTests.cs` | O apito sobe com o giro na mesma pressão e com a pressão; turbina grande mais grave; o eixo desce devagar (mais rápido sem válvula); válvula → blow-off, sem válvula → flutter, sem pressão nada; a válvula vem da física do carro; flutter abafa os laços; blow-off e flutter de cada tamanho são efeitos válidos e o flutter bate em golpes; o laço do apito está no tom. |
 | `Tests/EditMode/CrowdSoundModelTests.cs` | A plateia se cala ao alinhar no pinheirinho, grita no verde e na chegada, sobe rápido e desce devagar. |
 | `Tests/EditMode/SoundSynthTests.cs` | 12 testes do som: duração, pico e volume de cada efeito, laços sem estalo na emenda, motor com número inteiro de ciclos, faixa de frequência audível em alto-falante pequeno, mistura do motor. |
 | `Tests/EditMode/RecordedEngineSoundTests.cs` | Laços de motor gerados por carro: escolha entre som original e esportivo, leitura do WAV, e cada arquivo de `Resources/Audio/Motores` presente, no giro certo e sem estalo na emenda. |
@@ -371,8 +372,8 @@ entrou com os números 7 e 8.
 - Turbina de bucha é a de `turboShaft` 0 ou a original de fábrica (`isFactoryMatchedTurbo`); a roletada
   e a cerâmica vão para a Turbo B. O biturbo (`turboCount` 2) só na Turbo A.
 
-- **Gaiola por tempo** nas pistas oficiais: abaixo de 11,5 s nos 402 m (7,35 s nos 201 m) pede santo
-  antônio; abaixo de 10,0 s (6,4 s) gaiola de 6 pontos; abaixo de 8,5 s (5,5 s) gaiola completa. Quem
+- **Gaiola por tempo** nas pistas oficiais: abaixo de 11,75 s nos 402 m (7,6 s nos 201 m) pede santo
+  antônio; abaixo de 10,2 s (6,6 s) gaiola de 6 pontos; abaixo de 8,7 s (5,7 s) gaiola completa. Quem
   anda abaixo do tempo sem a gaiola do nível é desclassificado (`LaneFoul.SemGaiola`); o diagnóstico
   avisa antes e os rivais saem da oficina com a gaiola que o tempo deles pede (`BuildPresets.FitRequiredCage`).
 
@@ -634,9 +635,12 @@ de rua, 12,79 s com radial, 12,84 s com radial largo e 12,99 s com slick; Golzer
 
 ### 5.4 Cronometragem
 
-Como na pista: o relógio só dispara quando o pneu sai do feixe de Stage (rollout de 30 cm). São
-registrados reação, 60 pés, 201 m, 402 m e velocidade final. Para decidir o vencedor usa-se o tempo
-desde o verde (`finishTimeFromLaunch`), que inclui a reação.
+O relógio de cada pista dispara na largada, quando o carro sai da inércia. São registrados reação,
+60 pés, 201 m, 402 m e velocidade final, em milésimos. O vencedor sai do tempo desde o verde
+(`LaneResult.totalTime`) = reação + tempo de pista, e a diferença do veredito sai dos mesmos totais: os
+números do painel e da papeleta fecham na soma. Saves da versão 1 contavam só depois dos primeiros
+30 cm; `SaveSystem.Upgrade` converte os fantasmas e os recordes. Os tempos medidos citados neste
+documento antes dessa mudança são do relógio antigo (0,17 a 0,43 s menores).
 
 ### 5.5 Quebra
 
@@ -1225,7 +1229,7 @@ trocar uma linha em `GameApp.LoadGame`.
 2. O jogador escolhe um e corre: o `GhostRun` do desafio entra em `RaceSetup.opponentGhost` e a raia do
    adversário reproduz a telemetria gravada, com a mesma reação de largada do dono.
 3. `SubmitChallengeResult` informa o resultado e `UploadGhost` publica a puxada do jogador. O serviço
-   guarda a melhor de cada pista e distância ("do verde à chegada" = reação + rolagem + pista).
+   guarda a melhor de cada pista e distância ("do verde à chegada" = reação + pista).
 4. `FetchLeaderboard` devolve o ranking da pista.
 
 Um `GhostRun` tem o dono, a pista, a distância, a categoria, o carro (IDs das peças e acerto, para
@@ -1366,9 +1370,10 @@ transforma o vetor em `AudioClip` na primeira vez em que o som é pedido.
 | Grupo | Sons |
 |-------|------|
 | Menus (`Sfx`) | clique, confirmar, voltar, chave, "não deu" e caixa registradora |
-| Corrida (`Sfx`) | feixe do alinhamento, âmbar, verde, queimada, troca de marcha, espirro do turbo, largada, chegada, quebra do motor, paraquedas, batida, vitória e derrota |
+| Corrida (`Sfx`) | feixe do alinhamento, âmbar, verde, queimada, troca de marcha, blow-off da turbina, largada, chegada, quebra do motor, paraquedas, batida, vitória e derrota |
 | Quebras (`Sfx`, `SoundSynth.Breakdown.cs`) | um som para cada tipo de quebra (biela, pistão, junta, válvula, nitrometano, câmbio, semieixo, turbina, virabrequim, bloco, cabeçote), o "ôôô" da plateia e o fogo pegando |
-| Laços (`SoundLoop`) | ambiente da oficina, ambiente da pista, cantada de pneu, vento, estouros do corte de giro, apito do turbo e a plateia (conversa e torcida) |
+| Laços (`SoundLoop`) | ambiente da oficina, ambiente da pista, cantada de pneu, vento, estouros do corte de giro, apito e sopro da turbina e a plateia (conversa e torcida) |
+| Turbina (`SoundSynth.Turbo.cs`) | blow-off e flutter em três tamanhos (`CreateBlowOff`, `CreateTurboFlutter`), gerados por carro na largada |
 | Laços das quebras | sintomas (batida, detonação, chiado, turbina, câmbio) e o que fica depois (fogo, vapor, peças soltas batendo) |
 | Motor | `CreateEngineLoop(cilindros, rpm, carga)`: a soma dos pulsos de escape de cada cilindro, com número inteiro de ciclos para o laço fechar sem estalo |
 
@@ -1381,8 +1386,7 @@ chiado.
 - **Motor**: cada carro tem três laços, sintetizados a 1.500, 3.500 e 7.000 rpm. `EngineSoundModel`
   decide, pelo giro, quanto de cada um se ouve (passagem de potência constante em escala logarítmica)
   e a afinação (giro de verdade ÷ giro do laço). O carro do jogador tem duas versões de cada laço, pé
-  embaixo e pé fora, misturadas pelo acelerador. Corte de giro e two-step ligam os estouros do escape;
-  pressão de turbo liga o apito.
+  embaixo e pé fora, misturadas pelo acelerador. Corte de giro e two-step ligam os estouros do escape.
 - **Adversário**: o volume cai com a distância entre os carros (`DistanceGain`) e o som vai para o lado
   de quem está na frente.
 - **Pneus e vento**: a cantada segue a fumaça (`RaceLane.Smoke`); o vento, a velocidade.
@@ -1402,6 +1406,22 @@ chiado.
   `Sfx.NitroOff`. A dose conta em relação ao motor aspirado (`naReferencePowerCv`). Vale para os dois
   carros e para o dinamômetro (`SetDyno(..., nitro01)`). Os sons foram montados pela física (jato de gás
   por bico pequeno, êmbolo do solenoide), sem gravação real para comparar.
+- **Turbina** (`TurboSoundModel`, sons em `SoundSynth.Turbo.cs`; opção B com o "Flutter 2", escolhida
+  pelo usuário em 2026-12-22): o som segue a rotação do eixo, não só a pressão. A velocidade da ponta
+  da roda vem do trabalho de compressão (razão de pressão) e da vazão (giro × razão de pressão ×
+  motor aspirado ÷ tamanho da turbina): com a mesma pressão, mais giro apita mais agudo. O tamanho da
+  roda sai de `turboFlowCapCv` (300 cv ≈ 35 mm, 1.500 cv ≈ 78 mm): roda grande apita mais grave e sopra
+  mais. O eixo tem inércia (sobe em ~0,12 s; ao tirar o pé desce em 0,45 s sem válvula, 0,8 s com a de
+  fábrica e 1,1 s com blow-off montada, mais com roda grande). Dois laços tocam juntos: o apito da roda
+  (`SoundLoop.TurboWhistle`, gerado a 3 kHz e afinado pelo eixo) e o sopro do ar no compressor
+  (`SoundLoop.TurboWhoosh`). Quanto mais pressão, mais alto (até +3 dB a 2 bar). Ao tirar o pé com mais de
+  0,3 bar (pé caindo de acima de 0,8 para abaixo de 0,3, ou a troca sem engate rápido): com válvula
+  (`blowOffRetention` acima do piso `NoBlowOffRetention`: a de fábrica ou uma blow-off) toca o "psssh"
+  da blow-off; sem válvula, o flutter (surge do compressor: golpes de ar de 8 para 4,5 por segundo com
+  o apito picotado descendo), 3 a 4 dB acima do motor, e os laços abafam enquanto ele toca. O tamanho
+  dos dois (duração e volume) segue a pressão no instante. Vale para os dois carros e para o dinamômetro.
+  Montado por medições publicadas de ruído de turbina (o YouTube não abre deste ambiente), sem
+  gravação real para comparar.
 - **Quebras**: o som do instante é o do tipo de quebra, a plateia reage 0,3 s depois e cada carro tem
   quatro fontes a mais (sintoma, fogo, vapor, peças soltas) guiadas por `BreakdownEffects` (seção 5.5).
   Os sons das quebras são gerados nos menus, um por quadro, depois dos da plateia.
@@ -1440,7 +1460,7 @@ Regra: toda mudança que o jogador provoca ou sofre tem uma resposta visível e 
 
 | Momento | Resposta | Ajuste em `GameFeel` |
 |---------|----------|----------------------|
-| Troca de marcha | o número da marcha salta para 1,25× e assenta em 0,15 s; som de troca (e espirro do turbo, se houver pressão) | `gearPopScale`, `gearPopSeconds` |
+| Troca de marcha | o número da marcha salta para 1,25× e assenta em 0,15 s; som de troca (e o alívio da turbina, blow-off ou flutter, se o piloto tira o pé com pressão) | `gearPopScale`, `gearPopSeconds` |
 | Verde / queimada | clarão verde ou vermelho de 0,1 s e o som do pinheirinho | `greenFlashAlpha`, `redLightFlashAlpha`, `flashSeconds` |
 | Resultado | clarão na cor do resultado, manchete que cresce de 0 a 1 em 0,35 s passando um pouco do ponto, tempo e velocidade contando de zero, vinheta de vitória ou derrota | `resultFlashAlpha`, `bannerSeconds`, `countSeconds` |
 | Dinheiro | o saldo do cabeçalho e o saldo da corrida contam até o valor novo | `moneyCountSeconds` |

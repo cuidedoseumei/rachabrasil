@@ -36,6 +36,10 @@ namespace RachaBrasil.Race
         public int failure;
         public float failureDistanceM;
 
+        /// <summary>
+        /// Só em fantasma antigo: o tempo dos primeiros 30 cm, que o relógio da pista ainda não contava.
+        /// Ver <see cref="CountFromLaunch"/>. -1 = já contado desde a largada.
+        /// </summary>
         public float rolloutTime = -1f;
         public float time60ft = -1f;
         /// <summary>Parciais de 100 m e 300 m: -1 em fantasma gravado antes de a papeleta existir.</summary>
@@ -46,7 +50,6 @@ namespace RachaBrasil.Race
         public float time402 = -1f;
         public float speed402Ms;
         public float finishTime = -1f;
-        public float finishTimeFromLaunch = -1f;
         public float finishSpeedMs;
 
         // ---- telemetria (um elemento por amostra)
@@ -126,8 +129,7 @@ namespace RachaBrasil.Race
                 st.failureDistanceM = failureDistanceM;
             }
 
-            if (rolloutTime >= 0f && timeSinceLaunch >= rolloutTime) st.rolloutTime = rolloutTime;
-            if (time60ft >= 0f && st.ElapsedTime >= time60ft) st.time60ft = time60ft;
+            if (time60ft >= 0f && st.time >= time60ft) st.time60ft = time60ft;
             if (time100 >= 0f && st.distanceM >= PhysicsConstants.Distance100M) st.time100 = time100;
             if (time300 >= 0f && st.distanceM >= PhysicsConstants.Distance300M) st.time300 = time300;
             if (time201 >= 0f && st.distanceM >= RaceDistance.M201.Meters())
@@ -142,7 +144,6 @@ namespace RachaBrasil.Race
                 st.time402 = time402;
                 st.speed402Ms = speed402Ms;
                 st.finishTime = finishTime;
-                st.finishTimeFromLaunch = finishTimeFromLaunch;
                 st.finishSpeedMs = finishSpeedMs;
                 st.time60ft = time60ft;
                 st.time100 = time100;
@@ -150,6 +151,24 @@ namespace RachaBrasil.Race
                 st.speed201Ms = speed201Ms;
                 st.time300 = time300;
             }
+        }
+
+        /// <summary>
+        /// Passa um fantasma antigo para o relógio que dispara na largada: soma aos tempos os primeiros
+        /// 30 cm, que ficavam de fora. Devolve quanto somou (0 se já estava no relógio novo).
+        /// </summary>
+        public float CountFromLaunch()
+        {
+            float added = rolloutTime;
+            rolloutTime = -1f;
+            if (added <= 0f) return 0f;
+            if (time60ft >= 0f) time60ft += added;
+            if (time100 >= 0f) time100 += added;
+            if (time201 >= 0f) time201 += added;
+            if (time300 >= 0f) time300 += added;
+            if (time402 >= 0f) time402 += added;
+            if (finishTime >= 0f) finishTime += added;
+            return added;
         }
 
         internal static int Pack(RunState st)
@@ -212,7 +231,6 @@ namespace RachaBrasil.Race
                 finished = st.finished && !st.broken,
                 failure = (int)st.failure,
                 failureDistanceM = st.failureDistanceM,
-                rolloutTime = st.rolloutTime,
                 time60ft = st.time60ft,
                 time100 = st.time100,
                 time201 = st.time201,
@@ -221,7 +239,6 @@ namespace RachaBrasil.Race
                 time402 = st.time402,
                 speed402Ms = st.speed402Ms,
                 finishTime = st.finishTime,
-                finishTimeFromLaunch = st.finishTimeFromLaunch,
                 finishSpeedMs = st.finishSpeedMs,
                 distanceCm = distance.ToArray(),
                 speedCms = speed.ToArray(),

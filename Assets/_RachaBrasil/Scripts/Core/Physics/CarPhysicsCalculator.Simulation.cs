@@ -443,47 +443,42 @@ namespace RachaBrasil.Physics
         }
 
         /// <summary>
-        /// Registra rollout, 60 pés, 201 m, 402 m e a chegada, interpolando dentro do passo.
-        /// Os tempos gravados são ET de pista: contados a partir do rollout.
+        /// Registra 60 pés, 201 m, 402 m e a chegada, interpolando dentro do passo.
+        /// O relógio dispara na largada, quando o carro sai da inércia: reação + tempo de pista = total.
         /// </summary>
         private static void RecordCheckpoints(RunState st, float newDistance, float newTime, float newSpeed)
         {
             float x0 = st.distanceM;
             if (newDistance <= x0) return;
 
-            if (st.rolloutTime < 0f && newDistance >= PhysicsConstants.RolloutM)
-                st.rolloutTime = Interpolate(PhysicsConstants.RolloutM, x0, newDistance, st.time, newTime);
-            if (st.rolloutTime < 0f) return;
-
             if (st.time60ft < 0f && newDistance >= PhysicsConstants.SixtyFeetM)
             {
-                st.time60ft = Interpolate(PhysicsConstants.SixtyFeetM, x0, newDistance, st.time, newTime) - st.rolloutTime;
+                st.time60ft = Interpolate(PhysicsConstants.SixtyFeetM, x0, newDistance, st.time, newTime);
                 st.boostAt60ft = st.boostBar;
             }
 
             if (st.time100 < 0f && newDistance >= PhysicsConstants.Distance100M)
-                st.time100 = Interpolate(PhysicsConstants.Distance100M, x0, newDistance, st.time, newTime) - st.rolloutTime;
+                st.time100 = Interpolate(PhysicsConstants.Distance100M, x0, newDistance, st.time, newTime);
 
             if (st.time300 < 0f && newDistance >= PhysicsConstants.Distance300M)
-                st.time300 = Interpolate(PhysicsConstants.Distance300M, x0, newDistance, st.time, newTime) - st.rolloutTime;
+                st.time300 = Interpolate(PhysicsConstants.Distance300M, x0, newDistance, st.time, newTime);
 
             if (st.time201 < 0f && newDistance >= PhysicsConstants.Distance201M)
             {
-                st.time201 = Interpolate(PhysicsConstants.Distance201M, x0, newDistance, st.time, newTime) - st.rolloutTime;
+                st.time201 = Interpolate(PhysicsConstants.Distance201M, x0, newDistance, st.time, newTime);
                 st.speed201Ms = Interpolate(PhysicsConstants.Distance201M, x0, newDistance, st.speedMs, newSpeed);
             }
 
             if (st.time402 < 0f && newDistance >= PhysicsConstants.Distance402M)
             {
-                st.time402 = Interpolate(PhysicsConstants.Distance402M, x0, newDistance, st.time, newTime) - st.rolloutTime;
+                st.time402 = Interpolate(PhysicsConstants.Distance402M, x0, newDistance, st.time, newTime);
                 st.speed402Ms = Interpolate(PhysicsConstants.Distance402M, x0, newDistance, st.speedMs, newSpeed);
             }
 
             if (!st.finished && newDistance >= st.targetDistanceM)
             {
                 st.finished = true;
-                st.finishTimeFromLaunch = Interpolate(st.targetDistanceM, x0, newDistance, st.time, newTime);
-                st.finishTime = st.finishTimeFromLaunch - st.rolloutTime;
+                st.finishTime = Interpolate(st.targetDistanceM, x0, newDistance, st.time, newTime);
                 st.finishSpeedMs = Interpolate(st.targetDistanceM, x0, newDistance, st.speedMs, newSpeed);
             }
         }
@@ -624,7 +619,6 @@ namespace RachaBrasil.Physics
             if (result.finished)
             {
                 result.elapsedTime = st.finishTime;
-                result.timeFromLaunch = st.finishTimeFromLaunch;
                 result.trapSpeedKmh = st.finishSpeedMs * PhysicsConstants.MsToKmh;
             }
 
@@ -813,7 +807,7 @@ namespace RachaBrasil.Physics
             RunState st = CreateRunState(s, distance, options);
             RunAuto(s, st, driver, launchRpm, st.targetDistanceM);
             s.twoStepRpm = tunedTwoStep;
-            return st.finished && !st.broken ? st.finishTimeFromLaunch : float.MaxValue;
+            return st.finished && !st.broken ? st.finishTime : float.MaxValue;
         }
 
         /// <summary>
@@ -834,7 +828,7 @@ namespace RachaBrasil.Physics
             s.twoStepRpm = tunedTwoStep;
             if (!st.finished || st.broken) return float.MaxValue;
             float excess = includeEngine ? TuneSafety.FullExcess(s, st) : TuneSafety.LaunchExcess(s, st);
-            return TuneSafety.Score(st.finishTimeFromLaunch, excess);
+            return TuneSafety.Score(st.finishTime, excess);
         }
 
         /// <summary>

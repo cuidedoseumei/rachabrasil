@@ -282,7 +282,7 @@ namespace RachaBrasil.Race
         public float time402 = -1f;
         public float speed402Kmh;
         public float trapSpeedKmh;
-        /// <summary>Reação + tempo da saída até a linha: é o que decide a corrida.</summary>
+        /// <summary>Reação + tempo de pista: é o que decide a corrida.</summary>
         public float totalTime = -1f;
 
         public FailureType failure;
