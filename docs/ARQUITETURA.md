@@ -1057,7 +1057,7 @@ as telas só chamam `CareerManager`, `TuningManager`, `SaveSystem` e `INetworkRa
 | Modo | Tela | Dinheiro e desgaste |
 |------|------|---------------------|
 | Carreira | `CareerHubScreen` e as que saem dela | Tudo custa e tudo gasta (seção 11). |
-| Corrida Rápida | `QuickRaceScreen` | Nada custa, nada gasta. Qualquer carro, pista e adversário; seis preparações prontas ou a oficina livre. O resultado mostra o desgaste "que teria na carreira". |
+| Corrida Rápida | `QuickRaceScreen` | Nada custa, nada gasta. Qualquer carro, pista e adversário; sete preparações prontas ou a oficina livre. O resultado mostra o desgaste "que teria na carreira". |
 | Dinamômetro | `WorkshopScreen` (livre) + `DynoScreen` | Nada custa. Cada modelo guarda a sua preparação do modo livre no save. |
 | Multiplayer | `MultiplayerScreen` | Nada custa. Usa os carros do modo livre (seção 12). |
 
