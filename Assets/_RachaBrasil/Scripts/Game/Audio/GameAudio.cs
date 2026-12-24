@@ -3,6 +3,7 @@ using RachaBrasil.Audio;
 using RachaBrasil.Garage;
 using RachaBrasil.Physics;
 using RachaBrasil.Race;
+using RachaBrasil.Work;
 using UnityEngine;
 
 namespace RachaBrasil.Game
@@ -170,6 +171,17 @@ namespace RachaBrasil.Game
         private readonly WreckVoice[] wrecks = new WreckVoice[2];
         private float gaspAt = -1f;
         private int warmIndex;
+
+        /// <summary>Um som sendo sintetizado em segundo plano: quando fica pronto vira clipe (<see cref="AdoptSynth"/>).</summary>
+        private sealed class SynthJob
+        {
+            public int key;
+            public string name;
+            public BackgroundJob<float[]> job;
+        }
+
+        private readonly List<SynthJob> synthJobs = new List<SynthJob>();
+        private bool synthQueued;
 
         // Nitro de cada pista: aberto no quadro anterior (para o estalo ao abrir e fechar) e a purga.
         private readonly bool[] nitroOpen = new bool[2];
@@ -357,7 +369,7 @@ namespace RachaBrasil.Game
             AudioClip clip;
             if (!clips.TryGetValue(key, out clip))
             {
-                clip = MakeClip(id.ToString(), SoundSynth.Create(id));
+                clip = MakeClip(id.ToString(), TakeSynth(key) ?? SoundSynth.Create(id));
                 clips[key] = clip;
             }
 
@@ -370,11 +382,94 @@ namespace RachaBrasil.Game
             AudioClip clip;
             if (!clips.TryGetValue(key, out clip))
             {
-                clip = MakeClip(id.ToString(), SoundSynth.Create(id));
+                clip = MakeClip(id.ToString(), TakeSynth(key) ?? SoundSynth.Create(id));
                 clips[key] = clip;
             }
 
             return clip;
+        }
+
+        // ---------------------------------------------------------------------
+        //  Síntese em segundo plano
+        //
+        //  Cada som é uma conta longa (a torcida gritando passa de 0,2 s num PC rápido e de 1 s nos
+        //  lentos). Feita na hora de tocar, ou "um por quadro" nos menus, ela engasgava o jogo. Na
+        //  abertura todos entram na fila do segundo plano; aqui só se cria o clipe com a conta pronta.
+        //  Sem segundo plano (navegador) nada muda: vale o aquecimento um por quadro de antes.
+        // ---------------------------------------------------------------------
+
+        private void QueueSynth()
+        {
+            synthQueued = true;
+            if (!BackgroundWork.Available) return;
+            // A plateia primeiro: são os mais demorados e os primeiros que a corrida pede.
+            QueueSynth(SoundLoop.CrowdMurmur);
+            QueueSynth(SoundLoop.CrowdCheer);
+            foreach (Sfx id in (Sfx[])System.Enum.GetValues(typeof(Sfx))) QueueSynth(id);
+            foreach (SoundLoop id in (SoundLoop[])System.Enum.GetValues(typeof(SoundLoop))) QueueSynth(id);
+        }
+
+        private void QueueSynth(Sfx id)
+        {
+            QueueSynth((int)id, id.ToString(), () => SoundSynth.Create(id));
+        }
+
+        private void QueueSynth(SoundLoop id)
+        {
+            QueueSynth(100 + (int)id, id.ToString(), () => SoundSynth.Create(id));
+        }
+
+        private void QueueSynth(int key, string clipName, System.Func<float[]> make)
+        {
+            if (clips.ContainsKey(key)) return;
+            for (int i = 0; i < synthJobs.Count; i++)
+                if (synthJobs[i].key == key) return;
+
+            BackgroundJob<float[]> job = BackgroundWork.Run<float[]>(self =>
+            {
+                // Uma falha aqui não pode desligar o segundo plano do jogo todo: o som fica para a hora.
+                try { return make(); }
+                catch (System.Exception) { return null; }
+            });
+            synthJobs.Add(new SynthJob { key = key, name = clipName, job = job });
+        }
+
+        /// <summary>Um som pronto por quadro vira clipe (criar o clipe é rápido; a conta é que era lenta).</summary>
+        private void AdoptSynth()
+        {
+            for (int i = 0; i < synthJobs.Count; i++)
+            {
+                SynthJob entry = synthJobs[i];
+                if (!entry.job.Done) continue;
+                synthJobs.RemoveAt(i);
+                if (entry.job.Result != null && !clips.ContainsKey(entry.key))
+                    clips[entry.key] = MakeClip(entry.name, entry.job.Result);
+                return;
+            }
+        }
+
+        /// <summary>
+        /// A conta pronta deste som, se o segundo plano já terminou; null se não há ou ainda está
+        /// rodando (quem precisa do som agora faz a conta na hora, como antes).
+        /// </summary>
+        private float[] TakeSynth(int key)
+        {
+            for (int i = 0; i < synthJobs.Count; i++)
+            {
+                SynthJob entry = synthJobs[i];
+                if (entry.key != key) continue;
+                if (!entry.job.Done) return null;
+                synthJobs.RemoveAt(i);
+                return entry.job.Result;
+            }
+
+            return null;
+        }
+
+        /// <summary>O segundo plano ainda está sintetizando? Então o aquecimento "um por quadro" espera.</summary>
+        private bool SynthPending
+        {
+            get { return synthJobs.Count > 0 && BackgroundWork.Available; }
         }
 
         /// <summary>Blow-off guardada num dos tamanhos de <see cref="SoundSynth.TurboLiftSizes"/>.</summary>
@@ -677,6 +772,9 @@ namespace RachaBrasil.Game
             bool racing = scene == AudioScene.Race && session != null;
             bool paused = manager != null && manager.Paused;
 
+            if (!synthQueued) QueueSynth();
+            else AdoptSynth();
+
             // Efeitos soltos acompanham o controle de volume mesmo no meio do som.
             for (int i = 0; i < pool.Length; i++)
                 if (pool[i].source.isPlaying) pool[i].source.volume = pool[i].volume * SfxGain;
@@ -694,7 +792,7 @@ namespace RachaBrasil.Game
             }
 
             // Depois da plateia (UpdateCrowd), um som de quebra por quadro.
-            if (scene == AudioScene.Menu && clips.ContainsKey(100 + (int)SoundLoop.CrowdCheer)) WarmBreakdownClips();
+            if (scene == AudioScene.Menu && !SynthPending && clips.ContainsKey(100 + (int)SoundLoop.CrowdCheer)) WarmBreakdownClips();
 
             if (racing && !paused) WatchTree(session);
 
@@ -766,7 +864,7 @@ namespace RachaBrasil.Game
         /// </summary>
         private void UpdateCrowd(DragRaceSession session, bool racing, bool paused, float deltaTime)
         {
-            if (scene == AudioScene.Menu && Time.unscaledTime > 2f)
+            if (scene == AudioScene.Menu && Time.unscaledTime > 2f && !SynthPending)
             {
                 if (!clips.ContainsKey(100 + (int)SoundLoop.CrowdMurmur)) GetClip(SoundLoop.CrowdMurmur);
                 else if (!clips.ContainsKey(100 + (int)SoundLoop.CrowdCheer)) GetClip(SoundLoop.CrowdCheer);
