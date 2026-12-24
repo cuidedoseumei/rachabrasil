@@ -132,7 +132,7 @@ Atalhos só da demonstração: `B` carro · `G` preparação (original, turbo de
 
 O que conferir:
 
-- Queimar a largada no Tchê Park desclassifica; na Reta 011 (largada na lanterna) vale quem chega na frente.
+- Queimar a largada desclassifica em qualquer pista, tanto no pinheirinho quanto na lanterna (Reta 011 e Aeroporto).
 - Carro de tração integral só entra nas pistas No Prep; em pista oficial a tela mostra o motivo.
 - Com o bólido no Aeroporto Abandonado (402 m) o paraquedas é obrigatório (a preparação bólido já vem
   com um; sem ele a puxada é invalidada).

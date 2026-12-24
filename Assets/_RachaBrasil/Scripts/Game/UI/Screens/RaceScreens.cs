@@ -302,7 +302,7 @@ namespace RachaBrasil.Game
             CarBuild player = App.GetSandboxCar(choice.carId);
             string rule = track.enforcesCategories
                 ? (CategoryRules.HasOfficialCategory(player) ? "Pista oficial · sua categoria: " + CategoryRules.Classify(player).ToLabel() : "Pista oficial · exige categoria")
-                : "No Prep · categoria livre, largada na lanterna, vale o acordo da puxada";
+                : "No Prep · categoria livre, largada na lanterna: queimou, perdeu";
             Ui.Label(new Rect(inner.x, y, w, 18f), rule, 12, UiTheme.Blue, TextAnchor.MiddleLeft, false);
             y += 30f;
 

@@ -136,10 +136,7 @@ namespace RachaBrasil.Game
             switch (raceEvent.type)
             {
                 case RaceEventType.RedLight:
-                    if (session.RedLightDisqualifies)
-                        Toast(mine ? "QUEIMOU A LARGADA!" : "O ADVERSÁRIO QUEIMOU!", mine ? Color.red : Color.green, 2.5f);
-                    else if (mine)
-                        Toast("Saiu antes da lanterna — vale o acordo da puxada", Color.yellow, 2.5f);
+                    Toast(mine ? "QUEIMOU A LARGADA!" : "O ADVERSÁRIO QUEIMOU!", mine ? Color.red : Color.green, 2.5f);
                     break;
                 case RaceEventType.Launched:
                     if (mine && !session.Player.redLight)

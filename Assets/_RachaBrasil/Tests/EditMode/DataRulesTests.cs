@@ -140,8 +140,8 @@ namespace RachaBrasil.Tests
             Assert.IsTrue(CategoryRules.CanEnter(TestGarage.Build("opalao_4100"), reta, RaceDistance.M201, RaceCategory.DTB, out reason));
             Assert.IsFalse(CategoryRules.CanEnter(slickCar, reta, RaceDistance.M402, RaceCategory.Livre, out reason),
                 "A Reta 011 só tem 201 m");
-            Assert.IsFalse(reta.redLightDisqualifies);
-            Assert.IsTrue(TestGarage.Velopark.redLightDisqualifies);
+            foreach (TrackData track in TestGarage.Database.tracks)
+                Assert.IsTrue(track.redLightDisqualifies, track.displayName + ": queimou, perdeu, em qualquer pista");
         }
 
         [Test]

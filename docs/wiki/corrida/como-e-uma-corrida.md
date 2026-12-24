@@ -30,7 +30,7 @@ Exemplo: você faz 12,80 s com 0,15 s de reação, total de 12,95 s. O rival faz
 
 ## Como se perde sem chegar atrás
 
-- **Queimar a largada** em pista oficial: soltar o freio antes do verde. Se os dois queimarem, só o primeiro perde.
+- **Queimar a largada**, em qualquer pista: soltar o freio antes do verde ou da lanterna. Se os dois queimarem, só o primeiro perde.
 - **Não largar** em até 12 segundos depois do verde.
 - **Quebrar** no meio da puxada.
 - **Tirar o pé** para salvar o motor.

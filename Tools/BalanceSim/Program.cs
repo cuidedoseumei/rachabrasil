@@ -136,7 +136,7 @@ namespace RachaBrasil.BalanceSim
                                   t.bumpiness.ToString("F2") + " | " + t.altitudeM.ToString("F0") + " | " +
                                   (t.supports201 ? "201" : "") + (t.supports201 && t.supports402 ? " e " : "") + (t.supports402 ? "402" : "") + " | " +
                                   (t.enforcesCategories ? "obrigatória" : "livre") + " | " +
-                                  (t.redLightDisqualifies ? "desclassifica" : "vale o acordo") + " | " +
+                                  (t.redLightDisqualifies ? "desclassifica" : "não desclassifica") + " | " +
                                   t.parachuteRequiredSpeedKmh.ToString("F0") + " km/h | " + t.entryFeeBRL + " / " + t.basePrizeBRL + " |");
         }
 
