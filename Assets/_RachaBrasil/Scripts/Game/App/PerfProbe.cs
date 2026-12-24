@@ -181,6 +181,9 @@ namespace RachaBrasil.Game
             if (!ScriptRequested || app == null) return;
             scripted = true;
             Visible = true;
+            // O roteiro roda sem ninguém olhando: com a janela sem foco (tela virtual, outra janela na
+            // frente) o jogo ficaria pausado e a medição não sairia do lugar.
+            Application.runInBackground = true;
             StartCoroutine(Script());
         }
 
