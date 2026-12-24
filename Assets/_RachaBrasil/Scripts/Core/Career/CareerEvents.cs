@@ -256,7 +256,7 @@ namespace RachaBrasil.Career
             {
                 case 1:
                     careerEvent.name = "Racha da Madrugada";
-                    careerEvent.description = "Reta 011, sem inscrição e sem categoria: chegou na frente, levou.";
+                    careerEvent.description = "Reta 011, sem inscrição e sem categoria. Largada na lanterna: queimou, perdeu.";
                     break;
                 case 2:
                     careerEvent.name = "Pista de Pouso";

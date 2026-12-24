@@ -22,11 +22,11 @@ resumo: No Prep. Aderência 0,66, 201, 402 e 804 m.
 | Distâncias | 201, 402 e 804 m |
 | Área de freio | 1.200 m (201), 1.000 m (402), 900 m (804) |
 | Categorias | não tem |
-| Queimar a largada | não desclassifica |
+| Queimar a largada | desclassifica |
 
 <!-- /quadro -->
 
-Pista de pouso de concreto sem tratamento, no interior de Goiás. Tem pouca aderência, mas é reta e comprida: é a única com prova de 804 m, a [Meia Milha](../carreira/eventos-especiais.md). Não cobra inscrição nas etapas, não tem categoria e não desclassifica por queimar a largada.
+Pista de pouso de concreto sem tratamento, no interior de Goiás. Tem pouca aderência, mas é reta e comprida: é a única com prova de 804 m, a [Meia Milha](../carreira/eventos-especiais.md). Não cobra inscrição nas etapas, não tem categoria, mas queimar a largada desclassifica.
 
 ![Largada: Aeroporto Abandonado, na arte do jogo](../img/pistas/aeroporto_abandonado-largada.webp)
 

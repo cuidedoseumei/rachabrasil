@@ -369,7 +369,7 @@ namespace RachaBrasil.Race
             float floor = FlashlightAiMinReactionSec + AiReactionJitterSec * (float)random01;
             return reaction < floor ? floor : reaction;
         }
-        /// <summary>Chance de a IA queimar a largada em pista oficial.</summary>
+        /// <summary>Chance de a IA queimar a largada.</summary>
         public const float AiRedLightChance = 0.04f;
         /// <summary>O paraquedas abre sozinho este tempo depois de cruzar a linha (ou de quebrar).</summary>
         public const float AutoChuteDelaySec = 0.35f;

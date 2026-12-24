@@ -32,4 +32,4 @@ No pinheirinho completo dá para pegar o ritmo: amarela, amarela, amarela, verde
 
 ## Luz vermelha
 
-Soltar o freio antes do verde queima a largada. Nas pistas oficiais isso desclassifica. Nas pistas No Prep, não. Os pilotos do jogo também erram: nas pistas oficiais eles queimam em 4% das largadas.
+Soltar o freio antes do verde queima a largada. Isso desclassifica em qualquer pista: na lanterna das pistas No Prep também, onde a luz de surpresa engana mais. Os pilotos do jogo também erram: eles queimam em 4% das largadas.

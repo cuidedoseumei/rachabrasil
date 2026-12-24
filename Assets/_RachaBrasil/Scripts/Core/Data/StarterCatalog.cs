@@ -2231,7 +2231,7 @@ namespace RachaBrasil.Data
             track.shutdownLength402M = shutdown402M;
             track.isNoPrep = noPrep;
             track.enforcesCategories = !noPrep;
-            track.redLightDisqualifies = !noPrep;
+            track.redLightDisqualifies = true;  // na rua também: queimou, perdeu
             track.parachuteRequiredSpeedKmh = 240f;
             track.entryFeeBRL = entryFee;
             track.basePrizeBRL = basePrize;
