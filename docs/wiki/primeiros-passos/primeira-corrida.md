@@ -31,10 +31,10 @@ Depois da chegada o carro freia sozinho. A papeleta mostra a sua reação, os te
 
 | | Piloto ideal, carro original |
 |---|---|
-| 60 pés | 2,92 s |
-| 201 m | 12,81 s |
+| 60 pés | 3,31 s |
+| 201 m | 13,20 s |
 | Velocidade final | 89 km/h |
 
-> **Dica:** se os seus 60 pés estão longe de 2,92 s, o problema é a largada. Se os 60 pés estão bons e o tempo final não, o problema são as trocas.
+> **Dica:** se os seus 60 pés estão longe de 3,31 s, o problema é a largada. Se os 60 pés estão bons e o tempo final não, o problema são as trocas.
 
 Próximo passo: [Como é uma corrida](../corrida/como-e-uma-corrida.md), com cada fase explicada em detalhe.

@@ -2,7 +2,7 @@
 titulo: Carminha 1600
 secao: carros
 ordem: 136
-resumo: 1972, tração traseira, 54 cv, R$ 8.500. 201 m em 12,95 s.
+resumo: 1972, tração traseira, 54 cv, R$ 8.500. 201 m em 13,33 s.
 ---
 
 # Carminha 1600
@@ -34,7 +34,7 @@ resumo: 1972, tração traseira, 54 cv, R$ 8.500. 201 m em 12,95 s.
 
 **Carminha 1600** é um carro de 1972, da turma dos clássicos, com motor Boxer 1600 dupla carburação e tração traseira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 8.500. Você começa com R$ 14.000: comprando este, sobram R$ 5.500 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,95 s** a 85 km/h e os 402 m em **20,43 s** a 107 km/h. É o 61º mais rápido dos 61 carros originais e o 28º entre os 28 do seu nível. São 17,0 kg para cada cavalo.
+Original, ele faz os 201 m em **13,33 s** a 85 km/h e os 402 m em **20,81 s** a 107 km/h. É o 61º mais rápido dos 61 carros originais e o 28º entre os 28 do seu nível. São 17,0 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
@@ -45,9 +45,9 @@ Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tc
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
 | Escape Aberto | R$ 600 | 0,14 s |
-| Comando 272° | R$ 1.800 | 0,31 s |
-| Polias Aliviadas sem Ar e sem Direção Hidráulica | R$ 1.500 | 0,19 s |
-| Alívio Estágio 1 (Interior) | R$ 1.500 | 0,19 s |
+| Comando 272° | R$ 1.800 | 0,32 s |
+| Polias Aliviadas sem Ar e sem Direção Hidráulica | R$ 1.500 | 0,20 s |
+| Alívio Estágio 1 (Interior) | R$ 1.500 | 0,20 s |
 
 > **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
@@ -59,18 +59,18 @@ São as preparações prontas da Corrida Rápida, já com o acerto automático, 
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 53 cv | 2,65 s | 12,95 s a 85 km/h | 20,43 s a 107 km/h |
-| Mexido | 60 cv | 2,56 s | 12,66 s a 87 km/h | 19,99 s a 109 km/h |
-| Aspirado forte | 102 cv | 2,17 s | 10,50 s a 105 km/h | 16,61 s a 131 km/h |
-| Turbo de rua | 105 cv | 2,05 s | 10,17 s a 109 km/h | 16,13 s a 132 km/h |
-| Turbo forte | 161 cv | 1,82 s | 8,91 s a 125 km/h | 14,06 s a 152 km/h |
-| Turbo de pista | 299 cv | 1,52 s | 7,33 s a 153 km/h | 11,60 s a 185 km/h |
-| Bólido | 294 cv | 1,51 s | 7,26 s a 152 km/h | 11,50 s a 186 km/h |
+| Original | 53 cv | 3,03 s | 13,33 s a 85 km/h | 20,81 s a 107 km/h |
+| Mexido | 60 cv | 2,93 s | 13,04 s a 87 km/h | 20,36 s a 109 km/h |
+| Aspirado forte | 102 cv | 2,47 s | 10,81 s a 105 km/h | 16,91 s a 131 km/h |
+| Turbo de rua | 105 cv | 2,32 s | 10,45 s a 109 km/h | 16,41 s a 132 km/h |
+| Turbo forte | 161 cv | 2,05 s | 9,14 s a 125 km/h | 14,29 s a 152 km/h |
+| Turbo de pista | 299 cv | 1,73 s | 7,53 s a 153 km/h | 11,81 s a 185 km/h |
+| Bólido | 294 cv | 1,68 s | 7,43 s a 152 km/h | 11,68 s a 186 km/h |
 
-Só a preparação **Mexido** já tira 0,28 s dos 201 m.
+Só a preparação **Mexido** já tira 0,29 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Chevettão Tubarão](chevettao_tubarao.md) (12,81 s), [Brasileirinha 1600](brasileirinha_1600.md) (12,46 s), [Fusqueta 1600](fusqueta_1600.md) (12,43 s).
+Com a mesma tração e tempo próximo: [Chevettão Tubarão](chevettao_tubarao.md) (13,20 s), [Brasileirinha 1600](brasileirinha_1600.md) (12,81 s), [Fusqueta 1600](fusqueta_1600.md) (12,79 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

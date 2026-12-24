@@ -24,7 +24,7 @@ Ganha quem cruza a linha primeiro. O jogo soma duas coisas:
 
 **reação + tempo de pista**
 
-A **reação** é o tempo entre o verde e o carro sair. O **tempo de pista** é quanto o carro leva para percorrer a distância. Por isso dá para ganhar com o carro mais lento: basta reagir melhor.
+A **reação** é o tempo entre o verde e o carro sair. O **tempo de pista** é quanto o carro leva para percorrer a distância. Por isso dá para ganhar com o carro mais lento: basta reagir melhor. A papeleta mostra os dois tempos e a soma, na linha **Total**.
 
 Exemplo: você faz 12,80 s com 0,15 s de reação, total de 12,95 s. O rival faz 12,70 s com 0,30 s de reação, total de 13,00 s. Você ganha por 0,05 s, com um carro 0,10 s mais lento.
 

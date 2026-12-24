@@ -11,9 +11,9 @@ Peças simples, sem risco e sem manutenção cara. Todas aumentam o **fluxo**, q
 
 ## O que comprar primeiro
 
-No aspirado, o **coletor de escape** é o que mais rende: o 4×1 de inox custa R$ 2.800 e tirou 0,15 s do Chevettão original e 0,11 s do Golzera.
+No aspirado, o **coletor de escape** é o que mais rende: o 4×1 de inox custa R$ 2.800 e tirou 0,15 s do Chevettão original e 0,08 s do Golzera.
 
-O **escape aberto** é o mais barato, R$ 600, e depende do carro. No Golzera tirou 0,08 s. No Chevettão, quase nada, porque ele perde força em baixa rotação.
+O **escape aberto** é o mais barato, R$ 600, e depende do carro. No Golzera tirou 0,06 s. No Chevettão, quase nada, porque ele perde força em baixa rotação.
 
 O **filtro esportivo** custa R$ 400 e dá 1% de fluxo. É pouco, mas não atrapalha em nada.
 

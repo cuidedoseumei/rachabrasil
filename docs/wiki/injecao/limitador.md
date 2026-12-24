@@ -20,7 +20,7 @@ A bomba de óleo original também limita: 115% do corte de fábrica. Acima disso
 
 ![Tempo nos 201 m conforme o corte de giro](../img/graficos/corte.svg)
 
-No Chevettão aspirado forte, subir o corte de 6.000 para 7.500 rpm tira 0,62 s. De 7.500 para 8.500 rpm são só mais 0,12 s, e aparece 0,6% de risco. Motor com comando bravo vive de giro, até a hora em que o miolo reclama.
+No Chevettão aspirado forte, subir o corte de 6.000 para 7.500 rpm tira 0,59 s. De 7.500 para 8.500 rpm são só mais 0,13 s, e aparece 0,6% de risco. Motor com comando bravo vive de giro, até a hora em que o miolo reclama.
 
 ## Shift light por marcha
 

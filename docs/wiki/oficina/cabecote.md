@@ -11,7 +11,7 @@ O cabeçote é por onde o motor respira. Este setor decide quanto ar entra e em 
 
 ## O que comprar primeiro
 
-O **comando** é a melhor compra de motor para um carro aspirado barato. No Chevettão original, o comando 272° custa R$ 1.800 e tira 0,21 s dos 201 m. O cabeçote de dutos polidos vem logo depois: R$ 2.200 e 0,14 s.
+O **comando** é a melhor compra de motor para um carro aspirado barato. No Chevettão original, o comando 272° custa R$ 1.800 e tira 0,21 s dos 201 m. O cabeçote de dutos polidos vem logo depois: R$ 2.200 e 0,15 s.
 
 Comando mais bravo joga a potência para cima e enfraquece embaixo. Para usar esse giro, o motor precisa de **molas**. Sem elas, a válvula flutua: não fecha a tempo e bate no pistão.
 
@@ -61,7 +61,7 @@ Depois das molas, suba o [corte de giro](../injecao/limitador.md). Se o miolo n�
 |---|---|---|---|
 | **Molas e Válvulas Originais**<br>Acima do corte de fábrica as válvulas flutuam e batem no pistão. | de fábrica | – | giro de fábrica |
 | **Molas Reforçadas**<br>Molas mais duras: 500 rpm a mais de giro seguro. | R$ 900 | Rua | +500 rpm de giro seguro |
-| **Molas Duplas + Válvulas de Inconel**<br>Molas duplas e válvulas que aguentam calor de turbo: 1000 rpm a mais. | R$ 2.400 | Forte | +1.000 rpm de giro seguro |
+| **Molas Duplas + Válvulas de Superliga**<br>Molas duplas e válvulas que aguentam calor de turbo: 1000 rpm a mais. | R$ 2.400 | Forte | +1.000 rpm de giro seguro |
 | **Molas Duplas + Válvulas de Titânio**<br>Válvulas e pratos de titânio, levíssimos: 1500 rpm a mais. | R$ 5.200 | Competição | +1.500 rpm de giro seguro |
 
 <!-- /gerado -->

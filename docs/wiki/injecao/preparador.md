@@ -51,7 +51,7 @@ O mapa vale para o carro **como está montado**. Se você trocar peça, combust�
 
 Dois casos medidos no Golzera Quadrado turbo:
 
-- Depois do mapa, ele ganhou bobinas de ignição novas. A potência subiu de 173 para 193 cv, mas o tempo **não mudou**, e o risco foi de 0,79 para 0,89%. A largada e a pressão ainda eram as do motor antigo.
+- Depois do mapa, ele ganhou bobinas de ignição novas. A potência subiu de 173 para 193 cv, mas o tempo caiu **só 0,04 s**, e o risco foi de 0,79 para 0,89%. A largada e a pressão ainda eram as do motor antigo.
 - Com o mapa feito, ele recebeu o câmbio forjado. Ganhou 0,15 s das trocas mais rápidas. Só quando o preparador voltou, a pressão foi de 1,35 para 2,25 bar e vieram mais 0,32 s.
 
 > **Regra:** primeiro todas as peças, depois o preparador.

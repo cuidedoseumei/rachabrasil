@@ -43,12 +43,12 @@ Golzera Quadrado turbo de rua, 1,2 bar, álcool:
 
 | Ponto | Potência | 201 m | Risco |
 |---|---|---|---|
-| 0° | 183 cv | 8,86 s | zero |
-| +4° | 188 cv | 8,81 s | zero |
-| +6° | 189 cv | 8,80 s | zero |
-| +7° | 189 cv | 8,80 s | 4,1% |
-| +8° | 190 cv | 8,80 s | 14% |
-| +10° | 185 cv | 8,84 s | 42% |
+| 0° | 183 cv | 9,15 s | zero |
+| +4° | 188 cv | 9,10 s | zero |
+| +6° | 189 cv | 9,09 s | zero |
+| +7° | 189 cv | 9,09 s | 4,1% |
+| +8° | 190 cv | 9,09 s | 14% |
+| +10° | 185 cv | 9,12 s | 42% |
 
 De +6° para +8° você ganha 1 cv, nenhum tempo, e passa a quebrar uma puxada em cada sete. **Pare antes do pico.** O acerto automático do jogo guarda 1,5° de folga.
 

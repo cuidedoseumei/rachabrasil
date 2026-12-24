@@ -17,23 +17,23 @@ Golzera Quadrado original, trocando só o pneu. Cada modelo aparece na menor e n
 
 | Pneu | Preço | Largura | Tchê Park, 201 m | Reta 011, 201 m |
 |---|---|---|---|---|
-| Pneu de Rua | de fábrica | original | 11,75 s | 12,54 s |
-| Esportivo de Rua | R$ 1.800 | 185 mm | 11,06 s | 12,10 s |
-| Esportivo de Rua | R$ 1.800 | 225 mm | 10,98 s | 11,94 s |
-| Semi-Slick | R$ 3.800 | 185 mm | 10,65 s | 11,81 s |
-| Semi-Slick | R$ 3.800 | 225 mm | 10,64 s | 11,67 s |
-| Drag Radial | R$ 6.400 | 185 mm | 10,64 s | 11,86 s |
-| Drag Radial | R$ 6.400 | 225 mm | 10,68 s | 11,45 s |
-| Slick de Arrancada | R$ 7.800 | 185 mm | 10,70 s | 11,45 s |
-| Slick de Arrancada | R$ 7.800 | 255 mm | 10,77 s | 11,04 s |
-| Slick Pro de Parede Mole | R$ 10.500 | 185 mm | 10,73 s | 11,12 s |
-| Slick Pro de Parede Mole | R$ 10.500 | 255 mm | 10,79 s | 11,06 s |
+| Pneu de Rua | de fábrica | original | 12,15 s | 13,03 s |
+| Esportivo de Rua | R$ 1.800 | 185 mm | 11,41 s | 12,52 s |
+| Esportivo de Rua | R$ 1.800 | 225 mm | 11,34 s | 12,33 s |
+| Semi-Slick | R$ 3.800 | 185 mm | 10,99 s | 12,19 s |
+| Semi-Slick | R$ 3.800 | 225 mm | 10,98 s | 12,04 s |
+| Drag Radial | R$ 6.400 | 185 mm | 10,95 s | 12,23 s |
+| Drag Radial | R$ 6.400 | 225 mm | 10,99 s | 11,81 s |
+| Slick de Arrancada | R$ 7.800 | 185 mm | 11,01 s | 11,79 s |
+| Slick de Arrancada | R$ 7.800 | 255 mm | 11,09 s | 11,39 s |
+| Slick Pro de Parede Mole | R$ 10.500 | 185 mm | 11,03 s | 11,50 s |
+| Slick Pro de Parede Mole | R$ 10.500 | 255 mm | 11,10 s | 11,39 s |
 
 <!-- /gerado -->
 
 Três lições:
 
-1. O **Esportivo de Rua**, de R$ 1.800, já tira 0,79 s no Tchê Park. É o maior ganho por real.
+1. O **Esportivo de Rua**, de R$ 1.800, já tira 0,85 s no Tchê Park. É o maior ganho por real.
 2. O **Semi-Slick** resolve quase tudo num carro de 95 cv. No Tchê Park, os pneus mais caros até pioram: são mais pesados de girar e rolam com mais arrasto.
 3. Na rua a ordem muda. Na Reta 011, que não tem cola, o slick ainda é o mais rápido.
 
@@ -71,7 +71,7 @@ Em pista No Prep, a pressão ideal cai mais 10%. Com roda beadlock, que prende o
 
 ## Diferencial: as duas rodas ou uma só
 
-O diferencial de fábrica é **aberto**: quando uma roda patina, a outra fica com pouca força. Um **autoblocante** ou um **blocante** faz as duas puxarem juntas. No Golzera turbo forte, o autoblocante tirou 0,12 s no Tchê Park e 0,13 s na Reta 011. O blocante não ganhou mais nada em cima. Veja [Transmissão](../oficina/transmissao.md).
+O diferencial de fábrica é **aberto**: quando uma roda patina, a outra fica com pouca força. Um **autoblocante** ou um **blocante** faz as duas puxarem juntas. No Golzera turbo forte, o autoblocante tirou 0,13 s no Tchê Park e 0,15 s na Reta 011. O blocante não ganhou mais nada em cima. Veja [Transmissão](../oficina/transmissao.md).
 
 ## Dianteira, traseira e integral
 

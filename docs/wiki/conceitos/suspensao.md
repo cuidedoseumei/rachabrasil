@@ -37,11 +37,11 @@ No tranco da largada o eixo que puxa torce e pula, e o pneu solta e agarra vári
 
 ## Piso ruim
 
-Em pista ondulada, o pneu perde contato. O número que importa na loja é o quanto a suspensão **copia o piso**. Na Reta 011, que tem 45% de irregularidade, um Golzera Quadrado com Semi-Slick baixa de 11,78 para 11,15 s ao ganhar uma suspensão de rosca. Mas o pneu vem primeiro. Veja [Correndo em pista No Prep](../guias/no-prep.md).
+Em pista ondulada, o pneu perde contato. O número que importa na loja é o quanto a suspensão **copia o piso**. Na Reta 011, que tem 45% de irregularidade, um Golzera Quadrado com Semi-Slick baixa de 12,15 para 11,52 s ao ganhar uma suspensão de rosca. Mas o pneu vem primeiro. Veja [Correndo em pista No Prep](../guias/no-prep.md).
 
 ## Anti-squat na prática
 
-Um Opalão 4.1 turbo forte com four-link, na Reta 011, faz 8,79 s com 50% de anti-squat e 9,14 s com 150%. No Tchê Park, liso, a diferença some: 7,13 s nos dois casos. **Piso ruim pede anti-squat baixo.**
+Um Opalão 4.1 turbo forte com four-link, na Reta 011, faz 9,14 s com 50% de anti-squat e 9,51 s com 150%. No Tchê Park, liso, a diferença some: 7,39 s nos dois casos. **Piso ruim pede anti-squat baixo.**
 
 ## O carro também torce
 

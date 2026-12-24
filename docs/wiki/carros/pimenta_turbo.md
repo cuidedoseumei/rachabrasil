@@ -2,7 +2,7 @@
 titulo: Pimenta Turbo
 secao: carros
 ordem: 120
-resumo: 1994, tração dianteira, 165 cv, R$ 30.000. 201 m em 10,46 s.
+resumo: 1994, tração dianteira, 165 cv, R$ 30.000. 201 m em 10,84 s.
 ---
 
 # Pimenta Turbo
@@ -35,7 +35,7 @@ resumo: 1994, tração dianteira, 165 cv, R$ 30.000. 201 m em 10,46 s.
 
 **Pimenta Turbo** é um carro de 1994, da turma dos anos 80 e 90, com motor Fiasa 2.0 Turbo e tração dianteira. Na carreira ele aparece na loja no [nível 3, Regional](../carreira/niveis.md), por R$ 30.000. Cada peça custa 1,3× o preço de tabela.
 
-Original, ele faz os 201 m em **10,46 s** a 115 km/h e os 402 m em **16,02 s** a 143 km/h. É o 10º mais rápido dos 61 carros originais e o 4º entre os 12 do seu nível. São 7,7 kg para cada cavalo. O turbo já vem de fábrica: dá para subir até 0,6 bar acima da pressão original sem trocar a turbina, se o motor aguentar.
+Original, ele faz os 201 m em **10,84 s** a 115 km/h e os 402 m em **16,40 s** a 143 km/h. É o 10º mais rápido dos 61 carros originais e o 4º entre os 12 do seu nível. São 7,7 kg para cada cavalo. O turbo já vem de fábrica: dá para subir até 0,6 bar acima da pressão original sem trocar a turbina, se o motor aguentar.
 
 ## O que comprar primeiro
 
@@ -43,10 +43,10 @@ Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tc
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Esportivo de Rua | R$ 2.340 | 0,40 s |
-| Escape Aberto | R$ 780 | 0,13 s |
-| Bateria Realocada e Lastro de 25 kg | R$ 1.040 | 0,13 s |
-| Molas Esportivas Rebaixadas | R$ 2.340 | 0,22 s |
+| Esportivo de Rua | R$ 2.340 | 0,41 s |
+| Escape Aberto | R$ 780 | 0,14 s |
+| Bateria Realocada e Lastro de 25 kg | R$ 1.040 | 0,14 s |
+| Molas Esportivas Rebaixadas | R$ 2.340 | 0,23 s |
 
 > **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
@@ -58,18 +58,18 @@ São as preparações prontas da Corrida Rápida, já com o acerto automático, 
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 164 cv | 2,60 s | 10,46 s a 115 km/h | 16,02 s a 143 km/h |
-| Mexido | 183 cv | 2,02 s | 9,55 s a 118 km/h | 14,96 s a 147 km/h |
-| Aspirado forte | 227 cv | 1,90 s | 8,62 s a 130 km/h | 13,55 s a 161 km/h |
-| Turbo de rua | 210 cv | 1,89 s | 8,85 s a 127 km/h | 13,93 s a 157 km/h |
-| Turbo forte | 354 cv | 1,86 s | 7,94 s a 148 km/h | 12,26 s a 184 km/h |
-| Turbo de pista | 514 cv | 1,68 s | 7,04 s a 169 km/h | 10,86 s a 211 km/h |
-| Bólido | 804 cv | 1,35 s | 5,77 s a 199 km/h | 8,99 s a 247 km/h |
+| Original | 164 cv | 2,98 s | 10,84 s a 115 km/h | 16,40 s a 143 km/h |
+| Mexido | 183 cv | 2,34 s | 9,87 s a 118 km/h | 15,28 s a 147 km/h |
+| Aspirado forte | 227 cv | 2,19 s | 8,91 s a 130 km/h | 13,83 s a 161 km/h |
+| Turbo de rua | 210 cv | 2,17 s | 9,12 s a 127 km/h | 14,20 s a 157 km/h |
+| Turbo forte | 354 cv | 2,13 s | 8,20 s a 148 km/h | 12,53 s a 184 km/h |
+| Turbo de pista | 514 cv | 1,92 s | 7,27 s a 169 km/h | 11,10 s a 211 km/h |
+| Bólido | 804 cv | 1,56 s | 5,97 s a 199 km/h | 9,19 s a 247 km/h |
 
-Só a preparação **Mexido** já tira 0,91 s dos 201 m.
+Só a preparação **Mexido** já tira 0,98 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Ressaca Turbo](ressaca_turbo.md) (10,41 s), [Calibrado 16V](calibrado_16v.md) (10,57 s), [Marimbondo 2.0](marimbondo_2_0.md) (10,33 s).
+Com a mesma tração e tempo próximo: [Ressaca Turbo](ressaca_turbo.md) (10,81 s), [Calibrado 16V](calibrado_16v.md) (10,92 s), [Vetorzão 16V](vetorzao_16v.md) (10,97 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

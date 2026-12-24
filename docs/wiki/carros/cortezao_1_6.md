@@ -2,7 +2,7 @@
 titulo: Cortezão 1.6
 secao: carros
 ordem: 147
-resumo: 1984, tração dianteira, 83 cv, R$ 12.000. 201 m em 11,76 s.
+resumo: 1984, tração dianteira, 83 cv, R$ 12.000. 201 m em 12,14 s.
 ---
 
 # Cortezão 1.6
@@ -34,7 +34,7 @@ resumo: 1984, tração dianteira, 83 cv, R$ 12.000. 201 m em 11,76 s.
 
 **Cortezão 1.6** é um carro de 1984, da turma dos anos 80 e 90, com motor CHT 1.6 Weber e tração dianteira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 12.000. Você começa com R$ 14.000: comprando este, sobram R$ 2.000 para peças e inscrições.
 
-Original, ele faz os 201 m em **11,76 s** a 98 km/h e os 402 m em **18,24 s** a 124 km/h. É o 41º mais rápido dos 61 carros originais e o 9º entre os 28 do seu nível. São 11,3 kg para cada cavalo.
+Original, ele faz os 201 m em **12,14 s** a 98 km/h e os 402 m em **18,61 s** a 124 km/h. É o 39º mais rápido dos 61 carros originais e o 8º entre os 28 do seu nível. São 11,3 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
@@ -44,8 +44,8 @@ Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tc
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Esportivo de Rua | R$ 1.800 | 0,46 s |
-| Bateria Realocada e Lastro de 50 kg | R$ 1.000 | 0,19 s |
+| Esportivo de Rua | R$ 1.800 | 0,47 s |
+| Bateria Realocada e Lastro de 50 kg | R$ 1.000 | 0,16 s |
 | Escapamento 2,5" | R$ 900 | 0,12 s |
 | Filtro Esportivo e Duto Frio | R$ 400 | 0,05 s |
 
@@ -59,18 +59,18 @@ São as preparações prontas da Corrida Rápida, já com o acerto automático, 
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 82 cv | 2,75 s | 11,76 s a 98 km/h | 18,24 s a 124 km/h |
-| Mexido | 91 cv | 2,34 s | 11,06 s a 100 km/h | 17,39 s a 127 km/h |
-| Aspirado forte | 145 cv | 2,23 s | 9,57 s a 118 km/h | 14,95 s a 149 km/h |
-| Turbo de rua | 161 cv | 1,91 s | 9,01 s a 125 km/h | 14,18 s a 154 km/h |
-| Turbo forte | 252 cv | 1,90 s | 8,10 s a 145 km/h | 12,57 s a 178 km/h |
-| Turbo de pista | 391 cv | 1,74 s | 7,21 s a 163 km/h | 11,10 s a 207 km/h |
-| Bólido | 458 cv | 1,39 s | 6,31 s a 179 km/h | 9,93 s a 220 km/h |
+| Original | 82 cv | 3,13 s | 12,14 s a 98 km/h | 18,61 s a 124 km/h |
+| Mexido | 91 cv | 2,69 s | 11,41 s a 100 km/h | 17,74 s a 127 km/h |
+| Aspirado forte | 145 cv | 2,52 s | 9,86 s a 118 km/h | 15,24 s a 149 km/h |
+| Turbo de rua | 161 cv | 2,19 s | 9,29 s a 125 km/h | 14,46 s a 154 km/h |
+| Turbo forte | 252 cv | 2,17 s | 8,38 s a 145 km/h | 12,84 s a 178 km/h |
+| Turbo de pista | 391 cv | 1,99 s | 7,45 s a 163 km/h | 11,34 s a 207 km/h |
+| Bólido | 458 cv | 1,60 s | 6,51 s a 179 km/h | 10,13 s a 220 km/h |
 
-Só a preparação **Mexido** já tira 0,70 s dos 201 m.
+Só a preparação **Mexido** já tira 0,73 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Seresteiro 2.0](seresteiro_2_0.md) (11,78 s), [Golzera Quadrado 1.8](golzera_quadrado_1_8.md) (11,75 s), [Vaga-Lume 16V](vaga_lume_16v.md) (11,70 s).
+Com a mesma tração e tempo próximo: [Vaga-Lume 16V](vaga_lume_16v.md) (12,13 s), [Golzera Quadrado 1.8](golzera_quadrado_1_8.md) (12,15 s), [Monjão Luxo](monjao_luxo.md) (12,08 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

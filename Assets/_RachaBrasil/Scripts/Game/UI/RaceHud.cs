@@ -217,6 +217,13 @@ namespace RachaBrasil.Game
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint) return;
+            long perf = PerfClock.Now();
+            DrawFrame();
+            PerfClock.Add(PerfSection.Painel, perf);
+        }
+
+        private void DrawFrame()
+        {
             EnsureStyles();
 
             float scale = Mathf.Max(0.01f, Screen.height / VirtualHeight);
