@@ -1523,6 +1523,67 @@ namespace RachaBrasil.Game
             return text;
         }
 
+        /// <summary>
+        /// O botão ACERTAR A LARGADA SOZINHO. A conta simula centenas de largadas: em segundo plano, com
+        /// a tela de espera por cima, para o jogo não congelar; sem segundo plano, na hora, como antes.
+        /// </summary>
+        private void StartAutoTuneLaunch()
+        {
+            System.Func<TuneSetup> work = workshop.AutoTuneLaunchWork();
+            if (work == null)
+            {
+                App.Toast("Sem two-step: nesta pista, largue perto de " +
+                          Mathf.RoundToInt(workshop.RecommendedLaunchRpm() / 100f) * 100 + " rpm.", UiTheme.Yellow, 4f);
+                return;
+            }
+
+            if (!BackgroundWork.Available)
+            {
+                if (workshop.ApplyAutoTuneLaunch(work())) ShowAutoTuneResult();
+                return;
+            }
+
+            TuningManager target = workshop;
+            BackgroundJob<TuneSetup> job = BackgroundWork.Run<TuneSetup>(self => work());
+            App.WaitBusy("ACERTANDO A LARGADA", () => job.Done,
+                () => "Simulando largadas em " + target.ReferenceTrack.displayName, () =>
+                {
+                    if (workshop != target) return;
+                    // Se a conta em segundo plano falhou, refaz na hora, do jeito antigo.
+                    bool tuned = job.Result != null ? workshop.ApplyAutoTuneLaunch(job.Result) : workshop.AutoTuneLaunch();
+                    if (tuned) ShowAutoTuneResult();
+                });
+        }
+
+        private void ShowAutoTuneResult()
+        {
+            string clutchSetting = Num(build.tune.clutchBasePct, 0) + "% de base e " +
+                                   Num(build.tune.clutchCounterweightG, 0) + " g de contrapeso";
+            string tuned = !TuningRules.HasTwoStep(build)
+                ? "Embreagem regulada para " + workshop.ReferenceTrack.displayName + ": " + clutchSetting + "."
+                : "Two-step regulado em " + Mathf.RoundToInt(build.tune.twoStepRpm) + " rpm" +
+                           (workshop.Limits.canEditLaunchBoost
+                               ? " e pressão de largada em " + Num(build.tune.EffectiveLaunchBoostBar, 2) + " bar" +
+                                 (build.tune.launchBoostBar > 0f
+                                     ? (build.tune.EffectiveLaunchBoostRampSec >= TuningRules.LaunchBoostRampHoldSec - 0.001f
+                                         ? " segurando a 1ª inteira"
+                                         : " com rampa de " + Num(build.tune.EffectiveLaunchBoostRampSec, 1) + " s")
+                                     : "")
+                               : "") +
+                           " para " + workshop.ReferenceTrack.displayName + "." +
+                           (workshop.Limits.canEditClutch ? " Embreagem: " + clutchSetting + "." : "");
+            List<BuildWarning> issues = workshop.AutoTuneIssues;
+            if (issues.Count > 0)
+                App.Toast(tuned + " " + issues[0].message,
+                    issues[0].severity == WarningSeverity.Critico ? UiTheme.Red : UiTheme.Yellow, 8f);
+            else if (workshop.LaunchWithoutTwoStepIsBetter)
+                App.Toast(tuned + " Mas este carro larga " + Num(workshop.LaunchWithoutTwoStepGainSec, 2) +
+                          " s melhor SEM two-step (turbina vazia): na corrida desligue o two-step ([T] ou botão 2-STEP) e largue perto de " +
+                          Mathf.RoundToInt(workshop.LaunchWithoutTwoStepRpm / 100f) * 100 + " rpm.", UiTheme.Yellow, 7f);
+            else
+                App.Toast(tuned, UiTheme.Green, 4f);
+        }
+
         private void Install(PartData part)
         {
             string reason;
@@ -1734,37 +1795,7 @@ namespace RachaBrasil.Game
             float half = (width - 10f) * 0.5f;
             if (Ui.Button(new Rect(0f, y, half, 48f), "ACERTAR A LARGADA SOZINHO", ButtonKind.Success, true, 15))
             {
-                if (workshop.AutoTuneLaunch())
-                {
-                    string clutchSetting = Num(build.tune.clutchBasePct, 0) + "% de base e " +
-                                           Num(build.tune.clutchCounterweightG, 0) + " g de contrapeso";
-                    string tuned = !TuningRules.HasTwoStep(build)
-                        ? "Embreagem regulada para " + workshop.ReferenceTrack.displayName + ": " + clutchSetting + "."
-                        : "Two-step regulado em " + Mathf.RoundToInt(build.tune.twoStepRpm) + " rpm" +
-                                   (workshop.Limits.canEditLaunchBoost
-                                       ? " e pressão de largada em " + Num(build.tune.EffectiveLaunchBoostBar, 2) + " bar" +
-                                         (build.tune.launchBoostBar > 0f
-                                             ? (build.tune.EffectiveLaunchBoostRampSec >= TuningRules.LaunchBoostRampHoldSec - 0.001f
-                                                 ? " segurando a 1ª inteira"
-                                                 : " com rampa de " + Num(build.tune.EffectiveLaunchBoostRampSec, 1) + " s")
-                                             : "")
-                                       : "") +
-                                   " para " + workshop.ReferenceTrack.displayName + "." +
-                                   (workshop.Limits.canEditClutch ? " Embreagem: " + clutchSetting + "." : "");
-                    List<BuildWarning> issues = workshop.AutoTuneIssues;
-                    if (issues.Count > 0)
-                        App.Toast(tuned + " " + issues[0].message,
-                            issues[0].severity == WarningSeverity.Critico ? UiTheme.Red : UiTheme.Yellow, 8f);
-                    else if (workshop.LaunchWithoutTwoStepIsBetter)
-                        App.Toast(tuned + " Mas este carro larga " + Num(workshop.LaunchWithoutTwoStepGainSec, 2) +
-                                  " s melhor SEM two-step (turbina vazia): na corrida desligue o two-step ([T] ou botão 2-STEP) e largue perto de " +
-                                  Mathf.RoundToInt(workshop.LaunchWithoutTwoStepRpm / 100f) * 100 + " rpm.", UiTheme.Yellow, 7f);
-                    else
-                        App.Toast(tuned, UiTheme.Green, 4f);
-                }
-                else
-                    App.Toast("Sem two-step: nesta pista, largue perto de " +
-                              Mathf.RoundToInt(workshop.RecommendedLaunchRpm() / 100f) * 100 + " rpm.", UiTheme.Yellow, 4f);
+                StartAutoTuneLaunch();
             }
 
             if (Ui.Button(new Rect(half + 10f, y, half, 48f), "VOLTAR AO ACERTO DE FÁBRICA", ButtonKind.Normal, true, 15))

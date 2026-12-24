@@ -841,11 +841,85 @@ namespace RachaBrasil.Game
         /// </summary>
         public static CarSideArt CreateCarSide(CarData car, bool slick, Color? paintColor = null)
         {
+            // As telas pedem o desenho do carro a cada quadro. Refazer a pintura toda vez (uns 50 mil
+            // pixels por carro) custava tempo e enchia a memória de lixo; o resultado fica guardado.
+            Color32 paint = ToColor32(paintColor ?? car.paintColor);
+            var artKey = new SideArtKey(car, slick, paint);
+            SideArtEntry entry;
+            if (SideArtCache.TryGetValue(artKey, out entry) && entry.Matches(car)) return entry.art;
+
+            CarSideArt made = DrawCarSideArt(car, slick, paint);
+            SideArtCache[artKey] = new SideArtEntry(car, made);
+            return made;
+        }
+
+        /// <summary>Quem pediu o desenho: o modelo, a cor e o tipo de pneu.</summary>
+        private struct SideArtKey : System.IEquatable<SideArtKey>
+        {
+            private readonly CarData car;
+            private readonly bool slick;
+            private readonly int paint;
+
+            public SideArtKey(CarData car, bool slick, Color32 paint)
+            {
+                this.car = car;
+                this.slick = slick;
+                this.paint = paint.r << 16 | paint.g << 8 | paint.b;
+            }
+
+            public bool Equals(SideArtKey other)
+            {
+                return ReferenceEquals(car, other.car) && slick == other.slick && paint == other.paint;
+            }
+
+            public override bool Equals(object other)
+            {
+                return other is SideArtKey && Equals((SideArtKey)other);
+            }
+
+            public override int GetHashCode()
+            {
+                return (car.GetHashCode() * 397 ^ paint) * 2 + (slick ? 1 : 0);
+            }
+        }
+
+        /// <summary>O desenho guardado e as medidas do carro que ele retrata (se mudarem, refaz).</summary>
+        private struct SideArtEntry
+        {
+            public readonly CarSideArt art;
+            private readonly float wheelbase;
+            private readonly float tireDiameter;
+            private readonly CarBodyStyle style;
+            private readonly Sprite sideSprite;
+            private readonly Sprite wheelSprite;
+
+            public SideArtEntry(CarData car, CarSideArt art)
+            {
+                this.art = art;
+                wheelbase = car.chassis.wheelbaseM;
+                tireDiameter = car.chassis.tireDiameterM;
+                style = car.bodyStyle;
+                sideSprite = car.sideSprite;
+                wheelSprite = car.wheelSprite;
+            }
+
+            public bool Matches(CarData car)
+            {
+                return art != null && art.body != null && art.wheel != null &&
+                       wheelbase == car.chassis.wheelbaseM && tireDiameter == car.chassis.tireDiameterM &&
+                       style == car.bodyStyle && ReferenceEquals(sideSprite, car.sideSprite) &&
+                       ReferenceEquals(wheelSprite, car.wheelSprite);
+            }
+        }
+
+        private static readonly Dictionary<SideArtKey, SideArtEntry> SideArtCache = new Dictionary<SideArtKey, SideArtEntry>();
+
+        private static CarSideArt DrawCarSideArt(CarData car, bool slick, Color32 paint)
+        {
             CarBlueprint blueprint = CarBlueprints.Find(car.id);
             CarBodyStyle style = car.bodyStyle;
             float wheelbase = car.chassis.wheelbaseM;
             float tireDiameter = car.chassis.tireDiameterM;
-            Color32 paint = ToColor32(paintColor ?? car.paintColor);
             float ppu = blueprint != null ? CarBlueprints.SidePpu : SidePpu;
             string look = blueprint != null ? "bp_" + blueprint.carId : style.ToString();
             string key = "side_" + look + "_" + paint.r + "_" + paint.g + "_" + paint.b + "_" +

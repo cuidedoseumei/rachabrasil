@@ -42,6 +42,8 @@ namespace RachaBrasil.Game
             public Func<float> progress;
             public Action onDone;
             public int shownFrames;
+            /// <summary>O trabalho roda em outro lugar: aqui só se pergunta, uma vez por quadro, se acabou.</summary>
+            public bool waiting;
         }
 
         private const float AutosaveDelaySec = 0.75f;
@@ -629,6 +631,25 @@ namespace RachaBrasil.Game
             busy = new BusyWork { title = title, step = step, status = status, progress = progress, onDone = onDone };
         }
 
+        /// <summary>
+        /// Tela de espera para um trabalho que roda em segundo plano: <paramref name="done"/> é consultado
+        /// uma vez por quadro e, quando responde true, <paramref name="onDone"/> roda. CANCELAR desiste
+        /// de esperar (onDone não roda).
+        /// </summary>
+        public void WaitBusy(string title, Func<bool> done, Func<string> status, Action onDone)
+        {
+            dialog = null;
+            busy = new BusyWork
+            {
+                title = title,
+                step = () => !done(),
+                status = status,
+                progress = () => Mathf.PingPong(Time.unscaledTime * 0.8f, 1f),
+                onDone = onDone,
+                waiting = true
+            };
+        }
+
         private void StepBusy()
         {
             BusyWork work = busy;
@@ -637,7 +658,7 @@ namespace RachaBrasil.Game
             float until = Time.realtimeSinceStartup + BusySliceSec;
             bool more;
             do more = work.step();
-            while (more && Time.realtimeSinceStartup < until);
+            while (more && !work.waiting && Time.realtimeSinceStartup < until);
             if (more || busy != work) return;
             busy = null;
             if (work.onDone != null) work.onDone();
