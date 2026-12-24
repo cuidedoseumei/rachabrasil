@@ -23,7 +23,7 @@ Se você tentar antes da hora, a oficina avisa: "Carro carburado: monte antes a 
 
 ## A conversão
 
-A **Conversão para Injeção** custa R$ 3.800 e fica no grupo **Coletor e borboleta**. Sozinha, ela não deixa o carro mais rápido: no Golzera foram 0,03 s. O que ela faz é **abrir a porta** para bicos, injeção programável e, com eles, para o turbo forte.
+A **Conversão para Injeção** custa R$ 3.800 e fica no grupo **Coletor e borboleta**. Sozinha, ela não deixa o carro mais rápido: no Golzera foi 0,01 s. O que ela faz é **abrir a porta** para bicos, injeção programável e, com eles, para o turbo forte.
 
 Ela ocupa o lugar do coletor. Depois dela, se quiser mais fluxo, escolha uma das admissões de injeção, como o coletor de alta. Para voltar ao carburador, tire antes os bicos e a injeção programável.
 

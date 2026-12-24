@@ -2,7 +2,7 @@
 titulo: Caninana Turbo
 secao: carros
 ordem: 113
-resumo: 2022, tração integral, 400 cv, R$ 480.000. 201 m em 8,02 s.
+resumo: 2022, tração integral, 400 cv, R$ 480.000. 201 m em 8,28 s.
 ---
 
 # Caninana Turbo
@@ -35,7 +35,7 @@ resumo: 2022, tração integral, 400 cv, R$ 480.000. 201 m em 8,02 s.
 
 **Caninana Turbo** é um carro de 2022, da turma dos anos 2000 em diante, com motor Cinco-em-linha 2.5 Turbo e tração integral. Na carreira ele aparece na loja no [nível 5, Elite](../carreira/niveis.md), por R$ 480.000. Cada peça custa 3,0× o preço de tabela.
 
-Original, ele faz os 201 m em **8,02 s** a 145 km/h e os 402 m em **12,41 s** a 183 km/h. É o 3º mais rápido dos 61 carros originais e o 1º entre os 3 do seu nível. São 3,9 kg para cada cavalo. O turbo já vem de fábrica: dá para subir até 0,6 bar acima da pressão original sem trocar a turbina, se o motor aguentar.
+Original, ele faz os 201 m em **8,28 s** a 145 km/h e os 402 m em **12,67 s** a 183 km/h. É o 3º mais rápido dos 61 carros originais e o 1º entre os 3 do seu nível. São 3,9 kg para cada cavalo. O turbo já vem de fábrica: dá para subir até 0,6 bar acima da pressão original sem trocar a turbina, se o motor aguentar.
 
 ## O que comprar primeiro
 
@@ -45,7 +45,7 @@ Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tc
 |---|---|---|
 | Comando 260° | R$ 3.600 | 0,11 s |
 | Escape Aberto | R$ 1.800 | 0,05 s |
-| Módulo de Corte + Controlador de Pressão | R$ 5.400 | 0,12 s |
+| Módulo de Corte + Controlador de Pressão | R$ 5.400 | 0,11 s |
 | Intercooler Ar-Ar Frontal | R$ 5.400 | 0,09 s |
 
 > **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
@@ -58,18 +58,18 @@ São as preparações prontas da Corrida Rápida, já com o acerto automático, 
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 397 cv | 1,73 s | 7,73 s a 146 km/h | 12,11 s a 184 km/h |
-| Mexido | 437 cv | 1,58 s | 7,40 s a 149 km/h | 11,68 s a 188 km/h |
-| Aspirado forte | 551 cv | 1,44 s | 6,72 s a 165 km/h | 10,61 s a 206 km/h |
-| Turbo de rua | 496 cv | 1,49 s | 7,04 s a 157 km/h | 11,09 s a 196 km/h |
-| Turbo forte | 739 cv | 1,40 s | 6,32 s a 177 km/h | 10,03 s a 207 km/h |
-| Turbo de pista | 975 cv | 1,28 s | 5,82 s a 193 km/h | 9,12 s a 244 km/h |
-| Bólido | 1.209 cv | 1,14 s | 5,31 s a 210 km/h | 8,35 s a 262 km/h |
+| Original | 397 cv | 1,97 s | 7,96 s a 146 km/h | 12,34 s a 184 km/h |
+| Mexido | 437 cv | 1,80 s | 7,62 s a 149 km/h | 11,89 s a 188 km/h |
+| Aspirado forte | 551 cv | 1,65 s | 6,94 s a 165 km/h | 10,82 s a 206 km/h |
+| Turbo de rua | 496 cv | 1,69 s | 7,24 s a 157 km/h | 11,30 s a 196 km/h |
+| Turbo forte | 739 cv | 1,60 s | 6,52 s a 177 km/h | 10,22 s a 207 km/h |
+| Turbo de pista | 975 cv | 1,46 s | 6,00 s a 193 km/h | 9,29 s a 244 km/h |
+| Bólido | 1.209 cv | 1,30 s | 5,46 s a 210 km/h | 8,50 s a 262 km/h |
 
-Só a preparação **Mexido** já tira 0,33 s dos 201 m.
+Só a preparação **Mexido** já tira 0,35 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Boitatá Biturbo](boitata_biturbo.md) (7,69 s), [Lobo-Guará Turbo](lobo_guara_turbo.md) (8,45 s), [Perua Braba](perua_braba.md) (8,51 s).
+Com a mesma tração e tempo próximo: [Boitatá Biturbo](boitata_biturbo.md) (7,96 s), [Lobo-Guará Turbo](lobo_guara_turbo.md) (8,78 s), [Perua Braba](perua_braba.md) (8,81 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

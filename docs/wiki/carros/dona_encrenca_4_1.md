@@ -2,7 +2,7 @@
 titulo: Dona Encrenca 4.1
 secao: carros
 ordem: 143
-resumo: 1978, tração traseira, 153 cv, R$ 50.000. 201 m em 11,69 s.
+resumo: 1978, tração traseira, 153 cv, R$ 50.000. 201 m em 12,07 s.
 ---
 
 # Dona Encrenca 4.1
@@ -34,7 +34,7 @@ resumo: 1978, tração traseira, 153 cv, R$ 50.000. 201 m em 11,69 s.
 
 **Dona Encrenca 4.1** é um carro de 1978, da turma dos clássicos, com motor Seis-em-linha 250-S e tração traseira. Na carreira ele aparece na loja no [nível 3, Regional](../carreira/niveis.md), por R$ 50.000. Cada peça custa 1,3× o preço de tabela.
 
-Original, ele faz os 201 m em **11,69 s** a 107 km/h e os 402 m em **17,51 s** a 139 km/h. É o 36º mais rápido dos 61 carros originais e o 11º entre os 12 do seu nível. São 8,1 kg para cada cavalo.
+Original, ele faz os 201 m em **12,07 s** a 107 km/h e os 402 m em **17,89 s** a 139 km/h. É o 35º mais rápido dos 61 carros originais e o 11º entre os 12 do seu nível. São 8,1 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
@@ -44,10 +44,10 @@ Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tc
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Bateria Realocada e Lastro de 50 kg | R$ 1.300 | 1,15 s |
-| Esportivo de Rua | R$ 2.340 | 1,59 s |
-| Comando 296° | R$ 4.940 | 1,23 s |
-| Diferencial Autoblocante + Semieixos Reforçados | R$ 6.240 | 0,77 s |
+| Bateria Realocada e Lastro de 50 kg | R$ 1.300 | 1,17 s |
+| Esportivo de Rua | R$ 2.340 | 1,64 s |
+| Comando 296° | R$ 4.940 | 1,24 s |
+| Diferencial Autoblocante + Semieixos Reforçados | R$ 6.240 | 0,78 s |
 
 > **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
@@ -59,18 +59,18 @@ São as preparações prontas da Corrida Rápida, já com o acerto automático, 
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 151 cv | 2,98 s | 11,69 s a 107 km/h | 17,51 s a 139 km/h |
-| Mexido | 169 cv | 2,19 s | 9,86 s a 114 km/h | 15,42 s a 145 km/h |
-| Aspirado forte | 278 cv | 1,88 s | 8,27 s a 136 km/h | 12,94 s a 172 km/h |
-| Turbo de rua | 292 cv | 1,74 s | 7,97 s a 141 km/h | 12,54 s a 174 km/h |
-| Turbo forte | 480 cv | 1,69 s | 7,10 s a 165 km/h | 10,99 s a 203 km/h |
-| Turbo de pista | 711 cv | 1,41 s | 6,18 s a 188 km/h | 9,63 s a 234 km/h |
-| Bólido | 1.024 cv | 1,15 s | 5,18 s a 216 km/h | 8,15 s a 268 km/h |
+| Original | 151 cv | 3,36 s | 12,07 s a 107 km/h | 17,89 s a 139 km/h |
+| Mexido | 169 cv | 2,51 s | 10,18 s a 114 km/h | 15,74 s a 145 km/h |
+| Aspirado forte | 278 cv | 2,15 s | 8,54 s a 136 km/h | 13,21 s a 172 km/h |
+| Turbo de rua | 292 cv | 1,99 s | 8,23 s a 141 km/h | 12,79 s a 174 km/h |
+| Turbo forte | 480 cv | 1,93 s | 7,34 s a 165 km/h | 11,24 s a 203 km/h |
+| Turbo de pista | 711 cv | 1,61 s | 6,37 s a 188 km/h | 9,82 s a 234 km/h |
+| Bólido | 1.024 cv | 1,32 s | 5,35 s a 216 km/h | 8,32 s a 268 km/h |
 
-Só a preparação **Mexido** já tira 1,83 s dos 201 m.
+Só a preparação **Mexido** já tira 1,89 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Excelência V8](excelencia_v8.md) (11,72 s), [Suçuarana 4.1](sucuarana_4_1.md) (11,53 s), [Jaguatirica 1600](jaguatirica_1600.md) (11,86 s).
+Com a mesma tração e tempo próximo: [Excelência V8](excelencia_v8.md) (12,15 s), [Jaguatirica 1600](jaguatirica_1600.md) (12,20 s), [Suçuarana 4.1](sucuarana_4_1.md) (11,90 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

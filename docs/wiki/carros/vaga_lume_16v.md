@@ -2,7 +2,7 @@
 titulo: Vaga-Lume 16V
 secao: carros
 ordem: 158
-resumo: 1997, tração dianteira, 106 cv, R$ 13.000. 201 m em 11,70 s.
+resumo: 1997, tração dianteira, 106 cv, R$ 13.000. 201 m em 12,13 s.
 ---
 
 # Vaga-Lume 16V
@@ -34,7 +34,7 @@ resumo: 1997, tração dianteira, 106 cv, R$ 13.000. 201 m em 11,70 s.
 
 **Vaga-Lume 16V** é um carro de 1997, da turma dos anos 80 e 90, com motor Torque 1.6 16V e tração dianteira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 13.000. Você começa com R$ 14.000: comprando este, sobram R$ 1.000 para peças e inscrições.
 
-Original, ele faz os 201 m em **11,70 s** a 106 km/h e os 402 m em **17,73 s** a 132 km/h. É o 38º mais rápido dos 61 carros originais e o 7º entre os 28 do seu nível. São 9,1 kg para cada cavalo.
+Original, ele faz os 201 m em **12,13 s** a 106 km/h e os 402 m em **18,16 s** a 132 km/h. É o 38º mais rápido dos 61 carros originais e o 7º entre os 28 do seu nível. São 9,1 kg para cada cavalo.
 
 ## O que comprar primeiro
 
@@ -42,10 +42,10 @@ Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tc
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Esportivo de Rua | R$ 1.800 | 0,76 s |
-| Bateria Realocada e Lastro de 100 kg | R$ 1.300 | 0,43 s |
-| Molas Esportivas Rebaixadas | R$ 1.800 | 0,20 s |
-| Comando 296° | R$ 3.800 | 0,42 s |
+| Esportivo de Rua | R$ 1.800 | 0,85 s |
+| Bateria Realocada e Lastro de 100 kg | R$ 1.300 | 0,49 s |
+| Comando 296° | R$ 3.800 | 0,47 s |
+| Molas Esportivas Rebaixadas | R$ 1.800 | 0,22 s |
 
 > **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
@@ -57,18 +57,18 @@ São as preparações prontas da Corrida Rápida, já com o acerto automático, 
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 105 cv | 3,00 s | 11,70 s a 106 km/h | 17,73 s a 132 km/h |
-| Mexido | 116 cv | 2,18 s | 10,33 s a 110 km/h | 16,21 s a 135 km/h |
-| Aspirado forte | 163 cv | 2,15 s | 9,37 s a 124 km/h | 14,56 s a 153 km/h |
-| Turbo de rua | 205 cv | 1,96 s | 8,68 s a 132 km/h | 13,48 s a 165 km/h |
-| Turbo forte | 321 cv | 1,91 s | 7,86 s a 151 km/h | 12,03 s a 193 km/h |
-| Turbo de pista | 523 cv | 1,76 s | 7,04 s a 176 km/h | 10,63 s a 222 km/h |
-| Bólido | 630 cv | 1,61 s | 6,12 s a 197 km/h | 9,40 s a 243 km/h |
+| Original | 105 cv | 3,43 s | 12,13 s a 106 km/h | 18,16 s a 132 km/h |
+| Mexido | 116 cv | 2,48 s | 10,64 s a 110 km/h | 16,51 s a 135 km/h |
+| Aspirado forte | 163 cv | 2,45 s | 9,67 s a 124 km/h | 14,85 s a 153 km/h |
+| Turbo de rua | 205 cv | 2,24 s | 8,97 s a 132 km/h | 13,76 s a 165 km/h |
+| Turbo forte | 321 cv | 2,19 s | 8,14 s a 151 km/h | 12,31 s a 193 km/h |
+| Turbo de pista | 523 cv | 2,00 s | 7,29 s a 176 km/h | 10,87 s a 222 km/h |
+| Bólido | 630 cv | 1,87 s | 6,38 s a 197 km/h | 9,66 s a 243 km/h |
 
-Só a preparação **Mexido** já tira 1,37 s dos 201 m.
+Só a preparação **Mexido** já tira 1,49 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Monjão Luxo](monjao_luxo.md) (11,70 s), [Ventania 2.0](ventania_2_0.md) (11,68 s), [Golzera Quadrado 1.8](golzera_quadrado_1_8.md) (11,75 s).
+Com a mesma tração e tempo próximo: [Cortezão 1.6](cortezao_1_6.md) (12,14 s), [Golzera Quadrado 1.8](golzera_quadrado_1_8.md) (12,15 s), [Monjão Luxo](monjao_luxo.md) (12,08 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

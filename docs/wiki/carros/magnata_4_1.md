@@ -2,7 +2,7 @@
 titulo: Magnata 4.1
 secao: carros
 ordem: 124
-resumo: 1995, tração traseira, 168 cv, R$ 35.000. 201 m em 10,93 s.
+resumo: 1995, tração traseira, 168 cv, R$ 35.000. 201 m em 11,30 s.
 ---
 
 # Magnata 4.1
@@ -34,7 +34,7 @@ resumo: 1995, tração traseira, 168 cv, R$ 35.000. 201 m em 10,93 s.
 
 **Magnata 4.1** é um carro de 1995, da turma dos anos 80 e 90, com motor Seis-em-linha 4.1 Injeção e tração traseira. Na carreira ele aparece na loja no [nível 3, Regional](../carreira/niveis.md), por R$ 35.000. Cada peça custa 1,3× o preço de tabela.
 
-Original, ele faz os 201 m em **10,93 s** a 108 km/h e os 402 m em **16,73 s** a 139 km/h. É o 16º mais rápido dos 61 carros originais e o 7º entre os 12 do seu nível. São 8,6 kg para cada cavalo.
+Original, ele faz os 201 m em **11,30 s** a 108 km/h e os 402 m em **17,10 s** a 139 km/h. É o 16º mais rápido dos 61 carros originais e o 7º entre os 12 do seu nível. São 8,6 kg para cada cavalo.
 
 ## O que comprar primeiro
 
@@ -42,10 +42,10 @@ Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tc
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Bateria Realocada para o Eixo de Tração | R$ 650 | 0,33 s |
-| Esportivo de Rua | R$ 2.340 | 0,72 s |
-| Comando 272° | R$ 2.340 | 0,50 s |
-| Barras de Tração | R$ 1.560 | 0,33 s |
+| Bateria Realocada para o Eixo de Tração | R$ 650 | 0,36 s |
+| Esportivo de Rua | R$ 2.340 | 0,78 s |
+| Barras de Tração | R$ 1.560 | 0,36 s |
+| Comando 272° | R$ 2.340 | 0,52 s |
 
 > **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
@@ -57,18 +57,18 @@ São as preparações prontas da Corrida Rápida, já com o acerto automático, 
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 166 cv | 2,65 s | 10,93 s a 108 km/h | 16,73 s a 139 km/h |
-| Mexido | 185 cv | 2,09 s | 9,99 s a 111 km/h | 15,64 s a 143 km/h |
-| Aspirado forte | 313 cv | 1,80 s | 8,37 s a 133 km/h | 13,14 s a 170 km/h |
-| Turbo de rua | 323 cv | 1,75 s | 8,19 s a 140 km/h | 12,82 s a 174 km/h |
-| Turbo forte | 565 cv | 1,67 s | 7,17 s a 166 km/h | 11,04 s a 208 km/h |
-| Turbo de pista | 955 cv | 1,39 s | 6,04 s a 198 km/h | 9,31 s a 248 km/h |
-| Bólido | 1.052 cv | 1,17 s | 5,39 s a 207 km/h | 8,47 s a 260 km/h |
+| Original | 166 cv | 3,02 s | 11,30 s a 108 km/h | 17,10 s a 139 km/h |
+| Mexido | 185 cv | 2,40 s | 10,29 s a 111 km/h | 15,95 s a 143 km/h |
+| Aspirado forte | 313 cv | 2,05 s | 8,63 s a 133 km/h | 13,39 s a 170 km/h |
+| Turbo de rua | 323 cv | 2,01 s | 8,45 s a 140 km/h | 13,08 s a 174 km/h |
+| Turbo forte | 565 cv | 1,93 s | 7,43 s a 166 km/h | 11,30 s a 208 km/h |
+| Turbo de pista | 955 cv | 1,58 s | 6,23 s a 198 km/h | 9,50 s a 248 km/h |
+| Bólido | 1.052 cv | 1,33 s | 5,56 s a 207 km/h | 8,64 s a 260 km/h |
 
-Só a preparação **Mexido** já tira 0,94 s dos 201 m.
+Só a preparação **Mexido** já tira 1,01 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Malvadão V8](malvadao_v8.md) (11,17 s), [Opalão Luxo 4.1](opalao_luxo_4_1.md) (11,30 s), [Coronel V8](coronel_v8.md) (11,34 s).
+Com a mesma tração e tempo próximo: [Malvadão V8](malvadao_v8.md) (11,60 s), [Opalão Luxo 4.1](opalao_luxo_4_1.md) (11,71 s), [Coronel V8](coronel_v8.md) (11,75 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

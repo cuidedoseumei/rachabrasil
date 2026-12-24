@@ -18,7 +18,7 @@ O jogo tem duas metades que dependem uma da outra:
 
 Na [carreira](../carreira/niveis.md) você começa com R$ 14.000 e um carro simples. São 6 níveis, do Estreante à Lenda, com 8 etapas cada. As primeiras são rachas de rua, sem inscrição. Depois vêm as pistas oficiais, com pinheirinho, categoria e prêmio maior.
 
-Para dar uma ideia do caminho, o Chevettão Tubarão original faz os 201 m em 12,81 s. O mesmo carro, preparado até o fim, faz em 6,72 s.
+Para dar uma ideia do caminho, o Chevettão Tubarão original faz os 201 m em 13,20 s. O mesmo carro, preparado até o fim, faz em 6,89 s.
 
 ## O que tem no jogo
 

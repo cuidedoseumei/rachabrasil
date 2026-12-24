@@ -2,7 +2,7 @@
 titulo: Barão Biturbo
 secao: carros
 ordem: 114
-resumo: 2023, tração integral, 650 cv, R$ 1.600.000. 201 m em 7,17 s.
+resumo: 2023, tração integral, 650 cv, R$ 1.600.000. 201 m em 7,43 s.
 ---
 
 # Barão Biturbo
@@ -35,7 +35,7 @@ resumo: 2023, tração integral, 650 cv, R$ 1.600.000. 201 m em 7,17 s.
 
 **Barão Biturbo** é um carro de 2023, da turma dos anos 2000 em diante, com motor Boxer 3.7 Biturbo e tração integral. Na carreira ele aparece na loja no [nível 6, Lenda](../carreira/niveis.md), por R$ 1.600.000. Cada peça custa 4,0× o preço de tabela.
 
-Original, ele faz os 201 m em **7,17 s** a 171 km/h e os 402 m em **10,90 s** a 214 km/h. É o 1º mais rápido dos 61 carros originais e o 1º entre os 2 do seu nível. São 2,5 kg para cada cavalo. O turbo já vem de fábrica: dá para subir até 0,6 bar acima da pressão original sem trocar a turbina, se o motor aguentar.
+Original, ele faz os 201 m em **7,43 s** a 171 km/h e os 402 m em **11,16 s** a 214 km/h. É o 1º mais rápido dos 61 carros originais e o 1º entre os 2 do seu nível. São 2,5 kg para cada cavalo. O turbo já vem de fábrica: dá para subir até 0,6 bar acima da pressão original sem trocar a turbina, se o motor aguentar.
 
 ## O que comprar primeiro
 
@@ -44,9 +44,9 @@ Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tc
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
 | Filtro Esportivo e Duto Frio | R$ 1.600 | 0,03 s |
-| Intercooler Ar-Ar Frontal | R$ 7.200 | 0,13 s |
+| Intercooler Ar-Ar Frontal | R$ 7.200 | 0,14 s |
 | Alívio Estágio 1 (Interior) | R$ 6.000 | 0,11 s |
-| Escapamento 2,5" | R$ 3.600 | 0,06 s |
+| Escapamento 2,5" | R$ 3.600 | 0,07 s |
 
 > **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
@@ -58,18 +58,18 @@ São as preparações prontas da Corrida Rápida, já com o acerto automático, 
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 644 cv | 1,67 s | 6,82 s a 172 km/h | 10,54 s a 215 km/h |
-| Mexido | 706 cv | 1,50 s | 6,54 s a 175 km/h | 10,17 s a 219 km/h |
-| Aspirado forte | 897 cv | 1,37 s | 5,99 s a 191 km/h | 9,32 s a 239 km/h |
-| Turbo de rua | 801 cv | 1,37 s | 6,12 s a 186 km/h | 9,57 s a 231 km/h |
-| Turbo forte | 1.136 cv | 1,33 s | 5,65 s a 205 km/h | 8,75 s a 257 km/h |
-| Turbo de pista | 1.301 cv | 1,21 s | 5,28 s a 217 km/h | 8,24 s a 270 km/h |
-| Bólido | 1.661 cv | 1,06 s | 4,80 s a 235 km/h | 7,53 s a 292 km/h |
+| Original | 644 cv | 1,91 s | 7,06 s a 172 km/h | 10,77 s a 215 km/h |
+| Mexido | 706 cv | 1,70 s | 6,73 s a 175 km/h | 10,37 s a 219 km/h |
+| Aspirado forte | 897 cv | 1,57 s | 6,18 s a 191 km/h | 9,51 s a 239 km/h |
+| Turbo de rua | 801 cv | 1,57 s | 6,31 s a 186 km/h | 9,76 s a 231 km/h |
+| Turbo forte | 1.136 cv | 1,53 s | 5,84 s a 205 km/h | 8,94 s a 257 km/h |
+| Turbo de pista | 1.301 cv | 1,37 s | 5,45 s a 217 km/h | 8,40 s a 270 km/h |
+| Bólido | 1.661 cv | 1,21 s | 4,96 s a 235 km/h | 7,69 s a 292 km/h |
 
-Só a preparação **Mexido** já tira 0,29 s dos 201 m.
+Só a preparação **Mexido** já tira 0,32 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Boitatá Biturbo](boitata_biturbo.md) (7,69 s), [Caninana Turbo](caninana_turbo.md) (8,02 s), [Lobo-Guará Turbo](lobo_guara_turbo.md) (8,45 s).
+Com a mesma tração e tempo próximo: [Boitatá Biturbo](boitata_biturbo.md) (7,96 s), [Caninana Turbo](caninana_turbo.md) (8,28 s), [Lobo-Guará Turbo](lobo_guara_turbo.md) (8,78 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

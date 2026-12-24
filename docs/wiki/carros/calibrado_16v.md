@@ -2,7 +2,7 @@
 titulo: Calibrado 16V
 secao: carros
 ordem: 121
-resumo: 1994, tração dianteira, 150 cv, R$ 40.000. 201 m em 10,57 s.
+resumo: 1994, tração dianteira, 150 cv, R$ 40.000. 201 m em 10,92 s.
 ---
 
 # Calibrado 16V
@@ -34,7 +34,7 @@ resumo: 1994, tração dianteira, 150 cv, R$ 40.000. 201 m em 10,57 s.
 
 **Calibrado 16V** é um carro de 1994, da turma dos anos 80 e 90, com motor Família Dois 2.0 16V e tração dianteira. Na carreira ele aparece na loja no [nível 3, Regional](../carreira/niveis.md), por R$ 40.000. Cada peça custa 1,3× o preço de tabela.
 
-Original, ele faz os 201 m em **10,57 s** a 111 km/h e os 402 m em **16,23 s** a 143 km/h. É o 11º mais rápido dos 61 carros originais e o 5º entre os 12 do seu nível. São 8,1 kg para cada cavalo.
+Original, ele faz os 201 m em **10,92 s** a 111 km/h e os 402 m em **16,58 s** a 143 km/h. É o 11º mais rápido dos 61 carros originais e o 5º entre os 12 do seu nível. São 8,1 kg para cada cavalo.
 
 ## O que comprar primeiro
 
@@ -57,18 +57,18 @@ São as preparações prontas da Corrida Rápida, já com o acerto automático, 
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 148 cv | 2,57 s | 10,57 s a 111 km/h | 16,23 s a 143 km/h |
-| Mexido | 163 cv | 2,17 s | 9,93 s a 113 km/h | 15,48 s a 144 km/h |
-| Aspirado forte | 224 cv | 1,94 s | 8,80 s a 128 km/h | 13,72 s a 164 km/h |
-| Turbo de rua | 291 cv | 1,88 s | 8,17 s a 143 km/h | 12,69 s a 178 km/h |
-| Turbo forte | 500 cv | 1,88 s | 7,48 s a 167 km/h | 11,31 s a 210 km/h |
-| Turbo de pista | 683 cv | 1,71 s | 6,77 s a 183 km/h | 10,22 s a 235 km/h |
-| Bólido | 871 cv | 1,37 s | 5,66 s a 207 km/h | 8,75 s a 258 km/h |
+| Original | 148 cv | 2,92 s | 10,92 s a 111 km/h | 16,58 s a 143 km/h |
+| Mexido | 163 cv | 2,49 s | 10,25 s a 113 km/h | 15,80 s a 144 km/h |
+| Aspirado forte | 224 cv | 2,23 s | 9,08 s a 128 km/h | 14,00 s a 164 km/h |
+| Turbo de rua | 291 cv | 2,15 s | 8,45 s a 143 km/h | 12,97 s a 178 km/h |
+| Turbo forte | 500 cv | 2,15 s | 7,75 s a 167 km/h | 11,59 s a 210 km/h |
+| Turbo de pista | 683 cv | 1,95 s | 7,00 s a 183 km/h | 10,46 s a 235 km/h |
+| Bólido | 871 cv | 1,57 s | 5,86 s a 207 km/h | 8,95 s a 258 km/h |
 
-Só a preparação **Mexido** já tira 0,64 s dos 201 m.
+Só a preparação **Mexido** já tira 0,67 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Marimbondo 1.6](marimbondo_1_6.md) (10,61 s), [Vetorzão 16V](vetorzao_16v.md) (10,61 s), [Pimenta Turbo](pimenta_turbo.md) (10,46 s).
+Com a mesma tração e tempo próximo: [Vetorzão 16V](vetorzao_16v.md) (10,97 s), [Marimbondo 1.6](marimbondo_1_6.md) (10,97 s), [Pimenta Turbo](pimenta_turbo.md) (10,84 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).
