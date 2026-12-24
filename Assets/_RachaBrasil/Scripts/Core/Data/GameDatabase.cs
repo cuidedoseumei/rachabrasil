@@ -318,21 +318,33 @@ namespace RachaBrasil.Data
         /// <summary>Reconstrói os índices por ID (chame após alterar as listas em runtime).</summary>
         public void RebuildIndex()
         {
-            carsById = new Dictionary<string, CarData>();
-            partsById = new Dictionary<string, PartData>();
-            tracksById = new Dictionary<string, TrackData>();
-            availableCars = new List<CarData>();
+            // Monta tudo à parte e só então troca: quem estiver consultando (as contas em segundo plano
+            // consultam) nunca vê um índice pela metade. carsById é o último porque é por ele que
+            // EnsureIndex sabe que o índice existe.
+            var newCars = new Dictionary<string, CarData>();
+            var newParts = new Dictionary<string, PartData>();
+            var newTracks = new Dictionary<string, TrackData>();
+            var newAvailable = new List<CarData>();
 
             for (int i = 0; i < cars.Count; i++)
             {
                 if (cars[i] == null) continue;
-                carsById[cars[i].id] = cars[i];
-                if (IsAvailable(cars[i])) availableCars.Add(cars[i]);
+                newCars[cars[i].id] = cars[i];
+                if (IsAvailable(cars[i])) newAvailable.Add(cars[i]);
             }
             for (int i = 0; i < parts.Count; i++)
-                if (parts[i] != null) partsById[parts[i].id] = parts[i];
+                if (parts[i] != null) newParts[parts[i].id] = parts[i];
             for (int i = 0; i < tracks.Count; i++)
-                if (tracks[i] != null) tracksById[tracks[i].id] = tracks[i];
+                if (tracks[i] != null) newTracks[tracks[i].id] = tracks[i];
+
+            lock (madeSync)
+            {
+                partsById = newParts;
+                tracksById = newTracks;
+                availableCars = newAvailable;
+                System.Threading.Thread.MemoryBarrier();
+                carsById = newCars;
+            }
         }
 
         private void EnsureIndex()
