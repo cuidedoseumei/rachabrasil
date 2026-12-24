@@ -15,7 +15,7 @@ resumo: Rua e aeroporto: como andar onde o asfalto não ajuda.
 |---|---|---|
 | Aderência | 1,00 | 0,62 |
 | Irregularidade | 4% | 45% |
-| Queimar a largada | Desclassifica | Não desclassifica |
+| Queimar a largada | Desclassifica | Desclassifica |
 | Categorias e vistoria | Sim | Não |
 | Inscrição | Paga | De graça |
 

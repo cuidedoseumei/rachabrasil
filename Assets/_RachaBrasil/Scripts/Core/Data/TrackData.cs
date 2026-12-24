@@ -62,7 +62,7 @@ namespace RachaBrasil.Data
         [Tooltip("Exige que o carro se enquadre em uma categoria oficial (DA, TA, DTC, TTC, DTB, TTB, DTA, TTA).")]
         public bool enforcesCategories = true;
 
-        [Tooltip("Queimar a largada (luz vermelha) desclassifica. Em No Prep vale o acordo da puxada.")]
+        [Tooltip("Queimar a largada (sair antes do verde ou da lanterna) desclassifica. Vale em todas as pistas do jogo.")]
         public bool redLightDisqualifies = true;
 
         [Tooltip("Velocidade final (km/h) a partir da qual o paraquedas é obrigatório.")]

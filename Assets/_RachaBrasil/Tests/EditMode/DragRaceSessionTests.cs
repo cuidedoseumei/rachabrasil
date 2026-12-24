@@ -313,24 +313,43 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
-        public void NoPrep_JumpingTheLight_DoesNotDisqualify_AndTheRivalLeavesToo()
+        public void NoPrep_JumpingTheLantern_Disqualifies_EvenIfFaster()
         {
-            var session = new DragRaceSession(Setup("reta_011", RaceDistance.M201,
-                TestGarage.GolzeraTurbo(1.4f, true), TestGarage.Build("voyageira_gl"), 0.5f));
-            Assert.AreEqual(TreeMode.Lanterna, session.Tree.Mode);
-            Assert.IsFalse(session.RedLightDisqualifies);
+            foreach (string trackId in new[] { "reta_011", "aeroporto_abandonado" })
+            {
+                // Jogador com carro muito mais forte, mas sai antes de a lanterna acender.
+                var session = new DragRaceSession(Setup(trackId, RaceDistance.M201,
+                    TestGarage.GolzeraTurbo(1.4f, true), TestGarage.Build("voyageira_gl"), 0.5f));
+                Assert.AreEqual(TreeMode.Lanterna, session.Tree.Mode);
+                var events = new List<RaceEvent>();
+                session.EventRaised += events.Add;
 
-            RaceResult result = Drive(session, new TestDriver { reaction = -0.5f });
+                RaceResult result = Drive(session, new TestDriver { reaction = -0.5f });
 
-            Assert.IsFalse(result.Player.redLight);
-            Assert.AreEqual(LaneFoul.None, result.Player.foul);
-            Assert.Less(result.Player.reactionTime, 0f);
-            Assert.IsTrue(result.playerWon, result.headline);
+                Assert.IsTrue(result.Player.redLight, trackId);
+                Assert.AreEqual(LaneFoul.Queimou, result.Player.foul);
+                Assert.IsTrue(events.Exists(e => e.type == RaceEventType.RedLight && e.lane == 0), "A tela avisa que queimou");
+                Assert.IsTrue(result.Player.finished);
+                Assert.Less(result.Player.totalTime, result.Opponent.totalTime, "Chegou na frente e mesmo assim perde");
+                Assert.IsFalse(result.playerWon, result.headline);
+                Assert.AreEqual(1, result.winnerLane);
+                StringAssert.Contains("queimou", result.headline);
 
-            // O adversário não espera a lanterna: sai assim que vê o outro sair.
-            float rivalDelay = session.Lanes[1].launchClock - session.Lanes[0].launchClock;
-            Assert.That(rivalDelay, Is.InRange(0.01f, 0.45f));
-            Assert.Less(result.Opponent.reactionTime, 0f);
+                // O adversário espera a lanterna, como no pinheirinho.
+                Assert.GreaterOrEqual(result.Opponent.reactionTime, 0f);
+            }
+        }
+
+        [Test]
+        public void NoPrep_JumpingTheLantern_Solo_InvalidatesTheRun()
+        {
+            var session = new DragRaceSession(Setup("aeroporto_abandonado", RaceDistance.M804,
+                TestGarage.Build("kadettao_gsi"), null));
+            RaceResult result = Drive(session, new TestDriver { reaction = -0.3f });
+
+            Assert.AreEqual(LaneFoul.Queimou, result.Player.foul, "Na Meia Milha a passada queimada fica sem marca");
+            Assert.AreEqual(-1, result.winnerLane);
+            StringAssert.StartsWith("Puxada invalidada", result.headline);
         }
 
         [Test]
@@ -344,7 +363,8 @@ namespace RachaBrasil.Tests
                 var street = new DragRaceSession(Setup("reta_011", RaceDistance.M201,
                     TestGarage.Build("voyageira_gl"), TestGarage.Build("kadettao_gsi"), 1f, seed));
                 RaceResult result = Drive(street, new TestDriver());
-                fastestFlashlight = System.Math.Min(fastestFlashlight, result.Opponent.reactionTime);
+                if (!result.Opponent.redLight)
+                    fastestFlashlight = System.Math.Min(fastestFlashlight, result.Opponent.reactionTime);
 
                 var official = new DragRaceSession(Setup("velopark", RaceDistance.M201,
                     TestGarage.Build("voyageira_gl"), TestGarage.Build("kadettao_gsi"), 1f, seed));

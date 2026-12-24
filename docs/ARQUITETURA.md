@@ -338,10 +338,10 @@ e as regras de categoria dependem deles.
 | Autódromo da Garoa (Capital - SP) | 0,90 | 0,12 | 760 m | 201 e 402 | obrigatória | desclassifica |
 | Pista do Canavial (Interior - SP) | 0,84 | 0,15 | 540 m | 201 e 402 | obrigatória | desclassifica |
 | Autódromo Pé-Vermelho (Norte do Paraná - PR) | 0,82 | 0,16 | 580 m | 201 e 402 | obrigatória | desclassifica |
-| Reta 011 (Zona Leste - SP) | 0,62 | 0,45 | 760 m | 201 | livre | vale o acordo |
-| Aeroporto Abandonado (Interior - GO) | 0,66 | 0,35 | 800 m | 201 e 402 | livre | vale o acordo |
+| Reta 011 (Zona Leste - SP) | 0,62 | 0,45 | 760 m | 201 | livre | desclassifica |
+| Aeroporto Abandonado (Interior - GO) | 0,66 | 0,35 | 800 m | 201 e 402 | livre | desclassifica |
 
-Nas pistas No Prep a categoria é livre e queimar a largada não desclassifica: "vale o acordo da puxada".
+Nas pistas No Prep a categoria é livre, mas queimar a largada desclassifica como nas oficiais.
 A Reta 011 só tem 201 m e área de escape curta. A altitude do Gralha Azul tira cerca de 9% de um motor
 aspirado e só 3% de um turbo. Paraquedas obrigatório acima de 240 km/h em todas.
 
@@ -937,21 +937,21 @@ Detalhes que valem a pena saber:
   3,5 s depois de os dois alinharem.
 - **Reação.** Tempo do verde até o jogador soltar. Negativo = saiu antes do verde.
 - **Adversário.** Usa o mesmo motor de física com um `DriverProfile` (habilidade de 0 a 1): reação,
-  giro de largada e ponto de troca (depois da largada o acelerador dele também é 100%). Em pista oficial ele queima a largada em
-  4% das vezes.
+  giro de largada e ponto de troca (depois da largada o acelerador dele também é 100%). Ele queima a largada em
+  4% das vezes, em qualquer pista.
 
 ### 6.3 Faltas e vencedor
 
 | Regra | Pista oficial | No Prep |
 |-------|---------------|---------|
-| Queimar a largada | desclassifica na hora | **vale o acordo da puxada**: a corrida segue |
+| Queimar a largada (se os dois queimarem, só o primeiro) | desclassifica na hora | igual |
 | Não completar (quebrou, não largou, parou no meio) | perde para quem completou | igual |
 | Paraquedas obrigatório e não aberto | desclassifica | fica registrado, não muda o vencedor |
 | Passar do fim da área de escape acima de 30 km/h | desclassifica | fica registrado, não muda o vencedor |
 | Andar abaixo do tempo que exige gaiola sem ela (seção 4.5) | desclassifica | não vale |
 | Dois carros válidos | ganha quem cruza a linha primeiro (reação + tempo de pista) | igual |
 
-- O "acordo da puxada" também pode dar metros de vantagem a um dos lados
+- O "acordo da puxada" pode dar metros de vantagem a um dos lados
   (`RaceSetup.playerHeadStartM` / `opponentHeadStartM`); só vale em pista sem categoria.
 - Passar da área de escape é acidente em qualquer pista: tira 25% da suspensão e 15% dos pneus
   (aplicado só na carreira).
@@ -1066,8 +1066,8 @@ as telas só chamam `CareerManager`, `TuningManager`, `SaveSystem` e `INetworkRa
 | Multiplayer | `MultiplayerScreen` | Nada custa. Usa os carros do modo livre (seção 12). |
 
 Regras que valem em qualquer modo: categoria obrigatória nas pistas oficiais, livre na No Prep; tração
-integral só entra na No Prep; queimar a largada desclassifica na pista oficial e, na No Prep, vale o
-acordo da puxada. As opções (câmbio automático, dica do giro de largada, pinheirinho Pro, botões de
+integral só entra na No Prep; queimar a largada desclassifica em qualquer pista.
+As opções (câmbio automático, dica do giro de largada, pinheirinho Pro, botões de
 toque no computador) ficam em `SettingsScreen` e no save.
 
 ## 9. Oficina (`TuningManager` e `WorkshopScreen`)
@@ -1141,7 +1141,7 @@ pelo motor de física (seções 4.6 e 5.5). Carro com peça quebrada não se ins
 
 **Acordo da puxada (só No Prep):** dá para apostar por fora até o teto do evento, em três acordos:
 igual (paga 1,0×), pedir luz (você larga 5 m na frente e a aposta paga 0,5×) ou dar luz (o adversário
-larga 5 m na frente e paga 1,8×). Queimar a largada na No Prep não desclassifica: vale quem chega.
+larga 5 m na frente e paga 1,8×). Queimar a largada desclassifica, como nas oficiais.
 
 ### 11.2 Níveis e etapas (`CareerEvents`)
 

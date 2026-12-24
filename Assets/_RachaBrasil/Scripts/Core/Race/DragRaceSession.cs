@@ -64,7 +64,7 @@ namespace RachaBrasil.Race
 
         public float RaceDistanceM { get; private set; }
         public float ShutdownLengthM { get; private set; }
-        /// <summary>Queimar a largada desclassifica (pista oficial). Em No Prep vale o acordo da puxada.</summary>
+        /// <summary>Queimar a largada desclassifica, no pinheirinho e na lanterna.</summary>
         public bool RedLightDisqualifies { get; private set; }
         /// <summary>Faltas depois da chegada (paraquedas, área de escape) desclassificam (pista oficial).</summary>
         public bool ShutdownRulesEnforced { get; private set; }
@@ -98,7 +98,7 @@ namespace RachaBrasil.Race
             Tree = new ChristmasTree(setup.treeMode);
             RaceDistanceM = setup.distance.Meters();
             ShutdownLengthM = setup.track.GetShutdownLengthM(setup.distance);
-            RedLightDisqualifies = setup.track.redLightDisqualifies && setup.treeMode != TreeMode.Lanterna;
+            RedLightDisqualifies = setup.track.redLightDisqualifies;
             ShutdownRulesEnforced = setup.track.enforcesCategories;
             Phase = RacePhase.Burnout;
 
@@ -448,7 +448,7 @@ namespace RachaBrasil.Race
 
                 float reaction = RaceConstants.AiReaction(lane.driver.reactionTimeSec + RaceConstants.AiReactionJitterSec * Signed(),
                     flashlight, random.NextDouble());
-                // De vez em quando a IA também queima (só onde existe luz vermelha).
+                // De vez em quando a IA também queima (só onde queimar desclassifica).
                 if (RedLightDisqualifies && random.NextDouble() < RaceConstants.AiRedLightChance)
                     reaction = -(0.01f + 0.08f * (float)random.NextDouble());
                 // O fantasma larga com a reação que teve na gravação, boa ou ruim.
@@ -485,7 +485,7 @@ namespace RachaBrasil.Race
                 return;
             }
 
-            // No Prep: saiu "no susto". Não desclassifica, mas o outro sai junto assim que vê.
+            // Pista sem a regra: saiu "no susto". Não desclassifica, mas o outro sai junto assim que vê.
             for (int i = 0; i < Lanes.Length; i++)
             {
                 RaceLane other = Lanes[i];
@@ -783,11 +783,11 @@ namespace RachaBrasil.Race
         /// Regras de vitória:
         ///   0. Só ganha quem percorre a pista inteira. Quem não largou, desistiu ou ficou pelo
         ///      caminho nunca vence, nem quando o outro queima; se ninguém completa, não há vencedor.
-        ///   1. Queimou (pista oficial) perde na hora — "o primeiro erro é o pior".
+        ///   1. Queimou perde na hora, em qualquer pista — "o primeiro erro é o pior".
         ///   2. Quem não completa (quebrou, não largou, parou) perde para quem completou.
         ///   3. Falta depois da chegada (paraquedas, área de escape, gaiola) desclassifica em pista oficial.
         ///   4. Entre dois carros válidos, ganha quem cruza a linha primeiro (reação + tempo).
-        /// Em No Prep só valem as regras 2 e 4: chegou na frente, levou.
+        /// Em No Prep só não vale a regra 3.
         /// </summary>
         private void DecideWinner(RaceResult result)
         {

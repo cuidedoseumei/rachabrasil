@@ -17,7 +17,7 @@ O pneu Esportivo de Rua, R$ 1.800 na tabela, ou o Semi-Slick, R$ 3.800, se coube
 Não. Existe a troca automática. Mas trocar na mão, no giro certo, faz parte do jogo. Veja [Troca de marcha](../corrida/troca-de-marcha.md).
 
 ### Queimei a largada e ganhei. Por quê?
-Porque a pista era No Prep. Lá não há desclassificação. Nas oficiais, quem queima perde.
+Porque o adversário queimou antes de você. Quando os dois queimam, só o primeiro perde. Fora isso, quem queima perde em qualquer pista, inclusive nas No Prep.
 
 ### Tenho 300 cv e perco para um carro de 150. Como pode?
 Tração. Se o pneu não segura, a potência vira fumaça. Olhe os 60 pés na [papeleta](../numeros/papeleta.md).
