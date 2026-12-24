@@ -35,6 +35,7 @@ Os termos marcados com * são gírias comuns do meio que não aparecem como opç
 - **Carburador:** peça que mistura ar e combustível sem eletrônica. Veja [Carburador ou injeção](../oficina/carburador.md).
 - **Cavalo (cv):** medida de potência.
 - **Chão*:** aderência. "Faltou chão" é quando o pneu não segurou.
+- **Cola:** resina passada no asfalto para o pneu grudar. O Tchê Park é a pista com mais cola.
 - **Comando:** eixo que abre as válvulas. "Bravo" quer dizer com muita duração.
 - **Conversão para injeção:** troca do carburador por bicos e central.
 - **Corte:** o giro máximo que a injeção permite.
@@ -126,7 +127,6 @@ Os termos marcados com * são gírias comuns do meio que não aparecem como opç
 - **2-step:** corte de giro para a largada. Veja [2-step](../conceitos/two-step.md).
 
 ### V
-- **VHT:** cola passada no asfalto. É o tratamento do Tchê Park.
 - **Válvula flutuando:** a válvula não fecha a tempo por causa do giro.
 
 ### W

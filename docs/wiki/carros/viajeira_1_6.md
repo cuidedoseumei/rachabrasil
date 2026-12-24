@@ -2,7 +2,7 @@
 titulo: Viajeira 1.6
 secao: carros
 ordem: 106
-resumo: 1987, tração dianteira, 80 cv, R$ 11.000. 201 m em 12,26 s.
+resumo: 1987, tração dianteira, 80 cv, R$ 11.000. 201 m em 12,65 s.
 ---
 
 # Viajeira 1.6
@@ -34,7 +34,7 @@ resumo: 1987, tração dianteira, 80 cv, R$ 11.000. 201 m em 12,26 s.
 
 **Viajeira 1.6** é um carro de 1987, da turma dos anos 80 e 90, com motor APzão 1.6 e tração dianteira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 11.000. Você começa com R$ 14.000: comprando este, sobram R$ 3.000 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,26 s** a 96 km/h e os 402 m em **18,86 s** a 121 km/h. É o 52º mais rápido dos 61 carros originais e o 19º entre os 28 do seu nível. São 11,5 kg para cada cavalo.
+Original, ele faz os 201 m em **12,65 s** a 96 km/h e os 402 m em **19,26 s** a 121 km/h. É o 53º mais rápido dos 61 carros originais e o 20º entre os 28 do seu nível. São 11,5 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
@@ -44,10 +44,10 @@ Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tc
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Esportivo de Rua | R$ 1.800 | 0,81 s |
+| Esportivo de Rua | R$ 1.800 | 0,83 s |
 | Bateria Realocada e Lastro de 50 kg | R$ 1.000 | 0,19 s |
-| Turbina .42 (35 mm) | R$ 2.800 | 0,46 s |
-| Suspensão de Rosca | R$ 4.200 | 0,46 s |
+| Turbina .42 (35 mm) | R$ 2.800 | 0,45 s |
+| Suspensão de Rosca | R$ 4.200 | 0,49 s |
 
 > **Atenção:** os ganhos não se somam certinho. A turbina também pede embreagem, combustível e, mais tarde, injeção: veja [Do aspirado ao turbo](../guias/aspirado-ao-turbo.md).
 
@@ -59,18 +59,18 @@ São as preparações prontas da Corrida Rápida, já com o acerto automático, 
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 79 cv | 3,04 s | 12,26 s a 96 km/h | 18,86 s a 121 km/h |
-| Mexido | 88 cv | 2,28 s | 11,17 s a 99 km/h | 17,62 s a 123 km/h |
-| Aspirado forte | 141 cv | 2,23 s | 9,77 s a 116 km/h | 15,26 s a 146 km/h |
-| Turbo de rua | 156 cv | 1,98 s | 9,24 s a 123 km/h | 14,54 s a 149 km/h |
-| Turbo forte | 282 cv | 1,93 s | 8,10 s a 149 km/h | 12,49 s a 181 km/h |
-| Turbo de pista | 411 cv | 1,77 s | 7,26 s a 166 km/h | 11,15 s a 207 km/h |
-| Bólido | 561 cv | 1,43 s | 6,07 s a 189 km/h | 9,48 s a 233 km/h |
+| Original | 79 cv | 3,43 s | 12,65 s a 96 km/h | 19,26 s a 121 km/h |
+| Mexido | 88 cv | 2,61 s | 11,50 s a 99 km/h | 17,96 s a 123 km/h |
+| Aspirado forte | 141 cv | 2,56 s | 10,10 s a 116 km/h | 15,59 s a 146 km/h |
+| Turbo de rua | 156 cv | 2,26 s | 9,52 s a 123 km/h | 14,82 s a 149 km/h |
+| Turbo forte | 282 cv | 2,21 s | 8,38 s a 149 km/h | 12,77 s a 181 km/h |
+| Turbo de pista | 411 cv | 2,02 s | 7,51 s a 166 km/h | 11,39 s a 207 km/h |
+| Bólido | 561 cv | 1,64 s | 6,28 s a 189 km/h | 9,68 s a 233 km/h |
 
-Só a preparação **Mexido** já tira 1,09 s dos 201 m.
+Só a preparação **Mexido** já tira 1,15 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Passarão 1.6](passarao_1_6.md) (12,19 s), [Alazão 1.6](alazao_1_6.md) (12,44 s), [Praiana 1.8](praiana_1_8.md) (12,06 s).
+Com a mesma tração e tempo próximo: [Passarão 1.6](passarao_1_6.md) (12,61 s), [Praiana 1.8](praiana_1_8.md) (12,51 s), [Alazão 1.6](alazao_1_6.md) (12,83 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

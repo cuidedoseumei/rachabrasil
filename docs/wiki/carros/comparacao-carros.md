@@ -20,14 +20,14 @@ Procure os pontos mais **baixos e à esquerda**: são os que andam muito e custa
 
 | Carro | Nível | Preço | Potência | 201 m | 402 m |
 |---|---|---|---|---|---|
-| [Tacada Turbo](tacada_turbo.md) | 3 | R$ 45.000 | 180 cv | 10,19 s | 15,73 s |
-| [Marimbondo 2.0](marimbondo_2_0.md) | 3 | R$ 60.000 | 192 cv | 10,33 s | 15,80 s |
-| [Ressaca Turbo](ressaca_turbo.md) | 3 | R$ 28.000 | 182 cv | 10,41 s | 15,85 s |
-| [Pimenta Turbo](pimenta_turbo.md) | 3 | R$ 30.000 | 165 cv | 10,46 s | 16,02 s |
-| [Calibrado 16V](calibrado_16v.md) | 3 | R$ 40.000 | 150 cv | 10,57 s | 16,23 s |
-| [Marimbondo 1.6](marimbondo_1_6.md) | 3 | R$ 55.000 | 160 cv | 10,61 s | 16,16 s |
-| [Vetorzão 16V](vetorzao_16v.md) | 2 | R$ 26.000 | 150 cv | 10,61 s | 16,31 s |
-| [Doutor 1.8](doutor_1_8.md) | 2 | R$ 38.000 | 136 cv | 10,82 s | 16,63 s |
+| [Tacada Turbo](tacada_turbo.md) | 3 | R$ 45.000 | 180 cv | 10,61 s | 16,15 s |
+| [Marimbondo 2.0](marimbondo_2_0.md) | 3 | R$ 60.000 | 192 cv | 10,68 s | 16,15 s |
+| [Ressaca Turbo](ressaca_turbo.md) | 3 | R$ 28.000 | 182 cv | 10,81 s | 16,25 s |
+| [Pimenta Turbo](pimenta_turbo.md) | 3 | R$ 30.000 | 165 cv | 10,84 s | 16,40 s |
+| [Calibrado 16V](calibrado_16v.md) | 3 | R$ 40.000 | 150 cv | 10,92 s | 16,58 s |
+| [Vetorzão 16V](vetorzao_16v.md) | 2 | R$ 26.000 | 150 cv | 10,97 s | 16,66 s |
+| [Marimbondo 1.6](marimbondo_1_6.md) | 3 | R$ 55.000 | 160 cv | 10,97 s | 16,52 s |
+| [Doutor 1.8](doutor_1_8.md) | 2 | R$ 38.000 | 136 cv | 11,18 s | 16,99 s |
 
 <!-- /gerado -->
 ### Traseira
@@ -35,14 +35,14 @@ Procure os pontos mais **baixos e à esquerda**: são os que andam muito e custa
 
 | Carro | Nível | Preço | Potência | 201 m | 402 m |
 |---|---|---|---|---|---|
-| [Surucucu Biturbo](surucucu_biturbo.md) | 5 | R$ 620.000 | 510 cv | 9,27 s | 13,55 s |
-| [Magnata 4.1](magnata_4_1.md) | 3 | R$ 35.000 | 168 cv | 10,93 s | 16,73 s |
-| [Malvadão V8](malvadao_v8.md) | 3 | R$ 85.000 | 142 cv | 11,17 s | 17,27 s |
-| [Opalão Luxo 4.1](opalao_luxo_4_1.md) | 1 | R$ 14.000 | 118 cv | 11,30 s | 17,64 s |
-| [Coronel V8](coronel_v8.md) | 3 | R$ 110.000 | 165 cv | 11,34 s | 17,38 s |
-| [Suçuarana 4.1](sucuarana_4_1.md) | 3 | R$ 45.000 | 153 cv | 11,53 s | 17,33 s |
-| [Dona Encrenca 4.1](dona_encrenca_4_1.md) | 3 | R$ 50.000 | 153 cv | 11,69 s | 17,51 s |
-| [Excelência V8](excelencia_v8.md) | 1 | R$ 14.000 | 154 cv | 11,72 s | 18,11 s |
+| [Surucucu Biturbo](surucucu_biturbo.md) | 5 | R$ 620.000 | 510 cv | 9,62 s | 13,90 s |
+| [Magnata 4.1](magnata_4_1.md) | 3 | R$ 35.000 | 168 cv | 11,30 s | 17,10 s |
+| [Malvadão V8](malvadao_v8.md) | 3 | R$ 85.000 | 142 cv | 11,60 s | 17,70 s |
+| [Opalão Luxo 4.1](opalao_luxo_4_1.md) | 1 | R$ 14.000 | 118 cv | 11,71 s | 18,06 s |
+| [Coronel V8](coronel_v8.md) | 3 | R$ 110.000 | 165 cv | 11,75 s | 17,79 s |
+| [Suçuarana 4.1](sucuarana_4_1.md) | 3 | R$ 45.000 | 153 cv | 11,90 s | 17,70 s |
+| [Dona Encrenca 4.1](dona_encrenca_4_1.md) | 3 | R$ 50.000 | 153 cv | 12,07 s | 17,89 s |
+| [Excelência V8](excelencia_v8.md) | 1 | R$ 14.000 | 154 cv | 12,15 s | 18,54 s |
 
 <!-- /gerado -->
 ### Integral
@@ -50,12 +50,12 @@ Procure os pontos mais **baixos e à esquerda**: são os que andam muito e custa
 
 | Carro | Nível | Preço | Potência | 201 m | 402 m |
 |---|---|---|---|---|---|
-| [Barão Biturbo](barao_biturbo.md) | 6 | R$ 1.600.000 | 650 cv | 7,17 s | 10,90 s |
-| [Boitatá Biturbo](boitata_biturbo.md) | 6 | R$ 950.000 | 570 cv | 7,69 s | 11,73 s |
-| [Caninana Turbo](caninana_turbo.md) | 5 | R$ 480.000 | 400 cv | 8,02 s | 12,41 s |
-| [Lobo-Guará Turbo](lobo_guara_turbo.md) | 4 | R$ 260.000 | 286 cv | 8,45 s | 13,25 s |
-| [Perua Braba](perua_braba.md) | 5 | R$ 420.000 | 315 cv | 8,51 s | 13,31 s |
-| [Poeirão 4x4](poeirao_4x4.md) | 2 | R$ 50.000 | 142 cv | 10,66 s | 16,83 s |
+| [Barão Biturbo](barao_biturbo.md) | 6 | R$ 1.600.000 | 650 cv | 7,43 s | 11,16 s |
+| [Boitatá Biturbo](boitata_biturbo.md) | 6 | R$ 950.000 | 570 cv | 7,96 s | 11,99 s |
+| [Caninana Turbo](caninana_turbo.md) | 5 | R$ 480.000 | 400 cv | 8,28 s | 12,67 s |
+| [Lobo-Guará Turbo](lobo_guara_turbo.md) | 4 | R$ 260.000 | 286 cv | 8,78 s | 13,58 s |
+| [Perua Braba](perua_braba.md) | 5 | R$ 420.000 | 315 cv | 8,81 s | 13,60 s |
+| [Poeirão 4x4](poeirao_4x4.md) | 2 | R$ 50.000 | 142 cv | 10,94 s | 17,11 s |
 
 <!-- /gerado -->
 

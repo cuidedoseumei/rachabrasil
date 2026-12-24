@@ -80,7 +80,7 @@ Com muita pressão no cilindro a faísca não salta. O motor falha e perde até 
 
 ## Nitro
 
-O **nitro** injeta óxido nitroso e dá um soco de potência da largada até a linha. Ele só trabalha com o acelerador no fundo e acima do giro mínimo do kit (3.000 a 4.000 rpm). Em carro fraco é um ganho enorme: num Chevettão original, o kit de 75 cv tira 0,95 s dos 201 m por R$ 2.800. No Golzera, 1,03 s.
+O **nitro** injeta óxido nitroso e dá um soco de potência da largada até a linha. Ele só trabalha com o acelerador no fundo e acima do giro mínimo do kit (3.000 a 4.000 rpm). Em carro fraco é um ganho enorme: num Chevettão original, o kit de 75 cv tira 0,95 s dos 201 m por R$ 2.800. No Golzera, 1,00 s.
 
 Mas ele cobra caro:
 
@@ -102,7 +102,7 @@ Na corrida, o painel mostra o nitro **ARMADO**, quantos cavalos ele está dando,
 | **Kit de Nitro Seco 75 cv**<br>Só o nitro entra pela admissão: o combustível a mais vem dos bicos, que precisam ter vazão sobrando. Proibido na aspirada, na Turbo C e na Turbo B. | R$ 2.800 | Pista | +75 cv<br>recarga R$ 60 por puxada<br>+8 kg |
 | **Kit de Nitro Molhado 150 cv**<br>O kit injeta nitro e combustível juntos: não depende dos bicos. Ponto e pressão precisam de folga para não detonar. Proibido na aspirada, na Turbo C e na Turbo B. | R$ 4.800 | Competição | +150 cv<br>recarga R$ 110 por puxada<br>+10 kg |
 | **Nitro de Placa 250 cv**<br>Placa entre o coletor e o corpo de borboleta: muito nitro bem distribuído. Pede miolo forte e ignição boa. | R$ 7.800 | Pro | +250 cv<br>recarga R$ 180 por puxada<br>+12 kg |
-| **Nitro Fogger 400 cv (Bico por Cilindro)**<br>Um bico de nitro em cada cilindro: a maior dose da loja. Coisa de bólido da Turbo A. | R$ 13.500 | Pro | +400 cv<br>recarga R$ 300 por puxada<br>+16 kg |
+| **Nitro Direto 400 cv (Bico por Cilindro)**<br>Um bico de nitro em cada cilindro: a maior dose da loja. Coisa de bólido da Turbo A. | R$ 13.500 | Pro | +400 cv<br>recarga R$ 300 por puxada<br>+16 kg |
 
 <!-- /gerado -->
 

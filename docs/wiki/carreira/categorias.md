@@ -52,9 +52,9 @@ Dois casos não cabem em nenhuma: carro de **tração integral** e **aspirado co
 
 | Exigência | Quando |
 |---|---|
-| Santo antônio | Previsão abaixo de 11,5 s nos 402 m ou 7,35 s nos 201 m |
-| Gaiola de 6 pontos | Abaixo de 10,0 s ou 6,4 s |
-| Gaiola completa | Abaixo de 8,5 s ou 5,5 s |
+| Santo antônio | Previsão abaixo de 11,75 s nos 402 m ou 7,6 s nos 201 m |
+| Gaiola de 6 pontos | Abaixo de 10,2 s ou 6,6 s |
+| Gaiola completa | Abaixo de 8,7 s ou 5,7 s |
 | Paraquedas | Acima de 240 km/h na chegada |
 
 ## Abaixo do peso?

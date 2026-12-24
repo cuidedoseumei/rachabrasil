@@ -19,8 +19,8 @@ resumo: Dezessete tropeços e como sair de cada um.
 | Trocar só pistões | A biela original quebra do mesmo jeito | Pistões, bielas e junta juntos |
 | Subir a pressão até o máximo | O tempo piora e o risco dispara | Parar quando o tempo para de cair |
 | Largar com giro máximo | Patina, ou quebra o câmbio | Usar o giro indicado |
-| Exagerar no burnout | Pneu queimado: num Chevettão turbo forte, até 1,13 s a mais | Parar quando a barra entra na zona |
-| Pular o burnout | Pneu frio: no mesmo carro, 0,51 s a mais | Aquecer até a Zona Ideal |
+| Exagerar no burnout | Pneu queimado: num Chevettão turbo forte, até 1,25 s a mais | Parar quando a barra entra na zona |
+| Pular o burnout | Pneu frio: no mesmo carro, 0,59 s a mais | Aquecer até a Zona Ideal |
 | Trocar cedo demais | O giro cai para onde não há força | Trocar quando a luz acende |
 | Aliviar um tração traseira de pneu de rua | A traseira fica leve e não acelera mais | Pneu primeiro |
 | Embreagem forte em motor fraco | Gruda de uma vez e o pneu solta | Só quando a original patinar |

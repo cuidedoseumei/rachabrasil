@@ -35,14 +35,14 @@ O câmbio original começa a correr risco quando o motor passa de uns 90% do lim
 
 A embreagem precisa segurar o torque do motor. Se for fraca, ela **patina nas marchas**, esquenta e perde força. Se for forte demais para o pneu, faz o carro patinar na saída.
 
-Não compre embreagem forte antes da hora. No Golzera de 111 cv, a de cerâmica **piorou** o tempo em 0,23 s, porque gruda de uma vez e o pneu solta. Ela só passou a valer quando a potência dobrou.
+Não compre embreagem forte antes da hora. No Golzera de 111 cv, a de cerâmica **piorou** o tempo em 0,22 s, porque gruda de uma vez e o pneu solta. Ela só passou a valer quando a potência dobrou.
 
 <!-- gerado:pecas Embreagem -->
 
 | Peça | Preço base | Selo | Efeito |
 |---|---|---|---|
 | **Embreagem Original**<br>Disco orgânico e platô de fábrica: pega macio e vai apertando conforme o pedal sobe. Segura pouco acima do motor de fábrica: com turbo ela patina nas marchas, esquenta e vitrifica. | de fábrica | – | segura 1,5× o torque de fábrica |
-| **Embreagem Reforçada (Platô de Carga Alta)**<br>Disco de kevlar e platô de carga alta: ainda pega macio, mas casa mais rápido e segura um turbo leve sem patinar nas marchas. Esquenta menos que a original. | R$ 900 | Rua | segura 2,0× o torque de fábrica |
+| **Embreagem Reforçada (Platô de Carga Alta)**<br>Disco de aramida e platô de carga alta: ainda pega macio, mas casa mais rápido e segura um turbo leve sem patinar nas marchas. Esquenta menos que a original. | R$ 900 | Rua | segura 2,0× o torque de fábrica |
 | **Embreagem de Cerâmica + Platô Reforçado**<br>Disco de pastilhas de cerâmica: gruda de uma vez e casa rápido. Mais força na saída e mais tranco no câmbio; com pouco pneu faz patinar e, com pouca força, derruba o giro. Segura um turbo de rua; não tem regulagem. | R$ 1.400 | Forte | segura 2,6× o torque de fábrica |
 | **Embreagem Bi-disco de Cerâmica**<br>Dois discos de cerâmica no mesmo platô: segura 3,4× o torque do motor de fábrica e esquenta bem menos que a de um disco. Pega como a cerâmica, sem regulagem: o degrau antes da deslizante. | R$ 3.200 | Pista | segura 3,4× o torque de fábrica |
 | **Embreagem Multidisco Deslizante de Arrancada**<br>Vários discos e contrapesos: a pressão base das molas decide quanto ela patina na saída e os contrapesos apertam conforme o giro sobe, até travar. Segura bólido, mas só rende acertada para a pista (Acerto): base demais derruba o motor, de menos ela patina e queima. | R$ 9.500 | Pista | segura 2,5× o torque de fábrica<br>regulável |
@@ -65,7 +65,7 @@ O diferencial decide também como a força se divide entre as duas rodas:
 | Blocante | Trava as duas sob carga |
 | Spool | As duas rodas sempre juntas |
 
-O autoblocante, de R$ 4.800, costuma bastar. No Golzera turbo forte ele tirou 0,12 s, e o blocante e o spool deram o mesmo tempo.
+O autoblocante, de R$ 4.800, costuma bastar. No Golzera turbo forte ele tirou 0,13 s, e o blocante e o spool deram o mesmo tempo.
 
 <!-- gerado:pecas Diferencial Cardan -->
 
@@ -106,4 +106,4 @@ Só para tração traseira. No lugar da embreagem entra o **conversor de torque*
 
 <!-- /gerado -->
 
-O conversor original, de 2.400 rpm, larga com pouco giro. Quem compra o câmbio automático precisa somar o preço de um conversor mais solto. No Chevettão turbo forte, o automático de 3 marchas com o conversor original faz 9,94 s; com o de 4.500 rpm, 8,70 s; com o de 5.500 rpm, 8,59 s, igual ao manual forjado.
+O conversor original, de 2.400 rpm, larga com pouco giro. Quem compra o câmbio automático precisa somar o preço de um conversor mais solto. No Chevettão turbo forte, o automático de 3 marchas com o conversor original faz 10,21 s; com o de 4.500 rpm, 8,95 s; com o de 5.500 rpm, 8,85 s, igual ao manual forjado.

@@ -19,16 +19,16 @@ A carreira começa na rua, na **Reta 011**. Lá, comprando só uma peça de cada
 
 | Peça | Preço | 201 m | Ganho | Ganho por R$ 1.000 |
 |---|---|---|---|---|
-| Esportivo de Rua | R$ 1.800 | 12,76 s | 1,18 s | 0,66 s |
-| Bateria Realocada e Lastro de 25 kg | R$ 800 | 13,49 s | 0,44 s | 0,55 s |
-| Bateria Realocada para o Eixo de Tração | R$ 500 | 13,76 s | 0,18 s | 0,35 s |
-| Bateria Realocada e Lastro de 50 kg | R$ 1.000 | 13,60 s | 0,34 s | 0,34 s |
-| Semi-Slick | R$ 3.800 | 12,80 s | 1,14 s | 0,30 s |
-| Bateria Realocada e Lastro de 100 kg | R$ 1.300 | 13,55 s | 0,39 s | 0,30 s |
+| Esportivo de Rua | R$ 1.800 | 13,18 s | 1,25 s | 0,70 s |
+| Bateria Realocada e Lastro de 25 kg | R$ 800 | 13,94 s | 0,50 s | 0,62 s |
+| Bateria Realocada e Lastro de 50 kg | R$ 1.000 | 14,03 s | 0,41 s | 0,41 s |
+| Bateria Realocada para o Eixo de Tração | R$ 500 | 14,24 s | 0,20 s | 0,40 s |
+| Bateria Realocada e Lastro de 100 kg | R$ 1.300 | 14,00 s | 0,44 s | 0,34 s |
+| Semi-Slick | R$ 3.800 | 13,20 s | 1,24 s | 0,33 s |
 
 <!-- /gerado -->
 
-O **Esportivo de Rua** é a melhor compra do começo: R$ 1.800 e 1,18 s a menos.
+O **Esportivo de Rua** é a melhor compra do começo: R$ 1.800 e 1,25 s a menos.
 
 No Tchê Park, que é colado, a ordem muda, porque o pneu original já segura melhor:
 
@@ -36,16 +36,16 @@ No Tchê Park, que é colado, a ordem muda, porque o pneu original já segura me
 
 | Peça | Preço | 201 m | Ganho | Ganho por R$ 1.000 |
 |---|---|---|---|---|
-| Bateria Realocada e Lastro de 25 kg | R$ 800 | 12,51 s | 0,30 s | 0,37 s |
-| Bateria Realocada para o Eixo de Tração | R$ 500 | 12,66 s | 0,14 s | 0,28 s |
-| Bateria Realocada e Lastro de 50 kg | R$ 1.000 | 12,58 s | 0,22 s | 0,22 s |
-| Esportivo de Rua | R$ 1.800 | 12,43 s | 0,38 s | 0,21 s |
-| Comando 272° | R$ 1.800 | 12,60 s | 0,21 s | 0,11 s |
-| Polias Aliviadas sem Ar e sem Direção Hidráulica | R$ 1.500 | 12,65 s | 0,16 s | 0,10 s |
-| Comando 260° | R$ 1.200 | 12,69 s | 0,12 s | 0,10 s |
-| Comando 284° | R$ 2.600 | 12,57 s | 0,23 s | 0,09 s |
-| Semi-Slick | R$ 3.800 | 12,49 s | 0,32 s | 0,08 s |
-| Pneus da Frente Estreitos (Skinny) | R$ 1.400 | 12,70 s | 0,11 s | 0,08 s |
+| Bateria Realocada e Lastro de 25 kg | R$ 800 | 12,92 s | 0,28 s | 0,35 s |
+| Bateria Realocada para o Eixo de Tração | R$ 500 | 13,07 s | 0,13 s | 0,26 s |
+| Bateria Realocada e Lastro de 50 kg | R$ 1.000 | 12,98 s | 0,22 s | 0,22 s |
+| Esportivo de Rua | R$ 1.800 | 12,81 s | 0,39 s | 0,22 s |
+| Comando 272° | R$ 1.800 | 13,00 s | 0,21 s | 0,12 s |
+| Polias Aliviadas sem Ar e sem Direção Hidráulica | R$ 1.500 | 13,05 s | 0,16 s | 0,10 s |
+| Comando 260° | R$ 1.200 | 13,09 s | 0,12 s | 0,10 s |
+| Comando 284° | R$ 2.600 | 12,96 s | 0,24 s | 0,09 s |
+| Semi-Slick | R$ 3.800 | 12,87 s | 0,34 s | 0,09 s |
+| Pneus da Frente Estreitos (Skinny) | R$ 1.400 | 13,09 s | 0,12 s | 0,08 s |
 
 <!-- /gerado -->
 
@@ -57,22 +57,22 @@ Os ganhos **não se somam**. Depois de trocar o pneu, por exemplo, o lastro deix
 
 | Compra | Preço | Gasto total | Potência | 60 pés | 201 m | Risco |
 |---|---|---|---|---|---|---|
-| Original | – | R$ 0 | 57 cv | 3,58 s | 13,94 s | zero |
-| Esportivo de Rua | R$ 1.800 | R$ 1.800 | 57 cv | 2,71 s | 12,76 s | zero |
-| Comando 272° | R$ 1.800 | R$ 3.600 | 63 cv | 2,89 s | 12,88 s | zero |
-| Polias Aliviadas sem Ar e sem Direção Hidráulica | R$ 1.500 | R$ 5.100 | 65 cv | 2,88 s | 12,73 s | zero |
-| Cabeçote com Dutos Polidos | R$ 2.200 | R$ 7.300 | 68 cv | 2,89 s | 12,65 s | zero |
-| Coletor 4×1 de Inox | R$ 2.800 | R$ 10.100 | 71 cv | 2,90 s | 12,53 s | zero |
+| Original | – | R$ 0 | 57 cv | 4,08 s | 14,44 s | zero |
+| Esportivo de Rua | R$ 1.800 | R$ 1.800 | 57 cv | 3,13 s | 13,18 s | zero |
+| Comando 272° | R$ 1.800 | R$ 3.600 | 63 cv | 3,27 s | 13,27 s | zero |
+| Polias Aliviadas sem Ar e sem Direção Hidráulica | R$ 1.500 | R$ 5.100 | 65 cv | 3,27 s | 13,11 s | zero |
+| Cabeçote com Dutos Polidos | R$ 2.200 | R$ 7.300 | 68 cv | 3,27 s | 13,04 s | zero |
+| Coletor 4×1 de Inox | R$ 2.800 | R$ 10.100 | 71 cv | 3,28 s | 12,92 s | zero |
 
 <!-- /gerado -->
 
-Com R$ 10.100 em peças, o carro desce de 13,94 para 12,53 s. Risco de quebra: zero o tempo todo.
+Com R$ 10.100 em peças, o carro desce de 14,44 para 12,92 s. Risco de quebra: zero o tempo todo.
 
-Repare no comando: na rua, com esse pneu, ele **não ajudou** na hora. A força a mais virou patinação. Nas pistas oficiais, as mesmas peças rendem em todos os passos: no Tchê Park o carro vai de 12,81 para 11,62 s nos 201 m e de 20,00 para 18,32 s nos 402 m.
+Repare no comando: na rua, com esse pneu, ele **não ajudou** na hora. A força a mais virou patinação. Nas pistas oficiais, as mesmas peças rendem em todos os passos: no Tchê Park o carro vai de 13,20 para 11,97 s nos 201 m e de 20,40 para 18,67 s nos 402 m.
 
 ## E se eu comprar logo o Semi-Slick?
 
-O **Semi-Slick** custa R$ 3.800, R$ 2.000 a mais. No carro original dá o mesmo tempo que o Esportivo. A diferença aparece quando vem potência: com comando, polias e cabeçote, o carro faz 12,19 s na Reta 011, contra 12,65 s com o Esportivo.
+O **Semi-Slick** custa R$ 3.800, R$ 2.000 a mais. No carro original dá o mesmo tempo que o Esportivo. A diferença aparece quando vem potência: com comando, polias e cabeçote, o carro faz 12,58 s na Reta 011, contra 13,04 s com o Esportivo.
 
 Se você tem o dinheiro e já sabe que vai mexer no motor, vá direto para ele. Se está apertado, comece pelo Esportivo.
 
@@ -93,10 +93,10 @@ O adversário nunca anda mais lento que o **ritmo** da etapa. Se o seu carro é 
 
 ## A parede do Amador
 
-Nas pistas oficiais do Amador o ritmo cai para perto de 11,6 s, e o motor 1.4 não chega lá só com peça barata. Existem três saídas:
+Nas pistas oficiais do Amador o ritmo cai para perto de 12 s, e o motor 1.4 não chega lá só com peça barata. Existem três saídas:
 
-1. **Turbo leve e bem acertado.** Com R$ 18.900 em peças e acerto, o Chevettão faz 10,75 s no Tchê Park. A receita está em [Do aspirado ao turbo](aspirado-ao-turbo.md).
-2. **Trocar de carro.** O nível 2 tem carros que já saem de fábrica nesse ritmo. O [Vetorzão 16V](../carros/vetorzao_16v.md), de R$ 26.000, faz 10,61 s original. E a [Loja de usados](../carreira/usados.md) tem opções mais baratas.
+1. **Turbo leve e bem acertado.** Com R$ 18.900 em peças e acerto, o Chevettão faz 11,06 s no Tchê Park. A receita está em [Do aspirado ao turbo](aspirado-ao-turbo.md).
+2. **Trocar de carro.** O nível 2 tem carros que já saem de fábrica nesse ritmo. O [Vetorzão 16V](../carros/vetorzao_16v.md), de R$ 26.000, faz 10,97 s original. E a [Loja de usados](../carreira/usados.md) tem opções mais baratas.
 3. **Juntar dinheiro** repetindo etapas já vencidas, por 40% do prêmio.
 
 ## O que não comprar no começo
@@ -108,21 +108,21 @@ Nas pistas oficiais do Amador o ritmo cai para perto de 11,6 s, e o motor 1.4 n�
 
 ## E se eu tiver um tração dianteira?
 
-A lógica é a mesma, mais radical. Num Golzera Quadrado, no Tchê Park, o pneu sozinho vale até 1,11 s:
+A lógica é a mesma, mais radical. Num Golzera Quadrado, no Tchê Park, o pneu sozinho vale até 1,17 s:
 
 <!-- gerado:compras golzera_quadrado_1_8 6 -->
 
 | Peça | Preço | 201 m | Ganho | Ganho por R$ 1.000 |
 |---|---|---|---|---|
-| Esportivo de Rua | R$ 1.800 | 10,96 s | 0,79 s | 0,44 s |
-| Semi-Slick | R$ 3.800 | 10,64 s | 1,11 s | 0,29 s |
-| Drag Radial | R$ 6.400 | 10,67 s | 1,08 s | 0,17 s |
-| Escape Aberto | R$ 600 | 11,66 s | 0,08 s | 0,14 s |
-| Filtro Esportivo e Duto Frio | R$ 400 | 11,69 s | 0,05 s | 0,13 s |
-| Turbina .42 (35 mm) | R$ 2.800 | 11,39 s | 0,35 s | 0,13 s |
+| Esportivo de Rua | R$ 1.800 | 11,30 s | 0,85 s | 0,47 s |
+| Semi-Slick | R$ 3.800 | 10,98 s | 1,17 s | 0,31 s |
+| Drag Radial | R$ 6.400 | 10,98 s | 1,17 s | 0,18 s |
+| Slick de Arrancada | R$ 7.800 | 11,09 s | 1,06 s | 0,14 s |
+| Turbina .42 (35 mm) | R$ 2.800 | 11,82 s | 0,33 s | 0,12 s |
+| Alívio Estágio 1 (Interior) | R$ 1.500 | 12,00 s | 0,15 s | 0,10 s |
 
 <!-- /gerado -->
 
-E a suspensão de rosca, que quase não muda o Chevettão, tira 0,32 s dele no Tchê Park e 0,49 s na Reta 011.
+E a suspensão de rosca, que quase não muda o Chevettão, tira 0,36 s dele no Tchê Park e 0,57 s na Reta 011.
 
 Próximo passo: [Do aspirado ao turbo](aspirado-ao-turbo.md).

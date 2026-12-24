@@ -34,8 +34,8 @@ Golzera Quadrado turbo forte, com o acerto refeito para cada um:
 
 | Combustível | Pressão | Potência | 201 m | 402 m | Risco |
 |---|---|---|---|---|---|
-| Gasolina Premium | 1,70 bar | 291 cv | 7,96 s | 12,24 s | zero |
-| Álcool | 1,70 bar | 336 cv | 7,77 s | 11,87 s | zero |
-| Metanol | 1,70 bar | 365 cv | 7,69 s | 11,69 s | 0,3% |
+| Gasolina Premium | 1,70 bar | 291 cv | 8,24 s | 12,52 s | zero |
+| Álcool | 1,70 bar | 336 cv | 8,05 s | 12,15 s | zero |
+| Metanol | 1,70 bar | 365 cv | 7,97 s | 11,97 s | 0,3% |
 
 Da gasolina para o álcool são 45 cv de graça. Do álcool para o metanol vêm mais 29 cv e 0,08 s, com um pouco de risco, quase o dobro do desgaste e R$ 65 a mais por puxada. Só compensa quando o álcool já não chega.

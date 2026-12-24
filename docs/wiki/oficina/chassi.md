@@ -21,7 +21,7 @@ São a primeira compra de quase todo carro. O preço é o mesmo em qualquer larg
 | **Esportivo de Rua**<br>Pneu de rua homologado de composto mole (treadwear baixo): segura bem mais que o original e vale nas categorias de pneu de rua. Esquenta rápido e não gosta de burnout longo. | R$ 1.800 | Rua | aderência 1,22<br>ideal 24 psi<br>zona 22 a 52% |
 | **Semi-Slick**<br>Radial de arrancada com banda quase lisa: bem melhor que o de rua. Na largura que você escolher, da original até a maior que cabe na caixa de roda. | R$ 3.800 | Rua | aderência 1,50<br>ideal 16 psi<br>zona 35 a 65% |
 | **Drag Radial**<br>Radial de competição com composto mole: o melhor permitido na Turbo B (proibido na Turbo C). Gasta rápido e pede burnout. | R$ 6.400 | Pista | aderência 1,70<br>ideal 14 psi<br>zona 40 a 70% |
-| **Slick de Arrancada**<br>Borracha pura: gruda no VHT como chiclete, mas precisa de burnout caprichado e gasta rápido. Em pista sem tratamento perde boa parte da vantagem. Proibido na Turbo C e na Turbo B. | R$ 7.800 | Competição | aderência 2,30<br>ideal 9 psi<br>zona 55 a 82% |
+| **Slick de Arrancada**<br>Borracha pura: gruda na cola da pista como chiclete, mas precisa de burnout caprichado e gasta rápido. Em pista sem tratamento perde boa parte da vantagem. Proibido na Turbo C e na Turbo B. | R$ 7.800 | Competição | aderência 2,30<br>ideal 9 psi<br>zona 55 a 82% |
 | **Slick Pro de Parede Mole**<br>Slick de composto mais mole e parede que torce na largada: a banda assenta no chão e segura mais que o slick comum, rodando bem vazio (com beadlock, mais ainda). Pede pista tratada e burnout no ponto; dura pouco. | R$ 10.500 | Pro | aderência 2,46<br>ideal 7 psi<br>zona 58 a 84% |
 
 <!-- /gerado -->
@@ -30,7 +30,7 @@ A aderência da tabela é a base do pneu, antes da pista. Slick depende muito do
 
 ## Pneus da frente
 
-Só para tração traseira. São finos e leves, e rolam com menos arrasto. No Chevettão original, os skinny de R$ 1.400 tiram 0,11 s.
+Só para tração traseira. São finos e leves, e rolam com menos arrasto. No Chevettão original, os skinny de R$ 1.400 tiram 0,12 s.
 
 <!-- gerado:pecas PneusDianteiros -->
 
@@ -44,7 +44,7 @@ Só para tração traseira. São finos e leves, e rolam com menos arrasto. No Ch
 
 ## Suspensão, amortecedores e barras
 
-Em tração dianteira, a **suspensão de rosca** é uma das melhores compras: R$ 4.200 e 0,32 s no Golzera original. Em tração traseira fraca, quase não muda (0,10 s no Chevettão).
+Em tração dianteira, a **suspensão de rosca** é uma das melhores compras: R$ 4.200 e 0,36 s no Golzera original. Em tração traseira fraca, quase não muda (0,09 s no Chevettão).
 
 Barras de tração e amortecedores seguram o [pulo do eixo](../conceitos/suspensao.md). Eles fazem diferença com pneu bom e motor forte.
 

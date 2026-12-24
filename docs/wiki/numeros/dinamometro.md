@@ -49,4 +49,4 @@ Se o carro tem kit de nitro, aparecem dois botões: **COM NITRO** e **SEM NITRO*
 
 Use **FIXAR COMO REFERÊNCIA** antes de mexer. A curva antiga fica na tela e a nova aparece por cima. Assim você vê se ganhou no pico, embaixo, ou se só trocou um pelo outro.
 
-> **Dica:** pico maior não garante carro mais rápido. Olhe a previsão de tempo. Um Golzera Quadrado com turbina a 0,5 bar cai de 108 para 99 cv ao ganhar a injeção programável com o [mapa padrão](../injecao/mapas-de-injecao.md), e fica 0,36 s mais lento até ser acertado.
+> **Dica:** pico maior não garante carro mais rápido. Olhe a previsão de tempo. Um Golzera Quadrado com turbina a 0,5 bar cai de 108 para 99 cv ao ganhar a injeção programável com o [mapa padrão](../injecao/mapas-de-injecao.md), e fica 0,33 s mais lento até ser acertado.

@@ -2,7 +2,7 @@
 titulo: Espetão 1700
 secao: carros
 ordem: 137
-resumo: 1973, tração traseira, 66 cv, R$ 13.000. 201 m em 12,12 s.
+resumo: 1973, tração traseira, 66 cv, R$ 13.000. 201 m em 12,48 s.
 ---
 
 # Espetão 1700
@@ -34,7 +34,7 @@ resumo: 1973, tração traseira, 66 cv, R$ 13.000. 201 m em 12,12 s.
 
 **Espetão 1700** é um carro de 1973, da turma dos clássicos, com motor Boxer 1700 dupla carburação e tração traseira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 13.000. Você começa com R$ 14.000: comprando este, sobram R$ 1.000 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,12 s** a 91 km/h e os 402 m em **19,06 s** a 116 km/h. É o 49º mais rápido dos 61 carros originais e o 17º entre os 28 do seu nível. São 13,5 kg para cada cavalo.
+Original, ele faz os 201 m em **12,48 s** a 91 km/h e os 402 m em **19,42 s** a 116 km/h. É o 48º mais rápido dos 61 carros originais e o 16º entre os 28 do seu nível. São 13,5 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
@@ -44,12 +44,12 @@ Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tc
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Escape Aberto | R$ 600 | 0,13 s |
+| Escape Aberto | R$ 600 | 0,14 s |
 | Comando 272° | R$ 1.800 | 0,27 s |
 | Filtro Esportivo e Duto Frio | R$ 400 | 0,05 s |
-| Turbina .50 (47 mm) | R$ 4.200 | 0,51 s |
+| Polias Aliviadas sem Ar e sem Direção Hidráulica | R$ 1.500 | 0,19 s |
 
-> **Atenção:** os ganhos não se somam certinho. A turbina também pede embreagem, combustível e, mais tarde, injeção: veja [Do aspirado ao turbo](../guias/aspirado-ao-turbo.md).
+> **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
 A tração traseira ganha peso no eixo de trás quando arranca. Peso bem colocado e pneu melhor ajudam muito na saída. Veja [Suspensão e transferência de peso](../conceitos/suspensao.md).
 
@@ -59,18 +59,18 @@ São as preparações prontas da Corrida Rápida, já com o acerto automático, 
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 65 cv | 2,49 s | 12,12 s a 91 km/h | 19,06 s a 116 km/h |
-| Mexido | 73 cv | 2,40 s | 11,89 s a 93 km/h | 18,70 s a 118 km/h |
-| Aspirado forte | 123 cv | 2,03 s | 9,88 s a 111 km/h | 15,59 s a 141 km/h |
-| Turbo de rua | 128 cv | 1,91 s | 9,49 s a 117 km/h | 15,02 s a 143 km/h |
-| Turbo forte | 196 cv | 1,70 s | 8,30 s a 135 km/h | 13,09 s a 164 km/h |
-| Turbo de pista | 362 cv | 1,47 s | 6,90 s a 165 km/h | 10,86 s a 202 km/h |
-| Bólido | 388 cv | 1,36 s | 6,50 s a 171 km/h | 10,30 s a 209 km/h |
+| Original | 65 cv | 2,85 s | 12,48 s a 91 km/h | 19,42 s a 116 km/h |
+| Mexido | 73 cv | 2,74 s | 12,23 s a 93 km/h | 19,04 s a 118 km/h |
+| Aspirado forte | 123 cv | 2,31 s | 10,16 s a 111 km/h | 15,87 s a 141 km/h |
+| Turbo de rua | 128 cv | 2,16 s | 9,74 s a 117 km/h | 15,27 s a 143 km/h |
+| Turbo forte | 196 cv | 1,93 s | 8,52 s a 135 km/h | 13,31 s a 164 km/h |
+| Turbo de pista | 362 cv | 1,66 s | 7,10 s a 165 km/h | 11,06 s a 202 km/h |
+| Bólido | 388 cv | 1,53 s | 6,66 s a 171 km/h | 10,47 s a 209 km/h |
 
-Só a preparação **Mexido** já tira 0,23 s dos 201 m.
+Só a preparação **Mexido** já tira 0,25 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Opalão 4.1](opalao_4_1.md) (12,13 s), [Chevettinho 1.6](chevettinho_1_6.md) (12,26 s), [Jaguatirica 1600](jaguatirica_1600.md) (11,86 s).
+Com a mesma tração e tempo próximo: [Opalão 4.1](opalao_4_1.md) (12,58 s), [Chevettinho 1.6](chevettinho_1_6.md) (12,64 s), [Jaguatirica 1600](jaguatirica_1600.md) (12,20 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).
