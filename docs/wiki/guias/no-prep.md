@@ -16,6 +16,7 @@ resumo: Rua e aeroporto: como andar onde o asfalto não ajuda.
 | Aderência | 1,00 | 0,62 |
 | Irregularidade | 4% | 45% |
 | Queimar a largada | Desclassifica | Desclassifica |
+| Passar de 240 km/h sem paraquedas | Invalida a puxada | A puxada vale |
 | Categorias e vistoria | Sim | Não |
 | Inscrição | Paga | De graça |
 
@@ -59,6 +60,6 @@ A oficina avisa quando a suspensão ainda é a original.
 
 ## A lanterna
 
-Em vez do pinheirinho, alguém acende uma lanterna. O tempo é sorteado entre 1 e 3,5 segundos. Não dá para prever: **olhe e reaja**. Os rivais também demoram pelo menos 0,20 s.
+Em vez do pinheirinho, alguém acende uma lanterna. O tempo é sorteado entre 1 e 3,5 segundos. Não dá para prever: **olhe e reaja**. Soltou antes da luz, perdeu. Os rivais também demoram pelo menos 0,20 s.
 
 > **Dica:** por não ter vistoria, o No Prep é o lugar para carro sem gaiola, com nitro, abaixo do peso ou de tração integral. E o [Treino livre](../primeiros-passos/modos-de-jogo.md) deixa testar tudo isso antes, de graça.

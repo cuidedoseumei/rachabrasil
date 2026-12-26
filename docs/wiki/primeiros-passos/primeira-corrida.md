@@ -19,7 +19,7 @@ O carro rola até a linha. Segure o **freio** para acender a luz de Stage. Se o 
 
 ## 3. Largue no verde
 
-No pinheirinho acendem três luzes amarelas, uma a cada meio segundo. Depois vem o verde. **Solte o freio no verde.** Se soltar antes, a luz fica vermelha.
+No pinheirinho acendem três luzes amarelas, uma a cada meio segundo. Depois vem o verde. **Solte o freio no verde.** Se soltar antes, você queima a largada e perde. Nas pistas No Prep é uma lanterna que acende, e a regra é a mesma.
 
 ## 4. Troque as marchas
 

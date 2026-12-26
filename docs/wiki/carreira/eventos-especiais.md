@@ -36,6 +36,7 @@ Os rivais também sobem com o nível: carros originais no Estreante, mexidos no 
 **804 m** no [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md). Você corre sozinho, três vezes, e vale a maior **velocidade** na linha. O tempo não importa.
 
 - São 6 pilotos por tração.
+- **Queimou a largada, a passada fica sem marca.** O mesmo vale para quebrar ou chegar sem o paraquedas obrigatório.
 - Entre as passadas a oficina fica aberta.
 - Há prêmio por tração e prêmio geral, e **os dois se somam**.
 
@@ -48,6 +49,6 @@ Os rivais também sobem com o nível: carros originais no Estreante, mexidos no 
 | Elite | R$ 2.700 | R$ 27.000 | R$ 43.200 |
 | Lenda | R$ 4.500 | R$ 45.000 | R$ 72.000 |
 
-Para velocidade final contam potência, última marcha longa e arrasto. Largada quase não importa: saia manso e poupe o câmbio. O freio é de 900 m, mas acima de 240 km/h o paraquedas é obrigatório.
+Para velocidade final contam potência, última marcha longa e arrasto. A reação não conta: espere a lanterna acender, saia manso e poupe o câmbio. O freio é de 900 m, mas acima de 240 km/h o paraquedas é obrigatório.
 
 Sair no meio de qualquer um dos dois perde a inscrição.

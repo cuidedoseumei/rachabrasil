@@ -100,7 +100,7 @@ Os termos marcados com * são gírias comuns do meio que não aparecem como opç
 - **Puxada:** uma corrida de ponta a ponta.
 
 ### Q
-- **Queimar:** sair antes do verde.
+- **Queimar:** sair antes do verde ou da lanterna. Perde em qualquer pista.
 
 ### R
 - **Reação:** o tempo entre o verde e a sua saída.
