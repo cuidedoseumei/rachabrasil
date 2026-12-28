@@ -46,9 +46,9 @@ namespace RachaBrasil.Data
                 Gearbox(3.90f, 0.48f, 16f, 3.75f, 2.16f, 1.38f, 1.00f),
                 Chassis(DrivetrainType.RWD, 870f, 0.54f, 2.39f, 0.50f, 0.44f, 1.80f, 0.578f, 155f, 235f, 0.90f)));
 
-            cars.Add(Car("opalao_4100", "Opalão 4.1", 1975, CarEra.Classicos50a70, 38000, 3, 1.3f,
-                "Seis cilindros em linha de 4,1 litros. Torque de trator e bloco que aguenta desaforo.",
-                Engine("Seis-em-linha 4100", 4093, 6, 116f, 4000f, 28f, 2400f, 4800f, 56f, 0.8f, 0f),
+            cars.Add(Car("opalao_4100", "Opalão 4.1", 1976, CarEra.Classicos50a70, 38000, 3, 1.3f,
+                "Seis cilindros em linha de 4,1 litros na versão 250-S, a mais brava. Torque de trator e bloco que aguenta desaforo.",
+                Engine("Seis-em-linha 250-S", 4093, 6, 153f, 4800f, 28.8f, 2600f, 5300f, 58f, 0.8f, 0f),
                 Gearbox(3.08f, 0.50f, 42f, 3.07f, 2.02f, 1.39f, 1.00f),
                 Chassis(DrivetrainType.RWD, 1180f, 0.56f, 2.67f, 0.52f, 0.44f, 1.95f, 0.615f, 185f, 275f, 0.90f)));
 

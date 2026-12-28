@@ -33,7 +33,7 @@ Racha de rua na Zona Leste da capital paulista. Asfalto comum, sujo e ondulado: 
 ## Como acertar o carro aqui
 
 - Potência demais vira fumaça. Largue com menos giro e, no turbo, com menos pressão.
-- Pneu melhor faz uma diferença enorme: o Chevettão original cai de 14,48 para 13,26 s só com o Esportivo de Rua.
+- Pneu melhor faz uma diferença enorme: o Chevettão original cai de 14,44 para 13,18 s só com o Esportivo de Rua.
 - Suspensão de rosca e amortecedores ajudam o pneu a copiar as ondulações.
 - A área de freio é a mais curta de todas: 320 m.
 

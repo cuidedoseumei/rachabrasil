@@ -76,7 +76,7 @@ Os tempos são do carro original, no Tchê Park, com piloto ideal.
 | [Ressaca Turbo](ressaca_turbo.md) | 2005 | R$ 28.000 | Dianteira | 182 cv turbo | 1.310 kg | 10,81 s | 16,25 s |
 | [Pimenta Turbo](pimenta_turbo.md) | 1994 | R$ 30.000 | Dianteira | 165 cv turbo | 1.275 kg | 10,84 s | 16,40 s |
 | [Magnata 4.1](magnata_4_1.md) | 1995 | R$ 35.000 | Traseira | 168 cv | 1.449 kg | 11,30 s | 17,10 s |
-| [Opalão 4.1](opalao_4_1.md) | 1975 | R$ 38.000 | Traseira | 116 cv | 1.180 kg | 12,53 s | 18,78 s |
+| [Opalão 4.1](opalao_4_1.md) | 1976 | R$ 38.000 | Traseira | 153 cv | 1.180 kg | 12,62 s | 18,44 s |
 | [Calibrado 16V](calibrado_16v.md) | 1994 | R$ 40.000 | Dianteira | 150 cv | 1.245 kg | 10,94 s | 16,64 s |
 | [Tacada Turbo](tacada_turbo.md) | 2003 | R$ 45.000 | Dianteira | 180 cv turbo | 1.279 kg | 10,58 s | 16,04 s |
 | [Suçuarana 4.1](sucuarana_4_1.md) | 1978 | R$ 45.000 | Traseira | 153 cv | 1.215 kg | 11,90 s | 17,70 s |

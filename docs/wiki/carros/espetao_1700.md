@@ -71,6 +71,6 @@ Só a preparação **Mexido** já tira 0,25 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Opalão 4.1](opalao_4_1.md) (12,53 s), [Excelência V8](excelencia_v8.md) (12,62 s), [Chevettinho 1.6](chevettinho_1_6.md) (12,64 s).
+Com a mesma tração e tempo próximo: [Excelência V8](excelencia_v8.md) (12,62 s), [Opalão 4.1](opalao_4_1.md) (12,62 s), [Chevettinho 1.6](chevettinho_1_6.md) (12,64 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

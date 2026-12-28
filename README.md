@@ -281,7 +281,7 @@ O terminal lista quais carros já têm projeto. O passo a passo para fazer um ca
 |---|---|
 | ![Fusqueta](docs/previa/14_fusqueta_projeto.png) | ![Chevettão](docs/previa/13_chevettao_projeto.png) |
 
-| Opalão 4.1 (1975) | Malvadão V8 (1974) |
+| Opalão 4.1 (1976) | Malvadão V8 (1974) |
 |---|---|
 | ![Opalão](docs/previa/15_opalao_projeto.png) | ![Malvadão](docs/previa/16_mavericao_projeto.png) |
 

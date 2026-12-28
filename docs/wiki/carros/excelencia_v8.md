@@ -34,7 +34,7 @@ resumo: 1976, tração traseira, 142 cv, R$ 14.000. 201 m em 12,62 s.
 
 **Excelência V8** é um carro de 1976, da turma dos clássicos, com motor V8 302 e tração traseira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 14.000. Você começa com R$ 14.000: comprando este, não sobra nada para peças.
 
-Original, ele faz os 201 m em **12,62 s** a 97 km/h e os 402 m em **19,22 s** a 121 km/h. É o 51º mais rápido dos 61 carros originais e o 18º entre os 28 do seu nível. São 12,9 kg para cada cavalo.
+Original, ele faz os 201 m em **12,62 s** a 97 km/h e os 402 m em **19,22 s** a 121 km/h. É o 50º mais rápido dos 61 carros originais e o 18º entre os 28 do seu nível. São 12,9 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
@@ -71,6 +71,6 @@ Só a preparação **Mexido** já tira 0,22 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Chevettinho 1.6](chevettinho_1_6.md) (12,64 s), [Opalão 4.1](opalao_4_1.md) (12,53 s), [Espetão 1700](espetao_1700.md) (12,48 s).
+Com a mesma tração e tempo próximo: [Opalão 4.1](opalao_4_1.md) (12,62 s), [Chevettinho 1.6](chevettinho_1_6.md) (12,64 s), [Espetão 1700](espetao_1700.md) (12,48 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

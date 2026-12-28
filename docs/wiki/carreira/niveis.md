@@ -47,11 +47,11 @@ As colunas de ritmo abaixo são o tempo do rival mais lento possível, já com p
 | 1. Racha da Madrugada | [Reta 011](../pistas/reta_011.md) | 201 m | grátis | R$ 400 | novato | 14,43 / 15,80 s |
 | 2. Pista de Pouso | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 201 m | grátis | R$ 600 | novato | 14,22 / 15,36 s |
 | 3. Revanche na 011 | [Reta 011](../pistas/reta_011.md) | 201 m | grátis | R$ 400 | novato | 14,06 / 15,31 s |
-| 4. 402 no Escuro | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 402 m | grátis | R$ 900 | novato | 20,83 / 22,67 s |
-| 5. Abertura no Canavial | [Pista do Canavial](../pistas/canavial.md) | 201 m | R$ 50 | R$ 350 | novato | 13,36 / 14,02 s |
-| 6. Rodada no Pé-Vermelho | [Autódromo Pé-Vermelho](../pistas/pe_vermelho.md) | 201 m | R$ 50 | R$ 350 | de fim de semana | 13,14 / 13,81 s |
-| 7. Semifinal na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 201 m | R$ 100 | R$ 500 | de fim de semana | 12,61 / 13,46 s |
-| 8. Final Estreante no Canavial | [Pista do Canavial](../pistas/canavial.md) | 402 m | R$ 50 | R$ 650 | de fim de semana | 19,13 / 20,28 s |
+| 4. 402 no Escuro | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 402 m | grátis | R$ 900 | novato | 20,83 / 22,60 s |
+| 5. Abertura no Canavial | [Pista do Canavial](../pistas/canavial.md) | 201 m | R$ 50 | R$ 350 | novato | 13,36 / 14,00 s |
+| 6. Rodada no Pé-Vermelho | [Autódromo Pé-Vermelho](../pistas/pe_vermelho.md) | 201 m | R$ 50 | R$ 350 | de fim de semana | 13,14 / 13,78 s |
+| 7. Semifinal na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 201 m | R$ 100 | R$ 500 | de fim de semana | 12,61 / 13,47 s |
+| 8. Final Estreante no Canavial | [Pista do Canavial](../pistas/canavial.md) | 402 m | R$ 50 | R$ 650 | de fim de semana | 19,13 / 20,08 s |
 
 <!-- /gerado -->
 ### Amador
@@ -62,11 +62,11 @@ As colunas de ritmo abaixo são o tempo do rival mais lento possível, já com p
 | 1. Racha da Madrugada | [Reta 011](../pistas/reta_011.md) | 201 m | grátis | R$ 1.200 | de fim de semana | 13,01 / 13,95 s |
 | 2. Pista de Pouso | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 201 m | grátis | R$ 1.800 | de fim de semana | 12,76 / 13,53 s |
 | 3. Revanche na 011 | [Reta 011](../pistas/reta_011.md) | 201 m | grátis | R$ 1.200 | de fim de semana | 12,76 / 13,62 s |
-| 4. 402 no Escuro | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 402 m | grátis | R$ 2.700 | de fim de semana | 18,69 / 19,97 s |
-| 5. Abertura no Pé-Vermelho | [Autódromo Pé-Vermelho](../pistas/pe_vermelho.md) | 201 m | R$ 200 | R$ 1.000 | de fim de semana | 11,94 / 12,38 s |
-| 6. Rodada na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 201 m | R$ 300 | R$ 1.500 | de fim de semana | 11,47 / 12,17 s |
-| 7. Semifinal no Gralha Azul | [Autódromo Gralha Azul](../pistas/gralha_azul.md) | 201 m | R$ 350 | R$ 1.700 | experiente | 11,27 / 11,93 s |
-| 8. Final Amador no Gralha Azul | [Autódromo Gralha Azul](../pistas/gralha_azul.md) | 402 m | R$ 350 | R$ 3.400 | experiente | 16,97 / 18,12 s |
+| 4. 402 no Escuro | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 402 m | grátis | R$ 2.700 | de fim de semana | 18,69 / 19,93 s |
+| 5. Abertura no Pé-Vermelho | [Autódromo Pé-Vermelho](../pistas/pe_vermelho.md) | 201 m | R$ 200 | R$ 1.000 | de fim de semana | 11,94 / 12,37 s |
+| 6. Rodada na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 201 m | R$ 300 | R$ 1.500 | de fim de semana | 11,47 / 12,18 s |
+| 7. Semifinal no Gralha Azul | [Autódromo Gralha Azul](../pistas/gralha_azul.md) | 201 m | R$ 350 | R$ 1.700 | experiente | 11,27 / 12,02 s |
+| 8. Final Amador no Gralha Azul | [Autódromo Gralha Azul](../pistas/gralha_azul.md) | 402 m | R$ 350 | R$ 3.400 | experiente | 16,97 / 18,02 s |
 
 <!-- /gerado -->
 ### Regional
@@ -77,11 +77,11 @@ As colunas de ritmo abaixo são o tempo do rival mais lento possível, já com p
 | 1. Racha da Madrugada | [Reta 011](../pistas/reta_011.md) | 201 m | grátis | R$ 2.650 | experiente | 12,11 / 12,79 s |
 | 2. Pista de Pouso | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 201 m | grátis | R$ 3.950 | experiente | 11,83 / 12,39 s |
 | 3. Revanche na 011 | [Reta 011](../pistas/reta_011.md) | 201 m | grátis | R$ 2.650 | experiente | 11,91 / 12,55 s |
-| 4. 402 no Escuro | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 402 m | grátis | R$ 5.950 | experiente | 17,29 / 18,25 s |
-| 5. Abertura na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 201 m | R$ 650 | R$ 3.300 | experiente | 10,68 / 11,28 s |
-| 6. Rodada no Canavial | [Pista do Canavial](../pistas/canavial.md) | 201 m | R$ 450 | R$ 2.200 | experiente | 10,84 / 11,12 s |
+| 4. 402 no Escuro | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 402 m | grátis | R$ 5.950 | experiente | 17,29 / 18,21 s |
+| 5. Abertura na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 201 m | R$ 650 | R$ 3.300 | experiente | 10,68 / 11,29 s |
+| 6. Rodada no Canavial | [Pista do Canavial](../pistas/canavial.md) | 201 m | R$ 450 | R$ 2.200 | experiente | 10,84 / 11,13 s |
 | 7. Semifinal no Tchê Park | [Tchê Park](../pistas/tche_park.md) | 201 m | R$ 900 | R$ 4.400 | experiente | 10,39 / 10,79 s |
-| 8. Final Regional na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 402 m | R$ 650 | R$ 6.600 | competidor | 15,80 / 16,76 s |
+| 8. Final Regional na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 402 m | R$ 650 | R$ 6.600 | competidor | 15,80 / 16,66 s |
 
 <!-- /gerado -->
 ### Nacional
@@ -92,11 +92,11 @@ As colunas de ritmo abaixo são o tempo do rival mais lento possível, já com p
 | 1. Racha da Madrugada | [Reta 011](../pistas/reta_011.md) | 201 m | grátis | R$ 4.200 | experiente | 11,36 / 11,84 s |
 | 2. Pista de Pouso | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 201 m | grátis | R$ 6.300 | experiente | 10,95 / 11,32 s |
 | 3. Revanche na 011 | [Reta 011](../pistas/reta_011.md) | 201 m | grátis | R$ 4.200 | competidor | 11,00 / 11,40 s |
-| 4. 402 no Escuro | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 402 m | grátis | R$ 9.450 | competidor | 15,62 / 16,20 s |
-| 5. Abertura no Gralha Azul | [Autódromo Gralha Azul](../pistas/gralha_azul.md) | 201 m | R$ 1.200 | R$ 5.950 | competidor | 9,35 / 9,88 s |
-| 6. Rodada no Pé-Vermelho | [Autódromo Pé-Vermelho](../pistas/pe_vermelho.md) | 201 m | R$ 700 | R$ 3.500 | competidor | 9,57 / 9,63 s |
+| 4. 402 no Escuro | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 402 m | grátis | R$ 9.450 | competidor | 15,62 / 16,18 s |
+| 5. Abertura no Gralha Azul | [Autódromo Gralha Azul](../pistas/gralha_azul.md) | 201 m | R$ 1.200 | R$ 5.950 | competidor | 9,35 / 9,93 s |
+| 6. Rodada no Pé-Vermelho | [Autódromo Pé-Vermelho](../pistas/pe_vermelho.md) | 201 m | R$ 700 | R$ 3.500 | competidor | 9,57 / 9,66 s |
 | 7. Semifinal no Tchê Park | [Tchê Park](../pistas/tche_park.md) | 201 m | R$ 1.400 | R$ 7.000 | competidor | 8,94 / 9,33 s |
-| 8. Final Nacional no Tchê Park | [Tchê Park](../pistas/tche_park.md) | 402 m | R$ 1.400 | R$ 14.000 | competidor | 13,37 / 14,56 s |
+| 8. Final Nacional no Tchê Park | [Tchê Park](../pistas/tche_park.md) | 402 m | R$ 1.400 | R$ 14.000 | competidor | 13,37 / 14,48 s |
 
 <!-- /gerado -->
 ### Elite
@@ -107,11 +107,11 @@ As colunas de ritmo abaixo são o tempo do rival mais lento possível, já com p
 | 1. Racha da Madrugada | [Reta 011](../pistas/reta_011.md) | 201 m | grátis | R$ 7.200 | competidor | 10,04 / 10,20 s |
 | 2. Pista de Pouso | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 201 m | grátis | R$ 10.800 | competidor | 9,52 / 9,61 s |
 | 3. Revanche na 011 | [Reta 011](../pistas/reta_011.md) | 201 m | grátis | R$ 7.200 | profissional | 9,60 / 9,67 s |
-| 4. 402 no Escuro | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 402 m | grátis | R$ 16.200 | profissional | 13,23 / 13,36 s |
+| 4. 402 no Escuro | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 402 m | grátis | R$ 16.200 | profissional | 13,23 / 13,35 s |
 | 5. Abertura no Tchê Park | [Tchê Park](../pistas/tche_park.md) | 201 m | R$ 2.400 | R$ 12.000 | profissional | 7,63 / 8,01 s |
 | 6. Rodada na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 201 m | R$ 1.800 | R$ 9.000 | profissional | 7,58 / 7,83 s |
 | 7. Semifinal no Gralha Azul | [Autódromo Gralha Azul](../pistas/gralha_azul.md) | 201 m | R$ 2.100 | R$ 10.200 | profissional | 7,24 / 7,65 s |
-| 8. Final Elite na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 402 m | R$ 1.800 | R$ 18.000 | profissional | 10,93 / 11,48 s |
+| 8. Final Elite na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 402 m | R$ 1.800 | R$ 18.000 | profissional | 10,93 / 11,47 s |
 
 <!-- /gerado -->
 ### Lenda
@@ -123,10 +123,10 @@ As colunas de ritmo abaixo são o tempo do rival mais lento possível, já com p
 | 2. Pista de Pouso | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 201 m | grátis | R$ 18.000 | profissional | 8,07 / 7,92 s |
 | 3. Revanche na 011 | [Reta 011](../pistas/reta_011.md) | 201 m | grátis | R$ 12.000 | profissional | 8,33 / 8,15 s |
 | 4. 402 no Escuro | [Aeroporto Abandonado](../pistas/aeroporto_abandonado.md) | 402 m | grátis | R$ 27.000 | lenda da reta | 11,36 / 11,19 s |
-| 5. Abertura no Canavial | [Pista do Canavial](../pistas/canavial.md) | 201 m | R$ 2.000 | R$ 10.000 | lenda da reta | 6,87 / 6,68 s |
+| 5. Abertura no Canavial | [Pista do Canavial](../pistas/canavial.md) | 201 m | R$ 2.000 | R$ 10.000 | lenda da reta | 6,87 / 6,73 s |
 | 6. Rodada no Tchê Park | [Tchê Park](../pistas/tche_park.md) | 201 m | R$ 4.000 | R$ 20.000 | lenda da reta | 6,38 / 6,74 s |
 | 7. Semifinal na Garoa | [Autódromo da Garoa](../pistas/garoa.md) | 201 m | R$ 3.000 | R$ 15.000 | lenda da reta | 6,49 / 6,63 s |
-| 8. Rei da Reta | [Autódromo Gralha Azul](../pistas/gralha_azul.md) | 402 m | R$ 3.500 | R$ 34.000 | lenda da reta | 9,63 / 10,81 s |
+| 8. Rei da Reta | [Autódromo Gralha Azul](../pistas/gralha_azul.md) | 402 m | R$ 3.500 | R$ 34.000 | lenda da reta | 9,63 / 10,82 s |
 
 <!-- /gerado -->
 

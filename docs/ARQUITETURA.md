@@ -246,7 +246,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 |-------|-----|--------|-------|----|------|----|-----------:|:---:|
 | Fusqueta 1600 | 1974 | traseira | Boxer 1600 a ar | 54 | 10,8 | 800 | 6.500 | 1 |
 | Chevettão Tubarão | 1974 | traseira | 1.4 Carburado | 60 | 9,8 | 870 | 8.000 | 1 |
-| Opalão 4100 | 1975 | traseira | Seis-em-linha 4100 | 116 | 28,0 | 1180 | 38.000 | 3 |
+| Opalão 4100 | 1976 | traseira | Seis-em-linha 250-S | 153 | 28,8 | 1180 | 38.000 | 3 |
 | Mavericão V8 | 1974 | traseira | V8 302 | 142 | 32,0 | 1390 | 85.000 | 3 |
 | Dodjão Charger | 1975 | traseira | V8 318 | 165 | 36,0 | 1560 | 110.000 | 3 |
 | Golzera Quadrado AP | 1989 | dianteira | APzão 1.8 | 96 | 15,2 | 928 | 16.000 | 2 |

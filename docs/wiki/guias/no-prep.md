@@ -46,7 +46,7 @@ Golzera Quadrado na Reta 011, somando peças:
 
 <!-- /gerado -->
 
-No Chevettão, a mesma suspensão não deu ganho nenhum: falta motor para o pneu precisar dela. Já num Opalão 4.1, que tem força, a rosca tirou 0,18 s. **Quem patina, gasta em suspensão. Quem não patina, gasta em motor.**
+No Chevettão, a mesma suspensão não deu ganho nenhum: falta motor para o pneu precisar dela. Já num Opalão 4.1, que tem força, a rosca tirou 0,98 s. **Quem patina, gasta em suspensão. Quem não patina, gasta em motor.**
 
 A oficina avisa quando a suspensão ainda é a original.
 
@@ -55,7 +55,7 @@ A oficina avisa quando a suspensão ainda é a original.
 - **Calibragem:** 10% mais baixa que a ideal da pista tratada. O Semi-Slick vai de 16 para uns 14 psi.
 - **Burnout:** pegue a Zona Ideal com cuidado. A pista não perdoa pneu frio.
 - **Largada:** menos giro e menos pressão. Suba a força aos poucos.
-- **Anti-squat:** baixo. No Opalão, 50% foi 0,26 s mais rápido que 150%.
+- **Anti-squat:** baixo. No Opalão, 50% foi 0,15 s mais rápido que 150%.
 - **Câmbio:** uma primeira mais longa ajuda a não patinar.
 
 ## A lanterna

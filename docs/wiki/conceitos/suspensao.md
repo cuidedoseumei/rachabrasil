@@ -41,7 +41,7 @@ Em pista ondulada, o pneu perde contato. O número que importa na loja é o quan
 
 ## Anti-squat na prática
 
-Um Opalão 4.1 turbo forte com four-link, na Reta 011, faz 8,75 s com 50% de anti-squat e 9,01 s com 150%. No Tchê Park, liso, a diferença some: 7,50 s nos dois casos. **Piso ruim pede anti-squat baixo.**
+Um Opalão 4.1 turbo forte com four-link, na Reta 011, faz 8,68 s com 50% de anti-squat e 8,83 s com 150%. No Tchê Park, liso, a diferença some: 7,37 s nos dois casos. **Piso ruim pede anti-squat baixo.**
 
 ## O carro também torce
 
