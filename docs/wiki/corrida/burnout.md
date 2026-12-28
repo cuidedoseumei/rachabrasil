@@ -44,9 +44,9 @@ As duas últimas colunas são o quanto de aderência o pneu perde no pior caso. 
 
 ## Quanto isso vale
 
-No Chevettão original com pneu de rua, largar com o pneu a 100% custa 1,45 s nos 201 m: de 13,20 para 14,65 s. Totalmente frio, custa 0,20 s.
+No Chevettão original com pneu de rua, largar com o pneu a 100% custa 1,39 s nos 201 m: de 13,27 para 14,66 s. Totalmente frio, custa 0,19 s.
 
-Num carro forte a diferença aparece dos dois lados. O Chevettão turbo forte, com Semi-Slick, faz 9,44 s com o pneu frio, 8,85 s na zona e 10,10 s com o pneu a 100%.
+Num carro forte a diferença aparece dos dois lados. O Chevettão turbo forte, com Semi-Slick, faz 9,48 s com o pneu frio, 8,95 s na zona e 9,91 s com o pneu a 100%.
 
 Ou seja: na dúvida, é melhor sair um pouco frio do que passar do ponto.
 

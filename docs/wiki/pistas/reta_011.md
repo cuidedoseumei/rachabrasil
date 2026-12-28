@@ -43,12 +43,12 @@ Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (tras
 
 | Carro | Preparação | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Chevettão | Original | 4,08 s | 14,44 s | – |
-| Golzera | Original | 3,84 s | 13,03 s | – |
-| Chevettão | Mexido | 2,93 s | 12,83 s | – |
-| Golzera | Mexido | 2,94 s | 11,42 s | – |
-| Chevettão | Turbo forte | 2,48 s | 9,53 s | – |
-| Golzera | Turbo forte | 2,53 s | 8,98 s | – |
+| Chevettão | Original | 4,08 s | 14,48 s | – |
+| Golzera | Original | 3,84 s | 13,07 s | – |
+| Chevettão | Mexido | 2,95 s | 12,91 s | – |
+| Golzera | Mexido | 2,88 s | 11,49 s | – |
+| Chevettão | Turbo forte | 2,48 s | 9,58 s | – |
+| Golzera | Turbo forte | 2,75 s | 9,21 s | – |
 
 ## Na carreira
 

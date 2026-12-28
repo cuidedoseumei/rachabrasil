@@ -34,7 +34,7 @@ resumo: 1988, tração dianteira, 95 cv, R$ 11.500. 201 m em 12,51 s.
 
 **Praiana 1.8** é um carro de 1988, da turma dos anos 80 e 90, com motor APzão 1.8 e tração dianteira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 11.500. Você começa com R$ 14.000: comprando este, sobram R$ 2.500 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,51 s** a 101 km/h e os 402 m em **18,79 s** a 125 km/h. É o 49º mais rápido dos 61 carros originais e o 17º entre os 28 do seu nível. São 10,2 kg para cada cavalo.
+Original, ele faz os 201 m em **12,51 s** a 101 km/h e os 402 m em **18,79 s** a 125 km/h. É o 48º mais rápido dos 61 carros originais e o 16º entre os 28 do seu nível. São 10,2 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
@@ -71,6 +71,6 @@ Só a preparação **Mexido** já tira 1,65 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Botinha 1.5](botinha_1_5.md) (12,43 s), [Boi Bravo 1.8](boi_bravo_1_8.md) (12,40 s), [Passarão 1.6](passarao_1_6.md) (12,61 s).
+Com a mesma tração e tempo próximo: [Botinha 1.5](botinha_1_5.md) (12,49 s), [Boi Bravo 1.8](boi_bravo_1_8.md) (12,40 s), [Passarão 1.6](passarao_1_6.md) (12,61 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

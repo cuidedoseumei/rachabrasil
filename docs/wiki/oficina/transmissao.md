@@ -35,7 +35,7 @@ O câmbio original começa a correr risco quando o motor passa de uns 90% do lim
 
 A embreagem precisa segurar o torque do motor. Se for fraca, ela **patina nas marchas**, esquenta e perde força. Se for forte demais para o pneu, faz o carro patinar na saída.
 
-Não compre embreagem forte antes da hora. No Golzera de 111 cv, a de cerâmica **piorou** o tempo em 0,22 s, porque gruda de uma vez e o pneu solta. Ela só passou a valer quando a potência dobrou.
+Não compre embreagem forte antes da hora. No Golzera de 111 cv, a de cerâmica **piorou** o tempo em 0,19 s, porque gruda de uma vez e o pneu solta. Ela só passou a valer quando a potência dobrou.
 
 <!-- gerado:pecas Embreagem -->
 
@@ -65,7 +65,7 @@ O diferencial decide também como a força se divide entre as duas rodas:
 | Blocante | Trava as duas sob carga |
 | Spool | As duas rodas sempre juntas |
 
-O autoblocante, de R$ 4.800, costuma bastar. No Golzera turbo forte ele tirou 0,13 s, e o blocante e o spool deram o mesmo tempo.
+O autoblocante, de R$ 4.800, costuma bastar. No Golzera turbo forte ele tirou 0,12 s, e o blocante e o spool deram o mesmo tempo.
 
 <!-- gerado:pecas Diferencial Cardan -->
 
@@ -106,4 +106,4 @@ Só para tração traseira. No lugar da embreagem entra o **conversor de torque*
 
 <!-- /gerado -->
 
-O conversor original, de 2.400 rpm, larga com pouco giro. Quem compra o câmbio automático precisa somar o preço de um conversor mais solto. No Chevettão turbo forte, o automático de 3 marchas com o conversor original faz 10,21 s; com o de 4.500 rpm, 8,95 s; com o de 5.500 rpm, 8,85 s, igual ao manual forjado.
+O conversor original, de 2.400 rpm, larga com pouco giro. Quem compra o câmbio automático precisa somar o preço de um conversor mais solto. No Chevettão turbo forte, o automático de 3 marchas com o conversor original faz 10,26 s; com o de 4.500 rpm, 9,01 s; com o de 5.500 rpm, 8,93 s, praticamente igual ao manual forjado.

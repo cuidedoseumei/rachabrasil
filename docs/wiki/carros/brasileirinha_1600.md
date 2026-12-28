@@ -34,7 +34,7 @@ resumo: 1978, tração traseira, 60 cv, R$ 7.500. 201 m em 12,81 s.
 
 **Brasileirinha 1600** é um carro de 1978, da turma dos clássicos, com motor Boxer 1600 dupla carburação e tração traseira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 7.500. Você começa com R$ 14.000: comprando este, sobram R$ 6.500 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,81 s** a 89 km/h e os 402 m em **20,08 s** a 107 km/h. É o 55º mais rápido dos 61 carros originais e o 22º entre os 28 do seu nível. São 14,8 kg para cada cavalo.
+Original, ele faz os 201 m em **12,81 s** a 89 km/h e os 402 m em **20,08 s** a 107 km/h. É o 54º mais rápido dos 61 carros originais e o 21º entre os 28 do seu nível. São 14,8 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
@@ -71,6 +71,6 @@ Só a preparação **Mexido** já tira 0,28 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Fusqueta 1600](fusqueta_1600.md) (12,79 s), [Chevettinho 1.6](chevettinho_1_6.md) (12,64 s), [Opalão 4.1](opalao_4_1.md) (12,58 s).
+Com a mesma tração e tempo próximo: [Fusqueta 1600](fusqueta_1600.md) (12,88 s), [Chevettinho 1.6](chevettinho_1_6.md) (12,64 s), [Opalão 4.1](opalao_4_1.md) (12,62 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

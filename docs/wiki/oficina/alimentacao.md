@@ -80,7 +80,7 @@ Com muita pressão no cilindro a faísca não salta. O motor falha e perde até 
 
 ## Nitro
 
-O **nitro** injeta óxido nitroso e dá um soco de potência da largada até a linha. Ele só trabalha com o acelerador no fundo e acima do giro mínimo do kit (3.000 a 4.000 rpm). Em carro fraco é um ganho enorme: num Chevettão original, o kit de 75 cv tira 0,95 s dos 201 m por R$ 2.800. No Golzera, 1,00 s.
+O **nitro** injeta óxido nitroso e dá um soco de potência da largada até a linha. Ele só trabalha com o acelerador no fundo e acima do giro mínimo do kit (3.000 a 4.000 rpm). Em carro fraco é um ganho enorme: num Chevettão original, o kit de 75 cv tira 0,97 s dos 201 m por R$ 2.800. No Golzera, 1,01 s.
 
 Mas ele cobra caro:
 

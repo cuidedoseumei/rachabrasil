@@ -34,7 +34,7 @@ resumo: 1995, tração dianteira, 108 cv, R$ 15.000. 201 m em 11,79 s.
 
 **Curupira 16V** é um carro de 1995, da turma dos anos 80 e 90, com motor Família Um 1.6 16V e tração dianteira. Na carreira ele aparece na loja no [nível 2, Amador](../carreira/niveis.md), por R$ 15.000. Cada peça custa o preço de tabela.
 
-Original, ele faz os 201 m em **11,79 s** a 104 km/h e os 402 m em **17,84 s** a 133 km/h. É o 29º mais rápido dos 61 carros originais e o 12º entre os 15 do seu nível. São 9,3 kg para cada cavalo.
+Original, ele faz os 201 m em **11,79 s** a 104 km/h e os 402 m em **17,84 s** a 133 km/h. É o 30º mais rápido dos 61 carros originais e o 12º entre os 15 do seu nível. São 9,3 kg para cada cavalo.
 
 ## O que comprar primeiro
 
@@ -69,6 +69,6 @@ Só a preparação **Mexido** já tira 1,10 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Muriçoca Turbo](muricoca_turbo.md) (11,76 s), [Praiana 16V](praiana_16v.md) (11,74 s), [Tico-Tico 1.5](tico_tico_1_5.md) (11,86 s).
+Com a mesma tração e tempo próximo: [Tico-Tico 1.5](tico_tico_1_5.md) (11,78 s), [Muriçoca Turbo](muricoca_turbo.md) (11,76 s), [Praiana 16V](praiana_16v.md) (11,74 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

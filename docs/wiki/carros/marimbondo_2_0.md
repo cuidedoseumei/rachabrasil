@@ -69,6 +69,6 @@ Só a preparação **Mexido** já tira 0,80 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Tacada Turbo](tacada_turbo.md) (10,61 s), [Ressaca Turbo](ressaca_turbo.md) (10,81 s), [Pimenta Turbo](pimenta_turbo.md) (10,84 s).
+Com a mesma tração e tempo próximo: [Tacada Turbo](tacada_turbo.md) (10,58 s), [Ressaca Turbo](ressaca_turbo.md) (10,81 s), [Pimenta Turbo](pimenta_turbo.md) (10,84 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

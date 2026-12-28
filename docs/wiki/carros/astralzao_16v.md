@@ -34,7 +34,7 @@ resumo: 1995, tração dianteira, 150 cv, R$ 30.000. 201 m em 11,50 s.
 
 **Astralzão 16V** é um carro de 1995, da turma dos anos 80 e 90, com motor Família Dois 2.0 16V e tração dianteira. Na carreira ele aparece na loja no [nível 2, Amador](../carreira/niveis.md), por R$ 30.000. Cada peça custa 1,2× o preço de tabela.
 
-Original, ele faz os 201 m em **11,50 s** a 113 km/h e os 402 m em **17,06 s** a 142 km/h. É o 21º mais rápido dos 61 carros originais e o 7º entre os 15 do seu nível. São 7,3 kg para cada cavalo.
+Original, ele faz os 201 m em **11,50 s** a 113 km/h e os 402 m em **17,06 s** a 142 km/h. É o 20º mais rápido dos 61 carros originais e o 6º entre os 15 do seu nível. São 7,3 kg para cada cavalo.
 
 ## O que comprar primeiro
 
@@ -69,6 +69,6 @@ Só a preparação **Mexido** já tira 1,57 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Astralzinho 16V](astralzinho_16v.md) (11,49 s), [Golzera Bola 16V](golzera_bola_16v.md) (11,57 s), [Virtuoso Turbo](virtuoso_turbo.md) (11,41 s).
+Com a mesma tração e tempo próximo: [Astralzinho 16V](astralzinho_16v.md) (11,49 s), [Virtuoso Turbo](virtuoso_turbo.md) (11,51 s), [Focão II 2.0 16V](focao_ii_2_0_16v.md) (11,39 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

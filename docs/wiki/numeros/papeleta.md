@@ -47,11 +47,11 @@ Um décimo ganho nos 60 pés aparece inteiro no fim, e costuma crescer. Alguns v
 
 | Preparação | 60 pés |
 |---|---|
-| Original | 3,31 s |
-| Mexido | 2,83 s |
-| Turbo forte | 2,04 s |
+| Original | 3,32 s |
+| Mexido | 2,85 s |
+| Turbo forte | 2,08 s |
 | Bólido | 1,58 s |
 
-> **Dica:** compare sempre a papeleta com a previsão da oficina. Se a previsão diz 12,15 s e você fez 12,70 s, o carro está bom e a pilotagem é que deve.
+> **Dica:** compare sempre a papeleta com a previsão da oficina. Se a previsão diz 12,18 s e você fez 12,70 s, o carro está bom e a pilotagem é que deve.
 
 Quer saber em que metro o tempo se perdeu? Abra o [datalogger](datalogger.md).

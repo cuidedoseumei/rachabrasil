@@ -266,7 +266,7 @@ namespace RachaBrasil.Tests
             Assert.Less(half.peakNitroPowerCv, dyno.peakNitroPowerCv - 0.4f * dyno.nitroShotCv);
 
             // Ignição original: a faísca não acende a carga a mais e o nitro rende menos (igual na corrida).
-            CarBuild weakSpark = TestGarage.Build("opalao_4100", "pneu_slick", "embreagem_ceramica", "cambio_forjado");
+            CarBuild weakSpark = TestGarage.Build("opalao_diplomata", "pneu_slick", "embreagem_ceramica", "cambio_forjado");
             TestGarage.InstallAll(weakSpark, "nitro_molhado_150");
             weakSpark.tune.nitroShotPct = 100f;
             DynoResult misfire = CarPhysicsCalculator.ComputeDyno(CarPhysicsCalculator.BuildSpec(weakSpark, TestGarage.Velopark), 100f);
@@ -363,8 +363,9 @@ namespace RachaBrasil.Tests
         [Test]
         public void LightWheelsAndFlywheel_SpinUpFaster()
         {
-            CarBuild stock = TestGarage.Build("opalao_4100");
-            CarBuild light = TestGarage.Build("opalao_4100", "rodas_forjadas", "volante_aluminio", "polias_sem_acessorios");
+            // Com slick: no pneu de rua o ganho vira patinação.
+            CarBuild stock = TestGarage.Build("opalao_4100", "pneu_slick");
+            CarBuild light = TestGarage.Build("opalao_4100", "pneu_slick", "rodas_forjadas", "volante_aluminio", "polias_sem_acessorios");
             VehicleSpec a = CarPhysicsCalculator.BuildSpec(stock, TestGarage.Velopark);
             VehicleSpec b = CarPhysicsCalculator.BuildSpec(light, TestGarage.Velopark);
             Assert.Less(b.engineInertia, a.engineInertia);

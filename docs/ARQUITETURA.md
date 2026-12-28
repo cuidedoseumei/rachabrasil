@@ -244,25 +244,26 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 
 | Carro | Ano | Tração | Motor | cv | kgfm | kg | Preço (R$) | Degrau da carreira |
 |-------|-----|--------|-------|----|------|----|-----------:|:---:|
-| Fusqueta 1600 | 1974 | traseira | Boxer 1600 a ar | 54 | 10,8 | 780 | 6.500 | 1 |
-| Chevettão Tubarão | 1974 | traseira | 1.4 Carburado | 62 | 9,8 | 870 | 8.000 | 1 |
-| Opalão 4100 | 1975 | traseira | Seis-em-linha 4100 | 135 | 28,5 | 1180 | 38.000 | 3 |
+| Fusqueta 1600 | 1974 | traseira | Boxer 1600 a ar | 54 | 10,8 | 800 | 6.500 | 1 |
+| Chevettão Tubarão | 1974 | traseira | 1.4 Carburado | 60 | 9,8 | 870 | 8.000 | 1 |
+| Opalão 4100 | 1976 | traseira | Seis-em-linha 250-S | 153 | 28,8 | 1180 | 38.000 | 3 |
 | Mavericão V8 | 1974 | traseira | V8 302 | 142 | 32,0 | 1390 | 85.000 | 3 |
 | Dodjão Charger | 1975 | traseira | V8 318 | 165 | 36,0 | 1560 | 110.000 | 3 |
-| Golzera Quadrado AP | 1989 | dianteira | APzão 1.8 | 96 | 15,2 | 900 | 16.000 | 2 |
+| Golzera Quadrado AP | 1989 | dianteira | APzão 1.8 | 96 | 15,2 | 928 | 16.000 | 2 |
 | Voyageira GL | 1987 | dianteira | APzão 1.6 | 80 | 12,5 | 920 | 11.000 | 1 |
-| Uninho Bota | 1990 | dianteira | Sevelzinho 1.5 | 85 | 12,9 | 830 | 12.000 | 1 |
-| Kadettão GSi | 1992 | dianteira | Família Dois 2.0 | 121 | 17,6 | 1040 | 24.000 | 2 |
+| Uninho Bota | 1990 | dianteira | Sevelzinho 1.5 | 85 | 12,9 | 865 | 12.000 | 1 |
+| Kadettão GSi | 1992 | dianteira | Família Dois 2.0 | 121 | 17,6 | 1100 | 24.000 | 2 |
 | Civiczão VTi | 1994 | dianteira | Vetequi 1.6 16V | 160 | 15,3 | 1070 | 55.000 | 3 |
-| Golzera G4 | 2006 | dianteira | APzão 1.8 Flex | 103 | 15,5 | 950 | 22.000 | 2 |
-| Lancerão Evo | 2006 | integral | Quatro-G 2.0 Turbo (turbo) | 286 | 40,0 | 1400 | 260.000 | 4 |
+| Golzera G4 | 2006 | dianteira | APzão 1.8 Flex | 106 | 16,0 | 995 | 22.000 | 2 |
+| Lancerão Evo | 2006 | integral | Quatro-G 2.0 Turbo (turbo) | 290 | 40,0 | 1400 | 260.000 | 4 |
 | Bêeme M-Três | 2022 | traseira | Seis-em-linha 3.0 Biturbo (turbo) | 510 | 66,3 | 1730 | 620.000 | 5 |
 | Audizão RS-Três | 2022 | integral | Cinco-em-linha 2.5 Turbo (turbo) | 400 | 51,0 | 1570 | 480.000 | 5 |
 | Porschão Nove-Onze Turbo | 2023 | integral | Boxer 3.7 Biturbo (turbo) | 650 | 81,6 | 1640 | 1.600.000 | 6 |
 | Godzilla GT-Erre | 2020 | integral | V6 3.8 Biturbo (turbo) | 570 | 65,0 | 1750 | 950.000 | 6 |
 
 Relações de marcha, Cx, distribuição de peso e demais números estão em `StarterCatalog.cs` (e nos assets
-gerados). Potência e torque são os da ficha, ao nível do mar.
+gerados). Potência e torque são os da ficha, ao nível do mar: potência líquida nos antigos (a propaganda
+da época dava a bruta, uns 25 a 30% maior), números no álcool nos flex. O peso é em ordem de marcha, sem piloto.
 As quatro marcas importadas também receberam nomes paródia, como o restante do catálogo.
 
 Para carro turbo de fábrica, `StarterCatalog` calcula o "equivalente aspirado" do motor de trás para

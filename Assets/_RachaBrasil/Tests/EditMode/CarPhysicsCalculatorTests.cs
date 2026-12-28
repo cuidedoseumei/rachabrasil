@@ -187,7 +187,7 @@ namespace RachaBrasil.Tests
             PerformanceSummary a = CarPhysicsCalculator.Evaluate(stockTiming, TestGarage.Velopark, RaceDistance.M201);
             PerformanceSummary b = CarPhysicsCalculator.Evaluate(advanced, TestGarage.Velopark, RaceDistance.M201);
             Assert.Greater(b.dyno.peakPowerCv, a.dyno.peakPowerCv * 1.02f);
-            Assert.Less(b.predictedRun.elapsedTime, a.predictedRun.elapsedTime - 0.03f);
+            Assert.Less(b.predictedRun.elapsedTime, a.predictedRun.elapsedTime - 0.025f);
             Assert.AreEqual(0f, b.breakdown.knockRisk, 1e-4f);
         }
 

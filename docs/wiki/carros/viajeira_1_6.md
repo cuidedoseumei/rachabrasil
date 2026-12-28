@@ -71,6 +71,6 @@ Só a preparação **Mexido** já tira 1,15 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Passarão 1.6](passarao_1_6.md) (12,61 s), [Praiana 1.8](praiana_1_8.md) (12,51 s), [Alazão 1.6](alazao_1_6.md) (12,83 s).
+Com a mesma tração e tempo próximo: [Passarão 1.6](passarao_1_6.md) (12,61 s), [Praiana 1.8](praiana_1_8.md) (12,51 s), [Botinha 1.5](botinha_1_5.md) (12,49 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

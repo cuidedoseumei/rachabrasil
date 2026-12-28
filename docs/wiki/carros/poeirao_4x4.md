@@ -69,6 +69,6 @@ Só a preparação **Mexido** já tira 0,20 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Perua Braba](perua_braba.md) (8,81 s), [Lobo-Guará Turbo](lobo_guara_turbo.md) (8,78 s), [Caninana Turbo](caninana_turbo.md) (8,28 s).
+Com a mesma tração e tempo próximo: [Perua Braba](perua_braba.md) (8,81 s), [Lobo-Guará Turbo](lobo_guara_turbo.md) (8,72 s), [Caninana Turbo](caninana_turbo.md) (8,28 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

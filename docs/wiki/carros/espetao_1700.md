@@ -34,7 +34,7 @@ resumo: 1973, tração traseira, 66 cv, R$ 13.000. 201 m em 12,48 s.
 
 **Espetão 1700** é um carro de 1973, da turma dos clássicos, com motor Boxer 1700 dupla carburação e tração traseira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 13.000. Você começa com R$ 14.000: comprando este, sobram R$ 1.000 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,48 s** a 91 km/h e os 402 m em **19,42 s** a 116 km/h. É o 48º mais rápido dos 61 carros originais e o 16º entre os 28 do seu nível. São 13,5 kg para cada cavalo.
+Original, ele faz os 201 m em **12,48 s** a 91 km/h e os 402 m em **19,42 s** a 116 km/h. É o 46º mais rápido dos 61 carros originais e o 14º entre os 28 do seu nível. São 13,5 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
@@ -71,6 +71,6 @@ Só a preparação **Mexido** já tira 0,25 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Opalão 4.1](opalao_4_1.md) (12,58 s), [Chevettinho 1.6](chevettinho_1_6.md) (12,64 s), [Jaguatirica 1600](jaguatirica_1600.md) (12,20 s).
+Com a mesma tração e tempo próximo: [Excelência V8](excelencia_v8.md) (12,62 s), [Opalão 4.1](opalao_4_1.md) (12,62 s), [Chevettinho 1.6](chevettinho_1_6.md) (12,64 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

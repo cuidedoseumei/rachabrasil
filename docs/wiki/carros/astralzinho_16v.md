@@ -34,7 +34,7 @@ resumo: 2003, tração dianteira, 136 cv, R$ 14.000. 201 m em 11,49 s.
 
 **Astralzinho 16V** é um carro de 2003, da turma dos anos 2000 em diante, com motor Família Dois 2.0 16V e tração dianteira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 14.000. Você começa com R$ 14.000: comprando este, não sobra nada para peças.
 
-Original, ele faz os 201 m em **11,49 s** a 108 km/h e os 402 m em **17,36 s** a 135 km/h. É o 20º mais rápido dos 61 carros originais e o 1º entre os 28 do seu nível. São 8,7 kg para cada cavalo.
+Original, ele faz os 201 m em **11,49 s** a 108 km/h e os 402 m em **17,36 s** a 135 km/h. É o 19º mais rápido dos 61 carros originais e o 1º entre os 28 do seu nível. São 8,7 kg para cada cavalo.
 
 ## O que comprar primeiro
 
@@ -69,6 +69,6 @@ Só a preparação **Mexido** já tira 1,19 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Astralzão 16V](astralzao_16v.md) (11,50 s), [Golzera Bola 16V](golzera_bola_16v.md) (11,57 s), [Virtuoso Turbo](virtuoso_turbo.md) (11,41 s).
+Com a mesma tração e tempo próximo: [Astralzão 16V](astralzao_16v.md) (11,50 s), [Virtuoso Turbo](virtuoso_turbo.md) (11,51 s), [Focão II 2.0 16V](focao_ii_2_0_16v.md) (11,39 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

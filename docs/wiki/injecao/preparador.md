@@ -26,7 +26,7 @@ Ele acerta para **uma pista e uma distância**, as que estão escolhidas como re
 
 Os dois trabalham com o mesmo limite de segurança: **no máximo 1%** de chance de quebrar o motor ou o câmbio por puxada. O risco próprio do metanol e do nitrometano e o desgaste das peças ficam fora dessa conta.
 
-Como tira mais do motor, o experiente pode chegar à mesma força com **menos pressão** e menos risco. No Golzera com turbina .50, os dois chegaram a 194 cv: o novato com 1,35 bar e 0,98% de risco, o experiente com 1,30 bar e 0,55%. A diferença no relógio foi de 0,06 s.
+Como tira mais do motor, o experiente pode chegar à mesma força com **menos pressão** e menos risco. No Golzera com turbina .50, os dois chegaram a 194 cv: o novato com 1,35 bar e 0,99% de risco, o experiente com 1,30 bar e 0,56%. No relógio, os dois ficaram a 0,03 s um do outro.
 
 > **Dica:** no meio do caminho, use o novato. Deixe o experiente para o acerto final, quando o carro não vai mais mudar.
 
@@ -51,8 +51,8 @@ O mapa vale para o carro **como está montado**. Se você trocar peça, combust�
 
 Dois casos medidos no Golzera Quadrado turbo:
 
-- Depois do mapa, ele ganhou bobinas de ignição novas. A potência subiu de 173 para 193 cv, mas o tempo caiu **só 0,04 s**, e o risco foi de 0,79 para 0,89%. A largada e a pressão ainda eram as do motor antigo.
-- Com o mapa feito, ele recebeu o câmbio forjado. Ganhou 0,15 s das trocas mais rápidas. Só quando o preparador voltou, a pressão foi de 1,35 para 2,25 bar e vieram mais 0,32 s.
+- Depois do mapa, ele ganhou bobinas de ignição novas. A potência subiu de 173 para 193 cv, mas o tempo caiu **só 0,12 s**, e o risco foi de 0,86 para 0,94%. A largada e a pressão ainda eram as do motor antigo.
+- Com o mapa feito, ele recebeu o câmbio forjado. Ganhou 0,16 s das trocas mais rápidas. Só quando o preparador voltou, a pressão foi de 1,35 para 2,20 bar e vieram mais 0,29 s.
 
 > **Regra:** primeiro todas as peças, depois o preparador.
 
