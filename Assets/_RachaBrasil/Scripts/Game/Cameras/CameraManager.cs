@@ -123,6 +123,13 @@ namespace RachaBrasil.Game
 
         private void LateUpdate()
         {
+            long perf = PerfClock.Now();
+            RenderFrame();
+            PerfClock.Add(PerfSection.Cameras, perf);
+        }
+
+        private void RenderFrame()
+        {
             if (session == null || visuals.Count == 0) return;
 
             float dt = Time.deltaTime;

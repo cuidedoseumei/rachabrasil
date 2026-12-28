@@ -13,6 +13,10 @@ namespace RachaBrasil.EditorTools
     /// Pela linha de comando:
     ///   unity build . --target WebGL --execute-method RachaBrasil.EditorTools.WebTestBuild.Build --output Builds/WebTeste
     ///
+    /// Com a variável de ambiente RB_WEB_SIMBOLOS=1 (ou o argumento -rbSimbolos) o build sai com os
+    /// nomes das funções dentro do .wasm, para o medidor de desempenho (Tools/PerfProbe/medir.js)
+    /// dizer onde o tempo é gasto. Fica maior: não é para publicar.
+    ///
     /// As opções do projeto (ProjectSettings) voltam ao que eram quando o build termina.
     /// </summary>
     public static class WebTestBuild
@@ -38,6 +42,7 @@ namespace RachaBrasil.EditorTools
             bool fallback = PlayerSettings.WebGL.decompressionFallback;
             bool caching = PlayerSettings.WebGL.dataCaching;
             bool hashes = PlayerSettings.WebGL.nameFilesAsHashes;
+            WebGLDebugSymbolMode symbols = PlayerSettings.WebGL.debugSymbolMode;
             byte[] settings = TestBuildSupport.SnapshotProjectSettings();
             string version = TestBuildSupport.StampVersion();
             try
@@ -46,6 +51,7 @@ namespace RachaBrasil.EditorTools
                 PlayerSettings.WebGL.decompressionFallback = false;
                 PlayerSettings.WebGL.dataCaching = false;
                 PlayerSettings.WebGL.nameFilesAsHashes = false;
+                if (WithSymbols) PlayerSettings.WebGL.debugSymbolMode = WebGLDebugSymbolMode.Embedded;
 
                 var options = new BuildPlayerOptions
                 {
@@ -74,6 +80,16 @@ namespace RachaBrasil.EditorTools
                 PlayerSettings.WebGL.decompressionFallback = fallback;
                 PlayerSettings.WebGL.dataCaching = caching;
                 PlayerSettings.WebGL.nameFilesAsHashes = hashes;
+                PlayerSettings.WebGL.debugSymbolMode = symbols;
+            }
+        }
+
+        private static bool WithSymbols
+        {
+            get
+            {
+                return System.Environment.GetEnvironmentVariable("RB_WEB_SIMBOLOS") == "1" ||
+                       System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-rbSimbolos") >= 0;
             }
         }
     }

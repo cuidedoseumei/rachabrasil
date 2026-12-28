@@ -8,6 +8,7 @@ using RachaBrasil.Network;
 using RachaBrasil.Physics;
 using RachaBrasil.Race;
 using RachaBrasil.Save;
+using RachaBrasil.Work;
 using UnityEngine;
 
 namespace RachaBrasil.Game
@@ -41,6 +42,8 @@ namespace RachaBrasil.Game
             public Func<float> progress;
             public Action onDone;
             public int shownFrames;
+            /// <summary>O trabalho roda em outro lugar: aqui só se pergunta, uma vez por quadro, se acabou.</summary>
+            public bool waiting;
         }
 
         private const float AutosaveDelaySec = 0.75f;
@@ -100,6 +103,8 @@ namespace RachaBrasil.Game
         public RaceHud Hud { get; private set; }
         /// <summary>Todo o som do jogo (sintetizado por código).</summary>
         public GameAudio Sound { get; private set; }
+        /// <summary>Medidor de desempenho (só nos builds de teste; nulo na versão de loja).</summary>
+        public PerfProbe Perf { get; private set; }
         public GameMusic Music { get; private set; }
         /// <summary>Animações de resposta: pulo da marcha, clarões, números contando.</summary>
         public GameFeel Feel { get; private set; }
@@ -124,6 +129,14 @@ namespace RachaBrasil.Game
         private void Awake()
         {
             Application.targetFrameRate = 60;
+            // Contas pesadas (prévia de peça, carro do adversário) fora do quadro, onde há threads.
+            MainThread.Install();
+            BackgroundWork.OnError = Debug.LogException;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            BackgroundWork.Enable(0);
+#else
+            BackgroundWork.Enable(HasArg("-rbSemSegundoPlano") ? 0 : BackgroundWork.SuggestedWorkers);
+#endif
             // No celular a tela não apaga no meio da corrida (o jogador fica segundos sem tocar nela).
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Database = GameDatabase.LoadOrCreateDefault();
@@ -162,6 +175,11 @@ namespace RachaBrasil.Game
             LoadGame();
             SetRaceComponentsActive(false);
             Backdrop = new MenuBackdrop();
+#if UNITY_EDITOR || RB_TEST_BUILD
+            Perf = gameObject.AddComponent<PerfProbe>();
+            Perf.Bind(this);
+            Perf.Visible = Data.settings.showPerf;
+#endif
 
             Push(new MainMenuScreen());
             FlushNavigation();
@@ -311,6 +329,14 @@ namespace RachaBrasil.Game
 
         private void Update()
         {
+            long perf = PerfClock.Now();
+            UpdateFrame();
+            PerfClock.Add(PerfSection.App, perf);
+        }
+
+        private void UpdateFrame()
+        {
+            MainThread.Pump();
             FlushNavigation();
             var paymentTicker = Payments as IPaymentTicker;
             if (paymentTicker != null) paymentTicker.Tick();
@@ -357,6 +383,13 @@ namespace RachaBrasil.Game
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint) return;
+            long perf = PerfClock.Now();
+            DrawFrame();
+            PerfClock.Add(PerfSection.Tela, perf);
+        }
+
+        private void DrawFrame()
+        {
             GUI.depth = -10; // por cima do painel da corrida
 
             Ui.Begin(Pointer);
@@ -598,6 +631,25 @@ namespace RachaBrasil.Game
             busy = new BusyWork { title = title, step = step, status = status, progress = progress, onDone = onDone };
         }
 
+        /// <summary>
+        /// Tela de espera para um trabalho que roda em segundo plano: <paramref name="done"/> é consultado
+        /// uma vez por quadro e, quando responde true, <paramref name="onDone"/> roda. CANCELAR desiste
+        /// de esperar (onDone não roda).
+        /// </summary>
+        public void WaitBusy(string title, Func<bool> done, Func<string> status, Action onDone)
+        {
+            dialog = null;
+            busy = new BusyWork
+            {
+                title = title,
+                step = () => !done(),
+                status = status,
+                progress = () => Mathf.PingPong(Time.unscaledTime * 0.8f, 1f),
+                onDone = onDone,
+                waiting = true
+            };
+        }
+
         private void StepBusy()
         {
             BusyWork work = busy;
@@ -606,7 +658,7 @@ namespace RachaBrasil.Game
             float until = Time.realtimeSinceStartup + BusySliceSec;
             bool more;
             do more = work.step();
-            while (more && Time.realtimeSinceStartup < until);
+            while (more && !work.waiting && Time.realtimeSinceStartup < until);
             if (more || busy != work) return;
             busy = null;
             if (work.onDone != null) work.onDone();
@@ -910,11 +962,18 @@ namespace RachaBrasil.Game
         private void OnApplicationQuit()
         {
             if (dirty && Data != null) SaveNow();
+            BackgroundWork.Shutdown();
         }
 
         private void OnDestroy()
         {
+            BackgroundWork.Shutdown();
             if (Ui != null) Ui.Dispose();
+        }
+
+        private static bool HasArg(string name)
+        {
+            return Array.IndexOf(Environment.GetCommandLineArgs(), name) >= 0;
         }
 
         // =====================================================================

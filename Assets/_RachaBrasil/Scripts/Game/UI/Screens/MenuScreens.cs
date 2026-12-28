@@ -519,7 +519,7 @@ namespace RachaBrasil.Game
             var view = new Rect(area.x + (area.width - width) * 0.5f, area.y, width, area.height);
             GameSettings settings = Settings;
 
-            Ui.BeginScroll(view, ref scroll, 1040f);
+            Ui.BeginScroll(view, ref scroll, App.Perf != null ? 1125f : 1040f);
             float y = 0f;
             float w = view.width - 12f;
 
@@ -570,6 +570,19 @@ namespace RachaBrasil.Game
                 }
 
                 Note(ref y, w, "No celular é sempre assim. No computador serve para telas pequenas ou para jogar de longe.");
+            }
+
+            if (App.Perf != null)
+            {
+                bool perf = Ui.Toggle(new Rect(0f, y, w, 50f), "Mostrar desempenho (tecla F3)", settings.showPerf);
+                if (perf != settings.showPerf)
+                {
+                    settings.showPerf = perf;
+                    App.Perf.Visible = perf;
+                    App.MarkDirty();
+                }
+
+                Note(ref y, w, "Só no build de teste: quadros por segundo e quanto cada parte do jogo gasta, no canto da tela.");
             }
 
             Section(ref y, w, "SAVE");

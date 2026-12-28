@@ -4,6 +4,7 @@ using RachaBrasil.Data;
 using RachaBrasil.Garage;
 using RachaBrasil.Physics;
 using RachaBrasil.Tuning;
+using RachaBrasil.Work;
 using UnityEngine;
 
 namespace RachaBrasil.Game
@@ -96,9 +97,14 @@ namespace RachaBrasil.Game
         private PartInsightPanel insight;
         /// <summary>Largura escolhida no seletor de cada pneu do catálogo (mm); sem entrada = a largura padrão dele.</summary>
         private readonly Dictionary<PartData, float> tireWidthChoice = new Dictionary<PartData, float>();
-        private readonly Dictionary<PartData, BuildComparison> partPreviews = new Dictionary<PartData, BuildComparison>();
-        private BuildComparison removeTurboPreview;
-        private BuildComparison[] fuelPreviews;
+        // As prévias ("+35 cv · −0,412 s") custam caro num carro com largada regulável: cada uma acerta a
+        // largada inteira. Ficam em segundo plano (ou uma por quadro, onde não há threads) e a linha mostra
+        // "calculando..." até chegar. Valem enquanto o carro não mudar, mesmo trocando de componente.
+        private readonly Dictionary<PartData, Deferred<BuildComparison>> partPreviews =
+            new Dictionary<PartData, Deferred<BuildComparison>>();
+        private Deferred<BuildComparison> removeTurboPreview;
+        private Deferred<BuildComparison>[] fuelPreviews;
+        private int syncPreviewFrame = -1;
         private bool stale = true;
 
         /// <param name="profile">Perfil da carreira (a oficina cobra) ou nulo para o modo livre.</param>
@@ -150,9 +156,29 @@ namespace RachaBrasil.Game
             offers = null;
             kits = null;
             insight = null;
+            DropPreviews();
+        }
+
+        private void DropPreviews()
+        {
+            foreach (Deferred<BuildComparison> preview in partPreviews.Values) preview.Cancel();
             partPreviews.Clear();
+            if (removeTurboPreview != null) removeTurboPreview.Cancel();
             removeTurboPreview = null;
+            if (fuelPreviews != null)
+                for (int i = 0; i < fuelPreviews.Length; i++)
+                    if (fuelPreviews[i] != null) fuelPreviews[i].Cancel();
             fuelPreviews = null;
+        }
+
+        /// <summary>A prévia, se já ficou pronta; null enquanto calcula.</summary>
+        private BuildComparison Resolve(Deferred<BuildComparison> preview)
+        {
+            bool syncAllowed = Time.frameCount != syncPreviewFrame;
+            bool before = syncAllowed;
+            BuildComparison comparison = preview.Poll(ref syncAllowed);
+            if (before && !syncAllowed) syncPreviewFrame = Time.frameCount;
+            return comparison;
         }
 
         // =====================================================================
@@ -674,6 +700,13 @@ namespace RachaBrasil.Game
             Ui.LabelLine(new Rect(x, rect.y + 32f, width, 20f), status, 13, statusColor, TextAnchor.MiddleLeft, status != null && status.Length < 60);
         }
 
+        /// <summary>Abre uma aba e, se vier, um componente. É o roteiro de medição (PerfProbe) quem chama.</summary>
+        public void Show(int newTab, PartSlot? newSlot)
+        {
+            tab = Mathf.Clamp(newTab, 0, TabNames.Length - 1);
+            if (newSlot.HasValue) SelectSlot(newSlot.Value);
+        }
+
         private void SelectSlot(PartSlot newSlot)
         {
             kitsOpen = false;
@@ -684,7 +717,6 @@ namespace RachaBrasil.Game
             infoPinned = null;
             offers = null;
             insight = null;
-            partPreviews.Clear();
             partsScroll = 0f;
         }
 
@@ -1405,7 +1437,9 @@ namespace RachaBrasil.Game
             {
                 BuildComparison preview = GetPreview(custom);
                 y = Mathf.Max(y + 4f, rect.yMax - 2f * line - 8f);
-                if (slot == PartSlot.Alivio)
+                if (preview == null)
+                    y += 21f;
+                else if (slot == PartSlot.Alivio)
                     SimStat(x, ref y, width, "Com o piloto", Whole(preview.after.spec.massKg) + " kg", Whole(preview.before.spec.massKg) + " kg");
                 else
                     SimStat(x, ref y, width, "Giro seguro", Whole(preview.after.spec.safeRpm) + " rpm", Whole(preview.before.spec.safeRpm) + " rpm");
@@ -1431,8 +1465,8 @@ namespace RachaBrasil.Game
 
         private void DrawRemoveTurbo(Rect rect)
         {
-            if (removeTurboPreview == null) removeTurboPreview = workshop.PreviewRemoveTurbo();
-            RowText(rect, "semturbo", UiTheme.Panel, UiTheme.Line, "Aspirado (sem turbina)", UiTheme.Text, DeltaText(removeTurboPreview),
+            if (removeTurboPreview == null) removeTurboPreview = new Deferred<BuildComparison>(workshop.PreviewRemoveTurboWork);
+            RowText(rect, "semturbo", UiTheme.Panel, UiTheme.Line, "Aspirado (sem turbina)", UiTheme.Text, DeltaText(Resolve(removeTurboPreview)),
                 UiTheme.Yellow, "Tira a turbina e volta o motor para aspirado. Abre as categorias DA/TA; a turbina fica guardada.",
                 12f + 190f);
 
@@ -1464,20 +1498,20 @@ namespace RachaBrasil.Game
 
         private BuildComparison GetPreview(PartData part)
         {
-            BuildComparison comparison;
-            if (!partPreviews.TryGetValue(part, out comparison))
+            Deferred<BuildComparison> preview;
+            if (!partPreviews.TryGetValue(part, out preview))
             {
-                comparison = workshop.Preview(part);
-                partPreviews[part] = comparison;
+                preview = new Deferred<BuildComparison>(() => workshop.PreviewWork(part));
+                partPreviews[part] = preview;
             }
 
-            return comparison;
+            return Resolve(preview);
         }
 
-        /// <summary>"+35 cv · +4,2 kgfm · −0,412 s · risco +2%"</summary>
+        /// <summary>"+35 cv · +4,2 kgfm · −0,412 s · risco +2%"; "calculando..." enquanto a prévia não chega.</summary>
         private static string DeltaText(BuildComparison comparison)
         {
-            if (comparison == null) return "";
+            if (comparison == null) return "calculando...";
             string text = Signed(comparison.PowerDeltaCv, 0, " cv") + " · " + Signed(comparison.TorqueDeltaKgfm, 1, " kgfm");
             bool before = comparison.before.predictedRun.finished;
             bool after = comparison.after.predictedRun.finished;
@@ -1487,6 +1521,67 @@ namespace RachaBrasil.Game
             float risk = comparison.RiskDelta * 100f;
             if (Mathf.Abs(risk) >= 0.5f) text += " · risco " + Signed(risk, 0, "%");
             return text;
+        }
+
+        /// <summary>
+        /// O botão ACERTAR A LARGADA SOZINHO. A conta simula centenas de largadas: em segundo plano, com
+        /// a tela de espera por cima, para o jogo não congelar; sem segundo plano, na hora, como antes.
+        /// </summary>
+        private void StartAutoTuneLaunch()
+        {
+            System.Func<TuneSetup> work = workshop.AutoTuneLaunchWork();
+            if (work == null)
+            {
+                App.Toast("Sem two-step: nesta pista, largue perto de " +
+                          Mathf.RoundToInt(workshop.RecommendedLaunchRpm() / 100f) * 100 + " rpm.", UiTheme.Yellow, 4f);
+                return;
+            }
+
+            if (!BackgroundWork.Available)
+            {
+                if (workshop.ApplyAutoTuneLaunch(work())) ShowAutoTuneResult();
+                return;
+            }
+
+            TuningManager target = workshop;
+            BackgroundJob<TuneSetup> job = BackgroundWork.Run<TuneSetup>(self => work());
+            App.WaitBusy("ACERTANDO A LARGADA", () => job.Done,
+                () => "Simulando largadas em " + target.ReferenceTrack.displayName, () =>
+                {
+                    if (workshop != target) return;
+                    // Se a conta em segundo plano falhou, refaz na hora, do jeito antigo.
+                    bool tuned = job.Result != null ? workshop.ApplyAutoTuneLaunch(job.Result) : workshop.AutoTuneLaunch();
+                    if (tuned) ShowAutoTuneResult();
+                });
+        }
+
+        private void ShowAutoTuneResult()
+        {
+            string clutchSetting = Num(build.tune.clutchBasePct, 0) + "% de base e " +
+                                   Num(build.tune.clutchCounterweightG, 0) + " g de contrapeso";
+            string tuned = !TuningRules.HasTwoStep(build)
+                ? "Embreagem regulada para " + workshop.ReferenceTrack.displayName + ": " + clutchSetting + "."
+                : "Two-step regulado em " + Mathf.RoundToInt(build.tune.twoStepRpm) + " rpm" +
+                           (workshop.Limits.canEditLaunchBoost
+                               ? " e pressão de largada em " + Num(build.tune.EffectiveLaunchBoostBar, 2) + " bar" +
+                                 (build.tune.launchBoostBar > 0f
+                                     ? (build.tune.EffectiveLaunchBoostRampSec >= TuningRules.LaunchBoostRampHoldSec - 0.001f
+                                         ? " segurando a 1ª inteira"
+                                         : " com rampa de " + Num(build.tune.EffectiveLaunchBoostRampSec, 1) + " s")
+                                     : "")
+                               : "") +
+                           " para " + workshop.ReferenceTrack.displayName + "." +
+                           (workshop.Limits.canEditClutch ? " Embreagem: " + clutchSetting + "." : "");
+            List<BuildWarning> issues = workshop.AutoTuneIssues;
+            if (issues.Count > 0)
+                App.Toast(tuned + " " + issues[0].message,
+                    issues[0].severity == WarningSeverity.Critico ? UiTheme.Red : UiTheme.Yellow, 8f);
+            else if (workshop.LaunchWithoutTwoStepIsBetter)
+                App.Toast(tuned + " Mas este carro larga " + Num(workshop.LaunchWithoutTwoStepGainSec, 2) +
+                          " s melhor SEM two-step (turbina vazia): na corrida desligue o two-step ([T] ou botão 2-STEP) e largue perto de " +
+                          Mathf.RoundToInt(workshop.LaunchWithoutTwoStepRpm / 100f) * 100 + " rpm.", UiTheme.Yellow, 7f);
+            else
+                App.Toast(tuned, UiTheme.Green, 4f);
         }
 
         private void Install(PartData part)
@@ -1700,37 +1795,7 @@ namespace RachaBrasil.Game
             float half = (width - 10f) * 0.5f;
             if (Ui.Button(new Rect(0f, y, half, 48f), "ACERTAR A LARGADA SOZINHO", ButtonKind.Success, true, 15))
             {
-                if (workshop.AutoTuneLaunch())
-                {
-                    string clutchSetting = Num(build.tune.clutchBasePct, 0) + "% de base e " +
-                                           Num(build.tune.clutchCounterweightG, 0) + " g de contrapeso";
-                    string tuned = !TuningRules.HasTwoStep(build)
-                        ? "Embreagem regulada para " + workshop.ReferenceTrack.displayName + ": " + clutchSetting + "."
-                        : "Two-step regulado em " + Mathf.RoundToInt(build.tune.twoStepRpm) + " rpm" +
-                                   (workshop.Limits.canEditLaunchBoost
-                                       ? " e pressão de largada em " + Num(build.tune.EffectiveLaunchBoostBar, 2) + " bar" +
-                                         (build.tune.launchBoostBar > 0f
-                                             ? (build.tune.EffectiveLaunchBoostRampSec >= TuningRules.LaunchBoostRampHoldSec - 0.001f
-                                                 ? " segurando a 1ª inteira"
-                                                 : " com rampa de " + Num(build.tune.EffectiveLaunchBoostRampSec, 1) + " s")
-                                             : "")
-                                       : "") +
-                                   " para " + workshop.ReferenceTrack.displayName + "." +
-                                   (workshop.Limits.canEditClutch ? " Embreagem: " + clutchSetting + "." : "");
-                    List<BuildWarning> issues = workshop.AutoTuneIssues;
-                    if (issues.Count > 0)
-                        App.Toast(tuned + " " + issues[0].message,
-                            issues[0].severity == WarningSeverity.Critico ? UiTheme.Red : UiTheme.Yellow, 8f);
-                    else if (workshop.LaunchWithoutTwoStepIsBetter)
-                        App.Toast(tuned + " Mas este carro larga " + Num(workshop.LaunchWithoutTwoStepGainSec, 2) +
-                                  " s melhor SEM two-step (turbina vazia): na corrida desligue o two-step ([T] ou botão 2-STEP) e largue perto de " +
-                                  Mathf.RoundToInt(workshop.LaunchWithoutTwoStepRpm / 100f) * 100 + " rpm.", UiTheme.Yellow, 7f);
-                    else
-                        App.Toast(tuned, UiTheme.Green, 4f);
-                }
-                else
-                    App.Toast("Sem two-step: nesta pista, largue perto de " +
-                              Mathf.RoundToInt(workshop.RecommendedLaunchRpm() / 100f) * 100 + " rpm.", UiTheme.Yellow, 4f);
+                StartAutoTuneLaunch();
             }
 
             if (Ui.Button(new Rect(half + 10f, y, half, 48f), "VOLTAR AO ACERTO DE FÁBRICA", ButtonKind.Normal, true, 15))
@@ -1833,7 +1898,7 @@ namespace RachaBrasil.Game
         private void DrawFuel(Rect rect)
         {
             int count = FuelDatabase.Count;
-            if (fuelPreviews == null) fuelPreviews = new BuildComparison[count];
+            if (fuelPreviews == null) fuelPreviews = new Deferred<BuildComparison>[count];
             const float rowHeight = 60f;
             const float actionWidth = 170f;
             const float priceWidth = 132f;
@@ -1861,8 +1926,13 @@ namespace RachaBrasil.Game
                 }
                 else if (usable)
                 {
-                    if (fuelPreviews[i] == null) fuelPreviews[i] = workshop.Preview(fuel.type);
-                    status = DeltaText(fuelPreviews[i]);
+                    if (fuelPreviews[i] == null)
+                    {
+                        FuelType type = fuel.type;
+                        fuelPreviews[i] = new Deferred<BuildComparison>(() => workshop.PreviewWork(type));
+                    }
+
+                    status = DeltaText(Resolve(fuelPreviews[i]));
                     statusColor = UiTheme.Yellow;
                 }
                 else

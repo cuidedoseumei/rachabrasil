@@ -7,6 +7,7 @@ using RachaBrasil.Network;
 using RachaBrasil.Physics;
 using RachaBrasil.Race;
 using RachaBrasil.Save;
+using RachaBrasil.Work;
 using UnityEngine;
 
 namespace RachaBrasil.Game
@@ -42,6 +43,7 @@ namespace RachaBrasil.Game
         // piloto ou no carro do jogador (na mesma classe) não monta de novo, e largar usa o que já está pronto.
         private readonly Dictionary<string, CarBuild> opponents = new Dictionary<string, CarBuild>();
         private PresetJob opponentJob;
+        private BackgroundJob<CarBuild> opponentWork;
         private string opponentJobKey;
         private bool opponentPending;
 
@@ -56,6 +58,25 @@ namespace RachaBrasil.Game
         public override void Update(float deltaTime)
         {
             if (opponentJob == null) return;
+            if (opponentWork != null)
+            {
+                // Em segundo plano: aqui só se pergunta se ficou pronto.
+                if (!opponentWork.Done) return;
+                BackgroundJob<CarBuild> finished = opponentWork;
+                opponentWork = null;
+                if (finished.Error == null && finished.Result != null)
+                {
+                    opponents[opponentJobKey] = finished.Result;
+                    opponentJob = null;
+                }
+                else
+                {
+                    opponentJob = null; // falhou: o próximo quadro começa de novo, aos pedaços
+                }
+
+                return;
+            }
+
             float until = Time.realtimeSinceStartup + OpponentSliceSec;
             bool more;
             do more = opponentJob.Step();
@@ -148,9 +169,20 @@ namespace RachaBrasil.Game
                     // Monta aos pedaços (no Update); até ficar pronto não dá para largar.
                     if (opponentJob == null || opponentJobKey != key)
                     {
-                        opponentJob = BuildPresets.StartCreate(Database, Database.GetCar(choice.opponentCarId),
+                        if (opponentWork != null) opponentWork.Cancel();
+                        opponentWork = null;
+                        PresetJob preset = BuildPresets.StartCreate(Database, Database.GetCar(choice.opponentCarId),
                             Preps[choice.opponentPrep], ClassFor(track, player), track);
+                        opponentJob = preset;
                         opponentJobKey = key;
+                        // Com threads, a conta inteira sai do quadro; sem elas (navegador), vai aos pedaços no Update.
+                        if (BackgroundWork.Available)
+                            opponentWork = BackgroundWork.Run<CarBuild>(self =>
+                            {
+                                while (preset.Step())
+                                    if (self.Canceled) return null;
+                                return preset.Build;
+                            });
                     }
 
                     blockedReason = "Montando o carro do adversário... " +
@@ -161,6 +193,8 @@ namespace RachaBrasil.Game
 
             opponentPending = false;
             opponentJob = null;
+            if (opponentWork != null) opponentWork.Cancel();
+            opponentWork = null;
             RaceSetup setup = BuildSetup();
             if (!setup.Validate(out blockedReason)) return;
             blockedReason = null;

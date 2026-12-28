@@ -47,7 +47,9 @@ namespace RachaBrasil.Game
             if (rect.width <= 0f || rect.height <= 0f || color.a <= 0f) return;
             Color previous = GUI.color;
             GUI.color = color;
+            long perf = PerfClock.Now();
             GUI.DrawTexture(rect, Pixel);
+            PerfClock.Add(PerfSection.Formas, perf);
             GUI.color = previous;
         }
 
@@ -61,15 +63,19 @@ namespace RachaBrasil.Game
         public static void Fill(Rect rect, Color color, Vector4 radii)
         {
             if (rect.width <= 0f || rect.height <= 0f || color.a <= 0f) return;
+            long perf = PerfClock.Now();
             GUI.DrawTexture(rect, Pixel, ScaleMode.StretchToFill, true, 0f, color, Vector4.zero, Clamp(radii, rect));
+            PerfClock.Add(PerfSection.Formas, perf);
         }
 
         /// <summary>Só o contorno, por dentro do retângulo.</summary>
         public static void Stroke(Rect rect, Color color, float width, float radius)
         {
             if (rect.width <= 0f || rect.height <= 0f || color.a <= 0f) return;
+            long perf = PerfClock.Now();
             GUI.DrawTexture(rect, Pixel, ScaleMode.StretchToFill, true, 0f, color, new Vector4(width, width, width, width),
                 Clamp(new Vector4(radius, radius, radius, radius), rect));
+            PerfClock.Add(PerfSection.Formas, perf);
         }
 
         /// <summary>Degradê de cima para baixo com cantos redondos.</summary>
@@ -77,8 +83,12 @@ namespace RachaBrasil.Game
         {
             if (rect.width <= 0f || rect.height <= 0f) return;
             Vector4 radii = Clamp(new Vector4(radius, radius, radius, radius), rect);
+            long perf = PerfClock.Now();
             GUI.DrawTexture(rect, Pixel, ScaleMode.StretchToFill, true, 0f, bottom, Vector4.zero, radii);
+            PerfClock.Add(PerfSection.Formas, perf);
+            perf = PerfClock.Now();
             GUI.DrawTexture(rect, Fade, ScaleMode.StretchToFill, true, 0f, top, Vector4.zero, radii);
+            PerfClock.Add(PerfSection.Formas, perf);
         }
 
         /// <summary>
@@ -103,7 +113,9 @@ namespace RachaBrasil.Game
             if (outer.width < needed || outer.height < needed) return;
             Color previous = GUI.color;
             GUI.color = new Color(color.r, color.g, color.b, color.a * scale);
+            long perf = PerfClock.Now();
             glowStyle.Draw(outer, false, false, false, false);
+            PerfClock.Add(PerfSection.Formas, perf);
             GUI.color = previous;
         }
 
@@ -113,7 +125,9 @@ namespace RachaBrasil.Game
             if (color.a <= 0f) return;
             Color previous = GUI.color;
             GUI.color = color;
+            long perf = PerfClock.Now();
             GUI.DrawTexture(rect, HaloTexture);
+            PerfClock.Add(PerfSection.Formas, perf);
             GUI.color = previous;
         }
 
@@ -134,7 +148,9 @@ namespace RachaBrasil.Game
         {
             Color previous = GUI.color;
             GUI.color = color;
+            long perf = PerfClock.Now();
             GUI.DrawTexture(rect, ChevronTexture);
+            PerfClock.Add(PerfSection.Formas, perf);
             GUI.color = previous;
         }
 
