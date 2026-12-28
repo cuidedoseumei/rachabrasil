@@ -13,16 +13,16 @@
 | Tempo | Cena | Texto na tela e som | Material |
 |---|---|---|---|
 | 0:00 a 0:03 | Posto à noite, câmera passeia entre os carros e a turma | "Começa no posto." Música do menu, conversa ao fundo | ARTE |
-| 0:03 a 0:08 | Seis carros, um a cada batida: Fusqueta, Chevettão, Golzera, Uninho, Mavericão, Opalão | Nome do carro e o tempo original nos 201 m. Som de troca de marcha a cada carro | ARTE |
+| 0:03 a 0:08 | Seis carros, um a cada batida: Fusqueta, Chevettão, Golzera, Botinha, Malvadão, Opalão | Nome do carro e o tempo original nos 201 m. Som de troca de marcha a cada carro | ARTE |
 | 0:08 a 0:10 | Golzera vai do risco ao pixel | "Você monta." | ARTE. Na versão final: GRAVAÇÃO da oficina, trocando a turbina |
-| 0:10 a 0:12 | Curva original e curva com turbo, contador de 95 a 413 cv | "Você acerta." | ARTE. Na versão final: GRAVAÇÃO do dinamômetro |
+| 0:10 a 0:12 | Curva original e curva com turbo, contador de 95 a 336 cv | "Você acerta." | ARTE. Na versão final: GRAVAÇÃO do dinamômetro |
 | 0:12 a 0:13 | Opalão no burnout | "E prova na pista." Pneu cantando | GRAVAÇÃO (no rascunho: ARTE animada) |
 | 0:13 a 0:16 | Alinhamento e os três âmbares do pinheirinho | Bipes no ritmo da música | GRAVAÇÃO (no rascunho: ARTE animada) |
-| 0:16 a 0:18 | Verde e largada, Opalão contra Mavericão | "Já!" | GRAVAÇÃO (no rascunho: ARTE animada) |
-| 0:18 a 0:22 | Puxada até a chegada, câmera lenta na linha | "201 m, ou 402 m, você escolhe" e "0,03 s separam os dois" | GRAVAÇÃO (no rascunho: ARTE animada) |
+| 0:16 a 0:18 | Verde e largada, Opalão contra Malvadão | "Já!" | GRAVAÇÃO (no rascunho: ARTE animada) |
+| 0:18 a 0:22 | Puxada até a chegada, câmera lenta na linha | "201 m, ou 402 m, você escolhe" e "0,06 s separam os dois" | GRAVAÇÃO (no rascunho: ARTE animada) |
 | 0:22 a 0:27 | Logo sobre o posto escurecido | "Em breve para Android" e o aviso de pista fechada | ARTE |
 
-Os 0,03 s são do simulador do jogo: Opalão 7,42 s e Mavericão 7,39 s, os dois no Turbo forte, com largada igual.
+Os 0,06 s são do simulador do jogo: Opalão 7,42 s e Malvadão 7,36 s, os dois no Turbo forte, com largada igual.
 Na versão gravada, troque o número pelo resultado da corrida que aparecer na tela.
 
 ## Título

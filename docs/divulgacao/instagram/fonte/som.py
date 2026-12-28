@@ -78,7 +78,7 @@ def r2():
         y += esterio(motor(carro, rpm, ped, d['corte']) * ganho * curva(n, (0, 0), (.3, 1), (20, 1), (22, .3), (24, 0)) * .85, np.where(chegada, np.clip(x / 12, -.8, .8), 0))
     y += esterio(ruido(n, 900, 3800) * .035 * np.interp(t, [0, V, V + .05, V + 1.1, V + 1.9], [0, 0, 1, .7, 0]))  # pneu na largada
     y += esterio(turma(n, .02) * np.interp(t, [0, 3, V, V + 2, 16, 17.8, 20, 21.5], [.5, .6, 1.4, .2, .3, 2.2, 1, 0]))
-    for a in (.3, .9, 3.1, V, 17.72, 21): y += esterio(batida(n, a, .4))
+    for a in (.3, .9, 3.1, V, 17.78, 21): y += esterio(batida(n, a, .4))
     return y
 
 def r3():

@@ -30,11 +30,11 @@ async function thumb(cv, p) {
 const THUMBS = [
   { arq: '01_trailer', tag: 'Trailer', linhas: ['De rua', 'à lenda'], faixa: 'Racha Brasil para Android', carros: [{ id: 'mavericao_v8', x: 930, y: 452, k: 1.35 }, { id: 'opalao_4100', x: 810, y: 612, k: 1.95 }] },
   { arq: '02_que_jogo_e_esse', tag: 'Comece por aqui', linhas: ['Que jogo', 'é esse?'], faixa: '61 carros · 201 ou 402 m', carros: [{ id: 'chevettao_tubarao', x: 960, y: 440, k: 1.3 }, { id: 'golzera_quadrado_ap', x: 965, y: 604, k: 1.5 }, { id: 'fusqueta_1600', x: 370, y: 604, k: 1.5 }] },
-  { arq: '03_opalao_4100', tag: 'Ficha da garagem', linhas: ['Opalão', '4100'], faixa: '135 cv · 28,5 kgfm', carros: [{ id: 'opalao_4100', x: 765, y: 608, k: 2.3 }] },
+  { arq: '03_opalao_4_1', tag: 'Ficha da garagem', linhas: ['Opalão', '4.1'], faixa: '135 cv · 28,5 kgfm', carros: [{ id: 'opalao_4100', x: 765, y: 608, k: 2.3 }] },
   { arq: '04_primeira_largada', tag: 'Comece por aqui', linhas: ['Largue', 'no verde'], faixa: 'Burnout, luz e troca', tam: 170, pinheiro: [1010, 128, 2.05, [3]], carros: [{ id: 'chevettao_tubarao', x: 560, y: 608, k: 2.1 }] },
-  { arq: '05_slick_no_fusqueta', tag: 'Preparação', linhas: ['Slick no', 'Fusqueta?'], faixa: '0,36 s mais lento', tam: 156, carros: [{ id: 'fusqueta_1600', x: 850, y: 608, k: 2.05, slick: 1 }] },
+  { arq: '05_slick_no_fusqueta', tag: 'Preparação', linhas: ['Slick no', 'Fusqueta?'], faixa: '0,38 s mais lento', tam: 156, carros: [{ id: 'fusqueta_1600', x: 850, y: 608, k: 2.05, slick: 1 }] },
   { arq: '06_do_risco_ao_pixel', tag: 'Devlog', linhas: ['Do risco', 'ao pixel'], faixa: 'Como nasce um carro', tam: 158, risco: 'golzera_quadrado_ap' },
-  { arq: '07_turbina_grande', tag: 'Preparação', linhas: ['Turbina maior,', 'tempo pior'], faixa: '9,10 s × 9,67 s', tam: 140, carros: [{ id: 'golzera_quadrado_ap', x: 850, y: 608, k: 2.1 }] },
+  { arq: '07_turbina_grande', tag: 'Preparação', linhas: ['Turbina maior,', 'tempo pior'], faixa: '9,92 s × 10,39 s', tam: 140, carros: [{ id: 'golzera_quadrado_ap', x: 850, y: 608, k: 2.1 }] },
   { arq: '08_primeiro_carro', tag: 'Comece por aqui', linhas: ['R$ 14.000', 'na mão'], faixa: 'Qual você leva?', carros: [{ id: 'monzao_sr', x: 960, y: 446, k: 1.3 }, { id: 'brasilinha_1600', x: 990, y: 604, k: 1.5 }, { id: 'fusqueta_1600', x: 390, y: 604, k: 1.5 }] }
 ];
 const MOLDES = [{ arq: 'molde_ficha_da_garagem', tag: 'Ficha da garagem' }, { arq: 'molde_preparacao', tag: 'Preparação' }, { arq: 'molde_devlog', tag: 'Devlog' }];

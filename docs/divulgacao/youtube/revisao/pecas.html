@@ -40,6 +40,7 @@ ul{margin:0;padding-left:1.2em;max-width:72ch}li{margin-block:8px}
 </style>
 <header class="band"><div class="in">
 <h1>O canal está montado para você revisar</h1>
+<p>Atualizado em 28/12/2026 com os nomes novos dos carros e das pistas e com os números medidos de novo no jogo atual. Nada foi publicado.</p>
 <div id="tr-h"><video id="vh" controls playsinline preload="metadata" poster="poster_h.jpg" src="trailer_rascunho_1920x1080.mp4" aria-label="Rascunho do trailer na horizontal"></video></div>
 <div id="tr-v" hidden><video id="vv" class="v" controls playsinline preload="none" poster="poster_v.jpg" src="trailer_rascunho_vertical_1080x1920.mp4" aria-label="Rascunho do trailer na vertical"></video></div>
 <div class="seg" role="group" aria-label="Formato do trailer"><button id="b-h" aria-pressed="true">Horizontal, 1920x1080</button><button id="b-v" aria-pressed="false">Vertical, 1080x1920</button></div>
@@ -50,7 +51,6 @@ ul{margin:0;padding-left:1.2em;max-width:72ch}li{margin-block:8px}
 <h2>Banner e foto finais</h2>
 <div class="ban" data-v="pc"><img src="banner_2560x1440.png" alt="Banner com o posto à noite e o logo Racha Brasil no centro"></div>
 <div class="seg" id="seg-ban" role="group" aria-label="Aparelho"><button data-v="pc" aria-pressed="true">Computador</button><button data-v="cel" aria-pressed="false">Celular</button><button data-v="tv" aria-pressed="false">TV, imagem inteira</button></div>
-<p><b>Mudou em relação à opção A:</b> saíram do posto o Dodjão Charger e a Voyageira, porque os nomes ficam perto de modelos reais. No lugar entraram o Uninho Bota e o Omegão.</p>
 <div class="foto"><img src="foto_800x800.png" alt="Foto do canal: RB em dourado e branco"><img src="foto_800x800.png" alt=""><img src="foto_800x800.png" alt=""><p class="dim">A foto em três tamanhos: na página do canal, na lista de inscritos e nos comentários.</p></div>
 <div class="seg baixa" hidden><button data-f="banner_2560x1440.png">Baixar o banner</button><button data-f="foto_800x800.png">Baixar a foto</button></div>
 </div></section>
@@ -67,7 +67,7 @@ ul{margin:0;padding-left:1.2em;max-width:72ch}li{margin-block:8px}
 <label>Carro<select id="f-car"></select></label>
 <label>Primeira linha<input id="f-a" maxlength="18" value="Chevettão"></label>
 <label>Segunda linha<input id="f-b" maxlength="18" value="Tubarão"></label>
-<label>Faixa de baixo<input id="f-f" maxlength="32" value="12,82 s nos 201 m"></label>
+<label>Faixa de baixo<input id="f-f" maxlength="32" value="13,20 s nos 201 m"></label>
 <label class="ck"><input type="checkbox" id="f-r">Metade em contorno (formato Devlog)</label>
 <button id="f-ok" hidden>Baixar em 1280x720</button></form></div>
 <p class="dim">Os três moldes em branco, para usar em outro programa, estão em thumbnails/moldes no repositório.</p>
@@ -87,7 +87,6 @@ ul{margin:0;padding-left:1.2em;max-width:72ch}li{margin-block:8px}
 <section class="band ouro" id="decidir"><div class="in">
 <h2>O que depende de você</h2>
 <ul>
-<li><b>Autódromos reais.</b> O jogo usa Velopark, Interlagos, Curitiba, Piracicaba e Londrina. Deixei esses nomes fora de títulos, thumbnails, descrições e narração. Se quiser usar, me diga.</li>
 <li><b>Apelidos no Apocalipse.</b> Dois rivais se chamam “Neguinho” e “Japa”. Sugiro trocar no jogo antes de gravar o Short 8, porque podem pegar mal fora dele.</li>
 <li><b>Voz da narração.</b> Os roteiros servem para a sua voz ou para outra pessoa. O tempo foi calculado para fala normal, sem correria.</li>
 <li><b>Endereço do canal.</b> A ordem sugerida é @rachabrasil, @rachabrasiljogo e @jogorachabrasil. Confira no YouTube qual está livre.</li>
@@ -95,7 +94,7 @@ ul{margin:0;padding-left:1.2em;max-width:72ch}li{margin-block:8px}
 <script src="arte/carros.js"></script><script src="thumb.js"></script>
 <script>{
 const $=i=>document.getElementById(i),e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TT=[['01_trailer','Racha Brasil: trailer de anúncio'],['02_que_jogo_e_esse','O que é o Racha Brasil? Arrancada com carro nacional'],['03_opalao_4100','Opalão 4100: a ficha completa'],['04_primeira_largada','Sua primeira largada: burnout, pinheirinho e troca'],['05_slick_no_fusqueta','Pneu slick no Fusqueta? Ficou mais lento'],['06_do_risco_ao_pixel','Do risco ao pixel: como nasce um carro'],['07_turbina_grande','Ideia: turbina grande demais deixa o Golzera mais lento'],['08_primeiro_carro','Ideia: seu primeiro carro com R$ 14.000']];
+const TT=[['01_trailer','Racha Brasil: trailer de anúncio'],['02_que_jogo_e_esse','O que é o Racha Brasil? Arrancada com carro nacional'],['03_opalao_4_1','Opalão 4.1: a ficha completa'],['04_primeira_largada','Sua primeira largada: burnout, pinheirinho e troca'],['05_slick_no_fusqueta','Pneu slick no Fusqueta? Ficou mais lento'],['06_do_risco_ao_pixel','Do risco ao pixel: como nasce um carro'],['07_turbina_grande','Ideia: turbina grande demais deixa o Golzera mais lento'],['08_primeiro_carro','Ideia: seu primeiro carro com R$ 14.000']];
 $('lista').innerHTML=TT.map(t=>`<div><img src="${t[0]}.png" alt="Thumbnail: ${t[1]}" loading="lazy"><b>${t[1]}</b></div>`).join('');
 const fmt=v=>{$('tr-h').hidden=v;$('tr-v').hidden=!v;$('b-h').setAttribute('aria-pressed',!v);$('b-v').setAttribute('aria-pressed',v);$(v?'vh':'vv').pause()};$('b-h').onclick=()=>fmt(false);$('b-v').onclick=()=>fmt(true);
 $('seg-ban').onclick=x=>{const v=x.target.dataset.v;if(!v)return;for(const b of $('seg-ban').children)b.setAttribute('aria-pressed',b===x.target);document.querySelector('.ban').dataset.v=v};

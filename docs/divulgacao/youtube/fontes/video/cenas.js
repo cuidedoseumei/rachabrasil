@@ -39,12 +39,12 @@ function amostra(tr, t) {
 }
 function preparaTraj(tr) { tr.volta = [0]; for (let i = 1; i < tr.t.length; i++) tr.volta.push(tr.volta[i - 1] + (tr.t[i][6] + tr.t[i - 1][6]) / 2 * (tr.t[i][0] - tr.t[i - 1][0])); }
 /** Tempo do simulador para o tempo da cena da puxada: largada em tempo real, salto no corte e câmera lenta na chegada. */
-const CORTE_P = 1.5 * COMPASSO, FIM_P = 4 * COMPASSO, CHEGA = 7.39, LENTA = .42, FOTO = .06, U_LENTA = 7.14 - 4.62, U_CHEGA = U_LENTA + (CHEGA - 7.14) / LENTA;
-function tempoSim(t) { if (t < CORTE_P) return t; const u = t - CORTE_P, r = 4.62 + u; return u < U_LENTA ? r : u < U_CHEGA ? 7.14 + (u - U_LENTA) * LENTA : CHEGA + (u - U_CHEGA) * FOTO; }
+const CORTE_P = 1.5 * COMPASSO, FIM_P = 4 * COMPASSO, CHEGA = 7.36, LENTA = .42, FOTO = .06, FREIA = CHEGA - .25, U_LENTA = 2.52, SALTO = FREIA - U_LENTA, U_CHEGA = U_LENTA + (CHEGA - FREIA) / LENTA;
+function tempoSim(t) { if (t < CORTE_P) return t; const u = t - CORTE_P, r = SALTO + u; return u < U_LENTA ? r : u < U_CHEGA ? FREIA + (u - U_LENTA) * LENTA : CHEGA + (u - U_CHEGA) * FOTO; }
 
 // ------------------------------------------------------------------ cenas do trailer
 const posto = (g, W, H, t, v, o = {}) => cena(g, Kit.cenas.posto_noite, { W, H, ...v }, t, { semLargada: true, ...o });
-const CARTAS = [['fusqueta_1600', 'FUSQUETA', '12,45'], ['chevettao_tubarao', 'CHEVETTÃO', '12,82'], ['golzera_quadrado_ap', 'GOLZERA', '11,74'], ['uninho_bota', 'UNINHO', '12,04'], ['mavericao_v8', 'MAVERICÃO', '11,18'], ['opalao_4100', 'OPALÃO', '11,97']];
+const CARTAS = [['fusqueta_1600', 'FUSQUETA', '12,79'], ['chevettao_tubarao', 'CHEVETTÃO', '13,20'], ['golzera_quadrado_ap', 'GOLZERA', '12,15'], ['uninho_bota', 'BOTINHA', '12,43'], ['mavericao_v8', 'MALVADÃO', '11,60'], ['opalao_4100', 'OPALÃO', '12,58']];
 
 const cPosto = { dura: 2 * COMPASSO, f(g, W, H, t) {
   const v = ehV(W, H), p = t / this.dura;
@@ -128,7 +128,7 @@ const cPuxada = { dura: FIM_P, ini() { return { fum: new Fumaca(9) }; }, f(g, W,
   if (!corre && t > .12) { const q = t - .12, a = 1 - passo(t, 1.5, 1.75); degrade(g, 0, 0, 0, H * .4, W, H, [0, .7 * a], [1, 0]); titulo(g, 'JÁ!', v ? W / 2 : 90, v ? 480 : 250, v ? 330 : 240, { alinha: v ? 'center' : 'left', cor: '#4dff7a', escala: batida(q), a }); }
   if (corre) { const u = t - CORTE_P, chega = U_CHEGA, a = 1 - passo(u, 1.9, 2.1); degrade(g, 0, 0, 0, H * .42, W, H, [0, .78], [1, 0]);
     if (u < 2.1) { if (v) { titulo(g, '201 m', W / 2, 460, 300, { alinha: 'center', escala: batida(u), a }); etiqueta(g, 'ou 402 m, você escolhe', W / 2, 510, 56, 'ciano', 'center', a); } else { const w = titulo(g, '201 m', 90, 230, 210, { escala: batida(u), a }); etiqueta(g, 'ou 402 m, você escolhe', 90 + w + 60, 138, 56, 'ciano', 'left', a); } }
-    const q = u - chega; if (q > 0) { if (v) { titulo(g, '0,03 s', W / 2, 460, 330, { alinha: 'center', cor: COR.dourado, escala: batida(q) }); etiqueta(g, 'separam os dois', W / 2, 510, 60, 'ciano', 'center'); } else { const w = titulo(g, '0,03 s', 90, 240, 230, { cor: COR.dourado, escala: batida(q) }); etiqueta(g, 'separam os dois', 90 + w + 60, 146, 60, 'ciano'); } clarao(g, W, H, .55 * (1 - passo(q, 0, .12))); }
+    const q = u - chega; if (q > 0) { if (v) { titulo(g, '0,06 s', W / 2, 460, 330, { alinha: 'center', cor: COR.dourado, escala: batida(q) }); etiqueta(g, 'separam os dois', W / 2, 510, 60, 'ciano', 'center'); } else { const w = titulo(g, '0,06 s', 90, 240, 230, { cor: COR.dourado, escala: batida(q) }); etiqueta(g, 'separam os dois', 90 + w + 60, 146, 60, 'ciano'); } clarao(g, W, H, .55 * (1 - passo(q, 0, .12))); }
     clarao(g, W, H, .5 * (1 - passo(u, 0, .08))); }
   aviso(g, W, H);
 } };

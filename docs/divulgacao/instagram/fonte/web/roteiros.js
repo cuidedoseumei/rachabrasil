@@ -109,13 +109,13 @@ const VERDE = 4.2, R2 = {
     const fim = VERDE + .05 + TEL.fusqueta_1600.q.findIndex(q => q[1] >= 201) / 60, fim2 = VERDE + .05 + TEL.chevettao_tubarao.q.findIndex(q => q[1] >= 201) / 60;
     this.fim = fim; bate(t, VERDE + 4.8, VERDE + 7.3, 'Motor atrás', 350, { tam: 150, larg: 860 }); bate(t, VERDE + 5.3, VERDE + 7.3, 'peso no pneu que empurra', 460, { tam: 84, larg: 860, cor: COR.ciano });
     bate(t, VERDE + 7.6, VERDE + 10.3, 'O Chevettão', 350, { tam: 150, larg: 860 }); bate(t, VERDE + 8, VERDE + 10.3, '17 m atrás', 490, { tam: 170, larg: 860, cor: COR.dourado }); bate(t, VERDE + 10.6, VERDE + 12.1, 'Falta pouco!', 400, { tam: 170, larg: 860 });
-    bate(t, fim, 20.9, 'Deu Fusqueta', 340, { tam: 190, larg: 880, cor: COR.dourado }); bate(t, fim + .35, 20.9, '13,13 s x 14,08 s', 470, { tam: 110, larg: 860 });
+    bate(t, fim, 20.9, 'Deu Fusqueta', 340, { tam: 190, larg: 880, cor: COR.dourado }); bate(t, fim + .35, 20.9, '13,53 s x 14,44 s', 470, { tam: 110, larg: 860 });
     for (const c of corte) escuro(.8 * (1 - Math.abs(l - c) / .07)); clarao(.55 * (1 - Math.abs(t - fim) / .1)); if (t < 21) aviso(t, .4); escuro(1 - t / .3); assina(t, 21, 'No jogo é racha. Na rua, não.');
   }
 };
 
 // ------------------------------------------------------------------ R3 · quantos você reconhece?
-const FILA = [['fusqueta_1600', 'Fusqueta'], ['uninho_bota', 'Uninho'], ['opalao_4100', 'Opalão'], ['golzera_quadrado_ap', 'Golzera'], ['chevettao_tubarao', 'Chevettão'], ['monzao_sr', 'Monzão'], ['brasilinha_1600', 'Brasilinha'], ['omegao_cd', 'Omegão']];
+const FILA = [['fusqueta_1600', 'Fusqueta'], ['uninho_bota', 'Botinha'], ['opalao_4100', 'Opalão'], ['golzera_quadrado_ap', 'Golzera'], ['chevettao_tubarao', 'Chevettão'], ['monzao_sr', 'Monjão'], ['brasilinha_1600', 'Brasileirinha'], ['omegao_cd', 'Magnata']];
 const R3 = {
   dur: 21, ini: 2, passo: 1.75, carros: FILA.map(f => f[0]), cenas: [AERO],
   abre() { this.p = FILA.map(([id]) => new Piloto(id, -.6, 52)); },

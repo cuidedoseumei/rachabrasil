@@ -42,7 +42,7 @@ async function V1(t){const M=RT.v1.motores;
    const passa=[[0,GO1,13.2],[1,13,14.55],[2,14.3,15.85],[3,15.6,17.2]];
    for(const [i,a,b] of passa){if(t<a||t>b)continue;const id=M[i].carro,ent=i?out3(pr(t,a,a+.45)):1,sai=in2(pr(t,b-.5,b)),x=W/2+30-(1-ent)*1150+sai*1250,m=dist(t-GO1)+(x-W/2)/(96*e);if(t<GO1+2.2)fumaca(x-1.1*96*e,chao,t,GO1,e*.8);
     await carro(id,x,chao,e,{m,tremor:treme(M[i].chaves,t-M[i].t0),empina:i?0:.035*Math.sin(pr(t,GO1,GO1+1)*Math.PI)})}});
-  nome('E ele anda!',t,10.0,12.95);nome('Chevettão Tubarão',t,13.05,14.25);nome('Opalão 4100',t,14.35,15.55);nome('Mavericão V8',t,15.65,16.95);
+  nome('E ele anda!',t,10.0,12.95);nome('Chevettão Tubarão',t,13.05,14.25);nome('Opalão 4.1',t,14.35,15.55);nome('Malvadão V8',t,15.65,16.95);
   if(t<12.95)await logo(1500,640,pr(t,10,10.3)*(1-pr(t,12.8,12.95)));if(t>16.82){g.fillStyle='#fff';g.globalAlpha=pr(t,16.82,17);g.fillRect(0,0,W,H);g.globalAlpha=1}return}
  await posto(t-17);g.fillStyle='#fff';g.globalAlpha=1-pr(t,17,17.25);g.fillRect(0,0,W,H);g.globalAlpha=1}
 async function posto(u){const p=await img('/arte/posto_noite_largo.png'),e=1.163*mix(1.05,1,out3(pr(u,0,3)));g.fillStyle='#06091a';g.fillRect(0,0,W,H);g.imageSmoothingEnabled=true;g.drawImage(p,W/2-1470*e+mix(50,-20,u/3),H-1651*e+340,p.width*e,p.height*e);

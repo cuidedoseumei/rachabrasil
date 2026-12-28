@@ -25,7 +25,7 @@ de rua, e a página não pode ser confundida com isso.
 > marcha na hora certa. Depois volte para a oficina: carburador ou injeção, aspirado ou turbo, câmbio,
 > pneu, calibragem. Peça errada quebra, como na vida real.
 >
-> São mais de 60 carros, do Fusqueta 1600 ao Opalão 4100, e provas de 201 e 402 metros em pista tratada e
+> São mais de 60 carros, do Fusqueta 1600 ao Opalão 4.1, e provas de 201 e 402 metros em pista tratada e
 > sem preparo. Na carreira, você sai de Estreante e corre até virar Lenda.
 >
 > Em breve para Android. Racha, só no jogo: na rua, respeite o limite e quem está do lado.
@@ -49,7 +49,7 @@ jogo. Cada post termina com algo que a pessoa consegue responder de memória ("q
 
 | Tema | Por que funciona aqui | O que sai do jogo |
 |---|---|---|
-| Carro de família | memória de pai, tio, vizinho | Fusqueta, Brasilinha, Chevettão, Opalão |
+| Carro de família | memória de pai, tio, vizinho | Fusqueta, Brasileirinha, Chevettão, Opalão |
 | Escola de arrancada | quem viveu quer contar | burnout, pinheirinho, two-step, troca de marcha |
 | Oficina | todo mundo tem opinião | carburador contra injeção, aspirado contra turbo, peça que quebra |
 | Encontro no posto | a cena que a turma conhece | posto do menu, a turma e os carros |
@@ -89,22 +89,17 @@ página, e quem mais comenta vira convidado fundador.
 6. Defeitos e sugestões
 7. Compra, venda e troca da semana
 
-## Carros liberados para a divulgação
+## Carros e pistas nas peças
 
-Fusqueta 1600, Chevettão Tubarão, Brasilinha 1600, Opalão 4100, Mavericão V8, Golzera Quadrado AP,
-Golzera G4, Uninho Bota, Uninho Turbo, Karmanguinha TC, Espezão Dois e Puminha GTE.
+Escreva sempre o nome atual do jogo, que é o `nome` de `docs/divulgacao/midia/carros/carros.json`. Todos são fictícios desde
+23/12/2026. Os arquivos ainda usam o identificador antigo (`mavericao_v8` é o Malvadão V8): ele nunca aparece nas peças.
 
-Ficam de fora os que levam nome de modelo real no nome fictício (Dodjão **Charger**, Opalão **Diplomata**,
-Passatão GTS **Pointer**, **Escort**ão, **Kadett**ão, **Civic**zão, **Voyage**ira...) e os de marca
-estrangeira de luxo.
+As peças usam: Fusqueta 1600, Chevettão Tubarão, Brasileirinha 1600, Opalão 4.1, Malvadão V8, Golzera Quadrado 1.8,
+Golzera 1.8 Flex, Botinha 1.5, Botinha Turbo, Carminha 1600, Espetão 1700 e Jaguatirica 1600.
 
-## Para o dono conferir no jogo
+Pode entrar qualquer carro marcado como `livre` nessa planilha (55 dos 61). Os 6 marcados como `evitar` lembram esportivo ou
+marca de luxo estrangeira pelo desenho: Lobo-Guará Turbo, Surucucu Biturbo, Caninana Turbo, Barão Biturbo, Boitatá Biturbo e
+Perua Braba.
 
-Encontrado ao separar material, sem alterar nada no jogo:
-
-- Uma faixa da torcida (`TrackScenery.cs:57`) diz **"FUSCA É VIDA"**: é nome real de modelo. Aparece na pista
-  de Piracicaba, que por isso ficou fora das peças.
-- As descrições de vários carros em `StarterCatalog.cs` citam marcas reais (Ford, GM, VW, Porsche, Puma...).
-- As pistas oficiais usam nomes de autódromos reais. Nas peças, uso só a Reta 011 e o Aeroporto Abandonado,
-  ou digo "pista tratada", até haver uma decisão.
-- A placa "Guincho Já" traz um telefone (41 3333-0911) que pode existir. Ficou coberta nas peças.
+As pistas também têm nome fictício e podem ser citadas: Tchê Park, Gralha Azul, Garoa, Canavial, Pé-Vermelho, Reta 011 e
+Aeroporto Abandonado.

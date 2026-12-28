@@ -14,7 +14,7 @@
 |---|---|---|---|
 | 0:00 a 0:08 | Posto à noite, Fusqueta no meio da turma | Todo mundo conhece alguém que jura que o carro dele anda. O Racha Brasil é onde essa conversa se resolve. | ARTE |
 | 0:08 a 0:12 | Vinheta de abertura | | ARTE |
-| 0:12 a 0:27 | Cartões dourados passando os carros | É um jogo de arrancada, visto de lado, em pixel art. São sessenta e um carros, com muito nacional de garagem: Fusqueta, Chevettão, Golzera, Opalão, Mavericão. | ARTE |
+| 0:12 a 0:27 | Cartões dourados passando os carros | É um jogo de arrancada, visto de lado, em pixel art. São sessenta e um carros, com muito nacional de garagem: Fusqueta, Chevettão, Golzera, Opalão, Malvadão. | ARTE |
 | 0:27 a 0:42 | Oficina: abre a lista de peças, troca pneu e turbina | Você compra o carro e abre a oficina. Troca pneu, turbina, comando, câmbio, miolo do motor. Cada peça muda a conta da física, não só um número na tela. | GRAVAÇÃO |
 | 0:42 a 0:54 | Dinamômetro: curva subindo | Depois vem o acerto. Pressão, ponto, mistura, marcha. O dinamômetro mostra se ficou bom ou se você só gastou dinheiro. | GRAVAÇÃO |
 | 0:54 a 1:12 | Corrida inteira: burnout, luzes, largada, trocas | Na pista tem burnout para esquentar o pneu, pinheirinho, largada e troca de marcha no giro certo. São duzentos e um metros, ou quatrocentos e dois. Acaba em segundos, e dá para perder em qualquer um deles. | GRAVAÇÃO |

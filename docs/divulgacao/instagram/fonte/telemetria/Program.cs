@@ -39,7 +39,7 @@ namespace RachaBrasil.Telemetria
             var json = new StringBuilder("[");
             float dt = PhysicsConstants.FixedDt, prox = 0f;
             // depois da linha a gravação segue por 3 s, com o carro freando
-            for (int i = 0; i < 40000 && (!st.finished || st.time < st.finishTimeFromLaunch + 3f); i++)
+            for (int i = 0; i < 40000 && (!st.finished || st.time < st.finishTime + 3f); i++)
             {
                 DriverInput input = CarPhysicsCalculator.ComputeAutoInput(s, st, piloto, giro);
                 CarPhysicsCalculator.Step(s, st, input, dt);
@@ -51,8 +51,8 @@ namespace RachaBrasil.Telemetria
             }
             File.WriteAllText(Path.Combine(dir, id + ".json"), "{\"corte\":" + s.revLimitRpm + ",\"et\":" + st.finishTime
                 + ",\"kmh\":" + st.finishSpeedMs * 3.6f + ",\"largada\":" + giro + ",\"q\":" + json + "]}");
-            Console.WriteLine("{0,-22} ET {1:0.00} s  {2:0} km/h  desde a largada {3:0.00} s  marcha {4}", id, st.finishTime,
-                st.finishSpeedMs * 3.6f, st.finishTimeFromLaunch, st.gear);
+            Console.WriteLine("{0,-22} ET {1:0.00} s  {2:0} km/h  marcha {3}", id, st.finishTime,
+                st.finishSpeedMs * 3.6f, st.gear);
         }
 
         // ---------------------------------------------------------------- erros de preparação
@@ -70,6 +70,14 @@ namespace RachaBrasil.Telemetria
 
         private static void Instala(CarBuild b, string id)
         {
+            // carro carburado: a injeção programável pede antes a conversão
+            if (id == "modulo_ft300" && b.car.carbureted) Instala(b, InductionRules.ConversionId);
+            if (id == "pneu_radial_largo") // a medida mais larga que cabe na caixa de roda original
+                for (int w = 225; w >= 185; w -= 10)
+                {
+                    PartData pneu = db.GetPart("pneu_radial~w:" + w);
+                    if (pneu != null && b.CanInstall(pneu, out _)) { b.Install(pneu); return; }
+                }
             // "miolo_forjado", "injecao_programavel"...: conjuntos de peças, como o próprio jogo os troca
             if (StarterCatalog.LegacyParts.TryGetValue(id, out string[] kit)) { foreach (string k in kit) Instala(b, k); return; }
             PartData p = db.GetPart(id);
@@ -79,7 +87,7 @@ namespace RachaBrasil.Telemetria
         private static void Mede(string rotulo, CarBuild b, string pista)
         {
             PerformanceSummary r = CarPhysicsCalculator.Evaluate(b, db.GetTrack(pista), RaceDistance.M201);
-            Console.WriteLine("  {0,-34} {1,4:0} cv  60 pés {2:0.00}  201 m {3:0.00} s  quebra {4:0}%  (motor {5:0}%, câmbio {6:0}%)", rotulo,
+            Console.WriteLine("  {0,-34} {1,4:0} cv  60 pés {2:0.00}  201 m {3:0.00} s  quebra {4:0.0}%  (motor {5:0}%, câmbio {6:0}%)", rotulo,
                 r.dyno.peakPowerCv, r.predictedRun.time60ft, r.predictedRun.elapsedTime, r.breakdown.totalRisk * 100f,
                 r.breakdown.engineRisk * 100f, r.breakdown.gearboxRisk * 100f);
         }

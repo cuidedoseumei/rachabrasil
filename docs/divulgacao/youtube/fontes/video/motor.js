@@ -1,4 +1,4 @@
-// Cópia de Tools/MidiaStudio/web/motor.js (branch claude/conteudo-midia). Mudanças do motor devem ser feitas lá.
+// Cópia de Tools/MidiaStudio/web/motor.js. Mudanças do motor devem ser feitas lá.
 // Motor de divulgação: remonta as cenas do jogo a partir das peças exportadas pelo MidiaStudio (C#).
 // Mesmas contas da câmera lateral (parallax, ordem de desenho, plateia). Não é captura do jogo.
 'use strict';

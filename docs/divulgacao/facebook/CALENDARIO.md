@@ -18,7 +18,7 @@ Os horários são ponto de partida: depois de duas semanas, ajuste pelos horári
 |---|---|---|---|---|
 | Terça | 19h30 | Post 3: Nº 2: Chevettão Tubarão | imagem | pronta |
 | Quinta | 19h30 | Post 4: Uma puxada em 4 passos | álbum de 4 | **refazer com captura real** |
-| Sábado | 11h | Post 5: Nº 3: Opalão 4100 | imagem | pronta |
+| Sábado | 11h | Post 5: Nº 3: Opalão 4.1 | imagem | pronta |
 | Domingo | 11h | Vídeo 2: Adivinhe pelo ronco | vídeo de 30 s | pronto |
 
 ## Semana 3
@@ -26,10 +26,10 @@ Os horários são ponto de partida: depois de duas semanas, ajuste pelos horári
 | Dia | Hora | Peça | Tipo | Situação |
 |---|---|---|---|---|
 | Segunda | 12h | Enquete 2: Aspirado ou turbo? | pergunta com imagem | pronta |
-| Terça | 19h30 | Post 6: Nº 4: Brasilinha 1600 | imagem | pronta |
+| Terça | 19h30 | Post 6: Nº 4: Brasileirinha 1600 | imagem | pronta |
 | Quinta | 19h30 | Post 7: Que carro é esse? | álbum de 2 | pronta |
 | Sábado | 18h | Post 8: Encontro no posto | imagem | pronta |
-| Domingo | 11h | Post 9: Nº 5: Mavericão V8 | imagem | pronta |
+| Domingo | 11h | Post 9: Nº 5: Malvadão V8 | imagem | pronta |
 
 ## Semana 4
 
@@ -38,7 +38,7 @@ Os horários são ponto de partida: depois de duas semanas, ajuste pelos horári
 | Segunda | 12h | Enquete 3: Seis em linha ou V8? | pergunta com imagem | pronta |
 | Terça | 19h30 | Post 10: De Estreante a Lenda | imagem | **refazer com captura real** |
 | Quinta | 19h30 | Vídeo 3: Uma puxada, do burnout à chegada | vídeo de 35 s | **esperar captura real** |
-| Sexta | 19h30 | Post 11: Nº 6: Golzera Quadrado AP | imagem | pronta |
+| Sexta | 19h30 | Post 11: Nº 6: Golzera Quadrado 1.8 | imagem | pronta |
 | Sábado | 11h | Post 12: Primeira página completa | álbum de 2 | pronta |
 | Domingo | 19h30 | Enquete 4: Que carro falta no álbum? | pergunta com imagem | pronta |
 

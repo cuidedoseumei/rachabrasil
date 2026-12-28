@@ -10,11 +10,13 @@ figurinhas). Nada foi publicado.
 | [`POSTS.md`](POSTS.md) | 12 posts, 4 enquetes e evento, com os textos prontos |
 | [`VIDEOS.md`](VIDEOS.md) | vídeos 1 e 2 produzidos e roteiro do 3 |
 | `pecas/` | imagens finais: `capa`, `perfil`, `evento-capa`, `post-*`, `enquete-*` e `video-1`, `video-2` |
-| `opcoes/` | as 3 capas e os 3 moldes da primeira rodada |
 | `fonte/` | o que gera tudo (textos em `conteudo.js`, desenho em `pecas.js`) |
 
-**Refazer com captura real, quando houver build:** post 4 (4 imagens) e post 10. O vídeo 3 só pode ser gravado
-com o jogo rodando. Na capa do evento é opcional.
+Em 28/12/2026 as peças foram refeitas com os nomes novos dos carros e das pistas, sem mudar o visual aprovado.
+
+**Falta captura real do jogo:** post 4 (burnout, pinheirinho, puxada e chegada, com o painel), post 10 (tela de
+carreira) e vídeo 3 (uma puxada inteira). Até lá, os posts 4 e 10 usam a arte do jogo. O último build de teste no
+navegador é de 23/12/2026, antes da regra nova da queimada e do relógio que dispara na largada. Na capa do evento é opcional.
 
 ## Gerar as imagens de novo
 
@@ -44,9 +46,9 @@ não da ajuda oficial do Facebook. Confira a capa nos dois aparelhos antes de to
 
 ## Vídeos 1 e 2
 
-Situação: **aprovados pelo dono em 22/12/2026** (`pecas/video-1.mp4`, 20 s, e `pecas/video-2.mp4`, 30 s;
-1080 × 1920, 30 quadros por segundo, com som). Estilo escolhido por ele: B, a figurinha vira pista. As 3 amostras da
-escolha estão em `opcoes/videos/`.
+Situação: **aprovados pelo dono em 22/12/2026** e refeitos em 28/12/2026 só com os nomes novos dos carros (`pecas/video-1.mp4`, 20 s, e `pecas/video-2.mp4`, 30 s;
+1080 × 1920, 30 quadros por segundo, com som). Estilo escolhido por ele: B, a figurinha vira pista. As opções das
+primeiras rodadas (capas, moldes e amostras) ficaram só no histórico do git, no branch `claude/conteudo-facebook`.
 
 O movimento é animado para o vídeo, com a arte e os sons do jogo; não é captura do jogo rodando. Para refazer:
 
@@ -54,7 +56,6 @@ O movimento é animado para o vídeo, com a arte e os sons do jogo; não é capt
 B=<pasta base>; V=docs/divulgacao/facebook/fonte/videos; mkdir -p $B
 dotnet run --project docs/divulgacao/facebook/fonte/arte -- $B/arte
 dotnet run --project docs/divulgacao/facebook/fonte/arte -- $B/corrida corrida velopark 8 240 17
-python3 $V/limpar_cena.py $B/corrida   # apaga os telefones das placas
 dotnet run --project Tools/CarStudio -- $B/carros dyno-web fusqueta_1600 chevettao_tubarao opalao_4100 mavericao_v8
 python3 $V/som.py $B
 node $V/gravar.js videos.js v1 $B $B/v1.wav docs/divulgacao/facebook/pecas/video-1.mp4   # idem v2 e video-2

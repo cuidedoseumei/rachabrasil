@@ -15,7 +15,7 @@ Semana 1, domingo, 11h. Arquivo: [`video-1.mp4`](pecas/video-1.mp4). Pronto e ap
 | 3,5 a 7 s | A figurinha vira e cola no álbum | Fusqueta 1600 | tapinha na folha |
 | 7 a 9,5 s | O motor liga dentro da figurinha e o carro treme | "E se ele andasse?" | partida e duas aceleradas |
 | 9,5 a 13 s | A figurinha cresce, vira a pista do jogo e o Fusqueta larga | "E ele anda!" | ronco do Fusqueta com troca de marcha |
-| 13 a 17 s | Chevettão, Opalão e Mavericão passam em sequência | nome de cada um | um ronco para cada carro |
+| 13 a 17 s | Chevettão, Opalão e Malvadão passam em sequência | nome de cada um | um ronco para cada carro |
 | 17 a 20 s | Logo sobre o posto à noite | Em breve para Android | música do menu |
 
 Legenda do post:
@@ -34,8 +34,8 @@ Semana 2, domingo, 11h. Arquivo: [`video-2.mp4`](pecas/video-2.mp4). Pronto e ap
 |---|---|---|---|
 | 0 a 3 s | Três figurinhas de costas | "Feche os olhos. Só o ronco. Ligue o som" | silêncio |
 | 3 a 9 s | A primeira figurinha cresce e treme; contagem 3, 2, 1 | "Primeiro ronco? Que carro é esse?" | Fusqueta 1600: marcha lenta, duas aceleradas e giro até o corte |
-| 9 a 15 s | A segunda figurinha | "Segundo ronco?" | Opalão 4100 |
-| 15 a 21,5 s | A terceira figurinha | "Terceiro ronco?" | Mavericão V8 |
+| 9 a 15 s | A segunda figurinha | "Segundo ronco?" | Opalão 4.1 |
+| 15 a 21,5 s | A terceira figurinha | "Terceiro ronco?" | Malvadão V8 |
 | 21,5 a 27,5 s | Cada figurinha vira e abre na pista do jogo, uma de cada vez | "Primeiro era o Fusqueta 1600" e assim por diante | o ronco de cada carro e a música da corrida |
 | 27,5 a 30 s | As três figurinhas no álbum e o logo | "Acertou quantos? Conte nos comentários" | os três roncos juntos |
 
