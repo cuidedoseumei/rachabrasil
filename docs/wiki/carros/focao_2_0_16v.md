@@ -69,6 +69,6 @@ Só a preparação **Mexido** já tira 1,40 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Praiana 16V](praiana_16v.md) (11,74 s), [Muriçoca Turbo](muricoca_turbo.md) (11,76 s), [Curupira 16V](curupira_16v.md) (11,79 s).
+Com a mesma tração e tempo próximo: [Praiana 16V](praiana_16v.md) (11,74 s), [Muriçoca Turbo](muricoca_turbo.md) (11,76 s), [Tico-Tico 1.5](tico_tico_1_5.md) (11,78 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

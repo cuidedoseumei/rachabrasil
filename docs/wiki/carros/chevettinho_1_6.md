@@ -71,6 +71,6 @@ Só a preparação **Mexido** já tira 0,74 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Opalão 4.1](opalao_4_1.md) (12,58 s), [Fusqueta 1600](fusqueta_1600.md) (12,79 s), [Espetão 1700](espetao_1700.md) (12,48 s).
+Com a mesma tração e tempo próximo: [Excelência V8](excelencia_v8.md) (12,62 s), [Opalão 4.1](opalao_4_1.md) (12,53 s), [Espetão 1700](espetao_1700.md) (12,48 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

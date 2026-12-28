@@ -23,9 +23,9 @@ Os três casos acima, com o mesmo 1,5 bar:
 
 | Turbina | 201 m | 402 m |
 |---|---|---|
-| Pequena .42 | 8,11 s | 12,29 s |
-| Média .50 | 8,12 s | 12,30 s |
-| Grande .70 roletada | 8,32 s | 12,53 s |
+| Pequena .42 | 8,13 s | 12,32 s |
+| Média .50 | 8,14 s | 12,33 s |
+| Grande .70 roletada | 8,42 s | 12,63 s |
 
 Com a mesma pressão, a pequena ganha: ela enche antes. A diferença é a **vazão máxima**: a .42 sopra até uns 300 cv, a .50 até 560 cv e a .70 até 1.150 cv. Compre pela potência que você quer ter, não pelo tamanho. Num Chevettão original, qualquer turbina de 60 mm para cima deixa o carro mais lento.
 
@@ -33,7 +33,7 @@ Com a mesma pressão, a pequena ganha: ela enche antes. A diferença é a **vaz�
 
 ![Tempo nos 201 m conforme a pressão do turbo](../img/graficos/pressao.svg)
 
-No Golzera Quadrado turbo de rua, cada degrau de pressão ajuda até 2,0 bar. Depois os bicos não dão conta: a potência cai de 226 para 218 cv, o tempo piora e, a 2,4 bar, o [risco de quebra](../corrida/quebras.md) aparece.
+No Golzera Quadrado turbo de rua, cada degrau de pressão ajuda até 2,0 bar. Depois os bicos não dão conta: a potência cai de 228 para 219 cv, o tempo piora e, a partir de 2,2 bar, o [risco de quebra](../corrida/quebras.md) aparece.
 
 ## O que limita a pressão
 

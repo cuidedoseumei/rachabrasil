@@ -34,7 +34,7 @@ resumo: 1984, tração dianteira, 92 cv, R$ 12.500. 201 m em 12,27 s.
 
 **Passarão 1.8** é um carro de 1984, da turma dos anos 80 e 90, com motor APzão 1.8 Álcool e tração dianteira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 12.500. Você começa com R$ 14.000: comprando este, sobram R$ 1.500 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,27 s** a 99 km/h e os 402 m em **18,64 s** a 126 km/h. É o 44º mais rápido dos 61 carros originais e o 12º entre os 28 do seu nível. São 10,7 kg para cada cavalo.
+Original, ele faz os 201 m em **12,27 s** a 99 km/h e os 402 m em **18,64 s** a 126 km/h. É o 43º mais rápido dos 61 carros originais e o 11º entre os 28 do seu nível. São 10,7 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
@@ -71,6 +71,6 @@ Só a preparação **Mexido** já tira 1,28 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Seresteiro 2.0](seresteiro_2_0.md) (12,21 s), [Santarrão 2000](santarrao_2000.md) (12,34 s), [Golzera Quadrado 1.8](golzera_quadrado_1_8.md) (12,15 s).
+Com a mesma tração e tempo próximo: [Seresteiro 2.0](seresteiro_2_0.md) (12,21 s), [Santarrão 2000](santarrao_2000.md) (12,34 s), [Golzera Quadrado 1.8](golzera_quadrado_1_8.md) (12,18 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

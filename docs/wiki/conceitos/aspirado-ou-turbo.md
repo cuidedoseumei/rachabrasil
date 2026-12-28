@@ -27,17 +27,17 @@ Chevettão Tubarão, preparações prontas, no Tchê Park:
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 61 cv | 3,31 s | 13,20 s a 89 km/h | 20,40 s a 111 km/h |
-| Mexido | 68 cv | 2,83 s | 12,51 s a 90 km/h | 19,58 s a 113 km/h |
-| Aspirado forte | 112 cv | 2,40 s | 10,51 s a 107 km/h | 16,50 s a 134 km/h |
-| Turbo de rua | 120 cv | 2,22 s | 10,02 s a 113 km/h | 15,75 s a 138 km/h |
-| Turbo forte | 180 cv | 2,04 s | 8,85 s a 130 km/h | 13,85 s a 157 km/h |
-| Turbo de pista | 329 cv | 1,72 s | 7,30 s a 159 km/h | 11,41 s a 194 km/h |
-| Bólido | 354 cv | 1,58 s | 6,89 s a 164 km/h | 10,85 s a 200 km/h |
+| Original | 59 cv | 3,32 s | 13,27 s a 88 km/h | 20,53 s a 110 km/h |
+| Mexido | 66 cv | 2,85 s | 12,58 s a 89 km/h | 19,71 s a 112 km/h |
+| Aspirado forte | 108 cv | 2,41 s | 10,57 s a 106 km/h | 16,59 s a 133 km/h |
+| Turbo de rua | 116 cv | 2,24 s | 10,10 s a 112 km/h | 15,88 s a 136 km/h |
+| Turbo forte | 174 cv | 2,08 s | 8,95 s a 128 km/h | 13,99 s a 155 km/h |
+| Turbo de pista | 318 cv | 1,72 s | 7,37 s a 158 km/h | 11,52 s a 192 km/h |
+| Bólido | 342 cv | 1,58 s | 6,94 s a 163 km/h | 10,94 s a 198 km/h |
 
 <!-- /gerado -->
 
-O **Turbo de rua** já anda 0,49 s na frente do **Aspirado forte**, e o **Turbo forte** abre mais 1,2 s. Repare no custo escondido: as preparações turbo trazem junto pistões, bielas, câmbio e injeção.
+O **Turbo de rua** já anda 0,47 s na frente do **Aspirado forte**, e o **Turbo forte** abre mais 1,2 s. Repare no custo escondido: as preparações turbo trazem junto pistões, bielas, câmbio e injeção.
 
 ## E num motor maior?
 
@@ -47,17 +47,17 @@ Golzera Quadrado, motor 1.8:
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 95 cv | 3,42 s | 12,15 s a 104 km/h | 18,33 s a 128 km/h |
-| Mexido | 105 cv | 2,43 s | 10,63 s a 108 km/h | 16,59 s a 132 km/h |
-| Aspirado forte | 171 cv | 2,50 s | 9,58 s a 126 km/h | 14,64 s a 158 km/h |
-| Turbo de rua | 186 cv | 2,25 s | 9,12 s a 129 km/h | 14,06 s a 159 km/h |
-| Turbo forte | 336 cv | 2,20 s | 8,05 s a 158 km/h | 12,15 s a 196 km/h |
-| Turbo de pista | 460 cv | 2,00 s | 7,35 s a 172 km/h | 11,06 s a 215 km/h |
-| Bólido | 625 cv | 1,61 s | 6,08 s a 198 km/h | 9,34 s a 244 km/h |
+| Original | 95 cv | 3,40 s | 12,18 s a 103 km/h | 18,40 s a 127 km/h |
+| Mexido | 105 cv | 2,41 s | 10,69 s a 107 km/h | 16,69 s a 131 km/h |
+| Aspirado forte | 169 cv | 2,43 s | 9,51 s a 124 km/h | 14,62 s a 156 km/h |
+| Turbo de rua | 187 cv | 2,25 s | 9,15 s a 128 km/h | 14,12 s a 159 km/h |
+| Turbo forte | 341 cv | 2,20 s | 8,05 s a 159 km/h | 12,15 s a 196 km/h |
+| Turbo de pista | 492 cv | 2,00 s | 7,31 s a 173 km/h | 10,96 s a 217 km/h |
+| Bólido | 673 cv | 1,60 s | 5,99 s a 202 km/h | 9,19 s a 248 km/h |
 
 <!-- /gerado -->
 
-A história se repete, com bem mais potência em todas as linhas. Aqui o turbo forte chega a 336 cv, quase o dobro do aspirado forte.
+A história se repete, com bem mais potência em todas as linhas. Aqui o turbo forte chega a 341 cv, cerca de o dobro do aspirado forte.
 
 ## Então, o que fazer?
 

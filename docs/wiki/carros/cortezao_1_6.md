@@ -71,6 +71,6 @@ Só a preparação **Mexido** já tira 0,73 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Vaga-Lume 16V](vaga_lume_16v.md) (12,13 s), [Golzera Quadrado 1.8](golzera_quadrado_1_8.md) (12,15 s), [Monjão Luxo](monjao_luxo.md) (12,08 s).
+Com a mesma tração e tempo próximo: [Vaga-Lume 16V](vaga_lume_16v.md) (12,13 s), [Golzera Quadrado 1.8](golzera_quadrado_1_8.md) (12,18 s), [Monjão Luxo](monjao_luxo.md) (12,08 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

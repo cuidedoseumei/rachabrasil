@@ -34,7 +34,7 @@ resumo: 1986, tração dianteira, 92 cv, R$ 11.000. 201 m em 12,40 s.
 
 **Boi Bravo 1.8** é um carro de 1986, da turma dos anos 80 e 90, com motor APzão 1.8 Álcool e tração dianteira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 11.000. Você começa com R$ 14.000: comprando este, sobram R$ 3.000 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,40 s** a 94 km/h e os 402 m em **19,15 s** a 119 km/h. É o 46º mais rápido dos 61 carros originais e o 14º entre os 28 do seu nível. São 13,0 kg para cada cavalo.
+Original, ele faz os 201 m em **12,40 s** a 94 km/h e os 402 m em **19,15 s** a 119 km/h. É o 45º mais rápido dos 61 carros originais e o 13º entre os 28 do seu nível. São 13,0 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
@@ -71,6 +71,6 @@ Só a preparação **Mexido** já tira 0,73 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Botinha 1.5](botinha_1_5.md) (12,43 s), [Santarrão 2000](santarrao_2000.md) (12,34 s), [Praiana 1.8](praiana_1_8.md) (12,51 s).
+Com a mesma tração e tempo próximo: [Santarrão 2000](santarrao_2000.md) (12,34 s), [Botinha 1.5](botinha_1_5.md) (12,49 s), [Praiana 1.8](praiana_1_8.md) (12,51 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

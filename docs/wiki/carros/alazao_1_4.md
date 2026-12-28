@@ -34,7 +34,7 @@ resumo: 1973, tração dianteira, 72 cv, R$ 9.500. 201 m em 12,86 s.
 
 **Alazão 1.4** é um carro de 1973, da turma dos clássicos, com motor Cléon 1.4 corpo duplo e tração dianteira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 9.500. Você começa com R$ 14.000: comprando este, sobram R$ 4.500 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,86 s** a 93 km/h e os 402 m em **19,82 s** a 113 km/h. É o 57º mais rápido dos 61 carros originais e o 24º entre os 28 do seu nível. São 12,8 kg para cada cavalo.
+Original, ele faz os 201 m em **12,86 s** a 93 km/h e os 402 m em **19,82 s** a 113 km/h. É o 56º mais rápido dos 61 carros originais e o 23º entre os 28 do seu nível. São 12,8 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 

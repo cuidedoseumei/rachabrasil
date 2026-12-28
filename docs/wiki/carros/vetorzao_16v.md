@@ -69,6 +69,6 @@ Só a preparação **Mexido** já tira 0,67 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Marimbondo 1.6](marimbondo_1_6.md) (10,97 s), [Calibrado 16V](calibrado_16v.md) (10,92 s), [Pimenta Turbo](pimenta_turbo.md) (10,84 s).
+Com a mesma tração e tempo próximo: [Marimbondo 1.6](marimbondo_1_6.md) (10,97 s), [Calibrado 16V](calibrado_16v.md) (10,94 s), [Pimenta Turbo](pimenta_turbo.md) (10,84 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

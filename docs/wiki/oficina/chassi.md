@@ -44,7 +44,7 @@ Só para tração traseira. São finos e leves, e rolam com menos arrasto. No Ch
 
 ## Suspensão, amortecedores e barras
 
-Em tração dianteira, a **suspensão de rosca** é uma das melhores compras: R$ 4.200 e 0,36 s no Golzera original. Em tração traseira fraca, quase não muda (0,09 s no Chevettão).
+Em tração dianteira, a **suspensão de rosca** é uma das melhores compras: R$ 4.200 e 0,37 s no Golzera original. Em tração traseira fraca, rende menos (0,16 s no Chevettão).
 
 Barras de tração e amortecedores seguram o [pulo do eixo](../conceitos/suspensao.md). Eles fazem diferença com pneu bom e motor forte.
 

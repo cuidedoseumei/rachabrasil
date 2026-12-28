@@ -38,17 +38,17 @@ São **sete pistas**. Cinco oficiais, com piso tratado, e duas No Prep.
 
 | Pista | Chevettão original | Chevettão turbo forte | Golzera original | Golzera turbo forte |
 |---|---|---|---|---|
-| [Tchê Park](tche_park.md) | 13,20 s | 8,85 s | 12,15 s | 8,05 s |
-| [Autódromo Gralha Azul](gralha_azul.md) | 13,44 s | 8,96 s | 12,34 s | 8,13 s |
-| [Autódromo da Garoa](garoa.md) | 13,57 s | 9,05 s | 12,41 s | 8,34 s |
-| [Pista do Canavial](canavial.md) | 13,64 s | 9,14 s | 12,48 s | 8,41 s |
-| [Autódromo Pé-Vermelho](pe_vermelho.md) | 13,63 s | 9,18 s | 12,50 s | 8,49 s |
-| [Reta 011](reta_011.md) | 14,44 s | 9,53 s | 13,03 s | 8,98 s |
-| [Aeroporto Abandonado](aeroporto_abandonado.md) | 14,12 s | 9,52 s | 12,90 s | 8,80 s |
+| [Tchê Park](tche_park.md) | 13,27 s | 8,95 s | 12,18 s | 8,05 s |
+| [Autódromo Gralha Azul](gralha_azul.md) | 13,41 s | 9,04 s | 12,37 s | 8,13 s |
+| [Autódromo da Garoa](garoa.md) | 13,58 s | 9,08 s | 12,45 s | 8,37 s |
+| [Pista do Canavial](canavial.md) | 13,71 s | 9,18 s | 12,51 s | 8,44 s |
+| [Autódromo Pé-Vermelho](pe_vermelho.md) | 13,70 s | 9,20 s | 12,55 s | 8,47 s |
+| [Reta 011](reta_011.md) | 14,48 s | 9,58 s | 13,07 s | 9,21 s |
+| [Aeroporto Abandonado](aeroporto_abandonado.md) | 14,17 s | 9,52 s | 12,95 s | 8,80 s |
 
 <!-- /gerado -->
 
-O Chevettão original varia 1,23 s entre a melhor e a pior. O turbo forte sofre menos no relógio, mas é quem mais precisa de acerto diferente.
+O Chevettão original varia 1,21 s entre a melhor e a pior. O turbo forte sofre menos no relógio, mas é quem mais precisa de acerto diferente.
 
 ## Qual pista escolher
 

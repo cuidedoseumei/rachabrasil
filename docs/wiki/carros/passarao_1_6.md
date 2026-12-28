@@ -34,7 +34,7 @@ resumo: 1976, tração dianteira, 80 cv, R$ 10.000. 201 m em 12,61 s.
 
 **Passarão 1.6** é um carro de 1976, da turma dos clássicos, com motor Bê-Esse 1.6 corpo duplo e tração dianteira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 10.000. Você começa com R$ 14.000: comprando este, sobram R$ 4.000 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,61 s** a 98 km/h e os 402 m em **19,12 s** a 122 km/h. É o 51º mais rápido dos 61 carros originais e o 18º entre os 28 do seu nível. São 11,3 kg para cada cavalo.
+Original, ele faz os 201 m em **12,61 s** a 98 km/h e os 402 m em **19,12 s** a 122 km/h. É o 50º mais rápido dos 61 carros originais e o 17º entre os 28 do seu nível. São 11,3 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
@@ -71,6 +71,6 @@ Só a preparação **Mexido** já tira 1,23 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Viajeira 1.6](viajeira_1_6.md) (12,65 s), [Praiana 1.8](praiana_1_8.md) (12,51 s), [Botinha 1.5](botinha_1_5.md) (12,43 s).
+Com a mesma tração e tempo próximo: [Viajeira 1.6](viajeira_1_6.md) (12,65 s), [Praiana 1.8](praiana_1_8.md) (12,51 s), [Botinha 1.5](botinha_1_5.md) (12,49 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

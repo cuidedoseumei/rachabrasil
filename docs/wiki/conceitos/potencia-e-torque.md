@@ -13,7 +13,7 @@ No jogo, a conta é a mesma da vida real:
 
 **potência (cv) = torque (kgfm) × giro (rpm) ÷ 716,2**
 
-Exemplo com o Chevettão: a 5.500 rpm ele faz 61 cv. Isso dá 8,0 kgfm. O torque máximo, 9,7 kgfm, vem antes, a 3.250 rpm. Como o giro é baixo, ali a potência é de só 44 cv.
+Exemplo com o Chevettão: a 5.500 rpm ele faz 59 cv. Isso dá 7,7 kgfm. O torque máximo, 9,7 kgfm, vem antes, a 3.250 rpm. Como o giro é baixo, ali a potência é de só 44 cv.
 
 ## Na pista
 

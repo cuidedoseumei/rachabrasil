@@ -2,7 +2,7 @@
 titulo: Tacada Turbo
 secao: carros
 ordem: 126
-resumo: 2003, tração dianteira, 180 cv, R$ 45.000. 201 m em 10,61 s.
+resumo: 2003, tração dianteira, 180 cv, R$ 45.000. 201 m em 10,58 s.
 ---
 
 # Tacada Turbo
@@ -24,7 +24,7 @@ resumo: 2003, tração dianteira, 180 cv, R$ 45.000. 201 m em 10,61 s.
 | Pressão de fábrica | 0,90 bar |
 | Corte de giro | 6.800 rpm |
 | Tração | Dianteira |
-| Peso | 1.344 kg, 61% na frente |
+| Peso | 1.279 kg, 61% na frente |
 | Marchas | 5 (3,30 / 1,94 / 1,31 / 1,03 / 0,84) |
 | Diferencial | 3,68 |
 | Pneu | 205 mm, cabe até 245 mm |
@@ -35,7 +35,7 @@ resumo: 2003, tração dianteira, 180 cv, R$ 45.000. 201 m em 10,61 s.
 
 **Tacada Turbo** é um carro de 2003, da turma dos anos 2000 em diante, com motor 1.8 20V Turbo e tração dianteira. Na carreira ele aparece na loja no [nível 3, Regional](../carreira/niveis.md), por R$ 45.000. Cada peça custa 1,4× o preço de tabela.
 
-Original, ele faz os 201 m em **10,61 s** a 114 km/h e os 402 m em **16,15 s** a 146 km/h. É o 7º mais rápido dos 61 carros originais e o 1º entre os 12 do seu nível. São 7,5 kg para cada cavalo. O turbo já vem de fábrica: dá para subir até 0,6 bar acima da pressão original sem trocar a turbina, se o motor aguentar.
+Original, ele faz os 201 m em **10,58 s** a 116 km/h e os 402 m em **16,04 s** a 148 km/h. É o 7º mais rápido dos 61 carros originais e o 1º entre os 12 do seu nível. São 7,1 kg para cada cavalo. O turbo já vem de fábrica: dá para subir até 0,6 bar acima da pressão original sem trocar a turbina, se o motor aguentar.
 
 ## O que comprar primeiro
 
@@ -43,10 +43,10 @@ Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tc
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Esportivo de Rua | R$ 2.520 | 0,28 s |
-| Comando 260° | R$ 1.680 | 0,09 s |
-| Módulo de Corte + Controlador de Pressão | R$ 2.520 | 0,12 s |
-| Escape Aberto | R$ 840 | 0,03 s |
+| Esportivo de Rua | R$ 2.520 | 0,29 s |
+| Filtro Esportivo e Duto Frio | R$ 560 | 0,05 s |
+| Alívio Estágio 1 (Interior) | R$ 2.100 | 0,17 s |
+| Módulo de Corte + Controlador de Pressão | R$ 2.520 | 0,19 s |
 
 > **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
 
@@ -58,15 +58,15 @@ São as preparações prontas da Corrida Rápida, já com o acerto automático, 
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 180 cv | 2,91 s | 10,61 s a 114 km/h | 16,15 s a 146 km/h |
-| Mexido | 201 cv | 2,48 s | 9,96 s a 117 km/h | 15,39 s a 149 km/h |
-| Aspirado forte | 246 cv | 2,24 s | 8,87 s a 131 km/h | 13,71 s a 166 km/h |
-| Turbo de rua | 227 cv | 2,34 s | 9,35 s a 124 km/h | 14,42 s a 159 km/h |
-| Turbo forte | 247 cv | 2,15 s | 8,74 s a 132 km/h | 13,60 s a 164 km/h |
-| Turbo de pista | 589 cv | 1,96 s | 7,29 s a 168 km/h | 11,03 s a 213 km/h |
-| Bólido | 784 cv | 1,68 s | 6,34 s a 193 km/h | 9,66 s a 241 km/h |
+| Original | 180 cv | 2,96 s | 10,58 s a 116 km/h | 16,04 s a 148 km/h |
+| Mexido | 199 cv | 2,43 s | 9,81 s a 118 km/h | 15,16 s a 151 km/h |
+| Aspirado forte | 248 cv | 2,22 s | 8,79 s a 133 km/h | 13,57 s a 168 km/h |
+| Turbo de rua | 227 cv | 2,28 s | 9,19 s a 126 km/h | 14,18 s a 160 km/h |
+| Turbo forte | 247 cv | 2,15 s | 8,66 s a 134 km/h | 13,46 s a 166 km/h |
+| Turbo de pista | 596 cv | 1,97 s | 7,25 s a 171 km/h | 10,93 s a 216 km/h |
+| Bólido | 834 cv | 1,61 s | 6,09 s a 199 km/h | 9,31 s a 249 km/h |
 
-Só a preparação **Mexido** já tira 0,65 s dos 201 m.
+Só a preparação **Mexido** já tira 0,77 s dos 201 m.
 
 ## Carros parecidos
 

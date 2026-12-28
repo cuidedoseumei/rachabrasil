@@ -33,7 +33,7 @@ Racha de rua na Zona Leste da capital paulista. Asfalto comum, sujo e ondulado: 
 ## Como acertar o carro aqui
 
 - Potência demais vira fumaça. Largue com menos giro e, no turbo, com menos pressão.
-- Pneu melhor faz uma diferença enorme: o Chevettão original cai de 14,44 para 13,18 s só com o Esportivo de Rua.
+- Pneu melhor faz uma diferença enorme: o Chevettão original cai de 14,48 para 13,26 s só com o Esportivo de Rua.
 - Suspensão de rosca e amortecedores ajudam o pneu a copiar as ondulações.
 - A área de freio é a mais curta de todas: 320 m.
 
@@ -43,12 +43,12 @@ Dois carros de tração diferente, com piloto ideal: o Chevettão Tubarão (tras
 
 | Carro | Preparação | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Chevettão | Original | 4,08 s | 14,44 s | – |
-| Golzera | Original | 3,84 s | 13,03 s | – |
-| Chevettão | Mexido | 2,93 s | 12,83 s | – |
-| Golzera | Mexido | 2,94 s | 11,42 s | – |
-| Chevettão | Turbo forte | 2,48 s | 9,53 s | – |
-| Golzera | Turbo forte | 2,53 s | 8,98 s | – |
+| Chevettão | Original | 4,08 s | 14,48 s | – |
+| Golzera | Original | 3,84 s | 13,07 s | – |
+| Chevettão | Mexido | 2,95 s | 12,91 s | – |
+| Golzera | Mexido | 2,88 s | 11,49 s | – |
+| Chevettão | Turbo forte | 2,48 s | 9,58 s | – |
+| Golzera | Turbo forte | 2,75 s | 9,21 s | – |
 
 ## Na carreira
 

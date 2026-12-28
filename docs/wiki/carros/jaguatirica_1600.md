@@ -34,7 +34,7 @@ resumo: 1976, tração traseira, 60 cv, R$ 12.500. 201 m em 12,20 s.
 
 **Jaguatirica 1600** é um carro de 1976, da turma dos clássicos, com motor Boxer 1600 dupla carburação e tração traseira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 12.500. Você começa com R$ 14.000: comprando este, sobram R$ 1.500 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,20 s** a 94 km/h e os 402 m em **19,05 s** a 115 km/h. É o 42º mais rápido dos 61 carros originais e o 10º entre os 28 do seu nível. São 12,8 kg para cada cavalo.
+Original, ele faz os 201 m em **12,20 s** a 94 km/h e os 402 m em **19,05 s** a 115 km/h. É o 41º mais rápido dos 61 carros originais e o 9º entre os 28 do seu nível. São 12,8 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
@@ -71,6 +71,6 @@ Só a preparação **Mexido** já tira 0,30 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Excelência V8](excelencia_v8.md) (12,15 s), [Dona Encrenca 4.1](dona_encrenca_4_1.md) (12,07 s), [Espetão 1700](espetao_1700.md) (12,48 s).
+Com a mesma tração e tempo próximo: [Dona Encrenca 4.1](dona_encrenca_4_1.md) (12,07 s), [Espetão 1700](espetao_1700.md) (12,48 s), [Suçuarana 4.1](sucuarana_4_1.md) (11,90 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

@@ -70,6 +70,6 @@ Só a preparação **Mexido** já tira 0,95 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Focão II 2.0 16V](focao_ii_2_0_16v.md) (11,39 s), [Virtuoso Turbo](virtuoso_turbo.md) (11,41 s), [Doutor 1.8](doutor_1_8.md) (11,18 s).
+Com a mesma tração e tempo próximo: [Focão II 2.0 16V](focao_ii_2_0_16v.md) (11,39 s), [Doutor 1.8](doutor_1_8.md) (11,18 s), [Astralzinho 16V](astralzinho_16v.md) (11,49 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

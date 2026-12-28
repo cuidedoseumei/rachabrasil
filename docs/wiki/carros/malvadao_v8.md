@@ -34,7 +34,7 @@ resumo: 1974, tração traseira, 142 cv, R$ 85.000. 201 m em 11,60 s.
 
 **Malvadão V8** é um carro de 1974, da turma dos clássicos, com motor V8 302 e tração traseira. Na carreira ele aparece na loja no [nível 3, Regional](../carreira/niveis.md), por R$ 85.000. Cada peça custa 1,3× o preço de tabela.
 
-Original, ele faz os 201 m em **11,60 s** a 104 km/h e os 402 m em **17,70 s** a 132 km/h. É o 23º mais rápido dos 61 carros originais e o 8º entre os 12 do seu nível. São 9,8 kg para cada cavalo.
+Original, ele faz os 201 m em **11,60 s** a 104 km/h e os 402 m em **17,70 s** a 132 km/h. É o 22º mais rápido dos 61 carros originais e o 8º entre os 12 do seu nível. São 9,8 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
