@@ -51,10 +51,10 @@ const posts = {
   '01-abertura': P(N, W, `${logo(780, `left:${X0}px;top:84px`)}<div class="a t" style="left:0;width:1080px;text-align:center;top:372px;font-size:74px;font-weight:800">Os carros do Brasil na reta</div>
 ${fx(560, Y, 330)}${carro('golzera_quadrado_ap', { x: 965, y: 690, z: 1.5 })}${carro('fusqueta_1600', { x: 130, y: 740, z: 1.5 })}${carro('opalao_4100', { x: 560, y: 838, z: 2.05 })}
 <div class="a t" style="left:0;width:1080px;text-align:center;top:938px;font-size:66px;font-weight:800;color:${C}">Em breve, grátis no Android</div>`),
-  '02-carro-opalao': semana({ id: 'opalao_4100', nome: 'Opalão 4.1', frase: 'Seis cilindros em linha. Torque de trator e bloco que aguenta desaforo.', dados: ['135 cv', '28,5 kgfm', '1.180 kg', '1975'] }),
+  '02-carro-opalao': semana({ id: 'opalao_4100', nome: 'Opalão 4.1', frase: 'Seis cilindros em linha. Torque de trator e bloco que aguenta desaforo.', dados: ['153 cv', '28,8 kgfm', '1.180 kg', '1976'] }),
   '03-x1-fusqueta-chevettao': x1({ a: 'fusqueta_1600', b: 'chevettao_tubarao', na: 'Fusqueta', nb: 'Chevettão' }),
   '04-dica-pneu-frio': dica({ t1: 'Pneu frio', t2: 'não larga', texto: 'Segure o burnout até a Zona Ideal e vá alinhar. Frio perde tração, passado gasta pneu.', id: 'chevettinho_sr', x: 730, extra: fumaca(480, 1010, 26, 430, 120) }),
-  '05-carro-golzera': semana({ id: 'golzera_quadrado_ap', nome: 'Golzera', frase: 'O quadrado que é base de muita preparação. Aceita turbina como ninguém.', dados: ['96 cv', '15,2 kgfm', '900 kg', '1989'], z: 2.2 }),
+  '05-carro-golzera': semana({ id: 'golzera_quadrado_ap', nome: 'Golzera', frase: 'O quadrado que é base de muita preparação. Aceita turbina como ninguém.', dados: ['96 cv', '15,2 kgfm', '928 kg', '1989'], z: 2.2 }),
   '06-x1-monjao-botinha': x1({ a: 'monzao_sr', b: 'uninho_bota', na: 'Monjão', nb: 'Botinha' }),
   '07-bastidores-pixel': P(W, N, `${et('Bastidores')}${ass}${T(170, 250, 'Pixel por pixel')}${S(318, 'Cada metro do carro vira 96 pixels. <span style="white-space:nowrap">Entre-eixos</span>, roda e teto saem em escala.')}${fx(900)}${carro('fusqueta_1600', { x: 420, y: 1044, z: 4 })}`),
   '08-carro-brasileirinha': semanaNoite({ id: 'brasilinha_1600', nome: 'Brasileirinha', frase: 'Motor a ar lá atrás e espaço para a família toda. Leve e boa de tração.', dados: ['60 cv', '11,7 kgfm', '890 kg', '1978'], z: 2.2 }),
@@ -79,10 +79,10 @@ const quatro = [
 const erro = (n, t1, t2, grande, legenda, texto, miolo = '', larg = 780) => P(C, N, `${et(`Erro ${n} de 5`)}${T(142, 118, t1)}${T(258, 118, t2, W)}<div class="a t" data-fit="${LARG},215" style="left:${X0}px;top:408px">${grande}</div>${S(628, legenda, null, null, 'font-weight:700')}${S(684, texto, null, larg, 'font-size:36px')}${fx(900)}${miolo}`);
 const cinco = [
   P(C, N, `${et('Arraste antes de gastar')}${ass}${T(184, 320, '5 erros')}${T(420, 320, 'de preparação', W)}${S(600, 'Peça cara no lugar errado deixa o carro mais lento. Medimos no simulador do jogo.')}${fx(870)}${carro('chevettao_tubarao', { x: 1010, y: 990, z: 2.1 })}`),
-  erro(1, 'Turbina grande', 'em motor pequeno', '111 <span style="font-size:.6em">vira</span> 89 cv', 'Chevettão 1.4, etanol, 1,2 bar', 'Falta escape para girar a turbina. Com a média, o mesmo motor faz 111 cv.', carro('chevettao_tubarao', { x: -70, y: 990, z: 2.1 })),
+  erro(1, 'Turbina grande', 'em motor pequeno', '107 <span style="font-size:.6em">vira</span> 86 cv', 'Chevettão 1.4, etanol, 1,2 bar', 'Falta escape para girar a turbina. Com a média, o mesmo motor faz 107 cv.', carro('chevettao_tubarao', { x: -70, y: 990, z: 2.1 })),
   erro(2, 'Muita pressão', 'no miolo original', '56% <span style="font-size:.6em">de quebra</span>', 'Golzera a 2,2 bar, por puxada', 'Até 1,0 bar o risco é zero. E passar disso nem deixou o carro mais rápido.', carro(G, { x: 1010, y: 1000, z: 2.1 }), 440),
-  erro(3, 'Potência demais', 'no pneu de rua', '+1,04 seg', 'Golzera de 170 cv nos 201 m', '10,67 s com pneu de rua, 9,63 s com radial largo. O resto virou fumaça.', carro(G, { x: -70, y: 1000, z: 2.1 })),
-  erro(4, 'Ponto adiantado', 'na gasolina', '26% <span style="font-size:.6em">de quebra</span>', 'Botinha turbo a 1,0 bar, 4 graus a mais', 'Rende só 4 cv e a chance de quebrar o motor fica 6 vezes maior.', carro('uninho_bota', { x: 1010, y: 1000, z: 2.1 }), 460),
+  erro(3, 'Potência demais', 'no pneu de rua', '+1,02 seg', 'Golzera de 170 cv nos 201 m', '10,70 s com pneu de rua, 9,68 s com radial largo. O resto virou fumaça.', carro(G, { x: -70, y: 1000, z: 2.1 })),
+  erro(4, 'Ponto adiantado', 'na gasolina', '27% <span style="font-size:.6em">de quebra</span>', 'Botinha turbo a 1,0 bar, 4 graus a mais', 'Rende só 4 cv e a chance de quebrar o motor fica 6 vezes maior.', carro('uninho_bota', { x: 1010, y: 1000, z: 2.1 }), 460),
   erro(5, 'Metanol', 'na injeção original', '84 <span style="font-size:.6em">vira</span> 60 cv', 'Botinha aspirada, só trocando o combustível', 'O metanol pede muito mais combustível, e os bicos de fábrica não dão conta.', carro('uninho_bota', { x: -70, y: 1000, z: 2.1 })),
   P(N, W, `<div class=a style="inset:0;background:${C};clip-path:polygon(0 0,100% 0,100% 50%,0 62%)"></div>${T(96, 200, 'Qual desses', N)}${T(262, 230, 'você já fez?', W)}${S(462, 'Pode ser no jogo ou na vida. Salve para a próxima montagem.', N)}${logo(640, 'left:220px;bottom:130px')}`),
 ];

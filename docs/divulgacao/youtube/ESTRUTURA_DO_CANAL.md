@@ -90,7 +90,7 @@ O link da Play Store entra na descrição quando a página da loja existir.
 | # | Ideia | Depende de gravação? |
 |---|---|---|
 | 1 | Quanto tempo o Fusqueta leva nos 201 m? | Não |
-| 2 | Slick no Fusqueta: 0,38 s mais lento | Não |
+| 2 | Slick no Fusqueta: 0,39 s mais lento | Não |
 | 3 | 4, 6 ou 8 cilindros: adivinhe pelo ronco | Não |
 | 4 | Um carro em 20 segundos, do risco ao pixel | Não |
 | 5 | Queimou a largada: e agora? | Sim |
@@ -100,6 +100,6 @@ O link da Play Store entra na descrição quando a página da loja existir.
 
 ## Dados conferidos
 
-- Fusqueta original, 201 m, pista de aderência 1,00: **12,79 s** com pneu de rua e **13,17 s** com slick, os dois na calibragem ideal do pneu (`fontes/dados`).
-- Opalão 4.1: 135 cv, 28,5 kgfm, 1.180 kg, R$ 38.000 e degrau 3 da carreira (`BalanceSim catalog`).
+- Fusqueta original, 201 m, pista de aderência 1,00: **12,88 s** com pneu de rua e **13,27 s** com slick, os dois na calibragem ideal do pneu (`fontes/dados`).
+- Opalão 4.1: 153 cv, 28,8 kgfm, 1.180 kg, R$ 38.000 e degrau 3 da carreira (`BalanceSim catalog`).
 - Catálogo: 61 carros com desenho próprio, todos liberados no código atual. Confira de novo antes de citar o número em vídeo.

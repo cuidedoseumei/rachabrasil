@@ -42,7 +42,7 @@
 ],
 [
 "0:10 a 0:12",
-"Curva original e curva com turbo, contador de 95 a 336 cv",
+"Curva original e curva com turbo, contador de 95 a 341 cv",
 "\"Você acerta.\"",
 "ARTE. Na versão final: GRAVAÇÃO do dinamômetro"
 ],
@@ -67,7 +67,7 @@
 [
 "0:18 a 0:22",
 "Puxada até a chegada, câmera lenta na linha",
-"\"201 m, ou 402 m, você escolhe\" e \"0,06 s separam os dois\"",
+"\"201 m, ou 402 m, você escolhe\" e \"0,07 s separam os dois\"",
 "GRAVAÇÃO (no rascunho: ARTE animada)"
 ],
 [
@@ -77,7 +77,7 @@
 "ARTE"
 ]
 ],
-"nota": "Os 0,06 s são do simulador do jogo: Opalão 7,42 s e Malvadão 7,36 s, os dois no Turbo forte, com largada igual. Na versão gravada, troque o número pelo resultado da corrida que aparecer na tela.",
+"nota": "Os 0,07 s são do simulador do jogo: Opalão 7,43 s e Malvadão 7,36 s, os dois no Turbo forte, com largada igual. Na versão gravada, troque o número pelo resultado da corrida que aparecer na tela.",
 "titulo": "Racha Brasil: trailer de anúncio",
 "desc": "Começa no posto e termina na linha de chegada.\n\nRacha Brasil é um jogo de arrancada em pixel art com carro nacional. Você compra, mexe no motor, acerta no dinamômetro e resolve a conversa em 201 ou 402 metros.\n\nEm desenvolvimento para Android.\n\nEste trailer é uma animação feita com a arte do jogo, não uma gravação da tela.\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.\n\n#RachaBrasil #Arrancada #PixelArt",
 "tags": "racha brasil, jogo de arrancada, arrancada, jogo brasileiro, carro nacional, pixel art, jogo android, 201 metros, 402 metros, drag race, trailer, jogo indie brasileiro"
@@ -203,31 +203,31 @@
 [
 "0:13 a 0:38",
 "Ficha entra linha a linha sobre o fundo dourado",
-"Modelo 1975, tração traseira, mil cento e oitenta quilos. São cento e trinta e cinco cavalos e vinte e oito quilos e meio de torque, que é a força que tira o carro do lugar. Custa trinta e oito mil reais e aparece no terceiro degrau da carreira.",
+"Modelo 1976, tração traseira, mil cento e oitenta quilos. São cento e cinquenta e três cavalos e quase vinte e nove quilos de torque, que é a força que tira o carro do lugar. Custa trinta e oito mil reais e aparece no terceiro degrau da carreira.",
 "ARTE"
 ],
 [
 "0:38 a 1:02",
-"Opalão no cartão, 12,58 s; depois o pneu destracionando",
-"Original, ele faz duzentos e um metros em doze segundos e cinquenta e oito. Parece pouco para tanto motor, e é. O pneu de rua não segura o torque: a roda patina e o carro demora mais de três segundos para andar os primeiros dezoito metros.",
+"Opalão no cartão, 12,62 s; depois o pneu destracionando",
+"Original, ele faz duzentos e um metros em doze segundos e sessenta e dois. Parece pouco para tanto motor, e é. O pneu de rua não segura o torque: a roda patina e o carro demora mais de três segundos para andar os primeiros dezoito metros.",
 "ARTE"
 ],
 [
 "1:02 a 1:22",
-"Troca de pneu animada, 12,58 vira 10,67",
-"Primeira ideia, então: pneu radial de arrancada. Sem mexer no motor, o tempo cai para dez e sessenta e sete. Um segundo e nove décimos, só porque agora a força chega no chão.",
+"Troca de pneu animada, 12,62 vira 10,36",
+"Primeira ideia, então: pneu radial de arrancada. Sem mexer no motor, o tempo cai para dez e trinta e seis. Mais de dois segundos, só porque agora a força chega no chão.",
 "ARTE"
 ],
 [
 "1:22 a 1:52",
 "Barras com as preparações e os tempos",
-"Daí para a frente é escolha. Aspirado forte, sem turbina, duzentos e sessenta e dois cavalos, oito e sessenta. Turbo de rua, duzentos e sessenta cavalos, oito e cinquenta e seis. Turbo forte passa dos quinhentos cavalos e vira sete e quarenta e dois.",
+"Daí para a frente é escolha. Aspirado forte, sem turbina, duzentos e setenta e oito cavalos, oito e quarenta e seis. Turbo de rua, duzentos e noventa e quatro cavalos, oito e vinte e quatro. Turbo forte, quatrocentos e oitenta cavalos, sete e quarenta e três.",
 "ARTE"
 ],
 [
 "1:52 a 2:08",
-"Bólido: 938 cv, 5,42 s, 211 km/h",
-"E tem o Bólido, a preparação mais nervosa do jogo. Novecentos e trinta e oito cavalos, cinco segundos e quarenta e dois, chegando a duzentos e onze por hora.",
+"Bólido: 957 cv, 5,42 s, 212 km/h",
+"E tem o Bólido, a preparação mais nervosa do jogo. Novecentos e cinquenta e sete cavalos, cinco segundos e quarenta e dois, chegando a duzentos e doze por hora.",
 "ARTE"
 ],
 [
@@ -251,7 +251,7 @@
 ],
 "nota": "Números do simulador do jogo, pista de aderência 1,00 e pilotagem ideal. O pneu radial é a peça \"Radial Semi-Slick Fino\", de R$ 2.800.",
 "titulo": "Opalão 4.1: a ficha completa | Racha Brasil",
-"desc": "Seis cilindros em linha, 135 cv, 28,5 kgfm e um problema: o pneu não segura.\n\nA ficha do Opalão 4.1 no Racha Brasil, o tempo original nos 201 m e quatro caminhos de preparação.\n\nOriginal: 12,58 s\nCom pneu radial: 10,67 s\nAspirado forte: 8,60 s\nTurbo de rua: 8,56 s\nTurbo forte: 7,42 s\nBólido: 5,42 s\n\nOs números são do jogo, não do carro real.\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.\n\nCapítulos\n0:00 O ronco\n0:13 A ficha\n0:38 Tempo original\n1:02 Só o pneu\n1:22 Quatro preparações\n2:08 Na pista\n\n#RachaBrasil #Opalão #Arrancada",
+"desc": "Seis cilindros em linha, 153 cv, 28,8 kgfm e um problema: o pneu não segura.\n\nA ficha do Opalão 4.1 no Racha Brasil, o tempo original nos 201 m e quatro caminhos de preparação.\n\nOriginal: 12,62 s\nCom pneu radial: 10,36 s\nAspirado forte: 8,46 s\nTurbo de rua: 8,24 s\nTurbo forte: 7,43 s\nBólido: 5,42 s\n\nOs números são do jogo, não do carro real.\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.\n\nCapítulos\n0:00 O ronco\n0:13 A ficha\n0:38 Tempo original\n1:02 Só o pneu\n1:22 Quatro preparações\n2:08 Na pista\n\n#RachaBrasil #Opalão #Arrancada",
 "tags": "opalão, opalão 4.1, seis cilindros, racha brasil, jogo de arrancada, preparação, turbo, aspirado, pneu radial, 201 metros, pixel art, jogo android"
 },
 {
@@ -369,7 +369,7 @@
 [
 "0:00 a 0:10",
 "Fusqueta com roda de rua, corta para a slick; o tempo piora",
-"Coloquei pneu de corrida no Fusqueta, e ele ficou mais lento. Trinta e oito centésimos mais lento. E tem explicação.",
+"Coloquei pneu de corrida no Fusqueta, e ele ficou mais lento. Trinta e nove centésimos mais lento. E tem explicação.",
 "ARTE"
 ],
 [
@@ -392,14 +392,14 @@
 ],
 [
 "0:56 a 1:20",
-"Dois Fusquetas lado a lado: 12,79 s e 13,17 s",
-"Então sobra só o lado ruim. Borracha macia amassa mais e arrasta mais para rolar. Duzentos e um metros com pneu de rua: doze e setenta e nove. Com slick: treze e dezessete.",
+"Dois Fusquetas lado a lado: 12,88 s e 13,27 s",
+"Então sobra só o lado ruim. Borracha macia amassa mais e arrasta mais para rolar. Duzentos e um metros com pneu de rua: doze e oitenta e oito. Com slick: treze e vinte e sete.",
 "GRAVAÇÃO (sem ela: ARTE animada, com o aviso)"
 ],
 [
 "1:20 a 1:44",
-"Opalão, de 12,58 s para 10,83 s com slick",
-"No Opalão é o contrário. Mais do dobro da potência, e o pneu de rua patina. Com slick, ele baixa de doze e cinquenta e oito para dez e oitenta e três. Mesma peça, resultado oposto.",
+"Opalão, de 12,62 s para 10,50 s com slick",
+"No Opalão é o contrário. Quase o triplo da potência, e o pneu de rua patina. Com slick, ele baixa de doze e sessenta e dois para dez e cinquenta. Mesma peça, resultado oposto.",
 "ARTE"
 ],
 [
@@ -423,7 +423,7 @@
 ],
 "nota": "Números do simulador do jogo, pista de aderência 1,00, calibragem ideal de cada pneu e pilotagem ideal.",
 "titulo": "Pneu slick no Fusqueta? Ficou mais lento",
-"desc": "Pneu de corrida nem sempre ajuda. No Fusqueta original, o slick custou 0,38 s nos 201 m. No Opalão, a mesma peça tirou 1,75 s.\n\nFusqueta: rua 12,79 s, slick 13,17 s\nOpalão 4.1: rua 12,58 s, slick 10,83 s\n\nOs números são do jogo, não do carro real.\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.\n\nCapítulos\n0:00 Ficou mais lento\n0:14 O que é slick\n0:34 O Fusqueta não patina\n0:56 A comparação\n1:20 E no Opalão?\n1:44 A regra\n\n#RachaBrasil #Fusqueta #Arrancada",
+"desc": "Pneu de corrida nem sempre ajuda. No Fusqueta original, o slick custou 0,39 s nos 201 m. No Opalão, a mesma peça tirou 2,12 s.\n\nFusqueta: rua 12,88 s, slick 13,27 s\nOpalão 4.1: rua 12,62 s, slick 10,50 s\n\nOs números são do jogo, não do carro real.\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.\n\nCapítulos\n0:00 Ficou mais lento\n0:14 O que é slick\n0:34 O Fusqueta não patina\n0:56 A comparação\n1:20 E no Opalão?\n1:44 A regra\n\n#RachaBrasil #Fusqueta #Arrancada",
 "tags": "fusqueta, pneu slick, slick, racha brasil, preparação, arrancada, pneu de arrancada, tração, 201 metros, jogo de arrancada, pixel art, dicas de preparação"
 },
 {
@@ -553,8 +553,8 @@
 ],
 [
 "0:18 a 0:22",
-"\"12,79 s\" enorme",
-"Doze segundos e setenta e nove. Quem acertou?",
+"\"12,88 s\" enorme",
+"Doze segundos e oitenta e oito. Quem acertou?",
 "ARTE"
 ]
 ],
@@ -565,7 +565,7 @@
 },
 {
 "tipo": "short",
-"nome": "Short 2 · Slick no Fusqueta: 0,38 s mais lento",
+"nome": "Short 2 · Slick no Fusqueta: 0,39 s mais lento",
 "meta": [
 [
 "Duração",
@@ -589,8 +589,8 @@
 ],
 [
 "0:05 a 0:12",
-"12,79 s e 13,17 s, um sobre o outro",
-"De doze e setenta e nove para treze e dezessete.",
+"12,88 s e 13,27 s, um sobre o outro",
+"De doze e oitenta e oito para treze e vinte e sete.",
 "ARTE"
 ],
 [
@@ -608,7 +608,7 @@
 ],
 "nota": "",
 "titulo": "Pus slick no Fusqueta e ficou mais lento #shorts",
-"desc": "0,38 s pior nos 201 m. Pneu de corrida só ajuda quem patina. Números do simulador do jogo.\n\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.",
+"desc": "0,39 s pior nos 201 m. Pneu de corrida só ajuda quem patina. Números do simulador do jogo.\n\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.",
 "tags": "pneu slick, fusqueta, racha brasil, preparação, arrancada, dicas"
 },
 {
@@ -793,19 +793,19 @@
 ],
 [
 "0:03 a 0:06",
-"Cartão 1: Fusqueta, R$ 6.500, 12,79 s",
+"Cartão 1: Fusqueta, R$ 6.500, 12,88 s",
 "Fusqueta.",
 "ARTE"
 ],
 [
 "0:06 a 0:09",
-"Cartão 2: Chevettão, R$ 8.000, 13,20 s",
+"Cartão 2: Chevettão, R$ 8.000, 13,27 s",
 "Chevettão.",
 "ARTE"
 ],
 [
 "0:09 a 0:12",
-"Cartão 3: Botinha 1.5, R$ 12.000, 12,43 s",
+"Cartão 3: Botinha 1.5, R$ 12.000, 12,49 s",
 "Botinha.",
 "ARTE"
 ],
@@ -859,7 +859,7 @@
 ],
 [
 "0:09 a 0:17",
-"\"1,5 bar: 204 cv, risco 5,5%\"",
+"\"1,5 bar: 204 cv, risco 5,6%\"",
 "Um e meio: duzentos e quatro. Só que o risco de quebra passa de cinco por cento por puxada.",
 "ARTE"
 ],
@@ -878,7 +878,7 @@
 ],
 "nota": "",
 "titulo": "Pressão demais com miolo original dá nisso #shorts",
-"desc": "1,5 bar com miolo original: 5,5% de risco por puxada no jogo. Com forjado: 0%. Números do simulador, não do carro real.\n\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.",
+"desc": "1,5 bar com miolo original: 5,6% de risco por puxada no jogo. Com forjado: 0%. Números do simulador, não do carro real.\n\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.",
 "tags": "turbo, golzera, pistão forjado, pressão de turbo, preparação, racha brasil"
 },
 {

@@ -34,7 +34,7 @@ Arquivo: `pecas/feed/02-carro-opalao.png`
 
 > Seis cilindros em linha não pedem licença.
 >
-> Opalão 4.1, 1975: 135 cv, 28,5 kgfm e 1.180 kg. No Racha Brasil, jogo de arrancada, ele custa R$ 38.000, então não é o primeiro carro de ninguém. É o que você junta dinheiro para comprar.
+> Opalão 4.1, 1976: 153 cv, 28,8 kgfm e 1.180 kg. No Racha Brasil, jogo de arrancada, ele custa R$ 38.000, então não é o primeiro carro de ninguém. É o que você junta dinheiro para comprar.
 >
 > Mande para quem, na sua família, já teve um carro antigo desses.
 >
@@ -42,7 +42,7 @@ Arquivo: `pecas/feed/02-carro-opalao.png`
 
 **Reserva:** #carroantigo #carrosclassicos #carrosnacionais #arrancada #pixelart
 
-**Texto alternativo:** Opalão 4.1 preto de 1975 em pixel art, visto de lado, sobre fundo amarelo. Ficha: 135 cv, 28,5 kgfm e 1.180 kg.
+**Texto alternativo:** Opalão 4.1 preto de 1976 em pixel art, visto de lado, sobre fundo amarelo. Ficha: 153 cv, 28,8 kgfm e 1.180 kg.
 
 ### X1: Fusqueta x Chevettão
 
@@ -50,8 +50,8 @@ Arquivo: `pecas/feed/03-x1-fusqueta-chevettao.png`
 
 > Dois carros antigos de 1974, 201 metros de arrancada e uma pergunta.
 >
-> Fusqueta: 54 cv, 780 kg, motor lá atrás.
-> Chevettão: 62 cv, 870 kg, motor na frente.
+> Fusqueta: 54 cv, 800 kg, motor lá atrás.
+> Chevettão: 60 cv, 870 kg, motor na frente.
 >
 > Quem passa primeiro? Comente antes de ver a resposta, que sai domingo nos stories, e mande para o amigo que vai discordar.
 >
@@ -87,7 +87,7 @@ Arquivo: `pecas/feed/05-carro-golzera.png`
 
 > O quadrado que todo mundo quis preparar.
 >
-> Golzera, 1989: 96 cv, 15,2 kgfm e só 900 kg. Original já anda bem. Vira carro turbo, vira outra conversa.
+> Golzera, 1989: 96 cv, 15,2 kgfm e só 928 kg. Original já anda bem. Vira carro turbo, vira outra conversa.
 >
 > Qual seria a primeira peça do seu? Mande para quem começou com "só uma turbininha".
 >
@@ -95,7 +95,7 @@ Arquivo: `pecas/feed/05-carro-golzera.png`
 
 **Reserva:** #turbo #preparacaoautomotiva #carrosnacionais #antigomobilismo #jogobrasileiro
 
-**Texto alternativo:** Golzera vermelho de 1989 em pixel art, visto de lado, sobre fundo amarelo. Ficha: 96 cv, 15,2 kgfm e 900 kg.
+**Texto alternativo:** Golzera vermelho de 1989 em pixel art, visto de lado, sobre fundo amarelo. Ficha: 96 cv, 15,2 kgfm e 928 kg.
 
 ### X1: Monjão x Botinha
 
@@ -104,9 +104,9 @@ Arquivo: `pecas/feed/06-x1-monjao-botinha.png`
 > Potência ou leveza: o que ganha uma arrancada de 201 metros?
 >
 > Monjão: 110 cv e 1.055 kg.
-> Botinha: 85 cv e 830 kg.
+> Botinha: 85 cv e 865 kg.
 >
-> São 25 cv de diferença contra 225 kg de diferença. Vote nos comentários e mande para quem votaria no outro. A resposta sai domingo nos stories.
+> São 25 cv de diferença contra 190 kg de diferença. Vote nos comentários e mande para quem votaria no outro. A resposta sai domingo nos stories.
 >
 > No jogo é racha. Na vida real, só em pista fechada.
 >
@@ -174,7 +174,7 @@ Arquivo: `pecas/feed/10-x1-opalao-malvadao.png`
 
 > Seis cilindros ou V8? Essa divide família.
 >
-> Opalão: seis em linha, 135 cv, 1.180 kg.
+> Opalão: seis em linha, 153 cv, 1.180 kg.
 > Malvadão: V8, 142 cv, 1.390 kg.
 >
 > Escolha o seu e mande para quem está do outro lado. Resposta no domingo, nos stories.
@@ -273,10 +273,10 @@ Arquivo: `pecas/carrosseis/c2-5-erros-de-preparacao/1.png a 7.png`
 **Texto alternativo:** 
 
 1. Chevettão laranja em pixel art. Texto: 5 erros de preparação.
-2. Erro 1, turbina grande em motor pequeno: 111 cv viram 89 cv.
+2. Erro 1, turbina grande em motor pequeno: 107 cv viram 86 cv.
 3. Erro 2, muita pressão no miolo original: 56% de chance de quebra por puxada.
-4. Erro 3, potência demais no pneu de rua: 1,04 segundo a mais nos 201 metros.
-5. Erro 4, ponto adiantado na gasolina: 26% de chance de quebra.
+4. Erro 3, potência demais no pneu de rua: 1,02 segundo a mais nos 201 metros.
+5. Erro 4, ponto adiantado na gasolina: 27% de chance de quebra.
 6. Erro 5, metanol na injeção original: 84 cv viram 60 cv.
 7. Texto: qual desses você já fez? Logo do Racha Brasil.
 
@@ -377,9 +377,9 @@ Arquivo: `pecas/reels/r1.mp4`
 
 Arquivo: `pecas/reels/r2.mp4`
 
-> Tem 8 cv a menos e ganhou a arrancada por quase 1 segundo.
+> Tem 6 cv a menos e ganhou a arrancada por 0,8 segundo.
 >
-> A corrida deste vídeo é a do simulador do jogo, inteira e em tempo real: 13,53 s contra 14,44 s nos 201 metros. O motor atrás põe peso no pneu que empurra, e o Fusqueta larga muito melhor.
+> A corrida deste vídeo é a do simulador do jogo, inteira e em tempo real: 13,68 s contra 14,48 s nos 201 metros. O motor atrás põe peso no pneu que empurra, e o Fusqueta larga muito melhor.
 >
 > Mande para quem apostou no Chevettão. Quem você quer ver no próximo X1?
 >

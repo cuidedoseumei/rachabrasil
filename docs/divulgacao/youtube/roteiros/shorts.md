@@ -19,25 +19,25 @@ Duração 0:22 · Depende de gravação: não · Vídeo relacionado: 5
 | 0:00 a 0:04 | Fusqueta no fundo dourado, "201 m: chuta?" | Fusqueta original, duzentos e um metros. Chuta um tempo. | ARTE |
 | 0:04 a 0:08 | Contador girando | Menos de dez? Quinze? | ARTE |
 | 0:08 a 0:18 | Fusqueta anda por baixo do cronômetro, em tempo acelerado | São cinquenta e quatro cavalos, com o motor lá atrás. Ele larga bem e depois pede calma. | ARTE animada |
-| 0:18 a 0:22 | "12,79 s" enorme | Doze segundos e setenta e nove. Quem acertou? | ARTE |
+| 0:18 a 0:22 | "12,88 s" enorme | Doze segundos e oitenta e oito. Quem acertou? | ARTE |
 
 - **Título:** Quanto tempo o Fusqueta leva nos 201 m? #shorts
 - **Descrição:** 54 cv, motor lá atrás e 201 metros pela frente. O tempo é do simulador do jogo.
 - **Tags:** fusqueta, 201 metros, racha brasil, arrancada, jogo de arrancada, pixel art
 
-## Short 2 · Slick no Fusqueta: 0,38 s mais lento
+## Short 2 · Slick no Fusqueta: 0,39 s mais lento
 
 Duração 0:26 · Depende de gravação: não · Vídeo relacionado: 5
 
 | Tempo | Cena | Narração | Material |
 |---|---|---|---|
 | 0:00 a 0:05 | Roda de rua vira roda slick no Fusqueta | Pus pneu de corrida no Fusqueta e ele ficou mais lento. | ARTE |
-| 0:05 a 0:12 | 12,79 s e 13,17 s, um sobre o outro | De doze e setenta e nove para treze e dezessete. | ARTE |
+| 0:05 a 0:12 | 12,88 s e 13,27 s, um sobre o outro | De doze e oitenta e oito para treze e vinte e sete. | ARTE |
 | 0:12 a 0:21 | Seta no peso da traseira, depois no pneu | Ele não tem força para patinar. O slick só arrasta mais, e aí você pagou para andar menos. | ARTE |
 | 0:21 a 0:26 | "Patina? Pneu. Não patina? Motor." | Patina, troca o pneu. Não patina, mexe no motor. | ARTE |
 
 - **Título:** Pus slick no Fusqueta e ficou mais lento #shorts
-- **Descrição:** 0,38 s pior nos 201 m. Pneu de corrida só ajuda quem patina. Números do simulador do jogo.
+- **Descrição:** 0,39 s pior nos 201 m. Pneu de corrida só ajuda quem patina. Números do simulador do jogo.
 - **Tags:** pneu slick, fusqueta, racha brasil, preparação, arrancada, dicas
 
 ## Short 3 · 4, 6 ou 8 cilindros: adivinhe pelo ronco
@@ -94,9 +94,9 @@ Duração 0:20 · Depende de gravação: não · Vídeo relacionado: 2
 | Tempo | Cena | Narração | Material |
 |---|---|---|---|
 | 0:00 a 0:03 | Posto à noite, "R$ 14.000 na mão" | Catorze mil reais na mão. Qual você leva? | ARTE |
-| 0:03 a 0:06 | Cartão 1: Fusqueta, R$ 6.500, 12,79 s | Fusqueta. | ARTE |
-| 0:06 a 0:09 | Cartão 2: Chevettão, R$ 8.000, 13,20 s | Chevettão. | ARTE |
-| 0:09 a 0:12 | Cartão 3: Botinha 1.5, R$ 12.000, 12,43 s | Botinha. | ARTE |
+| 0:03 a 0:06 | Cartão 1: Fusqueta, R$ 6.500, 12,88 s | Fusqueta. | ARTE |
+| 0:06 a 0:09 | Cartão 2: Chevettão, R$ 8.000, 13,27 s | Chevettão. | ARTE |
+| 0:09 a 0:12 | Cartão 3: Botinha 1.5, R$ 12.000, 12,49 s | Botinha. | ARTE |
 | 0:12 a 0:15 | Cartão 4: Monjão 2.0, R$ 14.000, 11,93 s | Ou o Monjão, e fica zerado? | ARTE |
 | 0:15 a 0:20 | Os quatro na tela, numerados | Comenta o número. E lembra: sobrou dinheiro, sobra peça. | ARTE |
 
@@ -112,12 +112,12 @@ Duração 0:29 · Depende de gravação: **sim**, na quebra · Vídeo relacionad
 |---|---|---|---|
 | 0:00 a 0:04 | Golzera, manômetro subindo | Golzera turbo, miolo original. Quanta pressão aguenta? | ARTE |
 | 0:04 a 0:09 | "1,0 bar: 169 cv, risco 0%" | Um bar: cento e sessenta e nove cavalos, sem drama. | ARTE |
-| 0:09 a 0:17 | "1,5 bar: 204 cv, risco 5,5%" | Um e meio: duzentos e quatro. Só que o risco de quebra passa de cinco por cento por puxada. | ARTE |
+| 0:09 a 0:17 | "1,5 bar: 204 cv, risco 5,6%" | Um e meio: duzentos e quatro. Só que o risco de quebra passa de cinco por cento por puxada. | ARTE |
 | 0:17 a 0:22 | Motor quebra na pista | | GRAVAÇÃO |
 | 0:22 a 0:29 | "Miolo forjado: 1,5 bar, risco 0%" | Com pistão e biela forjados, mesma pressão, risco zero. Primeiro o miolo, depois a pressão. | ARTE |
 
 - **Título:** Pressão demais com miolo original dá nisso #shorts
-- **Descrição:** 1,5 bar com miolo original: 5,5% de risco por puxada no jogo. Com forjado: 0%. Números do simulador, não do carro real.
+- **Descrição:** 1,5 bar com miolo original: 5,6% de risco por puxada no jogo. Com forjado: 0%. Números do simulador, não do carro real.
 - **Tags:** turbo, golzera, pistão forjado, pressão de turbo, preparação, racha brasil
 
 ## Short 8 · Quem encara o Apocalipse?

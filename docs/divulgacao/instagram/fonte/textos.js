@@ -12,13 +12,13 @@ Jogo de carro para celular, grátis no Android. Em breve.
 Qual carro antigo não pode faltar? Mande para quem vai querer responder junto.`, 'Opcional: carrossel com 3 capturas da corrida depois deste cartaz.'],
   ['02-carro-opalao', 'Carro da semana: Opalão 4.1', `Seis cilindros em linha não pedem licença.
 
-Opalão 4.1, 1975: 135 cv, 28,5 kgfm e 1.180 kg. No Racha Brasil, jogo de arrancada, ele custa R$ 38.000, então não é o primeiro carro de ninguém. É o que você junta dinheiro para comprar.
+Opalão 4.1, 1976: 153 cv, 28,8 kgfm e 1.180 kg. No Racha Brasil, jogo de arrancada, ele custa R$ 38.000, então não é o primeiro carro de ninguém. É o que você junta dinheiro para comprar.
 
 Mande para quem, na sua família, já teve um carro antigo desses.`, ''],
   ['03-x1-fusqueta-chevettao', 'X1: Fusqueta x Chevettão', `Dois carros antigos de 1974, 201 metros de arrancada e uma pergunta.
 
-Fusqueta: 54 cv, 780 kg, motor lá atrás.
-Chevettão: 62 cv, 870 kg, motor na frente.
+Fusqueta: 54 cv, 800 kg, motor lá atrás.
+Chevettão: 60 cv, 870 kg, motor na frente.
 
 Quem passa primeiro? Comente antes de ver a resposta, que sai domingo nos stories, e mande para o amigo que vai discordar.
 
@@ -30,15 +30,15 @@ No Racha Brasil, você segura o acelerador até o pneu entrar na Zona Ideal e s�
 Salve para lembrar na primeira corrida.`, 'Trocar o carro pela captura do burnout, com a barra de temperatura na Zona Ideal.'],
   ['05-carro-golzera', 'Carro da semana: Golzera', `O quadrado que todo mundo quis preparar.
 
-Golzera, 1989: 96 cv, 15,2 kgfm e só 900 kg. Original já anda bem. Vira carro turbo, vira outra conversa.
+Golzera, 1989: 96 cv, 15,2 kgfm e só 928 kg. Original já anda bem. Vira carro turbo, vira outra conversa.
 
 Qual seria a primeira peça do seu? Mande para quem começou com "só uma turbininha".`, ''],
   ['06-x1-monjao-botinha', 'X1: Monjão x Botinha', `Potência ou leveza: o que ganha uma arrancada de 201 metros?
 
 Monjão: 110 cv e 1.055 kg.
-Botinha: 85 cv e 830 kg.
+Botinha: 85 cv e 865 kg.
 
-São 25 cv de diferença contra 225 kg de diferença. Vote nos comentários e mande para quem votaria no outro. A resposta sai domingo nos stories.
+São 25 cv de diferença contra 190 kg de diferença. Vote nos comentários e mande para quem votaria no outro. A resposta sai domingo nos stories.
 
 ${PISTA}`, ''],
   ['07-bastidores-pixel', 'Bastidores: pixel por pixel', `Carro antigo em pixel art também tem régua: aqui, cada metro vira 96 pixels.
@@ -60,7 +60,7 @@ Você espera o verde ou arrisca? Mande para o amigo que sempre queima.
 ${PISTA}`, 'Trocar o fundo pela captura da largada, com o pinheirinho em vermelho.'],
   ['10-x1-opalao-malvadao', 'X1: Opalão x Malvadão', `Seis cilindros ou V8? Essa divide família.
 
-Opalão: seis em linha, 135 cv, 1.180 kg.
+Opalão: seis em linha, 153 cv, 1.180 kg.
 Malvadão: V8, 142 cv, 1.390 kg.
 
 Escolha o seu e mande para quem está do outro lado. Resposta no domingo, nos stories.
@@ -123,14 +123,14 @@ const reels = [
 
 Animação com a arte do jogo.`, som: 'Música do menu, conversa ao fundo, o Golzera passando e o Fusqueta chegando com duas aceleradas.', real: 'Trocar o plano 3 pela captura do menu do jogo, que é este mesmo posto.',
     cenas: [['0 a 4,2 s', 'O pátio passa devagar e o Golzera cruza na frente.', 'Sexta à noite no posto'], ['4,2 a 8,4 s', 'Perto da turma encostada nos carros.', 'Todo mundo tem um carro favorito'], ['8,4 a 13 s', 'O Fusqueta chega, para e pisca o farol.', 'Qual é o seu?'], ['13 a 16 s', 'Logo.', 'Em breve, grátis no Android']] },
-  { arq: 'r2', nome: 'X1 de verdade: Fusqueta x Chevettão', dur: 24, legenda: `Tem 8 cv a menos e ganhou a arrancada por quase 1 segundo.
+  { arq: 'r2', nome: 'X1 de verdade: Fusqueta x Chevettão', dur: 24, legenda: `Tem 6 cv a menos e ganhou a arrancada por 0,8 segundo.
 
-A corrida deste vídeo é a do simulador do jogo, inteira e em tempo real: 13,53 s contra 14,44 s nos 201 metros. O motor atrás põe peso no pneu que empurra, e o Fusqueta larga muito melhor.
+A corrida deste vídeo é a do simulador do jogo, inteira e em tempo real: 13,68 s contra 14,48 s nos 201 metros. O motor atrás põe peso no pneu que empurra, e o Fusqueta larga muito melhor.
 
 Mande para quem apostou no Chevettão. Quem você quer ver no próximo X1?
 
 ${PISTA}`, som: 'Os motores tocam no giro exato que o simulador gravou, com as trocas de marcha no lugar certo. Música da Reta 011 ao fundo.', real: 'Primeira a refazer: gravar a mesma corrida dentro do jogo, com painel e câmeras.',
-    cenas: [['0 a 3 s', 'Os dois carros alinham.', 'Fusqueta x Chevettão'], ['3 a 4,2 s', 'Giro subindo.', 'Já escolheu?'], ['4,2 a 8,8 s', 'Largada: o Fusqueta abre na saída.', 'Valendo! / 201 metros, carros originais'], ['8,8 a 11,6 s', 'Câmera no líder.', 'Motor atrás, peso no pneu que empurra'], ['11,6 a 14,6 s', 'Câmera em quem ficou.', 'O Chevettão, 17 m atrás'], ['14,6 a 16,4 s', 'De volta ao líder.', 'Falta pouco!'], ['16,4 a 21 s', 'Câmera parada na linha: passam os dois.', 'Deu Fusqueta, 13,53 s x 14,44 s'], ['21 a 24 s', 'Logo.', 'No jogo é racha. Na rua, não.']] },
+    cenas: [['0 a 3 s', 'Os dois carros alinham.', 'Fusqueta x Chevettão'], ['3 a 4,2 s', 'Giro subindo.', 'Já escolheu?'], ['4,2 a 8,8 s', 'Largada: o Fusqueta abre na saída.', 'Valendo! / 201 metros, carros originais'], ['8,8 a 11,6 s', 'Câmera no líder.', 'Motor atrás, peso no pneu que empurra'], ['11,6 a 14,6 s', 'Câmera em quem ficou.', 'O Chevettão, 16 m atrás'], ['14,6 a 16,4 s', 'De volta ao líder.', 'Falta pouco!'], ['16,4 a 21 s', 'Câmera parada na linha: passam os dois.', 'Deu Fusqueta, 13,68 s x 14,48 s'], ['21 a 24 s', 'Logo.', 'No jogo é racha. Na rua, não.']] },
   { arq: 'r3', nome: 'Quantos você reconhece?', dur: 21, legenda: `8 silhuetas de carros antigos. Quem viveu os anos 80 e 90 acerta todas.
 
 Conte quantas você matou antes de o nome aparecer. Vale voltar o vídeo, mas a gente não vai saber.

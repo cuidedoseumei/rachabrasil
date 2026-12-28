@@ -44,13 +44,13 @@ Semana 2, terça, 19h30. Imagem: [`post-03.png`](pecas/post-03.png)
 >
 > Leve, barato e com tração traseira. A escola de arrancada de muita gente.
 >
-> De fábrica são 62 cv. Na oficina do jogo, ele aceita preparação e muda de conversa.
+> De fábrica são 60 cv. Na oficina do jogo, ele aceita preparação e muda de conversa.
 >
 > Você teve um? De que cor era?
 >
 > #RachaBrasil #Arrancada #CarroAntigo
 
-Texto alternativo: Figurinha número 2: Chevettão Tubarão laranja, 1974, 1.4, 62 cavalos.
+Texto alternativo: Figurinha número 2: Chevettão Tubarão laranja, 1974, 1.4, 60 cavalos.
 
 ### Post 4: Uma puxada em 4 passos
 
@@ -75,9 +75,9 @@ Texto alternativo: Álbum de 4 figurinhas: burnout, pinheirinho, puxada e chegad
 
 Semana 2, sábado, 11h. Imagem: [`post-05.png`](pecas/post-05.png)
 
-> Figurinha nº 3: Opalão 4.1, 1975.
+> Figurinha nº 3: Opalão 4.1, 1976.
 >
-> Seis cilindros em linha, 4.1 litros e 135 cv de fábrica. Torque de trator e um bloco que aguenta desaforo.
+> Seis cilindros em linha, 4.1 litros e 153 cv de fábrica. Torque de trator e um bloco que aguenta desaforo.
 >
 > No jogo ele custa R$ 38 mil. Você começa com R$ 14 mil no bolso, então vai ter que correr muito para merecer.
 >
@@ -85,7 +85,7 @@ Semana 2, sábado, 11h. Imagem: [`post-05.png`](pecas/post-05.png)
 >
 > #RachaBrasil #Arrancada #CarroAntigo
 
-Texto alternativo: Figurinha número 3: Opalão 4.1 preto, 1975, seis cilindros em linha, 135 cavalos.
+Texto alternativo: Figurinha número 3: Opalão 4.1 preto, 1976, seis cilindros em linha, 153 cavalos.
 
 ### Post 6: Nº 4: Brasileirinha 1600
 
@@ -238,7 +238,7 @@ Opções: Opalão 4.1 ou Malvadão V8.
 
 > A discussão que já acabou com muito churrasco: Opalão seis em linha ou Malvadão V8?
 >
-> No jogo, de fábrica, são 135 cv contra 142 cv. Quem larga na frente?
+> No jogo, de fábrica, são 153 cv contra 142 cv. Quem larga na frente?
 >
 > #RachaBrasil #Arrancada #CarroAntigo
 

@@ -5,8 +5,8 @@ const ARTE='file://'+path.resolve(arteDir)+'/', LOGO='file://'+path.resolve(__di
 const DIA='#38c7ff,#bfeaff 62%', TARDE='#ff8f3d,#ffd98a 62%', AZUL='#2a4fa0,#7fa4ea 62%', NOITE='#0d1a3c,#2f4f96 62%';
 const C={
  1:['fusqueta_1600','Fusqueta 1600','1974 · motor a ar · 1.6 · 54 cv',DIA],
- 2:['chevettao_tubarao','Chevettão Tubarão','1974 · tração traseira · 1.4 · 62 cv',AZUL],
- 3:['opalao_4100','Opalão 4.1','1975 · 6 cilindros em linha · 4.1 · 135 cv',DIA],
+ 2:['chevettao_tubarao','Chevettão Tubarão','1974 · tração traseira · 1.4 · 60 cv',AZUL],
+ 3:['opalao_4100','Opalão 4.1','1976 · 6 cilindros em linha · 4.1 · 153 cv',DIA],
  4:['brasilinha_1600','Brasileirinha 1600','1978 · motor a ar · 1.6 · 60 cv',AZUL],
  5:['mavericao_v8','Malvadão V8','1974 · 8 cilindros em V · 5.0 · 142 cv',NOITE],
  6:['golzera_quadrado_ap','Golzera Quadrado 1.8','1989 · tração dianteira · 1.8 · 96 cv',DIA],

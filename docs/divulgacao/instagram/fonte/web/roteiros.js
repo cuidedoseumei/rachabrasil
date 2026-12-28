@@ -108,8 +108,8 @@ const VERDE = 4.2, R2 = {
     bate(t, VERDE + 1.8, VERDE + 4.5, '201 metros', 360, { tam: 130 }); bate(t, VERDE + 1.8, VERDE + 4.5, 'carros originais, Reta 011', 450, { tam: 64, peso: 800, cor: COR.ciano });
     const fim = VERDE + .05 + TEL.fusqueta_1600.q.findIndex(q => q[1] >= 201) / 60, fim2 = VERDE + .05 + TEL.chevettao_tubarao.q.findIndex(q => q[1] >= 201) / 60;
     this.fim = fim; bate(t, VERDE + 4.8, VERDE + 7.3, 'Motor atrás', 350, { tam: 150, larg: 860 }); bate(t, VERDE + 5.3, VERDE + 7.3, 'peso no pneu que empurra', 460, { tam: 84, larg: 860, cor: COR.ciano });
-    bate(t, VERDE + 7.6, VERDE + 10.3, 'O Chevettão', 350, { tam: 150, larg: 860 }); bate(t, VERDE + 8, VERDE + 10.3, '17 m atrás', 490, { tam: 170, larg: 860, cor: COR.dourado }); bate(t, VERDE + 10.6, VERDE + 12.1, 'Falta pouco!', 400, { tam: 170, larg: 860 });
-    bate(t, fim, 20.9, 'Deu Fusqueta', 340, { tam: 190, larg: 880, cor: COR.dourado }); bate(t, fim + .35, 20.9, '13,53 s x 14,44 s', 470, { tam: 110, larg: 860 });
+    bate(t, VERDE + 7.6, VERDE + 10.3, 'O Chevettão', 350, { tam: 150, larg: 860 }); bate(t, VERDE + 8, VERDE + 10.3, '16 m atrás', 490, { tam: 170, larg: 860, cor: COR.dourado }); bate(t, VERDE + 10.6, VERDE + 12.1, 'Falta pouco!', 400, { tam: 170, larg: 860 });
+    bate(t, fim, 20.9, 'Deu Fusqueta', 340, { tam: 190, larg: 880, cor: COR.dourado }); bate(t, fim + .35, 20.9, '13,68 s x 14,48 s', 470, { tam: 110, larg: 860 });
     for (const c of corte) escuro(.8 * (1 - Math.abs(l - c) / .07)); clarao(.55 * (1 - Math.abs(t - fim) / .1)); if (t < 21) aviso(t, .4); escuro(1 - t / .3); assina(t, 21, 'No jogo é racha. Na rua, não.');
   }
 };

@@ -44,7 +44,7 @@ function tempoSim(t) { if (t < CORTE_P) return t; const u = t - CORTE_P, r = SAL
 
 // ------------------------------------------------------------------ cenas do trailer
 const posto = (g, W, H, t, v, o = {}) => cena(g, Kit.cenas.posto_noite, { W, H, ...v }, t, { semLargada: true, ...o });
-const CARTAS = [['fusqueta_1600', 'FUSQUETA', '12,79'], ['chevettao_tubarao', 'CHEVETTÃO', '13,20'], ['golzera_quadrado_ap', 'GOLZERA', '12,15'], ['uninho_bota', 'BOTINHA', '12,43'], ['mavericao_v8', 'MALVADÃO', '11,60'], ['opalao_4100', 'OPALÃO', '12,58']];
+const CARTAS = [['fusqueta_1600', 'FUSQUETA', '12,88'], ['chevettao_tubarao', 'CHEVETTÃO', '13,27'], ['golzera_quadrado_ap', 'GOLZERA', '12,18'], ['uninho_bota', 'BOTINHA', '12,49'], ['mavericao_v8', 'MALVADÃO', '11,60'], ['opalao_4100', 'OPALÃO', '12,62']];
 
 const cPosto = { dura: 2 * COMPASSO, f(g, W, H, t) {
   const v = ehV(W, H), p = t / this.dura;
@@ -128,7 +128,7 @@ const cPuxada = { dura: FIM_P, ini() { return { fum: new Fumaca(9) }; }, f(g, W,
   if (!corre && t > .12) { const q = t - .12, a = 1 - passo(t, 1.5, 1.75); degrade(g, 0, 0, 0, H * .4, W, H, [0, .7 * a], [1, 0]); titulo(g, 'JÁ!', v ? W / 2 : 90, v ? 480 : 250, v ? 330 : 240, { alinha: v ? 'center' : 'left', cor: '#4dff7a', escala: batida(q), a }); }
   if (corre) { const u = t - CORTE_P, chega = U_CHEGA, a = 1 - passo(u, 1.9, 2.1); degrade(g, 0, 0, 0, H * .42, W, H, [0, .78], [1, 0]);
     if (u < 2.1) { if (v) { titulo(g, '201 m', W / 2, 460, 300, { alinha: 'center', escala: batida(u), a }); etiqueta(g, 'ou 402 m, você escolhe', W / 2, 510, 56, 'ciano', 'center', a); } else { const w = titulo(g, '201 m', 90, 230, 210, { escala: batida(u), a }); etiqueta(g, 'ou 402 m, você escolhe', 90 + w + 60, 138, 56, 'ciano', 'left', a); } }
-    const q = u - chega; if (q > 0) { if (v) { titulo(g, '0,06 s', W / 2, 460, 330, { alinha: 'center', cor: COR.dourado, escala: batida(q) }); etiqueta(g, 'separam os dois', W / 2, 510, 60, 'ciano', 'center'); } else { const w = titulo(g, '0,06 s', 90, 240, 230, { cor: COR.dourado, escala: batida(q) }); etiqueta(g, 'separam os dois', 90 + w + 60, 146, 60, 'ciano'); } clarao(g, W, H, .55 * (1 - passo(q, 0, .12))); }
+    const q = u - chega; if (q > 0) { if (v) { titulo(g, '0,07 s', W / 2, 460, 330, { alinha: 'center', cor: COR.dourado, escala: batida(q) }); etiqueta(g, 'separam os dois', W / 2, 510, 60, 'ciano', 'center'); } else { const w = titulo(g, '0,07 s', 90, 240, 230, { cor: COR.dourado, escala: batida(q) }); etiqueta(g, 'separam os dois', 90 + w + 60, 146, 60, 'ciano'); } clarao(g, W, H, .55 * (1 - passo(q, 0, .12))); }
     clarao(g, W, H, .5 * (1 - passo(u, 0, .08))); }
   aviso(g, W, H);
 } };

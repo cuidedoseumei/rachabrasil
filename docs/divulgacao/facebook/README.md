@@ -12,7 +12,7 @@ figurinhas). Nada foi publicado.
 | `pecas/` | imagens finais: `capa`, `perfil`, `evento-capa`, `post-*`, `enquete-*` e `video-1`, `video-2` |
 | `fonte/` | o que gera tudo (textos em `conteudo.js`, desenho em `pecas.js`) |
 
-Em 28/12/2026 as peças foram refeitas com os nomes novos dos carros e das pistas, sem mudar o visual aprovado.
+Em 28/12/2026 as peças foram refeitas com os nomes novos dos carros e das pistas e as potências corrigidas do PR 22, sem mudar o visual aprovado.
 
 **Falta captura real do jogo:** post 4 (burnout, pinheirinho, puxada e chegada, com o painel), post 10 (tela de
 carreira) e vídeo 3 (uma puxada inteira). Até lá, os posts 4 e 10 usam a arte do jogo. O último build de teste no
@@ -46,7 +46,7 @@ não da ajuda oficial do Facebook. Confira a capa nos dois aparelhos antes de to
 
 ## Vídeos 1 e 2
 
-Situação: **aprovados pelo dono em 22/12/2026** e refeitos em 28/12/2026 só com os nomes novos dos carros (`pecas/video-1.mp4`, 20 s, e `pecas/video-2.mp4`, 30 s;
+Situação: **aprovados pelo dono em 22/12/2026** e refeitos em 28/12/2026 com os nomes novos e as potências corrigidas (`pecas/video-1.mp4`, 20 s, e `pecas/video-2.mp4`, 30 s;
 1080 × 1920, 30 quadros por segundo, com som). Estilo escolhido por ele: B, a figurinha vira pista. As opções das
 primeiras rodadas (capas, moldes e amostras) ficaram só no histórico do git, no branch `claude/conteudo-facebook`.
 
