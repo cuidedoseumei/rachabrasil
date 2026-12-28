@@ -1,0 +1,96 @@
+<title>Canal do Racha Brasil</title>
+<meta name="claude:search" content="Página de revisão do canal do jogo Racha Brasil no YouTube. Compara três opções de banner, foto e molde de thumbnail, com troca entre TV, computador e celular, e traz a estrutura proposta: nome, descrição, playlists e primeiros vídeos. Visual azul-noite, dourado e ciano, com pixel art do jogo.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800;1,900&family=Barlow+Semi+Condensed:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090e1b;--p:#15203a;--ink:#edf5ff;--dim:#a9b8d4;--ouro:#ffc430;--ci:#38c7ff}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 'Barlow Semi Condensed',Arial Narrow,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Barlow Condensed',Arial Narrow,sans-serif;font-style:italic;font-weight:900;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:clamp(32px,5vw,46px)}h3{font-size:25px;font-weight:800}
+p{margin:0;max-width:68ch}.dim{color:var(--dim)}
+.band{padding-block:clamp(30px,4.5vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:auto;display:grid;gap:22px}
+.alt{background:var(--p)}
+.ouro{background:var(--ouro);color:#141000}.ouro .dim{color:#4a3600}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.ban{overflow:hidden;border-radius:6px;width:100%;margin-inline:auto}
+.ban[data-v=tv]{aspect-ratio:16/9}.ban[data-v=pc]{aspect-ratio:2560/423}.ban[data-v=cel]{aspect-ratio:1546/423;max-width:560px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font:700 16px 'Barlow Semi Condensed',sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid #3c5788;background:none;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ci);border-color:var(--ci);color:#04121c}
+button:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+.foto{display:flex;align-items:center;gap:20px}.foto img{border-radius:50%;box-shadow:0 0 0 1px #3c5788;flex:none;width:150px;height:150px}.foto img+img{width:72px;height:72px}.foto img+img+img{width:32px;height:32px}
+.dois{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr);gap:28px;align-items:center}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.tres img{height:auto;aspect-ratio:16/9;border-radius:6px}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.mini>div{display:grid;gap:12px;align-content:start}
+.lin{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;align-items:center;font-size:15px;line-height:1.3}.lin img{height:auto;aspect-ratio:16/9;border-radius:4px}
+.pl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px}.pl p{margin-top:4px}
+blockquote{margin:0;padding:18px 20px;background:#0c1426;border-radius:6px;display:grid;gap:10px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid #34486f;vertical-align:top}th{color:var(--dim);font-weight:500}
+ol,ul{margin:0;padding-left:1.2em;max-width:72ch}li{margin-block:6px}
+@media(max-width:760px){.dois,.mini{grid-template-columns:minmax(0,1fr)}.tres{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #34486f}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:700}}
+</style>
+<header class="band"><div class="in">
+<h1>Escolha a cara do canal</h1>
+<p>São três opções de banner, foto e molde de thumbnail, todas com a arte real do jogo e o logo já aprovado. Nada foi publicado.</p>
+<p><b>Para decidir, responda na conversa com A, B ou C.</b> Também dá para misturar, por exemplo “banner e foto da A, thumbnail da C”.</p>
+<div class="tres" id="topo"></div>
+<div><p class="dim" id="rotulo" style="margin-bottom:8px">Ver os banners como aparecem em:</p><div class="seg" role="group" aria-labelledby="rotulo">
+<button id="v-pc" data-v="pc" aria-pressed="true">Computador</button><button id="v-cel" data-v="cel" aria-pressed="false">Celular</button><button id="v-tv" data-v="tv" aria-pressed="false">TV (imagem inteira)</button></div></div>
+</div></header>
+<main id="ops"></main>
+<section class="band"><div class="in">
+<h2>Lado a lado, no tamanho da lista de vídeos</h2>
+<p>É assim, pequena, que a maioria das pessoas vê a thumbnail.</p>
+<div class="mini" id="mini"></div>
+</div></section>
+<section class="band ouro"><div class="in">
+<h2>Minha sugestão: banner e foto da A, thumbnail da C</h2>
+<p>O posto à noite já é a imagem do jogo nas outras peças aprovadas, e o RB repete o ícone do aplicativo. Na lista de vídeos, o fundo dourado da C é o que mais se destaca em tamanho pequeno.</p>
+</div></section>
+<section class="band alt"><div class="in">
+<h2>Como o canal funcionaria</h2>
+<div class="dois" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start"><div style="display:grid;gap:12px"><h3>Nome e endereço</h3>
+<p>Canal <b>Racha Brasil</b>. Para o endereço, nesta ordem: <b>@rachabrasil</b>, @rachabrasiljogo ou @jogorachabrasil.</p>
+<p class="dim">Não consegui conferir daqui se estão livres, porque este ambiente não acessa o YouTube. Confira ao criar o canal.</p></div>
+<div style="display:grid;gap:12px"><h3>Descrição</h3><blockquote>
+<p>Racha Brasil é um jogo de arrancada em pixel art, com carro nacional, preparação de verdade e 201 ou 402 metros para resolver a conversa.</p>
+<p>Aqui tem apresentação de carro, tutorial de preparação para quem nunca abriu um capô, bastidores da pixel art e muita puxada.</p>
+<p>Do carro de rua à lenda das pistas.</p>
+<p>Em desenvolvimento para Android. Todos os nomes de carros, marcas e produtos são paródias fictícias. Racha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.</p></blockquote></div></div>
+<h3>Playlists, na ordem da página inicial</h3>
+<div class="pl" id="pl"></div>
+<h3>Primeiros seis vídeos</h3>
+<table class="stack"><thead><tr><th>Título de trabalho</th><th>Playlist</th><th>Precisa do jogo gravado?</th></tr></thead><tbody id="tb"></tbody></table>
+<h3>Primeiros oito Shorts</h3>
+<ol id="sh"></ol>
+</div></section>
+<section class="band"><div class="in">
+<h2>Três pontos para você confirmar</h2>
+<ul>
+<li><b>Autódromos reais.</b> O jogo usa Velopark, Interlagos, Curitiba, Piracicaba e Londrina. Até você decidir, deixo esses nomes fora de títulos, thumbnails e descrições e falo só em “pista oficial”.</li>
+<li><b>Injeção “FuelTéqui FT-300” e “FT-600”.</b> O nome fica próximo de um produto real. Nos vídeos, eu diria só “injeção programável”.</li>
+<li><b>Aviso sobre racha de rua.</b> Todo vídeo levaria na descrição a frase “acelere só em pista fechada e evento autorizado”.</li>
+</ul>
+<p class="dim">Os números das peças vêm do jogo. No simulador, o Fusqueta original faz os 201 m em 12,45 s com pneu de rua e em 12,81 s com slick. O Opalão 4100 tem 135 cv e 28,5 kgfm na ficha.</p>
+</div></section>
+<script>{
+const O=[
+{k:'a',n:'A. Encontro no posto',d:'O posto à noite do menu do jogo, cheio de gente e de carro. A foto do canal repete o RB do ícone.',m:'Continua direto as peças já aprovadas. As thumbnails ficam mais escuras e chamam menos atenção em tamanho pequeno.'},
+{k:'b',n:'B. Largada',d:'Dois clássicos alinhados na pista à noite, esperando o verde. As luzes do pinheirinho entram na foto e em toda thumbnail.',m:'É a que melhor explica que o jogo é de arrancada. O pinheirinho ocupa espaço da thumbnail, e o título precisa ser curto.'},
+{k:'c',n:'C. Catálogo dourado',d:'Fundo dourado chapado, com os carros em fila como num álbum de figurinhas. A foto do canal é o Fusqueta.',m:'A thumbnail mais fácil de ler e a que valoriza cada carro. Foge do clima noturno das outras peças, e a foto fica diferente do ícone do jogo.'}];
+const T=[['Opalão 4100: a ficha completa','Ficha da garagem'],['Pneu slick no Fusqueta?','Preparação sem mistério'],['Do risco ao pixel','Feito à mão, pixel por pixel']];
+const $=i=>document.getElementById(i),img=(f,a)=>`<img src="${f}.webp" alt="${a}">`;
+$('topo').innerHTML=O.map(o=>`<a href="#op-${o.k}" style="color:inherit;text-decoration:none">${img(o.k+'_banner','Banner da opção '+o.k.toUpperCase())}<h3 style="margin-top:8px">${o.n}</h3></a>`).join('');
+$('ops').innerHTML=O.map((o,i)=>`<section class="band ${i%2?'':'alt'}" id="op-${o.k}"><div class="in"><h2>${o.n}</h2><p>${o.d}</p>
+<div class="ban" data-v="pc">${img(o.k+'_banner','Banner da opção '+o.k.toUpperCase())}</div>
+<div class="dois"><div class="foto">${[1,2,3].map(()=>img(o.k+'_foto','Foto do canal')).join('')}</div><p>${o.m}</p></div>
+<div class="tres">${T.map((t,j)=>img(o.k+'_thumb'+(j+1),'Thumbnail: '+t[0])).join('')}</div></div></section>`).join('');
+$('mini').innerHTML=O.map(o=>`<div><h3>${o.n.slice(0,1)}</h3>${T.map((t,j)=>`<div class="lin">${img(o.k+'_thumb'+(j+1),'')}<div><b>${t[0]}</b><br><span class="dim">${t[1]}</span></div></div>`).join('')}</div>`).join('');
+$('pl').innerHTML=[['Comece por aqui','Trailer, apresentação do jogo e primeira largada.'],['Shorts','Verticais de 15 a 40 s com uma ideia só.'],['Ficha da garagem','Um carro por vídeo: ficha, ronco, tempo e uma ideia de preparação.'],['Preparação sem mistério','Uma dúvida de iniciante por vídeo: pneu, turbo, câmbio, combustível.'],['Feito à mão, pixel por pixel','Bastidores: carros, pistas, posto, som e física.'],['Puxada da semana','Corridas completas. Só entra quando houver gravação do jogo.']].map(p=>`<div><b>${p[0]}</b><p class="dim">${p[1]}</p></div>`).join('');
+$('tb').innerHTML=[['Racha Brasil: trailer de anúncio','Comece por aqui','Rascunho não, versão final sim'],['O que é o Racha Brasil?','Comece por aqui','Sim'],['Opalão 4100: a ficha completa','Ficha da garagem','Só na puxada'],['Sua primeira largada: burnout, pinheirinho e troca','Comece por aqui','Sim'],['Pneu slick no Fusqueta? Ficou mais lento','Preparação sem mistério','Só na comparação na pista'],['Do risco ao pixel: como nasce um carro','Feito à mão, pixel por pixel','Não']].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+$('sh').innerHTML=['Quanto tempo o Fusqueta leva nos 201 m?','Slick no Fusqueta: 0,36 s mais lento','4, 6 ou 8 cilindros: adivinhe pelo ronco','Um carro em 20 segundos, do risco ao pixel','Queimou a largada: e agora? (precisa de gravação)','Qual desses você levaria do posto?','Pressão demais com miolo original (precisa de gravação)','Apocalipse: 16 pilotos, um campeão (precisa de gravação)'].map(x=>`<li>${x}</li>`).join('');
+document.querySelector('.seg').onclick=e=>{const v=e.target.dataset.v;if(!v)return;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b===e.target));document.querySelectorAll('.ban').forEach(b=>b.dataset.v=v)};
+}</script>

@@ -1,0 +1,932 @@
+[
+{
+"tipo": "video",
+"nome": "Vídeo 1 · Trailer de anúncio",
+"meta": [
+[
+"Duração",
+"0:27, em 1920x1080 e 1080x1920"
+],
+[
+"Playlist",
+"Comece por aqui"
+],
+[
+"Narração",
+"Nenhuma: texto na tela, música do jogo e motor"
+],
+[
+"Situação",
+"Rascunho pronto só com arte em `trailer/`. A versão final troca as cenas marcadas por gravação"
+]
+],
+"thumb": "01_trailer.png",
+"linhas": [
+[
+"0:00 a 0:03",
+"Posto à noite, câmera passeia entre os carros e a turma",
+"\"Começa no posto.\" Música do menu, conversa ao fundo",
+"ARTE"
+],
+[
+"0:03 a 0:08",
+"Seis carros, um a cada batida: Fusqueta, Chevettão, Golzera, Uninho, Mavericão, Opalão",
+"Nome do carro e o tempo original nos 201 m. Som de troca de marcha a cada carro",
+"ARTE"
+],
+[
+"0:08 a 0:10",
+"Golzera vai do risco ao pixel",
+"\"Você monta.\"",
+"ARTE. Na versão final: GRAVAÇÃO da oficina, trocando a turbina"
+],
+[
+"0:10 a 0:12",
+"Curva original e curva com turbo, contador de 95 a 413 cv",
+"\"Você acerta.\"",
+"ARTE. Na versão final: GRAVAÇÃO do dinamômetro"
+],
+[
+"0:12 a 0:13",
+"Opalão no burnout",
+"\"E prova na pista.\" Pneu cantando",
+"GRAVAÇÃO (no rascunho: ARTE animada)"
+],
+[
+"0:13 a 0:16",
+"Alinhamento e os três âmbares do pinheirinho",
+"Bipes no ritmo da música",
+"GRAVAÇÃO (no rascunho: ARTE animada)"
+],
+[
+"0:16 a 0:18",
+"Verde e largada, Opalão contra Mavericão",
+"\"Já!\"",
+"GRAVAÇÃO (no rascunho: ARTE animada)"
+],
+[
+"0:18 a 0:22",
+"Puxada até a chegada, câmera lenta na linha",
+"\"201 m, ou 402 m, você escolhe\" e \"0,03 s separam os dois\"",
+"GRAVAÇÃO (no rascunho: ARTE animada)"
+],
+[
+"0:22 a 0:27",
+"Logo sobre o posto escurecido",
+"\"Em breve para Android\" e o aviso de pista fechada",
+"ARTE"
+]
+],
+"nota": "Os 0,03 s são do simulador do jogo: Opalão 7,42 s e Mavericão 7,39 s, os dois no Turbo forte, com largada igual. Na versão gravada, troque o número pelo resultado da corrida que aparecer na tela.",
+"titulo": "Racha Brasil: trailer de anúncio",
+"desc": "Começa no posto e termina na linha de chegada.\n\nRacha Brasil é um jogo de arrancada em pixel art com carro nacional. Você compra, mexe no motor, acerta no dinamômetro e resolve a conversa em 201 ou 402 metros.\n\nEm desenvolvimento para Android.\n\nEste trailer é uma animação feita com a arte do jogo, não uma gravação da tela.\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.\n\n#RachaBrasil #Arrancada #PixelArt",
+"tags": "racha brasil, jogo de arrancada, arrancada, jogo brasileiro, carro nacional, pixel art, jogo android, 201 metros, 402 metros, drag race, trailer, jogo indie brasileiro"
+},
+{
+"tipo": "video",
+"nome": "Vídeo 2 · O que é o Racha Brasil?",
+"meta": [
+[
+"Duração",
+"1:40"
+],
+[
+"Playlist",
+"Comece por aqui"
+],
+[
+"Narração",
+"Voz única, tom de conversa de posto"
+],
+[
+"Depende de gravação",
+"Sim: oficina, dinamômetro, corrida e carreira"
+]
+],
+"thumb": "02_que_jogo_e_esse.png",
+"linhas": [
+[
+"0:00 a 0:08",
+"Posto à noite, Fusqueta no meio da turma",
+"Todo mundo conhece alguém que jura que o carro dele anda. O Racha Brasil é onde essa conversa se resolve.",
+"ARTE"
+],
+[
+"0:08 a 0:12",
+"Vinheta de abertura",
+"",
+"ARTE"
+],
+[
+"0:12 a 0:27",
+"Cartões dourados passando os carros",
+"É um jogo de arrancada, visto de lado, em pixel art. São sessenta e um carros, com muito nacional de garagem: Fusqueta, Chevettão, Golzera, Opalão, Mavericão.",
+"ARTE"
+],
+[
+"0:27 a 0:42",
+"Oficina: abre a lista de peças, troca pneu e turbina",
+"Você compra o carro e abre a oficina. Troca pneu, turbina, comando, câmbio, miolo do motor. Cada peça muda a conta da física, não só um número na tela.",
+"GRAVAÇÃO"
+],
+[
+"0:42 a 0:54",
+"Dinamômetro: curva subindo",
+"Depois vem o acerto. Pressão, ponto, mistura, marcha. O dinamômetro mostra se ficou bom ou se você só gastou dinheiro.",
+"GRAVAÇÃO"
+],
+[
+"0:54 a 1:12",
+"Corrida inteira: burnout, luzes, largada, trocas",
+"Na pista tem burnout para esquentar o pneu, pinheirinho, largada e troca de marcha no giro certo. São duzentos e um metros, ou quatrocentos e dois. Acaba em segundos, e dá para perder em qualquer um deles.",
+"GRAVAÇÃO"
+],
+[
+"1:12 a 1:27",
+"Mapa da carreira e tela de prova",
+"Na carreira você começa com catorze mil reais para escolher o primeiro carro. Vence provas, sobe de degrau e enfrenta gente cada vez mais rápida.",
+"GRAVAÇÃO"
+],
+[
+"1:27 a 1:35",
+"Logo sobre o posto",
+"O jogo está em desenvolvimento para Android. Se inscreve para ver o próximo carro sair da garagem.",
+"ARTE"
+],
+[
+"1:35 a 1:40",
+"Vinheta de encerramento com tela final",
+"",
+"ARTE"
+]
+],
+"nota": "Antes de gravar a narração, confira de novo o número de carros no catálogo.",
+"titulo": "O que é o Racha Brasil? Arrancada com carro nacional",
+"desc": "Um jogo de arrancada em pixel art, com carro nacional, preparação de verdade e 201 ou 402 metros para resolver a conversa.\n\nNeste vídeo: os carros, a oficina, o dinamômetro, a corrida e a carreira.\n\nEm desenvolvimento para Android.\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.\n\nCapítulos\n0:00 Conversa de posto\n0:12 Os carros\n0:27 Oficina e acerto\n0:54 A corrida\n1:12 A carreira\n1:27 Quando sai\n\n#RachaBrasil #Arrancada #JogoBrasileiro",
+"tags": "racha brasil, jogo de arrancada, arrancada, jogo de carro brasileiro, carro nacional, preparação de motor, dinamômetro, pixel art, jogo android, 201 metros, 402 metros, jogo indie brasileiro"
+},
+{
+"tipo": "video",
+"nome": "Vídeo 3 · Opalão 4100: a ficha completa",
+"meta": [
+[
+"Duração",
+"2:30"
+],
+[
+"Playlist",
+"Ficha da garagem"
+],
+[
+"Narração",
+"Voz única. Som do motor vem dos laços do jogo"
+],
+[
+"Depende de gravação",
+"Só na puxada final. Dá para montar o resto com arte"
+]
+],
+"thumb": "03_opalao_4100.png",
+"linhas": [
+[
+"0:00 a 0:09",
+"Opalão parado, ronco em marcha lenta e uma acelerada",
+"Esse ronco é um seis cilindros em linha. No jogo, ele empurra um dos carros mais respeitados do posto: o Opalão 4100.",
+"ARTE e som do jogo"
+],
+[
+"0:09 a 0:13",
+"Vinheta de abertura",
+"",
+"ARTE"
+],
+[
+"0:13 a 0:38",
+"Ficha entra linha a linha sobre o fundo dourado",
+"Modelo 1975, tração traseira, mil cento e oitenta quilos. São cento e trinta e cinco cavalos e vinte e oito quilos e meio de torque, que é a força que tira o carro do lugar. Custa trinta e oito mil reais e aparece no terceiro degrau da carreira.",
+"ARTE"
+],
+[
+"0:38 a 1:02",
+"Opalão no cartão, 11,97 s; depois o pneu destracionando",
+"Original, ele faz duzentos e um metros em onze segundos e noventa e sete. Parece pouco para tanto motor, e é. O pneu de rua não segura o torque: a roda patina e o carro demora mais de três segundos para andar os primeiros dezoito metros.",
+"ARTE"
+],
+[
+"1:02 a 1:22",
+"Troca de pneu animada, 11,97 vira 10,35",
+"Primeira ideia, então: pneu radial de arrancada. Sem mexer no motor, o tempo cai para dez e trinta e cinco. Um segundo e seis décimos, só porque agora a força chega no chão.",
+"ARTE"
+],
+[
+"1:22 a 1:52",
+"Barras com as preparações e os tempos",
+"Daí para a frente é escolha. Turbo de rua, duzentos e setenta e sete cavalos, oito e dezessete. Aspirado forte, sem turbina, trezentos e setenta e seis cavalos, sete e noventa e dois. Turbo forte passa dos quinhentos cavalos e vira sete e dezesseis.",
+"ARTE"
+],
+[
+"1:52 a 2:08",
+"Bólido: 1.169 cv, 4,99 s, 226 km/h",
+"E tem o Bólido, a preparação mais nervosa do jogo. Mil cento e sessenta e nove cavalos, quatro segundos e noventa e nove, chegando a duzentos e vinte e seis por hora.",
+"ARTE"
+],
+[
+"2:08 a 2:20",
+"Puxada do Opalão preparado contra o Mavericão",
+"",
+"GRAVAÇÃO (sem ela: usar a puxada animada do trailer, com o aviso)"
+],
+[
+"2:20 a 2:25",
+"Opalão no posto",
+"Qual carro abre o capô no próximo vídeo? Comenta aí.",
+"ARTE"
+],
+[
+"2:25 a 2:30",
+"Vinheta de encerramento com tela final",
+"",
+"ARTE"
+]
+],
+"nota": "Números do simulador do jogo, pista de aderência 1,00 e pilotagem ideal. O pneu radial é a peça \"Radial Semi-Slick Fino\", de R$ 2.800.",
+"titulo": "Opalão 4100: a ficha completa | Racha Brasil",
+"desc": "Seis cilindros em linha, 135 cv, 28,5 kgfm e um problema: o pneu não segura.\n\nA ficha do Opalão 4100 no Racha Brasil, o tempo original nos 201 m e quatro caminhos de preparação.\n\nOriginal: 11,97 s\nCom pneu radial: 10,35 s\nTurbo de rua: 8,17 s\nAspirado forte: 7,92 s\nTurbo forte: 7,16 s\nBólido: 4,99 s\n\nOs números são do jogo, não do carro real.\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.\n\nCapítulos\n0:00 O ronco\n0:13 A ficha\n0:38 Tempo original\n1:02 Só o pneu\n1:22 Quatro preparações\n2:08 Na pista\n\n#RachaBrasil #Opalão #Arrancada",
+"tags": "opalão, opalão 4100, seis cilindros, racha brasil, jogo de arrancada, preparação, turbo, aspirado, pneu radial, 201 metros, pixel art, jogo android"
+},
+{
+"tipo": "video",
+"nome": "Vídeo 4 · Sua primeira largada: burnout, pinheirinho e troca",
+"meta": [
+[
+"Duração",
+"2:50"
+],
+[
+"Playlist",
+"Comece por aqui"
+],
+[
+"Narração",
+"Voz única, passo a passo, sem pressa"
+],
+[
+"Depende de gravação",
+"Sim, quase todo. É um tutorial da tela real"
+]
+],
+"thumb": "04_primeira_largada.png",
+"linhas": [
+[
+"0:00 a 0:10",
+"Largada perdida: rival some na frente",
+"Dá para perder uma corrida de doze segundos no primeiro. Neste vídeo, você aprende a não deixar isso acontecer.",
+"GRAVAÇÃO"
+],
+[
+"0:10 a 0:14",
+"Vinheta de abertura",
+"",
+"ARTE"
+],
+[
+"0:14 a 0:30",
+"Desenho da pista com quatro marcos: caixa d'água, alinhamento, luzes, chegada",
+"Toda puxada tem quatro partes. Esquentar o pneu, alinhar, largar no verde e trocar de marcha na hora certa. O freio e o paraquedas são com o jogo.",
+"ARTE"
+],
+[
+"0:30 a 1:00",
+"Burnout com a barra do pneu",
+"Primeiro, o burnout. Pneu frio escorrega, pneu quente gruda. Acelere na caixa d'água e olhe a barra: ela tem uma Zona Ideal. Entrou nela, solte. Passar do ponto cozinha a borracha e piora. Você tem até quinze segundos, e quase nunca precisa de todos.",
+"GRAVAÇÃO"
+],
+[
+"1:00 a 1:22",
+"Alinhamento, Pre-Stage e Stage acendendo",
+"Agora, alinhe. No celular é o botão alinhar, no teclado é o Enter. Acende o Pre-Stage, depois o Stage. Duas luzes acesas quer dizer que o seu carro está no lugar.",
+"GRAVAÇÃO"
+],
+[
+"1:22 a 1:56",
+"Pinheirinho em câmera lenta, com o tempo na tela",
+"As luzes descem: três amarelas, uma a cada meio segundo, e a verde. Esse é o pinheirinho completo. No modo Pro as três acendem juntas e o verde vem quatro décimos depois. Solte no verde. Antes dele você queima a largada, e na pista oficial isso é desclassificação.",
+"GRAVAÇÃO, com ARTE do pinheirinho no detalhe"
+],
+[
+"1:56 a 2:26",
+"Trocas com o conta-giros no detalhe: cedo, certa, tarde",
+"Largou, o acelerador é por conta do jogo. A sua parte é a marcha. Troque perto do pico de potência, antes do corte. Cedo demais, o motor perde força. Tarde demais, ele bate no limite e para de empurrar.",
+"GRAVAÇÃO"
+],
+[
+"2:26 a 2:38",
+"Tela de resultado com o tempo de reação",
+"No fim, olhe o tempo de reação. Ele mostra quanto você demorou depois do verde. É o número mais barato de melhorar.",
+"GRAVAÇÃO"
+],
+[
+"2:38 a 2:45",
+"Chevettão no posto",
+"Conta nos comentários o seu melhor tempo de reação. Até a próxima puxada.",
+"ARTE"
+],
+[
+"2:45 a 2:50",
+"Vinheta de encerramento com tela final",
+"",
+"ARTE"
+]
+],
+"nota": "Botões do toque: ACELERA, ALINHAR, FREIO, 2-STEP e TROCA. Teclado: W acelera, Enter alinha, E troca. Confira os rótulos na versão gravada.",
+"titulo": "Sua primeira largada no Racha Brasil: burnout, pinheirinho e troca",
+"desc": "O passo a passo da puxada, para quem nunca largou num pinheirinho.\n\nEsquente o pneu na Zona Ideal, alinhe, solte no verde e troque antes do corte.\n\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.\n\nCapítulos\n0:00 Onde se perde a corrida\n0:14 As quatro partes\n0:30 Burnout\n1:00 Alinhar\n1:22 Pinheirinho\n1:56 Troca de marcha\n2:26 Tempo de reação\n\n#RachaBrasil #Arrancada #Tutorial",
+"tags": "racha brasil, como largar, pinheirinho, burnout, arrancada, tutorial, tempo de reação, troca de marcha, jogo de arrancada, jogo android, drag race, dicas"
+},
+{
+"tipo": "video",
+"nome": "Vídeo 5 · Pneu slick no Fusqueta? Ficou mais lento",
+"meta": [
+[
+"Duração",
+"2:10"
+],
+[
+"Playlist",
+"Preparação sem mistério"
+],
+[
+"Narração",
+"Voz única, com a resposta logo no começo"
+],
+[
+"Depende de gravação",
+"Só na comparação na pista"
+]
+],
+"thumb": "05_slick_no_fusqueta.png",
+"linhas": [
+[
+"0:00 a 0:10",
+"Fusqueta com roda de rua, corta para a slick; o tempo piora",
+"Coloquei pneu de corrida no Fusqueta, e ele ficou mais lento. Trinta e seis centésimos mais lento. E tem explicação.",
+"ARTE"
+],
+[
+"0:10 a 0:14",
+"Vinheta de abertura",
+"",
+"ARTE"
+],
+[
+"0:14 a 0:34",
+"As duas rodas lado a lado, ampliadas",
+"Slick é um pneu liso, sem desenho, de borracha macia. Ele existe para uma coisa: grudar no chão quando o motor tem força para fazer a roda patinar.",
+"ARTE"
+],
+[
+"0:34 a 0:56",
+"Ficha do Fusqueta, seta de peso na traseira",
+"Só que o Fusqueta original tem cinquenta e quatro cavalos. E o motor fica atrás, em cima da roda que empurra. Com pouca força e muito peso no lugar certo, o pneu de rua já segura.",
+"ARTE"
+],
+[
+"0:56 a 1:20",
+"Dois Fusquetas lado a lado: 12,45 s e 12,81 s",
+"Então sobra só o lado ruim. Borracha macia amassa mais e arrasta mais para rolar. Duzentos e um metros com pneu de rua: doze e quarenta e cinco. Com slick: doze e oitenta e um.",
+"GRAVAÇÃO (sem ela: ARTE animada, com o aviso)"
+],
+[
+"1:20 a 1:44",
+"Opalão, de 11,97 s para 10,51 s com slick",
+"No Opalão é o contrário. Mais do dobro da potência, e o pneu de rua patina. Com slick, ele baixa de onze e noventa e sete para dez e cinquenta e um. Mesma peça, resultado oposto.",
+"ARTE"
+],
+[
+"1:44 a 2:00",
+"Frase na tela: \"Tá patinando? Pneu. Não tá? Motor.\"",
+"A regra é simples. Roda patinando na largada pede pneu. Roda firme pede motor. No Fusqueta, guarde o dinheiro do slick e comece pelo motor.",
+"ARTE"
+],
+[
+"2:00 a 2:05",
+"Fusqueta no posto",
+"Qual peça você quer ver aqui?",
+"ARTE"
+],
+[
+"2:05 a 2:10",
+"Vinheta de encerramento com tela final",
+"",
+"ARTE"
+]
+],
+"nota": "Números do simulador do jogo, pista de aderência 1,00, calibragem ideal de cada pneu e pilotagem ideal.",
+"titulo": "Pneu slick no Fusqueta? Ficou mais lento",
+"desc": "Pneu de corrida nem sempre ajuda. No Fusqueta original, o slick custou 0,36 s nos 201 m. No Opalão, a mesma peça tirou 1,46 s.\n\nFusqueta: rua 12,45 s, slick 12,81 s\nOpalão 4100: rua 11,97 s, slick 10,51 s\n\nOs números são do jogo, não do carro real.\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.\n\nCapítulos\n0:00 Ficou mais lento\n0:14 O que é slick\n0:34 O Fusqueta não patina\n0:56 A comparação\n1:20 E no Opalão?\n1:44 A regra\n\n#RachaBrasil #Fusqueta #Arrancada",
+"tags": "fusqueta, pneu slick, slick, racha brasil, preparação, arrancada, pneu de arrancada, tração, 201 metros, jogo de arrancada, pixel art, dicas de preparação"
+},
+{
+"tipo": "video",
+"nome": "Vídeo 6 · Do risco ao pixel: como nasce um carro",
+"meta": [
+[
+"Duração",
+"2:35"
+],
+[
+"Playlist",
+"Feito à mão, pixel por pixel"
+],
+[
+"Narração",
+"Voz de quem faz o jogo, na primeira pessoa do plural"
+],
+[
+"Depende de gravação",
+"Não. Pode ser o primeiro vídeo longo a sair"
+]
+],
+"thumb": "06_do_risco_ao_pixel.png",
+"linhas": [
+[
+"0:00 a 0:10",
+"Golzera em contorno ciano vira carro pronto",
+"Este carro começou como uma lista de medidas. Não tem foto, nem modelo em três dê. Tem régua, pixel e paciência.",
+"ARTE"
+],
+[
+"0:10 a 0:14",
+"Vinheta de abertura",
+"",
+"ARTE"
+],
+[
+"0:14 a 0:38",
+"Grade em metros; contorno do Golzera surge ponto a ponto",
+"Cada carro é um projeto em metros. Comprimento, altura, entre-eixos, balanço da frente e de trás. O contorno nasce dessas medidas, então um Fusqueta é menor que um Opalão pela mesma régua.",
+"ARTE"
+],
+[
+"0:38 a 1:00",
+"Zoom até enxergar o pixel, com régua de 1 m = 96 px",
+"Um metro vale noventa e seis pixels. É pouco: uma maçaneta tem uns poucos quadradinhos. Cada um precisa decidir se é lataria, sombra ou brilho.",
+"ARTE"
+],
+[
+"1:00 a 1:22",
+"A mesma lataria trocando de cor",
+"A cor do carro vira cinco tons: a base, dois mais claros e dois mais escuros. Por isso, quando você troca a pintura, a luz continua no lugar certo.",
+"ARTE"
+],
+[
+"1:22 a 1:46",
+"Roda separada do corpo, girando; depois a roda slick",
+"A roda é um desenho à parte, porque ela gira. E muda com o pneu: com slick, aparece mais borracha e o aro diminui. Dá para saber o que o rival calça só de olhar.",
+"ARTE"
+],
+[
+"1:46 a 2:12",
+"Três roncos: Fusqueta, Opalão e Mavericão, com a forma de onda",
+"Falta a voz. O ronco é gerado em três faixas de giro e afinado pela rotação do motor na hora. Quatro cilindros a ar, seis em linha, V8. Escuta.",
+"ARTE e som do jogo"
+],
+[
+"2:12 a 2:24",
+"Os seis carros do trailer em fila no posto",
+"Aí é só estacionar no posto. O próximo que sai da prancheta, quem escolhe é você.",
+"ARTE"
+],
+[
+"2:24 a 2:30",
+"Pergunta na tela: \"Qual carro falta?\"",
+"Escreve nos comentários.",
+"ARTE"
+],
+[
+"2:30 a 2:35",
+"Vinheta de encerramento com tela final",
+"",
+"ARTE"
+]
+],
+"nota": "",
+"titulo": "Do risco ao pixel: como nasce um carro no Racha Brasil",
+"desc": "Cada carro do Racha Brasil é desenhado por medida, em metros, e só depois vira pixel. Neste vídeo: o contorno, a cor, a roda que muda com o pneu e o ronco.\n\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.\n\nCapítulos\n0:00 Uma lista de medidas\n0:14 O contorno\n0:38 Um metro, 96 pixels\n1:00 Cinco tons de lataria\n1:22 A roda\n1:46 O ronco\n2:12 De volta ao posto\n\n#RachaBrasil #PixelArt #Devlog",
+"tags": "pixel art, devlog, desenvolvimento de jogos, jogo brasileiro, racha brasil, golzera, como fazer pixel art, arte de jogo, gamedev brasil, jogo indie, carro em pixel art, unity"
+},
+{
+"tipo": "short",
+"nome": "Short 1 · Quanto tempo o Fusqueta leva nos 201 m?",
+"meta": [
+[
+"Duração",
+"0:22"
+],
+[
+"Depende de gravação",
+"não"
+],
+[
+"Vídeo relacionado",
+"5"
+]
+],
+"linhas": [
+[
+"0:00 a 0:04",
+"Fusqueta no fundo dourado, \"201 m: chuta?\"",
+"Fusqueta original, duzentos e um metros. Chuta um tempo.",
+"ARTE"
+],
+[
+"0:04 a 0:08",
+"Contador girando",
+"Menos de dez? Quinze?",
+"ARTE"
+],
+[
+"0:08 a 0:18",
+"Fusqueta anda por baixo do cronômetro, em tempo acelerado",
+"São cinquenta e quatro cavalos, com o motor lá atrás. Ele larga bem e depois pede calma.",
+"ARTE animada"
+],
+[
+"0:18 a 0:22",
+"\"12,45 s\" enorme",
+"Doze segundos e quarenta e cinco. Quem acertou?",
+"ARTE"
+]
+],
+"nota": "",
+"titulo": "Quanto tempo o Fusqueta leva nos 201 m? #shorts",
+"desc": "54 cv, motor lá atrás e 201 metros pela frente. O tempo é do simulador do jogo.\n\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.",
+"tags": "fusqueta, 201 metros, racha brasil, arrancada, jogo de arrancada, pixel art"
+},
+{
+"tipo": "short",
+"nome": "Short 2 · Slick no Fusqueta: 0,36 s mais lento",
+"meta": [
+[
+"Duração",
+"0:26"
+],
+[
+"Depende de gravação",
+"não"
+],
+[
+"Vídeo relacionado",
+"5"
+]
+],
+"linhas": [
+[
+"0:00 a 0:05",
+"Roda de rua vira roda slick no Fusqueta",
+"Pus pneu de corrida no Fusqueta e ele ficou mais lento.",
+"ARTE"
+],
+[
+"0:05 a 0:12",
+"12,45 s e 12,81 s, um sobre o outro",
+"De doze e quarenta e cinco para doze e oitenta e um.",
+"ARTE"
+],
+[
+"0:12 a 0:21",
+"Seta no peso da traseira, depois no pneu",
+"Ele não tem força para patinar. O slick só arrasta mais, e aí você pagou para andar menos.",
+"ARTE"
+],
+[
+"0:21 a 0:26",
+"\"Patina? Pneu. Não patina? Motor.\"",
+"Patina, troca o pneu. Não patina, mexe no motor.",
+"ARTE"
+]
+],
+"nota": "",
+"titulo": "Pus slick no Fusqueta e ficou mais lento #shorts",
+"desc": "0,36 s pior nos 201 m. Pneu de corrida só ajuda quem patina. Números do simulador do jogo.\n\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.",
+"tags": "pneu slick, fusqueta, racha brasil, preparação, arrancada, dicas"
+},
+{
+"tipo": "short",
+"nome": "Short 3 · 4, 6 ou 8 cilindros: adivinhe pelo ronco",
+"meta": [
+[
+"Duração",
+"0:30"
+],
+[
+"Depende de gravação",
+"não"
+],
+[
+"Vídeo relacionado",
+"6"
+]
+],
+"linhas": [
+[
+"0:00 a 0:03",
+"Tela escura, \"4, 6 ou 8?\"",
+"Quatro, seis ou oito cilindros? Só pelo ronco.",
+"ARTE"
+],
+[
+"0:03 a 0:11",
+"Forma de onda ciano, silhueta 1. No fim aparece o Opalão",
+"",
+"ARTE e som do jogo"
+],
+[
+"0:11 a 0:19",
+"Forma de onda, silhueta 2. No fim aparece o Fusqueta",
+"",
+"ARTE e som do jogo"
+],
+[
+"0:19 a 0:27",
+"Forma de onda, silhueta 3. No fim aparece o Mavericão",
+"",
+"ARTE e som do jogo"
+],
+[
+"0:27 a 0:30",
+"Os três juntos: 6, 4 e 8",
+"Acertou os três? Comenta aí.",
+"ARTE"
+]
+],
+"nota": "",
+"titulo": "4, 6 ou 8 cilindros? Adivinhe pelo ronco #shorts",
+"desc": "Três roncos do jogo, três motores. Ponha o fone. Respostas no fim do vídeo.\n\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.",
+"tags": "ronco de motor, seis cilindros, v8, opalão, mavericão, fusqueta, racha brasil"
+},
+{
+"tipo": "short",
+"nome": "Short 4 · Um carro em 20 segundos, do risco ao pixel",
+"meta": [
+[
+"Duração",
+"0:20"
+],
+[
+"Depende de gravação",
+"não"
+],
+[
+"Vídeo relacionado",
+"6"
+]
+],
+"linhas": [
+[
+"0:00 a 0:03",
+"Grade vazia, \"20 segundos\"",
+"",
+"ARTE"
+],
+[
+"0:03 a 0:09",
+"Contorno ciano do Golzera se desenha",
+"Contorno, por medida.",
+"ARTE"
+],
+[
+"0:09 a 0:14",
+"Cor entra da esquerda para a direita",
+"Cor, em cinco tons.",
+"ARTE"
+],
+[
+"0:14 a 0:17",
+"Rodas encaixam e giram",
+"Roda, à parte, porque gira.",
+"ARTE"
+],
+[
+"0:17 a 0:20",
+"Golzera acelera e sai de quadro",
+"",
+"ARTE e som do jogo"
+]
+],
+"nota": "",
+"titulo": "Um carro em 20 segundos, do risco ao pixel #shorts",
+"desc": "Como um carro do Racha Brasil sai da prancheta. O passo a passo está no vídeo relacionado.\n\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.",
+"tags": "pixel art, devlog, golzera, racha brasil, gamedev, jogo brasileiro"
+},
+{
+"tipo": "short",
+"nome": "Short 5 · Queimou a largada: e agora?",
+"meta": [
+[
+"Duração",
+"0:25"
+],
+[
+"Depende de gravação",
+"sim"
+],
+[
+"Vídeo relacionado",
+"4"
+]
+],
+"linhas": [
+[
+"0:00 a 0:05",
+"Largada antes do verde, aviso \"QUEIMOU A LARGADA!\"",
+"Saiu antes do verde. E agora?",
+"GRAVAÇÃO"
+],
+[
+"0:05 a 0:12",
+"Tela de resultado na pista oficial",
+"Na pista oficial, acabou: desclassificação. Não importa quem chegou primeiro.",
+"GRAVAÇÃO"
+],
+[
+"0:12 a 0:19",
+"Acordo na Reta 011, no jogo",
+"Na Reta 011 vale o que vocês combinaram antes. Leia o acordo.",
+"GRAVAÇÃO"
+],
+[
+"0:19 a 0:25",
+"Pinheirinho com o verde aceso",
+"Três amarelas, meio segundo cada. Espere o verde.",
+"ARTE"
+]
+],
+"nota": "",
+"titulo": "Queimou a largada: e agora? #shorts",
+"desc": "O que acontece no jogo quando você sai antes do verde.\n\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.",
+"tags": "pinheirinho, largada, queimou a largada, racha brasil, arrancada, dicas"
+},
+{
+"tipo": "short",
+"nome": "Short 6 · Qual desses você levaria do posto?",
+"meta": [
+[
+"Duração",
+"0:20"
+],
+[
+"Depende de gravação",
+"não"
+],
+[
+"Vídeo relacionado",
+"2"
+]
+],
+"linhas": [
+[
+"0:00 a 0:03",
+"Posto à noite, \"R$ 14.000 na mão\"",
+"Catorze mil reais na mão. Qual você leva?",
+"ARTE"
+],
+[
+"0:03 a 0:06",
+"Cartão 1: Fusqueta, R$ 6.500, 12,45 s",
+"Fusqueta.",
+"ARTE"
+],
+[
+"0:06 a 0:09",
+"Cartão 2: Chevettão, R$ 8.000, 12,82 s",
+"Chevettão.",
+"ARTE"
+],
+[
+"0:09 a 0:12",
+"Cartão 3: Uninho Bota, R$ 12.000, 12,04 s",
+"Uninho.",
+"ARTE"
+],
+[
+"0:12 a 0:15",
+"Cartão 4: Monzão S/R, R$ 14.000, 11,52 s",
+"Ou o Monzão, e fica zerado?",
+"ARTE"
+],
+[
+"0:15 a 0:20",
+"Os quatro na tela, numerados",
+"Comenta o número. E lembra: sobrou dinheiro, sobra peça.",
+"ARTE"
+]
+],
+"nota": "",
+"titulo": "R$ 14.000 na mão: qual você leva do posto? #shorts",
+"desc": "É com esse dinheiro que a carreira começa. Preços e tempos do jogo.\n\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.",
+"tags": "fusqueta, chevettão, uninho, monzão, racha brasil, primeiro carro, jogo de carro"
+},
+{
+"tipo": "short",
+"nome": "Short 7 · Pressão demais com miolo original",
+"meta": [
+[
+"Duração",
+"0:29"
+],
+[
+"Depende de gravação",
+"sim, na quebra"
+],
+[
+"Vídeo relacionado",
+"3"
+]
+],
+"linhas": [
+[
+"0:00 a 0:04",
+"Golzera, manômetro subindo",
+"Golzera turbo, miolo original. Quanta pressão aguenta?",
+"ARTE"
+],
+[
+"0:04 a 0:09",
+"\"1,0 bar: 188 cv, risco 0%\"",
+"Um bar: cento e oitenta e oito cavalos, sem drama.",
+"ARTE"
+],
+[
+"0:09 a 0:17",
+"\"1,5 bar: 231 cv, risco 7,9%\"",
+"Um e meio: duzentos e trinta e um. Só que o risco de quebra vai a quase oito por cento por puxada.",
+"ARTE"
+],
+[
+"0:17 a 0:22",
+"Motor quebra na pista",
+"",
+"GRAVAÇÃO"
+],
+[
+"0:22 a 0:29",
+"\"Miolo forjado: 1,5 bar, risco 0%\"",
+"Com pistão e biela forjados, mesma pressão, risco zero. Primeiro o miolo, depois a pressão.",
+"ARTE"
+]
+],
+"nota": "",
+"titulo": "Pressão demais com miolo original dá nisso #shorts",
+"desc": "1,5 bar com miolo original: 7,9% de risco por puxada no jogo. Com forjado: 0%. Números do simulador, não do carro real.\n\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.",
+"tags": "turbo, golzera, pistão forjado, pressão de turbo, preparação, racha brasil"
+},
+{
+"tipo": "short",
+"nome": "Short 8 · Quem encara o Apocalipse?",
+"meta": [
+[
+"Duração",
+"0:26"
+],
+[
+"Depende de gravação",
+"sim"
+],
+[
+"Vídeo relacionado",
+"2"
+]
+],
+"linhas": [
+[
+"0:00 a 0:05",
+"Chave com 16 vagas",
+"Dezesseis pilotos. Um campeão. Esse é o Apocalipse.",
+"GRAVAÇÃO"
+],
+[
+"0:05 a 0:12",
+"Duas baterias em corte rápido",
+"Mata-mata, duzentos e um metros. Perdeu, foi para casa.",
+"GRAVAÇÃO"
+],
+[
+"0:12 a 0:20",
+"Carro chegando avariado na fase seguinte",
+"E não tem conserto nem troca de peça entre uma bateria e outra. O carro que abriu é o que fecha.",
+"GRAVAÇÃO"
+],
+[
+"0:20 a 0:26",
+"Final, luzes acendendo, corta no verde",
+"Seu carro aguenta quatro seguidas?",
+"GRAVAÇÃO"
+]
+],
+"nota": "Na captura, confira os apelidos dos rivais que aparecem na chave: \"Neguinho\" e \"Japa\" podem pegar mal fora do jogo.",
+"titulo": "16 pilotos, 1 campeão: quem encara o Apocalipse? #shorts",
+"desc": "Mata-mata de 201 m sem conserto entre as baterias. Ganha quem anda e quem poupa.\n\nTodos os nomes de carros, marcas e produtos são paródias fictícias.\nRacha é no jogo: na vida real, acelere só em pista fechada e evento autorizado.",
+"tags": "racha brasil, campeonato, mata-mata, arrancada, jogo de arrancada, 201 metros"
+}
+]
