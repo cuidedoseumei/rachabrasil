@@ -91,7 +91,8 @@ namespace RachaBrasil.Tests
         {
             CarBuild build = TestGarage.Build("opalao_4100", "miolo_forjado_pro", "cabecote_competicao",
                 "injecao_programavel_pro", "turbina_grande_roletada", "cambio_engate_rapido", "suspensao_drag", "pneu_slick",
-                "embreagem_multidisco", "ignicao_capacitiva", "carter_seco", "bomba_oleo_externa_3", "gaiola_completa_cromo");
+                "embreagem_multidisco", "ignicao_capacitiva", "carter_seco", "bomba_oleo_externa_3", "gaiola_completa_cromo",
+                "alivio_estagio1"); // com o 4.1 de 116 cv, é o alívio que o põe acima dos 240 km/h do paraquedas
             build.fuel = FuelType.Metanol;
             build.tune.boostBar = 3.6f;
             build.tune.revLimitRpm = 7500f;

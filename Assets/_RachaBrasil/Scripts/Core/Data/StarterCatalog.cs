@@ -38,17 +38,17 @@ namespace RachaBrasil.Data
                 "O besouro que motorizou o Brasil. Motor a ar lá atrás: pouco cavalo, muita tração.",
                 Engine("Boxer 1600 a ar", 1584, 4, 54f, 4200f, 10.8f, 2800f, 4800f, 17f, 0.6f, 1f),
                 Gearbox(4.125f, 0.50f, 16f, 3.80f, 2.06f, 1.32f, 0.89f),
-                Chassis(DrivetrainType.RWD, 780f, 0.40f, 2.40f, 0.50f, 0.48f, 1.80f, 0.645f, 165f, 225f, 0.90f)));
+                Chassis(DrivetrainType.RWD, 800f, 0.40f, 2.40f, 0.50f, 0.48f, 1.80f, 0.645f, 165f, 225f, 0.90f)));
 
             cars.Add(Car("chevettao_tubarao", "Chevettão Tubarão", 1974, CarEra.Classicos50a70, 8000, 1, 1.0f,
                 "Tração traseira leve e barata. A escola de arrancada de muita gente.",
-                Engine("1.4 Carburado", 1398, 4, 62f, 5400f, 9.8f, 3200f, 6000f, 18f, 0.6f, 1f),
+                Engine("1.4 Carburado", 1398, 4, 60f, 5400f, 9.8f, 3200f, 6000f, 18f, 0.6f, 1f),
                 Gearbox(3.90f, 0.48f, 16f, 3.75f, 2.16f, 1.38f, 1.00f),
                 Chassis(DrivetrainType.RWD, 870f, 0.54f, 2.39f, 0.50f, 0.44f, 1.80f, 0.578f, 155f, 235f, 0.90f)));
 
             cars.Add(Car("opalao_4100", "Opalão 4.1", 1975, CarEra.Classicos50a70, 38000, 3, 1.3f,
                 "Seis cilindros em linha de 4,1 litros. Torque de trator e bloco que aguenta desaforo.",
-                Engine("Seis-em-linha 4100", 4093, 6, 135f, 4000f, 28.5f, 2400f, 4800f, 56f, 0.8f, 0f),
+                Engine("Seis-em-linha 4100", 4093, 6, 116f, 4000f, 28f, 2400f, 4800f, 56f, 0.8f, 0f),
                 Gearbox(3.08f, 0.50f, 42f, 3.07f, 2.02f, 1.39f, 1.00f),
                 Chassis(DrivetrainType.RWD, 1180f, 0.56f, 2.67f, 0.52f, 0.44f, 1.95f, 0.615f, 185f, 275f, 0.90f)));
 
@@ -69,7 +69,7 @@ namespace RachaBrasil.Data
                 "O quadrado com o motor mais preparado do Brasil. Aceita turbina como ninguém.",
                 Engine("APzão 1.8", 1781, 4, 96f, 5200f, 15.2f, 3400f, 6400f, 34f, 1.2f, 0f),
                 Gearbox(4.11f, 0.45f, 22f, 3.45f, 1.94f, 1.29f, 0.97f, 0.80f),
-                Chassis(DrivetrainType.FWD, 900f, 0.61f, 2.36f, 0.50f, 0.42f, 1.85f, 0.578f, 185f, 225f, 0.96f)));
+                Chassis(DrivetrainType.FWD, 928f, 0.61f, 2.36f, 0.50f, 0.42f, 1.85f, 0.578f, 185f, 225f, 0.96f)));
 
             cars.Add(Car("voyageira_gl", "Viajeira 1.6", 1987, CarEra.Anos80e90, 11000, 1, 1.0f,
                 "Sedã de família com o mesmo coração do Golzera. Discreta até a turbina encher.",
@@ -81,13 +81,13 @@ namespace RachaBrasil.Data
                 "A botinha ortopédica: leve, valente e mais rápida do que parece.",
                 Engine("Sevelzinho 1.5", 1497, 4, 85f, 5600f, 12.9f, 3000f, 6300f, 22f, 0.8f, 0f),
                 Gearbox(3.76f, 0.45f, 18f, 4.09f, 2.24f, 1.47f, 1.04f, 0.86f),
-                Chassis(DrivetrainType.FWD, 830f, 0.62f, 2.36f, 0.52f, 0.36f, 1.83f, 0.545f, 165f, 205f, 0.95f)));
+                Chassis(DrivetrainType.FWD, 865f, 0.62f, 2.36f, 0.52f, 0.36f, 1.83f, 0.545f, 165f, 205f, 0.95f)));
 
             cars.Add(Car("kadettao_gsi", "Calango 2.0", 1992, CarEra.Anos80e90, 24000, 2, 1.0f,
                 "Esportivo dos anos 90 com 2 litros de injeção e câmbio curtinho.",
                 Engine("Família Dois 2.0", 1998, 4, 121f, 5400f, 17.6f, 3000f, 6400f, 32f, 0.9f, 0f),
                 Gearbox(3.72f, 0.45f, 26f, 3.55f, 2.16f, 1.48f, 1.13f, 0.89f),
-                Chassis(DrivetrainType.FWD, 1040f, 0.61f, 2.52f, 0.50f, 0.32f, 1.90f, 0.578f, 185f, 225f, 0.98f)));
+                Chassis(DrivetrainType.FWD, 1100f, 0.61f, 2.52f, 0.50f, 0.32f, 1.90f, 0.578f, 185f, 225f, 0.98f)));
 
             cars.Add(Car("civiczao_vti", "Marimbondo 1.6", 1994, CarEra.Anos80e90, 55000, 3, 1.5f,
                 "Japonês que gira 8 mil rpm. Aspirado de 100 cv por litro: taxa alta, detona fácil com turbo.",
@@ -98,13 +98,13 @@ namespace RachaBrasil.Data
             // ------------------------------------------------- Anos 2000-atuais
             cars.Add(Car("golzera_g4", "Golzera 1.8 Flex", 2006, CarEra.Anos2000Atuais, 22000, 2, 1.0f,
                 "A geração bolinha com o velho 1.8 flex. Base favorita das dianteiras turbo.",
-                Engine("APzão 1.8 Flex", 1781, 4, 103f, 5250f, 15.5f, 3000f, 6400f, 34f, 1.2f, 0f),
+                Engine("APzão 1.8 Flex", 1781, 4, 106f, 5250f, 16f, 3000f, 6400f, 34f, 1.2f, 0f),
                 Gearbox(4.11f, 0.45f, 22f, 3.45f, 1.94f, 1.29f, 0.97f, 0.80f),
-                Chassis(DrivetrainType.FWD, 950f, 0.61f, 2.47f, 0.50f, 0.34f, 1.93f, 0.578f, 185f, 225f, 1.00f)));
+                Chassis(DrivetrainType.FWD, 995f, 0.61f, 2.47f, 0.50f, 0.34f, 1.93f, 0.578f, 185f, 225f, 1.00f)));
 
             cars.Add(Car("lancerao_evo", "Lobo-Guará Turbo", 2006, CarEra.Anos2000Atuais, 260000, 4, 2.2f,
                 "Sedã de rali com tração integral e 2 litros turbo. Larga como um foguete em qualquer piso.",
-                FactoryTurboEngine("Quatro-G 2.0 Turbo", 1997, 4, 286f, 6500f, 40f, 3500f, 7200f,
+                FactoryTurboEngine("Quatro-G 2.0 Turbo", 1997, 4, 290f, 6500f, 40f, 3500f, 7200f,
                     1.25f, 3300f, false, 58f, 1.7f, -4f),
                 Gearbox(4.529f, 0.35f, 60f, 2.909f, 1.944f, 1.434f, 1.100f, 0.868f),
                 Chassis(DrivetrainType.AWD, 1400f, 0.60f, 2.625f, 0.50f, 0.36f, 2.10f, 0.643f, 235f, 275f, 1.10f)));
@@ -176,7 +176,7 @@ namespace RachaBrasil.Data
                 "Cupê importado mais aerodinâmico do seu tempo, com o 2.0 16V que gira alto.",
                 Engine("Família Dois 2.0 16V", 1998, 4, 150f, 6000f, 20.0f, 4800f, 6800f, 34f, 1.0f, 1f),
                 Gearbox(3.55f, 0.45f, 28f, 3.55f, 2.16f, 1.48f, 1.13f, 0.89f),
-                Chassis(DrivetrainType.FWD, 1220f, 0.62f, 2.60f, 0.48f, 0.29f, 1.95f, 0.607f, 205f, 245f, 1.00f)));
+                Chassis(DrivetrainType.FWD, 1245f, 0.62f, 2.60f, 0.48f, 0.29f, 1.95f, 0.607f, 205f, 245f, 1.00f)));
 
             cars.Add(Car("astrao_gsi", "Astralzão 16V", 1995, CarEra.Anos80e90, 30000, 2, 1.2f,
                 "O belga de 150 cv: hatch importado com o mesmo 16V do Calibrado.",
@@ -200,14 +200,14 @@ namespace RachaBrasil.Data
                 "A bolinha com o 2.0 16V alemão de 145 cv. O primeiro nacional de pneu 50.",
                 Engine("Dois-litros 16V", 1984, 4, 145f, 6250f, 18.4f, 4800f, 6800f, 34f, 1.0f, 1f),
                 Gearbox(3.89f, 0.45f, 26f, 3.50f, 2.12f, 1.43f, 1.03f, 0.84f),
-                Chassis(DrivetrainType.FWD, 1060f, 0.62f, 2.47f, 0.50f, 0.34f, 1.90f, 0.576f, 195f, 235f, 1.00f)));
+                Chassis(DrivetrainType.FWD, 1120f, 0.62f, 2.47f, 0.50f, 0.34f, 1.90f, 0.576f, 195f, 235f, 1.00f)));
 
             cars.Add(Car("golfao_gti", "Tacada Turbo", 2003, CarEra.Anos2000Atuais, 45000, 3, 1.4f,
                 "1.8 20V turbo de 180 cv. Torque cheio desde baixo e a turbina que aceita muito mais.",
                 FactoryTurboEngine("1.8 20V Turbo", 1781, 4, 180f, 5500f, 23.5f, 3500f, 6800f,
                     0.90f, 2000f, false, 36f, 1.3f, -3f),
                 Gearbox(3.68f, 0.40f, 30f, 3.30f, 1.94f, 1.31f, 1.03f, 0.84f),
-                Chassis(DrivetrainType.FWD, 1344f, 0.61f, 2.515f, 0.52f, 0.31f, 2.10f, 0.632f, 205f, 245f, 1.02f)));
+                Chassis(DrivetrainType.FWD, 1279f, 0.61f, 2.515f, 0.52f, 0.31f, 2.10f, 0.632f, 205f, 245f, 1.02f)));
 
             cars.Add(Car("mareao_turbo", "Ressaca Turbo", 2005, CarEra.Anos2000Atuais, 28000, 3, 1.3f,
                 "Cinco cilindros turbo e 182 cv num sedã de família. O nacional mais rápido do seu tempo.",
@@ -250,7 +250,7 @@ namespace RachaBrasil.Data
                 "Hatch simples e leve com 1.5 de corrente. Ninguém espera nada dele.",
                 Engine("Ene-Erre 1.5 Flex", 1496, 4, 96f, 5600f, 13.9f, 4000f, 6200f, 24f, 0.9f, 1f),
                 Gearbox(3.94f, 0.45f, 18f, 3.54f, 1.90f, 1.31f, 0.97f, 0.80f),
-                Chassis(DrivetrainType.FWD, 965f, 0.62f, 2.46f, 0.53f, 0.33f, 2.10f, 0.603f, 185f, 225f, 0.98f)));
+                Chassis(DrivetrainType.FWD, 945f, 0.62f, 2.46f, 0.53f, 0.33f, 2.10f, 0.603f, 185f, 225f, 0.98f)));
 
             cars.Add(Car("upzinho_tsi", "Muriçoca Turbo", 2017, CarEra.Anos2000Atuais, 45000, 2, 1.2f,
                 "Três cilindros turbo de injeção direta: 105 cv num carrinho de 950 kg. Remap e vira foguete.",
@@ -264,7 +264,7 @@ namespace RachaBrasil.Data
                 FactoryTurboEngine("TSI 1.0 Três Cilindros", 999, 3, 116f, 5500f, 16.8f, 1750f, 6200f,
                     1.00f, 1750f, false, 26f, 1.3f, -3f),
                 Gearbox(3.933f, 0.40f, 22f, 3.769f, 2.095f, 1.281f, 0.927f, 0.740f),
-                Chassis(DrivetrainType.FWD, 1130f, 0.61f, 2.651f, 0.52f, 0.30f, 2.15f, 0.635f, 195f, 225f, 1.00f)));
+                Chassis(DrivetrainType.FWD, 1161f, 0.61f, 2.651f, 0.52f, 0.30f, 2.15f, 0.635f, 195f, 225f, 1.00f)));
 
             // ------------------------------------------------- Escolha inicial dos anos 70, 80 e 90 (pedido de 2026-12-19)
             // Dados de fábrica pesquisados (Quatro Rodas, fichas técnicas, clubes de marca); potência líquida.
@@ -295,7 +295,7 @@ namespace RachaBrasil.Data
 
             cars.Add(Car("landauzao_v8", "Excelência V8", 1976, CarEra.Classicos50a70, 14000, 1, 1.0f,
                 "Quase duas toneladas de sedã de luxo com o V8 302 e câmbio automático de três marchas.",
-                Engine("V8 302", 4942, 8, 154f, 4400f, 35f, 2400f, 5000f, 62f, 0.8f, 0f),
+                Engine("V8 302", 4942, 8, 142f, 4400f, 32f, 2400f, 5000f, 62f, 0.8f, 0f),
                 Gearbox(3.07f, 0.40f, 50f, 2.46f, 1.46f, 1.00f),
                 Chassis(DrivetrainType.RWD, 1838f, 0.55f, 3.02f, 0.55f, 0.47f, 2.40f, 0.682f, 215f, 285f, 0.90f)));
 
