@@ -19,12 +19,12 @@ O jogo tem três distâncias. A de 201 m é a mais comum na carreira.
 
 | Carro | 201 m | 402 m |
 |---|---|---|
-| Chevettão original | 13,20 s | 20,40 s |
-| Chevettão turbo forte | 8,85 s | 13,85 s |
-| Golzera Quadrado original | 12,15 s | 18,33 s |
+| Chevettão original | 13,27 s | 20,53 s |
+| Chevettão turbo forte | 8,95 s | 13,99 s |
+| Golzera Quadrado original | 12,18 s | 18,40 s |
 | Golzera Quadrado turbo forte | 8,05 s | 12,15 s |
 
-A segunda metade dos 402 m passa bem mais rápido que a primeira, porque o carro já vem embalado. No Chevettão original, os primeiros 201 m levam 13,2 s e os outros 201 m levam 7,2 s.
+A segunda metade dos 402 m passa bem mais rápido que a primeira, porque o carro já vem embalado. No Chevettão original, os primeiros 201 m levam 13,3 s e os outros 201 m levam 7,3 s.
 
 ## O que muda no acerto
 

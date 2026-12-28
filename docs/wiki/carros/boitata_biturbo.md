@@ -70,6 +70,6 @@ Só a preparação **Mexido** já tira 0,37 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Caninana Turbo](caninana_turbo.md) (8,28 s), [Barão Biturbo](barao_biturbo.md) (7,43 s), [Lobo-Guará Turbo](lobo_guara_turbo.md) (8,78 s).
+Com a mesma tração e tempo próximo: [Caninana Turbo](caninana_turbo.md) (8,28 s), [Barão Biturbo](barao_biturbo.md) (7,43 s), [Lobo-Guará Turbo](lobo_guara_turbo.md) (8,72 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

@@ -2,7 +2,7 @@
 titulo: Chevettão Tubarão
 secao: carros
 ordem: 101
-resumo: 1974, tração traseira, 62 cv, R$ 8.000. 201 m em 13,20 s.
+resumo: 1974, tração traseira, 60 cv, R$ 8.000. 201 m em 13,27 s.
 ---
 
 # Chevettão Tubarão
@@ -19,7 +19,7 @@ resumo: 1974, tração traseira, 62 cv, R$ 8.000. 201 m em 13,20 s.
 | Motor | 1.4 Carburado |
 | Cilindrada | 1.398 cm³, 4 cilindros |
 | Alimentação | carburador |
-| Potência | 62 cv |
+| Potência | 60 cv |
 | Torque | 9,8 kgfm |
 | Corte de giro | 6.000 rpm |
 | Tração | Traseira |
@@ -34,7 +34,7 @@ resumo: 1974, tração traseira, 62 cv, R$ 8.000. 201 m em 13,20 s.
 
 **Chevettão Tubarão** é um carro de 1974, da turma dos clássicos, com motor 1.4 Carburado e tração traseira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 8.000. Você começa com R$ 14.000: comprando este, sobram R$ 6.000 para peças e inscrições.
 
-Original, ele faz os 201 m em **13,20 s** a 89 km/h e os 402 m em **20,40 s** a 111 km/h. É o 60º mais rápido dos 61 carros originais e o 27º entre os 28 do seu nível. São 14,0 kg para cada cavalo.
+Original, ele faz os 201 m em **13,27 s** a 88 km/h e os 402 m em **20,53 s** a 110 km/h. É o 60º mais rápido dos 61 carros originais e o 27º entre os 28 do seu nível. São 14,5 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
@@ -44,9 +44,9 @@ Cada peça abaixo foi montada sozinha no carro original e medida nos 201 m do Tc
 
 | Peça | Preço | Ganho nos 201 m |
 |---|---|---|
-| Bateria Realocada e Lastro de 25 kg | R$ 800 | 0,28 s |
-| Esportivo de Rua | R$ 1.800 | 0,39 s |
-| Comando 272° | R$ 1.800 | 0,21 s |
+| Bateria Realocada para o Eixo de Tração | R$ 500 | 0,21 s |
+| Esportivo de Rua | R$ 1.800 | 0,36 s |
+| Comando 272° | R$ 1.800 | 0,22 s |
 | Polias Aliviadas sem Ar e sem Direção Hidráulica | R$ 1.500 | 0,16 s |
 
 > **Atenção:** os ganhos não se somam certinho. Uma peça muda o quanto a outra rende. Meça no dinamômetro antes de comprar a próxima.
@@ -59,18 +59,18 @@ São as preparações prontas da Corrida Rápida, já com o acerto automático, 
 
 | Preparação | Potência | 60 pés | 201 m | 402 m |
 |---|---|---|---|---|
-| Original | 61 cv | 3,31 s | 13,20 s a 89 km/h | 20,40 s a 111 km/h |
-| Mexido | 68 cv | 2,83 s | 12,51 s a 90 km/h | 19,58 s a 113 km/h |
-| Aspirado forte | 112 cv | 2,40 s | 10,51 s a 107 km/h | 16,50 s a 134 km/h |
-| Turbo de rua | 120 cv | 2,22 s | 10,02 s a 113 km/h | 15,75 s a 138 km/h |
-| Turbo forte | 180 cv | 2,04 s | 8,85 s a 130 km/h | 13,85 s a 157 km/h |
-| Turbo de pista | 329 cv | 1,72 s | 7,30 s a 159 km/h | 11,41 s a 194 km/h |
-| Bólido | 354 cv | 1,58 s | 6,89 s a 164 km/h | 10,85 s a 200 km/h |
+| Original | 59 cv | 3,32 s | 13,27 s a 88 km/h | 20,53 s a 110 km/h |
+| Mexido | 66 cv | 2,85 s | 12,58 s a 89 km/h | 19,71 s a 112 km/h |
+| Aspirado forte | 108 cv | 2,41 s | 10,57 s a 106 km/h | 16,59 s a 133 km/h |
+| Turbo de rua | 116 cv | 2,24 s | 10,10 s a 112 km/h | 15,88 s a 136 km/h |
+| Turbo forte | 174 cv | 2,08 s | 8,95 s a 128 km/h | 13,99 s a 155 km/h |
+| Turbo de pista | 318 cv | 1,72 s | 7,37 s a 158 km/h | 11,52 s a 192 km/h |
+| Bólido | 342 cv | 1,58 s | 6,94 s a 163 km/h | 10,94 s a 198 km/h |
 
-Só a preparação **Mexido** já tira 0,70 s dos 201 m.
+Só a preparação **Mexido** já tira 0,69 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Carminha 1600](carminha_1600.md) (13,33 s), [Brasileirinha 1600](brasileirinha_1600.md) (12,81 s), [Fusqueta 1600](fusqueta_1600.md) (12,79 s).
+Com a mesma tração e tempo próximo: [Carminha 1600](carminha_1600.md) (13,33 s), [Fusqueta 1600](fusqueta_1600.md) (12,88 s), [Brasileirinha 1600](brasileirinha_1600.md) (12,81 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

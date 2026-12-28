@@ -61,8 +61,8 @@ O link da Play Store entra na descrição quando a página da loja existir.
 ### O que fica fora dos vídeos
 
 - Nome, emblema ou logotipo de montadora, e nome de outros jogos.
-- Carros importados de luxo e nomes que contêm modelo real (Dodjão Charger, Civiczão, Voyageira, Kadettão e semelhantes).
-- Autódromos reais em título, thumbnail ou descrição, até a decisão do dono. O jogo usa nomes como Velopark e Interlagos. Nos vídeos dá para dizer "pista oficial", ou mostrar a Reta 011 e o Aeroporto Abandonado.
+- Os 6 carros marcados como `evitar` em `docs/divulgacao/midia/carros/carros.json`, que lembram esportivo ou marca de luxo estrangeira.
+- Nome de autódromo real. As pistas do jogo têm nome fictício e podem ser citadas: Tchê Park, Gralha Azul, Garoa, Canavial, Pé-Vermelho, Reta 011 e Aeroporto Abandonado.
 - Apelidos de rivais que podem ofender fora do jogo ("Neguinho" e "Japa", no Apocalipse).
 - As injeções "FuelTéqui FT-300" e "FT-600", porque o nome fica próximo de um produto real. Nos vídeos: "injeção programável".
 
@@ -80,7 +80,7 @@ O link da Play Store entra na descrição quando a página da loja existir.
 |---|---|---|---|
 | 1 | Racha Brasil: trailer de anúncio | Comece por aqui | Rascunho sai só com arte; a versão final depende |
 | 2 | O que é o Racha Brasil? | Comece por aqui | Sim, nas cenas de corrida e oficina |
-| 3 | Opalão 4100: a ficha completa | Ficha da garagem | Só na puxada |
+| 3 | Opalão 4.1: a ficha completa | Ficha da garagem | Só na puxada |
 | 4 | Sua primeira largada: burnout, pinheirinho e troca | Comece por aqui | Sim |
 | 5 | Pneu slick no Fusqueta? Ficou mais lento | Preparação sem mistério | Só na comparação na pista |
 | 6 | Do risco ao pixel: como nasce um carro | Feito à mão | Não |
@@ -90,7 +90,7 @@ O link da Play Store entra na descrição quando a página da loja existir.
 | # | Ideia | Depende de gravação? |
 |---|---|---|
 | 1 | Quanto tempo o Fusqueta leva nos 201 m? | Não |
-| 2 | Slick no Fusqueta: 0,36 s mais lento | Não |
+| 2 | Slick no Fusqueta: 0,39 s mais lento | Não |
 | 3 | 4, 6 ou 8 cilindros: adivinhe pelo ronco | Não |
 | 4 | Um carro em 20 segundos, do risco ao pixel | Não |
 | 5 | Queimou a largada: e agora? | Sim |
@@ -100,6 +100,6 @@ O link da Play Store entra na descrição quando a página da loja existir.
 
 ## Dados conferidos
 
-- Fusqueta original, 201 m, pista de aderência 1,00: **12,45 s** com pneu de rua e **12,81 s** com slick, os dois na calibragem ideal do pneu (`Tools/BalanceSim`, comando `grip`).
-- Opalão 4100: 135 cv, 28,5 kgfm, 1.180 kg, R$ 38.000 e degrau 3 da carreira (`BalanceSim catalog`).
+- Fusqueta original, 201 m, pista de aderência 1,00: **12,88 s** com pneu de rua e **13,27 s** com slick, os dois na calibragem ideal do pneu (`fontes/dados`).
+- Opalão 4.1: 153 cv, 28,8 kgfm, 1.180 kg, R$ 38.000 e degrau 3 da carreira (`BalanceSim catalog`).
 - Catálogo: 61 carros com desenho próprio, todos liberados no código atual. Confira de novo antes de citar o número em vídeo.

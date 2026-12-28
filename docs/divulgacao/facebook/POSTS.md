@@ -44,13 +44,13 @@ Semana 2, terça, 19h30. Imagem: [`post-03.png`](pecas/post-03.png)
 >
 > Leve, barato e com tração traseira. A escola de arrancada de muita gente.
 >
-> De fábrica são 62 cv. Na oficina do jogo, ele aceita preparação e muda de conversa.
+> De fábrica são 60 cv. Na oficina do jogo, ele aceita preparação e muda de conversa.
 >
 > Você teve um? De que cor era?
 >
 > #RachaBrasil #Arrancada #CarroAntigo
 
-Texto alternativo: Figurinha número 2: Chevettão Tubarão laranja, 1974, 1.4, 62 cavalos.
+Texto alternativo: Figurinha número 2: Chevettão Tubarão laranja, 1974, 1.4, 60 cavalos.
 
 ### Post 4: Uma puxada em 4 passos
 
@@ -61,7 +61,7 @@ Semana 2, quinta, 19h30. Álbum de 4 imagens: [`post-04a.png`](pecas/post-04a.pn
 > Para quem nunca correu e para quem quer matar a saudade, uma puxada em 4 passos:
 >
 > 1. Burnout: esquente o pneu. Frio não gruda, quente demais gasta.
-> 2. Pinheirinho: segure no freio, suba o giro e solte no verde. Queimou na pista oficial, perdeu.
+> 2. Pinheirinho: segure no freio, suba o giro e solte no verde. Queimou, perdeu.
 > 3. Puxada: troque a marcha na hora certa.
 > 4. Chegada: 201 ou 402 metros, e quem cruzar na frente leva.
 >
@@ -71,13 +71,13 @@ Semana 2, quinta, 19h30. Álbum de 4 imagens: [`post-04a.png`](pecas/post-04a.pn
 
 Texto alternativo: Álbum de 4 figurinhas: burnout, pinheirinho, puxada e chegada.
 
-### Post 5: Nº 3: Opalão 4100
+### Post 5: Nº 3: Opalão 4.1
 
 Semana 2, sábado, 11h. Imagem: [`post-05.png`](pecas/post-05.png)
 
-> Figurinha nº 3: Opalão 4100, 1975.
+> Figurinha nº 3: Opalão 4.1, 1976.
 >
-> Seis cilindros em linha, 4.1 litros e 135 cv de fábrica. Torque de trator e um bloco que aguenta desaforo.
+> Seis cilindros em linha, 4.1 litros e 153 cv de fábrica. Torque de trator e um bloco que aguenta desaforo.
 >
 > No jogo ele custa R$ 38 mil. Você começa com R$ 14 mil no bolso, então vai ter que correr muito para merecer.
 >
@@ -85,13 +85,13 @@ Semana 2, sábado, 11h. Imagem: [`post-05.png`](pecas/post-05.png)
 >
 > #RachaBrasil #Arrancada #CarroAntigo
 
-Texto alternativo: Figurinha número 3: Opalão 4100 preto, 1975, seis cilindros em linha, 135 cavalos.
+Texto alternativo: Figurinha número 3: Opalão 4.1 preto, 1976, seis cilindros em linha, 153 cavalos.
 
-### Post 6: Nº 4: Brasilinha 1600
+### Post 6: Nº 4: Brasileirinha 1600
 
 Semana 3, terça, 19h30. Imagem: [`post-06.png`](pecas/post-06.png)
 
-> Figurinha nº 4: Brasilinha 1600, 1978.
+> Figurinha nº 4: Brasileirinha 1600, 1978.
 >
 > Motor a ar lá atrás, dupla carburação, 60 cv e espaço para a família toda.
 >
@@ -99,7 +99,7 @@ Semana 3, terça, 19h30. Imagem: [`post-06.png`](pecas/post-06.png)
 >
 > #RachaBrasil #Arrancada #CarroAntigo
 
-Texto alternativo: Figurinha número 4: Brasilinha 1600 amarela, 1978, 60 cavalos.
+Texto alternativo: Figurinha número 4: Brasileirinha 1600 amarela, 1978, 60 cavalos.
 
 ### Post 7: Que carro é esse?
 
@@ -113,7 +113,7 @@ Semana 3, quinta, 19h30. Álbum de 2 imagens: [`post-07a.png`](pecas/post-07a.pn
 >
 > #RachaBrasil #Arrancada #CarroAntigo
 
-Texto alternativo: Primeira imagem: detalhe ampliado de um carro verde. Segunda imagem: a figurinha número 9, Espezão Dois.
+Texto alternativo: Primeira imagem: detalhe ampliado de um carro verde. Segunda imagem: a figurinha número 9, Espetão 1700.
 
 ### Post 8: Encontro no posto
 
@@ -131,11 +131,11 @@ Semana 3, sábado, 18h. Imagem: [`post-08.png`](pecas/post-08.png)
 
 Texto alternativo: Figurinha grande com o posto do jogo à noite, carros parados e a turma conversando.
 
-### Post 9: Nº 5: Mavericão V8
+### Post 9: Nº 5: Malvadão V8
 
 Semana 3, domingo, 11h. Imagem: [`post-09.png`](pecas/post-09.png)
 
-> Figurinha nº 5: Mavericão V8, 1974.
+> Figurinha nº 5: Malvadão V8, 1974.
 >
 > Cinco litros, 142 cv e o ronco que para o posto de gasolina.
 >
@@ -145,7 +145,7 @@ Semana 3, domingo, 11h. Imagem: [`post-09.png`](pecas/post-09.png)
 >
 > #RachaBrasil #Arrancada #CarroAntigo
 
-Texto alternativo: Figurinha número 5: Mavericão V8 amarelo, 1974, 5 litros, 142 cavalos.
+Texto alternativo: Figurinha número 5: Malvadão V8 amarelo, 1974, 5 litros, 142 cavalos.
 
 ### Post 10: De Estreante a Lenda
 
@@ -165,11 +165,11 @@ Semana 4, terça, 19h30. Imagem: [`post-10.png`](pecas/post-10.png)
 
 Texto alternativo: Escada de seis degraus: Estreante, Amador, Regional, Nacional, Elite e Lenda, com o Fusqueta no primeiro.
 
-### Post 11: Nº 6: Golzera Quadrado AP
+### Post 11: Nº 6: Golzera Quadrado 1.8
 
 Semana 4, sexta, 19h30. Imagem: [`post-11.png`](pecas/post-11.png)
 
-> Figurinha nº 6: Golzera Quadrado AP, 1989.
+> Figurinha nº 6: Golzera Quadrado 1.8, 1989.
 >
 > O quadrado com um dos motores mais preparados do Brasil. Sai de fábrica com 96 cv e aceita turbina como ninguém.
 >
@@ -177,13 +177,13 @@ Semana 4, sexta, 19h30. Imagem: [`post-11.png`](pecas/post-11.png)
 >
 > #RachaBrasil #Arrancada #CarroAntigo
 
-Texto alternativo: Figurinha número 6: Golzera Quadrado AP vermelho, 1989, 1.8, 96 cavalos.
+Texto alternativo: Figurinha número 6: Golzera Quadrado 1.8 vermelho, 1989, 1.8, 96 cavalos.
 
 ### Post 12: Primeira página completa
 
 Semana 4, sábado, 11h. Álbum de 2 imagens: [`post-12a.png`](pecas/post-12a.png), [`post-12b.png`](pecas/post-12b.png)
 
-> Primeira página completa: Fusqueta, Chevettão, Opalão, Brasilinha, Mavericão e Golzera.
+> Primeira página completa: Fusqueta, Chevettão, Opalão, Brasileirinha, Malvadão e Golzera.
 >
 > Na segunda imagem está a próxima página. Três já apareceram por aqui e três ainda são sombra. Dá para reconhecer pela silhueta?
 >
@@ -218,31 +218,31 @@ Texto alternativo: Duas figurinhas: Fusqueta e Chevettão.
 
 Semana 3, segunda, 12h. Imagem: [`enquete-02.png`](pecas/enquete-02.png)
 
-Opções: Uninho Bota (aspirado) ou Uninho Turbo.
+Opções: Botinha 1.5 (aspirada) ou Botinha Turbo.
 
-> Mesma família, duas conversas: Uninho Bota aspirado, 85 cv, ou Uninho Turbo, 118 cv.
+> Mesma família, duas conversas: Botinha 1.5 aspirada, 85 cv, ou Botinha Turbo, 118 cv.
 >
-> Um você entende só de ouvir. O outro empurra quando a turbina enche.
+> Uma você entende só de ouvir. A outra empurra quando a turbina enche.
 >
 > Qual vai para a sua garagem e por quê?
 >
 > #RachaBrasil #Arrancada #CarroAntigo
 
-Texto alternativo: Duas figurinhas: Uninho Bota e Uninho Turbo.
+Texto alternativo: Duas figurinhas: Botinha 1.5 e Botinha Turbo.
 
 ### Enquete 3: Seis em linha ou V8?
 
 Semana 4, segunda, 12h. Imagem: [`enquete-03.png`](pecas/enquete-03.png)
 
-Opções: Opalão 4100 ou Mavericão V8.
+Opções: Opalão 4.1 ou Malvadão V8.
 
-> A discussão que já acabou com muito churrasco: Opalão seis em linha ou Mavericão V8?
+> A discussão que já acabou com muito churrasco: Opalão seis em linha ou Malvadão V8?
 >
-> No jogo, de fábrica, são 135 cv contra 142 cv. Quem larga na frente?
+> No jogo, de fábrica, são 153 cv contra 142 cv. Quem larga na frente?
 >
 > #RachaBrasil #Arrancada #CarroAntigo
 
-Texto alternativo: Duas figurinhas: Opalão e Mavericão.
+Texto alternativo: Duas figurinhas: Opalão e Malvadão.
 
 ### Enquete 4: Que carro falta no álbum?
 

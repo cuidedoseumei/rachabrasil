@@ -47,7 +47,7 @@ details{font-size:15px}summary{cursor:pointer;padding:12px 0;font-weight:700;col
 :focus-visible{outline:3px solid var(--c);outline-offset:2px}.so-real article[data-real="0"]{display:none}
 @media(max-width:820px){.topo,.sem,.med div{grid-template-columns:minmax(0,1fr)}.topo{gap:26px}.perfil{justify-self:start}}@media(max-width:420px){.hl{gap:5px}.hl div{font-size:13px;letter-spacing:-.04em}}
 </style>
-<header class="g"><div class="in topo"><div><h1>O pacote de lançamento está pronto para você revisar</h1><p>Linha "Cartaz" no feed e "Noite de racha" nos stories e Reels. Aprove ou peça ajuste em cada peça. Nada foi publicado.</p><p>Mudou nesta versão: hashtags, legendas, texto alternativo e a seção Busca e métricas. As imagens e os vídeos são os mesmos.</p><p id="conta" role="status">0 de ${'%TOTAL%'} peças aprovadas</p></div>
+<header class="g"><div class="in topo"><div><h1>O pacote de lançamento está pronto para você revisar</h1><p>Linha "Cartaz" no feed e "Noite de racha" nos stories e Reels. Aprove ou peça ajuste em cada peça. Nada foi publicado.</p><p>Mudou em 28/12/2026: nomes novos dos carros e das pistas, potências e pesos corrigidos (o Opalão agora é o de 1976, com 153 cv) e tempos medidos de novo com esses números. No X1 Opalão contra Malvadão, dá Malvadão por 0,05 s. O post 9 virou "Queimou? Perdeu".</p><p id="conta" role="status">0 de ${'%TOTAL%'} peças aprovadas</p></div>
 <div class="perfil"><div class="quem">${img('perfil/foto-de-perfil.png', 'Foto de perfil: letras RB', 76, 76, 0)}<div><b>rachabrasil.jogo</b>Racha Brasil · Jogo de arrancada<span>Prévia do perfil no fim da semana 4</span></div></div><p class="bio">Jogo de arrancada com os carros do Brasil 🏁
 Prepare, alinhe e acelere: 201 e 402 m
 Do carro de rua à lenda das pistas

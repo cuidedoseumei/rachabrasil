@@ -32,7 +32,7 @@ Se o giro está baixo, o motor cai e o carro sai devagar. Se está alto demais, 
 
 ![Tempo nos 60 pés conforme o giro do two-step](../img/graficos/twostep.svg)
 
-No Chevettão turbo forte, largar a 3.000 rpm dá 2,63 s nos 60 pés: a turbina ainda não encheu. A 4.000 rpm são 2,13 s, e a partir de 4.500 rpm, 2,04 s. Daí para cima o giro não ajuda mais nos 60 pés, e perto de 7.000 rpm o tempo dos 201 m já piora um pouco.
+No Chevettão turbo forte, largar a 3.000 rpm dá 2,62 s nos 60 pés: a turbina ainda não encheu. A 4.000 rpm são 2,09 s, e a partir de 4.500 rpm, 2,08 s. Daí para cima o giro não ajuda mais nos 60 pés, e perto de 7.000 rpm o tempo dos 201 m já piora um pouco.
 
 > **Dica:** na oficina, o botão **ACERTAR A LARGADA SOZINHO** procura o melhor giro e a melhor pressão para a pista de referência. Aperte de novo sempre que trocar pneu, potência ou pista.
 

@@ -70,6 +70,6 @@ Só a preparação **Mexido** já tira 0,98 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Ressaca Turbo](ressaca_turbo.md) (10,81 s), [Calibrado 16V](calibrado_16v.md) (10,92 s), [Vetorzão 16V](vetorzao_16v.md) (10,97 s).
+Com a mesma tração e tempo próximo: [Ressaca Turbo](ressaca_turbo.md) (10,81 s), [Calibrado 16V](calibrado_16v.md) (10,94 s), [Vetorzão 16V](vetorzao_16v.md) (10,97 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

@@ -34,7 +34,7 @@ resumo: 1988, tração dianteira, 112 cv, R$ 12.000. 201 m em 12,34 s.
 
 **Santarrão 2000** é um carro de 1988, da turma dos anos 80 e 90, com motor APzão 2.0 corpo duplo e tração dianteira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 12.000. Você começa com R$ 14.000: comprando este, sobram R$ 2.000 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,34 s** a 103 km/h e os 402 m em **18,47 s** a 129 km/h. É o 45º mais rápido dos 61 carros originais e o 13º entre os 28 do seu nível. São 9,6 kg para cada cavalo.
+Original, ele faz os 201 m em **12,34 s** a 103 km/h e os 402 m em **18,47 s** a 129 km/h. É o 44º mais rápido dos 61 carros originais e o 12º entre os 28 do seu nível. São 9,6 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
@@ -71,6 +71,6 @@ Só a preparação **Mexido** já tira 1,58 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Boi Bravo 1.8](boi_bravo_1_8.md) (12,40 s), [Passarão 1.8](passarao_1_8.md) (12,27 s), [Botinha 1.5](botinha_1_5.md) (12,43 s).
+Com a mesma tração e tempo próximo: [Boi Bravo 1.8](boi_bravo_1_8.md) (12,40 s), [Passarão 1.8](passarao_1_8.md) (12,27 s), [Seresteiro 2.0](seresteiro_2_0.md) (12,21 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

@@ -11,7 +11,7 @@ O cabeçote é por onde o motor respira. Este setor decide quanto ar entra e em 
 
 ## O que comprar primeiro
 
-O **comando** é a melhor compra de motor para um carro aspirado barato. No Chevettão original, o comando 272° custa R$ 1.800 e tira 0,21 s dos 201 m. O cabeçote de dutos polidos vem logo depois: R$ 2.200 e 0,15 s.
+O **comando** é a melhor compra de motor para um carro aspirado barato. No Chevettão original, o comando 272° custa R$ 1.800 e tira 0,22 s dos 201 m. O cabeçote de dutos polidos vem logo depois: R$ 2.200 e 0,15 s.
 
 Comando mais bravo joga a potência para cima e enfraquece embaixo. Para usar esse giro, o motor precisa de **molas**. Sem elas, a válvula flutua: não fecha a tempo e bate no pistão.
 

@@ -34,7 +34,7 @@ resumo: 1980, tração dianteira, 71 cv, R$ 10.500. 201 m em 12,83 s.
 
 **Alazão 1.6** é um carro de 1980, da turma dos anos 80 e 90, com motor Cléon 1.6 corpo duplo e tração dianteira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 10.500. Você começa com R$ 14.000: comprando este, sobram R$ 3.500 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,83 s** a 92 km/h e os 402 m em **19,76 s** a 113 km/h. É o 56º mais rápido dos 61 carros originais e o 23º entre os 28 do seu nível. São 13,4 kg para cada cavalo.
+Original, ele faz os 201 m em **12,83 s** a 92 km/h e os 402 m em **19,76 s** a 113 km/h. É o 55º mais rápido dos 61 carros originais e o 22º entre os 28 do seu nível. São 13,4 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 

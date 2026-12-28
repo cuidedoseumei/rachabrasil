@@ -20,7 +20,7 @@ O jogo tem quatro combustíveis. Trocar não custa nada na oficina: você paga p
 
 ## A pegadinha do volume
 
-O álcool pede 40% mais vazão de bicos e bomba, e o motor turbo já gasta 20% mais combustível por cavalo que o aspirado. Se o sistema é o original, a mistura fica pobre. No Chevettão com a turbina .42, pôr álcool sem mexer em nada **derrubou** a potência de 70 para 52 cv e levou o risco de quebra de 2,3% para 7,3% por puxada. Com bicos de 42 lb e bomba maior, o mesmo carro foi a 86 cv, sem risco.
+O álcool pede 40% mais vazão de bicos e bomba, e o motor turbo já gasta 20% mais combustível por cavalo que o aspirado. Se o sistema é o original, a mistura fica pobre. No Chevettão com a turbina .42, pôr álcool sem mexer em nada **derrubou** a potência de 68 para 51 cv e levou o risco de quebra de 2,5% para 9,9% por puxada. Com bicos de 42 lb e bomba maior, o mesmo carro foi a 83 cv, sem risco.
 
 A ordem certa: **bicos e bomba, depois álcool, depois o acerto.** Em carro carburado, antes de tudo vem a [conversão para injeção](../oficina/carburador.md).
 
@@ -34,8 +34,8 @@ Golzera Quadrado turbo forte, com o acerto refeito para cada um:
 
 | Combustível | Pressão | Potência | 201 m | 402 m | Risco |
 |---|---|---|---|---|---|
-| Gasolina Premium | 1,70 bar | 291 cv | 8,24 s | 12,52 s | zero |
-| Álcool | 1,70 bar | 336 cv | 8,05 s | 12,15 s | zero |
-| Metanol | 1,70 bar | 365 cv | 7,97 s | 11,97 s | 0,3% |
+| Gasolina Premium | 1,70 bar | 295 cv | 8,25 s | 12,55 s | zero |
+| Álcool | 1,70 bar | 341 cv | 8,05 s | 12,15 s | zero |
+| Metanol | 1,70 bar | 380 cv | 7,96 s | 11,94 s | 0,3% |
 
-Da gasolina para o álcool são 45 cv de graça. Do álcool para o metanol vêm mais 29 cv e 0,08 s, com um pouco de risco, quase o dobro do desgaste e R$ 65 a mais por puxada. Só compensa quando o álcool já não chega.
+Da gasolina para o álcool são 45 cv de graça. Do álcool para o metanol vêm mais 39 cv e 0,09 s, com um pouco de risco, quase o dobro do desgaste e R$ 65 a mais por puxada. Só compensa quando o álcool já não chega.

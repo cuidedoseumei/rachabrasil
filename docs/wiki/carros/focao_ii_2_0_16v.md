@@ -69,6 +69,6 @@ Só a preparação **Mexido** já tira 0,67 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Virtuoso Turbo](virtuoso_turbo.md) (11,41 s), [Botinha Turbo](botinha_turbo.md) (11,32 s), [Astralzinho 16V](astralzinho_16v.md) (11,49 s).
+Com a mesma tração e tempo próximo: [Botinha Turbo](botinha_turbo.md) (11,32 s), [Astralzinho 16V](astralzinho_16v.md) (11,49 s), [Astralzão 16V](astralzao_16v.md) (11,50 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

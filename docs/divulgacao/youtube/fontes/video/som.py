@@ -58,7 +58,7 @@ def trailer():
     for i in range(3): m.poe(efeito('sfx_TreeAmber'), P - 1.5 + .5 * i, .9, .2)
     m.poe(efeito('sfx_TreeGreen'), P, .95, .2); m.poe(efeito('sfx_Launch'), P + .02, .8)
     # puxada: o giro vem do simulador, com o salto e a câmera lenta da cena
-    UC = 2.52 + (7.39 - 7.14) / .42; t = np.arange(int(4 * M * SR)) / SR; u = t - 1.5 * M; r = 4.62 + u; sim = np.where(u < 0, t, np.where(u < 2.52, r, np.where(u < UC, 7.14 + (u - 2.52) * .42, 7.39 + (u - UC) * .06)))
+    CH = 7.36; UC = 2.52 + .25 / .42; t = np.arange(int(4 * M * SR)) / SR; u = t - 1.5 * M; r = CH - 2.77 + u; sim = np.where(u < 0, t, np.where(u < 2.52, r, np.where(u < UC, CH - .25 + (u - 2.52) * .42, CH + (u - UC) * .06)))
     for nome, pasta, corte, g, pan in (('opalao', 'opalao_4100', 6400, 1., -.2), ('mavericao', 'mavericao_v8', 6800, .6, .4)):
         q = c[nome]; T = [l[0] for l in q['t']]; rp = np.interp(sim, T, [l[3] for l in q['t']]); mar = [l[4] for l in q['t']]; pe = np.ones(len(t)); trocas = [T[i] for i in range(1, len(T)) if mar[i] != mar[i - 1]]
         for k in trocas:

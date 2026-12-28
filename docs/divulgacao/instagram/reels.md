@@ -29,9 +29,9 @@ Arquivo: `pecas/reels/r2.mp4`
 | 3 a 4,2 s | Giro subindo. | Já escolheu? |
 | 4,2 a 8,8 s | Largada: o Fusqueta abre na saída. | Valendo! / 201 metros, carros originais |
 | 8,8 a 11,6 s | Câmera no líder. | Motor atrás, peso no pneu que empurra |
-| 11,6 a 14,6 s | Câmera em quem ficou. | O Chevettão, 17 m atrás |
+| 11,6 a 14,6 s | Câmera em quem ficou. | O Chevettão, 16 m atrás |
 | 14,6 a 16,4 s | De volta ao líder. | Falta pouco! |
-| 16,4 a 21 s | Câmera parada na linha: passam os dois. | Deu Fusqueta, 13,13 s x 14,08 s |
+| 16,4 a 21 s | Câmera parada na linha: passam os dois. | Deu Fusqueta, 13,68 s x 14,48 s |
 | 21 a 24 s | Logo. | No jogo é racha. Na rua, não. |
 
 **Som:** Os motores tocam no giro exato que o simulador gravou, com as trocas de marcha no lugar certo. Música da Reta 011 ao fundo.
@@ -45,7 +45,7 @@ Arquivo: `pecas/reels/r3.mp4`
 | Tempo | Imagem | Texto na tela |
 |---|---|---|
 | 0 a 2 s | Pista vazia no aeroporto. | Quantos você reconhece? |
-| 2 a 16 s | Oito carros passam como silhueta e se revelam: Fusqueta, Uninho, Opalão, Golzera, Chevettão, Monzão, Brasilinha, Omegão. | ? e depois o nome |
+| 2 a 16 s | Oito carros passam como silhueta e se revelam: Fusqueta, Botinha, Opalão, Golzera, Chevettão, Monjão, Brasileirinha, Magnata. | ? e depois o nome |
 | 16 a 18,5 s | Pista vazia. | Acertou quantos? Conte nos comentários |
 | 18,5 a 21 s | Logo. | Em breve, grátis no Android |
 

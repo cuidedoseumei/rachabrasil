@@ -24,15 +24,15 @@ Tempos no Tchê Park, com o carro original e com a preparação Mexido (comando,
 | [Monjão Luxo](../carros/monjao_luxo.md) | R$ 12.500 | R$ 1.500 | Dianteira | 116 cv | 12,08 s | 10,74 s |
 | [Vaga-Lume 16V](../carros/vaga_lume_16v.md) | R$ 13.000 | R$ 1.000 | Dianteira | 106 cv | 12,13 s | 10,64 s |
 | [Cortezão 1.6](../carros/cortezao_1_6.md) | R$ 12.000 | R$ 2.000 | Dianteira | 83 cv | 12,14 s | 11,41 s |
-| [Excelência V8](../carros/excelencia_v8.md) | R$ 14.000 | R$ 0 | Traseira | 154 cv | 12,15 s | 11,92 s |
 | [Jaguatirica 1600](../carros/jaguatirica_1600.md) | R$ 12.500 | R$ 1.500 | Traseira | 60 cv | 12,20 s | 11,90 s |
 | [Seresteiro 2.0](../carros/seresteiro_2_0.md) | R$ 12.000 | R$ 2.000 | Dianteira | 116 cv | 12,21 s | 10,68 s |
+| [Passarão 1.8](../carros/passarao_1_8.md) | R$ 12.500 | R$ 1.500 | Dianteira | 92 cv | 12,27 s | 10,98 s |
 
 <!-- /gerado -->
 
 ## Tração dianteira ou traseira?
 
-- **Dianteira:** patina muito com pneu de rua. Em troca, responde demais ao primeiro pneu bom. O Golzera Quadrado, por exemplo, ganha 0,85 s só com o Esportivo de Rua, de R$ 1.800, e 1,17 s com o Semi-Slick, de R$ 3.800.
+- **Dianteira:** patina muito com pneu de rua. Em troca, responde demais ao primeiro pneu bom. O Golzera Quadrado, por exemplo, ganha 0,74 s só com o Esportivo de Rua, de R$ 1.800, e 1,14 s com o Semi-Slick, de R$ 3.800.
 - **Traseira:** quando o carro arranca, o peso vai para trás, em cima da roda que puxa. Aceita mais potência no futuro. Os mais baratos, como Fusqueta e Chevettão, têm pouco motor no começo.
 
 Na carreira, o adversário sempre tem a mesma tração que você. Então não existe escolha errada, só estilos diferentes. A exceção é a tração integral: ela não tem categoria nas pistas oficiais e corre pela regra livre.
@@ -43,7 +43,7 @@ Na carreira, o adversário sempre tem a mesma tração que você. Então não ex
 |---|---|---|
 | Economizar | [Fusqueta 1600](../carros/fusqueta_1600.md) | Custa R$ 6.500 e sobram R$ 7.500 para peças |
 | Equilíbrio | [Botinha 1.5](../carros/botinha_1_5.md) | R$ 12.000, 85 cv, e ganha mais de 1 s com um Semi-Slick |
-| Motor grande | [Excelência V8](../carros/excelencia_v8.md) | R$ 14.000 com 154 cv, mas não sobra nada |
+| Motor grande | [Excelência V8](../carros/excelencia_v8.md) | R$ 14.000 com 142 cv, mas não sobra nada |
 
 > **Dica:** deixe pelo menos R$ 2.500 de folga. Paga o Esportivo de Rua (R$ 1.800), que é a peça que mais muda o carro em pista sem tratamento, e ainda sobra para inscrição e combustível.
 

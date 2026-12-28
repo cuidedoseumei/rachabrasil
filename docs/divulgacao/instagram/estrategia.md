@@ -104,11 +104,9 @@ contas e o que fazer com cada uma estão em `calendario.md`.
   degraus da carreira) ficou para trás em relação ao código. Hoje a carreira tem 6 níveis de 8 etapas.
 - **Racha é só no jogo.** O nome do jogo pode ser lido como incentivo a corrida de rua. Toda legenda de
   X1 e de pista de rua fecha com "No jogo é racha. Na vida real, só em pista fechada".
-- **Nomes de carros.** Usar só os que não contêm nome de modelo real: Fusqueta, Chevettão, Opalão,
-  Golzera, Uninho, Brasilinha, Monzão, Omegão, Mavericão, Corsinha, Santanão, Veronão, Vectrão, Calibrão.
-  Ficam de fora Dodjão Charger, Voyageira, Kadettão, Passatão, Corcelão, Escortão, Paliozinho, Golfão,
-  Landauzão, Civiczão e os importados de luxo.
-- **Siglas de versão** (GSi, GTI, XR3, AP) também ficam fora das peças.
-- **Pistas.** O catálogo tem cinco pistas com nome de autódromo real. As peças citam só as duas
-  fictícias, Reta 011 e Aeroporto Abandonado; as outras aparecem sem nome.
+- **Nomes de carros.** Escrever sempre o nome atual do jogo (`nome` em `docs/divulgacao/midia/carros/carros.json`), nunca o
+  identificador do arquivo. Desde 23/12/2026 todos são fictícios. Usar os 55 marcados como `livre`; os 6 marcados como
+  `evitar` lembram esportivo ou marca de luxo estrangeira pelo desenho.
+- **Pistas.** Também têm nome fictício e podem ser citadas: Tchê Park, Gralha Azul, Garoa, Canavial, Pé-Vermelho, Reta 011 e
+  Aeroporto Abandonado.
 - **Telas do jogo.** Menus, painel e corrida só com captura real, quando houver build.

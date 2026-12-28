@@ -19,25 +19,25 @@ Duração 0:22 · Depende de gravação: não · Vídeo relacionado: 5
 | 0:00 a 0:04 | Fusqueta no fundo dourado, "201 m: chuta?" | Fusqueta original, duzentos e um metros. Chuta um tempo. | ARTE |
 | 0:04 a 0:08 | Contador girando | Menos de dez? Quinze? | ARTE |
 | 0:08 a 0:18 | Fusqueta anda por baixo do cronômetro, em tempo acelerado | São cinquenta e quatro cavalos, com o motor lá atrás. Ele larga bem e depois pede calma. | ARTE animada |
-| 0:18 a 0:22 | "12,45 s" enorme | Doze segundos e quarenta e cinco. Quem acertou? | ARTE |
+| 0:18 a 0:22 | "12,88 s" enorme | Doze segundos e oitenta e oito. Quem acertou? | ARTE |
 
 - **Título:** Quanto tempo o Fusqueta leva nos 201 m? #shorts
 - **Descrição:** 54 cv, motor lá atrás e 201 metros pela frente. O tempo é do simulador do jogo.
 - **Tags:** fusqueta, 201 metros, racha brasil, arrancada, jogo de arrancada, pixel art
 
-## Short 2 · Slick no Fusqueta: 0,36 s mais lento
+## Short 2 · Slick no Fusqueta: 0,39 s mais lento
 
 Duração 0:26 · Depende de gravação: não · Vídeo relacionado: 5
 
 | Tempo | Cena | Narração | Material |
 |---|---|---|---|
 | 0:00 a 0:05 | Roda de rua vira roda slick no Fusqueta | Pus pneu de corrida no Fusqueta e ele ficou mais lento. | ARTE |
-| 0:05 a 0:12 | 12,45 s e 12,81 s, um sobre o outro | De doze e quarenta e cinco para doze e oitenta e um. | ARTE |
+| 0:05 a 0:12 | 12,88 s e 13,27 s, um sobre o outro | De doze e oitenta e oito para treze e vinte e sete. | ARTE |
 | 0:12 a 0:21 | Seta no peso da traseira, depois no pneu | Ele não tem força para patinar. O slick só arrasta mais, e aí você pagou para andar menos. | ARTE |
 | 0:21 a 0:26 | "Patina? Pneu. Não patina? Motor." | Patina, troca o pneu. Não patina, mexe no motor. | ARTE |
 
 - **Título:** Pus slick no Fusqueta e ficou mais lento #shorts
-- **Descrição:** 0,36 s pior nos 201 m. Pneu de corrida só ajuda quem patina. Números do simulador do jogo.
+- **Descrição:** 0,39 s pior nos 201 m. Pneu de corrida só ajuda quem patina. Números do simulador do jogo.
 - **Tags:** pneu slick, fusqueta, racha brasil, preparação, arrancada, dicas
 
 ## Short 3 · 4, 6 ou 8 cilindros: adivinhe pelo ronco
@@ -49,12 +49,12 @@ Duração 0:30 · Depende de gravação: não · Vídeo relacionado: 6
 | 0:00 a 0:03 | Tela escura, "4, 6 ou 8?" | Quatro, seis ou oito cilindros? Só pelo ronco. | ARTE |
 | 0:03 a 0:11 | Forma de onda ciano, silhueta 1. No fim aparece o Opalão | | ARTE e som do jogo |
 | 0:11 a 0:19 | Forma de onda, silhueta 2. No fim aparece o Fusqueta | | ARTE e som do jogo |
-| 0:19 a 0:27 | Forma de onda, silhueta 3. No fim aparece o Mavericão | | ARTE e som do jogo |
+| 0:19 a 0:27 | Forma de onda, silhueta 3. No fim aparece o Malvadão | | ARTE e som do jogo |
 | 0:27 a 0:30 | Os três juntos: 6, 4 e 8 | Acertou os três? Comenta aí. | ARTE |
 
 - **Título:** 4, 6 ou 8 cilindros? Adivinhe pelo ronco #shorts
 - **Descrição:** Três roncos do jogo, três motores. Ponha o fone. Respostas no fim do vídeo.
-- **Tags:** ronco de motor, seis cilindros, v8, opalão, mavericão, fusqueta, racha brasil
+- **Tags:** ronco de motor, seis cilindros, v8, opalão, malvadão, fusqueta, racha brasil
 
 ## Short 4 · Um carro em 20 segundos, do risco ao pixel
 
@@ -79,8 +79,8 @@ Duração 0:25 · Depende de gravação: **sim** · Vídeo relacionado: 4
 | Tempo | Cena | Narração | Material |
 |---|---|---|---|
 | 0:00 a 0:05 | Largada antes do verde, aviso "QUEIMOU A LARGADA!" | Saiu antes do verde. E agora? | GRAVAÇÃO |
-| 0:05 a 0:12 | Tela de resultado na pista oficial | Na pista oficial, acabou: desclassificação. Não importa quem chegou primeiro. | GRAVAÇÃO |
-| 0:12 a 0:19 | Acordo na Reta 011, no jogo | Na Reta 011 vale o que vocês combinaram antes. Leia o acordo. | GRAVAÇÃO |
+| 0:05 a 0:12 | Tela de resultado com a derrota | Acabou: desclassificação. Não importa quem chegou primeiro. | GRAVAÇÃO |
+| 0:12 a 0:19 | Lanterna acendendo na Reta 011 | Na rua do jogo também. E lá é lanterna, que acende de surpresa. | GRAVAÇÃO |
 | 0:19 a 0:25 | Pinheirinho com o verde aceso | Três amarelas, meio segundo cada. Espere o verde. | ARTE |
 
 - **Título:** Queimou a largada: e agora? #shorts
@@ -94,15 +94,15 @@ Duração 0:20 · Depende de gravação: não · Vídeo relacionado: 2
 | Tempo | Cena | Narração | Material |
 |---|---|---|---|
 | 0:00 a 0:03 | Posto à noite, "R$ 14.000 na mão" | Catorze mil reais na mão. Qual você leva? | ARTE |
-| 0:03 a 0:06 | Cartão 1: Fusqueta, R$ 6.500, 12,45 s | Fusqueta. | ARTE |
-| 0:06 a 0:09 | Cartão 2: Chevettão, R$ 8.000, 12,82 s | Chevettão. | ARTE |
-| 0:09 a 0:12 | Cartão 3: Uninho Bota, R$ 12.000, 12,04 s | Uninho. | ARTE |
-| 0:12 a 0:15 | Cartão 4: Monzão S/R, R$ 14.000, 11,52 s | Ou o Monzão, e fica zerado? | ARTE |
+| 0:03 a 0:06 | Cartão 1: Fusqueta, R$ 6.500, 12,88 s | Fusqueta. | ARTE |
+| 0:06 a 0:09 | Cartão 2: Chevettão, R$ 8.000, 13,27 s | Chevettão. | ARTE |
+| 0:09 a 0:12 | Cartão 3: Botinha 1.5, R$ 12.000, 12,49 s | Botinha. | ARTE |
+| 0:12 a 0:15 | Cartão 4: Monjão 2.0, R$ 14.000, 11,93 s | Ou o Monjão, e fica zerado? | ARTE |
 | 0:15 a 0:20 | Os quatro na tela, numerados | Comenta o número. E lembra: sobrou dinheiro, sobra peça. | ARTE |
 
 - **Título:** R$ 14.000 na mão: qual você leva do posto? #shorts
 - **Descrição:** É com esse dinheiro que a carreira começa. Preços e tempos do jogo.
-- **Tags:** fusqueta, chevettão, uninho, monzão, racha brasil, primeiro carro, jogo de carro
+- **Tags:** fusqueta, chevettão, botinha, monjão, racha brasil, primeiro carro, jogo de carro
 
 ## Short 7 · Pressão demais com miolo original
 
@@ -111,13 +111,13 @@ Duração 0:29 · Depende de gravação: **sim**, na quebra · Vídeo relacionad
 | Tempo | Cena | Narração | Material |
 |---|---|---|---|
 | 0:00 a 0:04 | Golzera, manômetro subindo | Golzera turbo, miolo original. Quanta pressão aguenta? | ARTE |
-| 0:04 a 0:09 | "1,0 bar: 188 cv, risco 0%" | Um bar: cento e oitenta e oito cavalos, sem drama. | ARTE |
-| 0:09 a 0:17 | "1,5 bar: 231 cv, risco 7,9%" | Um e meio: duzentos e trinta e um. Só que o risco de quebra vai a quase oito por cento por puxada. | ARTE |
+| 0:04 a 0:09 | "1,0 bar: 169 cv, risco 0%" | Um bar: cento e sessenta e nove cavalos, sem drama. | ARTE |
+| 0:09 a 0:17 | "1,5 bar: 204 cv, risco 5,6%" | Um e meio: duzentos e quatro. Só que o risco de quebra passa de cinco por cento por puxada. | ARTE |
 | 0:17 a 0:22 | Motor quebra na pista | | GRAVAÇÃO |
 | 0:22 a 0:29 | "Miolo forjado: 1,5 bar, risco 0%" | Com pistão e biela forjados, mesma pressão, risco zero. Primeiro o miolo, depois a pressão. | ARTE |
 
 - **Título:** Pressão demais com miolo original dá nisso #shorts
-- **Descrição:** 1,5 bar com miolo original: 7,9% de risco por puxada no jogo. Com forjado: 0%. Números do simulador, não do carro real.
+- **Descrição:** 1,5 bar com miolo original: 5,6% de risco por puxada no jogo. Com forjado: 0%. Números do simulador, não do carro real.
 - **Tags:** turbo, golzera, pistão forjado, pressão de turbo, preparação, racha brasil
 
 ## Short 8 · Quem encara o Apocalipse?

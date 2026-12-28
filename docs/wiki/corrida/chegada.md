@@ -16,7 +16,15 @@ O [paraquedas](../oficina/chassi.md) abre sozinho 0,35 s depois da linha e leva 
 - quando o carro passa de **240 km/h** na chegada;
 - quando só o freio não consegue parar dentro de 85% da área de escape da pista.
 
-Sem ele, a puxada é **invalidada**, mesmo que você chegue na frente. A oficina avisa antes, e a tela pisca um aviso na corrida.
+O que acontece sem ele depende de onde você corre:
+
+| Onde | Passou sem o paraquedas obrigatório |
+|---|---|
+| Pistas oficiais | Puxada **invalidada**, mesmo chegando na frente |
+| Racha nas pistas No Prep | A puxada vale |
+| [Meia Milha](../carreira/eventos-especiais.md) | A passada fica sem marca |
+
+A oficina avisa antes, e a tela pisca um aviso na corrida.
 
 ## Área de freio de cada pista
 
@@ -32,6 +40,6 @@ Sem ele, a puxada é **invalidada**, mesmo que você chegue na frente. A oficina
 
 ## Se não parar a tempo
 
-Chegar ao fim da área de escape a mais de 30 km/h, mais ou menos, machuca o carro: a suspensão perde 25% e os pneus 15% da durabilidade.
+Chegar ao fim da área de escape a mais de 30 km/h, mais ou menos, machuca o carro: a suspensão perde 25% e os pneus 15% da durabilidade. Nas pistas oficiais, isso também invalida a puxada. Na Meia Milha, a passada fica sem marca.
 
 O paraquedas custa R$ 3.500 e pesa 7 kg. Só compre quando o carro pedir.

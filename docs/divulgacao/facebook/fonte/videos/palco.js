@@ -6,9 +6,9 @@ const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),pr=(t,a,b)=>cl((t-a)/(b-a)),mix=
 const out3=k=>1-(1-k)**3,in2=k=>k*k,io=k=>k<.5?2*k*k:1-(2-2*k)**2/2,back=k=>1+2.7*(k-1)**3+1.7*(k-1)**2;
 const CARROS={
  fusqueta_1600:{n:1,nome:'Fusqueta 1600',sub:'1974 · motor a ar · 1.6 · 54 cv',ceu:['#38c7ff','#bfeaff']},
- chevettao_tubarao:{n:2,nome:'Chevettão Tubarão',sub:'1974 · tração traseira · 1.4 · 62 cv',ceu:['#2a4fa0','#7fa4ea']},
- opalao_4100:{n:3,nome:'Opalão 4100',sub:'1975 · 6 cilindros em linha · 4.1 · 135 cv',ceu:['#38c7ff','#bfeaff']},
- mavericao_v8:{n:5,nome:'Mavericão V8',sub:'1974 · 8 cilindros em V · 5.0 · 142 cv',ceu:['#0d1a3c','#2f4f96']}};
+ chevettao_tubarao:{n:2,nome:'Chevettão Tubarão',sub:'1974 · tração traseira · 1.4 · 60 cv',ceu:['#2a4fa0','#7fa4ea']},
+ opalao_4100:{n:3,nome:'Opalão 4.1',sub:'1976 · 6 cilindros em linha · 4.1 · 153 cv',ceu:['#38c7ff','#bfeaff']},
+ mavericao_v8:{n:5,nome:'Malvadão V8',sub:'1974 · 8 cilindros em V · 5.0 · 142 cv',ceu:['#0d1a3c','#2f4f96']}};
 let PECAS;
 async function pronto(){await Promise.all([document.fonts.load('italic 900 50px BC'),document.fonts.load('600 50px BS')]);PECAS=Object.fromEntries((await (await fetch('/carros/cars.json')).json()).map(c=>[c.id,c]))}
 // carro em pé sobre (x,y), escala s, ang = metros andados, tremor em px do desenho, empina em rad

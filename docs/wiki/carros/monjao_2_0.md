@@ -34,7 +34,7 @@ resumo: 1987, tração dianteira, 110 cv, R$ 14.000. 201 m em 11,93 s.
 
 **Monjão 2.0** é um carro de 1987, da turma dos anos 80 e 90, com motor Família Dois 2.0 corpo duplo e tração dianteira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 14.000. Você começa com R$ 14.000: comprando este, não sobra nada para peças.
 
-Original, ele faz os 201 m em **11,93 s** a 105 km/h e os 402 m em **18,04 s** a 130 km/h. É o 33º mais rápido dos 61 carros originais e o 4º entre os 28 do seu nível. São 9,6 kg para cada cavalo.
+Original, ele faz os 201 m em **11,93 s** a 105 km/h e os 402 m em **18,04 s** a 130 km/h. É o 32º mais rápido dos 61 carros originais e o 4º entre os 28 do seu nível. São 9,6 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 
@@ -71,6 +71,6 @@ Só a preparação **Mexido** já tira 1,22 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Golzera 1.8 Flex](golzera_1_8_flex.md) (11,96 s), [Calango 2.0](calango_2_0.md) (11,89 s), [Tico-Tico 1.5](tico_tico_1_5.md) (11,86 s).
+Com a mesma tração e tempo próximo: [Calango 2.0](calango_2_0.md) (11,96 s), [Golzera 1.8 Flex](golzera_1_8_flex.md) (11,96 s), [Curupira 16V](curupira_16v.md) (11,79 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

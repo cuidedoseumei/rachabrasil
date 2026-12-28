@@ -28,13 +28,13 @@ Arquivo: `pecas/feed/01-abertura.png`
 
 **Com captura real:** Opcional: carrossel com 3 capturas da corrida depois deste cartaz.
 
-### Carro da semana: Opalão 4100
+### Carro da semana: Opalão 4.1
 
 Arquivo: `pecas/feed/02-carro-opalao.png`
 
 > Seis cilindros em linha não pedem licença.
 >
-> Opalão 4100, 1975: 135 cv, 28,5 kgfm e 1.180 kg. No Racha Brasil, jogo de arrancada, ele custa R$ 38.000, então não é o primeiro carro de ninguém. É o que você junta dinheiro para comprar.
+> Opalão 4.1, 1976: 153 cv, 28,8 kgfm e 1.180 kg. No Racha Brasil, jogo de arrancada, ele custa R$ 38.000, então não é o primeiro carro de ninguém. É o que você junta dinheiro para comprar.
 >
 > Mande para quem, na sua família, já teve um carro antigo desses.
 >
@@ -42,7 +42,7 @@ Arquivo: `pecas/feed/02-carro-opalao.png`
 
 **Reserva:** #carroantigo #carrosclassicos #carrosnacionais #arrancada #pixelart
 
-**Texto alternativo:** Opalão 4100 preto de 1975 em pixel art, visto de lado, sobre fundo amarelo. Ficha: 135 cv, 28,5 kgfm e 1.180 kg.
+**Texto alternativo:** Opalão 4.1 preto de 1976 em pixel art, visto de lado, sobre fundo amarelo. Ficha: 153 cv, 28,8 kgfm e 1.180 kg.
 
 ### X1: Fusqueta x Chevettão
 
@@ -50,8 +50,8 @@ Arquivo: `pecas/feed/03-x1-fusqueta-chevettao.png`
 
 > Dois carros antigos de 1974, 201 metros de arrancada e uma pergunta.
 >
-> Fusqueta: 54 cv, 780 kg, motor lá atrás.
-> Chevettão: 62 cv, 870 kg, motor na frente.
+> Fusqueta: 54 cv, 800 kg, motor lá atrás.
+> Chevettão: 60 cv, 870 kg, motor na frente.
 >
 > Quem passa primeiro? Comente antes de ver a resposta, que sai domingo nos stories, e mande para o amigo que vai discordar.
 >
@@ -87,7 +87,7 @@ Arquivo: `pecas/feed/05-carro-golzera.png`
 
 > O quadrado que todo mundo quis preparar.
 >
-> Golzera, 1989: 96 cv, 15,2 kgfm e só 900 kg. Original já anda bem. Vira carro turbo, vira outra conversa.
+> Golzera, 1989: 96 cv, 15,2 kgfm e só 928 kg. Original já anda bem. Vira carro turbo, vira outra conversa.
 >
 > Qual seria a primeira peça do seu? Mande para quem começou com "só uma turbininha".
 >
@@ -95,18 +95,18 @@ Arquivo: `pecas/feed/05-carro-golzera.png`
 
 **Reserva:** #turbo #preparacaoautomotiva #carrosnacionais #antigomobilismo #jogobrasileiro
 
-**Texto alternativo:** Golzera vermelho de 1989 em pixel art, visto de lado, sobre fundo amarelo. Ficha: 96 cv, 15,2 kgfm e 900 kg.
+**Texto alternativo:** Golzera vermelho de 1989 em pixel art, visto de lado, sobre fundo amarelo. Ficha: 96 cv, 15,2 kgfm e 928 kg.
 
-### X1: Monzão x Uninho
+### X1: Monjão x Botinha
 
-Arquivo: `pecas/feed/06-x1-monzao-uninho.png`
+Arquivo: `pecas/feed/06-x1-monjao-botinha.png`
 
 > Potência ou leveza: o que ganha uma arrancada de 201 metros?
 >
-> Monzão: 110 cv e 1.055 kg.
-> Uninho: 85 cv e 830 kg.
+> Monjão: 110 cv e 1.055 kg.
+> Botinha: 85 cv e 865 kg.
 >
-> São 25 cv de diferença contra 225 kg de diferença. Vote nos comentários e mande para quem votaria no outro. A resposta sai domingo nos stories.
+> São 25 cv de diferença contra 190 kg de diferença. Vote nos comentários e mande para quem votaria no outro. A resposta sai domingo nos stories.
 >
 > No jogo é racha. Na vida real, só em pista fechada.
 >
@@ -114,7 +114,7 @@ Arquivo: `pecas/feed/06-x1-monzao-uninho.png`
 
 **Reserva:** #arrancadabrasil #201metros #carrosantigos #jogodecorrida #jogobrasileiro
 
-**Texto alternativo:** X1 de arrancada entre dois carros nacionais em pixel art: Monzão prata em cima e Uninho preto embaixo.
+**Texto alternativo:** X1 de arrancada entre dois carros nacionais em pixel art: Monjão prata em cima e Botinha preta embaixo.
 
 ### Bastidores: pixel por pixel
 
@@ -132,13 +132,13 @@ Arquivo: `pecas/feed/07-bastidores-pixel.png`
 
 **Texto alternativo:** Fusqueta creme em pixel art, tão perto que dá para ver cada pixel. Texto: cada metro do carro vira 96 pixels.
 
-### Carro da semana: Brasilinha
+### Carro da semana: Brasileirinha
 
-Arquivo: `pecas/feed/08-carro-brasilinha.png`
+Arquivo: `pecas/feed/08-carro-brasileirinha.png`
 
 > Cabia a família, a feira e o cachorro.
 >
-> Brasilinha, 1978: 60 cv, 11,7 kgfm e 890 kg, com o motor a ar atrás ajudando a tracionar. No jogo custa R$ 7.500 e cabe no bolso de quem está começando a carreira.
+> Brasileirinha, 1978: 60 cv, 11,7 kgfm e 890 kg, com o motor a ar atrás ajudando a tracionar. No jogo custa R$ 7.500 e cabe no bolso de quem está começando a carreira.
 >
 > Conte uma viagem que você fez num carro antigo desses e mande para quem estava no banco de trás.
 >
@@ -146,15 +146,15 @@ Arquivo: `pecas/feed/08-carro-brasilinha.png`
 
 **Reserva:** #refrigeradoaar #carroantigo #carrosnacionais #carrosclassicos #jogobrasileiro
 
-**Texto alternativo:** Brasilinha amarela de 1978 em pixel art, vista de lado, sobre fundo escuro e azul. Ficha: 60 cv, 11,7 kgfm e 890 kg.
+**Texto alternativo:** Brasileirinha amarela de 1978 em pixel art, vista de lado, sobre fundo escuro e azul. Ficha: 60 cv, 11,7 kgfm e 890 kg.
 
 ### Dica: queimou a largada?
 
 Arquivo: `pecas/feed/09-dica-largada.png`
 
-> Queimar a largada nem sempre acaba com a arrancada.
+> Queimar a largada acaba com a arrancada antes de ela começar.
 >
-> Pista oficial tem pinheirinho e regra: saiu antes do verde, está fora. Na Reta 011 vale o combinado, e a puxada segue.
+> Saiu antes do verde, está fora, em qualquer pista. Na Reta 011 também: lá a largada é na lanterna, que acende de surpresa.
 >
 > Você espera o verde ou arrisca? Mande para o amigo que sempre queima.
 >
@@ -164,18 +164,18 @@ Arquivo: `pecas/feed/09-dica-largada.png`
 
 **Reserva:** #largada #402metros #jogodecorrida #jogosandroid #jogobrasileiro
 
-**Texto alternativo:** Carro prata em pixel art ao lado do pinheirinho de largada com a luz vermelha acesa. Texto: queimou? Depende.
+**Texto alternativo:** Carro prata em pixel art ao lado do pinheirinho de largada com a luz vermelha acesa. Texto: queimou? Perdeu.
 
 **Com captura real:** Trocar o fundo pela captura da largada, com o pinheirinho em vermelho.
 
-### X1: Opalão x Mavericão
+### X1: Opalão x Malvadão
 
-Arquivo: `pecas/feed/10-x1-opalao-mavericao.png`
+Arquivo: `pecas/feed/10-x1-opalao-malvadao.png`
 
 > Seis cilindros ou V8? Essa divide família.
 >
-> Opalão: seis em linha, 135 cv, 1.180 kg.
-> Mavericão: V8, 142 cv, 1.390 kg.
+> Opalão: seis em linha, 153 cv, 1.180 kg.
+> Malvadão: V8, 142 cv, 1.390 kg.
 >
 > Escolha o seu e mande para quem está do outro lado. Resposta no domingo, nos stories.
 >
@@ -185,15 +185,15 @@ Arquivo: `pecas/feed/10-x1-opalao-mavericao.png`
 
 **Reserva:** #v8 #carrosclassicos #anos70 #arrancadabrasil #jogobrasileiro
 
-**Texto alternativo:** X1 de arrancada entre dois carros antigos em pixel art: Opalão preto em cima e Mavericão amarelo embaixo.
+**Texto alternativo:** X1 de arrancada entre dois carros antigos em pixel art: Opalão preto em cima e Malvadão amarelo embaixo.
 
-### Carro da semana: Omegão
+### Carro da semana: Magnata
 
-Arquivo: `pecas/feed/11-carro-omegao.png`
+Arquivo: `pecas/feed/11-carro-magnata.png`
 
 > Terno por fora, arrancada por dentro.
 >
-> Omegão, 1995: 168 cv, 29,1 kgfm e tração traseira. O seis cilindros do Opalão ganhou injeção e foi morar num sedã de luxo dos anos 90.
+> Magnata, 1995: 168 cv, 29,1 kgfm e tração traseira. O seis cilindros do Opalão ganhou injeção e foi morar num sedã de luxo dos anos 90.
 >
 > Mande para quem já andou no banco de trás de um.
 >
@@ -201,7 +201,7 @@ Arquivo: `pecas/feed/11-carro-omegao.png`
 
 **Reserva:** #carroantigo #carrosantigos #arrancadabrasil #pixelart #jogobrasileiro
 
-**Texto alternativo:** Omegão azul-escuro de 1995 em pixel art, visto de lado, sobre fundo amarelo. Ficha: 168 cv, 29,1 kgfm e 1.449 kg.
+**Texto alternativo:** Magnata azul-escuro de 1995 em pixel art, visto de lado, sobre fundo amarelo. Ficha: 168 cv, 29,1 kgfm e 1.449 kg.
 
 ### Qual você leva com R$ 14.000?
 
@@ -209,10 +209,10 @@ Arquivo: `pecas/feed/12-qual-voce-leva.png`
 
 > Qual carro antigo você leva com R$ 14.000 e uma garagem vazia?
 >
-> Brasilinha por 7.500 e sobra para peça.
+> Brasileirinha por 7.500 e sobra para peça.
 > Chevettão por 8.000, a escola da tração traseira.
-> Uninho por 12.000, leve e valente.
-> Monzão por 14.000, o mais forte, e zerou o caixa.
+> Botinha por 12.000, leve e valente.
+> Monjão por 14.000, o mais forte, e zerou o caixa.
 >
 > É assim que a carreira do jogo começa. Comente o seu e mande para um amigo escolher o dele.
 >
@@ -220,7 +220,7 @@ Arquivo: `pecas/feed/12-qual-voce-leva.png`
 
 **Reserva:** #jogodecorrida #jogosmobile #jogosdecelular #carroantigo #arrancada
 
-**Texto alternativo:** Quatro carros antigos em pixel art com preço no jogo: Brasilinha 7.500, Chevettão 8.000, Uninho 12.000 e Monzão 14.000.
+**Texto alternativo:** Quatro carros antigos em pixel art com preço no jogo: Brasileirinha 7.500, Chevettão 8.000, Botinha 12.000 e Monjão 14.000.
 
 **Com captura real:** Refazer com a captura da concessionária do jogo.
 
@@ -273,11 +273,11 @@ Arquivo: `pecas/carrosseis/c2-5-erros-de-preparacao/1.png a 7.png`
 **Texto alternativo:** 
 
 1. Chevettão laranja em pixel art. Texto: 5 erros de preparação.
-2. Erro 1, turbina grande em motor pequeno: 125 cv viram 97 cv.
-3. Erro 2, muita pressão no miolo original: 57% de chance de quebra por puxada.
-4. Erro 3, potência demais no pneu de rua: 1,25 segundo a mais nos 201 metros.
-5. Erro 4, ponto adiantado na gasolina: 28% de chance de quebra.
-6. Erro 5, metanol na injeção original: 84 cv viram 65 cv.
+2. Erro 1, turbina grande em motor pequeno: 107 cv viram 86 cv.
+3. Erro 2, muita pressão no miolo original: 56% de chance de quebra por puxada.
+4. Erro 3, potência demais no pneu de rua: 1,02 segundo a mais nos 201 metros.
+5. Erro 4, ponto adiantado na gasolina: 27% de chance de quebra.
+6. Erro 5, metanol na injeção original: 84 cv viram 60 cv.
 7. Texto: qual desses você já fez? Logo do Racha Brasil.
 
 **Com captura real:** Opcional: último quadro com a captura do aviso da oficina.
@@ -302,8 +302,8 @@ Arquivo: `pecas/carrosseis/c3-da-rua-a-lenda/1.png a 5.png`
 
 1. Fusqueta creme em pixel art. Texto: da rua à lenda, 6 níveis e 48 puxadas.
 2. Níveis 1 e 2 da carreira: Estreante e Amador, com um carro preto e o Chevettão laranja.
-3. Níveis 3 e 4 da carreira: Regional e Nacional, com o Golzera vermelho e o Monzão prata.
-4. Níveis 5 e 6 da carreira: Elite e Lenda, com o Opalão preto e o Mavericão amarelo.
+3. Níveis 3 e 4 da carreira: Regional e Nacional, com o Golzera vermelho e o Monjão prata.
+4. Níveis 5 e 6 da carreira: Elite e Lenda, com o Opalão preto e o Malvadão amarelo.
 5. Texto: com qual carro você começa? Logo do Racha Brasil.
 
 **Com captura real:** Quadros 2 a 4: trocar os carros pela captura da tela de carreira.
@@ -353,7 +353,7 @@ Arquivo: `pecas/stories/6-em-breve.jpg`
 - Guardar no destaque: Novidades
 - **Com captura real:** No lançamento, trocar o fundo por uma captura da corrida.
 
-Variações prontas do resultado para os outros dois X1: `4b-resultado-monzao-uninho.jpg` e `4c-resultado-opalao-mavericao.jpg`.
+Variações prontas do resultado para os outros dois X1: `4b-resultado-monjao-botinha.jpg` e `4c-resultado-opalao-malvadao.jpg`.
 
 ## 4 Reels
 
@@ -377,9 +377,9 @@ Arquivo: `pecas/reels/r1.mp4`
 
 Arquivo: `pecas/reels/r2.mp4`
 
-> Tem 8 cv a menos e ganhou a arrancada por quase 1 segundo.
+> Tem 6 cv a menos e ganhou a arrancada por 0,8 segundo.
 >
-> A corrida deste vídeo é a do simulador do jogo, inteira e em tempo real: 13,13 s contra 14,08 s nos 201 metros. O motor atrás põe peso no pneu que empurra, e o Fusqueta larga muito melhor.
+> A corrida deste vídeo é a do simulador do jogo, inteira e em tempo real: 13,68 s contra 14,48 s nos 201 metros. O motor atrás põe peso no pneu que empurra, e o Fusqueta larga muito melhor.
 >
 > Mande para quem apostou no Chevettão. Quem você quer ver no próximo X1?
 >

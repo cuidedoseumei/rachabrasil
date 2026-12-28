@@ -81,7 +81,7 @@ Esfria o ar que sai quente da turbina. Ar frio rende mais e detona menos.
 
 <!-- /gerado -->
 
-Só vale a pena com turbo e pressão. No Golzera turbo forte, o ar-ar deu 25 cv. Num carro aspirado é peso morto.
+Só vale a pena com turbo e pressão. No Golzera turbo forte, o ar-ar deu 26 cv. Num carro aspirado é peso morto.
 
 ## Blow-off
 

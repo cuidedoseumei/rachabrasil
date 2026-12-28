@@ -23,7 +23,7 @@ Se você tentar antes da hora, a oficina avisa: "Carro carburado: monte antes a 
 
 ## A conversão
 
-A **Conversão para Injeção** custa R$ 3.800 e fica no grupo **Coletor e borboleta**. Sozinha, ela não deixa o carro mais rápido: no Golzera foi 0,01 s. O que ela faz é **abrir a porta** para bicos, injeção programável e, com eles, para o turbo forte.
+A **Conversão para Injeção** custa R$ 3.800 e fica no grupo **Coletor e borboleta**. Sozinha, ela não deixa o carro mais rápido: no Golzera não mudou nada. O que ela faz é **abrir a porta** para bicos, injeção programável e, com eles, para o turbo forte.
 
 Ela ocupa o lugar do coletor. Depois dela, se quiser mais fluxo, escolha uma das admissões de injeção, como o coletor de alta. Para voltar ao carburador, tire antes os bicos e a injeção programável.
 
@@ -43,7 +43,7 @@ No Golzera original, o Trio de Carburadores leva o carro de 95 para 100 cv, e o 
 
 Dá certo, desde que seja leve. O Golzera original com a turbina .42 ou .50 na pressão da mola, 0,5 bar, anda sem risco.
 
-O problema é somar peças. O mesmo Golzera com comando 272° **e** turbina .42 pede mais combustível do que o carburador entrega. Falta gasolina em alta, o motor detona e o risco vai a **7,4%** por puxada.
+O problema é somar peças. O mesmo Golzera com comando 272° **e** turbina .42 pede mais combustível do que o carburador entrega. Falta gasolina em alta, o motor detona e o risco vai a **12,6%** por puxada.
 
 > **Regra prática:** carro carburado, turbo na mola e nada mais. Quer passar disso? Converta primeiro. A conta completa está em [Do aspirado ao turbo](../guias/aspirado-ao-turbo.md).
 

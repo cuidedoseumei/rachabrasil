@@ -13,7 +13,7 @@ horário que o próprio Instagram mostrar como melhor em "Seu público".
 |---|---|---|---|---|
 | 1 | Seg | Post | Abertura (`01-abertura`) | Fixar no topo |
 | 1 | Seg | Story | Abertura do perfil (`1-abertura`) |  |
-| 2 | Ter | Post | Carro da semana: Opalão 4100 (`02-carro-opalao`) |  |
+| 2 | Ter | Post | Carro da semana: Opalão 4.1 (`02-carro-opalao`) |  |
 | 2 | Ter | Story | Carro da semana (`5-carro-da-semana-opalao`) |  |
 | 3 | Qua | Post | Dica: pneu frio não larga (`04-dica-pneu-frio`) |  |
 | 3 | Qua | Story | Quiz do pneu (`2-quiz-do-pneu`) |  |
@@ -29,25 +29,25 @@ horário que o próprio Instagram mostrar como melhor em "Seu público".
 | 8 | Seg | Post | Carro da semana: Golzera (`05-carro-golzera`) |  |
 | 10 | Qua | Carrossel | A puxada em 4 fases (`c1-puxada-em-4-fases`) | Fixar no topo |
 | 11 | Qui | Reel | X1 de verdade: Fusqueta x Chevettão (`r2`) | A corrida completa do X1 da semana 1 |
-| 12 | Sex | Post | X1: Monzão x Uninho (`06-x1-monzao-uninho`) |  |
+| 12 | Sex | Post | X1: Monjão x Botinha (`06-x1-monjao-botinha`) |  |
 | 13 | Sáb | Post | Bastidores: pixel por pixel (`07-bastidores-pixel`) |  |
-| 14 | Dom | Story | Resultado do X1: Monzão x Uninho (`4b-resultado-monzao-uninho`) |  |
+| 14 | Dom | Story | Resultado do X1: Monjão x Botinha (`4b-resultado-monjao-botinha`) |  |
 
 ## Semana 3: brincar
 
 | Dia | | Formato | Peça | Observação |
 |---|---|---|---|---|
-| 15 | Seg | Post | Carro da semana: Brasilinha (`08-carro-brasilinha`) |  |
+| 15 | Seg | Post | Carro da semana: Brasileirinha (`08-carro-brasileirinha`) |  |
 | 17 | Qua | Post | Dica: queimou a largada? (`09-dica-largada`) |  |
 | 18 | Qui | Reel | Quantos você reconhece? (`r3`) |  |
-| 19 | Sex | Post | X1: Opalão x Mavericão (`10-x1-opalao-mavericao`) |  |
-| 21 | Dom | Story | Resultado do X1: Opalão x Mavericão (`4c-resultado-opalao-mavericao`) |  |
+| 19 | Sex | Post | X1: Opalão x Malvadão (`10-x1-opalao-malvadao`) |  |
+| 21 | Dom | Story | Resultado do X1: Opalão x Malvadão (`4c-resultado-opalao-malvadao`) |  |
 
 ## Semana 4: preparar o lançamento
 
 | Dia | | Formato | Peça | Observação |
 |---|---|---|---|---|
-| 22 | Seg | Post | Carro da semana: Omegão (`11-carro-omegao`) |  |
+| 22 | Seg | Post | Carro da semana: Magnata (`11-carro-magnata`) |  |
 | 24 | Qua | Carrossel | 5 erros de preparação (`c2-5-erros-de-preparacao`) |  |
 | 25 | Qui | Reel | Do pixel à pista (`r4`) |  |
 | 26 | Sex | Post | Qual você leva com R$ 14.000? (`12-qual-voce-leva`) |  |

@@ -34,7 +34,7 @@ resumo: 1978, tração traseira, 153 cv, R$ 45.000. 201 m em 11,90 s.
 
 **Suçuarana 4.1** é um carro de 1978, da turma dos clássicos, com motor Seis-em-linha 250-S e tração traseira. Na carreira ele aparece na loja no [nível 3, Regional](../carreira/niveis.md), por R$ 45.000. Cada peça custa 1,3× o preço de tabela.
 
-Original, ele faz os 201 m em **11,90 s** a 108 km/h e os 402 m em **17,70 s** a 140 km/h. É o 32º mais rápido dos 61 carros originais e o 10º entre os 12 do seu nível. São 7,9 kg para cada cavalo.
+Original, ele faz os 201 m em **11,90 s** a 108 km/h e os 402 m em **17,70 s** a 140 km/h. É o 31º mais rápido dos 61 carros originais e o 10º entre os 12 do seu nível. São 7,9 kg para cada cavalo.
 
 Ele sai de fábrica com **carburador**. Para usar bicos maiores e injeção programável, precisa antes da **Conversão para Injeção**. Veja [Carburador ou injeção](../oficina/carburador.md).
 

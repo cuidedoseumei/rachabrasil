@@ -34,7 +34,7 @@ resumo: 1993, tração dianteira, 116 cv, R$ 12.000. 201 m em 12,21 s.
 
 **Seresteiro 2.0** é um carro de 1993, da turma dos anos 80 e 90, com motor APzão 2.0i e tração dianteira. Na carreira ele aparece na loja no [nível 1, Estreante](../carreira/niveis.md), ou seja, desde o começo, por R$ 12.000. Você começa com R$ 14.000: comprando este, sobram R$ 2.000 para peças e inscrições.
 
-Original, ele faz os 201 m em **12,21 s** a 104 km/h e os 402 m em **18,27 s** a 133 km/h. É o 43º mais rápido dos 61 carros originais e o 11º entre os 28 do seu nível. São 9,6 kg para cada cavalo.
+Original, ele faz os 201 m em **12,21 s** a 104 km/h e os 402 m em **18,27 s** a 133 km/h. É o 42º mais rápido dos 61 carros originais e o 10º entre os 28 do seu nível. São 9,6 kg para cada cavalo.
 
 ## O que comprar primeiro
 
@@ -69,6 +69,6 @@ Só a preparação **Mexido** já tira 1,54 s dos 201 m.
 
 ## Carros parecidos
 
-Com a mesma tração e tempo próximo: [Passarão 1.8](passarao_1_8.md) (12,27 s), [Golzera Quadrado 1.8](golzera_quadrado_1_8.md) (12,15 s), [Cortezão 1.6](cortezao_1_6.md) (12,14 s).
+Com a mesma tração e tempo próximo: [Golzera Quadrado 1.8](golzera_quadrado_1_8.md) (12,18 s), [Passarão 1.8](passarao_1_8.md) (12,27 s), [Cortezão 1.6](cortezao_1_6.md) (12,14 s).
 
 Veja também: [Catálogo de carros](catalogo.md) e [Comparação de carros](comparacao-carros.md).

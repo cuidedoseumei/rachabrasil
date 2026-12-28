@@ -42,12 +42,12 @@ h1,h2,.y,b.n{font:italic 900 100px/0.9 BC;text-transform:uppercase;letter-spacin
 
 <!-- MOLDE 1: ficha do clássico -->
 <div class="p post" id="m1-ficha" style="background:linear-gradient(#15264d,#0b1225 60%,#090e1b)">
- <h1 style="left:64px;top:64px;font-size:250px;line-height:.8">Opalão<br><span style="color:var(--d)">4100</span></h1>
- <div class="y" style="right:64px;top:270px;font-size:170px;color:transparent;-webkit-text-stroke:3px #38c7ff">1975</div>
+ <h1 style="left:64px;top:64px;font-size:250px;line-height:.8">Opalão<br><span style="color:var(--d)">4.1</span></h1>
+ <div class="y" style="right:64px;top:270px;font-size:170px;color:transparent;-webkit-text-stroke:3px #38c7ff">1976</div>
  <div class="gold" style="left:-40px;width:1160px;top:790px;height:96px;transform:skewX(-14deg)"></div>
  <img class="px carro" data-c="opalao_4100" data-s="2.2" data-x="540" data-y="838">
  <div style="left:64px;right:64px;top:930px;display:flex;justify-content:space-between" class="num">
-  <div><b class="n">6</b><span>cilindros em linha</span></div><div><b class="n">4.1</b><span>litros</span></div><div><b class="n">135</b><span>cv de fábrica</span></div></div>
+  <div><b class="n">6</b><span>cilindros em linha</span></div><div><b class="n">4.1</b><span>litros</span></div><div><b class="n">153</b><span>cv de fábrica</span></div></div>
  <p class="txt" style="left:64px;top:1120px;width:900px">Torque de trator e bloco que aguenta desaforo.</p>
  <img src="LOGO" style="width:330px;left:44px;top:1216px">
 </div>
@@ -66,8 +66,8 @@ h1,h2,.y,b.n{font:italic 900 100px/0.9 BC;text-transform:uppercase;letter-spacin
 <div class="p post" id="m2-ficha">
  <img class="px" src="ARTE/posto_noite_largo.png" style="width:4402px;left:-2240px;top:-920px">
  <div style="inset:0;background:linear-gradient(#070b16fa 0,#070b16e6 330px,#070b1600 560px,#070b1600 900px,#070b16f0 1120px)"></div>
- <h1 style="left:60px;top:60px;font-size:212px;line-height:.82">Opalão <span style="color:var(--d)">4100</span></h1>
- <p class="txt" style="left:60px;top:1090px;width:940px;font-size:44px">1975. Seis cilindros em linha, 4.1 litros e 135 cv. Bloco que aguenta desaforo.</p>
+ <h1 style="left:60px;top:60px;font-size:212px;line-height:.82">Opalão <span style="color:var(--d)">4.1</span></h1>
+ <p class="txt" style="left:60px;top:1090px;width:940px;font-size:44px">1976. Seis cilindros em linha, 4.1 litros e 153 cv. Bloco que aguenta desaforo.</p>
  <img src="LOGO" style="width:330px;left:40px;top:1222px">
 </div>
 <div class="p post" id="m2-pergunta">
@@ -83,7 +83,7 @@ h1,h2,.y,b.n{font:italic 900 100px/0.9 BC;text-transform:uppercase;letter-spacin
  <div class="vaga" style="left:-560px;top:250px"></div><div class="vaga" style="left:1000px;top:250px"></div>
  <h1 style="left:64px;top:56px;font-size:116px;white-space:nowrap;color:#1a1300">Álbum da arrancada</h1>
  <div class="fig" style="left:110px;top:236px;width:860px;height:900px;transform:rotate(-2deg)"><div class="cena" style="background:linear-gradient(#38c7ff,#bfeaff 62%,#3a4152 62%)"><b class="n nu">Nº 3</b></div>
-  <h2 style="font-size:118px">Opalão 4100</h2><p>1975 · 6 cilindros em linha · 4.1 · 135 cv</p></div>
+  <h2 style="font-size:118px">Opalão 4.1</h2><p>1976 · 6 cilindros em linha · 4.1 · 153 cv</p></div>
  <img class="px carro" data-c="opalao_4100" data-s="1.85" data-x="540" data-y="800" style="transform:rotate(-2deg)">
  <img src="LOGO" style="width:350px;left:44px;top:1204px">
  <p class="txt" style="right:64px;top:1240px;color:#1a1300;font-size:40px">Quem completa?</p>
@@ -108,7 +108,7 @@ h1,h2,.y,b.n{font:italic 900 100px/0.9 BC;text-transform:uppercase;letter-spacin
 </style>
 <script>
 const f=document.getElementById('fila');
-[['uninho_bota',1990],['brasilinha_1600',1978],['fusqueta_1600',1974],['opalao_4100',1975],['chevettao_tubarao',1974],['golzera_quadrado_ap',1989]]
+[['uninho_bota',1990],['brasilinha_1600',1978],['fusqueta_1600',1974],['opalao_4100',1976],['chevettao_tubarao',1974],['golzera_quadrado_ap',1989]]
 .sort((a,b)=>a[1]-b[1]).forEach(([c,y],i)=>{const x=820+(i-2.5)*268;
  f.insertAdjacentHTML('beforeend',`<div class="abs y" style="left:${x-150}px;width:300px;text-align:center;top:352px;font-size:128px;color:#38c7ff59">${y}</div><img class="carro" data-c="${c}" data-s=".62" data-x="${x}" data-y="600">`)});
 document.querySelectorAll('img.carro').forEach(i=>{const go=()=>{const s=+i.dataset.s;i.style.position='absolute';i.style.width=i.naturalWidth*s+'px';i.style.left=i.dataset.x-i.naturalWidth*s/2+'px';i.style.top=i.dataset.y-(i.naturalHeight-2)*s+'px';if(!i.style.transform)i.style.filter='drop-shadow(0 10px 8px #0007)'};i.onload=go;i.src='ARTE/carros/'+i.dataset.c+'.png'});

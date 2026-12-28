@@ -19,6 +19,8 @@ static class Dados
         CarBuild b = CarBuild.CreateStock(db.GetCar(car), db);
         foreach (string id in parts)
         {
+            // carro carburado: a injeção programável pede antes a conversão
+            if (id == "modulo_ft300" && b.car.carbureted) b.Install(db.GetPart(InductionRules.ConversionId));
             PartData p = db.GetPart(id) ?? throw new Exception("peça " + id);
             if (!b.Install(p)) throw new Exception("não monta " + id);
         }
@@ -59,7 +61,7 @@ static class Dados
         foreach (bool forj in new[] { false, true })
             foreach (float bar in new[] { 0.6f, 0.8f, 1.0f, 1.2f, 1.5f })
             {
-                var pecas = new List<string> { "modulo_ft300", "bicos_80", "bomba_alta", "turbina_media", "embreagem_ceramica", "cambio_forjado", "ignicao_velas_cabos", "pneu_radial_largo" };
+                var pecas = new List<string> { "modulo_ft300", "bicos_80", "bomba_alta", "turbina_media", "embreagem_ceramica", "cambio_forjado", "ignicao_velas_cabos", "pneu_radial~w:225" };
                 if (forj) pecas.AddRange(forjado);
                 CarBuild b = B("golzera_quadrado_ap", pecas.ToArray());
                 b.fuel = FuelType.Etanol; b.tune.boostBar = bar; b.tune.twoStepRpm = 4500;
@@ -69,7 +71,7 @@ static class Dados
         Console.WriteLine("\n# Tamanho da turbina (Golzera forjado, 1,2 bar)");
         foreach (string t in new[] { "turbina_pequena", "turbina_media", "turbina_grande_roletada" })
         {
-            var pecas = new List<string>(forjado) { "modulo_ft300", "bicos_80", "bomba_alta", t, "embreagem_ceramica", "cambio_forjado", "ignicao_velas_cabos", "pneu_radial_largo" };
+            var pecas = new List<string>(forjado) { "modulo_ft300", "bicos_80", "bomba_alta", t, "embreagem_ceramica", "cambio_forjado", "ignicao_velas_cabos", "pneu_radial~w:225" };
             CarBuild b = B("golzera_quadrado_ap", pecas.ToArray());
             b.fuel = FuelType.Etanol; b.tune.boostBar = 1.2f; b.tune.twoStepRpm = 4500;
             PerformanceSummary s = CarPhysicsCalculator.Evaluate(b, velo, RaceDistance.M201);

@@ -21,7 +21,7 @@ function pinheiro(x,y,k,ac,cols=2){const cor=['#ffb020','#ffb020','#ffb020','#39
 const RB=(x,y,sz)=>riscos(x-sz*.36,y+sz*.12,sz*.62,sz/420)+`<div class="t" style="left:${x}px;top:${y}px;font-size:${sz}px;line-height:.8;letter-spacing:.012em"><span class="o">R</span><span class="b">B</span></div>`;
 
 const TEMAS=[ // três formatos do canal, com dados do catálogo do jogo
- {tag:'Ficha da garagem',a:'Opalão',b:'4100',c:'135 cv · 28,5 kgfm',carro:'opalao_4100'},
+ {tag:'Ficha da garagem',a:'Opalão',b:'4.1',c:'153 cv · 28,8 kgfm',carro:'opalao_4100'},
  {tag:'Preparação',a:'Slick no',b:'Fusqueta?',c:'Ficou mais lento',carro:'fusqueta_1600'},
  {tag:'Devlog',a:'Do risco',b:'ao pixel',c:'Como nasce um carro',carro:'golzera_quadrado_ap'}];
 const devlog=(id,x,y,k,cor,vira)=>{const c=CARROS[id];const W=c.w*k;return carro(id,x,y,k,{linha:1,sombra:0,vira,css:'clip-path:inset(-20% 50% -20% -10%);'})+carro(id,x,y,k,{vira,css:'clip-path:inset(-20% -10% -20% 50%);'})+`<div style="left:${x-4}px;top:${y-c.h*k-34}px;width:8px;height:${c.h*k+60}px;background:${cor}"></div>`};
