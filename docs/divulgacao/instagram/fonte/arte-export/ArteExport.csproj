@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Exporta a arte real do jogo para as peças do Instagram: carros e rodas com fundo
+       transparente (cor de fábrica) e cenários de pista sem carros, em qualquer proporção.
+       Uso: dotnet run, depois a pasta de saída -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <BaseIntermediateOutputPath>$([System.IO.Path]::GetTempPath())rb-arte-export/obj/</BaseIntermediateOutputPath>
+    <OutputPath>$([System.IO.Path]::GetTempPath())rb-arte-export/bin/</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup><R>../../../../../</R></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(R)Assets/_RachaBrasil/Scripts/Core/**/*.cs" LinkBase="Core" />
+    <Compile Include="$(R)Assets/_RachaBrasil/Scripts/Game/Art/**/*.cs" LinkBase="Art" />
+    <Compile Include="$(R)Tools/BalanceSim/UnityStubs.cs" Link="UnityStubs.cs" />
+    <Compile Include="$(R)Tools/CarStudio/ArtStubs.cs" Link="ArtStubs.cs" />
+    <Compile Include="$(R)Assets/_RachaBrasil/Scripts/Game/Cameras/TrackLayout.cs" Link="TrackLayout.cs" />
+    <Compile Include="$(R)Tools/TrackStudio/Tracks.cs" Link="Tracks.cs" />
+    <Compile Include="$(R)Tools/TrackStudio/Png.cs" Link="Png.cs" />
+  </ItemGroup>
+</Project>
