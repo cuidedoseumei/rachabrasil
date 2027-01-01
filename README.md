@@ -237,6 +237,14 @@ Regras para as versões não se misturarem:
 - A tela fica sempre deitada e não apaga durante o jogo; o botão de voltar do Android volta uma tela
   e pausa a corrida.
 
+### Android pela nuvem (sem PC)
+
+O Unity Build Automation (cloud.unity.com) gera o `.apk` a partir do GitHub. No alvo Android do painel:
+Bundle ID `com.rachabrasil.online`, chave "Auto-generated debug keystore" e, em Advanced settings, o método
+de pré-exportação `RachaBrasil.EditorTools.CloudTestBuild.PreExport` (`Scripts/Editor/CloudTestBuild.cs`),
+que escolhe a cena e as opções do build. O app instala ao lado do teste local, com save separado, e só roda
+em celular de 64 bits.
+
 ### Navegador
 
 O build web sai sem compressão e sem cache em IndexedDB, para abrir em qualquer hospedagem estática. Não é o
