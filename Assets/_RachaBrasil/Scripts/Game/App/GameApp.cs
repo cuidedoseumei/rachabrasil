@@ -87,6 +87,12 @@ namespace RachaBrasil.Game
         /// <summary>O multiplayer. Hoje é o serviço local; um backend de verdade entra aqui.</summary>
         public INetworkRaceService Network { get; private set; }
 
+        /// <summary>Quem abre a conexão do x1 ao vivo (ver <see cref="CreateLiveConnector"/>).</summary>
+        public ILiveConnector LiveConnector { get; private set; }
+
+        /// <summary>A sala do x1 ao vivo em que o jogador está, ou nulo.</summary>
+        public LiveRoom LiveRoom { get; private set; }
+
         /// <summary>Quem cobra as compras da loja de dinheiro (ver <see cref="CreatePayments"/>).</summary>
         public IPaymentProvider Payments { get; private set; }
 
@@ -129,6 +135,7 @@ namespace RachaBrasil.Game
             Database = GameDatabase.LoadOrCreateDefault();
             Saves = new SaveSystem(Application.persistentDataPath) { TestBuild = IsTestBuild, Owner = SaveOwner.Current() };
             LoadWarnings = new List<string>();
+            LiveConnector = CreateLiveConnector();
 
             Ui = new Ui();
             Pointer = gameObject.AddComponent<UiPointer>();
@@ -317,6 +324,7 @@ namespace RachaBrasil.Game
 
             float deltaTime = Time.unscaledDeltaTime;
             if (Network != null) Network.Tick(deltaTime);
+            if (LiveRoom != null) LiveRoom.Tick(deltaTime);
 
             GameScreen top = Top;
             if (top != null)
@@ -909,11 +917,13 @@ namespace RachaBrasil.Game
 
         private void OnApplicationQuit()
         {
+            CloseLiveRoom();
             if (dirty && Data != null) SaveNow();
         }
 
         private void OnDestroy()
         {
+            CloseLiveRoom();
             if (Ui != null) Ui.Dispose();
         }
 
@@ -981,6 +991,33 @@ namespace RachaBrasil.Game
         {
             setup.autoShift = Data.settings.autoShift;
             if (Data.settings.proTree && setup.treeMode == TreeMode.Completo) setup.treeMode = TreeMode.Pro;
+        }
+
+        private static ILiveConnector CreateLiveConnector()
+        {
+#if RB_UNITY_RELAY
+            return new UnityRelayConnector();
+#else
+            return new UnavailableLiveConnector();
+#endif
+        }
+
+        /// <summary>Entra numa sala já conectada. O jogo segue rodando mesmo sem o foco enquanto ela existir.</summary>
+        public LiveRoom OpenLiveRoom(ILiveLink link, bool isHost, string code)
+        {
+            CloseLiveRoom();
+            string name = Profile != null && !string.IsNullOrEmpty(Profile.playerName) ? Profile.playerName : "Piloto";
+            LiveRoom = new LiveRoom(link, isHost, code, name, Database);
+            Application.runInBackground = true;
+            return LiveRoom;
+        }
+
+        public void CloseLiveRoom()
+        {
+            if (LiveRoom == null) return;
+            LiveRoom.Leave();
+            LiveRoom = null;
+            Application.runInBackground = false;
         }
 
         /// <summary>

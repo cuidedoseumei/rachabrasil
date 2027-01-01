@@ -67,7 +67,12 @@ namespace RachaBrasil.Game
         /// <summary>O carro do jogador já parou e a corrida ainda não acabou: dá para pular a espera.</summary>
         public bool CanSkip
         {
-            get { return IsRacing && Session.Player.stage == LaneStage.Done; }
+            get
+            {
+                // No x1 ao vivo só dá para pular quando o resultado do outro já chegou.
+                return IsRacing && Session.Player.stage == LaneStage.Done &&
+                       (!Session.IsLive || Session.Setup.liveOpponent.IsComplete);
+            }
         }
 
         /// <summary>Uma corrida nova foi criada (as câmeras remontam a pista aqui).</summary>

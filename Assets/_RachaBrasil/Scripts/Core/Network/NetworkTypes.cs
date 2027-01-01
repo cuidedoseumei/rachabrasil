@@ -135,47 +135,4 @@ namespace RachaBrasil.Network
         public float trapSpeedKmh;
         public bool isLocalPlayer;
     }
-
-    // ------------------------------------------------------------- tempo real
-
-    public sealed class MatchRequest
-    {
-        public string trackId;
-        public RaceDistance distance;
-        public RaceCategory category;
-        public SavedCar car;
-    }
-
-    public sealed class MatchInfo
-    {
-        public string matchId;
-        public OnlinePlayer opponent;
-        public SavedCar opponentCar;
-        public string trackId;
-        public RaceDistance distance;
-        /// <summary>Semente comum: os dois aparelhos sorteiam o mesmo pinheirinho.</summary>
-        public int seed;
-        /// <summary>0 ou 1: em qual pista o jogador local corre.</summary>
-        public int localLane;
-    }
-
-    public enum RealtimeMessageType
-    {
-        /// <summary>Comandos do adversário em um passo da corrida.</summary>
-        Input = 0,
-        /// <summary>Estado resumido para corrigir diferença entre os aparelhos.</summary>
-        Snapshot = 1,
-        OpponentLeft = 2,
-        MatchEnded = 3
-    }
-
-    public struct RealtimeMessage
-    {
-        public RealtimeMessageType type;
-        /// <summary>Passo da corrida (1/120 s) a que a mensagem se refere.</summary>
-        public int tick;
-        public PlayerCommand command;
-        public float positionM;
-        public float speedMs;
-    }
 }

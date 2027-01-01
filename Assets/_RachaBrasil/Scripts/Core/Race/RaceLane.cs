@@ -20,6 +20,8 @@ namespace RachaBrasil.Race
         public DriverProfile driver;
         /// <summary>Gravação que esta pista reproduz no lugar da IA (adversário do PvP assíncrono).</summary>
         public GhostTrace ghost;
+        /// <summary>A pessoa do outro aparelho que anda nesta pista (x1 ao vivo).</summary>
+        public LiveOpponent live;
 
         public LaneStage stage = LaneStage.Burnout;
         /// <summary>Metros de vantagem combinados (No Prep).</summary>
@@ -67,6 +69,10 @@ namespace RachaBrasil.Race
         internal float aiReaction;
         internal float aiLaunchClock = float.MaxValue;
         internal float aiLaunchRpm;
+
+        // ---- x1 ao vivo
+        /// <summary>Até onde da puxada do outro a tela já mostrou (s desde a largada dele).</summary>
+        internal float livePlayhead;
 
         /// <summary>Comandos aplicados no último passo (para pedal/efeitos visuais).</summary>
         public DriverInput lastInput;

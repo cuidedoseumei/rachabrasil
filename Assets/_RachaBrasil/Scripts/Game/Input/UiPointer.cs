@@ -35,6 +35,9 @@ namespace RachaBrasil.Game
         public bool Back { get; private set; }
         public bool Confirm { get; private set; }
 
+        /// <summary>Letras e números digitados no teclado neste quadro ('\b' = apagar). Vazio se nada.</summary>
+        public string Typed { get; private set; }
+
         private void Update()
         {
             bool wasHeld = Held;
@@ -53,12 +56,14 @@ namespace RachaBrasil.Game
             Scroll = scroll;
             Back = back;
             Confirm = confirm;
+            Typed = ReadTyped();
         }
 
         private void OnDisable()
         {
             Held = Pressed = Released = Back = Confirm = false;
             Scroll = 0f;
+            Typed = "";
         }
 
 #if RB_INPUT_SYSTEM && ENABLE_INPUT_SYSTEM
@@ -98,7 +103,31 @@ namespace RachaBrasil.Game
                                            keyboard[UnityEngine.InputSystem.Key.NumpadEnter].wasPressedThisFrame);
         }
 
+        private static string ReadTyped()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null || !keyboard.anyKey.wasPressedThisFrame) return "";
+            string typed = "";
+            for (var key = UnityEngine.InputSystem.Key.A; key <= UnityEngine.InputSystem.Key.Z; key++)
+                if (keyboard[key].wasPressedThisFrame)
+                    typed += (char)('A' + (key - UnityEngine.InputSystem.Key.A));
+            // No Input System os números vão de 1 a 9 e o 0 vem depois.
+            for (int i = 0; i < 10; i++)
+                if (keyboard[UnityEngine.InputSystem.Key.Digit1 + i].wasPressedThisFrame)
+                    typed += (char)('0' + (i + 1) % 10);
+            for (int i = 0; i < 10; i++)
+                if (keyboard[UnityEngine.InputSystem.Key.Numpad0 + i].wasPressedThisFrame)
+                    typed += (char)('0' + i);
+            if (keyboard[UnityEngine.InputSystem.Key.Backspace].wasPressedThisFrame) typed += '\b';
+            return typed;
+        }
+
 #elif ENABLE_LEGACY_INPUT_MANAGER
+
+        private static string ReadTyped()
+        {
+            return Input.inputString ?? "";
+        }
 
         private static void Read(ref Vector2 position, out bool held, out bool available, out float scroll,
             out bool back, out bool confirm)
@@ -128,6 +157,11 @@ namespace RachaBrasil.Game
         }
 
 #else
+
+        private static string ReadTyped()
+        {
+            return "";
+        }
 
         private static void Read(ref Vector2 position, out bool held, out bool available, out float scroll,
             out bool back, out bool confirm)

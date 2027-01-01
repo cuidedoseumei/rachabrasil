@@ -2,7 +2,7 @@
 titulo: Multiplayer
 secao: carreira
 ordem: 6
-resumo: Corrida contra puxadas gravadas, ranking e o seu próprio fantasma.
+resumo: X1 ao vivo com código de sala, puxadas gravadas e ranking.
 ---
 
 # Multiplayer
@@ -26,8 +26,17 @@ Hoje a lista é formada por seis pilotos do próprio jogo, com carros que vão d
 
 A aba **RANKING** ordena os melhores tempos daquela pista e distância.
 
-## Tempo real
+## X1 ao vivo
 
-A corrida ao vivo entre dois aparelhos **ainda não está disponível**. A aba existe, mas não há serviço de rede ligado.
+Dois jogadores, cada um no seu aparelho.
+
+1. Um toca em **CRIAR SALA** e passa o código para o amigo.
+2. O outro toca em **ENTRAR COM CÓDIGO** e digita ou cola o código.
+3. Cada um escolhe o seu carro. Quem criou a sala escolhe a pista e a distância.
+4. Quando os dois tocam em **PRONTO!**, a corrida começa.
+
+Entra qualquer carro em qualquer pista, e nada gasta. Ganha a menor soma de reação e tempo de pista, medida no aparelho de cada um. Internet lenta só atrasa a imagem do outro carro.
+
+Depois da corrida os dois voltam para a sala, que guarda o placar para a revanche. Se alguém cair no meio, aquela corrida não conta.
 
 > **Dica:** escolha um rival uns 2 décimos mais rápido que você. É a distância certa para achar o que falta sem desanimar.

@@ -38,4 +38,4 @@ São sete preparações prontas: **Original**, **Mexido**, **Aspirado forte**, *
 
 ## Multiplayer
 
-Você corre contra **fantasmas**: puxadas gravadas de outros pilotos, que passam na pista ao lado. Hoje os fantasmas são os da casa e o seu próprio recorde. Corrida ao vivo ainda não está disponível. Veja [Multiplayer](../carreira/multiplayer.md).
+Você corre contra **fantasmas**: puxadas gravadas de outros pilotos, que passam na pista ao lado. Hoje os fantasmas são os da casa e o seu próprio recorde. Também dá para correr um **x1 ao vivo** contra um amigo, com código de sala. Veja [Multiplayer](../carreira/multiplayer.md).

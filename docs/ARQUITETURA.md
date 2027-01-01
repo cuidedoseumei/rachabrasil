@@ -133,8 +133,8 @@ Quem usa isso:
 - **`TuningManager` e Dinamômetro (seções 9 e 10)** trabalham sobre um `CarBuild.Clone()`, chamam
   `Evaluate` e mostram `dyno`, `predictedRun`, `breakdown` e `warnings` antes de o jogador gastar dinheiro.
 - **`INetworkRaceService` (seção 12)**: no assíncrono troca um `GhostRun` (o carro por IDs + a
-  telemetria gravada da puxada), que o outro aparelho só reproduz; no tempo real troca a semente e os
-  `PlayerCommand` de cada passo, e cada lado anda a mesma `DragRaceSession`.
+  telemetria gravada da puxada), que o outro aparelho só reproduz; no x1 ao vivo (`LiveRoom`)
+  a mesma telemetria vai chegando durante a corrida.
 
 ### 3.4 Corrida — `Scripts/Core/Race` (namespace `RachaBrasil.Race`)
 
@@ -178,9 +178,9 @@ As regras da corrida, sem cena e sem MonoBehaviour (seção 6).
 
 | Arquivo | Responsabilidade |
 |---------|------------------|
-| `INetworkRaceService.cs` | O contrato do multiplayer (seção 12): entrar, buscar desafios, publicar fantasma, informar resultado, ranking e as chamadas do tempo real. Tudo responde por callback com `NetworkResult<T>`. |
+| `INetworkRaceService.cs` | O contrato do multiplayer (seção 12): entrar, buscar desafios, publicar fantasma, informar resultado e ranking. O x1 ao vivo fica em `LiveRoom` (seção 12.2). Tudo responde por callback com `NetworkResult<T>`. |
 | `NetworkTypes.cs` | `OnlinePlayer`, `GhostRun` (dono, pista, distância, categoria, carro por IDs, telemetria e tempos), `GhostChallenge`, `ChallengeOutcome`, `LeaderboardEntry`, `MatchRequest`, `MatchInfo`, `RealtimeMessage`. |
-| `OfflineRaceService.cs` | Implementação local de exemplo: guarda o melhor fantasma do jogador por pista e distância, gera "pilotos da casa" simulando carros do `BuildPresets`, mantém o placar e responde com um pequeno atraso para a tela exercitar o fluxo assíncrono. O tempo real responde "sem conexão". |
+| `OfflineRaceService.cs` | Implementação local de exemplo: guarda o melhor fantasma do jogador por pista e distância, gera "pilotos da casa" simulando carros do `BuildPresets`, mantém o placar e responde com um pequeno atraso para a tela exercitar o fluxo assíncrono. |
 
 ### 3.9 Camada Unity — `Scripts/Game` (namespace `RachaBrasil.Game`)
 
@@ -203,7 +203,7 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `UI/Screens/DynoScreen.cs` | O dinamômetro (seção 10). |
 | `UI/Screens/DataloggerScreen.cs` | O datalogger (seção 5.9): três gráficos empilhados com o canal escolhido, comparação com outra gravação, marcas, faixas do que estava ligado, cursor de arrastar, zoom na largada, resultado e leituras. Abre pelo menu da injeção e pelo resultado da corrida. |
 | `UI/Screens/RaceScreens.cs` | `QuickRaceScreen` (montar a Corrida Rápida) e `RaceScreen` (a corrida em si para carreira, corrida rápida e desafio: pausa, resultado e o que acontece depois). |
-| `UI/Screens/MultiplayerScreen.cs` | A aba Multiplayer: desafios, ranking e tempo real. |
+| `UI/Screens/MultiplayerScreen.cs` | A aba Multiplayer: desafios, ranking e x1 ao vivo (`LiveRoomScreens.cs`: digitar o código, a sala). |
 | `Cameras/CameraManager.cs` | Liga a câmera à corrida e calcula os efeitos de cada carro (giro das rodas, squat, empinada, tremor, chama, fumaça) antes de o `SideViewRig` desenhar. |
 | `Cameras/SideViewRig.cs` | Câmera lateral: os dois carros lado a lado, paralaxe, fumaça, pinheirinho, placas, linha de chegada. |
 | `Cameras/RaceVisuals.cs` | `LaneVisual` (estado visual de um carro), `SmokeSystem` (fumaça com cor), `TreeView` (o pinheirinho na cena). |
@@ -1238,13 +1238,40 @@ servidor de verdade, a conferência anti-trapaça é refazer a puxada com `CarPh
 do carro informado e comparar o tempo com uma tolerância (ponto flutuante não é idêntico bit a bit
 entre processadores); `GhostRun.rulesVersion` identifica a versão das regras de física.
 
-### 12.2 Tempo real
+### 12.2 X1 ao vivo (sala por código)
 
-O contrato está pronto: `FindMatch(MatchRequest)` devolve um `MatchInfo` (adversário, pista, semente e
-o carro dele), `SendInput(tick, PlayerCommand)` envia o comando de cada passo de 1/120 s,
-`MessageReceived` entrega os do adversário e `LeaveMatch` encerra. Como a `DragRaceSession` é
-determinística, os dois aparelhos andam a mesma corrida trocando só os comandos (lockstep) ou cada um
-anda a sua raia e recebe a do outro. O serviço local responde que não há conexão, e a tela mostra isso.
+Um jogador cria a sala e passa o código; o outro entra com ele. Não há servidor nosso: os pacotes passam pelo
+Unity Relay, que tem ponto em São Paulo.
+
+**O desenho.** Os carros não se tocam, então cada aparelho simula só o carro do seu jogador e mede a reação
+contra o verde da própria tela. O que viaja é a puxada pronta, em pedaços (um `GhostTrace` que vai crescendo), e
+no fim o resultado. Ganha a menor soma de reação e tempo de pista. O atraso da rede só mexe no desenho do carro
+do outro, nunca no resultado, e uma corrida inteira gasta cerca de 10 kB por jogador.
+
+| Peça | O que faz |
+|------|-----------|
+| `LiveRoom` | A sala: apresentação e conferência de versão, pista, carros, "pronto", placar, revanche, quedas. |
+| `LiveProtocol` | O formato binário das mensagens, a divisão em pacotes e a conferência do que chega. |
+| `ILiveLink` / `ILiveConnector` | O cano entre os aparelhos e quem o abre. Trocar de serviço é só isto. |
+| `LiveOpponent` | O adversário numa corrida (`RaceSetup.liveOpponent`): o que chegou dele e o que sai daqui. |
+| `DragRaceSession.Live.cs` | Publica a puxada do jogador e anda a pista do outro. |
+| `UnityRelayConnector` | A ligação com o Unity Relay (`RB_UNITY_RELAY`, com o pacote `com.unity.services.multiplayer`). |
+| `LiveRoomScreen`, `JoinRoomScreen` | As telas. |
+
+- **Largada:** quem criou a sala dispara o pinheirinho quando os dois estão alinhados e manda o atraso sorteado.
+  Se o outro soltou o freio com a ordem no caminho, ele segura de novo: não é queimada.
+- **Carro do outro:** aparece na posição certa pelo relógio desta tela; quando falta telemetria, segue no embalo
+  por até 0,4 s e depois alcança.
+- **Queimada e empate:** decididos no fim com os números exatos dos dois, pela mesma conta nos dois aparelhos. Se
+  os dois queimam, perde quem saiu primeiro.
+- **Queda:** 12 s sem notícia, ou a conexão caída, fecham a sala. Quem já largou termina a puxada, mas a corrida
+  não entra no placar.
+- **Versões:** a ficha de carros, peças e pistas vira uma impressão digital; jogos diferentes não correm juntos.
+- **Trapaça:** cada aparelho informa o próprio tempo. Entre amigos basta; um ranking público ou busca automática
+  precisa refazer a puxada num servidor (seção 12.1).
+
+**Para ligar a internet:** em **Project Settings > Services**, ligue o projeto a uma conta da Unity, e ative o
+Relay no painel da Unity. Sem isso a aba avisa e os botões ficam apagados.
 
 ## 13. Números de referência (carros originais, 402 m)
 

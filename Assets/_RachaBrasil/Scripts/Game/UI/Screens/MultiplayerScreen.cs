@@ -9,12 +9,11 @@ using UnityEngine;
 namespace RachaBrasil.Game
 {
     /// <summary>
-    /// Aba Multiplayer. Tudo aqui conversa só com o <see cref="INetworkRaceService"/>:
+    /// Aba Multiplayer. Desafios e ranking conversam só com o <see cref="INetworkRaceService"/>:
     ///
     ///   DESAFIOS ...... PvP assíncrono: corre contra o fantasma (a puxada gravada) de outro piloto
     ///   RANKING ....... melhores tempos da pista
-    ///   TEMPO REAL .... a porta já existe no contrato (FindMatch/SendInput/MessageReceived); o
-    ///                   serviço local responde que precisa de conexão
+    ///   X1 AO VIVO .... cria uma sala ou entra com o código de um amigo (ver <see cref="LiveRoomScreen"/>)
     ///
     /// Hoje o serviço é o <see cref="OfflineRaceService"/> (pilotos de exemplo simulados no próprio
     /// aparelho). Trocar por um backend de verdade não muda uma linha desta tela.
@@ -31,7 +30,7 @@ namespace RachaBrasil.Game
             get { return "multiplayer"; }
         }
 
-        private static readonly string[] TabNames = { "DESAFIOS", "RANKING", "TEMPO REAL" };
+        private static readonly string[] TabNames = { "DESAFIOS", "RANKING", "X1 AO VIVO" };
 
         private int tab;
         private float scroll;
@@ -40,9 +39,6 @@ namespace RachaBrasil.Game
         private List<GhostChallenge> challenges;
         private List<LeaderboardEntry> leaderboard;
         private int requestId;
-        private string realtimeStatus;
-        private bool searching;
-        private int matchRequestId;
 
         private SavedQuickRace Choice
         {
@@ -73,9 +69,6 @@ namespace RachaBrasil.Game
         public override void OnHide()
         {
             requestId++; // respostas que chegarem depois são ignoradas
-            matchRequestId++;
-            if (searching) Service.LeaveMatch();
-            searching = false;
         }
 
         /// <summary>Pede ao serviço os desafios e o ranking da pista escolhida.</summary>
@@ -161,7 +154,7 @@ namespace RachaBrasil.Game
             {
                 case 0: DrawChallenges(body, track); break;
                 case 1: DrawLeaderboard(body); break;
-                default: DrawRealtime(body); break;
+                default: DrawLive(body); break;
             }
         }
 
@@ -289,50 +282,36 @@ namespace RachaBrasil.Game
             Ui.EndScroll();
         }
 
-        // ---------------------------------------------------------- tempo real
+        // ---------------------------------------------------------- x1 ao vivo
 
-        private void DrawRealtime(Rect rect)
+        private void DrawLive(Rect rect)
         {
             float width = Mathf.Min(rect.width, 820f);
-            var panel = new Rect(rect.x, rect.y, width, Mathf.Min(rect.height, 360f));
-            Rect inner = Ui.Panel(panel, "CORRIDA AO VIVO");
+            var panel = new Rect(rect.x, rect.y, width, Mathf.Min(rect.height, 330f));
+            Rect inner = Ui.Panel(panel, "X1 AO VIVO");
             float y = inner.y;
             Ui.Paragraph(inner.x, ref y, inner.width,
-                "Dois jogadores, a mesma árvore de largada, cada um no seu aparelho. O jogo já fala a língua certa: a corrida é " +
-                "determinística (mesma semente, mesmos comandos, mesmo resultado), então basta trocar os comandos de cada piloto.", 15,
+                "Corra contra um amigo, cada um no seu aparelho. Um cria a sala e passa o código; o outro entra com ele.", 17,
                 UiTheme.Text);
             y += 6f;
             Ui.Paragraph(inner.x, ref y, inner.width,
-                "O contrato está pronto em INetworkRaceService (FindMatch, SendInput, MessageReceived, LeaveMatch). " +
-                "Falta ligar um serviço de rede no lugar do serviço local.", 14, UiTheme.TextDim);
-            y += 10f;
+                "Ganha a menor soma de reação e tempo de pista, medida no aparelho de cada um: internet lenta não atrapalha o " +
+                "resultado. Aqui o carro não gasta nada.", 15, UiTheme.TextDim);
 
-            string status = realtimeStatus ?? (Service.SupportsRealtime ? "Pronto para procurar partida." : "Este serviço não tem tempo real.");
-            Ui.Label(new Rect(inner.x, y, inner.width, 24f), status, 14, realtimeStatus != null ? UiTheme.Orange : UiTheme.TextDim);
-
-            if (Ui.Button(new Rect(inner.x, panel.yMax - 66f, 300f, 50f), searching ? "PROCURANDO..." : "PROCURAR PARTIDA", ButtonKind.Primary,
-                    !searching))
+            string unavailable = App.LiveConnector.UnavailableReason;
+            if (unavailable != null)
             {
-                SavedQuickRace choice = Choice;
-                CarBuild car = App.GetSandboxCar(choice.carId);
-                int id = ++matchRequestId;
-                searching = true;
-                realtimeStatus = null;
-                Service.FindMatch(new MatchRequest
-                {
-                    trackId = choice.trackId,
-                    distance = (RaceDistance)choice.distance,
-                    category = CategoryRules.Classify(car),
-                    car = SaveMapper.ToSaved(car)
-                }, reply =>
-                {
-                    if (id != matchRequestId) return;
-                    searching = false;
-                    realtimeStatus = reply.ok
-                        ? "Partida encontrada contra " + (reply.value.opponent != null ? reply.value.opponent.displayName : "?") + "."
-                        : reply.error;
-                });
+                y += 6f;
+                Ui.Paragraph(inner.x, ref y, inner.width, unavailable, 15, UiTheme.Orange);
             }
+
+            float half = (inner.width - 12f) * 0.5f;
+            float buttonY = panel.yMax - 72f;
+            if (Ui.Button(new Rect(inner.x, buttonY, half, 54f), "CRIAR SALA", ButtonKind.Primary, unavailable == null, 18, UiIcon.Flag))
+                App.Push(new LiveRoomScreen(null));
+            if (Ui.Button(new Rect(inner.x + half + 12f, buttonY, half, 54f), "ENTRAR COM CÓDIGO", ButtonKind.Normal, unavailable == null, 18,
+                    UiIcon.People))
+                App.Push(new JoinRoomScreen());
         }
     }
 }

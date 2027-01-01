@@ -21,7 +21,7 @@ namespace RachaBrasil.Race
     /// Cada carro percorre o ritual no seu ritmo (<see cref="LaneStage"/>); a fase da corrida
     /// acompanha o carro do jogador.
     /// </summary>
-    public sealed class DragRaceSession
+    public sealed partial class DragRaceSession
     {
         private readonly System.Random random;
         private readonly GhostRecorder[] recorders = new GhostRecorder[2];
@@ -106,7 +106,11 @@ namespace RachaBrasil.Race
             Lanes = new RaceLane[setup.IsSolo ? 1 : 2];
             Lanes[0] = CreateLane(0, true, setup.playerName, setup.playerBuild, null,
                 allowDeal ? setup.playerHeadStartM : 0f, null);
-            if (!setup.IsSolo)
+            if (!setup.IsSolo && setup.liveOpponent != null)
+            {
+                Lanes[1] = CreateLiveLane(setup.liveOpponent);
+            }
+            else if (!setup.IsSolo)
             {
                 GhostTrace ghost = setup.opponentGhost != null && setup.opponentGhost.IsValid ? setup.opponentGhost : null;
                 DriverProfile driver = ghost != null
@@ -207,6 +211,7 @@ namespace RachaBrasil.Race
                 UpdateLane(Lanes[i], command, dt);
 
             TryActivateTree();
+            if (IsLive) PublishLive();
             UpdatePhase();
         }
 
@@ -240,6 +245,12 @@ namespace RachaBrasil.Race
 
         private void UpdateLane(RaceLane lane, PlayerCommand command, float dt)
         {
+            if (lane.live != null)
+            {
+                UpdateLiveLane(lane, dt);
+                return;
+            }
+
             switch (lane.stage)
             {
                 case LaneStage.Burnout:
@@ -358,8 +369,9 @@ namespace RachaBrasil.Race
                 bool twoStep = command.twoStep && lane.spec.hasTwoStep;
                 input = new DriverInput { throttle = twoStep ? 1f : command.throttle, twoStep = twoStep };
                 armed = command.clutchHeld;
+                if (command.clutchHeld) liveMustHoldAgain = false;
                 // Depois que o pinheirinho armou, soltar o freio/embreagem É largar.
-                if (Tree.IsActive) launchNow = !command.clutchHeld;
+                if (Tree.IsActive) launchNow = !command.clutchHeld && !liveMustHoldAgain;
             }
             else
             {
@@ -429,6 +441,13 @@ namespace RachaBrasil.Race
         private void TryActivateTree()
         {
             if (Tree.IsActive) return;
+            // No x1 ao vivo só um aparelho (o de quem criou a sala) dispara o pinheirinho dos dois.
+            if (IsLive && !Live.IsHost)
+            {
+                FollowHostTree();
+                return;
+            }
+
             for (int i = 0; i < Lanes.Length; i++)
             {
                 RaceLane lane = Lanes[i];
@@ -438,13 +457,19 @@ namespace RachaBrasil.Race
             bool flashlight = Tree.Mode == TreeMode.Lanterna;
             float min = flashlight ? RaceConstants.FlashlightDelayMinSec : RaceConstants.TreeDelayMinSec;
             float max = flashlight ? RaceConstants.FlashlightDelayMaxSec : RaceConstants.TreeDelayMaxSec;
-            Tree.Activate(Mathf.Lerp(min, max, (float)random.NextDouble()));
+            float delay = Mathf.Lerp(min, max, (float)random.NextDouble());
+            Tree.Activate(delay);
             float scheduledGreen = Clock + Tree.TimeToGreen;
+            if (IsLive)
+            {
+                liveGreenClock = scheduledGreen;
+                Live.SendTree(delay);
+            }
 
             for (int i = 0; i < Lanes.Length; i++)
             {
                 RaceLane lane = Lanes[i];
-                if (lane.isPlayer) continue;
+                if (lane.isPlayer || lane.live != null) continue;
 
                 float reaction = RaceConstants.AiReaction(lane.driver.reactionTimeSec + RaceConstants.AiReactionJitterSec * Signed(),
                     flashlight, random.NextDouble());
@@ -469,10 +494,16 @@ namespace RachaBrasil.Race
             lane.state.tireTemp01 = lane.tireTemp01;
             lane.state.burnoutOverheatSec = lane.burnoutOverheatSec;
             lane.stage = LaneStage.Running;
-            if (Setup.recordGhost && lane.ghost == null) recorders[lane.index] = new GhostRecorder();
+            if ((Setup.recordGhost || IsLive) && lane.ghost == null) recorders[lane.index] = new GhostRecorder();
             Raise(RaceEventType.Launched, lane.index);
+            if (IsLive) Live.SendLaunch(lane.reactionTime, lane.tireTempAtLaunch);
 
             if (lane.reactionTime >= 0f) return;
+            if (IsLive)
+            {
+                ShowLiveRedLight();
+                return;
+            }
 
             if (RedLightDisqualifies)
             {
@@ -690,6 +721,7 @@ namespace RachaBrasil.Race
             var result = new RaceResult { lanes = new LaneResult[Lanes.Length] };
             for (int i = 0; i < Lanes.Length; i++)
                 result.lanes[i] = BuildLaneResult(Lanes[i]);
+            if (IsLive) ResolveLiveResult(result);
 
             DecideWinner(result);
             return result;
@@ -707,6 +739,7 @@ namespace RachaBrasil.Race
                 carName = lane.build.car.displayName,
                 launched = lane.launched,
                 reactionTime = Milliseconds(lane.reactionTime),
+                exactReaction = lane.reactionTime,
                 redLight = lane.redLight,
                 finished = lane.launched && run.finished,
                 time60ft = st.time60ft,
@@ -734,6 +767,7 @@ namespace RachaBrasil.Race
                 r.elapsedTime = Milliseconds(run.elapsedTime);
                 r.trapSpeedKmh = run.trapSpeedKmh;
                 r.totalTime = Milliseconds(r.reactionTime + r.elapsedTime);
+                r.exactTotal = lane.reactionTime + run.elapsedTime;
             }
 
             if (lane.gaveUp) r.foul = LaneFoul.Desistiu;
@@ -851,7 +885,7 @@ namespace RachaBrasil.Race
                     result.marginSec = Milliseconds(Mathf.Abs(player.totalTime - rival.totalTime));
                     bool playerFirst = result.marginSec > 0f
                         ? player.totalTime < rival.totalTime
-                        : Lanes[0].finishClock <= Lanes[1].finishClock;
+                        : (IsLive ? LivePlayerWinsTie(player, rival) : Lanes[0].finishClock <= Lanes[1].finishClock);
                     winner = playerFirst ? 0 : 1;
                     reason = "por " + FormatTime(result.marginSec) + " s";
                 }

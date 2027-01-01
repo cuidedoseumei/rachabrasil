@@ -17,8 +17,6 @@ namespace RachaBrasil.Network
     ///     física (não são tempos inventados);
     ///   - o fantasma do jogador (melhor tempo por pista e distância) fica no save;
     ///   - o placar de vitórias e derrotas também.
-    ///
-    /// Tempo real não existe offline: <see cref="FindMatch"/> responde com erro.
     /// </summary>
     public sealed class OfflineRaceService : INetworkRaceService
     {
@@ -85,18 +83,6 @@ namespace RachaBrasil.Network
         public OnlinePlayer LocalPlayer
         {
             get { return localPlayer; }
-        }
-
-        public bool SupportsRealtime
-        {
-            get { return false; }
-        }
-
-        /// <summary>Offline não há partida em tempo real: ninguém nunca dispara este evento.</summary>
-        public event Action<RealtimeMessage> MessageReceived
-        {
-            add { }
-            remove { }
         }
 
         public void SignIn(string displayName, Action<NetworkResult<OnlinePlayer>> done)
@@ -323,23 +309,6 @@ namespace RachaBrasil.Network
                 for (int i = 0; i < text.Length; i++) hash = hash * 31 + text[i];
                 return hash & 0x7FFF;
             }
-        }
-
-        // =====================================================================
-        //  TEMPO REAL
-        // =====================================================================
-
-        public void FindMatch(MatchRequest request, Action<NetworkResult<MatchInfo>> done)
-        {
-            Reply(done, NetworkResult<MatchInfo>.Failure("Corrida em tempo real precisa de conexão. Este serviço é o de exemplo, offline."));
-        }
-
-        public void SendInput(int tick, PlayerCommand command)
-        {
-        }
-
-        public void LeaveMatch()
-        {
         }
 
         // =====================================================================

@@ -1058,12 +1058,6 @@ namespace RachaBrasil.Tests
             again.FetchChallenges("velopark", RaceDistance.M201, r => second = r.value);
             for (int i = 0; i < 60 && second == null; i++) again.Tick(1f / 60f);
             Assert.AreEqual(challenges[0].ghost.elapsedTime, second[0].ghost.elapsedTime, 1e-5f);
-
-            bool failed = false;
-            service.FindMatch(new MatchRequest(), r => failed = !r.ok);
-            for (int i = 0; i < 60; i++) service.Tick(1f / 60f);
-            Assert.IsTrue(failed, "Tempo real não existe offline");
-            Assert.IsFalse(service.SupportsRealtime);
         }
 
         [Test]
