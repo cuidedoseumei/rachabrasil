@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -36,7 +37,7 @@ namespace RachaBrasil.Network
     public static class LiveProtocol
     {
         /// <summary>Aumente quando o formato mudar: versões diferentes não se conectam.</summary>
-        public const int Version = 1;
+        public const int Version = 2;
         /// <summary>Cabe num pacote de internet com folga para o cabeçalho do serviço.</summary>
         public const int MaxPacketBytes = 1000;
         /// <summary>Nada legítimo chega perto disto.</summary>
@@ -249,22 +250,21 @@ namespace RachaBrasil.Network
             return clean.Length > 0 ? clean : "Adversário";
         }
 
-        /// <summary>
-        /// Impressão digital do catálogo: se a ficha de um carro, peça ou pista muda de uma versão do jogo
-        /// para outra, os números daqui mudam e as duas versões não correm juntas (não seria justo).
-        /// </summary>
-        public static int CatalogFingerprint(GameDatabase database)
+        /// <summary>A marca do catálogo deste jogo, para comparar com a do outro (ver <see cref="CatalogMark"/>).</summary>
+        public static CatalogMark MarkOf(GameDatabase database)
         {
-            unchecked
-            {
-                int hash = 17;
-                hash = Mix(hash, database.cars);
-                hash = Mix(hash, database.parts);
-                return Mix(hash, database.tracks);
-            }
+            var mark = new CatalogMark { ids = 17 };
+            Mix(ref mark, database.cars);
+            Mix(ref mark, database.parts);
+            Mix(ref mark, database.tracks);
+            return mark;
         }
 
-        private static int Mix<T>(int hash, List<T> items)
+        // Um texto entre aspas (com os dois-pontos, se for nome de campo) ou um número.
+        private static readonly Regex JsonToken = new Regex(
+            "\"(?:[^\"\\\\]|\\\\.)*\"(\\s*:)?|-?[0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?", RegexOptions.CultureInvariant);
+
+        private static void Mix<T>(ref CatalogMark mark, List<T> items)
         {
             unchecked
             {
@@ -273,11 +273,54 @@ namespace RachaBrasil.Network
                     // Referência de imagem é um número que muda a cada vez que o jogo abre: fica de fora.
                     string json = Regex.Replace(UnityEngine.JsonUtility.ToJson(items[i]),
                         "\"(sideSprite|wheelSprite)\":(\\{[^}]*\\}|null),?", "");
-                    for (int c = 0; c < json.Length; c++) hash = hash * 31 + json[c];
-                }
+                    bool isId = false;
+                    int position = 0;
+                    for (Match token = JsonToken.Match(json); token.Success; token = token.NextMatch())
+                    {
+                        string text = token.Value;
+                        if (text[0] == '"')
+                        {
+                            bool field = token.Groups[1].Success;
+                            // Dos textos só contam os nomes dos campos e os IDs: descrição pode trazer número
+                            // escrito do jeito do idioma do aparelho.
+                            if (field || isId)
+                                for (int c = 0; c < text.Length; c++) mark.ids = mark.ids * 31 + text[c];
+                            isId = field && text.StartsWith("\"id\"", StringComparison.Ordinal);
+                            continue;
+                        }
 
-                return hash;
+                        isId = false;
+                        double value = double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture);
+                        double size = Math.Log(1.0 + Math.Abs(value));
+                        // O peso pela posição evita que dois números trocados de lugar passem por iguais.
+                        mark.numbers += (value < 0.0 ? -size : size) * (1.0 + position++ % 13 * 0.1);
+                    }
+                }
             }
+        }
+    }
+
+    /// <summary>
+    /// Diz se dois jogos têm a mesma ficha de carros, peças e pistas (com fichas diferentes a corrida não seria
+    /// justa). Os números entram numa soma comparada com folga: a última casa de uma conta pode sair diferente no
+    /// PC e no celular mesmo com o código igual, e comparar tudo ao pé da letra recusava jogos da mesma versão.
+    /// </summary>
+    public struct CatalogMark
+    {
+        /// <summary>Pega uma mudança de 0,1% num número qualquer; o arredondamento fica muito abaixo disso.</summary>
+        private const double Tolerance = 0.001;
+
+        public int ids;
+        public double numbers;
+
+        public bool Matches(CatalogMark other)
+        {
+            return ids == other.ids && Math.Abs(numbers - other.numbers) < Tolerance;
+        }
+
+        public override string ToString()
+        {
+            return ids.ToString("X8") + "/" + numbers.ToString("F5", CultureInfo.InvariantCulture);
         }
     }
 }

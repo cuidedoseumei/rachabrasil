@@ -30,7 +30,8 @@ namespace RachaBrasil.Game
             get { return "multiplayer"; }
         }
 
-        private static readonly string[] TabNames = { "DESAFIOS", "RANKING", "X1 AO VIVO" };
+        private static readonly string[] TabNames = { "X1 AO VIVO", "DESAFIOS", "RANKING" };
+        private const int LiveTab = 0;
 
         private int tab;
         private float scroll;
@@ -69,17 +70,22 @@ namespace RachaBrasil.Game
         public override void OnHide()
         {
             requestId++; // respostas que chegarem depois são ignoradas
+            Service.CancelFetches(); // a corrida fica com o quadro inteiro
         }
 
         /// <summary>Pede ao serviço os desafios e o ranking da pista escolhida.</summary>
         private void Fetch()
         {
             int id = ++requestId;
-            loading = true;
+            Service.CancelFetches();
+            loading = false;
             error = null;
             challenges = null;
             leaderboard = null;
             scroll = 0f;
+            // Preparar os pilotos da casa custa caro; quem está no x1 não precisa deles.
+            if (tab == LiveTab) return;
+            loading = true;
             SavedQuickRace choice = Choice;
             var distance = (RaceDistance)choice.distance;
 
@@ -148,13 +154,21 @@ namespace RachaBrasil.Game
             if (Ui.Button(new Rect(area.xMax - 124f, area.y, 124f, 42f), "OFICINA", ButtonKind.Normal, true, 14, icon: UiIcon.Wrench))
                 App.Push(new WorkshopScreen(car, null, "OFICINA LIVRE"));
 
+            int before = tab;
             tab = Ui.Tabs(new Rect(area.x, area.y + 52f, Mathf.Min(area.width, 620f), 40f), TabNames, tab);
+            if (tab != before)
+            {
+                // Saindo do x1 busca; voltando a ele, desiste. Entre desafios e ranking vale a mesma busca.
+                if (before == LiveTab || tab == LiveTab) Fetch();
+                scroll = 0f;
+            }
+
             var body = new Rect(area.x, area.y + 102f, area.width, area.height - 102f);
             switch (tab)
             {
-                case 0: DrawChallenges(body, track); break;
-                case 1: DrawLeaderboard(body); break;
-                default: DrawLive(body); break;
+                case LiveTab: DrawLive(body); break;
+                case 1: DrawChallenges(body, track); break;
+                default: DrawLeaderboard(body); break;
             }
         }
 
@@ -165,7 +179,7 @@ namespace RachaBrasil.Game
             if (loading)
             {
                 int dots = 1 + Mathf.FloorToInt(Ui.Now * 3f) % 3;
-                Ui.Label(new Rect(rect.x, rect.y + 40f, rect.width, 40f), "Buscando desafios" + new string('.', dots), 20, UiTheme.TextDim,
+                Ui.Label(new Rect(rect.x, rect.y + 40f, rect.width, 40f), "Preparando os pilotos" + new string('.', dots) + " " + Mathf.RoundToInt(Service.FetchProgress * 100f) + "%", 20, UiTheme.TextDim,
                     TextAnchor.MiddleCenter);
                 return;
             }
@@ -248,7 +262,7 @@ namespace RachaBrasil.Game
         {
             if (leaderboard == null)
             {
-                Ui.Label(new Rect(rect.x, rect.y + 40f, rect.width, 40f), loading ? "Buscando o ranking..." : "Ranking indisponível nesta pista.", 18,
+                Ui.Label(new Rect(rect.x, rect.y + 40f, rect.width, 40f), loading ? "Preparando o ranking... " + Mathf.RoundToInt(Service.FetchProgress * 100f) + "%" : "Ranking indisponível nesta pista.", 18,
                     UiTheme.TextDim, TextAnchor.MiddleCenter);
                 return;
             }

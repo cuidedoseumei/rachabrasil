@@ -35,7 +35,7 @@ namespace RachaBrasil.Network
         private readonly ILiveLink link;
         private readonly GameDatabase database;
         private readonly string localName;
-        private readonly int fingerprint;
+        private readonly CatalogMark catalog;
         private readonly byte[] packet = new byte[LiveProtocol.MaxPacketBytes];
         private readonly MemoryStream incoming = new MemoryStream();
 
@@ -77,7 +77,7 @@ namespace RachaBrasil.Network
             this.link = link;
             this.database = database;
             this.localName = LiveProtocol.CleanName(localName);
-            fingerprint = LiveProtocol.CatalogFingerprint(database);
+            catalog = LiveProtocol.MarkOf(database);
             IsHost = isHost;
             Code = code;
             OpponentName = "Adversário";
@@ -239,7 +239,8 @@ namespace RachaBrasil.Network
             {
                 w.Write(LiveProtocol.Version);
                 w.Write(NetworkRules.RulesVersion);
-                w.Write(fingerprint);
+                w.Write(catalog.ids);
+                w.Write(catalog.numbers);
                 w.Write(localName);
             });
         }
@@ -334,11 +335,26 @@ namespace RachaBrasil.Network
 
         private void ReceiveHello(BinaryReader r)
         {
-            bool sameGame = r.ReadInt32() == LiveProtocol.Version;
-            if (sameGame) sameGame = r.ReadInt32() == NetworkRules.RulesVersion && r.ReadInt32() == fingerprint;
-            if (!sameGame)
+            // O detalhe entre parênteses diz, num print, qual das conferências não bateu.
+            string detail = null;
+            int version = r.ReadInt32();
+            if (version != LiveProtocol.Version)
             {
-                const string reason = "Os dois jogos estão em versões diferentes. Atualizem os dois e tentem de novo.";
+                detail = "conexão " + LiveProtocol.Version + " e " + version;
+            }
+            else
+            {
+                int rules = r.ReadInt32();
+                CatalogMark other;
+                other.ids = r.ReadInt32();
+                other.numbers = r.ReadDouble();
+                if (rules != NetworkRules.RulesVersion) detail = "regras " + NetworkRules.RulesVersion + " e " + rules;
+                else if (!catalog.Matches(other)) detail = "fichas " + catalog + " e " + other;
+            }
+
+            if (detail != null)
+            {
+                string reason = "Os dois jogos estão em versões diferentes. Atualizem os dois e tentem de novo. (" + detail + ")";
                 Close(reason, reason);
                 return;
             }

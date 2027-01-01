@@ -1038,7 +1038,7 @@ namespace RachaBrasil.Tests
 
             service.FetchChallenges("velopark", RaceDistance.M201, r => challenges = r.value);
             Assert.IsNull(challenges, "A resposta nunca chega dentro da própria chamada");
-            for (int i = 0; i < 60 && challenges == null; i++) service.Tick(1f / 60f);
+            for (int i = 0; i < PrepareTicks && challenges == null; i++) service.Tick(1f / 60f);
 
             Assert.IsNotNull(challenges);
             Assert.GreaterOrEqual(challenges.Count, 4);
@@ -1056,8 +1056,56 @@ namespace RachaBrasil.Tests
             var again = new OfflineRaceService(Db, new List<GhostRun>(), new SavedOnline());
             List<GhostChallenge> second = null;
             again.FetchChallenges("velopark", RaceDistance.M201, r => second = r.value);
-            for (int i = 0; i < 60 && second == null; i++) again.Tick(1f / 60f);
+            for (int i = 0; i < PrepareTicks && second == null; i++) again.Tick(1f / 60f);
             Assert.AreEqual(challenges[0].ghost.elapsedTime, second[0].ghost.elapsedTime, 1e-5f);
+        }
+
+        /// <summary>Os pilotos da casa ficam prontos aos pedaços, um pouco por quadro: folga larga para máquina lenta.</summary>
+        private const int PrepareTicks = 20000;
+
+        [Test]
+        public void OfflineService_PreparesTheRivalsInSlices_WithoutFreezingTheScreen()
+        {
+            var service = new OfflineRaceService(Db, new List<GhostRun>(), new SavedOnline());
+            List<GhostChallenge> challenges = null;
+            List<LeaderboardEntry> ranking = null;
+
+            service.FetchChallenges("velopark", RaceDistance.M201, r => challenges = r.value);
+            service.FetchLeaderboard("velopark", RaceDistance.M201, r => ranking = r.value);
+            Assert.AreEqual(0f, service.FetchProgress, "Nada é calculado dentro do pedido: era isso que congelava o jogo");
+
+            int frames = 0;
+            float last = 0f;
+            while (ranking == null && frames < PrepareTicks)
+            {
+                service.Tick(1f / 60f);
+                frames++;
+                Assert.GreaterOrEqual(service.FetchProgress, last);
+                last = service.FetchProgress;
+            }
+
+            Assert.IsNotNull(challenges);
+            Assert.IsNotNull(ranking);
+            Assert.AreEqual(challenges.Count, ranking.Count);
+            Assert.Greater(frames, 30, "A conta tem de se espalhar por muitos quadros");
+        }
+
+        [Test]
+        public void OfflineService_CanceledFetchNeverAnswers_AndTheNextOneWorks()
+        {
+            var service = new OfflineRaceService(Db, new List<GhostRun>(), new SavedOnline());
+            bool answered = false;
+            service.FetchChallenges("velopark", RaceDistance.M201, r => answered = true);
+            for (int i = 0; i < 5; i++) service.Tick(1f / 60f);
+            service.CancelFetches();
+
+            List<GhostChallenge> other = null;
+            service.FetchChallenges("interlagos", RaceDistance.M201, r => other = r.value);
+            for (int i = 0; i < PrepareTicks && other == null; i++) service.Tick(1f / 60f);
+
+            Assert.IsFalse(answered);
+            Assert.IsNotNull(other);
+            foreach (GhostChallenge challenge in other) Assert.AreEqual("interlagos", challenge.ghost.trackId);
         }
 
         [Test]
@@ -1085,7 +1133,7 @@ namespace RachaBrasil.Tests
 
             List<GhostChallenge> challenges = null;
             service.FetchChallenges("velopark", RaceDistance.M201, r => challenges = r.value);
-            for (int i = 0; i < 60 && challenges == null; i++) service.Tick(1f / 60f);
+            for (int i = 0; i < PrepareTicks && challenges == null; i++) service.Tick(1f / 60f);
             Assert.IsTrue(challenges[0].isOwnGhost);
 
             ChallengeOutcome outcome = null;

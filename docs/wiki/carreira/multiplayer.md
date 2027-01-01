@@ -12,7 +12,7 @@ No **Multiplayer** você corre contra **fantasmas**. Um fantasma é a gravação
 ## Como funciona
 
 1. Escolha pista, distância e carro.
-2. Veja a lista de **DESAFIOS**: cada um mostra piloto, carro, categoria, tempo, velocidade e reação.
+2. Abra a aba **DESAFIOS** e espere alguns segundos enquanto os pilotos se preparam. Cada um mostra piloto, carro, categoria, tempo, velocidade e reação.
 3. Toque em **DESAFIAR**.
 4. O placar guarda vitórias (V) e derrotas (D).
 

@@ -443,6 +443,37 @@ namespace RachaBrasil.Tests
         }
 
         [Test]
+        public void SameGame_WithRoundingFromAnotherDevice_StillRacesTogether()
+        {
+            // PC e celular fazem as mesmas contas, mas a última casa pode sair diferente; e um texto de ficha
+            // pode trazer vírgula num aparelho e ponto no outro.
+            GameDatabase other = GameDatabase.LoadOrCreateDefault();
+            CatalogMark mine = LiveProtocol.MarkOf(Db);
+            var weights = new List<float>();
+            string text = other.cars[0].description;
+            CatalogMark theirs;
+            try
+            {
+                foreach (CarData car in other.cars)
+                {
+                    weights.Add(car.chassis.curbWeightKg);
+                    car.chassis.curbWeightKg = car.chassis.curbWeightKg * 1.0000002f;
+                }
+
+                other.cars[0].description = text + " 1,5 kg";
+                theirs = LiveProtocol.MarkOf(other);
+            }
+            finally
+            {
+                for (int i = 0; i < weights.Count; i++) other.cars[i].chassis.curbWeightKg = weights[i];
+                other.cars[0].description = text;
+            }
+
+            Assert.AreNotEqual(mine.numbers, theirs.numbers);
+            Assert.IsTrue(mine.Matches(theirs), mine + " e " + theirs);
+        }
+
+        [Test]
         public void RoomCode_ForgivesHowItWasTyped()
         {
             Assert.AreEqual("AB12CD", RoomCode.Clean(" ab1-2cd "));

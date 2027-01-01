@@ -1266,7 +1266,7 @@ do outro, nunca no resultado, e uma corrida inteira gasta cerca de 10 kB por jog
   os dois queimam, perde quem saiu primeiro.
 - **Queda:** 12 s sem notícia, ou a conexão caída, fecham a sala. Quem já largou termina a puxada, mas a corrida
   não entra no placar.
-- **Versões:** a ficha de carros, peças e pistas vira uma impressão digital; jogos diferentes não correm juntos.
+- **Versões:** a ficha de carros, peças e pistas vira uma marca (`CatalogMark`), com os números comparados com folga para o arredondamento de cada aparelho; jogos diferentes não correm juntos.
 - **Trapaça:** cada aparelho informa o próprio tempo. Entre amigos basta; um ranking público ou busca automática
   precisa refazer a puxada num servidor (seção 12.1).
 

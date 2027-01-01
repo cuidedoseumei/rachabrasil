@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using RachaBrasil.Career;
 using RachaBrasil.Data;
 using RachaBrasil.Garage;
@@ -47,18 +48,41 @@ namespace RachaBrasil.Network
         };
 
         private const float ResponseDelaySec = 0.35f;
+        /// <summary>
+        /// Quanto de cada quadro vai para preparar os pilotos da casa. A conta inteira leva segundos: feita de
+        /// uma vez, congelava o jogo ao abrir o Multiplayer.
+        /// </summary>
+        private const double SliceMs = 8.0;
 
         private readonly GameDatabase database;
         private readonly List<GhostRun> localGhosts;
         private readonly SavedOnline score;
         private readonly Dictionary<string, List<GhostRun>> botCache = new Dictionary<string, List<GhostRun>>();
         private readonly List<PendingReply> pending = new List<PendingReply>();
+        private readonly List<PendingFetch> fetches = new List<PendingFetch>();
+        private BotWork work;
         private OnlinePlayer localPlayer = new OnlinePlayer { id = "local", displayName = "Você" };
 
         private sealed class PendingReply
         {
             public float delay;
             public Action deliver;
+        }
+
+        /// <summary>Um pedido de desafios ou ranking, à espera dos pilotos da casa daquela prova.</summary>
+        private sealed class PendingFetch
+        {
+            public TrackData track;
+            public RaceDistance distance;
+            public Action<List<GhostRun>> ready;
+        }
+
+        /// <summary>Os pilotos da casa de uma prova, preparados aos pedaços.</summary>
+        private sealed class BotWork
+        {
+            public string key;
+            public IEnumerator<bool> steps;
+            public int botsDone;
         }
 
         /// <param name="localGhosts">Lista do save com os fantasmas do jogador (é alterada aqui).</param>
@@ -104,6 +128,16 @@ namespace RachaBrasil.Network
                 return;
             }
 
+            fetches.Add(new PendingFetch
+            {
+                track = track,
+                distance = distance,
+                ready = bots => Reply(done, NetworkResult<List<GhostChallenge>>.Success(BuildChallenges(trackId, distance, bots)))
+            });
+        }
+
+        private List<GhostChallenge> BuildChallenges(string trackId, RaceDistance distance, List<GhostRun> bots)
+        {
             var challenges = new List<GhostChallenge>();
             GhostRun own = FindLocalGhost(trackId, distance);
             if (own != null && own.IsUsable)
@@ -117,7 +151,6 @@ namespace RachaBrasil.Network
                 });
             }
 
-            List<GhostRun> bots = GetBots(track, distance);
             for (int i = 0; i < bots.Count; i++)
             {
                 string id = bots[i].id;
@@ -130,7 +163,7 @@ namespace RachaBrasil.Network
                 });
             }
 
-            Reply(done, NetworkResult<List<GhostChallenge>>.Success(challenges));
+            return challenges;
         }
 
         public void UploadGhost(GhostRun ghost, Action<NetworkResult<string>> done)
@@ -202,7 +235,17 @@ namespace RachaBrasil.Network
                 return;
             }
 
-            var runs = new List<GhostRun>(GetBots(track, distance));
+            fetches.Add(new PendingFetch
+            {
+                track = track,
+                distance = distance,
+                ready = bots => Reply(done, NetworkResult<List<LeaderboardEntry>>.Success(BuildLeaderboard(trackId, distance, bots)))
+            });
+        }
+
+        private List<LeaderboardEntry> BuildLeaderboard(string trackId, RaceDistance distance, List<GhostRun> bots)
+        {
+            var runs = new List<GhostRun>(bots);
             GhostRun own = FindLocalGhost(trackId, distance);
             if (own != null && own.IsUsable) runs.Add(own);
             runs.Sort((a, b) => a.elapsedTime.CompareTo(b.elapsedTime));
@@ -222,7 +265,7 @@ namespace RachaBrasil.Network
                 });
             }
 
-            Reply(done, NetworkResult<List<LeaderboardEntry>>.Success(entries));
+            return entries;
         }
 
         public GhostRun FindLocalGhost(string trackId, RaceDistance distance)
@@ -235,50 +278,96 @@ namespace RachaBrasil.Network
 
         // ---------------------------------------------------- fantasmas de exemplo
 
-        private List<GhostRun> GetBots(TrackData track, RaceDistance distance)
+        public float FetchProgress
         {
-            string key = track.id + "_" + (int)distance;
-            List<GhostRun> bots;
-            if (botCache.TryGetValue(key, out bots)) return bots;
+            get { return fetches.Count == 0 ? 1f : (work == null ? 0f : work.botsDone / (float)Bots.Length); }
+        }
 
-            bots = new List<GhostRun>();
-            for (int i = 0; i < Bots.Length; i++)
+        public void CancelFetches()
+        {
+            // O que já foi preparado continua em "work": o próximo pedido da mesma prova segue dali.
+            fetches.Clear();
+        }
+
+        /// <summary>Prepara os pilotos do primeiro pedido da fila por alguns milissegundos e responde quando ficam prontos.</summary>
+        private void StepFetches()
+        {
+            if (fetches.Count == 0) return;
+            long start = Stopwatch.GetTimestamp();
+            double ticksPerMs = Stopwatch.Frequency / 1000.0;
+            while (fetches.Count > 0)
             {
-                GhostRun ghost = SimulateBot(Bots[i], track, distance, i);
-                if (ghost != null) bots.Add(ghost);
-            }
+                PendingFetch fetch = fetches[0];
+                string key = fetch.track.id + "_" + (int)fetch.distance;
+                List<GhostRun> bots;
+                if (botCache.TryGetValue(key, out bots))
+                {
+                    fetches.RemoveAt(0);
+                    fetch.ready(bots);
+                    continue;
+                }
 
-            bots.Sort((a, b) => b.totalTime.CompareTo(a.totalTime));
-            botCache[key] = bots;
-            return bots;
+                if (work == null || work.key != key)
+                {
+                    work = new BotWork { key = key };
+                    work.steps = PrepareBots(work, fetch.track, fetch.distance);
+                }
+
+                bool more = true;
+                while (more && (Stopwatch.GetTimestamp() - start) / ticksPerMs < SliceMs) more = work.steps.MoveNext();
+                if (more) return;
+                work = null;
+            }
         }
 
         /// <summary>
-        /// Faz o piloto de exemplo correr de verdade (uma corrida inteira, sem tela) e grava a
-        /// puxada. A mesma pista, distância e piloto dão sempre o mesmo fantasma.
+        /// Faz cada piloto de exemplo correr de verdade (uma corrida inteira, sem tela) e guarda as puxadas.
+        /// A mesma pista, distância e piloto dão sempre o mesmo fantasma.
         /// </summary>
-        private GhostRun SimulateBot(BotSpec bot, TrackData track, RaceDistance distance, int index)
+        private IEnumerator<bool> PrepareBots(BotWork owner, TrackData track, RaceDistance distance)
         {
-            CarData car = database.GetStandInCar(bot.carId);
-            if (car == null) return null;
+            var bots = new List<GhostRun>();
+            for (int i = 0; i < Bots.Length; i++)
+            {
+                BotSpec bot = Bots[i];
+                CarData car = database.GetStandInCar(bot.carId);
+                if (car != null)
+                {
+                    int seed = 4001 + i * 131 + (int)distance * 17 + StableHash(track.id);
+                    PresetJob job = BuildPresets.StartCreate(database, car, bot.prep, EventClass.Livre, track, RaceDistance.M201, true);
+                    while (job.Step()) yield return true;
 
-            int seed = 4001 + index * 131 + (int)distance * 17 + StableHash(track.id);
-            return SimulateGhost(database, car, bot.prep, bot.skill, track, distance, seed,
-                "bot_" + bot.name + "_" + track.id + "_" + (int)distance, bot.name);
+                    DragRaceSession session = BotSession(database, car, job.Build, bot.skill, track, distance, seed, bot.name);
+                    for (int tick = 0; tick < MaxBotTicks && !session.IsFinished; tick++)
+                    {
+                        session.Tick(BotWait);
+                        if (tick % 60 == 59) yield return true;
+                    }
+
+                    GhostRun ghost = BotGhost(session, "bot_" + bot.name + "_" + track.id + "_" + (int)distance, bot.name);
+                    if (ghost != null) bots.Add(ghost);
+                }
+
+                owner.botsDone = i + 1;
+                yield return true;
+            }
+
+            bots.Sort((a, b) => b.totalTime.CompareTo(a.totalTime));
+            botCache[owner.key] = bots;
         }
 
-        /// <summary>Gera um fantasma correndo uma corrida inteira sem tela com a IA no volante.</summary>
-        public static GhostRun SimulateGhost(GameDatabase database, CarData car, CarPrep prep, float skill,
-            TrackData track, RaceDistance distance, int seed, string id, string ownerName)
+        private const int MaxBotTicks = 120 * 120;
+        private static readonly PlayerCommand BotWait = new PlayerCommand { advance = true, clutchHeld = true };
+
+        /// <summary>A corrida do piloto de exemplo: ele corre na pista 1; a pista 0 fica alinhada e não larga.</summary>
+        private static DragRaceSession BotSession(GameDatabase database, CarData car, CarBuild build, float skill,
+            TrackData track, RaceDistance distance, int seed, string ownerName)
         {
-            // A IA corre na pista 1; a pista 0 fica alinhada e não larga.
-            CarBuild build = BuildPresets.Create(database, car, prep, EventClass.Livre, track);
-            CarBuild dummy = CarBuild.CreateStock(car, database);
-            var setup = new RaceSetup
+            return new DragRaceSession(new RaceSetup
             {
                 track = track,
                 distance = distance,
-                playerBuild = dummy,
+                playerBuild = CarBuild.CreateStock(car, database),
                 opponentBuild = build,
                 opponentDriver = DriverProfile.FromSkill(skill),
                 opponentName = ownerName,
@@ -286,14 +375,12 @@ namespace RachaBrasil.Network
                 // Contagem completa também em No Prep: o fantasma precisa de uma reação "de pinheirinho".
                 treeMode = TreeMode.Completo,
                 mode = GameMode.Multiplayer
-            };
+            });
+        }
 
-            var session = new DragRaceSession(setup);
-            var wait = new PlayerCommand { advance = true, clutchHeld = true };
-            for (int i = 0; i < 120 * 120 && !session.IsFinished; i++)
-                session.Tick(wait);
+        private static GhostRun BotGhost(DragRaceSession session, string id, string ownerName)
+        {
             if (!session.IsFinished) return null;
-
             GhostRun ghost = GhostRun.FromLane(session, 1, "bot", ownerName);
             if (ghost == null || !ghost.IsUsable || ghost.reactionTime < 0f) return null;
             ghost.id = id;
@@ -323,6 +410,7 @@ namespace RachaBrasil.Network
 
         public void Tick(float deltaTime)
         {
+            StepFetches();
             for (int i = 0; i < pending.Count; i++) pending[i].delay -= deltaTime;
             // Entrega em ordem; a resposta pode pedir outra coisa ao serviço, então percorre uma cópia.
             for (int i = 0; i < pending.Count;)

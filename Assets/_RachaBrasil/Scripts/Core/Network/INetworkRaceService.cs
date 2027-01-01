@@ -47,6 +47,12 @@ namespace RachaBrasil.Network
 
         void FetchLeaderboard(string trackId, RaceDistance distance, Action<NetworkResult<List<LeaderboardEntry>>> done);
 
+        /// <summary>Quanto já foi dos pedidos de desafios e ranking em andamento (0 a 1).</summary>
+        float FetchProgress { get; }
+
+        /// <summary>Desiste dos pedidos de desafios e ranking ainda sem resposta (a tela fechou ou trocou de pista).</summary>
+        void CancelFetches();
+
         /// <summary>Chame uma vez por quadro: é aqui que as respostas pendentes são entregues.</summary>
         void Tick(float deltaTime);
     }
