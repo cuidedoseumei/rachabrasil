@@ -47,7 +47,7 @@ namespace RachaBrasil.Game
             const float gap = 8f;
             const float heading = 26f;
             int rows = goals.daily.Count + goals.weekly.Count;
-            float content = heading * 2f + rows * (row + gap) + 44f;
+            float content = heading * 2f + rows * (row + gap) - gap + 44f; // sem o vão depois da última linha
             Ui.BeginScroll(inner, ref goalsScroll, content);
             float width = inner.width - 10f;
             float y = 0f;
@@ -90,7 +90,7 @@ namespace RachaBrasil.Game
         {
             const float row = 74f;
             const float gap = 8f;
-            Ui.BeginScroll(inner, ref achievementsScroll, Achievements.All.Count * (row + gap));
+            Ui.BeginScroll(inner, ref achievementsScroll, Achievements.All.Count * (row + gap) - gap);
             float y = 0f;
             // As que faltam primeiro: são o que dá para buscar.
             for (int pass = 0; pass < 2; pass++)
