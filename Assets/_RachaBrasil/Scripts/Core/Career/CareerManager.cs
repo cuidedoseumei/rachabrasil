@@ -42,6 +42,9 @@ namespace RachaBrasil.Career
         public FailureType failure;
         public bool hasBrokenPart;
         public int repairCost;
+
+        /// <summary>Desafios e conquistas que esta corrida fechou (já pagos, fora do <see cref="net"/>).</summary>
+        public List<GoalNews> goalNews = new List<GoalNews>();
     }
 
     /// <summary>
@@ -49,7 +52,7 @@ namespace RachaBrasil.Career
     /// desgaste e quebra depois de cada puxada. Não desenha nada e não grava em disco. Na carreira
     /// não tem aposta: ela fica para o multiplayer online.
     /// </summary>
-    public sealed class CareerManager
+    public sealed partial class CareerManager
     {
         private readonly GameDatabase database;
         private readonly List<CareerEvent> events;
@@ -517,6 +520,7 @@ namespace RachaBrasil.Career
                 return null;
             }
 
+            RefreshGoals(); // virou o dia com a tela de etapas aberta: a corrida já vale para os desafios novos
             int moneyBefore = Profile.money;
             int fuelCost = EconomyRules.RunConsumablesCost(build);
             Spend(careerEvent.entryFee + fuelCost);
@@ -609,6 +613,7 @@ namespace RachaBrasil.Career
             int levelAfter = CurrentLevel;
             if (levelAfter > levelBefore) outcome.unlockedLevel = levelAfter;
             outcome.careerCompleted = !completedBefore && CareerCompleted;
+            outcome.goalNews = RegisterGoals(build, result, race.careerEvent.trackId, race.careerEvent.distance, true);
             outcome.moneyAfter = Profile.money;
             return outcome;
         }
@@ -641,6 +646,7 @@ namespace RachaBrasil.Career
         /// <summary>Cobra a inscrição do evento especial e conta a participação.</summary>
         public void EnterSpecial(string eventId, int entryFee)
         {
+            RefreshGoals();
             Spend(entryFee);
             Profile.GetProgress(eventId, true).attempts++;
         }
@@ -670,6 +676,7 @@ namespace RachaBrasil.Career
                 stats.bestReaction = mine.reactionTime;
             if (mine.finished && !mine.redLight)
                 Profile.RegisterTime(trackId, distance, build.car.id, mine.elapsedTime, mine.trapSpeedKmh, mine.reactionTime);
+            unseenNews.AddRange(RegisterGoals(build, result, trackId, distance, heat));
         }
 
         /// <summary>Paga o prêmio do evento especial. <paramref name="won"/> = ficou em primeiro (campeão ou 1º geral).</summary>

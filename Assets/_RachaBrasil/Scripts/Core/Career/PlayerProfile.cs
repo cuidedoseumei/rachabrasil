@@ -98,6 +98,8 @@ namespace RachaBrasil.Career
         public readonly List<EventProgress> events = new List<EventProgress>();
         public readonly List<BestTime> bestTimes = new List<BestTime>();
         public CareerStats stats = new CareerStats();
+        /// <summary>Desafios do dia e da semana, conquistas e os contadores deles.</summary>
+        public GoalProgress goals = new GoalProgress();
         /// <summary>Quantas vezes o Seu Zé consertou o carro fiado.</summary>
         public int helpCount;
         /// <summary>Quantos bicos o jogador já fez na oficina.</summary>

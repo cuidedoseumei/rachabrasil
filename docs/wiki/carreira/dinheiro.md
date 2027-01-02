@@ -28,6 +28,7 @@ Você começa com **R$ 14.000**. O primeiro carro sai daí.
 | Vencer etapa nova | Prêmio cheio |
 | Repetir etapa vencida | 40% do prêmio |
 | [Eventos especiais](eventos-especiais.md) | Os maiores prêmios do nível |
+| [Desafios e conquistas](desafios.md) | Três por dia, um por semana, mais as conquistas |
 | Vender peça usada | 50% do preço × a vida que resta |
 | Vender carro | 60% do preço, menos os consertos, mais as peças |
 

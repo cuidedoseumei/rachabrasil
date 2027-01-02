@@ -248,8 +248,10 @@ namespace RachaBrasil.Tests
             Assert.IsNotNull(profile.GetBestTime(Airport.id, RaceDistance.M804));
             Assert.IsNull(profile.GetBestTime(Airport.id, RaceDistance.M402));
 
+            int goals = 0;
+            foreach (GoalNews news in career.TakeGoalNews()) goals += news.reward; // reação e 150 km/h são conquistas
             career.PaySpecialPrize(SpecialEvents.HalfMileId, 3000, true);
-            Assert.AreEqual(3600, profile.money);
+            Assert.AreEqual(3600 + goals, profile.money);
             Assert.AreEqual(1, profile.GetWins(SpecialEvents.HalfMileId));
             Assert.AreEqual(1, career.CurrentLevel, "Evento especial não mexe nos níveis");
         }

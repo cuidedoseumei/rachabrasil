@@ -170,6 +170,7 @@ namespace RachaBrasil.Save
             saved.catalogVersion = StarterCatalog.CatalogVersion;
             saved.activeCarInstanceId = profile.activeCarInstanceId;
             saved.stats = profile.stats;
+            saved.goals = profile.goals;
             saved.helpCount = profile.helpCount;
             saved.oddJobs = profile.oddJobs;
             saved.usedLotBatch = profile.usedLotBatch;
@@ -205,6 +206,7 @@ namespace RachaBrasil.Save
                 money = saved.money < 0 ? 0 : saved.money,
                 activeCarInstanceId = saved.activeCarInstanceId,
                 stats = saved.stats ?? new CareerStats(),
+                goals = ToGoals(saved.goals),
                 helpCount = saved.helpCount,
                 oddJobs = saved.oddJobs,
                 usedLotBatch = saved.usedLotBatch,
@@ -265,6 +267,18 @@ namespace RachaBrasil.Save
 
             if (profile.ActiveCar != null) profile.activeCarInstanceId = profile.ActiveCar.instanceId;
             return profile;
+        }
+
+        /// <summary>Save antigo ou mexido à mão pode vir sem as listas: nenhuma fica nula.</summary>
+        private static GoalProgress ToGoals(GoalProgress saved)
+        {
+            GoalProgress goals = saved ?? new GoalProgress();
+            if (goals.daily == null) goals.daily = new List<Goal>();
+            if (goals.weekly == null) goals.weekly = new List<Goal>();
+            if (goals.achievements == null) goals.achievements = new List<string>();
+            goals.daily.RemoveAll(goal => goal == null);
+            goals.weekly.RemoveAll(goal => goal == null);
+            return goals;
         }
 
         /// <summary>

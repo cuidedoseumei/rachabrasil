@@ -643,7 +643,10 @@ namespace RachaBrasil.Tests
             Assert.IsTrue(outcome.firstWin);
             Assert.IsTrue(outcome.stageCleared);
             Assert.AreEqual(careerEvent.prize, outcome.prize);
-            Assert.AreEqual(afterEntry + careerEvent.prize, profile.money);
+            int goals = 0;
+            foreach (GoalNews news in outcome.goalNews) goals += news.reward;
+            Assert.Greater(goals, 0, "A primeira vitória é uma conquista");
+            Assert.AreEqual(afterEntry + careerEvent.prize + goals, profile.money);
             Assert.AreEqual(outcome.prize - outcome.entryFee - outcome.fuelCost, outcome.net);
             Assert.Less(profile.ActiveCar.GetCondition(PartSlot.Pneus), 1f, "A puxada gasta pneu na carreira");
             Assert.IsTrue(outcome.newBestTime);

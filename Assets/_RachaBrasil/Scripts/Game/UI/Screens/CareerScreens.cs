@@ -30,6 +30,8 @@ namespace RachaBrasil.Game
 
         public override void OnShow()
         {
+            if (Career.RefreshGoals()) App.SaveNow();
+            GoalsScreen.AnnounceNews(App);
             Refresh();
         }
 
@@ -169,11 +171,20 @@ namespace RachaBrasil.Game
                 App.Push(new PracticeScreen());
             y += height + 8f + gap;
 
-            if (Ui.Button(new Rect(rect.x, y, rect.width, height - 8f), "EVENTOS ESPECIAIS", ButtonKind.Normal, hasCar, 16, icon: UiIcon.Trophy))
+            float halfWidth = (rect.width - gap) * 0.5f;
+            string goals = "DESAFIOS " + CareerGoals.CountDailyDone(Profile.goals) + "/" + Profile.goals.daily.Count;
+            // No celular falta altura: os dois botões dividem uma linha, para o progresso não sumir.
+            bool tall = rect.height >= 560f;
+            float eventsWidth = tall ? rect.width : halfWidth;
+            if (Ui.Button(new Rect(rect.x, y, eventsWidth, height - 8f), tall ? "EVENTOS ESPECIAIS" : "EVENTOS", ButtonKind.Normal, hasCar, 16,
+                    icon: UiIcon.Trophy))
                 App.Push(new SpecialEventsScreen());
+            if (tall) y += height - 8f + gap;
+            if (Ui.Button(new Rect(tall ? rect.x : rect.x + halfWidth + gap, y, eventsWidth, height - 8f), tall ? goals + " · CONQUISTAS" : goals,
+                    ButtonKind.Normal, true, 16, icon: UiIcon.Check))
+                App.Push(new GoalsScreen());
             y += height - 8f + gap;
 
-            float halfWidth = (rect.width - gap) * 0.5f;
             if (Ui.Button(new Rect(rect.x, y, halfWidth, height), "OFICINA", ButtonKind.Normal, hasCar, 16, icon: UiIcon.Wrench))
                 App.Push(new WorkshopScreen(build, Profile, "OFICINA"));
             if (Ui.Button(new Rect(rect.x + halfWidth + gap, y, halfWidth, height), "DINAMÔMETRO", ButtonKind.Normal, hasCar, 16, icon: UiIcon.Gauge))
@@ -1007,6 +1018,7 @@ namespace RachaBrasil.Game
             MoneyRow(inner, ref y, "Combustível", -outcome.fuelCost);
             y += 8f;
 
+            DrawGoalNews(inner, ref y);
             if (outcome.newBestTime)
                 Notice(inner, ref y, "Novo recorde pessoal nesta pista!", UiTheme.Blue);
             if (outcome.stageCleared && outcome.unlockedLevel == 0 && !outcome.careerCompleted)
@@ -1070,6 +1082,23 @@ namespace RachaBrasil.Game
             if (Ui.Button(new Rect(inner.x + workshopWidth + 10f, by, inner.width - workshopWidth - 10f, buttonHeight), "CONTINUAR",
                     ButtonKind.Primary, icon: UiIcon.Play))
                 App.Back();
+        }
+
+        /// <summary>Desafios e conquistas que a corrida fechou: até dois por extenso, mais que isso numa linha só.</summary>
+        private void DrawGoalNews(Rect inner, ref float y)
+        {
+            List<GoalNews> news = outcome.goalNews;
+            if (news.Count <= 2)
+            {
+                for (int i = 0; i < news.Count; i++)
+                    Notice(inner, ref y, news[i].text + " (+" + Money(news[i].reward) + ")", UiTheme.Green);
+                return;
+            }
+
+            int total = 0;
+            for (int i = 0; i < news.Count; i++) total += news[i].reward;
+            Notice(inner, ref y, news.Count + " desafios e conquistas fechados: +" + Money(total) + ". Veja em DESAFIOS, na garagem.",
+                UiTheme.Green);
         }
 
         private void MoneyRow(Rect inner, ref float y, string label, int value)
