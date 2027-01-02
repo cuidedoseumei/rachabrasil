@@ -203,7 +203,8 @@ Tudo aqui é apresentação: lê o núcleo e desenha. Os objetos de cena são cr
 | `UI/Screens/DynoScreen.cs` | O dinamômetro (seção 10). |
 | `UI/Screens/DataloggerScreen.cs` | O datalogger (seção 5.9): três gráficos empilhados com o canal escolhido, comparação com outra gravação, marcas, faixas do que estava ligado, cursor de arrastar, zoom na largada, resultado e leituras. Abre pelo menu da injeção e pelo resultado da corrida. |
 | `UI/Screens/RaceScreens.cs` | `QuickRaceScreen` (montar a Corrida Rápida) e `RaceScreen` (a corrida em si para carreira, corrida rápida e desafio: pausa, resultado e o que acontece depois). |
-| `UI/Screens/MultiplayerScreen.cs` | A aba Multiplayer: desafios, ranking e x1 ao vivo (`LiveRoomScreens.cs`: digitar o código, a sala). |
+| `UI/Screens/MultiplayerScreen.cs` | O multiplayer: o carro escolhido (`CarPickScreen.cs`), criar sala ou entrar com código (`LiveRoomScreens.cs`) e a porta para desafios e ranking (`ChallengesScreen.cs`). |
+| `App/PhotoTour.cs` | Só nos builds de teste: `-rbFotos pasta` fotografa as telas do multiplayer com save próprio e fecha. |
 | `Cameras/CameraManager.cs` | Liga a câmera à corrida e calcula os efeitos de cada carro (giro das rodas, squat, empinada, tremor, chama, fumaça) antes de o `SideViewRig` desenhar. |
 | `Cameras/SideViewRig.cs` | Câmera lateral: os dois carros lado a lado, paralaxe, fumaça, pinheirinho, placas, linha de chegada. |
 | `Cameras/RaceVisuals.cs` | `LaneVisual` (estado visual de um carro), `SmokeSystem` (fumaça com cor), `TreeView` (o pinheirinho na cena). |

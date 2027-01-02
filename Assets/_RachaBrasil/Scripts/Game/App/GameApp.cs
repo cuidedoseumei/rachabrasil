@@ -88,7 +88,7 @@ namespace RachaBrasil.Game
         public INetworkRaceService Network { get; private set; }
 
         /// <summary>Quem abre a conexão do x1 ao vivo (ver <see cref="CreateLiveConnector"/>).</summary>
-        public ILiveConnector LiveConnector { get; private set; }
+        public ILiveConnector LiveConnector { get; internal set; }
 
         /// <summary>A sala do x1 ao vivo em que o jogador está, ou nulo.</summary>
         public LiveRoom LiveRoom { get; private set; }
@@ -133,7 +133,16 @@ namespace RachaBrasil.Game
             // No celular a tela não apaga no meio da corrida (o jogador fica segundos sem tocar nela).
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Database = GameDatabase.LoadOrCreateDefault();
-            Saves = new SaveSystem(Application.persistentDataPath) { TestBuild = IsTestBuild, Owner = SaveOwner.Current() };
+            string savePath = Application.persistentDataPath;
+#if UNITY_EDITOR || RB_TEST_BUILD
+            string photos = PhotoTour.Folder;
+            if (photos != null)
+            {
+                savePath = System.IO.Path.Combine(photos, "save");
+                System.IO.Directory.CreateDirectory(savePath);
+            }
+#endif
+            Saves = new SaveSystem(savePath) { TestBuild = IsTestBuild, Owner = SaveOwner.Current() };
             LoadWarnings = new List<string>();
             LiveConnector = CreateLiveConnector();
 
@@ -172,6 +181,9 @@ namespace RachaBrasil.Game
 
             Push(new MainMenuScreen());
             FlushNavigation();
+#if UNITY_EDITOR || RB_TEST_BUILD
+            if (photos != null) gameObject.AddComponent<PhotoTour>().Begin(this, photos);
+#endif
         }
 
         private static bool SceneHasAudioListener()
@@ -947,6 +959,36 @@ namespace RachaBrasil.Game
             }
 
             return build;
+        }
+
+        /// <summary>No multiplayer valem os carros da carreira em uso; sem carreira, os do modo livre.</summary>
+        public bool OnlineUsesCareer
+        {
+            get { return Profile != null && Profile.garage.Count > 0; }
+        }
+
+        /// <summary>O carro escolhido para o multiplayer.</summary>
+        public CarBuild OnlineCar
+        {
+            get
+            {
+                if (!OnlineUsesCareer) return GetSandboxCar(Data.quickRace.carId);
+                return Profile.FindCar(Data.online.carInstanceId) ?? Profile.ActiveCar ?? Profile.garage[0];
+            }
+        }
+
+        /// <summary>Uma cópia do carro escolhido, para a corrida: no multiplayer nada gasta nem quebra de verdade.</summary>
+        public CarBuild OnlineRaceCar()
+        {
+            return SaveMapper.ToBuild(SaveMapper.ToSaved(OnlineCar), Database);
+        }
+
+        /// <param name="build">O carro da garagem; nulo no modo livre.</param>
+        public void SetOnlineCar(CarData car, CarBuild build)
+        {
+            if (build != null) Data.online.carInstanceId = build.instanceId;
+            else Data.quickRace.carId = car.id;
+            MarkDirty();
         }
 
         /// <summary>As últimas puxadas gravadas pelo datalogger, por carro (só enquanto o jogo está aberto).</summary>

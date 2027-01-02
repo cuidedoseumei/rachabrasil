@@ -138,8 +138,8 @@ namespace RachaBrasil.Game
                 return;
             }
 
-            // Voltou da oficina: o carro pode ter mudado.
-            if (room != null && room.IsOpen) room.SetCar(App.GetSandboxCar(Choice.carId));
+            // Voltou da escolha do carro ou da corrida.
+            if (room != null && room.IsOpen) room.SetCar(App.OnlineCar);
         }
 
         private void Connect()
@@ -167,9 +167,8 @@ namespace RachaBrasil.Game
         {
             room = App.OpenLiveRoom(link, isHost, code);
             SavedQuickRace choice = Choice;
-            choice.carId = Database.GetAvailableCar(choice.carId).id;
             if (isHost) SetTrack(Database.GetTrack(choice.trackId) ?? Database.tracks[0], (RaceDistance)Mathf.Clamp(choice.distance, 0, 1));
-            room.SetCar(App.GetSandboxCar(choice.carId));
+            room.SetCar(App.OnlineCar);
         }
 
         private void SetTrack(TrackData track, RaceDistance distance)
@@ -215,7 +214,7 @@ namespace RachaBrasil.Game
         public override void Draw()
         {
             App.Header("X1 AO VIVO", room != null && room.State == LiveRoomState.Lobby
-                ? "Placar da sala: você " + room.LocalWins + " × " + room.OpponentWins + " " + room.OpponentName
+                ? "Você " + room.LocalWins + " × " + room.OpponentWins + " " + room.OpponentName
                 : null);
 
             if (error != null) DrawMessage("NÃO DEU PARA CONECTAR", error);
@@ -247,7 +246,7 @@ namespace RachaBrasil.Game
         {
             Rect area = ContentArea;
             float width = Mathf.Min(area.width, 720f);
-            var panel = new Rect(area.x + (area.width - width) * 0.5f, area.y + 10f, width, 330f);
+            var panel = new Rect(area.x + (area.width - width) * 0.5f, area.y + 10f, width, 290f);
             Rect inner = Ui.Panel(panel, "PASSE ESTE CÓDIGO PARA O SEU AMIGO");
             var box = new Rect(inner.x, inner.y, inner.width, 96f);
             Ui.Box(box, UiTheme.PanelDark);
@@ -256,8 +255,7 @@ namespace RachaBrasil.Game
             int dots = 1 + Mathf.FloorToInt(Ui.Now * 3f) % 3;
             Ui.Label(new Rect(inner.x, box.yMax + 12f, inner.width, 28f), "Esperando o seu amigo entrar" + new string('.', dots), 17, UiTheme.Text,
                 TextAnchor.MiddleCenter);
-            Ui.Label(new Rect(inner.x, box.yMax + 42f, inner.width, 40f),
-                "Deixe o jogo aberto: no celular, a sala cai se ele ficar muito tempo em segundo plano.", 13, UiTheme.TextDim,
+            Ui.Label(new Rect(inner.x, box.yMax + 42f, inner.width, 24f), "Não feche o jogo enquanto espera.", 13, UiTheme.TextDim,
                 TextAnchor.UpperCenter, false);
 
             float half = (inner.width - 12f) * 0.5f;
@@ -280,7 +278,7 @@ namespace RachaBrasil.Game
             const float buttonHeight = 60f;
             float cardHeight = Mathf.Min(300f, area.height - 58f - buttonHeight - 12f);
             float y = area.y + 58f;
-            CarBuild mine = App.GetSandboxCar(Choice.carId);
+            CarBuild mine = App.OnlineCar;
             DrawDriver(new Rect(area.x, y, cardWidth, cardHeight), "VOCÊ", mine, room.LocalReady, true);
             DrawDriver(new Rect(area.x + cardWidth + gap, y, cardWidth, cardHeight), room.OpponentName, room.OpponentCar, room.OpponentReady, false);
             y += cardHeight + 12f;
@@ -292,8 +290,7 @@ namespace RachaBrasil.Game
                     room.LocalReady ? UiIcon.None : UiIcon.Check))
                 room.SetReady(!room.LocalReady);
 
-            string status = !canRace ? reason : (room.LocalReady ? "Esperando " + room.OpponentName + " ficar pronto..."
-                : (room.OpponentReady ? room.OpponentName + " está pronto e espera você." : "A corrida começa quando os dois estiverem prontos."));
+            string status = !canRace ? reason : (room.LocalReady ? "Esperando " + room.OpponentName + "..." : "");
             Ui.Label(new Rect(area.x + cardWidth + gap, y, cardWidth, buttonHeight), status, 16, canRace ? UiTheme.Text : UiTheme.Orange,
                 TextAnchor.MiddleCenter, false);
         }
@@ -306,7 +303,7 @@ namespace RachaBrasil.Game
             {
                 Ui.Box(rect, UiTheme.PanelDark);
                 Ui.LabelLine(new Rect(rect.x + 14f, rect.y, rect.width - 28f, rect.height),
-                    track.displayName + " · " + room.Distance.ToLabel() + " · escolha de " + room.OpponentName, 17, UiTheme.Text, TextAnchor.MiddleCenter);
+                    track.displayName + " · " + room.Distance.ToLabel(), 17, UiTheme.Text, TextAnchor.MiddleCenter);
                 return;
             }
 
@@ -326,11 +323,11 @@ namespace RachaBrasil.Game
         private void DrawDriver(Rect rect, string name, CarBuild car, bool ready, bool mine)
         {
             Ui.Panel(rect);
-            Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), ready ? UiTheme.Green : UiTheme.Orange);
+            Ui.Box(new Rect(rect.x, rect.y, 5f, rect.height), ready ? UiTheme.Green : UiTheme.TextFaint);
             float x = rect.x + 18f;
             float width = rect.width - 32f;
             Ui.LabelLine(new Rect(x, rect.y + 8f, width - 130f, 30f), name, 20, mine ? UiTheme.Blue : UiTheme.Text);
-            Ui.Label(new Rect(rect.xMax - 144f, rect.y + 8f, 130f, 30f), ready ? "PRONTO" : "ESCOLHENDO", 14, ready ? UiTheme.Green : UiTheme.Orange,
+            Ui.Label(new Rect(rect.xMax - 144f, rect.y + 8f, 130f, 30f), ready ? "PRONTO" : "", 14, UiTheme.Green,
                 TextAnchor.MiddleRight);
             if (car == null)
             {
@@ -338,29 +335,18 @@ namespace RachaBrasil.Game
                 return;
             }
 
-            float controls = mine ? 52f : 8f;
+            const float controls = 52f; // mesma altura nos dois, para os carros ficarem do mesmo tamanho
             var picture = new Rect(x, rect.y + 44f, width, rect.height - 44f - 30f - controls);
             Ui.Box(picture, UiTheme.PanelDark);
             UiWidgets.DrawCar(Ui, new Rect(picture.x + 10f, picture.y + 6f, picture.width - 20f, picture.height - 12f), car);
-            Ui.LabelLine(new Rect(x, picture.yMax + 2f, width, 26f), car.car.NameWithYear + " · " + CategoryRules.Classify(car).ToLabel(), 14,
-                UiTheme.TextDim);
+            Ui.LabelLine(new Rect(x, picture.yMax + 2f, width, 26f), car.car.NameWithYear, 16,
+                UiTheme.Text);
             if (!mine) return;
 
-            float y = rect.yMax - 50f;
-            int step = Ui.Stepper(new Rect(x, y, width - 132f, 42f), "TROCAR CARRO", true, 14);
-            if (step != 0)
-            {
-                List<CarData> cars = Database.AvailableCars;
-                int index = cars.FindIndex(c => c.id == Choice.carId);
-                Choice.carId = cars[(index + step + cars.Count) % cars.Count].id;
-                App.MarkDirty();
-                room.SetCar(App.GetSandboxCar(Choice.carId));
-            }
-
-            if (Ui.Button(new Rect(x + width - 124f, y, 124f, 42f), "OFICINA", ButtonKind.Normal, true, 14, icon: UiIcon.Wrench))
+            if (Ui.Button(new Rect(x, rect.yMax - 50f, width, 42f), "TROCAR CARRO", ButtonKind.Normal, true, 15, UiIcon.Swap))
             {
                 room.SetReady(false);
-                App.Push(new WorkshopScreen(car, null, "OFICINA LIVRE"));
+                App.Push(new CarPickScreen(false));
             }
         }
     }
