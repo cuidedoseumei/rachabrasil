@@ -60,9 +60,13 @@ namespace RachaBrasil.Race
         public int[] boostCentibar;
         public int[] slipPercent;
 
+        /// <summary>Gravação ao vivo: quantas amostras já chegaram (os vetores têm folga).</summary>
+        [NonSerialized] private int liveCount;
+        [NonSerialized] private bool live;
+
         public int Count
         {
-            get { return distanceCm != null ? distanceCm.Length : 0; }
+            get { return live ? liveCount : (distanceCm != null ? distanceCm.Length : 0); }
         }
 
         public float DurationSec
@@ -75,7 +79,7 @@ namespace RachaBrasil.Race
             get
             {
                 int n = Count;
-                return n >= 2 && speedCms != null && speedCms.Length == n && rpm != null && rpm.Length == n &&
+                return !live && n >= 2 && speedCms != null && speedCms.Length == n && rpm != null && rpm.Length == n &&
                        gearAndFlags != null && gearAndFlags.Length == n &&
                        boostCentibar != null && boostCentibar.Length == n &&
                        slipPercent != null && slipPercent.Length == n;
@@ -171,6 +175,53 @@ namespace RachaBrasil.Race
             return added;
         }
 
+        /// <summary>Gravação vazia que vai crescendo enquanto o adversário anda (x1 ao vivo).</summary>
+        internal static GhostTrace CreateLive()
+        {
+            const int n = GhostRecorder.MaxSamples + 1;
+            return new GhostTrace
+            {
+                live = true,
+                distanceCm = new int[n],
+                speedCms = new int[n],
+                rpm = new int[n],
+                gearAndFlags = new int[n],
+                boostCentibar = new int[n],
+                slipPercent = new int[n]
+            };
+        }
+
+        /// <summary>Acrescenta uma amostra à gravação ao vivo. Falso se não cabe mais.</summary>
+        internal bool AppendLive(GhostSample sample)
+        {
+            if (!live || liveCount >= distanceCm.Length) return false;
+            distanceCm[liveCount] = sample.distanceCm;
+            speedCms[liveCount] = sample.speedCms;
+            rpm[liveCount] = sample.rpm;
+            gearAndFlags[liveCount] = sample.gearAndFlags;
+            boostCentibar[liveCount] = sample.boostCentibar;
+            slipPercent[liveCount] = sample.slipPercent;
+            liveCount++;
+            return true;
+        }
+
+        /// <summary>Copia parciais, chegada e quebra do estado do carro (sem a telemetria).</summary>
+        internal void CopyMarks(RunState st)
+        {
+            finished = st.finished && !st.broken;
+            failure = (int)st.failure;
+            failureDistanceM = st.failureDistanceM;
+            time60ft = st.time60ft;
+            time100 = st.time100;
+            time201 = st.time201;
+            speed201Ms = st.speed201Ms;
+            time300 = st.time300;
+            time402 = st.time402;
+            speed402Ms = st.speed402Ms;
+            finishTime = st.finishTime;
+            finishSpeedMs = st.finishSpeedMs;
+        }
+
         internal static int Pack(RunState st)
         {
             int packed = Mathf.Clamp(st.gear, 0, GearMask);
@@ -183,11 +234,22 @@ namespace RachaBrasil.Race
         }
     }
 
+    /// <summary>Uma amostra da telemetria de uma puxada (ver <see cref="GhostTrace"/>).</summary>
+    public struct GhostSample
+    {
+        public int distanceCm;
+        public int speedCms;
+        public int rpm;
+        public int gearAndFlags;
+        public int boostCentibar;
+        public int slipPercent;
+    }
+
     /// <summary>Grava a puxada de um carro, passo a passo, para virar um <see cref="GhostTrace"/>.</summary>
     public sealed class GhostRecorder
     {
         /// <summary>Limite da gravação: 60 s cobrem qualquer puxada mais a frenagem.</summary>
-        private const int MaxSamples = 1200;
+        internal const int MaxSamples = 1200;
 
         private readonly List<int> distance = new List<int>(512);
         private readonly List<int> speed = new List<int>(512);
@@ -200,6 +262,23 @@ namespace RachaBrasil.Race
         public bool HasData
         {
             get { return distance.Count >= 2; }
+        }
+
+        internal int Count
+        {
+            get { return distance.Count; }
+        }
+
+        internal GhostSample this[int i]
+        {
+            get
+            {
+                return new GhostSample
+                {
+                    distanceCm = distance[i], speedCms = speed[i], rpm = rpm[i],
+                    gearAndFlags = flags[i], boostCentibar = boost[i], slipPercent = slip[i]
+                };
+            }
         }
 
         /// <summary>Chame uma vez por passo de física, a partir do passo da largada.</summary>
@@ -224,22 +303,10 @@ namespace RachaBrasil.Race
         public GhostTrace Build(RunState st, float reactionTime, float tireTempAtLaunch)
         {
             Add(st);
-            return new GhostTrace
+            var trace = new GhostTrace
             {
                 reactionTime = reactionTime,
                 tireTempAtLaunch = tireTempAtLaunch,
-                finished = st.finished && !st.broken,
-                failure = (int)st.failure,
-                failureDistanceM = st.failureDistanceM,
-                time60ft = st.time60ft,
-                time100 = st.time100,
-                time201 = st.time201,
-                speed201Ms = st.speed201Ms,
-                time300 = st.time300,
-                time402 = st.time402,
-                speed402Ms = st.speed402Ms,
-                finishTime = st.finishTime,
-                finishSpeedMs = st.finishSpeedMs,
                 distanceCm = distance.ToArray(),
                 speedCms = speed.ToArray(),
                 rpm = rpm.ToArray(),
@@ -247,6 +314,8 @@ namespace RachaBrasil.Race
                 boostCentibar = boost.ToArray(),
                 slipPercent = slip.ToArray()
             };
+            trace.CopyMarks(st);
+            return trace;
         }
     }
 }

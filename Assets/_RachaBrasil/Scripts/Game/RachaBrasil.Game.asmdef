@@ -6,6 +6,10 @@
         "Unity.InputSystem",
         "Unity.Purchasing",
         "Unity.Services.Core",
+        "Unity.Services.Authentication",
+        "Unity.Services.Multiplayer",
+        "Unity.Networking.Transport",
+        "Unity.Collections",
         "com.rlabrecque.steamworks.net"
     ],
     "includePlatforms": [],
@@ -30,6 +34,11 @@
             "name": "com.rlabrecque.steamworks.net",
             "expression": "1.0.0",
             "define": "RB_STEAMWORKS"
+        },
+        {
+            "name": "com.unity.services.multiplayer",
+            "expression": "2.0.0",
+            "define": "RB_UNITY_RELAY"
         }
     ],
     "noEngineReferences": false

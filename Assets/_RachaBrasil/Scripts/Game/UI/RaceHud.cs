@@ -410,7 +410,7 @@ namespace RachaBrasil.Game
                 default:
                     title = "FASE 4 · FRENAGEM";
                     line = player.stage == LaneStage.Done
-                        ? (touch ? "Aguardando o adversário... toque em PULAR" : "Aguardando o adversário... [ENTER] pula")
+                        ? raceManager != null && !raceManager.CanSkip ? "Aguardando o adversário..." : (touch ? "Aguardando o adversário... toque em PULAR" : "Aguardando o adversário... [ENTER] pula")
                         : (player.spec.hasParachute ? "Freio e paraquedas automáticos" : "Freio automático");
                     break;
             }
@@ -872,7 +872,7 @@ namespace RachaBrasil.Game
                     input.IsHeld(RaceTouchLayout.Brake));
 
             if (phase == RacePhase.Burnout) TouchButton(RaceTouchLayout.Action, "ALINHAR", session.Player.TireInIdealZone);
-            else if (phase == RacePhase.Shutdown && session.Player.stage == LaneStage.Done) TouchButton(RaceTouchLayout.Action, "PULAR", false);
+            else if (phase == RacePhase.Shutdown && raceManager != null && raceManager.CanSkip) TouchButton(RaceTouchLayout.Action, "PULAR", false);
         }
 
         /// <summary>Botão de toque comum (alinhar, pular, 2-step): vidro, e dourado quando é a hora dele.</summary>

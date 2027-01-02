@@ -142,6 +142,8 @@ namespace RachaBrasil.Save
         public int wins;
         public int losses;
         public List<string> beatenChallengeIds = new List<string>();
+        /// <summary>O carro da garagem escolhido no multiplayer; vazio, vendido ou de outra carreira = o carro ativo.</summary>
+        public string carInstanceId;
     }
 
     /// <summary>O arquivo de save inteiro.</summary>

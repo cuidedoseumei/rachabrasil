@@ -485,13 +485,16 @@ namespace RachaBrasil.Game
             Challenge,
             Tournament,
             Tutorial,
-            Practice
+            Practice,
+            Live
         }
 
         private Kind kind;
         private Func<RaceSetup> setupFactory;
         private CareerRace careerRace;
         private GhostChallenge challenge;
+        private LiveRoom room;
+        private string startErrorTitle = "O CARRO NÃO PODE ENTRAR";
         private Action<RaceResult> onResult;
 
         // Tutorial da primeira corrida: quem desenha e o que fazer ao terminar (ou pular).
@@ -565,6 +568,14 @@ namespace RachaBrasil.Game
             return screen;
         }
 
+        /// <summary>
+        /// Corrida do x1 ao vivo, já combinada na sala. Não para no menu nem se repete: a revanche sai da sala.
+        /// </summary>
+        public static RaceScreen ForLive(LiveRoom room, int seed)
+        {
+            return new RaceScreen { kind = Kind.Live, room = room, setupFactory = () => room.CreateRaceSetup(seed) };
+        }
+
         private bool IsTutorial
         {
             get { return kind == Kind.Tutorial; }
@@ -573,7 +584,7 @@ namespace RachaBrasil.Game
         /// <summary>Corrida que vale: não dá para repetir, e largar no meio é perder.</summary>
         private bool OneShot
         {
-            get { return kind == Kind.Career || kind == Kind.Tournament; }
+            get { return kind == Kind.Career || kind == Kind.Tournament || kind == Kind.Live; }
         }
 
         public override bool ShowsWorld
@@ -635,6 +646,8 @@ namespace RachaBrasil.Game
             }
 
             if (!App.Race.StartRace(setup)) startError = App.Race.LastError ?? "Não foi possível começar a corrida.";
+            // O outro não pode ficar esperando um carro que não vem.
+            if (kind == Kind.Live && startError != null) room.Leave();
         }
 
         public override void Update(float deltaTime)
@@ -655,10 +668,44 @@ namespace RachaBrasil.Game
                 tutorialHold = tutorial.WantsPause || Time.frameCount <= tutorialHoldUntilFrame;
             }
 
-            App.Race.Paused = (paused || tutorialHold) && !finished;
+            if (kind == Kind.Live && !finished && OpponentLeftBeforeTheRace())
+            {
+                startErrorTitle = "A CORRIDA NÃO ACONTECEU";
+                startError = room.CloseReason ?? "O adversário saiu da sala.";
+                App.Race.StopRace();
+                return;
+            }
+
+            // Ao vivo o menu abre por cima e a corrida continua: o outro está correndo.
+            App.Race.Paused = (paused || tutorialHold) && !finished && kind != Kind.Live;
 
             if (finished && !resultHandled) HandleResult();
             if (!OneShot && !paused && App.RaceInput.Frame.restart) StartRace();
+        }
+
+        /// <summary>O outro saiu e o jogador ainda não largou: não há corrida para terminar.</summary>
+        private bool OpponentLeftBeforeTheRace()
+        {
+            DragRaceSession session = Session;
+            return session != null && session.IsLive && session.Setup.liveOpponent.Left && !session.Player.launched;
+        }
+
+        private void FinishLiveRace(DragRaceSession session)
+        {
+            RaceResult result = session.Result;
+            App.KeepPlayerGhost(session);
+            if (!room.FinishRace(result))
+            {
+                resultNote = (room.CloseReason ?? "O adversário saiu.") + " Esta não conta no placar.";
+                resultNoteColor = UiTheme.Orange;
+                return;
+            }
+
+            if (result.winnerLane == 0) App.Data.online.wins++;
+            else if (result.winnerLane == 1) App.Data.online.losses++;
+            App.SaveNow();
+            resultNote = "Placar da sala: você " + room.LocalWins + " × " + room.OpponentWins + " " + room.OpponentName;
+            resultNoteColor = result.winnerLane == 0 ? UiTheme.Green : (result.winnerLane == 1 ? UiTheme.Red : UiTheme.TextDim);
         }
 
         private void HandleResult()
@@ -681,6 +728,10 @@ namespace RachaBrasil.Game
 
                 case Kind.Tournament:
                     if (onResult != null) onResult(result);
+                    break;
+
+                case Kind.Live:
+                    FinishLiveRace(session);
                     break;
 
                 case Kind.Tutorial:
@@ -790,8 +841,9 @@ namespace RachaBrasil.Game
         private void GiveUp()
         {
             paused = false;
-            if (!OneShot)
+            if (!OneShot || kind == Kind.Live)
             {
+                if (kind == Kind.Live) room.Leave();
                 App.Back();
                 return;
             }
@@ -834,7 +886,7 @@ namespace RachaBrasil.Game
             Ui.Box(pause, new Color(0f, 0f, 0f, 0.5f));
             Color pauseColor = Ui.Hover(pause) ? UiTheme.Yellow : UiTheme.Text;
             Ui.Icon(new Rect(pause.x + 10f, pause.y + (pause.height - 18f) * 0.5f, 18f, 18f), UiIcon.Pause, pauseColor);
-            Ui.Shadowed(new Rect(pause.x + 34f, pause.y, pause.width - 38f, pause.height), "PAUSA", UiScale.Large ? 14 : 13, pauseColor);
+            Ui.Shadowed(new Rect(pause.x + 34f, pause.y, pause.width - 38f, pause.height), kind == Kind.Live ? "MENU" : "PAUSA", UiScale.Large ? 14 : 13, pauseColor);
             if (Ui.Clicked(pause)) paused = true;
         }
 
@@ -860,7 +912,7 @@ namespace RachaBrasil.Game
             Rect area = ContentArea;
             float width = Mathf.Min(area.width, 720f);
             var panel = new Rect(area.x + (area.width - width) * 0.5f, area.y + 60f, width, 260f);
-            Rect inner = Ui.Panel(panel, "O CARRO NÃO PODE ENTRAR");
+            Rect inner = Ui.Panel(panel, startErrorTitle);
             Ui.Label(new Rect(inner.x, inner.y, inner.width, 120f), startError, 17, UiTheme.Text, TextAnchor.UpperLeft, false);
             if (Ui.Button(new Rect(inner.xMax - 220f, panel.yMax - 66f, 220f, 50f), "VOLTAR", ButtonKind.Primary, icon: UiIcon.Back))
                 App.Back();
@@ -873,7 +925,7 @@ namespace RachaBrasil.Game
             bool career = OneShot;
             float height = career ? 262f : 318f;
             var panel = new Rect((Ui.Width - width) * 0.5f, (Ui.Height - height) * 0.5f, width, height);
-            Rect inner = Ui.Panel(panel, "PAUSA");
+            Rect inner = Ui.Panel(panel, kind == Kind.Live ? "MENU · A CORRIDA CONTINUA" : "PAUSA");
             float y = inner.y;
 
             if (Ui.Button(new Rect(inner.x, y, inner.width, 54f), "CONTINUAR", ButtonKind.Primary, true, 17, UiIcon.Play)) paused = false;
@@ -905,6 +957,10 @@ namespace RachaBrasil.Game
                 {
                     App.Confirm("Desistir?", "No evento a puxada vale uma vez só: desistir agora é ficar sem marca ou perder a bateria.",
                         "DESISTIR", GiveUp, ButtonKind.Danger);
+                }
+                else if (kind == Kind.Live)
+                {
+                    App.Confirm("Sair da sala?", "O outro jogador fica sem adversário e a sala fecha.", "SAIR", GiveUp, ButtonKind.Danger);
                 }
                 else if (career)
                 {
@@ -958,7 +1014,7 @@ namespace RachaBrasil.Game
 
             if (career)
             {
-                if (Ui.Button(new Rect(x, y, primaryWidth, 56f), "CONTINUAR", ButtonKind.Primary, true, 20, UiIcon.Play)) Leave();
+                if (Ui.Button(new Rect(x, y, primaryWidth, 56f), kind == Kind.Live ? "VOLTAR PARA A SALA" : "CONTINUAR", ButtonKind.Primary, true, 20, UiIcon.Play)) Leave();
                 x += primaryWidth + gap;
             }
             else
@@ -990,7 +1046,7 @@ namespace RachaBrasil.Game
             if (OneShot)
             {
                 y -= 72f;
-                if (Ui.Button(new Rect(x, y, w, 72f), "CONTINUAR", ButtonKind.Primary, true, 22, UiIcon.Play)) Leave();
+                if (Ui.Button(new Rect(x, y, w, 72f), kind == Kind.Live ? "VOLTAR À SALA" : "CONTINUAR", ButtonKind.Primary, true, 22, UiIcon.Play)) Leave();
             }
             else
             {

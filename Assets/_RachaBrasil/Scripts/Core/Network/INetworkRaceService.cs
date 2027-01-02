@@ -22,12 +22,8 @@ namespace RachaBrasil.Network
     ///   com a potência do carro (o núcleo é determinístico: dá para refazer a previsão no servidor
     ///   com <c>CarPhysicsCalculator.Evaluate</c> e recusar tempo melhor que o do piloto ideal).
     ///
-    /// TEMPO REAL — contrato reservado:
-    ///   <see cref="FindMatch"/> pareia; os dois aparelhos criam a mesma <c>DragRaceSession</c> a
-    ///   partir de <see cref="MatchInfo.seed"/>; cada um envia seus comandos com <see cref="SendInput"/>
-    ///   e recebe os do outro por <see cref="MessageReceived"/>. A corrida de arrancada dura segundos
-    ///   e os carros não se tocam, então basta atrasar a pista remota alguns passos; não é preciso
-    ///   rollback.
+    /// TEMPO REAL (x1 com código de sala) não passa por aqui: ver <see cref="ILiveConnector"/> e
+    /// <see cref="LiveRoom"/>.
     /// </summary>
     public interface INetworkRaceService
     {
@@ -51,13 +47,11 @@ namespace RachaBrasil.Network
 
         void FetchLeaderboard(string trackId, RaceDistance distance, Action<NetworkResult<List<LeaderboardEntry>>> done);
 
-        // ----------------------------------------------------------- tempo real
+        /// <summary>Quanto já foi dos pedidos de desafios e ranking em andamento (0 a 1).</summary>
+        float FetchProgress { get; }
 
-        bool SupportsRealtime { get; }
-        void FindMatch(MatchRequest request, Action<NetworkResult<MatchInfo>> done);
-        void SendInput(int tick, PlayerCommand command);
-        void LeaveMatch();
-        event Action<RealtimeMessage> MessageReceived;
+        /// <summary>Desiste dos pedidos de desafios e ranking ainda sem resposta (a tela fechou ou trocou de pista).</summary>
+        void CancelFetches();
 
         /// <summary>Chame uma vez por quadro: é aqui que as respostas pendentes são entregues.</summary>
         void Tick(float deltaTime);

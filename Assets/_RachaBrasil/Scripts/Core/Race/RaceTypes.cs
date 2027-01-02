@@ -178,6 +178,11 @@ namespace RachaBrasil.Race
         /// (PvP assíncrono). Precisa ter sido gravado na mesma pista e distância.
         /// </summary>
         public GhostTrace opponentGhost;
+        /// <summary>
+        /// X1 ao vivo: o adversário é outra pessoa, em outro aparelho. Cada aparelho simula só o carro do
+        /// seu jogador e recebe a puxada do outro por aqui (ver <see cref="LiveOpponent"/>).
+        /// </summary>
+        public LiveOpponent liveOpponent;
         /// <summary>Gravar a puxada do jogador (fica em <c>DragRaceSession.PlayerGhost</c>).</summary>
         public bool recordGhost = true;
 
@@ -267,6 +272,11 @@ namespace RachaBrasil.Race
         /// <summary>Tempo de reação: do verde até soltar. Negativo = saiu antes do verde.</summary>
         public float reactionTime;
         public bool redLight;
+
+        /// <summary>Reação sem arredondar: no x1 ao vivo decide quem queimou primeiro.</summary>
+        public float exactReaction;
+        /// <summary>Reação + pista sem arredondar: no x1 ao vivo desempata os milésimos iguais.</summary>
+        public float exactTotal = -1f;
 
         /// <summary>Cruzou a linha sem quebrar.</summary>
         public bool finished;

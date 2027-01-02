@@ -72,7 +72,7 @@ inicial em memória.
 | **Carreira** | Na primeira vez, antes de escolher o apelido, abre o **tutorial**: uma corrida guiada (Fusqueta contra um novato no Tchê Park, 201 m, sem gastar nada) que para em cada fase para explicar burnout, alinhamento, largada no verde e troca de marcha, com as teclas e os símbolos da etapa acesos. Pode ser pulado a qualquer momento e revisto em **Opções › VER O TUTORIAL**. Começa com R$ 14.000: compre um nacional antigo, corra, ganhe prêmio, conserte o que gastou e suba seis degraus até os importados. Tudo custa e tudo gasta. Em **EVENTOS ESPECIAIS** ficam o Apocalipse e a Meia Milha, com inscrição e prêmio que acompanham o degrau (não liberam degrau, valem dinheiro). No **TREINO LIVRE** o carro da garagem corre sozinho na pista e na distância que você escolher (201, 402 ou 804 m no Aeroporto), sem inscrição, sem combustível e sem desgaste: é para testar o acerto antes de pagar uma etapa. |
 | **Corrida Rápida** | Qualquer carro, pista, distância e adversário, com sete preparações prontas ou a oficina livre. Nada custa, nada gasta. O botão **APOCALIPSE** abre o torneio: mata-mata de 16 pilotos em pista tratada, com todo tipo de tração, tomada de tempo, chave pela classificação (1º × 16º...) e baterias até o campeão. Do começo ao fim não há conserto nem troca de peças, só acerto. O botão **MEIA MILHA** abre o evento de velocidade: 804 m no Aeroporto Abandonado, sem mata-mata, três passadas sozinho valendo a maior velocidade na chegada, com classificação por tração (dianteira, traseira e 4x4) e geral. Para só treinar a meia milha, escolha o Aeroporto Abandonado e aperte o botão da distância até **804 m** (vale também na pista de referência da oficina e no dinamômetro). |
 | **Dinamômetro** | Oficina livre + curva de potência (cv) e torque (kgfm). Dá para fixar uma curva e comparar depois de mexer no carro. |
-| **Multiplayer** | Desafios contra fantasmas e ranking, rodando num serviço local de exemplo atrás de `INetworkRaceService`. O tempo real tem o contrato pronto e responde "sem conexão". |
+| **Multiplayer** | Corre com os carros da garagem da carreira em uso (sem carreira, os do modo livre), escolhidos ao abrir. Dois jogadores correm pela internet com código de sala (Unity Relay; precisa ligar o projeto a uma conta da Unity, ver seção 12.2 de `docs/ARQUITETURA.md`). Desafios contra fantasmas e ranking ficam numa tela à parte, num serviço local de exemplo atrás de `INetworkRaceService`. |
 | **Opções** | Câmbio automático, dica do giro de largada, pinheirinho Pro, botões de toque no computador, apagar o save. |
 
 Nos menus: clique ou toque; listas rolam com a rodinha ou arrastando; `Esc` (o botão de voltar do
@@ -236,6 +236,14 @@ Regras para as versões não se misturarem:
   serve para a loja**: o build de lançamento terá outro pacote e outra chave, guardada fora do Git.
 - A tela fica sempre deitada e não apaga durante o jogo; o botão de voltar do Android volta uma tela
   e pausa a corrida.
+
+### Android pela nuvem (sem PC)
+
+O Unity Build Automation (cloud.unity.com) gera o `.apk` a partir do GitHub. No alvo Android do painel:
+Bundle ID `com.rachabrasil.online`, chave "Auto-generated debug keystore" e, em Advanced settings, o método
+de pré-exportação `RachaBrasil.EditorTools.CloudTestBuild.PreExport` (`Scripts/Editor/CloudTestBuild.cs`),
+que escolhe a cena e as opções do build. O app instala ao lado do teste local, com save separado, e só roda
+em celular de 64 bits.
 
 ### Navegador
 

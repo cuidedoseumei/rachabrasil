@@ -134,9 +134,9 @@ namespace RachaBrasil.Game
             }
 
             y += height + gap;
-            if (MenuButton(new Rect(left, y, columnWidth, height), "MULTIPLAYER", "Desafie o tempo de outros pilotos · ao vivo em breve",
+            if (MenuButton(new Rect(left, y, columnWidth, height), "MULTIPLAYER", "Corra contra um amigo pela internet",
                     ButtonKind.Normal, UiIcon.People, "multiplayer"))
-                App.Push(new MultiplayerScreen());
+                App.Push(CarPickScreen.ForOpening(App));
 
             y += height + gap;
             if (MenuButton(new Rect(left, y, columnWidth, height), "OPÇÕES", "Câmbio automático, botões de toque, som e save",

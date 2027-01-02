@@ -56,7 +56,7 @@ Sim, por R$ 1.200. São 13 cores, além da de fábrica.
 Os 201 m premiam a largada. Os 402 m premiam potência. Veja [As distâncias](../corrida/distancias.md).
 
 ### Existe corrida online ao vivo?
-Ainda não. Hoje o [Multiplayer](../carreira/multiplayer.md) usa puxadas gravadas.
+Existe, contra um amigo: um cria a sala e passa o código, o outro entra com ele. Veja [Multiplayer](../carreira/multiplayer.md).
 
 ### Os tempos da wiki são os que eu vou fazer?
 São a referência do piloto ideal, com largada e trocas perfeitas. Chegar a 0,2 s deles já é ótimo.
