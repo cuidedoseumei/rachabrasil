@@ -88,6 +88,8 @@ namespace RachaBrasil.Save
         public List<EventProgress> events = new List<EventProgress>();
         public List<BestTime> bestTimes = new List<BestTime>();
         public CareerStats stats = new CareerStats();
+        /// <summary>Desafios e conquistas; ausente em save antigo = começa do zero e as conquistas já feitas saem ao abrir.</summary>
+        public GoalProgress goals = new GoalProgress();
         public int helpCount;
         public int oddJobs;
         /// <summary>Loja de usados: leva atual e as vagas dela já compradas.</summary>

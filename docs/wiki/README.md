@@ -82,6 +82,7 @@ Guias, peças, carros e pistas do Racha Brasil, explicados para quem está come�
 - [Categorias e regras](carreira/categorias.md): Aspirada, Turbo C, Turbo B, Turbo A e livre: quem corre onde.
 - [Apocalipse e Meia Milha](carreira/eventos-especiais.md): Os dois eventos fora da carreira, com os maiores prêmios.
 - [Multiplayer](carreira/multiplayer.md): Corrida contra puxadas gravadas, ranking e o seu próprio fantasma.
+- [Desafios e conquistas](carreira/desafios.md): Três desafios por dia, um por semana e 27 conquistas, todos com prêmio.
 
 ## Carros
 

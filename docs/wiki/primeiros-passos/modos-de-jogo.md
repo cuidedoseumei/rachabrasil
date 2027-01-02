@@ -20,6 +20,10 @@ O menu principal tem quatro modos. Só um deles mexe no seu dinheiro.
 
 É o modo principal. Você compra o carro, instala peças, corre as etapas e paga os consertos. Dá para ter até 5 carreiras salvas ao mesmo tempo. O jogo salva sozinho. Veja [Níveis e etapas](../carreira/niveis.md).
 
+### Desafios e conquistas
+
+Todo dia há três desafios novos, e um maior por semana, com prêmio em dinheiro do jogo. Veja [Desafios e conquistas](../carreira/desafios.md).
+
 ### Treino livre
 
 Dentro da carreira existe o **Treino livre**: o seu carro, sozinho, em qualquer pista e em qualquer distância que ela tenha. Não cobra inscrição nem combustível, não gasta peça e não conta como etapa.
