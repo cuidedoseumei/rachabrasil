@@ -69,7 +69,7 @@ namespace RachaBrasil.Game
                 var picture = new Rect(rect.x + 14f, rect.y + 12f, rect.width - 28f, rect.height - 54f);
                 if (career) UiWidgets.DrawCar(Ui, picture, build);
                 else UiWidgets.DrawCar(Ui, picture, car);
-                Ui.LabelLine(new Rect(rect.x + 10f, rect.yMax - 36f, rect.width - 20f, 28f), broken ? "QUEBRADO" : car.NameWithYear, 16,
+                Ui.LabelLine(new Rect(rect.x + 10f, rect.yMax - 36f, rect.width - 20f, 28f), car.NameWithYear + (broken ? " · QUEBRADO" : ""), broken ? 14 : 16,
                     broken ? UiTheme.Red : UiTheme.Text, TextAnchor.MiddleCenter);
                 if (!Ui.Clicked(rect)) continue;
                 if (broken) App.Toast("Este carro está quebrado. Conserte na oficina da carreira.", UiTheme.Red);
